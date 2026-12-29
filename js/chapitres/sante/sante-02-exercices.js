@@ -37,7 +37,9 @@ const dk = pick([2, 5, 10, 15, 20, 25]), m = pick([12, 18, 20, 24, 30, 40, 60, 7
 const dose = dk * m;
 return Q(id, t, 'Posologie', 'Calculer une dose à partir d\'une posologie en mg/kg',
 `La posologie d'un médicament est de $${dk}\\ \\mathrm{mg/kg}$ par prise. Quelle dose, en $\\mathrm{mg}$, faut-il administrer à un patient de $${m}\\ \\mathrm{kg}$ ?`,
-`$${dose}$`, [`$${dk + m}$`, `$${D(m / dk)}$`, `$${dose * 10}$`],
+`$${dose}$`, [[`$${dk + m}$`, `La posologie et la masse ont été additionnées. Or $${dk}\\ \\mathrm{mg/kg}$ signifie $${dk}\\ \\mathrm{mg}$ pour **chaque** kilogramme.`],
+[`$${D(m / dk)}$`, 'La masse a été divisée par la posologie. Quand la posologie prescrite augmente, la dose doit-elle augmenter ou diminuer ?'],
+[`$${dose * 10}$`, 'Il y a un facteur $10$ de trop. Refaire le calcul en contrôlant le nombre de zéros : l\'erreur serait grave pour le patient.']],
 'La dose est proportionnelle à la masse du patient.',
 `Multiplier la posologie par la masse : $${dk} \\times ${m}$.`,
 `Dose $= ${dk}\\ \\mathrm{mg/kg} \\times ${m}\\ \\mathrm{kg} = ${dose}\\ \\mathrm{mg}$.`, String(dose), 'Saisir le nombre seul, en mg.');
@@ -47,7 +49,9 @@ const c = pick([2, 4, 5, 10, 20, 25, 50]), V = pick([1.5, 2, 2.5, 3, 4, 6, 7.5, 
 const dose = rd(c * V);
 return Q(id, t, 'Volume à prélever', 'Calculer un volume à prélever à partir d\'une concentration',
 `Une solution injectable contient $${c}\\ \\mathrm{mg}$ de principe actif par $\\mathrm{mL}$. Quel volume, en $\\mathrm{mL}$, faut-il prélever pour administrer $${D(dose)}\\ \\mathrm{mg}$ ?`,
-`$${D(V)}$`, [`$${D(rd(c / dose, 2), 2)}$`, `$${D(V * 10)}$`, `$${D(V / 10)}$`],
+`$${D(V)}$`, [[`$${D(rd(c / dose, 2), 2)}$`, 'Le quotient est inversé : c\'est la concentration divisée par la dose. Contrôler : combien de mg y a-t-il dans ce volume ?'],
+[`$${D(V * 10)}$`, 'Contrôler en multipliant par la concentration : ce volume contient dix fois la dose prescrite.'],
+[`$${D(V / 10)}$`, 'Contrôler en multipliant par la concentration : ce volume ne contient qu\'un dixième de la dose prescrite.']],
 'Volume $= \\dfrac{\\text{dose}}{\\text{concentration}}$.',
 `$V = \\dfrac{${D(dose)}}{${c}}$.`,
 `$V = \\dfrac{${D(dose)}\\ \\mathrm{mg}}{${c}\\ \\mathrm{mg/mL}} = ${D(V)}\\ \\mathrm{mL}$.`, inp(V), 'Saisir le nombre seul, en mL.');
@@ -57,12 +61,15 @@ const f = pick([2, 4, 5, 10, 20, 25]);
 const C2 = pick([0.5, 1, 2, 4, 5]), C1 = C2 * f;
 const V2 = pick([50, 100, 200, 250, 500]);
 const V1 = rd(V2 / f);
-return Q(id, t, 'Dilution', 'Utiliser la conservation de la quantité de soluté : $C_1V_1 = C_2V_2$',
+return replis(Q(id, t, 'Dilution', 'Utiliser la conservation de la quantité de soluté : $C_1V_1 = C_2V_2$',
 `On veut préparer $${V2}\\ \\mathrm{mL}$ d'une solution à $${D(C2)}\\ \\mathrm{g/L}$ à partir d'une solution mère à $${D(C1)}\\ \\mathrm{g/L}$. Quel volume de solution mère, en $\\mathrm{mL}$, faut-il prélever ?`,
-`$${D(V1)}$`, [`$${D(V2 * f)}$`, `$${D(V2 - V1)}$`, `$${D(C1 * C2)}$`],
+`$${D(V1)}$`, [[`$${D(V2 * f)}$`, 'Ce volume dépasse celui de la solution à préparer. La solution mère est plus concentrée : en faut-il plus, ou moins ?'],
+[`$${D(V2 - V1)}$`, 'C\'est le volume d\'eau à ajouter. L\'énoncé demande l\'autre partie, celle qui vient de la solution mère.'],
+[`$${D(C1 * C2)}$`, 'Un produit de deux concentrations n\'est pas un volume : contrôler les unités, puis écrire que la masse de soluté se conserve.']],
 'Lors d\'une dilution, la masse de soluté se conserve : $C_1V_1 = C_2V_2$.',
 `$V_1 = \\dfrac{C_2 V_2}{C_1}$ ; le facteur de dilution vaut $\\dfrac{C_1}{C_2} = ${f}$.`,
-`$V_1 = \\dfrac{${D(C2)} \\times ${V2}}{${D(C1)}} = ${D(V1)}\\ \\mathrm{mL}$ (facteur de dilution $${f}$).`, inp(V1), 'Saisir le nombre seul, en mL.');
+`$V_1 = \\dfrac{${D(C2)} \\times ${V2}}{${D(C1)}} = ${D(V1)}\\ \\mathrm{mL}$ (facteur de dilution $${f}$).`, inp(V1), 'Saisir le nombre seul, en mL.'),
+'Contrôler : la masse de soluté contenue dans ce volume de solution mère doit être celle de la solution à préparer.');
 }
 const [V, h] = pick([[250, 2], [250, 4], [250, 5], [500, 2], [500, 4], [500, 5], [500, 8], [500, 10], [500, 12], [1000, 4], [1000, 5], [1000, 8], [1000, 10], [1000, 12]]);
 const gm = V * 20 / (h * 60);
@@ -75,6 +82,14 @@ return Q(id, t, 'Débit de perfusion', 'Calculer un débit de perfusion',
 `Débit $= \\dfrac{${V * 20}}{${h * 60}} \\approx ${D(gm, 2)}$, soit environ $${ans}$ gouttes par minute.`, String(ans));
 }
 };
+const replis = (q, m) => {
+if (!q || !Array.isArray(q.options)) return q;
+const dits = (q.fautes || []).map((f) => f.a), reste = q.options.filter((o, i) => i !== q.correctIndex && !dits.includes(o));
+if (reste.length) q.fautes = (q.fautes || []).concat(reste.map((a) => ({ a, m })));
+return q;
+};
+const dits = (ans, paires, ecrire = D) => paires.filter(([v], i) => Number.isFinite(v) && Math.abs(v - ans) > 1e-9 && paires.findIndex(([w]) => Math.abs(w - v) < 1e-9) === i)
+.slice(0, 3).map(([v, m]) => [`$${ecrire(v)}$`, m]);
 const distinct = (ans, list) => list.filter((v, i) => Number.isFinite(v) && Math.abs(v - ans) > 1e-9 && list.findIndex((w) => Math.abs(w - v) < 1e-9) === i);
 const THEMES = {};
 const LYC_EXCLUDE = {};
@@ -323,4 +338,4 @@ return tire(tier, { 1: [pourcentMV, debitPompe, dureePerf, ampoules], 2: [dureeG
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["sante-02"] = "b34cf0";
+(window.MathsChapitres = window.MathsChapitres || {})["sante-02"] = "edeaa3";

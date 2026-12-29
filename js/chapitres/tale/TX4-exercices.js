@@ -660,4 +660,4 @@ fautes: [{ a: String(2 ** b * q ** a), m: `As-tu échangé les deux exposants ? 
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["TX4"] = "e7edd9";
+(window.MathsChapitres = window.MathsChapitres || {})["TX4"] = "c4dcac";

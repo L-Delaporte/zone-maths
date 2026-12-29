@@ -45,7 +45,7 @@ return this.makeMcq(C, 1, 'Reconnaître une partie compacte de $\\mathbb{R}^2$',
 'Appliquer le théorème de Heine-Borel (fermé borné)',
 `On considère les parties suivantes de $\\mathbb{R}^2$ :\n${parts.map((p, i) => `- $${names[i]} = ${p.tex}$${i < parts.length - 1 ? ' ;' : '.'}`).join('\n')}\nLaquelle de ces parties ${askNon ? 'n\'est pas compacte' : 'est compacte'} ?`,
 `$${goodName}$`,
-names.filter((n) => n !== goodName).map((n) => `$${n}$`),
+names.filter((n) => n !== goodName).map((n) => [`$${n}$`, `La partie $${n}$ ${parts[names.indexOf(n)].why}.`]),
 'Dans $\\mathbb{R}^2$, une partie est compacte si et seulement si elle est fermée et bornée (théorème de Heine-Borel).',
 'Une partie définie par des égalités ou des inégalités larges sur des fonctions continues est fermée. Cherche ensuite si elle contient des points arbitrairement loin de l\'origine, ou s\'il lui manque un point adhérent.',
 `En dimension finie, compact équivaut à fermé et borné (théorème de Heine-Borel). ${parts.map((p, i) => `$${names[i]} = ${p.tex}$ ${p.why}.`).join(' ')} La réponse est donc $${goodName}$.`);
@@ -63,7 +63,7 @@ return this._L23_mcq(C, 2, 'Équivalence des normes : meilleures constantes',
 'Utiliser la compacité de la sphère unité en dimension finie',
 `Sur $\\mathbb{R}^2$, on pose $N(x, y) = ${N}$ et $\\|(x, y)\\|_\\infty = \\max(|x|, |y|)$. Déterminer le plus grand réel $\\alpha$ et le plus petit réel $\\beta$ tels que $\\alpha \\|v\\|_\\infty \\le N(v) \\le \\beta \\|v\\|_\\infty$ pour tout $v \\in \\mathbb{R}^2$.`,
 T(al, be),
-[T(Math.max(a, b), be), T(al, Math.max(a, b)), T(a, b), T(b, a), T(al, a * b)].filter((x) => x !== T(al, be)),
+[[T(Math.max(a, b), be), 'La valeur de $\\beta$ est juste. Pour $\\alpha$, comparer $N(1, 0)$ et $N(0, 1)$ : l\'inégalité doit être vraie pour les deux vecteurs.'], [T(al, Math.max(a, b)), 'La valeur de $\\alpha$ est juste. Pour $\\beta$, tester le vecteur $(1, 1)$ : l\'inégalité est-elle vérifiée ?'], [T(a, b), 'Ici $\\alpha > \\beta$ : la double inégalité est alors impossible. Calculer $N(1, 0)$, $N(0, 1)$ et $N(1, 1)$.'], [T(b, a), 'Ici $\\alpha > \\beta$ : la double inégalité est alors impossible. Calculer $N(1, 0)$, $N(0, 1)$ et $N(1, 1)$.'], [T(al, a * b), 'La valeur de $\\alpha$ est juste. Pour $\\beta$, les deux coefficients n\'ont pas à être multipliés : calculer $N(1, 1)$.']].filter(([x]) => x !== T(al, be)),
 'La sphère unité de $\\|\\cdot\\|_\\infty$ est compacte et $N$ y est continue : $\\alpha$ et $\\beta$ sont le minimum et le maximum de $N$ sur cette sphère.',
 'Sur cette sphère, $\\max(|x|, |y|) = 1$ : traite séparément le cas $|x| = 1$, $|y| \\le 1$ et le cas $|y| = 1$, $|x| \\le 1$.',
 `Sur la sphère unité de $\\|\\cdot\\|_\\infty$, qui est compacte, $N$ continue atteint ses bornes. Si $|x| = 1$ et $|y| \\le 1$, $N = ${this.poly([[a, ''], [b, '|y|']])}$ décrit $[${a} ; ${a + b}]$ ; si $|y| = 1$ et $|x| \\le 1$, $N = ${this.poly([[b, ''], [a, '|x|']])}$ décrit $[${b} ; ${a + b}]$. Par homogénéité, les meilleures constantes sont $\\alpha = \\min(${a}, ${b}) = ${al}$ et $\\beta = ${be}$.`,
@@ -81,7 +81,7 @@ return this._L23_mcq(C, 2, 'Distance d\'un point à un compact',
 'Utiliser qu\'une fonction continue sur un compact atteint ses bornes',
 `Dans $\\mathbb{R}^2$ euclidien, soit $K$ le disque fermé de centre $C(${cx}, ${cy})$ et de rayon $${r}$, et $P(${ex}, ${ey})$. La distance $d(P, K) = \\min_{x \\in K} \\|P - x\\|_2$ est atteinte car $K$ est compact. Que vaut-elle ?`,
 `$${d}$`,
-[h, h + r, r, Math.abs(h - r), d + 1, d + 2].filter((v) => v !== d).map((v) => `$${v}$`),
+[[h, 'C\'est la distance de $P$ au centre $C$ : le point du disque le plus proche de $P$ n\'est pas le centre.'], [h + r, 'C\'est la distance de $P$ au point du disque le plus éloigné : on cherche ici un minimum.'], [r, 'C\'est le rayon du disque : la position du point $P$ n\'a pas été prise en compte.'], [Math.abs(h - r), 'C\'est la distance de $P$ au cercle qui borde $K$. Mais $P$ est-il à l\'extérieur ou à l\'intérieur du disque ?'], [p + q, 'Les écarts des coordonnées ont été ajoutés : ce n\'est pas la norme euclidienne, et le rayon n\'intervient pas.'], [Math.max(p, q), 'C\'est le plus grand écart entre les coordonnées de $P$ et de $C$ : ce n\'est pas la norme euclidienne, et le rayon n\'intervient pas.']].filter(([v]) => v !== d).map(([v, m]) => [`$${v}$`, m]),
 'Pour $x \\in K$, l\'inégalité triangulaire donne $\\|P - x\\|_2 \\ge \\|P - C\\|_2 - \\|C - x\\|_2$.',
 `Calcule $\\|P - C\\|_2$, puis compare ce nombre au rayon $${r}$ : le point $P$ est-il dans $K$ ?`,
 h > r
@@ -119,7 +119,12 @@ return this.makeMcq(C, 3, 'Continuité uniforme : choix explicite de $\\delta$',
 'Expliciter le module de continuité uniforme (théorème de Heine)',
 `Soit $f(x) = ${fx}$ sur $I = ${I}$ et $\\varepsilon = ${eps}$. En utilisant la meilleure constante $L$ telle que $|f(x) - f(y)| \\le L|x - y|$ sur $I$, quel $\\delta = \\frac{\\varepsilon}{L}$ obtient-on pour que $|x - y| \\le \\delta \\Rightarrow |f(x) - f(y)| \\le \\varepsilon$ ?`,
 `$\\delta = ${ans}$`,
-[`$\\delta = ${this.frac(L[0], m * L[1])}$`, `$\\delta = ${this.frac(L[1], m * L[0] * 2)}$`, `$\\delta = ${eps}$`, `$\\delta = ${this.frac(L[1] * L[1], m * L[0] * L[0])}$`],
+[
+[`$\\delta = ${this.frac(L[0], m * L[1])}$`, 'C\'est le produit $\\varepsilon L$. Pour que $L|x - y| \\le \\varepsilon$, que doit vérifier $|x - y|$ ?'],
+[`$\\delta = ${this.frac(L[1], m * L[0] * 2)}$`, 'Ce $\\delta$ conviendrait, mais il est plus petit que nécessaire : la constante $L$ utilisée n\'est pas la meilleure.'],
+[`$\\delta = ${eps}$`, 'Prendre $\\delta = \\varepsilon$ revient à supposer $L = 1$. Quelle est la plus grande valeur de $|f\'|$ sur $I$ ?'],
+[`$\\delta = ${this.frac(L[1] * L[1], m * L[0] * L[0])}$`, 'La constante $L$ a été utilisée deux fois : c\'est $\\frac{\\varepsilon}{L^2}$.']
+],
 'Une fonction lipschitzienne est uniformément continue.',
 `Majore $|f(x) - f(y)|$ en fonction de $|x - y|$ sur $${I}$.`,
 `On a $${Ltex}$, donc $L = ${this.frac(L[0], L[1])}$ et $\\delta = \\frac{\\varepsilon}{L} = ${ans}$ convient, uniformément en $x$ et $y$.`);
@@ -281,7 +286,7 @@ return this.makeMcq('L3-CMP', 3, 'Continuité uniforme d\'une fonction lipschitz
 'Expliciter $\\delta$ en fonction de $\\varepsilon$',
 `La fonction $f$ est $${k}$-lipschitzienne sur $\\mathbb{R}$. Quel est le plus grand $\\delta$ garanti par cette seule information pour que $|x - y| \\leq \\delta \\Rightarrow |f(x) - f(y)| \\leq ${this.frac(1, e)}$ ?`,
 `$\\delta = ${ans}$`,
-[this.frac(k, e), this.frac(1, e), this.frac(1, k * k * e), this.frac(2, k * e)].map((x) => `$\\delta = ${x}$`),
+[[this.frac(k, e), 'Le nombre $\\varepsilon$ a été multiplié par la constante de Lipschitz : l\'écart entre les images pourrait alors dépasser largement $\\varepsilon$.'], [this.frac(1, e), 'C\'est $\\varepsilon$ lui-même : ce nombre ne suffirait que pour une fonction $1$-lipschitzienne.'], [this.frac(1, k * k * e), 'Cette valeur convient, mais ce n\'est pas la plus grande : la constante de Lipschitz n\'intervient qu\'une fois.'], [this.frac(2, k * e), 'Avec cette valeur, l\'écart entre les images peut atteindre $2\\varepsilon$.']].map(([x, m]) => [`$\\delta = ${x}$`, m]),
 '$|f(x) - f(y)| \\leq k|x - y|$.',
 'Il suffit que $k\\delta \\leq \\varepsilon$.',
 `Avec $\\delta = \\frac{\\varepsilon}{${k}}$ : $|f(x) - f(y)| \\leq ${k}\\delta = \\varepsilon$. Ici $\\varepsilon = ${this.frac(1, e)}$, donc $\\delta = ${ans}$ (pour $f(x) = ${k}x$, aucun $\\delta$ plus grand ne convient).`
@@ -519,7 +524,12 @@ const uniq = [...new Set(vals)].sort((x, y) => x - y);
 const v = uniq.length;
 return ask(id, t, 'Nombre de valeurs d\'adhérence', 'Déterminer des valeurs d\'adhérence',
 r`Combien de valeurs d'adhérence a la suite de terme général $u_n = ${U.poly([[a, '(-1)^n'], [b, T[0]]])} ${c < 0 ? '-' : '+'} \dfrac{${Math.abs(c)}}{n + 1}$ ?`,
-`$${v}$`, [`$${per}$`, `$${v + 1}$`, `$${v - 1}$`, `$${T[1].length}$`],
+`$${v}$`, [[`$${per}$`, r`C'est une période de la partie périodique. Certaines valeurs sont-elles prises plusieurs fois au cours d'une période ?`],
+[`$${T[1].length}$`, r`C'est la période du terme trigonométrique seul : il faut aussi tenir compte de $(-1)^n$, puis des valeurs répétées.`],
+[`$${new Set(T[1]).size}$`, r`C'est le nombre de valeurs prises par le terme trigonométrique seul : il faut aussi tenir compte de $(-1)^n$.`],
+[`$${2 * new Set(T[1]).size}$`, r`Vous avez multiplié les nombres de valeurs des deux termes : toutes les combinaisons sont-elles atteintes, et donnent-elles des sommes différentes ?`],
+[`$${v + 1}$`, r`Le terme $\frac{${Math.abs(c)}}{n + 1}$ tend vers $0$ : il n'ajoute pas de valeur d'adhérence.`],
+[`$${v - 1}$`, r`Il manque une valeur : dressez la liste complète pour $n = 0, \dots, ${per - 1}$ avant de retirer les répétitions.`]],
 r`Le dernier terme tend vers $0$ : il ne change pas les valeurs d'adhérence.`,
 r`Le reste est périodique, de période $${per}$ : calculez ses valeurs sur une période et retirez les répétitions.`,
 r`Une suite périodique a pour valeurs d'adhérence les valeurs qu'elle prend, et ajouter une suite de limite nulle ne change rien. Sur une période, pour $n = 0, \dots, ${per - 1}$, les valeurs sont $${vals.map((x) => U.frac(x, 2)).join(' ; ')}$. Les valeurs distinctes sont $${uniq.map((x) => U.frac(x, 2)).join(' ; ')}$ : il y en a $${v}$.`, v);
@@ -568,17 +578,20 @@ const SKIPPED = {};
 const VOUS_SURS = {
 fais: 'faites', refais: 'refaites', écris: 'écrivez', réécris: 'réécrivez', décris: 'décrivez', résous: 'résolvez', construis: 'construisez',
 reconnais: 'reconnaissez', soustrais: 'soustrayez', choisis: 'choisissez', descends: 'descendez', déduis: 'déduisez', réduis: 'réduisez',
-prends: 'prenez', mets: 'mettez', lis: 'lisez', retiens: 'retenez', dois: 'devez', peux: 'pouvez', obtiens: 'obtenez', tu: 'vous'
+prends: 'prenez', mets: 'mettez', lis: 'lisez', retiens: 'retenez', dois: 'devez', peux: 'pouvez', obtiens: 'obtenez', tu: 'vous',
+reprends: 'reprenez', relis: 'relisez', pars: 'partez', comprends: 'comprenez', vois: 'voyez', sais: 'savez', viens: 'venez', perds: 'perdez', remets: 'remettez', as: 'avez',
+ta: 'votre', ton: 'votre', tes: 'vos', toi: 'vous'
 };
 const VOUS_VERBES = Object.assign({
 essaie: 'essayez', complète: 'complétez', intègre: 'intégrez', procède: 'procédez', considère: 'considérez', sépare: 'séparez', repère: 'repérez'
 }, ...('calcule cherche commence développe utilise remplace décompose pose compte factorise divise multiplie identifie passe compare annule isole diagonalise '
 + 'étudie majore minore applique compose pense note exploite vérifie change élimine ajoute reporte trigonalise dérive additionne dresse teste regroupe '
-+ 'détermine traite regarde contrôle montre relie recommence oublie trouve simplifie').split(' ').map((v) => ({ [v]: `${v}z` })));
++ 'détermine traite regarde contrôle montre relie recommence oublie trouve simplifie recalcule recopie place garde évalue dessine trace résume rappelle distingue raisonne normalise').split(' ').map((v) => ({ [v]: `${v}z` })));
 const SUJETS = new Set('on il elle ils elles qui je nous vous ce cela ça'.split(' '));
 function vouvoyer(text) {
 const kept = [];
-const s = String(text).replace(/-tu(?!\p{L})/gu, '-vous').replace(/(^|[^\p{L}])as-vous/gu, '$1avez-vous').replace(/```[\s\S]*?```|`[^`\n]+`|\$\$[\s\S]+?\$\$|\$[^$]+?\$|<[^>]+>/g, (m) => `\uE000${kept.push(m) - 1}\uE001`);
+const s = String(text).replace(/-tu(?!\p{L})/gu, '-vous').replace(/(^|[^\p{L}])(as|es|\p{L}+es)-vous/giu, (m, a, v) => `${a}${/^as$/i.test(v) ? (v[0] === 'A' ? 'Avez' : 'avez') : /^es$/i.test(v) ? 'êtes' : v.replace(/es$/, 'ez')}-vous`)
+.replace(/(^|[^\p{L}])(tu (?:(?:ne|le|la|les|l'|n'|y|en) ?)*)(\p{L}+)es(?!\p{L})/giu, '$1$2$3ez').replace(/```[\s\S]*?```|`[^`\n]+`|\$\$[\s\S]+?\$\$|\$[^$]+?\$|<[^>]+>/g, (m) => `\uE000${kept.push(m) - 1}\uE001`);
 let start = true, link = 0, imperative = false, subject = false;
 const out = s.replace(/[\p{L}]+|\uE000\d+\uE001|[^\p{L}\uE000]+/gu, (tok) => {
 if (!/^\p{L}/u.test(tok)) {
@@ -610,6 +623,7 @@ const notation = NOTATIONS[chapterId];
 if (notation) {
 const conv = (x) => (typeof x === 'string' ? x.replace(/\$[^$]+\$/g, notation) : Array.isArray(x) ? x.map(conv) : x);
 ['statement', 'hint1', 'hint2', 'solution', 'answer', 'options', 'explanations'].forEach((k) => { if (q[k]) q[k] = conv(q[k]); });
+if (q.fautes) q.fautes = q.fautes.map((x) => ({ ...x, a: conv(x.a), m: conv(x.m) }));
 }
 ['statement', 'hint1', 'hint2', 'solution'].forEach((k) => {
 if (typeof q[k] !== 'string') return;
@@ -618,6 +632,7 @@ if (chapterId === 'agreg-08') {
 q[k] = q[k].replace(/\\,\{\}\^\{t\}\s*u/g, '\\,u^{\\mathsf T}').replace(/(signature[^.]{0,20}\(\d), (\d\))/gi, '$1 ; $2');
 }
 });
+if (q.fautes) q.fautes = q.fautes.map((x) => ({ ...x, m: vouvoyer(x.m) }));
 return q;
 }
 const STATIC_SHARE = { 1: 0.35, 2: 0.35, 3: 0.45, 4: 0.6 };
@@ -652,4 +667,4 @@ return api._agregGenerate(id, tier);
 });
 Object.assign(window.MathsGenerators, api);
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["agreg-12"] = "7a67ca";
+(window.MathsChapitres = window.MathsChapitres || {})["agreg-12"] = "a050aa";

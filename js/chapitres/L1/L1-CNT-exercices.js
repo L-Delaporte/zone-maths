@@ -22,7 +22,13 @@ return this.makeMcq(
 'Vérifier les hypothèses de Rolle et déterminer le point $c$',
 `Soit $f(x) = ${f}$ sur $[${lo} ; ${hi}]$. On a $f(${lo}) = f(${hi})$. Quel réel $c \\in ]${lo} ; ${hi}[$ fourni par le théorème de Rolle vérifie $f'(c) = 0$ ?`,
 C(m),
-[C(this.frac(r + h, 2)), C(this.frac(-r, 2)), C(this.frac(r - 2 * h, 4)), C(this.frac(r + 1, 2)), C(lo)],
+[
+[C(this.frac(r + h, 2)), "Calcule $f'(x)$, puis remplace $x$ par cette valeur : trouves-tu $0$ ?"],
+[C(this.frac(-r, 2)), "Vérifie les signes : remplace $x$ par cette valeur dans $f'(x)$. Trouves-tu $0$ ?"],
+[C(this.frac(r - 2 * h, 4)), "Deux points de même image sont symétriques par rapport au sommet de la parabole. Cette valeur est-elle à égale distance des deux bornes ?"],
+[C(r), "Reprends la dérivée du terme en $x^2$ : il y a un facteur $2$ à ne pas oublier."],
+[C(lo), "C'est une borne de l'intervalle. Le théorème de Rolle donne un point de l'intervalle ouvert où la dérivée s'annule."]
+],
 '$f$ est polynomiale, donc continue sur le segment et dérivable sur l\'intervalle ouvert.',
 `Résous $f'(x) = ${this.poly([[2 * a, 'x'], [b, '']])} = 0$.`,
 `$f$ est continue sur $[${lo} ; ${hi}]$, dérivable sur $]${lo} ; ${hi}[$ et $f(${lo}) = f(${hi})$ : Rolle s'applique. $f'(x) = ${this.poly([[2 * a, 'x'], [b, '']])}$ s'annule en $c = ${m}$, qui appartient bien à $]${lo} ; ${hi}[$.`
@@ -37,10 +43,10 @@ return this.makeMcq(
 `Soit $f(x) = |${g}|$ sur $[${mm - h} ; ${mm + h}]$. On a $f(${mm - h}) = f(${mm + h}) = ${h}$. Que peut-on dire ?`,
 `Rolle ne s'applique pas : $f$ n'est pas dérivable en $${mm}$, et $f'$ ne s'annule jamais`,
 [
-`Rolle s'applique : $f'(${mm}) = 0$`,
-`Rolle s'applique avec $c = ${mm + h}$`,
-"Rolle ne s'applique pas car $f$ n'est pas continue",
-`Rolle s'applique : il existe $c$ tel que $f(c) = 0$`
+[`Rolle s'applique : $f'(${mm}) = 0$`, `En $${mm}$, la courbe a une pointe. Compare les pentes juste à gauche et juste à droite.`],
+[`Rolle s'applique avec $c = ${mm + h}$`, "C'est une borne de l'intervalle, alors que Rolle parle de l'intervalle ouvert. Vérifie d'abord les hypothèses, une par une."],
+["Rolle ne s'applique pas car $f$ n'est pas continue", "La valeur absolue d'une fonction affine est continue sur $\\mathbb{R}$. Quelle autre hypothèse du théorème faut-il vérifier ?"],
+[`Rolle s'applique : il existe $c$ tel que $f(c) = 0$`, "Le théorème de Rolle parle de $f'(c) = 0$, et non de $f(c) = 0$. Vérifie aussi toutes ses hypothèses."]
 ],
 `Étudie la dérivabilité de $f$ en $${mm}$.`,
 `Calcule $f'(x)$ pour $x < ${mm}$ et pour $x > ${mm}$.`,
@@ -78,7 +84,12 @@ return this.makeMcq(
 'Résoudre $f\'(c) = $ taux d\'accroissement',
 `Soit $f(x) = x^3$ sur $[0 ; ${k}]$. Quel est le réel $c \\in ]0 ; ${k}[$ donné par le théorème des accroissements finis ?`,
 C(cs),
-[C(this.frac(k, 2)), C(this.frac(k, 3)), C(k === 1 || k === 4 ? this.frac(2 * k, 3) : `\\sqrt{${k}}`), C(k === 1 ? '\\frac{3}{4}' : this.frac(k * k, 3))],
+[
+[C(this.frac(k, 2)), "C'est le milieu de l'intervalle : ce résultat est vrai pour un trinôme du second degré, pas pour $x^3$."],
+[C(this.frac(k, 3)), "Calcule $f'(c)$ pour cette valeur, avec $f'(x) = 3x^2$ : est-ce le taux d'accroissement ? N'oublie pas le carré."],
+[C(k === 1 || k === 4 ? this.frac(2 * k, 3) : `\\sqrt{${k}}`), "Calcule $3c^2$ pour cette valeur, puis compare avec le taux d'accroissement de $f$ sur l'intervalle."],
+[C(k === 1 ? '\\frac{3}{4}' : this.frac(k * k, 3)), k === 1 ? "Calcule $3c^2$ pour cette valeur, puis compare avec le taux d'accroissement de $f$ sur l'intervalle." : "C'est la valeur de $c^2$. Il reste une étape pour trouver $c$."]
+],
 `Le taux d'accroissement vaut $\\frac{${k}^3 - 0}{${k}} = ${k * k}$.`,
 'Résous $3c^2 = ' + (k * k) + '$ avec $c > 0$.',
 `$3c^2 = ${k * k} \\iff c^2 = ${this.frac(k * k, 3)}$, et $c > 0$ donne $c = ${cs}$, qui est bien dans $]0 ; ${k}[$.`
@@ -92,7 +103,12 @@ return this.makeMcq(
 'Résoudre $f\'(c) = $ taux d\'accroissement',
 `Soit $f(x) = \\frac{1}{x}$ sur $[${a} ; ${b}]$. Quel est le réel $c \\in ]${a} ; ${b}[$ donné par le théorème des accroissements finis ?`,
 C(c),
-[C(this.frac(a + b, 2)), C(this.frac(b - a, 2)), C(a * b), C(this.frac(2 * a * b, a + b))],
+[
+[C(this.frac(a + b, 2)), "C'est le milieu de l'intervalle : ce résultat est vrai pour un trinôme du second degré, pas pour $\\frac{1}{x}$."],
+[C(this.frac(b - a, 2)), "C'est la moitié de la longueur de l'intervalle. Écris plutôt que $f'(c)$ est égal au taux d'accroissement."],
+[C(a * b), "C'est la valeur de $c^2$, et elle sort de l'intervalle ou en touche une borne. Il reste une étape pour trouver $c$."],
+[C(this.frac(2 * a * b, a + b)), "C'est l'inverse de la moyenne de $\\frac{1}{a}$ et $\\frac{1}{b}$, où $a$ et $b$ sont les bornes. Écris plutôt que $f'(c)$ est égal au taux d'accroissement."]
+],
 `Le taux d'accroissement vaut $\\frac{\\frac{1}{${b}} - ${this.frac(1, a)}}{${b} - ${a}} = -\\frac{1}{${a * b}}$.`,
 'Résous $-\\frac{1}{c^2} = -\\frac{1}{' + (a * b) + '}$.',
 `$f'(c) = -\\frac{1}{c^2} = -\\frac{1}{${a * b}}$, donc $c^2 = ${a * b}$ et $c = ${c}$ (moyenne géométrique de $${a}$ et $${b}$).`
@@ -160,9 +176,9 @@ return this.makeMcq(
 "Soit $f : [a ; b] \\to \\mathbb{R}$ une fonction continue sur le segment $[a ; b]$. Que garantit le théorème des bornes atteintes sur l'ensemble image $f([a ; b])$ ?",
 "$f([a ; b])$ est borné et ses bornes sont atteintes : $\\sup f = \\max f$ et $\\inf f = \\min f$",
 [
-"$f([a ; b])$ est borné, mais ses bornes ne sont jamais atteintes en $a$ ou en $b$",
-"$f([a ; b])$ est un intervalle ouvert $]m ; M[$",
-"La borne supérieure n'est atteinte que si $f$ est dérivable"
+["$f([a ; b])$ est borné, mais ses bornes ne sont jamais atteintes en $a$ ou en $b$", "Teste avec $f(x) = x$ sur $[0 ; 1]$ : en quels points le minimum et le maximum sont-ils atteints ?"],
+["$f([a ; b])$ est un intervalle ouvert $]m ; M[$", "Teste avec $f(x) = x$ sur $[0 ; 1]$ : l'ensemble image contient-il ses bornes ?"],
+["La borne supérieure n'est atteinte que si $f$ est dérivable", "Teste avec $f(x) = 1 - |x|$ sur $[-1 ; 1]$ : $f$ n'est pas dérivable en $0$. Son maximum est-il atteint ?"]
 ],
 "Pense à $x \\mapsto x$ sur $[0 ; 1]$ : son maximum et son minimum sont-ils atteints ? Où ?",
 "Dans la démonstration, on prend une suite $(x_n)$ de $[a ; b]$ telle que $f(x_n) \\to \\sup f$, puis on en extrait une suite convergente (Bolzano-Weierstrass).",
@@ -215,6 +231,21 @@ const s = n < 0 ? '-' : '';
 const num = Math.abs(n) === 1 ? '\\pi' : `${Math.abs(n)}\\pi`;
 return d === 1 ? `${s}${num}` : `${s}\\frac{${num}}{${d}}`;
 },
+_L1CNT_arcMsg(f, v, k) {
+const nom = { arcsin: 'sinus', arccos: 'cosinus', arctan: 'tangente' }[f];
+const itv = { arcsin: '\\left[-\\frac{\\pi}{2} ; \\frac{\\pi}{2}\\right]', arccos: '[0 ; \\pi]', arctan: '\\left]-\\frac{\\pi}{2} ; \\frac{\\pi}{2}\\right[' }[f];
+const T = { arcsin: Math.sin, arccos: Math.cos, arctan: Math.tan }[f];
+const co = { arcsin: Math.cos, arccos: Math.sin, arctan: (x) => 1 / Math.tan(x) }[f];
+const x = v * Math.PI / 12; const y = T(k * Math.PI / 12);
+const eq = (s, t) => Math.abs(s - t) < 1e-9;
+if (f === 'arctan' && ((v % 12) + 12) % 12 === 6) return 'La tangente n\'est pas définie pour cet angle.';
+const le = f === 'arctan' ? 'La tangente' : `Le ${nom}`;
+if (eq(T(x), y) && (f === 'arcsin' ? Math.abs(k) === 6 : f === 'arccos' && (k === 0 || k === 12))) return `Le ${nom} de cet angle a la bonne valeur, mais cet angle est-il dans l'intervalle où $\\${f}$ prend ses valeurs ?`;
+if (eq(T(x), y)) return `${le} de cet angle a la bonne valeur, mais $\\${f}$ ne prend ses valeurs que dans $${itv}$. Cet angle y est-il ?`;
+if (eq(co(x), y)) return f === 'arctan' ? 'La tangente de cet angle est l\'inverse de celle qu\'il faut.' : `C'est le ${f === 'arcsin' ? 'cosinus' : 'sinus'} de cet angle qui a la bonne valeur, pas son ${nom}.`;
+if (eq(T(x), -y)) return `${le} de cet angle est l'opposé de ${f === 'arctan' ? 'celle' : 'celui'} qu'il faut : vérifie les signes.`;
+return `Calcule ${f === 'arctan' ? 'la tangente' : `le ${nom}`} de cet angle et compare avec la valeur entre parenthèses.`;
+},
 _L1CNT_arcValue() {
 const SIN = [['-1', -6], ['-\\frac{\\sqrt{3}}{2}', -4], ['-\\frac{\\sqrt{2}}{2}', -3], ['-\\frac{1}{2}', -2], ['0', 0],
 ['\\frac{1}{2}', 2], ['\\frac{\\sqrt{2}}{2}', 3], ['\\frac{\\sqrt{3}}{2}', 4], ['1', 6]];
@@ -241,7 +272,7 @@ hint1 = '$\\arctan y$ est l\'unique angle $\\theta \\in \\left]-\\frac{\\pi}{2} 
 hint2 = neg ? `$\\arctan$ est impaire : $\\arctan(${y}) = -\\arctan\\left(${absY}\\right)$. Cherche un angle remarquable de tangente $${absY}$.` : `Cherche un angle remarquable de $\\left]-\\frac{\\pi}{2} ; \\frac{\\pi}{2}\\right[$ dont la tangente vaut $${y}$.`;
 sol = `$\\tan\\left(${this._L1piStr(k)}\\right) = ${y}$ et $${this._L1piStr(k)} \\in \\left]-\\frac{\\pi}{2} ; \\frac{\\pi}{2}\\right[$, donc $\\arctan\\left(${y}\\right) = ${this._L1piStr(k)}$.`;
 }
-const d = [other, -k, k + 6, k - 6, k === 0 ? 3 : 2 * k, k + 12].filter((v) => v !== k && v !== 0).map(P);
+const d = [other, -k, k + 6, k - 6, k === 0 ? 3 : 2 * k, k + 12].filter((v) => v !== k && v !== 0).map((v) => [P(v), this._L1CNT_arcMsg(f, v, k)]);
 return this.makeMcq(
 'L1-CNT', 2, 'Valeurs exactes des fonctions trigonométriques réciproques',
 `Calculer $\\${f}$ en un point remarquable`,
@@ -280,7 +311,7 @@ step = `$\\tan$ est $\\pi$-périodique et $${A} = ${this._L1piStr(k)} ${m > 0 ? 
 const trig = { arcsin: 'sin', arccos: 'cos', arctan: 'tan' }[f];
 const itv = { arcsin: '\\left[-\\frac{\\pi}{2} ; \\frac{\\pi}{2}\\right]', arccos: '[0 ; \\pi]', arctan: '\\left]-\\frac{\\pi}{2} ; \\frac{\\pi}{2}\\right[' }[f];
 const P = (v) => `$${this._L1piStr(v)}$`;
-const d = [a, -k, r, 12 - k, k - 12, k + 6, k - 6, k + 3].filter((v) => v !== k && v !== 0).map(P);
+const d = [a, -k, r, 12 - k, k - 12, k + 6, k - 6, k + 3].filter((v) => v !== k && v !== 0).map((v) => [P(v), this._L1CNT_arcMsg(f, v, k)]);
 return this.makeMcq(
 'L1-CNT', 3, 'Composée d\'une fonction trigonométrique et de sa réciproque',
 'Tenir compte de l\'intervalle image de la réciproque',
@@ -370,7 +401,7 @@ for (const [c, v] of T) { if (!c) continue; const a = Math.abs(c), t = v ? (a ==
 return s || '0';
 };
 const exo = (o) => Object.assign({ type: 'exact' }, o);
-const qcm = (o, juste, faux) => { const list = G.shuffle([juste, ...faux]); return Object.assign({ type: 'mcq', options: list, correctIndex: list.indexOf(juste), answer: juste }, o); };
+const qcm = (o, juste, faux, mess) => { const list = G.shuffle([juste, ...faux]); return Object.assign({ type: 'mcq', options: list, correctIndex: list.indexOf(juste), answer: juste }, mess && { explanations: list.map((x) => (x === juste ? '' : mess[faux.indexOf(x)])) }, o); };
 const tire = (tier, familles) => (familles[tier] ? pick(familles[tier])() : null);
 const juger = (o, banque) => {
 const v = G.shuffle(banque.filter((x) => x[1])), f = G.shuffle(banque.filter((x) => !x[1])), k = rnd(1, 3);
@@ -589,6 +620,14 @@ $= ${par(q)} \times ${par(a ** n)} + ${n} \times ${par(p)} \times ${par(a ** (n 
 });
 };
 const CNT_TH = { tvi: 'Le théorème des valeurs intermédiaires', bij: 'Le théorème de la bijection', rolle: 'Le théorème de Rolle', iaf: 'L\'inégalité des accroissements finis', bornes: 'Le théorème des bornes atteintes', conv: 'La position d\'une courbe convexe par rapport à sa tangente' };
+const CNT_MESS = {
+tvi: r`Ce théorème donne un point où une fonction continue prend une valeur donnée. Il ne donne ni unicité, ni inégalité, ni zéro d'une dérivée.`,
+bij: r`Ce théorème donne une solution unique pour une fonction continue et strictement monotone. Est-ce ce que l'on demande ?`,
+rolle: r`Ce théorème donne un zéro de la dérivée, entre deux points où la fonction prend la même valeur. Est-ce ce que l'on cherche ici ?`,
+iaf: r`Cette inégalité majore un écart $|f(x) - f(y)|$ à partir d'une borne sur la dérivée. Est-ce un tel écart que l'on étudie ici ?`,
+bornes: r`Ce théorème dit qu'une fonction continue sur un segment atteint un minimum et un maximum. Cela donne-t-il ce que l'on demande ici ?`,
+conv: r`Cette idée compare une courbe convexe à l'une de ses tangentes. Est-ce une telle comparaison que l'on demande ici ?`
+};
 const theoremeCNT = () => {
 const a = rnd(2, 9), b = rnd(1, a), m = rnd(2, 4);
 const [q, bon, faux, why] = pick([
@@ -607,18 +646,24 @@ statement: r`On veut ${q}.
 
 **Quel résultat permet de conclure le plus directement ?**`,
 hint1: 'Regarde ce que l\'on demande : une existence, une unicité, une majoration, un zéro de la dérivée ?', hint2: 'Le TVI donne une existence, la stricte monotonie donne l\'unicité, une borne sur $f\'$ donne une majoration des écarts.', solution: why
-}, CNT_TH[bon], faux.map((f) => CNT_TH[f]));
+}, CNT_TH[bon], faux.map((f) => CNT_TH[f]), faux.map((f) => CNT_MESS[f]));
 };
 const hypotheseCNT = () => {
 const a = rnd(1, 9), b = rnd(1, 5), TOUT = 'Toutes les hypothèses sont vérifiées';
 const I = `[${a - b} ; ${a + b}]`, J = `]${a - b} ; ${a + b}[`;
-const [th, f, bon, faux, why] = pick([
-[r`le théorème des valeurs intermédiaires entre $${a - b}$ et $${a + b}$ (il existerait $c$ tel que $f(c) = 0$)`, r`la fonction $f(x) = \dfrac{1}{x - ${a}}$, qui vérifie $f(${a - b}) < 0 < f(${a + b})$`, r`$f$ est définie et continue sur $${I}$`, [r`$0$ est compris entre $f(${a - b})$ et $f(${a + b})$`, r`$${I}$ est un intervalle`, TOUT], r`$f$ n'est pas définie en $${a}$, qui appartient à $${I}$. Elle change de signe sans jamais s'annuler.`],
-[r`le théorème de Rolle sur $${I}$ (il existerait $c$ tel que $f'(c) = 0$)`, r`la fonction $f(x) = |x - ${a}|$`, r`$f$ est dérivable sur $${J}$`, [r`$f$ est continue sur $${I}$`, r`$f(${a - b}) = f(${a + b})$`, TOUT], r`$f(${a - b}) = f(${a + b}) = ${b}$ et $f$ est continue, mais elle n'est pas dérivable en $${a}$. Ailleurs, sa dérivée vaut $-1$ ou $1$ : elle ne s'annule pas.`],
-[r`le théorème de Rolle sur $[0 ; ${a}]$ (il existerait $c \in\ ]0 ; ${a}[$ tel que $f'(c) = 0$)`, r`la fonction définie par $f(x) = x$ si $0 \le x < ${a}$ et $f(${a}) = 0$`, r`$f$ est continue sur $[0 ; ${a}]$`, [r`$f$ est dérivable sur $]0 ; ${a}[$`, r`$f(0) = f(${a})$`, TOUT], r`$f(x) \to ${a}$ quand $x$ tend vers $${a}$ par la gauche, alors que $f(${a}) = 0$ : $f$ n'est pas continue en $${a}$. Et $f'(x) = 1$ sur $]0 ; ${a}[$.`],
-[r`le théorème de Rolle sur $[0 ; ${a}]$ (il existerait $c \in\ ]0 ; ${a}[$ tel que $f'(c) = 0$)`, r`la fonction $f(x) = x^3 + ${b}x$`, r`$f(0) = f(${a})$`, [r`$f$ est continue sur $[0 ; ${a}]$`, r`$f$ est dérivable sur $]0 ; ${a}[$`, TOUT], r`$f$ est un polynôme : elle est continue et dérivable partout. Mais $f(0) = 0$ et $f(${a}) = ${a ** 3 + a * b}$. Et $f'(x) = 3x^2 + ${b}$ ne s'annule pas.`],
-[r`le théorème des bornes atteintes sur $]0 ; ${a}]$ (la fonction serait bornée)`, r`la fonction $f(x) = \dfrac{${b}}{x}$`, r`L'ensemble $]0 ; ${a}]$ est un segment`, [r`$f$ est continue sur $]0 ; ${a}]$`, r`$]0 ; ${a}]$ est un intervalle`, TOUT], r`$]0 ; ${a}]$ n'est pas un segment, car $0$ n'y est pas. La fonction est continue, mais tend vers $+\infty$ en $0$ : elle n'est pas bornée.`],
-[r`le résultat « si $f' = 0$ sur un intervalle, alors $f$ est constante »`, r`la fonction définie sur $\mathbb{R}^*$ par $f(x) = ${a}$ si $x > 0$ et $f(x) = -${a}$ si $x < 0$`, r`$f$ est définie sur un intervalle`, [r`$f$ est dérivable en tout point où elle est définie`, r`$f'(x) = 0$ en tout point où $f$ est définie`, TOUT], r`$\mathbb{R}^*$ n'est pas un intervalle : il contient $-1$ et $1$, mais pas $0$. $f$ est constante sur chacun des deux morceaux seulement.`]
+const [th, f, bon, faux, why, mess] = pick([
+[r`le théorème des valeurs intermédiaires entre $${a - b}$ et $${a + b}$ (il existerait $c$ tel que $f(c) = 0$)`, r`la fonction $f(x) = \dfrac{1}{x - ${a}}$, qui vérifie $f(${a - b}) < 0 < f(${a + b})$`, r`$f$ est définie et continue sur $${I}$`, [r`$0$ est compris entre $f(${a - b})$ et $f(${a + b})$`, r`$${I}$ est un intervalle`, TOUT], r`$f$ n'est pas définie en $${a}$, qui appartient à $${I}$. Elle change de signe sans jamais s'annuler.`,
+[r`L'énoncé donne $f(${a - b}) < 0 < f(${a + b})$ : cette hypothèse est vérifiée.`, r`$${I}$ contient tous les réels compris entre ses bornes : c'est bien un intervalle. Cette hypothèse est vérifiée.`]],
+[r`le théorème de Rolle sur $${I}$ (il existerait $c$ tel que $f'(c) = 0$)`, r`la fonction $f(x) = |x - ${a}|$`, r`$f$ est dérivable sur $${J}$`, [r`$f$ est continue sur $${I}$`, r`$f(${a - b}) = f(${a + b})$`, TOUT], r`$f(${a - b}) = f(${a + b}) = ${b}$ et $f$ est continue, mais elle n'est pas dérivable en $${a}$. Ailleurs, sa dérivée vaut $-1$ ou $1$ : elle ne s'annule pas.`,
+[r`La valeur absolue est continue sur $\mathbb{R}$, donc $f$ l'est sur $${I}$ : cette hypothèse est vérifiée.`, r`Calcule ces deux valeurs : elles sont égales à $${b}$ toutes les deux. Cette hypothèse est vérifiée.`]],
+[r`le théorème de Rolle sur $[0 ; ${a}]$ (il existerait $c \in\ ]0 ; ${a}[$ tel que $f'(c) = 0$)`, r`la fonction définie par $f(x) = x$ si $0 \le x < ${a}$ et $f(${a}) = 0$`, r`$f$ est continue sur $[0 ; ${a}]$`, [r`$f$ est dérivable sur $]0 ; ${a}[$`, r`$f(0) = f(${a})$`, TOUT], r`$f(x) \to ${a}$ quand $x$ tend vers $${a}$ par la gauche, alors que $f(${a}) = 0$ : $f$ n'est pas continue en $${a}$. Et $f'(x) = 1$ sur $]0 ; ${a}[$.`,
+[r`Sur $]0 ; ${a}[$, $f(x) = x$ : la fonction y est bien dérivable, de dérivée $1$.`, r`$f(0) = 0$ et l'énoncé donne $f(${a}) = 0$ : cette hypothèse est vérifiée.`]],
+[r`le théorème de Rolle sur $[0 ; ${a}]$ (il existerait $c \in\ ]0 ; ${a}[$ tel que $f'(c) = 0$)`, r`la fonction $f(x) = x^3 + ${b}x$`, r`$f(0) = f(${a})$`, [r`$f$ est continue sur $[0 ; ${a}]$`, r`$f$ est dérivable sur $]0 ; ${a}[$`, TOUT], r`$f$ est un polynôme : elle est continue et dérivable partout. Mais $f(0) = 0$ et $f(${a}) = ${a ** 3 + a * b}$. Et $f'(x) = 3x^2 + ${b}$ ne s'annule pas.`,
+[r`$f$ est un polynôme : elle est continue partout. Cette hypothèse est vérifiée.`, r`$f$ est un polynôme : elle est dérivable partout. Cette hypothèse est vérifiée.`]],
+[r`le théorème des bornes atteintes sur $]0 ; ${a}]$ (la fonction serait bornée)`, r`la fonction $f(x) = \dfrac{${b}}{x}$`, r`L'ensemble $]0 ; ${a}]$ est un segment`, [r`$f$ est continue sur $]0 ; ${a}]$`, r`$]0 ; ${a}]$ est un intervalle`, TOUT], r`$]0 ; ${a}]$ n'est pas un segment, car $0$ n'y est pas. La fonction est continue, mais tend vers $+\infty$ en $0$ : elle n'est pas bornée.`,
+[r`$f$ est un quotient dont le dénominateur ne s'annule pas sur $]0 ; ${a}]$ : elle y est continue.`, r`$]0 ; ${a}]$ contient tous les réels compris entre deux de ses points : c'est un intervalle. Cette hypothèse est vérifiée.`]],
+[r`le résultat « si $f' = 0$ sur un intervalle, alors $f$ est constante »`, r`la fonction définie sur $\mathbb{R}^*$ par $f(x) = ${a}$ si $x > 0$ et $f(x) = -${a}$ si $x < 0$`, r`$f$ est définie sur un intervalle`, [r`$f$ est dérivable en tout point où elle est définie`, r`$f'(x) = 0$ en tout point où $f$ est définie`, TOUT], r`$\mathbb{R}^*$ n'est pas un intervalle : il contient $-1$ et $1$, mais pas $0$. $f$ est constante sur chacun des deux morceaux seulement.`,
+[r`Autour de chaque réel non nul, $f$ est constante : elle y est donc dérivable. Cette hypothèse est vérifiée.`, r`Autour de chaque réel non nul, $f$ est constante : sa dérivée y est nulle. Cette hypothèse est vérifiée.`]]
 ]);
 return qcm({
 title: 'Quelle hypothèse n\'est pas vérifiée ?', skill: 'Vérifier les hypothèses d\'un théorème',
@@ -626,7 +671,7 @@ statement: r`On voudrait appliquer ${th} à ${f}. La conclusion est pourtant fau
 
 **Quelle hypothèse n'est pas vérifiée ?**`,
 hint1: 'Écris l\'énoncé complet du théorème, puis teste chaque hypothèse sur la fonction.', hint2: 'Trace rapidement l\'allure de la courbe : où pose-t-elle problème ?', solution: why
-}, bon, faux);
+}, bon, faux, [...mess, r`Si toutes les hypothèses étaient vérifiées, la conclusion du théorème serait vraie. Or l'énoncé dit qu'elle est fausse.`]);
 };
 const erreurCNT = () => {
 const a = rnd(2, 6), b = rnd(1, 9, [a]);
@@ -812,4 +857,4 @@ return tire(tier, {
 const D = r`\displaystyle\int`;
 const borne = (b) => (b === 1 ? r`{\,1}` : `{${b}}`);
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["L1-CNT"] = "c3305a";
+(window.MathsChapitres = window.MathsChapitres || {})["L1-CNT"] = "93d97c";

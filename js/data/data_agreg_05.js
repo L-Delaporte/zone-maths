@@ -909,6 +909,29 @@ Donc $b(3a^2 - 2b^2) = 1$, d'où $b = \pm 1$. Si $b = 1$, $3a^2 = 3$ et $a = \pm
   ];
 
   (window.MATHS_COURSES = window.MATHS_COURSES || {})[id] = COURSE;
+  // ----- Explication de chaque choix faux, dans l'ordre des options (la première est la bonne) -----
+  const POURQUOI = {
+    2: [
+      r`Le quotient $\mathbb{Z}[X]/(X)$ est isomorphe à $\mathbb{Z}$ : est-ce un corps ?`,
+      r`Le quotient est $(\mathbb{Z}/3\mathbb{Z})[X]$ : $X$ y est-il inversible ?`,
+      r`Le quotient est $\mathbb{Z}[i]$ : il est intègre, mais $2$ y est-il inversible ?`
+    ],
+    6: [
+      r`Dans $\mathbb{Z}$, $2$ est bien irréductible, mais $\mathbb{Z}/2\mathbb{Z}$ est un corps : que dire de l'idéal $(2)$ ?`,
+      r`Dans cet anneau, $2 = (1 + i)(1 - i)$, et ces deux facteurs ne sont pas inversibles : $2$ y est-il irréductible ?`,
+      r`Dans cet anneau, $2 = -(i\sqrt 2)^2$, et $i\sqrt 2$ n'est pas inversible : $2$ y est-il irréductible ?`
+    ],
+    9: [
+      r`Modulo $8$, les classes de $3$, $5$ et $7$ sont toutes d'ordre $2$. Combien un groupe cyclique a-t-il d'éléments d'ordre $2$, au plus ?`,
+      r`Modulo $15$, les classes de $4$ et $11$ sont toutes deux d'ordre $2$. Est-ce possible dans un groupe cyclique ?`,
+      r`Modulo $12$, les classes de $5$ et $7$ sont toutes deux d'ordre $2$. Est-ce possible dans un groupe cyclique ?`
+    ]
+  };
+  EXERCISES.forEach((e) => {
+    const m = POURQUOI[+e.id.slice(id.length + 1)];
+    if (m) e.explanations = ['', ...m];
+  });
+
   (window.MATHS_EXERCISES = window.MATHS_EXERCISES || {})[id] = EXERCISES;
   (window.MATHS_DS_BANK = window.MATHS_DS_BANK || {})[id] = DS;
 })();

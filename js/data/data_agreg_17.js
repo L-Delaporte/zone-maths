@@ -787,6 +787,29 @@ La norme $\|h_n\|_q$ étant finie et $q - \frac qp = 1$, on obtient $\|h_n\|_q \
   ];
 
   (window.MATHS_COURSES = window.MATHS_COURSES || {})[id] = COURSE;
+  // ----- Explication de chaque choix faux, dans l'ordre des options (la première est la bonne) -----
+  const POURQUOI = {
+    2: [
+      r`En $+\infty$, cette fonction est équivalente à $\frac1t$ : est-elle intégrable sur $[1 ; +\infty[$ ?`,
+      r`Son intégrale converge, mais « intégrable » demande que l'intégrale de la valeur absolue soit finie.`,
+      r`En $0$, il n'y a pas de difficulté. En $+\infty$, à quelle fonction simple celle-ci est-elle équivalente ?`
+    ],
+    6: [
+      r`Cette fonction dépend de $n$ : une fonction dominante doit être la même pour toutes les valeurs de $n$.`,
+      r`En $0$, cette fonction est équivalente à $\frac1t$ : est-elle intégrable ?`,
+      r`Cette fonction n'est intégrable ni en $0$, ni en $+\infty$. Cherchez une majoration de $|n\sin(t/n)|$ qui ne dépende pas de $n$.`
+    ],
+    11: [
+      r`Testez $f_n = \sqrt n\,\mathbf{1}_{]0 ; 1/n[}$ : quelle est sa limite presque partout, et que vaut sa norme dans $L^2$ ?`,
+      r`L'intervalle est de mesure finie : séparez les points où $|f_n - f| \leq M$ des autres. Que donne la borne dans $L^2$ sur la seconde partie ?`,
+      r`Appliquez le lemme de Fatou à la suite $(|f_n|^2)$.`
+    ]
+  };
+  EXERCISES.forEach((e) => {
+    const m = POURQUOI[+e.id.slice(id.length + 1)];
+    if (m) e.explanations = ['', ...m];
+  });
+
   (window.MATHS_EXERCISES = window.MATHS_EXERCISES || {})[id] = EXERCISES;
   (window.MATHS_DS_BANK = window.MATHS_DS_BANK || {})[id] = DS;
 })();

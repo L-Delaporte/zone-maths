@@ -239,11 +239,19 @@ Le membre de droite s'annule pour $${t0 ? `t - ${t0}` : 't'} = ${ff(1, den)}$ : 
 const natureOrigine = () => {
 const cible = pick(NATURES); let M;
 do { M = [[rnd(-6, 6), rnd(-5, 5)], [rnd(-5, 5), rnd(-6, 6)]]; } while (nature(M) !== cible || !M[0][1] || !M[1][0]);
-const t = tr(M), d = det(M), D = t * t - 4 * d;
+const t = tr(M), d = det(M), D = t * t - 4 * d, autres = melange(NATURES.filter((n) => n !== cible)).slice(0, 3);
 return qcm({
 title: 'Nature de l\'origine', skill: 'Classer un système linéaire plan',
 statement: r`Quelle est la nature de l'origine pour le système ${sysM(M)} ?`,
-options: [cible, ...melange(NATURES.filter((n) => n !== cible)).slice(0, 3)],
+options: [cible, ...autres],
+explanations: ['', ...autres.map((n) => {
+const foyer = /foyer/.test(n);
+if (n === 'Un col') return r`Un col demande un déterminant strictement négatif, pour avoir des valeurs propres de signes contraires. Il vaut ici $${d}$.`;
+if (n === 'Un centre') return t ? r`Un centre demande des valeurs propres imaginaires pures, donc une trace nulle. Elle vaut ici $${t}$.` : r`La trace est nulle, mais cela ne suffit pas pour un centre : le déterminant doit être positif, et il vaut $${d}$.`;
+if (d < 0 && !foyer) return r`Un nœud demande deux valeurs propres réelles de même signe, donc un déterminant positif. Il vaut ici $${d}$.`;
+if (foyer ? D > 0 : D < 0) return r`Un ${foyer ? 'foyer' : 'nœud'} demande des valeurs propres ${foyer ? 'non réelles' : 'réelles'}, donc $\tau^2 - 4\delta ${foyer ? '< 0' : '> 0'}$. Cette quantité vaut ici $${D}$.`;
+return t ? r`La stabilité dépend du signe de la trace, qui vaut ici $${t}$. Les solutions s'approchent-elles de l'origine, ou s'en éloignent-elles ?` : r`Pour un foyer, la partie réelle des valeurs propres n'est pas nulle : les orbites sont des spirales. Que vaut ici la trace ?`;
+})],
 hint1: r`Calcule la trace $\tau$ et le déterminant $\delta$ de la matrice du système.`,
 hint2: r`Commence par le signe de $\delta$. S'il est positif, compare $\tau^2$ à $4\delta$, puis regarde le signe de $\tau$.`,
 solution: r`La matrice est $A = ${mat(M)}$, avec $\tau = ${t}$ et $\delta = ${d}$.
@@ -296,6 +304,8 @@ return qcm({
 title: 'Reconnaître un système à son portrait de phase', skill: 'Relier un portrait de phase à une matrice',
 statement: r`Voici quelques orbites d'un système linéaire $X' = AX$, avec leur sens de parcours. Le point central est l'origine.${svg(306, 300, label, body)}**Quel est ce système ?**`,
 options: [M, opp, ...autres.slice(0, 2)].map(sysM),
+explanations: ['', r`Ce système a les mêmes orbites, mais regarde le sens des flèches : en $(1 ; 0)$, sa vitesse serait $(${opp[0][0]} ; ${opp[1][0]})$.`,
+...autres.slice(0, 2).map((A) => r`Avec ce système, la vitesse serait $(${A[0][0]} ; ${A[1][0]})$ en $(1 ; 0)$ et $(${A[0][1]} ; ${A[1][1]})$ en $(0 ; 1)$. Compare avec la direction des courbes et le sens des flèches.`)],
 hint1: r`Quelle est la nature de l'origine : nœud, col, foyer ou centre ? Les flèches s'en approchent-elles ou s'en éloignent-elles ?`,
 hint2: r`Teste la vitesse en un point simple : en $(1 ; 0)$, le vecteur $(x' ; y')$ est formé des coefficients de $x$ dans les deux équations.`,
 solution: r`**Nature.** Sur la figure, l'origine est ${n.toLowerCase()}. Pour le système ${sysM(M)}, la trace est $${tr(M)}$ et le déterminant est $${det(M)}$ : c'est cohérent.
@@ -859,4 +869,4 @@ return tire(tier, {
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["L3-EDQ"] = "134da7";
+(window.MathsChapitres = window.MathsChapitres || {})["L3-EDQ"] = "5b0c22";

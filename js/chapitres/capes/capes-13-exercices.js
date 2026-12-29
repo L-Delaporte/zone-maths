@@ -126,7 +126,7 @@ const b = pick(banque);
 return qcm({
 title: 'Hypothèse manquante', skill: 'Énoncer les hypothèses exactes d\'un théorème',
 statement: `**On sait :** ${b.s}\n\n**On voudrait conclure :** ${b.c}\n\n**Quelle hypothèse suffit-il d'ajouter pour pouvoir conclure ?**`,
-options: b.h, hint1: indice, hint2: indice2, solution: `L'hypothèse à ajouter est : ${b.h[0]}\n\n${b.p}`
+options: b.h, explanations: b.f && ['', ...b.f], hint1: indice, hint2: indice2, solution: `L'hypothèse à ajouter est : ${b.h[0]}\n\n${b.p}`
 });
 };
 const refuter = (banque, indice, indice2) => {
@@ -134,7 +134,7 @@ const b = pick(banque);
 return qcm({
 title: 'Choisir un contre-exemple', skill: 'Réfuter une affirmation par un contre-exemple',
 statement: `Un étudiant affirme : « ${b.a} »\n\nC'est faux. **Quel exemple le prouve ?**`,
-options: b.o, hint1: indice, hint2: indice2, solution: `Le contre-exemple est : ${b.o[0]}\n\n${b.p}`
+options: b.o, explanations: b.f && ['', ...b.f], hint1: indice, hint2: indice2, solution: `Le contre-exemple est : ${b.o[0]}\n\n${b.p}`
 });
 };
 const critique = (o) => exo(Object.assign({
@@ -349,16 +349,56 @@ La proportion de tests positifs ($${nb(pt)}$) n'est donc pas la proportion de pe
 });
 };
 const pbManque = () => manque([
-{ s: r`$A$ et $B$ sont deux événements de probabilité strictement positive.`, c: r`$P(A \cap B) = P(A)P(B)$.`, h: [r`$A$ et $B$ sont indépendants.`, r`$A$ et $B$ sont incompatibles.`, r`$A \cup B$ est l'univers.`, r`$P(A) = P(B)$`], p: r`C'est la définition de l'indépendance. Si $A$ et $B$ sont incompatibles, $P(A \cap B) = 0$ alors que $P(A)P(B) > 0$.` },
-{ s: r`$A_1, A_2, A_3$ sont trois événements de probabilité non nulle, et leur réunion est l'univers.`, c: r`Pour tout événement $B$ : $P(B) = \sum_{i=1}^{3} P(A_i)P_{A_i}(B)$.`, h: [r`$A_1$, $A_2$ et $A_3$ sont deux à deux incompatibles.`, r`$A_1$, $A_2$ et $A_3$ sont deux à deux indépendants.`, r`$A_1$, $A_2$ et $A_3$ ont la même probabilité.`, r`$B$ est inclus dans $A_1$.`], p: r`Il faut un système complet d'événements : la réunion est l'univers, **et** les événements sont deux à deux incompatibles. Sinon, certaines issues sont comptées plusieurs fois.` },
-{ s: r`$A$ et $B$ sont deux événements de probabilité strictement positive.`, c: r`$P_A(B) = P_B(A)$.`, h: [r`$P(A) = P(B)$`, r`$A$ et $B$ sont indépendants.`, r`$A \cup B$ est l'univers.`, r`$A$ est inclus dans $B$.`], p: r`$P_A(B) = \frac{P(A \cap B)}{P(A)}$ et $P_B(A) = \frac{P(A \cap B)}{P(B)}$ : l'égalité est vraie si $P(A) = P(B)$. Si $A$ et $B$ sont indépendants, ces deux nombres valent $P(B)$ et $P(A)$, en général différents.` },
-{ s: r`$X$ compte les succès dans $n$ répétitions d'une épreuve de Bernoulli de paramètre $p$.`, c: r`$X$ suit la loi binomiale $\mathcal{B}(n ; p)$.`, h: [r`Les répétitions sont indépendantes.`, r`$n$ est grand.`, r`$p = \frac{1}{2}$`, r`Au moins un succès est obtenu.`], p: r`Il faut citer les trois points : $n$ répétitions, identiques, **indépendantes**. Des tirages sans remise sont des épreuves de même paramètre, mais pas indépendantes.` }
+{ s: r`$A$ et $B$ sont deux événements de probabilité strictement positive.`, c: r`$P(A \cap B) = P(A)P(B)$.`, h: [r`$A$ et $B$ sont indépendants.`, r`$A$ et $B$ sont incompatibles.`, r`$A \cup B$ est l'univers.`, r`$P(A) = P(B)$`],
+f: [
+r`Si $A$ et $B$ sont incompatibles, $P(A \cap B) = 0$, alors que $P(A)P(B) > 0$.`,
+r`Prenez un dé, $A$ « au plus $4$ » et $B$ « au moins $3$ » : $P(A \cap B) = \frac{1}{3}$ et $P(A)P(B) = \frac{4}{9}$.`,
+r`Avec $B = A$ et $P(A) = \frac{1}{2}$, $P(A \cap B) = \frac{1}{2}$ et $P(A)P(B) = \frac{1}{4}$.`
+], p: r`C'est la définition de l'indépendance. Si $A$ et $B$ sont incompatibles, $P(A \cap B) = 0$ alors que $P(A)P(B) > 0$.` },
+{ s: r`$A_1, A_2, A_3$ sont trois événements de probabilité non nulle, et leur réunion est l'univers.`, c: r`Pour tout événement $B$ : $P(B) = \sum_{i=1}^{3} P(A_i)P_{A_i}(B)$.`, h: [r`$A_1$, $A_2$ et $A_3$ sont deux à deux incompatibles.`, r`$A_1$, $A_2$ et $A_3$ sont deux à deux indépendants.`, r`$A_1$, $A_2$ et $A_3$ ont la même probabilité.`, r`$B$ est inclus dans $A_1$.`],
+f: [
+r`Des événements indépendants de probabilité non nulle ont des issues communes : elles seraient comptées plusieurs fois.`,
+r`L'égalité des probabilités n'empêche pas les $A_i$ d'avoir des issues communes, qui seraient comptées plusieurs fois.`,
+r`Même si $B$ est inclus dans $A_1$, une partie de $B$ peut aussi être dans $A_2$ : elle serait comptée deux fois.`
+], p: r`Il faut un système complet d'événements : la réunion est l'univers, **et** les événements sont deux à deux incompatibles. Sinon, certaines issues sont comptées plusieurs fois.` },
+{ s: r`$A$ et $B$ sont deux événements de probabilité strictement positive.`, c: r`$P_A(B) = P_B(A)$.`, h: [r`$P(A) = P(B)$`, r`$A$ et $B$ sont indépendants.`, r`$A \cup B$ est l'univers.`, r`$A$ est inclus dans $B$.`],
+f: [
+r`Si $A$ et $B$ sont indépendants, $P_A(B) = P(B)$ et $P_B(A) = P(A)$ : ces deux nombres peuvent être différents.`,
+r`Avec un dé, $A$ « au plus $5$ » et $B$ « au moins $4$ », $P_A(B) = \frac{2}{5}$ et $P_B(A) = \frac{2}{3}$.`,
+r`Si $A$ est inclus dans $B$, $P_A(B) = 1$, mais $P_B(A)$ est en général plus petit.`
+], p: r`$P_A(B) = \frac{P(A \cap B)}{P(A)}$ et $P_B(A) = \frac{P(A \cap B)}{P(B)}$ : l'égalité est vraie si $P(A) = P(B)$. Si $A$ et $B$ sont indépendants, ces deux nombres valent $P(B)$ et $P(A)$, en général différents.` },
+{ s: r`$X$ compte les succès dans $n$ répétitions d'une épreuve de Bernoulli de paramètre $p$.`, c: r`$X$ suit la loi binomiale $\mathcal{B}(n ; p)$.`, h: [r`Les répétitions sont indépendantes.`, r`$n$ est grand.`, r`$p = \frac{1}{2}$`, r`Au moins un succès est obtenu.`],
+f: [
+r`Un grand nombre de tirages sans remise reste un cas où les épreuves s'influencent : la loi n'est pas binomiale.`,
+r`La loi binomiale existe pour tout $p$ : cette valeur particulière n'apporte rien. Quel lien y a-t-il entre les épreuves ?`,
+r`Au contraire, une variable binomiale peut valoir $0$. Citez les conditions sur les répétitions.`
+], p: r`Il faut citer les trois points : $n$ répétitions, identiques, **indépendantes**. Des tirages sans remise sont des épreuves de même paramètre, mais pas indépendantes.` }
 ], 'Écrire la définition ou le théorème complet, puis repérer ce qui manque.', 'Tester avec un lancer de dé équilibré et des événements simples.');
 const pbRefuter = () => refuter([
-{ a: 'Deux événements incompatibles sont indépendants.', o: [r`Un dé équilibré : $A$ « obtenir $1$ », $B$ « obtenir $2$ »`, r`Un dé équilibré : $A$ « obtenir un nombre pair », $B$ « obtenir un multiple de $3$ »`, r`Un dé équilibré : $A$ « obtenir $7$ », $B$ « obtenir $1$ »`, r`Un dé équilibré : $A$ « obtenir au moins $3$ », $B$ « obtenir un nombre pair »`], p: r`$P(A \cap B) = 0$ et $P(A)P(B) = \frac{1}{36}$. Quand $A$ est « obtenir $7$ », événement impossible, les deux membres sont nuls. Dans les deux autres cas, les événements ne sont pas incompatibles.` },
-{ a: 'Pour tous événements A et B de probabilité non nulle, la probabilité de B sachant A est égale à celle de A sachant B.', o: [r`Un dé équilibré : $A$ « obtenir $6$ », $B$ « obtenir un nombre pair »`, r`Un dé équilibré : $A$ « obtenir un nombre pair », $B$ « obtenir au plus $3$ »`, r`Un dé équilibré : $A$ « obtenir $1$ », $B$ « obtenir $2$ »`, r`Un dé équilibré : $A$ « obtenir au moins $5$ », $B$ « obtenir un multiple de $3$ »`], p: r`$P_A(B) = 1$, car $6$ est pair, et $P_B(A) = \frac{1}{3}$. Dans les trois autres cas, $P(A) = P(B)$ : les deux probabilités sont égales.` },
-{ a: 'Si deux événements ont la même probabilité, ils sont égaux.', o: [r`Un dé équilibré : $A$ « obtenir un nombre pair », $B$ « obtenir un nombre impair »`, r`Un dé équilibré : $A$ « obtenir $6$ », $B$ « obtenir un nombre pair »`, r`Un dé équilibré : $A$ « obtenir au moins $5$ », $B$ « obtenir $5$ ou $6$ »`, r`Un dé équilibré : $A$ « obtenir au plus $2$ », $B$ « obtenir au plus $3$ »`], p: r`Ces deux événements ont la probabilité $\frac{1}{2}$ et n'ont aucune issue commune. « Obtenir au moins $5$ » et « obtenir $5$ ou $6$ » sont le même événement.` },
-{ a: 'Connaître la réalisation de A augmente toujours la probabilité de B.', o: [r`Un dé équilibré : $A$ « obtenir un nombre impair », $B$ « obtenir $6$ »`, r`Un dé équilibré : $A$ « obtenir un nombre pair », $B$ « obtenir $6$ »`, r`Un dé équilibré : $A$ « obtenir au moins $4$ », $B$ « obtenir au moins $5$ »`, r`Un dé équilibré : $A$ « obtenir au plus $2$ », $B$ « obtenir $1$ »`], p: r`$P_A(B) = 0$ et $P(B) = \frac{1}{6}$ : la probabilité diminue. Dans les autres cas, elle passe de $\frac{1}{6}$ à $\frac{1}{3}$, de $\frac{1}{3}$ à $\frac{2}{3}$ et de $\frac{1}{6}$ à $\frac{1}{2}$.` }
+{ a: 'Deux événements incompatibles sont indépendants.', o: [r`Un dé équilibré : $A$ « obtenir $1$ », $B$ « obtenir $2$ »`, r`Un dé équilibré : $A$ « obtenir un nombre pair », $B$ « obtenir un multiple de $3$ »`, r`Un dé équilibré : $A$ « obtenir $7$ », $B$ « obtenir $1$ »`, r`Un dé équilibré : $A$ « obtenir au moins $3$ », $B$ « obtenir un nombre pair »`],
+f: [
+r`Le nombre $6$ réalise les deux événements : ils ne sont pas incompatibles.`,
+r`$A$ est impossible : $P(A \cap B)$ et $P(A)P(B)$ sont nuls tous les deux, donc l'affirmation est vérifiée.`,
+r`Les nombres $4$ et $6$ réalisent les deux événements : ils ne sont pas incompatibles.`
+], p: r`$P(A \cap B) = 0$ et $P(A)P(B) = \frac{1}{36}$. Quand $A$ est « obtenir $7$ », événement impossible, les deux membres sont nuls. Dans les deux autres cas, les événements ne sont pas incompatibles.` },
+{ a: 'Pour tous événements A et B de probabilité non nulle, la probabilité de B sachant A est égale à celle de A sachant B.', o: [r`Un dé équilibré : $A$ « obtenir $6$ », $B$ « obtenir un nombre pair »`, r`Un dé équilibré : $A$ « obtenir un nombre pair », $B$ « obtenir au plus $3$ »`, r`Un dé équilibré : $A$ « obtenir $1$ », $B$ « obtenir $2$ »`, r`Un dé équilibré : $A$ « obtenir au moins $5$ », $B$ « obtenir un multiple de $3$ »`],
+f: [
+r`$P(A) = P(B) = \frac{1}{2}$ : les deux probabilités conditionnelles sont égales, à $\frac{1}{3}$.`,
+r`Les événements sont incompatibles : les deux probabilités conditionnelles sont nulles, donc égales.`,
+r`$P(A) = P(B) = \frac{1}{3}$ : les deux probabilités conditionnelles sont égales, à $\frac{1}{2}$.`
+], p: r`$P_A(B) = 1$, car $6$ est pair, et $P_B(A) = \frac{1}{3}$. Dans les trois autres cas, $P(A) = P(B)$ : les deux probabilités sont égales.` },
+{ a: 'Si deux événements ont la même probabilité, ils sont égaux.', o: [r`Un dé équilibré : $A$ « obtenir un nombre pair », $B$ « obtenir un nombre impair »`, r`Un dé équilibré : $A$ « obtenir $6$ », $B$ « obtenir un nombre pair »`, r`Un dé équilibré : $A$ « obtenir au moins $5$ », $B$ « obtenir $5$ ou $6$ »`, r`Un dé équilibré : $A$ « obtenir au plus $2$ », $B$ « obtenir au plus $3$ »`],
+f: [
+r`Les probabilités sont $\frac{1}{6}$ et $\frac{1}{2}$ : l'hypothèse n'est pas vérifiée.`,
+r`Ces deux phrases décrivent le même événement, $\{5 ; 6\}$ : l'affirmation est vérifiée.`,
+r`Les probabilités sont $\frac{1}{3}$ et $\frac{1}{2}$ : l'hypothèse n'est pas vérifiée.`
+], p: r`Ces deux événements ont la probabilité $\frac{1}{2}$ et n'ont aucune issue commune. « Obtenir au moins $5$ » et « obtenir $5$ ou $6$ » sont le même événement.` },
+{ a: 'Connaître la réalisation de A augmente toujours la probabilité de B.', o: [r`Un dé équilibré : $A$ « obtenir un nombre impair », $B$ « obtenir $6$ »`, r`Un dé équilibré : $A$ « obtenir un nombre pair », $B$ « obtenir $6$ »`, r`Un dé équilibré : $A$ « obtenir au moins $4$ », $B$ « obtenir au moins $5$ »`, r`Un dé équilibré : $A$ « obtenir au plus $2$ », $B$ « obtenir $1$ »`],
+f: [
+r`La probabilité passe de $\frac{1}{6}$ à $\frac{1}{3}$ : elle augmente, comme le dit l'affirmation.`,
+r`La probabilité passe de $\frac{1}{3}$ à $\frac{2}{3}$ : elle augmente, comme le dit l'affirmation.`,
+r`La probabilité passe de $\frac{1}{6}$ à $\frac{1}{2}$ : elle augmente, comme le dit l'affirmation.`
+], p: r`$P_A(B) = 0$ et $P(B) = \frac{1}{6}$ : la probabilité diminue. Dans les autres cas, elle passe de $\frac{1}{6}$ à $\frac{1}{3}$, de $\frac{1}{3}$ à $\frac{2}{3}$ et de $\frac{1}{6}$ à $\frac{1}{2}$.` }
 ], 'Écrire la liste des issues de chaque événement.', r`Sur un dé équilibré, $P_A(B)$ est la proportion d'issues de $A$ qui sont aussi dans $B$.`);
 const pbJuger = (n) => juger({
 titre: 'Conditionnement et indépendance : juger des affirmations', sujet: r`$A$ et $B$ sont deux événements tels que $0 < P(A) < 1$ et $0 < P(B) < 1$.`, indice: 'Tester sur un dé équilibré.', indice2: r`$P_A(B) = \frac{P(A \cap B)}{P(A)}$. L'application $B \mapsto P_A(B)$ est une probabilité.`
@@ -404,4 +444,4 @@ return tire(tier, {
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["capes-13"] = "7dd8b0";
+(window.MathsChapitres = window.MathsChapitres || {})["capes-13"] = "4a2ea8";

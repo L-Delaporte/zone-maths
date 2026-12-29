@@ -33,7 +33,12 @@ return this.makeMcq('L2-DET', 2, 'Déterminant 3x3',
 "Développer un déterminant d'ordre 3 selon une ligne",
 `Calculer le déterminant de la matrice $A = ${this._L2_pm(M)}$.`,
 `$\\det(A) = ${det}$`,
-[`$\\det(A) = ${a * m1 + b * m2 + c * m3}$`, `$\\det(A) = ${-det}$`, `$\\det(A) = ${pos}$`, `$\\det(A) = ${det + 1}$`, `$\\det(A) = ${det - 2}$`],
+[
+[`$\\det(A) = ${a * m1 + b * m2 + c * m3}$`, 'Les trois produits ont été ajoutés. Dans le développement selon la première ligne, les signes alternent.'],
+[`$\\det(A) = ${-det}$`, 'Reprendre l\'alternance des signes : par quel signe commence le développement selon la première ligne ?'],
+[`$\\det(A) = ${pos}$`, 'Ce sont les trois produits comptés positivement dans la règle de Sarrus. Il en reste trois autres à prendre en compte.'],
+...[det + 1, det - 2].map((x) => [`$\\det(A) = ${x}$`, 'Recalculer séparément les trois déterminants $2 \\times 2$, puis leur somme avec les signes alternés.'])
+],
 'Développe selon la première ligne en alternant les signes $+, -, +$.',
 'Chaque coefficient de la ligne est multiplié par le déterminant $2 \\times 2$ obtenu en supprimant sa ligne et sa colonne (règle de Sarrus possible aussi).',
 `En développant selon la première ligne : $\\det(A) = ${[[a, m1, '+'], [b, m2, '-'], [c, m3, '+']].filter(([x]) => x !== 0).map(([x, m, sg], j) => { const cx = sg === '-' ? -x : x; return `${j === 0 ? (cx < 0 ? '-' : '') : (cx < 0 ? '- ' : '+ ')}${Math.abs(x)} \\times ${P(m)}`; }).join(' ') || '0'} = ${det}$.`
@@ -91,11 +96,16 @@ do { c = [this.randInt(-4, 4), this.randInt(-4, 4), this.randInt(-4, 4)]; } whil
 const u = [this.randInt(-3, 4), this.randInt(-3, 4), this.randInt(-3, 4)];
 const val = c[0] * u[0] + c[1] * u[1] + c[2] * u[2];
 const phi = this.poly([[c[0], 'e_1^*'], [c[1], 'e_2^*'], [c[2], 'e_3^*']]);
-return this.makeMcq('L2-DUA', 1, "Évaluation d'une forme linéaire",
+return this._mcqMots("Recalcule un par un les produits d'un coefficient de $\\varphi$ par la coordonnée correspondante de $u$.", 'L2-DUA', 1, "Évaluation d'une forme linéaire",
 'Utiliser les formes coordonnées de la base duale',
 `Dans $\\mathbb{R}^3$ muni de la base canonique $(e_1, e_2, e_3)$ et de sa base duale $(e_1^*, e_2^*, e_3^*)$, on pose $\\varphi = ${phi}$. Calculer $\\varphi(u)$ pour $u = ${this._L2_tuple(u)}$.`,
 `$\\varphi(u) = ${val}$`,
-[`$\\varphi(u) = ${-val}$`, `$\\varphi(u) = ${c[0] + c[1] + c[2] + u[0] + u[1] + u[2]}$`, `$\\varphi(u) = ${c[0] * u[2] + c[1] * u[1] + c[2] * u[0]}$`, `$\\varphi(u) = ${val + 1}$`],
+[
+[`$\\varphi(u) = ${-val}$`, "Reprends les signes de chaque produit, coefficient de $\\varphi$ par coordonnée de $u$, avant d'additionner."],
+[`$\\varphi(u) = ${c[0] + c[1] + c[2] + u[0] + u[1] + u[2]}$`, "Tu as additionné les coefficients de $\\varphi$ et les coordonnées de $u$. Que fait $e_1^*(u)$ : quel nombre donne-t-il, et par quoi est-il multiplié ?"],
+[`$\\varphi(u) = ${c[0] * u[2] + c[1] * u[1] + c[2] * u[0]}$`, "Les coordonnées de $u$ ont été prises dans l'ordre inverse. Quelle coordonnée donne $e_1^*(u)$ ?"],
+[`$\\varphi(u) = ${val + 1}$`, "Recalcule un par un les produits d'un coefficient de $\\varphi$ par la coordonnée correspondante de $u$."]
+],
 '$e_i^*(u)$ est la $i$-ème coordonnée de $u$.',
 '$\\varphi(x, y, z) = ' + this.poly([[c[0], 'x'], [c[1], 'y'], [c[2], 'z']]) + '$.',
 `$\\varphi(u) = ${c.map((x, i) => [x, i]).filter(([x]) => x !== 0).map(([x, i], j) => `${j === 0 ? x : this.formatSign(x)} \\times ${this.paren(u[i])}`).join(' ')} = ${val}$.`
@@ -113,12 +123,18 @@ const f = (r) => this.poly([[r[0], 'x'], [r[1], 'y']]);
 const target = which === 1 ? row1 : row2;
 const other = which === 1 ? row2 : row1;
 const ans = `$e_${which}^*(x, y) = ${f(target)}$`;
-const bad = [other, which === 1 ? e1 : e2, [-target[0], -target[1]], [target[1], target[0]], [P[0][0], P[0][1]]];
+const bad = [
+[other, "C'est l'autre forme de la base duale. Calculer ses valeurs en $e_1$ et en $e_2$."],
+[which === 1 ? e1 : e2, `Ce sont les coordonnées de $e_${which}$. Cette forme vaut-elle $1$ en $e_${which}$ et $0$ sur l'autre vecteur ?`],
+[[-target[0], -target[1]], `Calculer la valeur de cette forme en $e_${which}$ : est-ce $1$ ? Vérifier le déterminant.`],
+[[target[1], target[0]], "Les coefficients de $x$ et de $y$ ont été échangés. Calculer les valeurs de cette forme en $e_1$ et en $e_2$."],
+[[P[0][0], P[0][1]], "C'est une ligne de la matrice $P$ dont les colonnes sont $e_1$ et $e_2$. Quelle matrice faut-il utiliser à la place de $P$ ?"]
+];
 const isDual = (r) => (r[0] * e1[0] + r[1] * e1[1]) === (which === 1 ? 1 : 0) && (r[0] * e2[0] + r[1] * e2[1]) === (which === 2 ? 1 : 0);
 return this._L23_mcq('L2-DUA', 2, 'Calcul d\'une base duale',
 'Déterminer les formes coordonnées dans une base de $\\mathbb{R}^2$',
 `Dans $\\mathbb{R}^2$, on considère la base $\\mathcal{B} = (e_1, e_2)$ avec $e_1 = ${this._L2_tuple(e1)}$ et $e_2 = ${this._L2_tuple(e2)}$. Déterminer la forme linéaire $e_${which}^*$ de la base duale.`,
-ans, bad.filter((r) => !isDual(r) && (r[0] !== 0 || r[1] !== 0)).map((r) => `$e_${which}^*(x, y) = ${f(r)}$`),
+ans, bad.filter(([r]) => !isDual(r) && (r[0] !== 0 || r[1] !== 0)).map(([r, m]) => [`$e_${which}^*(x, y) = ${f(r)}$`, m]),
 '$e_i^*(e_j) = \\delta_{ij}$ (1 si $i = j$, 0 sinon).',
 'Les formes duales sont les lignes de $P^{-1}$, où $P$ a pour colonnes $e_1$ et $e_2$.',
 `$P = ${this._L2_pm(P)}$, $\\det(P) = ${d}$, $P^{-1} = ${this._L2_pm([row1, row2])}$. La ligne ${which} donne ${ans} ; on vérifie $e_${which}^*(e_1) = ${which === 1 ? 1 : 0}$ et $e_${which}^*(e_2) = ${which === 2 ? 1 : 0}$.`,
@@ -160,7 +176,8 @@ const bad = [[nrm[0], -nrm[1], nrm[2]], [nrm[2], nrm[1], nrm[0]], u, v, [nrm[1],
 return this.makeMcq('L2-DUA', 4, "Hyperplan comme noyau d'une forme linéaire",
 'Déterminer une forme linéaire de noyau donné',
 `Dans $\\mathbb{R}^3$, soit $H = \\mathrm{Vect}(u, v)$ avec $u = ${this._L2_tuple(u)}$ et $v = ${this._L2_tuple(v)}$. Laquelle de ces formes linéaires vérifie $\\ker \\varphi = H$ ?`,
-F(nrm), bad.map(F),
+F(nrm), bad.map((c) => [F(c), c === u || c === v ? `Les coefficients de cette forme sont les coordonnées de $${c === u ? 'u' : 'v'}$, un vecteur de $H$. Il faut au contraire un vecteur orthogonal à $H$.`
+: `Pour cette forme, $\\varphi(${dot(c, u) ? 'u' : 'v'}) = ${dot(c, u) || dot(c, v)}$. Or $${dot(c, u) ? 'u' : 'v'}$ appartient à $H$ : combien cela devrait-il valoir ?`]),
 'Une forme non nulle $\\varphi(x, y, z) = ax + by + cz$ a pour noyau $H$ si et seulement si $\\varphi(u) = \\varphi(v) = 0$.',
 'Le vecteur $(a, b, c)$ est orthogonal à $u$ et à $v$ : pense au produit vectoriel $u \\wedge v = (u_2 v_3 - u_3 v_2, u_3 v_1 - u_1 v_3, u_1 v_2 - u_2 v_1)$.',
 `$u \\wedge v = ${this._L2_tuple(nrm.map((x) => x * g * (fnz < 0 ? -1 : 1)))}$, proportionnel à $${this._L2_tuple(nrm)}$. La forme ${F(nrm)} vérifie $\\varphi(u) = 0$ et $\\varphi(v) = 0$ ; comme $\\dim \\ker \\varphi = 2 = \\dim H$, on a $\\ker \\varphi = H$.`
@@ -213,7 +230,7 @@ return this.makeMcq('L2-DET', 1, 'Matrice 2x2 non inversible : valeur du paramè
 'Utiliser le critère $\\det(A) = 0$',
 `Pour quelle valeur du réel $x$ la matrice $A = ${M}$ n'est-elle pas inversible ?`,
 `$x = ${x}$`,
-[`$x = ${-x}$`, `$x = ${this.frac(c * k, a)}$`, `$x = ${a * c * k}$`, `$x = ${this.frac(a * c, c * k)}$`, `$x = ${k}$`],
+[[-x, 'Erreur de signe : le déterminant est le produit des coefficients diagonaux moins le produit des deux autres.'], [this.frac(c * k, a), 'Cette valeur est le quotient des deux coefficients diagonaux. Dans $\\det(A)$, ils sont multipliés entre eux.'], [a * c * k, 'C\'est le produit des coefficients diagonaux. L\'autre produit du déterminant doit lui être égal, et il contient $x$ avec un coefficient.'], [this.frac(a * c, c * k), 'Les deux coefficients de la première colonne ont été multipliés entre eux. Dans $\\det(A)$, chaque produit prend un coefficient dans chaque ligne et dans chaque colonne.'], [k, 'C\'est le rapport des deux coefficients de la seconde ligne. Pour des lignes proportionnelles, il reste à appliquer ce rapport à la première.']].map(([v, m]) => [`$x = ${v}$`, m]),
 '$A$ est inversible si et seulement si $\\det(A) \\neq 0$.',
 `$\\det(A) = ${this.paren(a)} \\times ${this.paren(c * k)} - ${this.paren(c)} \\cdot x$ : résous $\\det(A) = 0$.`,
 `$\\det(A) = ${a * c * k} ${c > 0 ? '-' : '+'} ${Math.abs(c) === 1 ? '' : Math.abs(c)}x$, qui s'annule pour $x = ${x}$. Pour cette valeur, les colonnes de $A$ sont proportionnelles et $A$ n'est pas inversible.`
@@ -248,7 +265,7 @@ return this._L23_mcq('L2-DET', 2, 'Système de Cramer 2x2',
 'Résoudre un système de Cramer à l\'aide des déterminants',
 `Résoudre le système $\\begin{cases} ${this._L23_lin([a, b])} = ${e} \\\\ ${this._L23_lin([c, d])} = ${f} \\end{cases}$ par les formules de Cramer.`,
 T(x, y),
-[T(y, x), T(-x, -y), T(x, -y), T(this.frac(Dx, -D), this.frac(Dy, -D))],
+[[T(y, x), 'Les deux inconnues sont échangées : pour $x$, le second membre remplace la première colonne, celle des coefficients de $x$.'], [T(-x, -y), 'Erreur de signe sur le déterminant du système : il vaut $ad - bc$, et non $bc - ad$.'], [T(x, -y), 'Le signe de $y$ est à revoir : dans $\\det(A_y)$, le second membre remplace la deuxième colonne, sans changer l\'ordre des colonnes.'], [T(Dx, Dy), 'Ce sont les déterminants $\\det(A_x)$ et $\\det(A_y)$ : il reste à les diviser par le déterminant du système.']],
 `Le déterminant du système vaut $${this.paren(a)} \\times ${this.paren(d)} - ${this.paren(b)} \\times ${this.paren(c)}$ : s'il est non nul, le système est de Cramer.`,
 '$x = \\frac{\\det(A_x)}{\\det(A)}$ où $A_x$ s\'obtient en remplaçant la première colonne par le second membre ; de même pour $y$ avec la deuxième colonne.',
 `$\\det(A) = ${D} \\neq 0$, $\\det(A_x) = \\begin{vmatrix} ${e} & ${b} \\\\ ${f} & ${d} \\end{vmatrix} = ${Dx}$ et $\\det(A_y) = \\begin{vmatrix} ${a} & ${e} \\\\ ${c} & ${f} \\end{vmatrix} = ${Dy}$. Donc $x = \\frac{\\det(A_x)}{\\det(A)} = ${x}$ et $y = \\frac{\\det(A_y)}{\\det(A)} = ${y}$.`,
@@ -267,7 +284,7 @@ return this.makeMcq('L2-DET', 2, "Coefficient de l'inverse par la comatrice",
 'Calculer un coefficient de $A^{-1} = \\frac{1}{\\det A} {}^{t}\\mathrm{com}(A)$',
 `Soit $A = ${this._L2_pm(M)}$, de déterminant $${D}$. Calculer le coefficient $${lab}$ (ligne $${i}$, colonne $${j}$) de $A^{-1}$.`,
 `$${lab} = ${this.frac(C, D)}$`,
-[this.frac(cof(i, j), D), this.frac(-C, D), this.frac(minor(j, i) * ((i + j) % 2 ? 1 : -1), D), String(C), this.frac(D, C || 1)].map((x) => `$${lab} = ${x}$`),
+[[this.frac(cof(i, j), D), 'La transposition est oubliée : ce cofacteur est celui de la même position dans $A$. Quelle ligne et quelle colonne de $A$ faut-il supprimer ?'], [this.frac(-C, D), 'Erreur sur le signe $(-1)^{i+j}$ du cofacteur : les signes alternent comme les cases d\'un damier, avec $+$ en haut à gauche.'], [String(C), 'C\'est le cofacteur seul : il reste à le diviser par $\\det(A)$.'], [this.frac(C * D, 1), 'Le cofacteur a été multiplié par $\\det(A)$, alors que l\'inverse demande de le diviser.'], C ? [this.frac(D, C), 'Le quotient est renversé : c\'est le cofacteur que l\'on divise par le déterminant.'] : [String(D), 'C\'est le déterminant de $A$, pas un coefficient de $A^{-1}$ : que vaut le cofacteur correspondant ?'], [C ? null : this.frac(1, D), 'Le facteur $\\frac{1}{\\det(A)}$ multiplie un cofacteur de $A$ : que vaut ce cofacteur ici ?'], [C ? null : this.frac(-1, D), 'Le facteur $\\frac{1}{\\det(A)}$ multiplie un cofacteur de $A$, signe compris : que vaut ce cofacteur ici ?']].filter(([v]) => v !== null).map(([v, m]) => [`$${lab} = ${v}$`, m]),
 '$A^{-1} = \\frac{1}{\\det(A)} {}^{t}\\mathrm{com}(A)$ : attention à la transposition.',
 `Le coefficient $(${i}, ${j})$ de $A^{-1}$ est le cofacteur $C_{${j}${i}}$ divisé par $\\det(A)$ ; on supprime la ligne $${j}$ et la colonne $${i}$ de $A$.`,
 `Le mineur $\\Delta_{${j}${i}}$ (ligne $${j}$ et colonne $${i}$ supprimées) vaut $${minor(j, i)}$, d'où $C_{${j}${i}} = (-1)^{${i + j}} \\times ${this.paren(minor(j, i))} = ${C}$ et $${lab} = \\frac{C_{${j}${i}}}{\\det(A)} = ${this.frac(C, D)}$.`
@@ -302,7 +319,7 @@ return this.makeMcq('L2-DET', 3, "Déterminant d'ordre n à structure",
 'Calculer un déterminant $n \\times n$ par opérations élémentaires',
 `Calculer le déterminant de la matrice de taille $${n}$ : $A = ${this._L2_pm(M)}$.`,
 `$\\det(A) = ${det}$`,
-[(a - b) ** n, (a - b) ** (n - 1) * (a + n * b), a ** n - b ** n, (a - b) * (a + (n - 1) * b) ** (n - 1), -det].map((x) => `$\\det(A) = ${x}$`),
+[[(a - b) ** n, 'C\'est $(a - b)^n$, avec $a$ sur la diagonale et $b$ ailleurs. L\'un des facteurs est différent : que vaut la somme des coefficients d\'une ligne ?'], [(a - b) ** (n - 1) * (a + n * b), 'La somme d\'une ligne est mal comptée : elle contient une fois le coefficient diagonal, mais combien de fois l\'autre coefficient ?'], [a ** n - b ** n, 'C\'est $a^n - b^n$, avec $a$ sur la diagonale et $b$ ailleurs : au-delà de la taille $2$, un déterminant ne se réduit pas à deux produits.'], [(a - b) * (a + (n - 1) * b) ** (n - 1), 'Les exposants sont échangés : la somme d\'une ligne se met en facteur dans une seule colonne, donc une seule fois.'], [-det, 'Erreur de signe : ajouter une colonne à une autre ou retrancher une ligne d\'une autre ne change pas le signe du déterminant.']].map(([v, m]) => [`$\\det(A) = ${v}$`, m]),
 'Ajoute toutes les colonnes à la première : elle devient constante, et l\'on peut factoriser.',
 `Après factorisation par la somme d'une ligne, soustrais la première ligne aux autres : la matrice devient triangulaire.`,
 `La somme de chaque ligne vaut $${a} ${this.formatSign((n - 1) * b)} = ${a + (n - 1) * b}$. En remplaçant $C_1$ par $C_1 + \\dots + C_${n}$ puis en factorisant, et en retranchant la première ligne aux autres, on obtient une matrice triangulaire de diagonale $(1, ${Array(n - 1).fill(a - b).join(', ')})$. Donc $\\det(A) = ${this.paren(a + (n - 1) * b)} \\times ${this.paren(a - b)}^{${n - 1}} = ${det}$.`
@@ -465,7 +482,7 @@ return this.makeMcq('L2-DUA', 1, "Vecteur du noyau d'une forme linéaire",
 'Écrire $\\ker \\varphi$ comme un hyperplan d\'équation $\\varphi = 0$',
 `Soit $\\varphi \\in (\\mathbb{R}^3)^*$ définie par $\\varphi(x, y, z) = ${phi}$. Pour quelle valeur de $m$ le vecteur $u = (${p}, m, ${r})$ appartient-il à $\\ker \\varphi$ ?`,
 `$m = ${m}$`,
-[-m, m + 1, this.frac(c[0] * p + c[2] * r, 1), c[1]].map((x) => `$m = ${x}$`),
+[[-m, 'Erreur de signe : en isolant $m$ dans $\\varphi(u) = 0$, les termes en $x$ et en $z$ changent de membre, donc de signe.'], [m + 1, 'Avec cette valeur, $\\varphi(u)$ est égal au coefficient de $y$ dans $\\varphi$, et non à $0$.'], [this.frac(c[0] * p + c[2] * r, 1), 'C\'est la contribution des termes en $x$ et en $z$ : il reste à résoudre $\\varphi(u) = 0$ avec le terme en $m$.'], [c[1], 'C\'est le coefficient de $y$ dans $\\varphi$, pas la valeur de $y$ qui annule $\\varphi(u)$.'], [m - 1, 'Avec cette valeur, $\\varphi(u)$ est l\'opposé du coefficient de $y$ dans $\\varphi$, et non $0$.']].map(([x, t]) => [`$m = ${x}$`, t]),
 '$u \\in \\ker \\varphi \\iff \\varphi(u) = 0$.',
 `Remplace $x = ${p}$ et $z = ${r}$ dans $\\varphi(x, y, z) = 0$, puis isole $y = m$.`,
 `$\\varphi(u) = ${c[0] * p + c[2] * r} ${c[1] > 0 ? '+' : '-'} ${Math.abs(c[1]) === 1 ? '' : Math.abs(c[1])}m = 0$, donc $m = ${m}$.`
@@ -483,7 +500,7 @@ const T = (u, v) => `$(p ; q) = ${this._L23_tup([u, v])}$`;
 return this._L23_mcq('L2-DUA', 2, 'Forme linéaire prescrite sur une base',
 'Déterminer une forme linéaire par ses valeurs sur une base',
 `Dans $\\mathbb{R}^2$, soit la base $(e_1, e_2)$ avec $e_1 = ${this._L2_tuple(e1)}$ et $e_2 = ${this._L2_tuple(e2)}$. On cherche la forme linéaire $\\varphi(x, y) = px + qy$ telle que $\\varphi(e_1) = ${al}$ et $\\varphi(e_2) = ${be}$. Donner $(p ; q)$.`,
-T(p, q), [T(q, p), T(al, be), T(-p, -q), T(p, -q)].filter((x) => x !== T(p, q)),
+T(p, q), [[T(q, p), 'Les deux coefficients sont échangés : $p$ multiplie la première coordonnée et $q$ la seconde.'], [T(al, be), 'Ce sont les valeurs de $\\varphi(e_1)$ et de $\\varphi(e_2)$. Elles ne donneraient $p$ et $q$ que si $(e_1, e_2)$ était la base canonique.'], [T(-p, -q), 'Avec ces coefficients, $\\varphi(e_1)$ et $\\varphi(e_2)$ sont les opposés des valeurs demandées.'], [T(p, -q), 'Erreur de signe sur $q$ : remplacer $p$ et $q$ dans les deux conditions, sur $e_1$ et sur $e_2$, pour le voir.'], [T(p + 1, q), 'Ces coefficients ne redonnent pas les deux valeurs demandées : calculer $\\varphi(e_1)$ et $\\varphi(e_2)$ pour le voir.']],
 'Écris les deux conditions $\\varphi(e_1)$ et $\\varphi(e_2)$ : c\'est un système linéaire d\'inconnues $p$ et $q$.',
 `Le système est $${this._L23_lin([e1[0], e1[1]], ['p', 'q'])} = ${al}$, $${this._L23_lin([e2[0], e2[1]], ['p', 'q'])} = ${be}$.`,
 `On résout : $p = ${p}$, $q = ${q}$, donc $\\varphi = ${this.poly([[p, '\\varepsilon_1^*'], [q, '\\varepsilon_2^*']])}$, où $(\\varepsilon_1^*, \\varepsilon_2^*)$ est la base duale de la base canonique $(\\varepsilon_1, \\varepsilon_2)$ de $\\mathbb{R}^2$, soit $\\varphi(x, y) = ${this.poly([[p, 'x'], [q, 'y']])}$. Vérification : $\\varphi(e_1) = ${al}$ et $\\varphi(e_2) = ${be}$.`,
@@ -502,7 +519,7 @@ return this.makeMcq('L2-DUA', 3, "Forme linéaire de l'orthogonal d'une droite",
 'Représenter un sous-espace par des équations duales',
 `Dans $\\mathbb{R}^3$, soit $D = \\mathrm{Vect}(u)$ avec $u = ${this._L2_tuple(u)}$. Pour quelle valeur de $c$ la forme $\\varphi = ${phi}$ appartient-elle à l'orthogonal $D^{\\circ}$ ?`,
 `$c = ${c}$`,
-[-c, a * u[0] + b * u[1], c + 1, a + b].map((x) => `$c = ${x}$`),
+[[-c, 'Erreur de signe : isoler $c$ dans $\\varphi(u) = 0$, en tenant compte du signe de la troisième coordonnée de $u$.'], [-(a * u[1] + b * u[0]) / u[2], 'Les coordonnées de $u$ sont croisées : $e_1^*(u)$ est la première coordonnée de $u$ et $e_2^*(u)$ la deuxième.'], [c + 1, 'Avec cette valeur, $\\varphi(u)$ vaut $1$ ou $-1$, et non $0$ : remplacer dans $\\varphi(u)$ pour le voir.'], [a + b, 'C\'est la somme des deux premiers coefficients de $\\varphi$ : les coordonnées de $u$ n\'interviennent pas.']].map(([x, m]) => [`$c = ${x + 0}$`, m]),
 '$\\varphi \\in D^{\\circ} \\iff \\varphi(u) = 0$.',
 '$e_i^*(u)$ est la $i$-ème coordonnée de $u$.',
 `$\\varphi(u) = ${[[a, u[0]], [b, u[1]]].filter(([x, y]) => x !== 0 && y !== 0).map(([x, y]) => `${this.paren(x)} \\times ${this.paren(y)} + `).join('')}c \\times ${this.paren(u[2])} = ${this.poly([[a * u[0] + b * u[1], ''], [u[2], 'c']])}$, nul pour $c = ${c}$. ($D^{\\circ}$ est un plan de $(\\mathbb{R}^3)^*$ : $\\dim D^{\\circ} = 3 - 1 = 2$.)`
@@ -573,15 +590,20 @@ regles() {
 const n = R(2, 5), a = pick([2, 3, -2, -3, 4, 5]), b = pick([2, -2, 3, 5, -5]), l = pick([2, -2, 3, -1]);
 const s = r`Soit $A$ et $B$ dans $\mathcal{M}_{${n}}(\mathbb{R})$ telles que $\det A = ${a}$ et $\det B = ${b}$. `;
 const ln = Math.pow(l, n);
+const homog = r`Le facteur $${l}$ multiplie chacune des $${n}$ colonnes : combien de fois sort-il du déterminant ?`, signe = r`Reprenez les signes, en particulier celui des puissances de nombres négatifs.`;
 const v = pick([
-{ e: r`\det(${l === -1 ? '-' : l}AB^{-1})`, num: ln * a, den: b, why: r`$\det(${l === -1 ? '-' : l}AB^{-1}) = ${U.paren(l)}^{${n}} \det(A) \det(B)^{-1}$` },
-{ e: r`\det(${l === -1 ? '-' : l}A^{\mathsf T}A)`, num: ln * a * a, den: 1, why: r`$\det(A^{\mathsf T}) = \det(A)$, donc $\det(${l === -1 ? '-' : l}A^{\mathsf T}A) = ${U.paren(l)}^{${n}} \det(A)^2$` },
-{ e: r`\det(\operatorname{com}(A))`, num: Math.pow(a, n - 1), den: 1, why: r`$A\operatorname{com}(A)^{\mathsf T} = \det(A) I_{${n}}$, donc $\det(A)\det(\operatorname{com}(A)) = \det(A)^{${n}}$ et $\det(\operatorname{com}(A)) = \det(A)^{${n - 1}}$` },
-{ e: r`\det(B^{-1}A^2B^2)`, num: a * a * b, den: 1, why: r`$\det(B^{-1}A^2B^2) = \det(B)^{-1}\det(A)^2\det(B)^2 = \det(A)^2\det(B)$` }
+{ e: r`\det(${l === -1 ? '-' : l}AB^{-1})`, num: ln * a, den: b,
+d: [[l * a, b, homog], [ln * a * b, 1, r`Vous avez multiplié par $\det B$ : que vaut $\det(B^{-1})$ ?`], [a, b, r`Vous avez oublié le facteur $${l}$ placé devant la matrice.`], [-ln * a, b, signe]], why: r`$\det(${l === -1 ? '-' : l}AB^{-1}) = ${U.paren(l)}^{${n}} \det(A) \det(B)^{-1}$` },
+{ e: r`\det(${l === -1 ? '-' : l}A^{\mathsf T}A)`, num: ln * a * a, den: 1,
+d: [[l * a * a, 1, homog], [ln * a, 1, r`Il y a deux facteurs, $A^{\mathsf T}$ et $A$ : que vaut le déterminant de chacun ?`], [ln, 1, r`Vous avez traité $A^{\mathsf T}$ comme l'inverse de $A$ : c'est le cas seulement si $A$ est orthogonale.`], [a * a, 1, r`Vous avez oublié le facteur $${l}$ placé devant la matrice.`], [-ln * a * a, 1, signe]], why: r`$\det(A^{\mathsf T}) = \det(A)$, donc $\det(${l === -1 ? '-' : l}A^{\mathsf T}A) = ${U.paren(l)}^{${n}} \det(A)^2$` },
+{ e: r`\det(\operatorname{com}(A))`, num: Math.pow(a, n - 1), den: 1,
+d: [[Math.pow(a, n), 1, r`C'est le déterminant de $\det(A)I_{${n}} = A\operatorname{com}(A)^{\mathsf T}$, produit de deux matrices : que vaut celui du second facteur ?`], [a, 1, r`La comatrice n'a pas toujours le même déterminant que $A$ : partez de $A\operatorname{com}(A)^{\mathsf T} = \det(A)I_{${n}}$.`], [1, a, r`C'est le déterminant de $A^{-1}$. Or $\operatorname{com}(A)^{\mathsf T} = \det(A)A^{-1}$.`], [-Math.pow(a, n - 1), 1, signe]], why: r`$A\operatorname{com}(A)^{\mathsf T} = \det(A) I_{${n}}$, donc $\det(A)\det(\operatorname{com}(A)) = \det(A)^{${n}}$ et $\det(\operatorname{com}(A)) = \det(A)^{${n - 1}}$` },
+{ e: r`\det(B^{-1}A^2B^2)`, num: a * a * b, den: 1,
+d: [[a * a * b * b * b, 1, r`Vous avez compté $\det(B^{-1})$ comme $\det B$ : quel est le lien entre ces deux nombres ?`], [a * a, 1, r`Vous avez fait disparaître $B$ : les facteurs $B^{-1}$ et $B^2$ se compensent-ils entièrement ?`], [a * b, 1, r`Vous avez compté $A$ une seule fois : que vaut $\det(A^2)$ ?`], [-a * a * b, 1, signe]], why: r`$\det(B^{-1}A^2B^2) = \det(B)^{-1}\det(A)^2\det(B)^2 = \det(A)^2\det(B)$` }
 ]);
 return ask(id, t, 'Règles de calcul sur les déterminants', 'Appliquer les propriétés du déterminant',
 s + r`Calculez $${v.e}$.`,
-`$${U.frac(v.num, v.den)}$`, [`$${U.frac(-v.num, v.den)}$`, `$${U.frac(l * a, b)}$`, `$${a * b}$`, `$${U.frac(v.num * 2, v.den)}$`, `$${a}$`],
+`$${U.frac(v.num, v.den)}$`, v.d.map(([x, y, m]) => [`$${U.frac(x, y)}$`, m]),
 r`Le déterminant est multiplicatif, mais il n'est pas linéaire.`,
 r`Pour $M \in \mathcal{M}_{${n}}(\mathbb{R})$, $\det(\lambda M) = \lambda^{${n}}\det M$.`,
 r`${v.why}. Avec $\det A = ${a}$ et $\det B = ${b}$, on trouve $${U.frac(v.num, v.den)}$.`, plain(v.num, v.den));
@@ -751,17 +773,20 @@ const SKIPPED = {};
 const VOUS_SURS = {
 fais: 'faites', refais: 'refaites', écris: 'écrivez', réécris: 'réécrivez', décris: 'décrivez', résous: 'résolvez', construis: 'construisez',
 reconnais: 'reconnaissez', soustrais: 'soustrayez', choisis: 'choisissez', descends: 'descendez', déduis: 'déduisez', réduis: 'réduisez',
-prends: 'prenez', mets: 'mettez', lis: 'lisez', retiens: 'retenez', dois: 'devez', peux: 'pouvez', obtiens: 'obtenez', tu: 'vous'
+prends: 'prenez', mets: 'mettez', lis: 'lisez', retiens: 'retenez', dois: 'devez', peux: 'pouvez', obtiens: 'obtenez', tu: 'vous',
+reprends: 'reprenez', relis: 'relisez', pars: 'partez', comprends: 'comprenez', vois: 'voyez', sais: 'savez', viens: 'venez', perds: 'perdez', remets: 'remettez', as: 'avez',
+ta: 'votre', ton: 'votre', tes: 'vos', toi: 'vous'
 };
 const VOUS_VERBES = Object.assign({
 essaie: 'essayez', complète: 'complétez', intègre: 'intégrez', procède: 'procédez', considère: 'considérez', sépare: 'séparez', repère: 'repérez'
 }, ...('calcule cherche commence développe utilise remplace décompose pose compte factorise divise multiplie identifie passe compare annule isole diagonalise '
 + 'étudie majore minore applique compose pense note exploite vérifie change élimine ajoute reporte trigonalise dérive additionne dresse teste regroupe '
-+ 'détermine traite regarde contrôle montre relie recommence oublie trouve simplifie').split(' ').map((v) => ({ [v]: `${v}z` })));
++ 'détermine traite regarde contrôle montre relie recommence oublie trouve simplifie recalcule recopie place garde évalue dessine trace résume rappelle distingue raisonne normalise').split(' ').map((v) => ({ [v]: `${v}z` })));
 const SUJETS = new Set('on il elle ils elles qui je nous vous ce cela ça'.split(' '));
 function vouvoyer(text) {
 const kept = [];
-const s = String(text).replace(/-tu(?!\p{L})/gu, '-vous').replace(/(^|[^\p{L}])as-vous/gu, '$1avez-vous').replace(/```[\s\S]*?```|`[^`\n]+`|\$\$[\s\S]+?\$\$|\$[^$]+?\$|<[^>]+>/g, (m) => `\uE000${kept.push(m) - 1}\uE001`);
+const s = String(text).replace(/-tu(?!\p{L})/gu, '-vous').replace(/(^|[^\p{L}])(as|es|\p{L}+es)-vous/giu, (m, a, v) => `${a}${/^as$/i.test(v) ? (v[0] === 'A' ? 'Avez' : 'avez') : /^es$/i.test(v) ? 'êtes' : v.replace(/es$/, 'ez')}-vous`)
+.replace(/(^|[^\p{L}])(tu (?:(?:ne|le|la|les|l'|n'|y|en) ?)*)(\p{L}+)es(?!\p{L})/giu, '$1$2$3ez').replace(/```[\s\S]*?```|`[^`\n]+`|\$\$[\s\S]+?\$\$|\$[^$]+?\$|<[^>]+>/g, (m) => `\uE000${kept.push(m) - 1}\uE001`);
 let start = true, link = 0, imperative = false, subject = false;
 const out = s.replace(/[\p{L}]+|\uE000\d+\uE001|[^\p{L}\uE000]+/gu, (tok) => {
 if (!/^\p{L}/u.test(tok)) {
@@ -793,6 +818,7 @@ const notation = NOTATIONS[chapterId];
 if (notation) {
 const conv = (x) => (typeof x === 'string' ? x.replace(/\$[^$]+\$/g, notation) : Array.isArray(x) ? x.map(conv) : x);
 ['statement', 'hint1', 'hint2', 'solution', 'answer', 'options', 'explanations'].forEach((k) => { if (q[k]) q[k] = conv(q[k]); });
+if (q.fautes) q.fautes = q.fautes.map((x) => ({ ...x, a: conv(x.a), m: conv(x.m) }));
 }
 ['statement', 'hint1', 'hint2', 'solution'].forEach((k) => {
 if (typeof q[k] !== 'string') return;
@@ -801,6 +827,7 @@ if (chapterId === 'agreg-08') {
 q[k] = q[k].replace(/\\,\{\}\^\{t\}\s*u/g, '\\,u^{\\mathsf T}').replace(/(signature[^.]{0,20}\(\d), (\d\))/gi, '$1 ; $2');
 }
 });
+if (q.fautes) q.fautes = q.fautes.map((x) => ({ ...x, m: vouvoyer(x.m) }));
 return q;
 }
 const STATIC_SHARE = { 1: 0.35, 2: 0.35, 3: 0.45, 4: 0.6 };
@@ -835,4 +862,4 @@ return api._agregGenerate(id, tier);
 });
 Object.assign(window.MathsGenerators, api);
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["agreg-01"] = "7a67ca";
+(window.MathsChapitres = window.MathsChapitres || {})["agreg-01"] = "a050aa";

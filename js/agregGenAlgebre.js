@@ -53,7 +53,10 @@
           const chi = vals.map((v, i) => `${v === 0 ? 'X' : `(X ${U.formatSign(-v)})`}${parts[i] > 1 ? `^{${parts[i]}}` : ''}`).join('');
           return ask(id, t, 'Dimension du commutant', 'Étudier les endomorphismes qui commutent',
             r`Soit $A \in \mathcal{M}_{${n}}(\mathbb{C})$ une matrice **diagonalisable** de polynôme caractéristique $${chi}$. Quelle est la dimension du sous-espace $\{M : AM = MA\}$ ?`,
-            `$${dim}$`, [`$${n}$`, `$${s}$`, `$${n * n}$`, `$${dim + 2}$`],
+            `$${dim}$`, [[`$${n}$`, r`C'est le minimum possible, atteint quand les valeurs propres sont toutes simples. Est-ce le cas ici ?`],
+              [`$${s}$`, r`C'est la dimension de l'espace des polynômes en $A$. D'autres matrices commutent avec $A$.`],
+              [`$${n * n}$`, r`Toutes les matrices ne commutent avec $A$ que si $A$ est une homothétie. Ici, $A$ a plusieurs valeurs propres.`],
+              [`$${n * n - dim}$`, r`C'est le nombre de coefficients situés hors des blocs diagonaux, dans une base de vecteurs propres : ceux-là doivent être nuls.`]],
             r`$M$ commute avec $A$ si et seulement si $M$ laisse stable chaque sous-espace propre de $A$.`,
             r`Dans une base de vecteurs propres, $M$ est diagonale par blocs ; la taille des blocs est donnée par les multiplicités.`,
             r`Dans une base de vecteurs propres, $M$ est diagonale par blocs, de tailles les multiplicités $${parts.join(', ')}$. La dimension vaut $${parts.map((p) => `${p}^2`).join(' + ')} = ${dim}$.`, dim);

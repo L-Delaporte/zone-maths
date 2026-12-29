@@ -13,9 +13,9 @@
     id: `${chapterId}-${n}`, chapterId, tier, title, statement, type: 'exact', answer,
     placeholder: 'Votre réponse', hint1, hint2, solution, skill
   }, extra || {});
-  const Q = (chapterId, n, tier, title, statement, options, correctIndex, hint1, hint2, solution, skill) => ({
+  const Q = (chapterId, n, tier, title, statement, options, correctIndex, hint1, hint2, solution, skill, explanations) => ({
     id: `${chapterId}-${n}`, chapterId, tier, title, statement, type: 'mcq', options, correctIndex,
-    answer: options[correctIndex], hint1, hint2, solution, skill
+    answer: options[correctIndex], hint1, hint2, solution, skill, ...(explanations ? { explanations } : {})
   });
 
   const EX = {
@@ -124,7 +124,12 @@
         "Demandez-vous quels paramètres utilisent la valeur numérique de chaque donnée et lequel n'utilise que leur rang.",
         "La valeur fausse augmente la somme des valeurs de $810$.",
         "La moyenne augmente de $\\dfrac{810}{15} = 54$ $\\mu$mol/L et l'écart type explose, car la valeur est très éloignée des autres.\nLa médiane ne dépend que du rang central : elle change au plus d'un cran. **Moyenne et écart type sont sensibles aux valeurs aberrantes, la médiane est robuste.**",
-        'Interpréter'),
+        'Interpréter', [
+          '',
+          "La médiane dépend du rang des valeurs, la moyenne de leur somme. Dans quel calcul le nombre $900$ intervient-il directement ?",
+          "La somme des $15$ dosages augmente de $810$. Quel autre paramètre se calcule à partir de cette somme ?",
+          "Une seule valeur suffit si elle est très éloignée des autres : la somme des dosages augmente ici de $810$. Que devient la moyenne ?"
+        ]),
       X('pass-01', 13, 2, 'Écart interquartile des arrêts de travail',
         "Pour $12$ salariés ayant eu une lombalgie, on relève la durée de l'arrêt de travail (en jours), rangée par ordre croissant :\n$4$ ; $6$ ; $7$ ; $9$ ; $10$ ; $12$ ; $13$ ; $15$ ; $18$ ; $20$ ; $24$ ; $30$.\nOn définit $Q_1$ (resp. $Q_3$) comme la plus petite valeur de la série telle qu'au moins $25\\,\\%$ (resp. $75\\,\\%$) des valeurs lui soient inférieures ou égales.\nCalculez l'écart interquartile $Q_3 - Q_1$, en jours.",
         '11',
@@ -362,7 +367,12 @@
         "La spécificité décrit le comportement du test chez une catégorie de personnes dont on connaît l'état réel.",
         "Elle mesure l'aptitude à reconnaître les personnes qui ne sont pas malades.",
         "La spécificité est la probabilité d'un test négatif chez un non-malade : **$Sp = P(T^- \\mid \\bar{M})$**.\n$P(\\bar{M} \\mid T^-)$ est la VPN, $P(T^+ \\mid M)$ la sensibilité et $P(M \\mid T^+)$ la VPP.",
-        'Connaître'),
+        'Connaître', [
+          '',
+          "On conditionne ici par le résultat du test : c'est une valeur prédictive. La spécificité se mesure dans un groupe dont on connaît l'état réel.",
+          "On regarde ici les malades : c'est la sensibilité. À quel groupe la spécificité s'intéresse-t-elle ?",
+          "C'est la valeur prédictive positive : elle part du résultat du test, pas de l'état réel de la personne."
+        ]),
       X('pass-03', 3, 2, 'Valeur prédictive positive',
         "On reprend le test évalué sur $200$ malades ($180$ positifs) et $800$ non-malades ($80$ positifs), la prévalence de l'échantillon étant représentative de la population.\nCalculez la valeur prédictive positive, arrondie au centième.",
         '0.69',
@@ -381,7 +391,12 @@
         "Distinguez les grandeurs conditionnées par l'état réel et celles conditionnées par le résultat du test.",
         "Les formules de la VPP et de la VPN font intervenir $p$, celles de $Se$ et $Sp$ non.",
         "Sensibilité et spécificité sont des caractéristiques **intrinsèques** du test (et donc aussi $RV^+$ et $RV^-$, qui en dépendent seules), tant que les malades testés sont de gravité comparable.\n**La VPP et la VPN dépendent de la prévalence** : la VPP augmente avec elle, la VPN diminue.",
-        'Connaître'),
+        'Connaître', [
+          '',
+          "La sensibilité se calcule chez les malades, la spécificité chez les non-malades. La proportion de malades dans la population intervient-elle dans ces calculs ?",
+          "La sensibilité se calcule parmi les malades seulement : leur proportion dans la population n'y intervient pas.",
+          "Un rapport de vraisemblance se calcule avec $Se$ et $Sp$ seulement. Quelles grandeurs se calculent sur un groupe qui mélange malades et non-malades ?"
+        ]),
       X('pass-03', 5, 3, 'Dépistage d\'une maladie rare',
         "Un test de dépistage a une sensibilité de $95\\,\\%$ et une spécificité de $98\\,\\%$. La prévalence de la maladie dans la population dépistée est de $1\\,\\%$.\nCalculez la valeur prédictive positive, en pourcentage arrondi à l'unité.",
         '32',
@@ -428,7 +443,12 @@
         "Séparez ce qui caractérise le test lui-même de ce qui dépend de la population testée.",
         "Dans la formule de la VPP, augmentez $p$ et regardez le sens de variation.",
         "Sensibilité et spécificité ne dépendent pas de la population (à spectre de malades comparable).\nQuand la prévalence augmente, les vrais positifs deviennent plus nombreux par rapport aux faux positifs : **la VPP augmente** ; symétriquement, **la VPN diminue**.",
-        'Interpréter'),
+        'Interpréter', [
+          '',
+          "La sensibilité se calcule parmi les malades seulement : la prévalence ne la change pas. Par quelle autre voie la VPP peut-elle varier ?",
+          "Le test est le même, mais les personnes testées ont changé. Que devient le nombre de faux positifs quand il y a moins de non-malades ?",
+          "Avec plus de malades parmi les personnes testées, y a-t-il plus ou moins de vrais positifs ? Et plus ou moins de faux négatifs ?"
+        ]),
       X('pass-03', 11, 4, 'Probabilité post-test',
         "Chez un patient, la probabilité clinique d'embolie pulmonaire avant examen est estimée à $0{,}2$. L'examen réalisé, dont le rapport de vraisemblance positif vaut $8$, est positif.\nCalculez la probabilité post-test d'embolie, arrondie au centième.",
         '0.67',
@@ -756,7 +776,12 @@
         "Pour des variables indépendantes, additionnez les moyennes et les variances, pas les écarts types.",
         "La variance du total vaut $9 + 16$.",
         "$E(X + Y) = 10 + 5 = 15$ et $V(X + Y) = 9 + 16 = 25$ (indépendance), d'où un écart type de $5$.\n$X + Y$ suit **la loi normale de moyenne $15$ et d'écart type $5$**. L'écart type $7 = 3 + 4$ vient de l'addition erronée des écarts types.",
-        'Raisonner'),
+        'Raisonner', [
+          '',
+          "Ce choix additionne les écarts types, $3$ et $4$. Pour des variables indépendantes, quelle mesure de dispersion s'additionne ?",
+          "$25$ est la variance de la somme. L'énoncé donne des variances, mais le choix parle d'écart type.",
+          "$5$ est l'espérance de $Y$, ou la différence des deux espérances. Que vaut l'espérance d'une somme ?"
+        ]),
       X('pass-05', 11, 4, 'Cholestérolémie dans un intervalle',
         "La cholestérolémie d'une population suit une loi normale de moyenne $2$ g/L et d'écart type $0{,}4$ g/L. On donne $\\Phi(1) \\approx 0{,}841\\,3$ et $\\Phi(2) \\approx 0{,}977\\,2$, où $\\Phi$ est la fonction de répartition de la loi normale centrée réduite.\nCalculez la proportion de sujets ayant une cholestérolémie comprise entre $1{,}6$ et $2{,}8$ g/L, arrondie au centième.",
         '0.82',
@@ -845,7 +870,12 @@
         "Calculez $np$ et $n(1 - p)$ dans chaque cas et vérifiez aussi la taille de $n$.",
         "Pour $n = 40$ et $p = 0{,}05$, $np = 2$ ; pour $n = 1\\,000$ et $p = 0{,}002$, $np = 2$ également.",
         "Pour $n = 200$ et $p = 0{,}1$ : $n \\geq 30$, $np = 20 \\geq 5$ et $n(1 - p) = 180 \\geq 5$ : **l'approximation est justifiée**.\n$n = 40$, $p = 0{,}05$ et $n = 1\\,000$, $p = 0{,}002$ donnent $np = 2 < 5$ (événement trop rare : la loi est très dissymétrique). $n = 20$ est trop petit, même si $np = 10$.",
-        'Raisonner')
+        'Raisonner', [
+          '',
+          "La taille convient, mais il faut aussi calculer $np$ : l'événement est-il assez fréquent ?",
+          "Une grande taille ne suffit pas : calculer $np$ et le comparer à $5$.",
+          "$np$ et $n(1 - p)$ conviennent, mais une autre condition porte sur $n$ lui-même."
+        ])
     ],
 
     // -----------------------------------------------------------------------
@@ -1051,7 +1081,12 @@
         "Comparez la valeur absolue de la statistique au seuil bilatéral.",
         "$|Z| = 2 > 1{,}96$ : dans quelle zone se trouve la statistique ?",
         "$|Z| = 2 > 1{,}96$ : la statistique est dans la zone de rejet. **On rejette $H_0$ au risque $5\\,\\%$** (le degré de signification est d'environ $0{,}046$).\nOn ne calcule jamais « la probabilité que $H_0$ soit vraie » dans ce cadre.",
-        'Interpréter'),
+        'Interpréter', [
+          '',
+          "La règle de décision est fixée à l'avance : être proche du seuil ne compte pas. De quel côté du seuil se trouve la statistique ?",
+          "$95\\,\\%$ n'est pas la probabilité que $H_0$ soit vraie : un test ne la calcule pas. Il faut comparer $|Z|$ au seuil.",
+          "Un test ne donne jamais la probabilité que $H_0$ soit vraie : il se place dans le cas où elle l'est."
+        ]),
       X('pass-07', 5, 3, 'Khi-deux sur un tableau 2 × 2',
         "Dans un essai, $50$ patients reçoivent le traitement A ($30$ guéris) et $50$ le traitement B ($20$ guéris).\nCalculez la statistique du khi-deux d'indépendance entre traitement et guérison (sans correction de continuité).",
         '4',
@@ -1108,7 +1143,12 @@
         "Ne pas rejeter $H_0$ est-il la même chose que démontrer $H_0$ ?",
         "Avec peu de patients, le risque $\\beta$ peut être élevé.",
         "Un résultat non significatif signifie seulement que les données ne permettent pas de rejeter $H_0$. **L'absence de preuve d'une différence n'est pas la preuve de l'absence de différence** : avec de petits effectifs, la puissance est faible.\nPour conclure à l'équivalence, il faut un essai conçu dans ce but.",
-        'Interpréter'),
+        'Interpréter', [
+          '',
+          "Ne pas trouver de différence n'est pas prouver qu'il n'y en a pas. Quelle différence un essai de $30$ patients par groupe pouvait-il détecter ?",
+          "La valeur $p$ se calcule en supposant qu'il n'y a pas de différence : ce n'est pas la probabilité que cette supposition soit vraie.",
+          "Le risque $\\alpha$ est fixé avant l'essai, souvent à $5\\,\\%$. La valeur $p$ se calcule après, à partir des données."
+        ]),
       X('pass-07', 11, 4, 'Khi-deux d\'ajustement',
         "Un croisement génétique doit donner des descendants dominants et récessifs dans les proportions $\\dfrac{3}{4}$ et $\\dfrac{1}{4}$. Sur $200$ descendants, on observe $140$ dominants et $60$ récessifs.\nCalculez la statistique du khi-deux d'ajustement, arrondie au centième.",
         '2.67',
@@ -1193,7 +1233,12 @@
         "Dans un test unilatéral, seul un écart dans le sens prévu par $H_1$ peut conduire au rejet.",
         "Ici la statistique est négative : l'écart observé va dans le sens opposé à celui de l'hypothèse alternative.",
         "La région de rejet est $Z > 1{,}645$ ; or $Z = -2{,}5$ n'y appartient pas : **on ne rejette pas $H_0$**, la supériorité n'est pas démontrée.\nComparer $|Z|$ au seuil unilatéral est une faute. Changer de test après avoir vu les données (passer au bilatéral) est contraire à la méthode : le choix doit être fait avant l'analyse. L'observation d'un effet défavorable mérite d'être signalée, mais ne constitue pas la conclusion du test prévu.",
-        'Raisonner'),
+        'Raisonner', [
+          '',
+          "La valeur absolue ne sert qu'en bilatéral. Ici, le rejet demande $Z > 1{,}645$ : où se trouve $-2{,}5$ ?",
+          "Le protocole n'a prévu qu'une zone de rejet, du côté de la supériorité. Peut-on changer d'hypothèse après avoir vu le résultat ?",
+          "Choisir le test après avoir vu les données augmente le risque de première espèce. La conclusion se tire du test prévu au protocole."
+        ]),
       X('pass-07', 21, 3, 'Comparer deux moyennes de pression',
         "Dans un essai, $100$ patients sous placebo ont une pression systolique moyenne de $136$ mmHg ($s_1 = 12$) et $100$ patients traités, formant un groupe indépendant, une moyenne de $131$ mmHg ($s_2 = 16$).\nCalculez la statistique $Z = \\dfrac{\\bar{x}_1 - \\bar{x}_2}{\\sqrt{s_1^2/n_1 + s_2^2/n_2}}$ (réponse décimale exacte).",
         '2.5',
@@ -1256,7 +1301,12 @@
         "Distinguez « cas existants » et « nouveaux cas ».",
         "L'incidence s'intéresse aux personnes qui n'étaient pas malades au départ.",
         "**L'incidence cumulée est la proportion de nouveaux cas parmi les sujets indemnes au début de la période.**\nLa proportion de malades à une date donnée est la prévalence ; la proportion de décès parmi les malades est la létalité.",
-        'Connaître'),
+        'Connaître', [
+          '',
+          "Compter les malades à une date donnée, c'est compter aussi les cas anciens : cette proportion s'appelle la prévalence.",
+          "Une incidence cumulée est une proportion, pas un effectif. De plus, faut-il compter ceux qui étaient déjà malades au départ ?",
+          "La proportion de décès parmi les malades est la létalité : elle mesure la gravité de la maladie, pas l'apparition des cas."
+        ]),
       X('pass-08', 3, 2, 'Risque relatif dans une cohorte',
         "Dans une cohorte suivie $10$ ans, $40$ des $1\\,000$ sujets exposés à un solvant développent la maladie, contre $20$ des $2\\,000$ sujets non exposés.\nCalculez le risque relatif.",
         '4',
@@ -1294,7 +1344,12 @@
         "Pour un rapport de risques, la valeur « absence d'effet » est $1$, pas $0$.",
         "La réduction relative du risque vaut $1 - RR$.",
         "$1 - 0{,}75 = 0{,}25$ : **réduction relative du risque de $25\\,\\%$**. L'$IC$ ne contient pas $1$ : elle est **significative**.\nLa réduction absolue ne peut pas être déduite du $RR$ seul : il faut le risque sous placebo.",
-        'Interpréter'),
+        'Interpréter', [
+          '',
+          "Un $RR$ est un rapport de deux risques. Pour connaître la variation absolue, il faudrait aussi le risque sous placebo.",
+          "Pour un rapport, la valeur « aucun effet » n'est pas $0$. Combien vaut $RR$ quand les deux risques sont égaux ?",
+          "Le $RR$ est directement le coefficient multiplicateur du risque. Est-il plus grand ou plus petit que $1$ ?"
+        ]),
       X('pass-08', 7, 3, 'Nombre de sujets à traiter',
         "Dans un essai, $20\\,\\%$ des patients du groupe placebo et $15\\,\\%$ des patients traités font une complication dans l'année.\nCalculez le nombre de sujets à traiter (NNT) pendant un an pour éviter une complication.",
         '20',
@@ -1351,7 +1406,12 @@
         "Repérez la valeur correspondant à l'absence d'association pour un risque relatif.",
         "Regardez si $1$ appartient à l'intervalle donné.",
         "$1 \\in [0{,}9 ; 2{,}2]$ : **l'association n'est pas significative au risque $5\\,\\%$**.\nCela ne prouve pas l'absence d'effet : l'intervalle est compatible aussi bien avec une légère protection qu'avec un risque plus que doublé.",
-        'Interpréter'),
+        'Interpréter', [
+          '',
+          "$1{,}4$ correspond bien à $40\\,\\%$ de plus dans l'échantillon, mais l'intervalle va d'un risque un peu diminué à un risque plus que doublé. Que peut-on affirmer ?",
+          "L'intervalle va jusqu'à $2{,}2$ : un effet important reste possible. Ne pas démontrer un effet n'est pas démontrer son absence.",
+          "L'estimation seule ne suffit pas : elle varie d'un échantillon à l'autre. Il faut regarder tout l'intervalle de confiance."
+        ]),
       X('pass-08', 13, 2, 'Incidence cumulée du diabète',
         "Une cohorte suit pendant $2$ ans $2\\,500$ adultes en surpoids, tous non diabétiques au départ. On observe $40$ nouveaux cas de diabète de type $2$.\nCalculez l'incidence cumulée sur les $2$ ans, en pourcentage (réponse décimale exacte).",
         '1.6',
@@ -1520,7 +1580,12 @@
         "Écrivez $\\log\\dfrac{B}{A} = \\dfrac{\\ln B - \\ln A}{\\ln 10}$ avant de dériver par rapport à $B$.",
         "$A$ et $pK_a$ sont des constantes pour cette dérivée partielle.",
         "$pH = pK_a + \\dfrac{\\ln B - \\ln A}{\\ln 10}$, donc **$\\dfrac{\\partial\\, pH}{\\partial B} = \\dfrac{1}{B\\ln 10}$**.\n$-\\dfrac{1}{A\\ln 10}$ est la dérivée partielle par rapport à $A$ ; $\\dfrac{1}{B}$ oublie la conversion entre $\\log$ et $\\ln$.",
-        'Calculer'),
+        'Calculer', [
+          '',
+          "$\\dfrac{1}{B}$ est la dérivée du logarithme népérien de $B$. Ici, $\\log$ est le logarithme décimal : quel lien a-t-il avec $\\ln$ ?",
+          "La dérivée de $\\ln u$ est $\\dfrac{u'}{u}$. Avec $u = \\dfrac{B}{A}$ et $A$ constant, que devient $A$ dans ce quotient ?",
+          "C'est la dérivée par rapport à $A$. La question porte sur $B$ : $A$ se traite alors comme une constante."
+        ]),
       X('pass-09', 13, 2, 'Pic de concentration après une prise orale',
         "Après une prise orale, la concentration plasmatique d'un médicament (en mg/L) est modélisée par $C(t) = 5t\\,e^{-0{,}5t}$ pour $t \\geq 0$ (en heures).\nÀ quel instant $t$, en heures, la concentration est-elle maximale ?",
         '2',
@@ -1594,7 +1659,12 @@
         "Les solutions de $y' = ay$ sont de la forme $Ke^{at}$.",
         "Ici $a = -k$ ; la condition initiale fixe $K$.",
         "Les solutions sont $C(t) = Ke^{-kt}$ et $C(0) = K = C_0$, donc **$C(t) = C_0e^{-kt}$**.\n$C_0 - kt$ décrirait une élimination d'ordre $0$ (vitesse constante).",
-        'Connaître'),
+        'Connaître', [
+          '',
+          "La dérivée de cette fonction est la constante $-k$ : la vitesse d'élimination ne dépendrait pas de la concentration, qui finirait même par devenir négative.",
+          "Cette fonction augmente avec le temps, alors que le médicament s'élimine. Dériver, puis vérifier le signe.",
+          "À $t = 0$, cette expression vaut $0$, et non $C_0$. La condition initiale se vérifie toujours."
+        ]),
       X('pass-10', 3, 2, 'Après trois demi-vies',
         "Après une injection intraveineuse, la concentration plasmatique initiale d'un antibiotique est de $80$ mg/L ; sa demi-vie est de $2$ heures.\nQuelle est la concentration au bout de $6$ heures, en mg/L ?",
         '10',
@@ -1665,7 +1735,12 @@
         "Repérez, dans $C(t) = \\dfrac{R_0}{kV}(1 - e^{-kt})$, ce qui dépend du débit et ce qui n'en dépend pas.",
         "Le facteur $1 - e^{-kt}$ ne contient pas $R_0$.",
         "$C_{ss} = \\dfrac{R_0}{kV}$ est proportionnelle à $R_0$ : **le plateau double**. La cinétique d'approche, $1 - e^{-kt}$, ne dépend que de $k$ : **le délai est inchangé**.\nPour atteindre plus vite le plateau, on administre une dose de charge.",
-        'Interpréter'),
+        'Interpréter', [
+          '',
+          "Le délai dépend de $k$, qui décrit l'élimination. Le débit de la perfusion modifie-t-il $k$ ?",
+          "La demi-vie vaut $\\dfrac{\\ln 2}{k}$ : le débit de la perfusion n'y figure pas.",
+          "Au plateau, l'élimination compense exactement l'apport, et elle est proportionnelle à la concentration. Que se passe-t-il quand l'apport double ?"
+        ]),
       X('pass-10', 11, 4, 'Débit d\'entretien',
         "On souhaite maintenir une concentration plasmatique de $4$ mg/L chez un patient pour un médicament de volume de distribution $V = 50$ L et de constante d'élimination $k = 0{,}1$ h$^{-1}$.\nQuel débit de perfusion faut-il programmer, en mg/h ?",
         '20',
@@ -1726,7 +1801,12 @@
         "Exprimez le plateau et la demi-vie en fonction de la clairance et du volume de distribution.",
         "$C_{ss} = \\dfrac{R_0}{Cl}$ et, comme $k = \\dfrac{Cl}{V}$, la demi-vie $\\dfrac{\\ln 2}{k}$ double quand $Cl$ est divisée par $2$.",
         "$C_{ss} = \\dfrac{R_0}{Cl}$ double. De plus $k = \\dfrac{Cl}{V}$ est divisée par $2$ : la demi-vie double, et le plateau (atteint en environ $5$ demi-vies) est atteint **deux fois plus tard**.\n**Plateau deux fois plus élevé, atteint deux fois plus tard** : c'est pourquoi on réduit le débit chez l'insuffisant rénal, en surveillant les dosages.",
-        'Raisonner'),
+        'Raisonner', [
+          '',
+          "Le délai dépend de la demi-vie, donc de $k = \\dfrac{CL}{V}$. Que devient $k$ quand la clairance est divisée par $2$ ?",
+          "Au plateau, la concentration vaut le débit divisé par la clairance. Que devient ce quotient ici ?",
+          "Avec une clairance plus faible, l'organisme élimine moins : le médicament s'accumule-t-il moins, ou davantage ?"
+        ]),
       X('pass-10', 19, 4, 'Deux injections successives',
         "Un patient reçoit en bolus $400$ mg d'un médicament à $t = 0$, puis à nouveau $400$ mg à $t = 4$ h. Le volume de distribution est $V = 40$ L et la demi-vie d'élimination est de $4$ h ; les concentrations dues à chaque injection s'additionnent.\nCalculez la concentration plasmatique à $t = 8$ h, en mg/L.",
         '7.5',
@@ -1763,7 +1843,12 @@
         "Le signe de $r$ et sa valeur absolue renseignent sur deux aspects différents de la liaison.",
         "Le signe indique le sens de variation conjointe ; la proximité de $|r|$ avec $1$ indique l'intensité de la liaison linéaire.",
         "$|r| = 0{,}85$ est proche de $1$ : liaison linéaire **forte** ; $r < 0$ : les deux variables varient en sens **contraire**.\n$r$ n'est ni un pourcentage de sujets ni une pente (la pente dépend des unités et s'obtient par la régression) ; il ne démontre pas non plus de causalité.",
-        'Interpréter'),
+        'Interpréter', [
+          '',
+          "Le signe donne le sens de la liaison, pas sa force. Pour la force, regarder la valeur absolue de $r$.",
+          "$r$ n'est pas un pourcentage de personnes : c'est un nombre compris entre $-1$ et $1$, qui mesure l'alignement des points.",
+          "Cette lecture est celle d'une pente de droite de régression. $r$ n'a pas d'unité : il ne donne pas la variation de l'IMC par heure d'activité."
+        ]),
       X('pass-11', 3, 1, 'Coefficient de Pearson',
         "Pour une série de mesures du tour de taille $x$ (en cm) et de la triglycéridémie $y$ (en unités arbitraires) chez des patients, on obtient $\\mathrm{cov}(x, y) = 12$, $s_x = 4$ et $s_y = 5$.\nCalculez le coefficient de corrélation linéaire $r$ (réponse décimale exacte).",
         '0.6',
@@ -1823,7 +1908,12 @@
         "Demandez-vous ce que mesure exactement le coefficient de Pearson, et ce qu'il ne mesure pas.",
         "Imaginez le nuage de points décrit : il a la forme d'un U, et non d'une droite.",
         "$r$ ne mesure que l'intensité d'une liaison **linéaire**. Une relation en U donne des contributions positives et négatives qui se compensent : $r \\approx 0$ alors que la liaison est forte.\n**Il n'y a pas de liaison linéaire, mais une liaison non linéaire existe** : d'où la nécessité de toujours regarder le nuage de points.",
-        'Interpréter'),
+        'Interpréter', [
+          '',
+          "Relire l'énoncé : la mortalité change bien avec l'IMC. Quel type de liaison $r$ mesure-t-il ?",
+          "Un $r$ proche de $0$ écarte une tendance rectiligne, pas toute dépendance. Dessiner l'allure de la courbe décrite.",
+          "La taille de la cohorte n'empêche pas $r$ d'être proche de $0$. Que se passe-t-il quand une partie du nuage descend et que l'autre monte ?"
+        ]),
       X('pass-11', 10, 3, 'Prédire une pression systolique',
         "Dans une population d'adultes âgés de $20$ à $70$ ans, la droite de régression de la pression systolique $y$ (en mmHg) en fonction de l'âge $x$ (en années) est $y = 0{,}8x + 100$.\nQuelle pression systolique moyenne prédit-on pour un adulte de $45$ ans, en mmHg ?",
         '136',
@@ -1892,7 +1982,12 @@
         "Distinguez la significativité statistique d'une corrélation de son intensité.",
         "Calculez le coefficient de détermination et rappelez-vous l'effet d'un très grand effectif sur le test de nullité de $r$.",
         "Avec $n = 10\\,000$, même un $r$ très faible conduit à rejeter $H_0$ : la liaison existe probablement. Mais $r^2 = 0{,}01$ : **seul $1\\,\\%$ de la variance de la pression est expliqué**, la liaison est cliniquement négligeable.\n$10\\,\\%$ confond $r$ et $r^2$ ; affirmer que réduire le temps d'écran fera baisser la pression, c'est conclure à tort à une causalité à partir d'une étude observationnelle (des facteurs de confusion comme la sédentarité ou l'âge sont possibles).",
-        'Interpréter')
+        'Interpréter', [
+          '',
+          "Une petite valeur $p$ dit que la liaison n'est sans doute pas due au hasard, pas qu'elle est forte. La force se lit sur $r$.",
+          "La part de variance expliquée n'est pas $r$ : c'est le coefficient de détermination. Comment le calcule-t-on ?",
+          "Une corrélation, même très significative, ne prouve pas une cause : l'âge ou la sédentarité peuvent agir sur les deux. Et quelle est l'intensité du lien ?"
+        ])
     ]
   };
 

@@ -164,7 +164,7 @@ const b = pick(banque);
 return qcm({
 title: 'Hypothèse manquante', skill: 'Énoncer les hypothèses exactes d\'un théorème',
 statement: `**On sait :** ${b.s}\n\n**On voudrait conclure :** ${b.c}\n\n**Quelle hypothèse suffit-il d'ajouter pour pouvoir conclure ?**`,
-options: b.h, hint1: indice, hint2: indice2, solution: `L'hypothèse à ajouter est : ${b.h[0]}\n\n${b.p}`
+options: b.h, explanations: b.f && ['', ...b.f], hint1: indice, hint2: indice2, solution: `L'hypothèse à ajouter est : ${b.h[0]}\n\n${b.p}`
 });
 };
 const refuter = (banque, indice, indice2) => {
@@ -172,7 +172,7 @@ const b = pick(banque);
 return qcm({
 title: 'Choisir un contre-exemple', skill: 'Réfuter une affirmation par un contre-exemple',
 statement: `Un étudiant affirme : « ${b.a} »\n\nC'est faux. **Quel exemple le prouve ?**`,
-options: b.o, hint1: indice, hint2: indice2, solution: `Le contre-exemple est : ${b.o[0]}\n\n${b.p}`
+options: b.o, explanations: b.f && ['', ...b.f], hint1: indice, hint2: indice2, solution: `Le contre-exemple est : ${b.o[0]}\n\n${b.p}`
 });
 };
 const critique = (o) => exo(Object.assign({
@@ -373,16 +373,56 @@ L'équation a donc $${n + 1 + (z ? 1 : 0)}$ solutions. Le degré seul ne permet 
 });
 };
 const cxManque = () => manque([
-{ s: r`$P$ est un polynôme de degré supérieur ou égal à $1$, et $\alpha \in \mathbb{C}$ est une racine de $P$.`, c: r`$\bar\alpha$ est aussi une racine de $P$.`, h: [r`Les coefficients de $P$ sont réels.`, r`$P$ est de degré $2$.`, r`$\alpha$ n'est pas réel.`, r`$|\alpha| = 1$`], p: r`On conjugue $P(\alpha) = 0$ : les coefficients doivent être égaux à leurs conjugués. $z^2 - iz$ est de degré $2$ et a pour racine $i$, de module $1$, mais pas $-i$.` },
-{ s: r`$z$ et $z'$ sont deux nombres complexes non nuls.`, c: r`$|z + z'| = |z| + |z'|$.`, h: [r`$\frac{z}{z'}$ est un réel strictement positif.`, r`$\frac{z}{z'}$ est un réel.`, r`$|z| = |z'|$`, r`$z$ et $z'$ sont conjugués.`], p: r`C'est le cas d'égalité de l'inégalité triangulaire : les deux vecteurs doivent être colinéaires **et de même sens**. $z' = -z$ exclut l'hypothèse « réel » et l'hypothèse sur les modules ; $i$ et $-i$ excluent la conjugaison.` },
-{ s: r`$z$ est un nombre complexe non nul.`, c: r`$\bar z = \frac{1}{z}$.`, h: [r`$|z| = 1$`, r`$z$ est réel.`, r`$z$ est imaginaire pur.`, r`$\mathrm{Re}(z) = 1$`], p: r`$z\bar z = |z|^2$, donc l'égalité équivaut à $|z| = 1$. Le réel $2$, l'imaginaire $2i$ et $1 + i$ réfutent les trois autres propositions.` },
-{ s: r`$A$, $B$ et $C$ sont trois points distincts d'affixes $a$, $b$ et $c$, et $AB = AC$.`, c: r`$\frac{c - a}{b - a} = i$ ou $\frac{c - a}{b - a} = -i$.`, h: [r`$ABC$ est rectangle en $A$.`, r`$ABC$ est rectangle.`.replace('rectangle.', 'équilatéral.'), r`$a = 0$`, r`$A$ est le milieu de $[BC]$.`], p: r`$AB = AC$ donne un quotient de module $1$. Son argument est l'angle $(\overrightarrow{AB}, \overrightarrow{AC})$, qui doit valoir $\pm\frac{\pi}{2}$.` }
+{ s: r`$P$ est un polynôme de degré supérieur ou égal à $1$, et $\alpha \in \mathbb{C}$ est une racine de $P$.`, c: r`$\bar\alpha$ est aussi une racine de $P$.`, h: [r`Les coefficients de $P$ sont réels.`, r`$P$ est de degré $2$.`, r`$\alpha$ n'est pas réel.`, r`$|\alpha| = 1$`],
+f: [
+r`$z^2 - iz$ est de degré $2$ et a pour racine $i$, mais pas $-i$.`,
+r`$z^2 - iz$ a pour racine $i$, qui n'est pas réel, mais $-i$ n'est pas racine : cette condition ne suffit pas.`,
+r`$z^2 - iz$ a pour racine $i$, de module $1$, mais $-i$ n'est pas racine.`
+], p: r`On conjugue $P(\alpha) = 0$ : les coefficients doivent être égaux à leurs conjugués. $z^2 - iz$ est de degré $2$ et a pour racine $i$, de module $1$, mais pas $-i$.` },
+{ s: r`$z$ et $z'$ sont deux nombres complexes non nuls.`, c: r`$|z + z'| = |z| + |z'|$.`, h: [r`$\frac{z}{z'}$ est un réel strictement positif.`, r`$\frac{z}{z'}$ est un réel.`, r`$|z| = |z'|$`, r`$z$ et $z'$ sont conjugués.`],
+f: [
+r`Avec $z' = -z$, le quotient est réel, mais $|z + z'| = 0$ : les deux vecteurs sont de sens contraires.`,
+r`Avec $z' = -z$, les modules sont égaux, mais $|z + z'| = 0$. Quelle position des deux vecteurs donne l'égalité ?`,
+r`$i$ et $-i$ sont conjugués, et leur somme est nulle, alors que $|i| + |-i| = 2$.`
+], p: r`C'est le cas d'égalité de l'inégalité triangulaire : les deux vecteurs doivent être colinéaires **et de même sens**. $z' = -z$ exclut l'hypothèse « réel » et l'hypothèse sur les modules ; $i$ et $-i$ excluent la conjugaison.` },
+{ s: r`$z$ est un nombre complexe non nul.`, c: r`$\bar z = \frac{1}{z}$.`, h: [r`$|z| = 1$`, r`$z$ est réel.`, r`$z$ est imaginaire pur.`, r`$\mathrm{Re}(z) = 1$`],
+f: [
+r`$2$ est réel, mais son conjugué est $2$ et son inverse est $\frac{1}{2}$.`,
+r`$2i$ est imaginaire pur, mais son conjugué est $-2i$ et son inverse est $-\frac{i}{2}$.`,
+r`Pour $z = 1 + i$, le conjugué est $1 - i$ et l'inverse est $\frac{1 - i}{2}$.`
+], p: r`$z\bar z = |z|^2$, donc l'égalité équivaut à $|z| = 1$. Le réel $2$, l'imaginaire $2i$ et $1 + i$ réfutent les trois autres propositions.` },
+{ s: r`$A$, $B$ et $C$ sont trois points distincts d'affixes $a$, $b$ et $c$, et $AB = AC$.`, c: r`$\frac{c - a}{b - a} = i$ ou $\frac{c - a}{b - a} = -i$.`, h: [r`$ABC$ est rectangle en $A$.`, r`$ABC$ est rectangle.`.replace('rectangle.', 'équilatéral.'), r`$a = 0$`, r`$A$ est le milieu de $[BC]$.`],
+f: [
+r`Dans un triangle équilatéral, le quotient a bien pour module $1$, mais son argument est $\pm\frac{\pi}{3}$.`,
+r`Placer $A$ à l'origine ne change pas l'angle en $A$ : le quotient peut avoir n'importe quel argument.`,
+r`Dans ce cas, $c - a = -(b - a)$ : que vaut alors le quotient ?`
+], p: r`$AB = AC$ donne un quotient de module $1$. Son argument est l'angle $(\overrightarrow{AB}, \overrightarrow{AC})$, qui doit valoir $\pm\frac{\pi}{2}$.` }
 ], 'Traduire géométriquement : modules et distances, arguments et angles.', r`Tester les propositions avec $i$, $-i$, $1 + i$ et $2$.`);
 const cxRefuter = () => refuter([
-{ a: 'Deux nombres complexes de même module sont égaux ou opposés.', o: [r`$3 + 4i$ et $5i$`, r`$3 + 4i$ et $-3 - 4i$`, r`$3 + 4i$ et $3 + 5i$`, r`$2i$ et $-2i$`], p: r`$|3 + 4i| = 5 = |5i|$, et ces nombres ne sont ni égaux ni opposés. Pour $3 + 5i$, le module est $\sqrt{34}$ : l'hypothèse n'est pas vérifiée.` },
-{ a: 'Pour tout nombre complexe z, |z|² = z².', o: [r`$z = i$`, r`$z = 3$`, r`$z = -2$`, r`$z = 0$`], p: r`$|i|^2 = 1$ et $i^2 = -1$. L'égalité $|z|^2 = z^2$ est vraie pour les réels. La formule juste est $|z|^2 = z\bar z$.` },
-{ a: 'La somme de deux nombres complexes non réels est un nombre non réel.', o: [r`$2 + i$ et $5 - i$`, r`$2 + i$ et $5 + i$`, r`$i$ et $3i$`, r`$4$ et $-1$`], p: r`$(2 + i) + (5 - i) = 7$ est réel. $4$ et $-1$ ont une somme réelle, mais ils sont réels : l'hypothèse n'est pas vérifiée.` },
-{ a: 'Si z³ = 1, alors z = 1.', o: [r`$z = -\frac{1}{2} + i\frac{\sqrt{3}}{2}$`, r`$z = 1$`, r`$z = -1$`, r`$z = i$`], p: r`Ce nombre est $e^{2i\pi/3}$, et son cube vaut $1$. $(-1)^3 = -1$ et $i^3 = -i$ : l'hypothèse n'est pas vérifiée. L'affirmation est vraie dans $\mathbb{R}$.` }
+{ a: 'Deux nombres complexes de même module sont égaux ou opposés.', o: [r`$3 + 4i$ et $5i$`, r`$3 + 4i$ et $-3 - 4i$`, r`$3 + 4i$ et $3 + 5i$`, r`$2i$ et $-2i$`],
+f: [
+r`Ces deux nombres sont opposés : cet exemple vérifie l'affirmation.`,
+r`Les modules sont $5$ et $\sqrt{34}$ : l'hypothèse n'est pas vérifiée.`,
+r`$2i$ et $-2i$ sont conjugués, mais aussi opposés : cet exemple vérifie l'affirmation.`
+], p: r`$|3 + 4i| = 5 = |5i|$, et ces nombres ne sont ni égaux ni opposés. Pour $3 + 5i$, le module est $\sqrt{34}$ : l'hypothèse n'est pas vérifiée.` },
+{ a: 'Pour tout nombre complexe z, |z|² = z².', o: [r`$z = i$`, r`$z = 3$`, r`$z = -2$`, r`$z = 0$`],
+f: [
+r`Pour $z = 3$, les deux nombres valent $9$ : l'égalité est vraie pour les réels.`,
+r`Pour $z = -2$, les deux nombres valent $4$ : l'égalité est vraie pour les réels, même négatifs.`,
+r`Pour $z = 0$, les deux nombres sont nuls : l'égalité est vraie.`
+], p: r`$|i|^2 = 1$ et $i^2 = -1$. L'égalité $|z|^2 = z^2$ est vraie pour les réels. La formule juste est $|z|^2 = z\bar z$.` },
+{ a: 'La somme de deux nombres complexes non réels est un nombre non réel.', o: [r`$2 + i$ et $5 - i$`, r`$2 + i$ et $5 + i$`, r`$i$ et $3i$`, r`$4$ et $-1$`],
+f: [
+r`La somme est $7 + 2i$, qui n'est pas réelle : cet exemple vérifie l'affirmation.`,
+r`La somme est $4i$, qui n'est pas réelle : cet exemple vérifie l'affirmation.`,
+r`La somme est réelle, mais $4$ et $-1$ sont eux-mêmes réels : l'hypothèse n'est pas vérifiée.`
+], p: r`$(2 + i) + (5 - i) = 7$ est réel. $4$ et $-1$ ont une somme réelle, mais ils sont réels : l'hypothèse n'est pas vérifiée.` },
+{ a: 'Si z³ = 1, alors z = 1.', o: [r`$z = -\frac{1}{2} + i\frac{\sqrt{3}}{2}$`, r`$z = 1$`, r`$z = -1$`, r`$z = i$`],
+f: [
+r`Ce nombre vérifie l'hypothèse et la conclusion : il ne contredit rien.`,
+r`$(-1)^3 = -1$, pas $1$ : l'hypothèse n'est pas vérifiée.`,
+r`$i^3 = -i$, pas $1$ : l'hypothèse n'est pas vérifiée.`
+], p: r`Ce nombre est $e^{2i\pi/3}$, et son cube vaut $1$. $(-1)^3 = -1$ et $i^3 = -i$ : l'hypothèse n'est pas vérifiée. L'affirmation est vraie dans $\mathbb{R}$.` }
 ], 'Vérifier d\'abord l\'hypothèse, puis la conclusion.', r`Rappel : $|a + ib| = \sqrt{a^2 + b^2}$.`);
 const cxJuger = (n) => juger({
 titre: 'Nombres complexes : juger des affirmations', sujet: r`$z$ et $z'$ sont deux nombres complexes non nuls.`, indice: r`Tester avec $z = i$ et $z' = 1$, puis chercher une démonstration.`, indice2: r`Règles utiles : $|zz'| = |z||z'|$, $\arg(zz') = \arg z + \arg z'$ modulo $2\pi$, $z\bar z = |z|^2$.`
@@ -427,4 +467,4 @@ return tire(tier, {
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["capes-12"] = "7dd8b0";
+(window.MathsChapitres = window.MathsChapitres || {})["capes-12"] = "4a2ea8";

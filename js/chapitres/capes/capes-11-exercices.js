@@ -149,7 +149,7 @@ const b = pick(banque);
 return qcm({
 title: 'Hypothèse manquante', skill: 'Énoncer les hypothèses exactes d\'un théorème',
 statement: `**On sait :** ${b.s}\n\n**On voudrait conclure :** ${b.c}\n\n**Quelle hypothèse suffit-il d'ajouter pour pouvoir conclure ?**`,
-options: b.h, hint1: indice, hint2: indice2, solution: `L'hypothèse à ajouter est : ${b.h[0]}\n\n${b.p}`
+options: b.h, explanations: b.f && ['', ...b.f], hint1: indice, hint2: indice2, solution: `L'hypothèse à ajouter est : ${b.h[0]}\n\n${b.p}`
 });
 };
 const refuter = (banque, indice, indice2) => {
@@ -157,7 +157,7 @@ const b = pick(banque);
 return qcm({
 title: 'Choisir un contre-exemple', skill: 'Réfuter une affirmation par un contre-exemple',
 statement: `Un étudiant affirme : « ${b.a} »\n\nC'est faux. **Quel exemple le prouve ?**`,
-options: b.o, hint1: indice, hint2: indice2, solution: `Le contre-exemple est : ${b.o[0]}\n\n${b.p}`
+options: b.o, explanations: b.f && ['', ...b.f], hint1: indice, hint2: indice2, solution: `Le contre-exemple est : ${b.o[0]}\n\n${b.p}`
 });
 };
 const critique = (o) => exo(Object.assign({
@@ -343,17 +343,62 @@ Ce système a une seule solution, $(a ; b) = ${cpl([a[0], b[0]])}$. Un seul vect
 });
 };
 const geoManque = () => manque([
-{ s: r`$ABC$ est un triangle, $I \in [AB]$, $J \in [AC]$ et $AI = IB$.`, c: r`$IJ = \frac{BC}{2}$.`, h: [r`$J$ est le milieu de $[AC]$.`, r`$ABC$ est isocèle en $A$.`, r`$J$ est distinct de $A$ et de $C$.`, r`$ABC$ est rectangle.`], p: r`C'est le théorème des milieux. Si $J$ est ailleurs sur $[AC]$, la longueur $IJ$ varie, même dans un triangle isocèle ou rectangle.` },
-{ s: r`$A$, $B$ et $M$ sont trois points distincts d'un cercle.`, c: r`Le triangle $AMB$ est rectangle en $M$.`, h: [r`$[AB]$ est un diamètre du cercle.`, r`$MA = MB$.`, r`$[AM]$ est un diamètre du cercle.`, r`$AB$ est égal au rayon du cercle.`], p: r`L'angle au centre est alors plat, donc l'angle inscrit est droit. Si $[AM]$ est un diamètre, l'angle droit est en $B$.` },
-{ s: r`Une droite $(d)$ est orthogonale à une droite $(d_1)$ d'un plan $P$.`, c: r`$(d)$ est orthogonale au plan $P$.`, h: [r`$(d)$ est orthogonale à une autre droite de $P$, sécante à $(d_1)$.`, r`$(d)$ est orthogonale à une autre droite de $P$, parallèle à $(d_1)$.`, r`$(d)$ coupe le plan $P$.`, r`$(d)$ et $(d_1)$ sont sécantes.`], p: r`Il faut deux directions différentes dans le plan. Deux droites parallèles ne donnent qu'une seule direction : $(d)$ peut alors être oblique, ou même contenue dans $P$.` },
-{ s: r`$P$ est l'ensemble des points $M(x ; y ; z)$ de l'espace tels que $ax + by + cz + d = 0$.`, c: r`$P$ est un plan.`, h: [r`$(a ; b ; c) \neq (0 ; 0 ; 0)$`, r`$d \neq 0$`, r`$a + b + c = 0$`, r`$d = 0$`], p: r`Si $a = b = c = 0$, l'ensemble est vide (si $d \neq 0$) ou égal à tout l'espace (si $d = 0$). Dès qu'un coefficient est non nul, $\vec{n}\,(a ; b ; c)$ est un vecteur normal.` },
-{ s: r`$D$ est un point du plan du triangle $ABC$ et $DA = DB$.`, c: r`$D$ est le centre du cercle circonscrit à $ABC$.`, h: [r`$DB = DC$`, r`$D$ est à l'intérieur du triangle.`, r`$ABC$ est isocèle en $C$.`, r`$D$ est sur la médiane issue de $C$.`], p: r`$DA = DB$ signifie seulement que $D$ est sur la médiatrice de $[AB]$. Il faut une seconde médiatrice.` }
+{ s: r`$ABC$ est un triangle, $I \in [AB]$, $J \in [AC]$ et $AI = IB$.`, c: r`$IJ = \frac{BC}{2}$.`, h: [r`$J$ est le milieu de $[AC]$.`, r`$ABC$ est isocèle en $A$.`, r`$J$ est distinct de $A$ et de $C$.`, r`$ABC$ est rectangle.`],
+f: [
+r`Dans un triangle isocèle, $J$ peut encore se déplacer sur $[AC]$, et la longueur $IJ$ varie. Où faut-il placer $J$ ?`,
+r`Entre $A$ et $C$, il reste une infinité de positions pour $J$, et la longueur $IJ$ varie.`,
+r`Dans un triangle rectangle, $J$ peut encore se déplacer sur $[AC]$, et la longueur $IJ$ varie.`
+], p: r`C'est le théorème des milieux. Si $J$ est ailleurs sur $[AC]$, la longueur $IJ$ varie, même dans un triangle isocèle ou rectangle.` },
+{ s: r`$A$, $B$ et $M$ sont trois points distincts d'un cercle.`, c: r`Le triangle $AMB$ est rectangle en $M$.`, h: [r`$[AB]$ est un diamètre du cercle.`, r`$MA = MB$.`, r`$[AM]$ est un diamètre du cercle.`, r`$AB$ est égal au rayon du cercle.`],
+f: [
+r`$MA = MB$ dit seulement que $AMB$ est isocèle : sur un cercle, l'angle en $M$ peut alors être aigu, droit ou obtus.`,
+r`Avec ce diamètre, l'angle droit est en $B$, et non en $M$ : l'angle inscrit droit est celui qui n'a pas son sommet sur le diamètre.`,
+r`L'angle au centre mesure alors $60^\circ$ : que vaut l'angle inscrit en $M$ ?`
+], p: r`L'angle au centre est alors plat, donc l'angle inscrit est droit. Si $[AM]$ est un diamètre, l'angle droit est en $B$.` },
+{ s: r`Une droite $(d)$ est orthogonale à une droite $(d_1)$ d'un plan $P$.`, c: r`$(d)$ est orthogonale au plan $P$.`, h: [r`$(d)$ est orthogonale à une autre droite de $P$, sécante à $(d_1)$.`, r`$(d)$ est orthogonale à une autre droite de $P$, parallèle à $(d_1)$.`, r`$(d)$ coupe le plan $P$.`, r`$(d)$ et $(d_1)$ sont sécantes.`],
+f: [
+r`Deux droites parallèles ne donnent qu'une direction : $(d)$ peut encore être oblique, ou même contenue dans $P$.`,
+r`Une droite oblique coupe aussi le plan : cela ne donne aucune nouvelle direction orthogonale à $(d)$.`,
+r`$(d)$ peut couper $(d_1)$ à angle droit et être contenue dans $P$, ou inclinée. Combien de directions du plan faut-il contrôler ?`
+], p: r`Il faut deux directions différentes dans le plan. Deux droites parallèles ne donnent qu'une seule direction : $(d)$ peut alors être oblique, ou même contenue dans $P$.` },
+{ s: r`$P$ est l'ensemble des points $M(x ; y ; z)$ de l'espace tels que $ax + by + cz + d = 0$.`, c: r`$P$ est un plan.`, h: [r`$(a ; b ; c) \neq (0 ; 0 ; 0)$`, r`$d \neq 0$`, r`$a + b + c = 0$`, r`$d = 0$`],
+f: [
+r`Si $a = b = c = 0$ et $d \neq 0$, l'équation devient $d = 0$ : aucun point ne la vérifie.`,
+r`Cette condition laisse passer $a = b = c = 0$ : l'ensemble est alors vide, ou égal à tout l'espace.`,
+r`Si $a = b = c = 0$ et $d = 0$, tous les points de l'espace vérifient l'équation.`
+], p: r`Si $a = b = c = 0$, l'ensemble est vide (si $d \neq 0$) ou égal à tout l'espace (si $d = 0$). Dès qu'un coefficient est non nul, $\vec{n}\,(a ; b ; c)$ est un vecteur normal.` },
+{ s: r`$D$ est un point du plan du triangle $ABC$ et $DA = DB$.`, c: r`$D$ est le centre du cercle circonscrit à $ABC$.`, h: [r`$DB = DC$`, r`$D$ est à l'intérieur du triangle.`, r`$ABC$ est isocèle en $C$.`, r`$D$ est sur la médiane issue de $C$.`],
+f: [
+r`$D$ peut se déplacer sur la médiatrice de $[AB]$ tout en restant à l'intérieur : sa position n'est pas fixée.`,
+r`Dans ce triangle, la médiatrice de $[AB]$ passe par $C$, mais $D$ peut être n'importe où dessus.`,
+r`Dans un triangle non isocèle en $C$, cette condition place $D$ au milieu de $[AB]$, dont la distance à $C$ est en général différente.`
+], p: r`$DA = DB$ signifie seulement que $D$ est sur la médiatrice de $[AB]$. Il faut une seconde médiatrice.` }
 ], 'Faire une figure où tout est vérifié, sauf la conclusion.', 'Se demander combien de positions restent possibles avec les seules données de l\'énoncé.');
 const geoRefuter = () => refuter([
-{ a: 'Le centre du cercle circonscrit est toujours à l\'intérieur du triangle.', o: ['Un triangle dont les angles mesurent 120°, 30° et 30°', 'Un triangle équilatéral', 'Un triangle dont les angles mesurent 80°, 60° et 40°', 'Un triangle dont les angles mesurent 70°, 70° et 40°'], p: r`Dans un triangle qui a un angle obtus, le centre du cercle circonscrit est à l'extérieur, de l'autre côté du plus grand côté. Les trois autres triangles ont tous leurs angles aigus.` },
-{ a: 'Si deux côtés et un angle d\'un triangle sont égaux à deux côtés et un angle d\'un autre, les triangles sont égaux.', o: ['AB = 10, AC = 6 et un angle de 30° en B', 'AB = 10, AC = 6 et un angle de 30° en A', 'AB = 10, AC = 6 et un angle de 90° en A', 'AB = 10, AC = 6 et un angle de 60° en A'], p: r`L'angle de $30^\circ$ en $B$ n'est pas compris entre les deux côtés. La distance de $A$ à la droite $(BC)$ vaut $10\sin 30^\circ = 5$, inférieure à $6$ : deux positions de $C$ sont possibles. Quand l'angle est en $A$, entre les deux côtés, le triangle est déterminé.` },
-{ a: 'Dans l\'espace, deux droites qui ne se coupent pas sont parallèles.', o: [r`Dans un cube $ABCDEFGH$ (faces $ABCD$ et $EFGH$, arêtes $[AE]$, $[BF]$, $[CG]$, $[DH]$) : $(AB)$ et $(CG)$`, r`Dans un cube $ABCDEFGH$ (faces $ABCD$ et $EFGH$, arêtes $[AE]$, $[BF]$, $[CG]$, $[DH]$) : $(AB)$ et $(HG)$`, r`Dans un cube $ABCDEFGH$ (faces $ABCD$ et $EFGH$, arêtes $[AE]$, $[BF]$, $[CG]$, $[DH]$) : $(AB)$ et $(BC)$`, r`Dans un cube $ABCDEFGH$ (faces $ABCD$ et $EFGH$, arêtes $[AE]$, $[BF]$, $[CG]$, $[DH]$) : $(AE)$ et $(CG)$`], p: r`$(AB)$ et $(CG)$ ne sont pas coplanaires : elles ne se coupent pas et ne sont pas parallèles. $(AB)$ et $(HG)$ sont parallèles, comme $(AE)$ et $(CG)$. $(AB)$ et $(BC)$ se coupent en $B$.` },
-{ a: 'Si le produit scalaire de deux vecteurs est nul, l\'un des deux vecteurs est nul.', o: [r`$\vec{u}\,(2 ; 3)$ et $\vec{v}\,(-3 ; 2)$`, r`$\vec{u}\,(2 ; 3)$ et $\vec{v}\,(3 ; 2)$`, r`$\vec{u}\,(0 ; 0)$ et $\vec{v}\,(1 ; 4)$`, r`$\vec{u}\,(2 ; 3)$ et $\vec{v}\,(4 ; 6)$`], p: r`$2 \times (-3) + 3 \times 2 = 0$ et les deux vecteurs sont non nuls : ils sont orthogonaux. Dans le troisième cas, un vecteur est nul : l'affirmation y est vérifiée.`.replace('Dans le troisième cas, un vecteur est nul', r`Avec $\vec{u}\,(0 ; 0)$, un vecteur est nul`) }
+{ a: 'Le centre du cercle circonscrit est toujours à l\'intérieur du triangle.', o: ['Un triangle dont les angles mesurent 120°, 30° et 30°', 'Un triangle équilatéral', 'Un triangle dont les angles mesurent 80°, 60° et 40°', 'Un triangle dont les angles mesurent 70°, 70° et 40°'],
+f: [
+r`Dans un triangle équilatéral, ce centre est aussi le centre de gravité : il est à l'intérieur.`,
+r`Les trois angles sont aigus : le centre du cercle circonscrit est à l'intérieur du triangle.`,
+r`Les trois angles sont aigus : le centre du cercle circonscrit est à l'intérieur. De quoi dépend la position de ce centre ?`
+], p: r`Dans un triangle qui a un angle obtus, le centre du cercle circonscrit est à l'extérieur, de l'autre côté du plus grand côté. Les trois autres triangles ont tous leurs angles aigus.` },
+{ a: 'Si deux côtés et un angle d\'un triangle sont égaux à deux côtés et un angle d\'un autre, les triangles sont égaux.', o: ['AB = 10, AC = 6 et un angle de 30° en B', 'AB = 10, AC = 6 et un angle de 30° en A', 'AB = 10, AC = 6 et un angle de 90° en A', 'AB = 10, AC = 6 et un angle de 60° en A'],
+f: [
+r`L'angle est compris entre les deux côtés connus : le triangle est déterminé, il n'y a pas de contre-exemple.`,
+r`L'angle droit est compris entre les deux côtés connus : le triangle est déterminé.`,
+r`L'angle de $60^\circ$ est compris entre les deux côtés connus : le triangle est déterminé. Où faut-il placer l'angle pour avoir deux triangles possibles ?`
+], p: r`L'angle de $30^\circ$ en $B$ n'est pas compris entre les deux côtés. La distance de $A$ à la droite $(BC)$ vaut $10\sin 30^\circ = 5$, inférieure à $6$ : deux positions de $C$ sont possibles. Quand l'angle est en $A$, entre les deux côtés, le triangle est déterminé.` },
+{ a: 'Dans l\'espace, deux droites qui ne se coupent pas sont parallèles.', o: [r`Dans un cube $ABCDEFGH$ (faces $ABCD$ et $EFGH$, arêtes $[AE]$, $[BF]$, $[CG]$, $[DH]$) : $(AB)$ et $(CG)$`, r`Dans un cube $ABCDEFGH$ (faces $ABCD$ et $EFGH$, arêtes $[AE]$, $[BF]$, $[CG]$, $[DH]$) : $(AB)$ et $(HG)$`, r`Dans un cube $ABCDEFGH$ (faces $ABCD$ et $EFGH$, arêtes $[AE]$, $[BF]$, $[CG]$, $[DH]$) : $(AB)$ et $(BC)$`, r`Dans un cube $ABCDEFGH$ (faces $ABCD$ et $EFGH$, arêtes $[AE]$, $[BF]$, $[CG]$, $[DH]$) : $(AE)$ et $(CG)$`],
+f: [
+r`Ces deux droites ne se coupent pas, mais elles sont parallèles : elles vérifient l'affirmation.`,
+r`Ces deux droites se coupent en $B$ : l'hypothèse n'est pas vérifiée.`,
+r`Ces deux arêtes ne se coupent pas, mais elles sont parallèles : elles vérifient l'affirmation.`
+], p: r`$(AB)$ et $(CG)$ ne sont pas coplanaires : elles ne se coupent pas et ne sont pas parallèles. $(AB)$ et $(HG)$ sont parallèles, comme $(AE)$ et $(CG)$. $(AB)$ et $(BC)$ se coupent en $B$.` },
+{ a: 'Si le produit scalaire de deux vecteurs est nul, l\'un des deux vecteurs est nul.', o: [r`$\vec{u}\,(2 ; 3)$ et $\vec{v}\,(-3 ; 2)$`, r`$\vec{u}\,(2 ; 3)$ et $\vec{v}\,(3 ; 2)$`, r`$\vec{u}\,(0 ; 0)$ et $\vec{v}\,(1 ; 4)$`, r`$\vec{u}\,(2 ; 3)$ et $\vec{v}\,(4 ; 6)$`],
+f: [
+r`Le produit scalaire vaut $2 \times 3 + 3 \times 2 = 12$ : l'hypothèse n'est pas vérifiée.`,
+r`Le produit scalaire est nul, mais $\vec{u}$ est le vecteur nul : cet exemple vérifie l'affirmation.`,
+r`Ces vecteurs sont colinéaires, et leur produit scalaire vaut $8 + 18 = 26$ : l'hypothèse n'est pas vérifiée.`
+], p: r`$2 \times (-3) + 3 \times 2 = 0$ et les deux vecteurs sont non nuls : ils sont orthogonaux. Dans le troisième cas, un vecteur est nul : l'affirmation y est vérifiée.`.replace('Dans le troisième cas, un vecteur est nul', r`Avec $\vec{u}\,(0 ; 0)$, un vecteur est nul`) }
 ], 'Faire une figure à main levée pour chaque proposition.', 'L\'exemple doit vérifier l\'hypothèse et rendre la conclusion fausse.');
 const geoJuger = (n) => juger({
 titre: 'Triangle, cercle, espace : juger des affirmations', sujet: r`Les triangles considérés ne sont pas aplatis.`, indice: 'Tester sur un triangle équilatéral, sur un triangle rectangle et sur un triangle avec un angle obtus.', indice2: 'Un théorème et sa réciproque sont deux énoncés différents. Dans l\'espace, penser aux arêtes d\'un cube.'
@@ -399,4 +444,4 @@ return tire(tier, {
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["capes-11"] = "7dd8b0";
+(window.MathsChapitres = window.MathsChapitres || {})["capes-11"] = "4a2ea8";

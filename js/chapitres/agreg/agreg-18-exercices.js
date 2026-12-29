@@ -32,7 +32,11 @@ const c = (k) => F(Math.pow(b, k), fact(k));
 const zp = (k) => (k === 0 ? 'z^0' : k === 1 ? 'z' : `z^{${k}}`);
 return ask(id, t, 'Résidu en un pôle multiple à l\'origine', 'Calculer un résidu',
 r`Calculez le résidu en $0$ de $f(z) = \dfrac{${num}}{z^${n}}$.`,
-`$${F(u, d)}$`, [`$${F(p0 * Math.pow(b, n), fact(n))}$`, `$${F(u + d, d)}$`, `$${F(-u, d)}$`, `$${p0}$`],
+`$${F(u, d)}$`, [[`$${F(p0 * Math.pow(b, n), fact(n))}$`, r`Vous avez utilisé la puissance $z^${n}$ du numérateur. Après division par $z^${n}$, laquelle donne un terme en $\frac1z$ ?`],
+[`$${F(p0 * Math.pow(b, n - 1), fact(n - 1))}$`, r`Le terme $${U.coefStr(p1, 'z')}$ du premier facteur contribue lui aussi : par quelle puissance de l'exponentielle faut-il le multiplier ?`],
+[`$${p0 * Math.pow(b, n - 1) + p1 * Math.pow(b, n - 2)}$`, r`Vous avez oublié les factorielles dans le développement de $${ebz}$.`],
+[`$${F(-u, d)}$`, b < 0 ? r`Reprenez les signes : ceux des puissances de $${b}$ dans le développement de $${ebz}$, et ceux du premier facteur.` : r`Reprenez les signes du premier facteur du numérateur. Les coefficients du développement de $${ebz}$ sont tous positifs.`],
+[`$${p0}$`, r`C'est la valeur du numérateur en $0$ : ce serait le résidu si le pôle était simple. Quel est l'ordre du pôle ici ?`]],
 r`Le résidu est un coefficient du numérateur développé en série entière : lequel ?`,
 r`Il faut le coefficient de $${zp(n - 1)}$ dans le numérateur, donc les coefficients de $${zp(n - 1)}$ et de $${zp(n - 2)}$ dans $${ebz}$.`,
 r`Dans $${ebz}$, le coefficient de $${zp(n - 1)}$ est $${c(n - 1)}$ et celui de $${zp(n - 2)}$ est $${c(n - 2)}$. Le coefficient de $${zp(n - 1)}$ dans le numérateur, qui est le résidu cherché, vaut ${p1 === 0 ? r`$${p0} \times ${U.paren(c(n - 1))} = ${F(u, d)}$` : r`$${p0} \times ${U.paren(c(n - 1))} ${p1 < 0 ? '-' : '+'} ${Math.abs(p1)} \times ${U.paren(c(n - 2))} = ${F(u, d)}$`}.`, inp(u, d));
@@ -50,7 +54,9 @@ const all = sum(poles.filter((p) => !inside.includes(p)).map(res));
 const den = poles.map((p) => `(z ${U.formatSign(-p)})`).join('');
 return ask(id, t, 'Intégrale sur un cercle centré en 0', 'Appliquer le théorème des résidus',
 r`Calculez $\displaystyle\frac{1}{2i\pi}\int_{|z| = \frac{${Rn}}{2}}\frac{${U.poly([[al, 'z'], [be, '']])}}{${den}}\,dz$, le cercle étant parcouru une fois dans le sens direct.`,
-`$${F(n, d)}$`, [`$${F(all[0], all[1])}$`, `$${F(n + d, d)}$`, `$${F(-n, d)}$`, '$0$'],
+`$${F(n, d)}$`, [[`$${F(all[0], all[1])}$`, r`C'est la somme des résidus aux pôles extérieurs au cercle. Comparez le module de chaque pôle au rayon $\frac{${Rn}}{2}$.`],
+[`$${F(...sum(inside.map((p) => [1, res(p)[1]])))}$`, r`Le résidu en un pôle simple contient aussi la valeur du numérateur en ce pôle : l'avez-vous calculée ?`],
+['$0$', r`C'est la somme des résidus en tous les pôles. Sont-ils tous à l'intérieur du cercle ?`]],
 r`Tous les pôles sont simples, mais tous ne comptent pas : comparez leur module au rayon $\frac{${Rn}}{2}$.`,
 r`${inside.length === 1 ? 'Un seul pôle est' : 'Deux pôles sont'} à l'intérieur du cercle. En un pôle simple $a$, le résidu est $\lim_{z \to a}(z - a)f(z)$.`,
 r`${inside.length === 1 ? r`Seul le pôle $${inside[0]}$ est` : r`Les pôles $${inside.join('$ et $')}$ sont`} à l'intérieur du cercle. ${inside.map((p) => { const [a, b] = res(p); return r`Le résidu en $${p}$ est $\frac{${a}}{${poles.filter((q) => q !== p).map((q) => U.paren(p - q)).join(r` \times `)}} = ${F(a, b)}$.`; }).join(' ')} ${inside.length === 1 ? r`L'intégrale normalisée vaut donc $${F(n, d)}$.` : r`Leur somme vaut $${F(n, d)}$.`}`, inp(n, d));
@@ -85,7 +91,10 @@ const s = pick([1, -1]), fn = pick([r`\cos`, r`\sin`]), c = R(1, 4);
 const n = 2 * c, d = H;
 return ask(id, t, 'Intégrale trigonométrique par les résidus', 'Appliquer le théorème des résidus',
 r`On écrit $\displaystyle\int_0^{2\pi}\frac{${c === 1 ? '' : c + r`\,`}d\theta}{${A} ${s > 0 ? '+' : '-'} ${B}${fn}\theta} = k\pi$. Donnez $k$.`,
-`$${F(n, d)}$`, [`$${F(n, A)}$`, `$${F(c, d)}$`, `$${F(n, A + B)}$`, `$${F(2 * n, d)}$`],
+`$${F(n, d)}$`, [[`$${F(n, A)}$`, r`Vous avez remplacé le dénominateur par sa valeur moyenne $${A}$ : la moyenne de l'inverse n'est pas l'inverse de la moyenne.`],
+[`$${F(c, d)}$`, r`Reprenez les facteurs $2$ : celui de $2i\pi$, et celui qui vient de l'écriture du cosinus ou du sinus avec $z$ et $\frac1z$.`],
+[`$${F(n, A + B)}$`, r`Vous avez remplacé le dénominateur par son maximum $${A + B}$ : cela donne seulement une minoration de l'intégrale.`],
+[`$${F(2 * n, d)}$`, r`Reprenez le résidu : la dérivée d'un trinôme $\alpha z^2 + \beta z + \gamma$ en une racine vaut $\pm\sqrt{\Delta}$. Que vaut ici le discriminant ?`]],
 r`Posez $z = e^{i\theta}$ et ramenez-vous au cercle unité.`,
 r`Le dénominateur devient un trinôme du second degré en $z$, dont une seule racine est de module inférieur à $1$. Son discriminant fait apparaître $\sqrt{${A}^2 - ${B}^2} = ${H}$.`,
 (s > 0 && fn === r`\cos` ? '' : r`Par translation de $\theta$, on se ramène à $${A} + ${B}\cos\theta$. `) + r`Avec $z = e^{i\theta}$, l'intégrale est $\displaystyle\int_{|z| = 1}\frac{${2 * c}\,dz}{i(${B}z^2 + ${2 * A}z + ${B})}$. Les racines du trinôme sont $\frac{-${A} \pm ${H}}{${B}}$, de produit $1$ : seule $\frac{-${A} + ${H}}{${B}}$ est dans le disque unité, et le résidu y vaut $\frac{${2 * c}}{i \times 2 \times ${H}}$. L'intégrale vaut $2i\pi \times \frac{${c}}{${H}i} = ${P(n, d)}$.`, inp(n, d));
@@ -121,7 +130,11 @@ const v = s === null ? H : Math.min(H, Math.abs(s - z0));
 const f = s === null ? r`\dfrac{e^z}{${quad}}` : r`\dfrac{e^z}{(z ${U.formatSign(-s)})(${quad})}`;
 return ask(id, t, 'Rayon de convergence par les singularités', 'Exploiter l\'analyticité',
 r`Quel est le rayon de convergence de la série de Taylor en $${z0}$ de la fonction $f(z) = ${f}$ ?`,
-`$${v}$`, [`$${H}$`, `$${u}$`, `$${q}$`, `$${v + 1}$`, s === null ? '' : `$${Math.abs(s - z0)}$`],
+`$${v}$`, [[`$${H}$`, r`C'est la distance de $${z0}$ aux deux pôles non réels. L'autre pôle est-il plus proche ?`],
+s === null ? '' : [`$${Math.abs(s - z0)}$`, r`C'est la distance de $${z0}$ au pôle réel. Les pôles non réels sont-ils plus proches ?`],
+[`$${u}$`, r`C'est l'écart entre $${z0}$ et la partie réelle des pôles non réels. La distance se mesure dans le plan complexe.`],
+[`$${q}$`, r`C'est la partie imaginaire d'un pôle, en valeur absolue. La distance se mesure à partir de $${z0}$.`],
+[`$${u + q}$`, r`Vous avez ajouté les écarts horizontal et vertical : dans le plan complexe, la distance est le module de la différence.`]],
 r`Où $f$ cesse-t-elle d'être holomorphe ?`,
 r`Le trinôme a pour racines $${p} \pm ${q}i$. Calculez la distance de $${z0}$ à chaque pôle.`,
 r`Les pôles de $f$ sont $${p} \pm ${q}i$${s === null ? '' : r` et $${s}$`} : $e^z$ ne s'annule pas, donc aucune simplification n'est possible. ${r`La distance de $${z0}$ aux pôles $${p} \pm ${q}i$ est $\sqrt{${u}^2 + ${q}^2} = ${H}$`}${s === null ? '' : r`, et sa distance à $${s}$ est $${Math.abs(s - z0)}$`}. La série converge sur le plus grand disque ouvert où $f$ est holomorphe, et pas au-delà, car $|f|$ tend vers l'infini en un pôle : le rayon est $${v}$.`, v);
@@ -141,7 +154,10 @@ const num = pw(n1, p1) + (p2 ? r`\,` + pw(n2, p2) : '');
 const N = n1[1] * p1 + n2[1] * p2;
 return ask(id, t, 'Ordre d\'annulation ou d\'explosion en 0', 'Classer une singularité isolée',
 r`Soit $f(z) = \dfrac{${num}}{${pw(dd, pd)}}$. Quel est l'entier relatif $m$ tel que $z^{-m}f(z)$ ait une limite finie et non nulle quand $z \to 0$ ?`,
-`$${v}$`, [`$${-v}$`, `$${N}$`, `$${p1 + p2 - pd}$`, `$${v + 1}$`],
+`$${v}$`, [[`$${-v}$`, r`Vérifiez le sens : $z^{-m}f(z)$ a une limite finie non nulle quand $f(z)$ se comporte comme $z^m$, avec $m$ positif pour un zéro et négatif pour un pôle.`],
+[`$${N}$`, r`C'est l'ordre d'annulation du numérateur. Le dénominateur s'annule lui aussi en $0$.`],
+[`$${p1 + p2 - pd}$`, r`Vous avez compté chaque facteur à l'ordre $1$. Un développement limité montre que l'un d'eux s'annule à un ordre plus grand.`],
+[`$${N + pd}$`, r`Vous avez ajouté l'ordre du dénominateur : que fait un facteur qui s'annule quand il est au dénominateur ?`]],
 r`Cherchez l'ordre d'annulation en $0$ de chaque facteur.`,
 r`Un développement limité donne le premier terme non nul de chaque facteur ; les ordres s'ajoutent dans un produit et se retranchent dans un quotient.`,
 r`En $0$, ${[n1].concat(p2 ? [n2] : []).map(([s, o]) => r`$${s}$ s'annule à l'ordre $${o}$`).join(' et ')}. Le numérateur s'annule donc à l'ordre $${N}$ et le dénominateur à l'ordre $${pd}$. D'où $m = ${N} - ${pd} = ${v}$ : ${v > 0 ? r`la singularité est éliminable, et $f$ prolongée a un zéro d'ordre $${v}$.` : r`$0$ est un pôle d'ordre $${-v}$.`}`, v);
@@ -192,17 +208,20 @@ const SKIPPED = {};
 const VOUS_SURS = {
 fais: 'faites', refais: 'refaites', écris: 'écrivez', réécris: 'réécrivez', décris: 'décrivez', résous: 'résolvez', construis: 'construisez',
 reconnais: 'reconnaissez', soustrais: 'soustrayez', choisis: 'choisissez', descends: 'descendez', déduis: 'déduisez', réduis: 'réduisez',
-prends: 'prenez', mets: 'mettez', lis: 'lisez', retiens: 'retenez', dois: 'devez', peux: 'pouvez', obtiens: 'obtenez', tu: 'vous'
+prends: 'prenez', mets: 'mettez', lis: 'lisez', retiens: 'retenez', dois: 'devez', peux: 'pouvez', obtiens: 'obtenez', tu: 'vous',
+reprends: 'reprenez', relis: 'relisez', pars: 'partez', comprends: 'comprenez', vois: 'voyez', sais: 'savez', viens: 'venez', perds: 'perdez', remets: 'remettez', as: 'avez',
+ta: 'votre', ton: 'votre', tes: 'vos', toi: 'vous'
 };
 const VOUS_VERBES = Object.assign({
 essaie: 'essayez', complète: 'complétez', intègre: 'intégrez', procède: 'procédez', considère: 'considérez', sépare: 'séparez', repère: 'repérez'
 }, ...('calcule cherche commence développe utilise remplace décompose pose compte factorise divise multiplie identifie passe compare annule isole diagonalise '
 + 'étudie majore minore applique compose pense note exploite vérifie change élimine ajoute reporte trigonalise dérive additionne dresse teste regroupe '
-+ 'détermine traite regarde contrôle montre relie recommence oublie trouve simplifie').split(' ').map((v) => ({ [v]: `${v}z` })));
++ 'détermine traite regarde contrôle montre relie recommence oublie trouve simplifie recalcule recopie place garde évalue dessine trace résume rappelle distingue raisonne normalise').split(' ').map((v) => ({ [v]: `${v}z` })));
 const SUJETS = new Set('on il elle ils elles qui je nous vous ce cela ça'.split(' '));
 function vouvoyer(text) {
 const kept = [];
-const s = String(text).replace(/-tu(?!\p{L})/gu, '-vous').replace(/(^|[^\p{L}])as-vous/gu, '$1avez-vous').replace(/```[\s\S]*?```|`[^`\n]+`|\$\$[\s\S]+?\$\$|\$[^$]+?\$|<[^>]+>/g, (m) => `\uE000${kept.push(m) - 1}\uE001`);
+const s = String(text).replace(/-tu(?!\p{L})/gu, '-vous').replace(/(^|[^\p{L}])(as|es|\p{L}+es)-vous/giu, (m, a, v) => `${a}${/^as$/i.test(v) ? (v[0] === 'A' ? 'Avez' : 'avez') : /^es$/i.test(v) ? 'êtes' : v.replace(/es$/, 'ez')}-vous`)
+.replace(/(^|[^\p{L}])(tu (?:(?:ne|le|la|les|l'|n'|y|en) ?)*)(\p{L}+)es(?!\p{L})/giu, '$1$2$3ez').replace(/```[\s\S]*?```|`[^`\n]+`|\$\$[\s\S]+?\$\$|\$[^$]+?\$|<[^>]+>/g, (m) => `\uE000${kept.push(m) - 1}\uE001`);
 let start = true, link = 0, imperative = false, subject = false;
 const out = s.replace(/[\p{L}]+|\uE000\d+\uE001|[^\p{L}\uE000]+/gu, (tok) => {
 if (!/^\p{L}/u.test(tok)) {
@@ -234,6 +253,7 @@ const notation = NOTATIONS[chapterId];
 if (notation) {
 const conv = (x) => (typeof x === 'string' ? x.replace(/\$[^$]+\$/g, notation) : Array.isArray(x) ? x.map(conv) : x);
 ['statement', 'hint1', 'hint2', 'solution', 'answer', 'options', 'explanations'].forEach((k) => { if (q[k]) q[k] = conv(q[k]); });
+if (q.fautes) q.fautes = q.fautes.map((x) => ({ ...x, a: conv(x.a), m: conv(x.m) }));
 }
 ['statement', 'hint1', 'hint2', 'solution'].forEach((k) => {
 if (typeof q[k] !== 'string') return;
@@ -242,6 +262,7 @@ if (chapterId === 'agreg-08') {
 q[k] = q[k].replace(/\\,\{\}\^\{t\}\s*u/g, '\\,u^{\\mathsf T}').replace(/(signature[^.]{0,20}\(\d), (\d\))/gi, '$1 ; $2');
 }
 });
+if (q.fautes) q.fautes = q.fautes.map((x) => ({ ...x, m: vouvoyer(x.m) }));
 return q;
 }
 const STATIC_SHARE = { 1: 0.35, 2: 0.35, 3: 0.45, 4: 0.6 };
@@ -276,4 +297,4 @@ return api._agregGenerate(id, tier);
 });
 Object.assign(window.MathsGenerators, api);
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["agreg-18"] = "7a67ca";
+(window.MathsChapitres = window.MathsChapitres || {})["agreg-18"] = "a050aa";

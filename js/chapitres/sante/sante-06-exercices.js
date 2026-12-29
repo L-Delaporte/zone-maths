@@ -1053,4 +1053,4 @@ return tire(tier, { 1: [lireTangente, vitesseK, affine], 2: [lireTangente, affin
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["sante-06"] = "b34cf0";
+(window.MathsChapitres = window.MathsChapitres || {})["sante-06"] = "edeaa3";

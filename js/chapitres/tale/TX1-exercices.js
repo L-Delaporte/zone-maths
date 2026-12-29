@@ -644,4 +644,4 @@ fautes: [...S.slice(0, 4).map((s, k) => ({ a: couple(...s), m: k ? `On obtient c
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["TX1"] = "e7edd9";
+(window.MathsChapitres = window.MathsChapitres || {})["TX1"] = "c4dcac";

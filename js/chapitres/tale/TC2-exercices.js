@@ -794,4 +794,4 @@ fautes: inv ? [{ a: String(t), m: 'C\'est le nouveau salaire moyen. Il reste à 
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["TC2"] = "e7edd9";
+(window.MathsChapitres = window.MathsChapitres || {})["TC2"] = "c4dcac";

@@ -50,7 +50,11 @@ const n = R(11, 500), bin = n.toString(2);
 const sq = bin.length - 1, pr = [...bin].filter((c) => c === '1').length - 1, v = sq + pr;
 return ask(id, t, 'Coût d\'une exponentiation rapide', 'Estimer le coût d\'un algorithme',
 r`On calcule $x^{${n}}$ par l'algorithme récursif $x^{2k} = (x^k)^2$, $x^{2k+1} = x \cdot (x^k)^2$, arrêté à $x^1 = x$. Combien de multiplications effectue-t-on, élévations au carré comprises ?`,
-$(v), [$(sq), $(v + 1), $(v + 2), $(n - 1), $(2 * sq)],
+$(v), [[$(sq), r`Vous avez compté les élévations au carré seules. Que se passe-t-il quand l'exposant est impair ?`],
+[$(n - 1), r`C'est le coût de la méthode naïve, qui multiplie par $x$ à chaque étape.`],
+[$(2 * sq), r`C'est le maximum pour un exposant de cette taille, atteint quand tous les chiffres en base $2$ sont des $1$. Est-ce le cas ?`],
+[$(v + 1), r`Vous avez compté une opération pour le premier chiffre en base $2$ : or l'algorithme s'arrête à $x^1 = x$, sans calcul.`],
+[$(v + 2), r`Vous avez compté un carré et un produit pour le premier chiffre en base $2$ : or l'algorithme s'arrête à $x^1 = x$, sans calcul.`]],
 r`Écrivez $${n}$ en base $2$.`,
 r`$${n}$ s'écrit $${bin}$ en base $2$. Chaque chiffre après le premier coûte une élévation au carré, et chaque $1$ après le premier coûte un produit de plus.`,
 r`$${n}$ s'écrit $${bin}$ en base $2$ : $${sq}$ élévations au carré et $${pr}$ ${pr > 1 ? 'multiplications' : 'multiplication'} par $x$, soit $${v}$ au total, au lieu de $${n - 1}$ par la méthode naïve.`, v);
@@ -59,9 +63,11 @@ inverse() {
 let n, b;
 do { n = R(20, 120); b = R(5, n - 3); } while (U.gcd(n, b) !== 1);
 const e = euclid(b, n);
+const essai = (x) => [$(x), r`Contrôlez par une multiplication : $${b} \times ${x} = ${b * x}$, dont le reste modulo $${n}$ est $${(b * x) % n}$.`];
 return ask(id, t, 'Inverse par Euclide étendu', 'Calculer dans les entiers modulaires',
 r`Quel est l'inverse de $${b}$ modulo $${n}$ ? Donnez l'entier compris entre $0$ et $${n - 1}$.`,
-$(e.inverse), [$(n - e.inverse), $(mod(e.inverse + 2, n)), $(n - b), $(mod(e.inverse - 1, n))],
+$(e.inverse), [[$(n - e.inverse), r`Reprenez le signe du coefficient de $${b}$ dans la relation de Bézout : votre nombre est l'inverse de $-${b}$.`],
+essai(mod(e.inverse + 2, n)), [$(n - b), r`C'est l'opposé de $${b}$ modulo $${n}$ : le produit par l'inverse doit être congru à $1$.`], essai(mod(e.inverse - 1, n))],
 r`Appliquez l'algorithme d'Euclide étendu à $${n}$ et $${b}$, en ne gardant que le coefficient de $${b}$.`,
 r`Partez des couples $(${n} ; 0)$ et $(${b} ; 1)$, et conservez la propriété « reste $\equiv ${b} \times$ coefficient modulo $${n}$ ».`,
 r`Couples (reste ; coefficient de $${b}$) : $${euclidTex(e).replace(/\), \(/g, ')$, $(')}$. Le dernier donne $${b} \times ${U.paren(e.v)} \equiv 1 \pmod{${n}}$, donc l'inverse est $${e.inverse}$. Contrôle : $${b} \times ${e.inverse} = ${b * e.inverse} = ${(b * e.inverse - 1) / n} \times ${n} + 1$.`, e.inverse);
@@ -76,7 +82,7 @@ const y = c.slice(1);
 const s = pos.toString(2).padStart(3, '0');
 return ask(id, t, 'Localiser une erreur de transmission', 'Étudier un code correcteur linéaire',
 r`On utilise le code de Hamming binaire de longueur $7$ de matrice de contrôle $H = ${mat([[0, 0, 0, 1, 1, 1, 1], [0, 1, 1, 0, 0, 1, 1], [1, 0, 1, 0, 1, 0, 1]])}$. On reçoit le mot $${y.join('')}$, avec au plus une erreur. À quelle position (de $1$ à $7$, à partir de la gauche) l'erreur se trouve-t-elle ?`,
-$(pos), [1, 2, 3, 4, 5, 6, 7].filter((i) => i !== pos).map((i) => $(i)),
+$(pos), [1, 2, 3, 4, 5, 6, 7].filter((i) => i !== pos).map((i) => [$(i), r`Une erreur en position $${i}$ donnerait le syndrome $(${i.toString(2).padStart(3, '0').split('').join(' ; ')})$, qui est la colonne $${i}$ de $H$. Calculez $Hy^{\mathsf T}$ modulo $2$.`]),
 r`Calculez le syndrome $Hy^{\mathsf T}$ dans $\mathbb{F}_2$.`,
 r`Pour une seule erreur, le syndrome est la colonne de $H$ à la position fautive ; cette colonne est l'écriture binaire de la position.`,
 r`Le syndrome est $(${s.split('').join(' ; ')})$. C'est la colonne $${pos}$ de $H$ ($${s}$ est l'écriture de $${pos}$ en base $2$) : l'erreur est en position $${pos}$.`, pos);
@@ -120,9 +126,12 @@ const a = [0, 1, 2, 3].map(() => R(0, Math.min(9, p - 1))), k = R(1, 3);
 const x = mod(w ** k, p);
 let v = 0;
 [...a].reverse().forEach((c) => { v = mod(v * x + c, p); });
+const val = (l, m) => mod(l.reduce((z, c, i) => z + c * mod(w ** (m * i), p), 0), p);
 return ask(id, t, 'Transformée de Fourier dans un corps premier', 'Calculer une transformée de Fourier discrète',
 r`Dans $\mathbb{F}_{${p}}$, l'élément $\omega = ${w}$ est d'ordre $4$. Soit $a = (${a.join(' ; ')})$ et $\widehat a_k = \sum_{j=0}^3a_j\omega^{jk}$. Calculez $\widehat a_{${k}}$ (entier entre $0$ et $${p - 1}$).`,
-$(v), [$(mod(v + 1, p)), $(mod(-v, p)), $(mod(sum(a), p)), $(mod(v + 3, p))],
+$(v), [[$(mod(sum(a), p)), r`C'est la somme des coefficients, donc $\widehat a_0$. Les puissances de $\omega^{${k}}$ ne sont pas toutes égales à $1$.`],
+...[1, 2, 3].filter((m) => m !== k).map((m) => [$(val(a, m)), m + k === 4 ? r`C'est $\widehat a_{${m}}$ : vous avez utilisé l'inverse de $\omega^{${k}}$, comme dans la transformée inverse.` : r`C'est $\widehat a_{${m}}$ : l'indice demandé est $${k}$, il faut donc les puissances de $\omega^{${k}}$.`]),
+[$(val([...a].reverse(), k)), r`Vous avez pris les coefficients dans l'ordre inverse : $a_0$ est le premier de la liste, et il est multiplié par $1$.`]],
 r`$\widehat a_{${k}}$ est la valeur d'un polynôme en un point : lequel ?`,
 r`Il s'agit de $A(\omega^{${k}})$, avec $A = ${U.poly(a.map((c, i) => [c, i === 0 ? '' : i === 1 ? 'X' : `X^${i}`]))}$ et $\omega^{${k}} = ${x}$. Utilisez le schéma de Horner.`,
 r`$\omega^{${k}} = ${x}$ dans $\mathbb{F}_{${p}}$, de puissances $1, ${x}, ${mod(x * x, p)}, ${mod(x ** 3, p)}$. Donc $\widehat a_{${k}} = ${a.map((c, i) => r`${c} \times ${mod(x ** i, p)}`).join(' + ')} = ${sum(a.map((c, i) => c * mod(x ** i, p)))} \equiv ${v} \pmod{${p}}$.`, v);
@@ -251,17 +260,20 @@ const SKIPPED = {};
 const VOUS_SURS = {
 fais: 'faites', refais: 'refaites', écris: 'écrivez', réécris: 'réécrivez', décris: 'décrivez', résous: 'résolvez', construis: 'construisez',
 reconnais: 'reconnaissez', soustrais: 'soustrayez', choisis: 'choisissez', descends: 'descendez', déduis: 'déduisez', réduis: 'réduisez',
-prends: 'prenez', mets: 'mettez', lis: 'lisez', retiens: 'retenez', dois: 'devez', peux: 'pouvez', obtiens: 'obtenez', tu: 'vous'
+prends: 'prenez', mets: 'mettez', lis: 'lisez', retiens: 'retenez', dois: 'devez', peux: 'pouvez', obtiens: 'obtenez', tu: 'vous',
+reprends: 'reprenez', relis: 'relisez', pars: 'partez', comprends: 'comprenez', vois: 'voyez', sais: 'savez', viens: 'venez', perds: 'perdez', remets: 'remettez', as: 'avez',
+ta: 'votre', ton: 'votre', tes: 'vos', toi: 'vous'
 };
 const VOUS_VERBES = Object.assign({
 essaie: 'essayez', complète: 'complétez', intègre: 'intégrez', procède: 'procédez', considère: 'considérez', sépare: 'séparez', repère: 'repérez'
 }, ...('calcule cherche commence développe utilise remplace décompose pose compte factorise divise multiplie identifie passe compare annule isole diagonalise '
 + 'étudie majore minore applique compose pense note exploite vérifie change élimine ajoute reporte trigonalise dérive additionne dresse teste regroupe '
-+ 'détermine traite regarde contrôle montre relie recommence oublie trouve simplifie').split(' ').map((v) => ({ [v]: `${v}z` })));
++ 'détermine traite regarde contrôle montre relie recommence oublie trouve simplifie recalcule recopie place garde évalue dessine trace résume rappelle distingue raisonne normalise').split(' ').map((v) => ({ [v]: `${v}z` })));
 const SUJETS = new Set('on il elle ils elles qui je nous vous ce cela ça'.split(' '));
 function vouvoyer(text) {
 const kept = [];
-const s = String(text).replace(/-tu(?!\p{L})/gu, '-vous').replace(/(^|[^\p{L}])as-vous/gu, '$1avez-vous').replace(/```[\s\S]*?```|`[^`\n]+`|\$\$[\s\S]+?\$\$|\$[^$]+?\$|<[^>]+>/g, (m) => `\uE000${kept.push(m) - 1}\uE001`);
+const s = String(text).replace(/-tu(?!\p{L})/gu, '-vous').replace(/(^|[^\p{L}])(as|es|\p{L}+es)-vous/giu, (m, a, v) => `${a}${/^as$/i.test(v) ? (v[0] === 'A' ? 'Avez' : 'avez') : /^es$/i.test(v) ? 'êtes' : v.replace(/es$/, 'ez')}-vous`)
+.replace(/(^|[^\p{L}])(tu (?:(?:ne|le|la|les|l'|n'|y|en) ?)*)(\p{L}+)es(?!\p{L})/giu, '$1$2$3ez').replace(/```[\s\S]*?```|`[^`\n]+`|\$\$[\s\S]+?\$\$|\$[^$]+?\$|<[^>]+>/g, (m) => `\uE000${kept.push(m) - 1}\uE001`);
 let start = true, link = 0, imperative = false, subject = false;
 const out = s.replace(/[\p{L}]+|\uE000\d+\uE001|[^\p{L}\uE000]+/gu, (tok) => {
 if (!/^\p{L}/u.test(tok)) {
@@ -293,6 +305,7 @@ const notation = NOTATIONS[chapterId];
 if (notation) {
 const conv = (x) => (typeof x === 'string' ? x.replace(/\$[^$]+\$/g, notation) : Array.isArray(x) ? x.map(conv) : x);
 ['statement', 'hint1', 'hint2', 'solution', 'answer', 'options', 'explanations'].forEach((k) => { if (q[k]) q[k] = conv(q[k]); });
+if (q.fautes) q.fautes = q.fautes.map((x) => ({ ...x, a: conv(x.a), m: conv(x.m) }));
 }
 ['statement', 'hint1', 'hint2', 'solution'].forEach((k) => {
 if (typeof q[k] !== 'string') return;
@@ -301,6 +314,7 @@ if (chapterId === 'agreg-08') {
 q[k] = q[k].replace(/\\,\{\}\^\{t\}\s*u/g, '\\,u^{\\mathsf T}').replace(/(signature[^.]{0,20}\(\d), (\d\))/gi, '$1 ; $2');
 }
 });
+if (q.fautes) q.fautes = q.fautes.map((x) => ({ ...x, m: vouvoyer(x.m) }));
 return q;
 }
 const STATIC_SHARE = { 1: 0.35, 2: 0.35, 3: 0.45, 4: 0.6 };
@@ -335,4 +349,4 @@ return api._agregGenerate(id, tier);
 });
 Object.assign(window.MathsGenerators, api);
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["agreg-25"] = "7a67ca";
+(window.MathsChapitres = window.MathsChapitres || {})["agreg-25"] = "a050aa";

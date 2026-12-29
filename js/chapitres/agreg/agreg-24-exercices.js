@@ -25,7 +25,7 @@ return U.applyExactPolicy(q, t);
 }
 const FRAC = 'Donnez un entier ou une fraction irréductible.';
 const askFrac = (id, t, title, skill, statement, n, d, distractors, h1, h2, sol) =>
-ask(id, t, title, skill, statement, $(U.frac(n, d)), distractors.map((x) => $(Array.isArray(x) ? U.frac(x[0], x[1]) : x)), h1, h2, sol, txt(n, d), FRAC);
+ask(id, t, title, skill, statement, $(U.frac(n, d)), distractors.map((x) => (Array.isArray(x) ? (x[2] ? [$(U.frac(x[0], x[1])), x[2]] : $(U.frac(x[0], x[1]))) : $(x))), h1, h2, sol, txt(n, d), FRAC);
 const DEDICATED = {
 'agreg-24'(t, id) {
 const fam = {
@@ -37,7 +37,10 @@ const T0 = s + k * q * q, T2 = s + k * p * p;
 const h = m === 1 ? '1' : r`\frac{1}{${m}}`;
 return ask(id, t, 'Refroidissement par un schéma implicite', 'Mettre en œuvre un schéma en temps',
 r`La température d'un objet vérifie $T' = -${la === 1 ? '' : la}(T - ${s})$ avec $T(0) = ${T0}$. On applique deux pas du schéma d'Euler **implicite** avec $\Delta t = ${h}$. Quelle valeur $T_2$ obtient-on ?`,
-$(T2), [$(s + k * p * q), $(T2 + k), $(T2 - 1), $(s + k * (p * p + q * p) / 2)],
+$(T2), [[$(s + k * p * q), r`C'est $T_1$ : il reste un pas à effectuer.`],
+[$(U.frac(s * p * p + k * q * q * (2 * p - q) ** 2, p * p)), r`C'est le résultat du schéma d'Euler **explicite**, où le second membre est pris à l'instant $t_n$.`],
+[$(k * p * p), r`C'est l'écart entre $T_2$ et la température extérieure, et non la température elle-même.`],
+[$(U.frac(T0 * p * p, q * q)), r`Le facteur de réduction s'applique à l'écart $T - ${s}$ avec la température extérieure, et non à $T$.`]],
 r`Le schéma s'écrit $T_{n+1} = T_n - ${la === 1 ? '' : r`${la}`}\Delta t\,(T_{n+1} - ${s})$.`,
 r`Posez $\theta_n = T_n - ${s}$ : alors $\theta_{n+1} = \frac{\theta_n}{1 + ${la === 1 ? '' : la}\Delta t}$.`,
 r`Avec $\theta_n = T_n - ${s}$, on a $\theta_{n+1} = \frac{\theta_n}{1 + ${U.frac(la, m)}} = ${U.frac(p, q)}\,\theta_n$. Donc $\theta_2 = \big(${U.frac(p, q)}\big)^2 \times ${T0 - s} = ${k * p * p}$ et $T_2 = ${s} + ${k * p * p} = ${T2}$.`, T2);
@@ -49,9 +52,14 @@ const v = pick([
 [r`résoudre un système triangulaire inférieur de taille $${n}$ à diagonale **unité** par descente`, n * (n - 1), r`$0 + 2 + 4 + \cdots + 2(n - 1) = n(n - 1)$`, r`Le calcul de $x_i$ demande $i - 1$ multiplications et $i - 1$ soustractions, sans division.`],
 [r`calculer le produit d'une matrice pleine de taille $${n} \times ${n}$ par un vecteur`, n * (2 * n - 1), r`$n(n + (n - 1)) = n(2n - 1)$`, r`Chaque coordonnée demande $n$ multiplications et $n - 1$ additions.`]
 ]);
+const sys = v[1] !== n * (2 * n - 1), unite = v[1] === n * (n - 1);
 return ask(id, t, 'Compter les opérations d\'un algorithme', 'Estimer le coût d\'un algorithme',
 r`Combien d'opérations élémentaires (additions, soustractions, multiplications, divisions) faut-il pour ${v[0]} ?`,
-$(v[1]), [$(n * n), $(n * (n - 1)), $(n * (2 * n - 1)), $(2 * n * n), $(n * (n + 1) / 2)],
+$(v[1]), [[$(n * n), sys ? r`Vous avez compté des divisions : sont-elles utiles quand la diagonale est formée de $1$ ?` : r`C'est le nombre de multiplications seules. Combien d'additions faut-il en plus ?`],
+[$(n * (n - 1)), sys ? r`Vous avez compté les multiplications et les soustractions. Et les divisions par les coefficients diagonaux ?` : r`C'est le nombre d'additions seules. Combien de multiplications faut-il en plus ?`],
+[$(n * (2 * n - 1)), r`C'est le coût du produit d'une matrice pleine par un vecteur. Ici, près de la moitié des coefficients sont nuls.`],
+[$(2 * n * n), sys ? r`Cela fait deux opérations pour chacun des $n^2$ coefficients d'une matrice pleine. Ici, près de la moitié des coefficients sont nuls.` : r`Pour ajouter $n$ produits, combien d'additions faut-il exactement ?`],
+[$(n * (n + 1) / 2), sys ? r`C'est le nombre de coefficients d'une matrice triangulaire. Hors de la diagonale, chacun demande ${unite ? 'une multiplication et une soustraction' : 'deux opérations, et non une seule'}.` : r`C'est le nombre de coefficients d'une matrice triangulaire. Ici, la matrice est pleine.`]],
 r`Comptez les opérations nécessaires pour une seule coordonnée du résultat.`, v[3],
 r`${v[3]} Au total : ${v[2]}, soit $${v[1]}$ pour $n = ${n}$.`, v[1]);
 },
@@ -74,7 +82,9 @@ const w = step(step(u)), j = R(2, 4);
 const one = step(u);
 return askFrac(id, t, 'Deux pas d\'un schéma pour la chaleur', 'Mettre en œuvre un schéma en temps',
 r`Une barre a ses deux extrémités maintenues à la température $0$. On connaît la température aux cinq points intérieurs : $u^0 = (${u.join(' ; ')})$. On applique deux fois le schéma explicite $u_j^{n+1} = u_j^n + \lambda(u_{j+1}^n - 2u_j^n + u_{j-1}^n)$ avec $\lambda = \frac{1}{${q}}$. Que vaut $u_{${j}}^2$, la température au point numéro $${j}$ après deux pas ?`,
-w[j - 1], q * q, [[one[j - 1], q], [w[j - 1] + 1, q * q], [w[j], q * q], [w[j - 2], q * q], [u[j - 1], 1]],
+w[j - 1], q * q, [[one[j - 1], q, r`C'est la température au point $${j}$ après un seul pas.`],
+[w[j], q * q, r`C'est la température après deux pas, mais au point $${j + 1}$.`], [w[j - 2], q * q, r`C'est la température après deux pas, mais au point $${j - 1}$.`],
+[u[j - 1], 1, r`C'est la température de départ au point $${j}$ : elle change à chaque pas.`]],
 r`Calculez d'abord $u^1$ aux points voisins du point $${j}$.`,
 r`Avec $\lambda = \frac{1}{${q}}$, $u_j^{n+1} = \frac{u_{j-1}^n + ${q === 2 ? '' : q === 3 ? 'u_j^n + ' : '2u_j^n + '}u_{j+1}^n}{${q}}$, avec $u_0^n = u_6^n = 0$.`,
 r`Premier pas : $u^1 = \big(${one.map((x) => U.frac(x, q)).join(' ; ')}\big)$. Au second pas, le point $${j}$ reçoit $\lambda$ fois la somme de ses deux voisins${q === 2 ? '' : r`, plus $${U.frac(q - 2, q)}$ de sa propre valeur`} : $u_{${j}}^2 = ${U.frac(w[j - 1], q * q)}$.`);
@@ -176,17 +186,20 @@ const SKIPPED = {};
 const VOUS_SURS = {
 fais: 'faites', refais: 'refaites', écris: 'écrivez', réécris: 'réécrivez', décris: 'décrivez', résous: 'résolvez', construis: 'construisez',
 reconnais: 'reconnaissez', soustrais: 'soustrayez', choisis: 'choisissez', descends: 'descendez', déduis: 'déduisez', réduis: 'réduisez',
-prends: 'prenez', mets: 'mettez', lis: 'lisez', retiens: 'retenez', dois: 'devez', peux: 'pouvez', obtiens: 'obtenez', tu: 'vous'
+prends: 'prenez', mets: 'mettez', lis: 'lisez', retiens: 'retenez', dois: 'devez', peux: 'pouvez', obtiens: 'obtenez', tu: 'vous',
+reprends: 'reprenez', relis: 'relisez', pars: 'partez', comprends: 'comprenez', vois: 'voyez', sais: 'savez', viens: 'venez', perds: 'perdez', remets: 'remettez', as: 'avez',
+ta: 'votre', ton: 'votre', tes: 'vos', toi: 'vous'
 };
 const VOUS_VERBES = Object.assign({
 essaie: 'essayez', complète: 'complétez', intègre: 'intégrez', procède: 'procédez', considère: 'considérez', sépare: 'séparez', repère: 'repérez'
 }, ...('calcule cherche commence développe utilise remplace décompose pose compte factorise divise multiplie identifie passe compare annule isole diagonalise '
 + 'étudie majore minore applique compose pense note exploite vérifie change élimine ajoute reporte trigonalise dérive additionne dresse teste regroupe '
-+ 'détermine traite regarde contrôle montre relie recommence oublie trouve simplifie').split(' ').map((v) => ({ [v]: `${v}z` })));
++ 'détermine traite regarde contrôle montre relie recommence oublie trouve simplifie recalcule recopie place garde évalue dessine trace résume rappelle distingue raisonne normalise').split(' ').map((v) => ({ [v]: `${v}z` })));
 const SUJETS = new Set('on il elle ils elles qui je nous vous ce cela ça'.split(' '));
 function vouvoyer(text) {
 const kept = [];
-const s = String(text).replace(/-tu(?!\p{L})/gu, '-vous').replace(/(^|[^\p{L}])as-vous/gu, '$1avez-vous').replace(/```[\s\S]*?```|`[^`\n]+`|\$\$[\s\S]+?\$\$|\$[^$]+?\$|<[^>]+>/g, (m) => `\uE000${kept.push(m) - 1}\uE001`);
+const s = String(text).replace(/-tu(?!\p{L})/gu, '-vous').replace(/(^|[^\p{L}])(as|es|\p{L}+es)-vous/giu, (m, a, v) => `${a}${/^as$/i.test(v) ? (v[0] === 'A' ? 'Avez' : 'avez') : /^es$/i.test(v) ? 'êtes' : v.replace(/es$/, 'ez')}-vous`)
+.replace(/(^|[^\p{L}])(tu (?:(?:ne|le|la|les|l'|n'|y|en) ?)*)(\p{L}+)es(?!\p{L})/giu, '$1$2$3ez').replace(/```[\s\S]*?```|`[^`\n]+`|\$\$[\s\S]+?\$\$|\$[^$]+?\$|<[^>]+>/g, (m) => `\uE000${kept.push(m) - 1}\uE001`);
 let start = true, link = 0, imperative = false, subject = false;
 const out = s.replace(/[\p{L}]+|\uE000\d+\uE001|[^\p{L}\uE000]+/gu, (tok) => {
 if (!/^\p{L}/u.test(tok)) {
@@ -218,6 +231,7 @@ const notation = NOTATIONS[chapterId];
 if (notation) {
 const conv = (x) => (typeof x === 'string' ? x.replace(/\$[^$]+\$/g, notation) : Array.isArray(x) ? x.map(conv) : x);
 ['statement', 'hint1', 'hint2', 'solution', 'answer', 'options', 'explanations'].forEach((k) => { if (q[k]) q[k] = conv(q[k]); });
+if (q.fautes) q.fautes = q.fautes.map((x) => ({ ...x, a: conv(x.a), m: conv(x.m) }));
 }
 ['statement', 'hint1', 'hint2', 'solution'].forEach((k) => {
 if (typeof q[k] !== 'string') return;
@@ -226,6 +240,7 @@ if (chapterId === 'agreg-08') {
 q[k] = q[k].replace(/\\,\{\}\^\{t\}\s*u/g, '\\,u^{\\mathsf T}').replace(/(signature[^.]{0,20}\(\d), (\d\))/gi, '$1 ; $2');
 }
 });
+if (q.fautes) q.fautes = q.fautes.map((x) => ({ ...x, m: vouvoyer(x.m) }));
 return q;
 }
 const STATIC_SHARE = { 1: 0.35, 2: 0.35, 3: 0.45, 4: 0.6 };
@@ -260,4 +275,4 @@ return api._agregGenerate(id, tier);
 });
 Object.assign(window.MathsGenerators, api);
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["agreg-24"] = "7a67ca";
+(window.MathsChapitres = window.MathsChapitres || {})["agreg-24"] = "a050aa";

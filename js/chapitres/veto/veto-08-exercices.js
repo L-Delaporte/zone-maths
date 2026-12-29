@@ -13,11 +13,11 @@ const M = (p, q, r, t) => `\\begin{pmatrix} ${p} & ${q} \\\\ ${r} & ${t} \\end{p
 const pre = (k) => (k === 1 ? '' : k === -1 ? '-' : this.frac(1, k) + ' ');
 const correctStr = `$A^{-1} = ${pre(det)}${M(d, -b, -c, a)}$`;
 const distractors = [
-`$A^{-1} = ${M(d, -b, -c, a)}$`,
-`$A^{-1} = ${pre(det)}${M(a, -b, -c, d)}$`,
-`$A^{-1} = ${pre(det)}${M(d, b, c, a)}$`,
-`$A^{-1} = ${pre(-det)}${M(d, -b, -c, a)}$`,
-`$A^{-1} = ${pre(det)}${M(-d, b, c, -a)}$`
+[`$A^{-1} = ${M(d, -b, -c, a)}$`, "Multiplie cette matrice par $A$ : obtiens-tu $I_2$, ou seulement un multiple de $I_2$ ? Pense au déterminant."],
+[`$A^{-1} = ${pre(det)}${M(a, -b, -c, d)}$`, "Regarde la diagonale : dans la formule, les coefficients $a$ et $d$ échangent leurs places. Vérifie en calculant $A\\,A^{-1}$."],
+[`$A^{-1} = ${pre(det)}${M(d, b, c, a)}$`, "Regarde les coefficients hors de la diagonale. Le produit de cette matrice par $A$ doit y donner des $0$ : est-ce le cas ?"],
+[`$A^{-1} = ${pre(-det)}${M(d, -b, -c, a)}$`, "Reprends le déterminant : c'est $ad - bc$, et non $bc - ad$."],
+[`$A^{-1} = ${pre(det)}${M(-d, b, c, -a)}$`, "Les signes ont été changés sur la diagonale. Lesquels faut-il vraiment changer ? Vérifie en calculant $A\\,A^{-1}$."]
 ];
 return this._L1x(this.makeMcq(
 'L1-MAT', 1, "Calcul de l'inverse d'une matrice 2x2",
@@ -139,10 +139,10 @@ return this.makeMcq(
 `Pour quelle valeur du réel $\\lambda$ la matrice $A = \\begin{pmatrix} \\lambda & ${bVal} \\\\ 1 & ${dVal} \\end{pmatrix}$ n'est-elle PAS inversible ?`,
 `$\\lambda = ${l0}$`,
 [
-`$\\lambda = ${-l0}$`,
-"$\\lambda = 0$",
-`$\\lambda = ${l0 + 2}$`,
-`$\\lambda = ${l0 - 1}$`
+[`$\\lambda = ${-l0}$`, "Cette valeur annule $ad + bc$. Or le déterminant est $ad - bc$ : refais le calcul en faisant attention aux signes."],
+["$\\lambda = 0$", "Avec $\\lambda = 0$, un coefficient de la matrice est nul, mais pas son déterminant. Calcule $ad - bc$ pour cette valeur."],
+[`$\\lambda = ${bVal}$`, "C'est la valeur du produit $bc$. Dans l'équation $ad - bc = 0$, par quel nombre $\\lambda$ est-il multiplié ?"],
+[`$\\lambda = ${l0 - 1}$`, "Remplace $\\lambda$ par cette valeur et calcule $ad - bc$ : trouves-tu $0$ ?"]
 ],
 "Une matrice est non inversible si et seulement si son déterminant est nul : $\\det(A) = 0$.",
 `$\\det(A) = \\lambda \\times (${dVal}) - (${bVal}) \\times 1 = ${this.poly([[dVal, '\\lambda'], [-bVal, '']])} = 0$.`,
@@ -254,9 +254,9 @@ return this.makeMcq(
 "Soient deux matrices $A \\in \\mathcal{M}_{3,4}(\\mathbb{R})$ et $B \\in \\mathcal{M}_{4,2}(\\mathbb{R})$. Quel produit est bien défini et quelle est sa taille ?",
 "$AB$ est défini et appartient à $\\mathcal{M}_{3,2}(\\mathbb{R})$ ; $BA$ n'est pas défini",
 [
-"Les deux produits $AB$ et $BA$ sont bien définis et sont carrés",
-"$BA$ est défini et appartient à $\\mathcal{M}_{4,4}(\\mathbb{R})$ ; $AB$ n'est pas défini",
-"$AB$ est défini et appartient à $\\mathcal{M}_{4,3}(\\mathbb{R})$"
+["Les deux produits $AB$ et $BA$ sont bien définis et sont carrés", "Pour chaque produit, compare le nombre de colonnes de la matrice de gauche et le nombre de lignes de celle de droite."],
+["$BA$ est défini et appartient à $\\mathcal{M}_{4,4}(\\mathbb{R})$ ; $AB$ n'est pas défini", "Dans $BA$, les tailles se suivent ainsi : $(4 \\times 2)$ puis $(3 \\times 4)$. Ce sont les deux nombres du milieu qui doivent être égaux, pas ceux des extrémités."],
+["$AB$ est défini et appartient à $\\mathcal{M}_{4,3}(\\mathbb{R})$", "Le produit $AB$ a autant de lignes que $A$ et autant de colonnes que $B$. Relis la taille de chacune."]
 ],
 "Pour que le produit $MN$ soit défini, le nombre de colonnes de $M$ doit être égal au nombre de lignes de $N$.",
 "Si $M \\in \\mathcal{M}_{n,p}$ et $N \\in \\mathcal{M}_{p,q}$, alors $MN \\in \\mathcal{M}_{n,q}$.",
@@ -342,9 +342,9 @@ return this.makeMcq(
 `Pour la matrice diagonale $D = \\begin{pmatrix} ${a} & 0 \\\\ 0 & ${b} \\end{pmatrix}$, quelle est l'expression de $D^n$ pour tout $n \\in \\mathbb{N}^*$ ?`,
 `$D^n = \\begin{pmatrix} ${a}^n & 0 \\\\ 0 & ${b}^n \\end{pmatrix}$`,
 [
-`$D^n = \\begin{pmatrix} ${a}n & 0 \\\\ 0 & ${b}n \\end{pmatrix}$`,
-`$D^n = (${a*b})^n \\begin{pmatrix} 1 & 0 \\\\ 0 & 1 \\end{pmatrix}$`,
-`$D^n = \\begin{pmatrix} ${a}^n & n \\\\ 0 & ${b}^n \\end{pmatrix}$`
+[`$D^n = \\begin{pmatrix} ${a}n & 0 \\\\ 0 & ${b}n \\end{pmatrix}$`, "Cette matrice est $nD$, la somme de $n$ matrices égales à $D$, et non leur produit. Calcule $D^2$ pour comparer."],
+[`$D^n = (${a*b})^n \\begin{pmatrix} 1 & 0 \\\\ 0 & 1 \\end{pmatrix}$`, "Cette matrice aurait deux coefficients diagonaux égaux. Calcule $D^2$ : est-ce déjà le cas ?"],
+[`$D^n = \\begin{pmatrix} ${a}^n & n \\\\ 0 & ${b}^n \\end{pmatrix}$`, "Calcule $D^2$ : que vaut le coefficient en haut à droite ? Peut-il devenir non nul ensuite ?"]
 ],
 "Le produit de matrices diagonales s'effectue terme à terme sur la diagonale.",
 "Par récurrence immédiate, chaque terme diagonal est élevé à la puissance $n$.",
@@ -357,9 +357,9 @@ return this.makeMcq(
 "Pour toute matrice rectangulaire $A \\in \\mathcal{M}_{n,p}(\\mathbb{R})$, quelle affirmation est TOUJOURS vraie ?",
 "La matrice ${}^t A A$ est carrée d'ordre $p$ et symétrique",
 [
-"La matrice $A \\, {}^t A$ est égale à ${}^t A A$",
-"La matrice ${}^t A A$ est antisymétrique",
-"La transposée vérifie ${}^t(AB) = {}^t A \\, {}^t B$"
+["La matrice $A \\, {}^t A$ est égale à ${}^t A A$", "Compare les tailles de ces deux matrices quand $n \\neq p$. Même pour $n = p$, l'égalité n'est pas toujours vraie."],
+["La matrice ${}^t A A$ est antisymétrique", "Sa transposée devrait alors être son opposée. Teste avec la matrice $A = (1)$, de taille $1 \\times 1$."],
+["La transposée vérifie ${}^t(AB) = {}^t A \\, {}^t B$", "Regarde l'ordre des facteurs : avec des matrices rectangulaires, le produit ${}^t A \\, {}^t B$ n'est même pas toujours défini."]
 ],
 "Calcule la transposée de ${}^t A A$ en appliquant ${}^t(MN) = {}^t N \\, {}^t M$.",
 "${}^t({}^t A A) = {}^t A \\, {}^t({}^t A) = {}^t A A$.",
@@ -375,9 +375,9 @@ return this.makeMcq(
 `Soit $A = \\begin{pmatrix} ${a} & 5 \\\\ 3 & ${d} \\end{pmatrix}$. Que vaut $\\mathrm{tr}(A)$, et que peut-on affirmer sur $\\mathrm{tr}(AB - BA)$ pour toute matrice $B \\in \\mathcal{M}_2(\\mathbb{R})$ ?`,
 `$\\mathrm{tr}(A) = ${tr}$ et $\\mathrm{tr}(AB - BA) = 0$`,
 [
-`$\\mathrm{tr}(A) = ${tr}$ et $\\mathrm{tr}(AB - BA) = 2$`,
-`$\\mathrm{tr}(A) = ${a * d - 15}$ et $\\mathrm{tr}(AB - BA) = 0$`,
-`$\\mathrm{tr}(A) = ${tr + 1}$ et $\\mathrm{tr}(AB - BA) \\neq 0$`
+[`$\\mathrm{tr}(A) = ${tr}$ et $\\mathrm{tr}(AB - BA) = 2$`, "L'affirmation doit être vraie pour toute matrice $B$. Teste avec $B = I_2$ : que vaut alors $AB - BA$ ?"],
+[`$\\mathrm{tr}(A) = ${a * d - 15}$ et $\\mathrm{tr}(AB - BA) = 0$`, "Le premier nombre est le déterminant de $A$, pas sa trace. Quels coefficients additionne-t-on pour la trace ?"],
+[`$\\mathrm{tr}(A) = ${tr + 1}$ et $\\mathrm{tr}(AB - BA) \\neq 0$`, "Refais la somme des coefficients diagonaux, puis teste la seconde affirmation avec $B = I_2$."]
 ],
 "La trace est la somme des coefficients diagonaux.",
 "Rappelle-toi de la propriété fondamentale : $\\mathrm{tr}(AB) = \\mathrm{tr}(BA)$.",
@@ -691,7 +691,7 @@ const eq = (r) => `${this.poly(r.slice(0, 3).map((c, k) => [c, V[k]]))} = ${r[3]
 const row = (co) => [...co, co.reduce((s, c, k) => s + c * sol[k], 0)];
 const sys = (rows) => `\\begin{cases} ${rows.map(eq).join(' \\\\ ')} \\end{cases}`;
 const ans = (v) => `$(x ; y ; z) = (${v.join(' ; ')})$`;
-const dist = [ans([sol[1], sol[0], sol[2]]), ans([sol[0], sol[1], -sol[2]]), ans([sol[0], -sol[1], sol[2]]), ans([sol[2], sol[1], sol[0]]), ans([sol[0] + 1, sol[1], sol[2]])];
+const dist = (rows) => [[sol[1], sol[0], sol[2]], [sol[0], sol[1], -sol[2]], [sol[0], -sol[1], sol[2]], [sol[2], sol[1], sol[0]], [sol[0] + 1, sol[1], sol[2]]].map((v) => { const val = (r) => r[0] * v[0] + r[1] * v[1] + r[2] * v[2]; const i = rows.findIndex((r) => val(r) !== r[3]); return [ans(v), i < 0 ? '' : `Contrôle : en reportant ce triplet dans la ${['première', 'deuxième', 'troisième'][i]} équation, on trouve $${val(rows[i])}$ au premier membre, et non $${rows[i][3]}$.`]; });
 const inst = 'Saisir la solution (x ; y ; z), par exemple (2;-1;0).';
 if (tier === 2) {
 const a = this.randInt(-3, 3); const b = this.randNonZero(-3, 3);
@@ -704,7 +704,7 @@ return this._L1x(this.makeMcq(
 'L1-MAT', 2, "Résolution d'un système échelonné (remontée)",
 'Résoudre un système linéaire triangulaire par remontée des pivots',
 `Résoudre dans $\\mathbb{R}^3$ le système échelonné : $${sys(rows)}$`,
-ans(sol), dist,
+ans(sol), dist(rows),
 'Le système est déjà échelonné : commence par la dernière équation, qui ne contient que $z$.',
 'Reporte la valeur de $z$ dans la deuxième équation pour obtenir $y$, puis $y$ et $z$ dans la première pour obtenir $x$.',
 `1. $${this.coefStr(p3, 'z')} = ${rows[2][3]}$ donne $z = ${z}$.\n2. ${p2 === 1 ? `$y = ${eqv(this.poly([[rows[1][3], ''], [-d * z, '']]), y)}$.` : `$${this.coefStr(p2, 'y')} = ${eqv(this.poly([[rows[1][3], ''], [-d * z, '']]), p2 * y)}$ donne $y = ${y}$.`}\n3. $x = ${eqv(this.poly([[rows[0][3], ''], [-a * y, ''], [-b * z, '']]), x)}$.\nLa solution est $(x ; y ; z) = (${sol.join(' ; ')})$ (on vérifie dans chaque équation).`
@@ -732,7 +732,7 @@ return this._L1x(this.makeMcq(
 'L1-MAT', 3, 'Résolution d\'un système par le pivot de Gauss',
 'Résoudre un système linéaire par la méthode du pivot de Gauss',
 `Résoudre dans $\\mathbb{R}^3$, par la méthode du pivot de Gauss, le système : $${sys(rows)}$`,
-ans(sol), dist,
+ans(sol), dist(rows),
 'Utilise la première équation (coefficient $1$ devant $x$) pour éliminer $x$ des deux autres.',
 'Élimine ensuite $y$ de la troisième équation à l\'aide de la deuxième, puis remonte le système triangulaire obtenu.',
 `${ops1 || 'Les équations 2 et 3 ne contiennent pas $x$'}${swap} donnent $${sys([r2, r3])}$. Puis ${op2} : $${eq(r3b)}$. Le système est échelonné ; en remontant, $z = ${sol[2]}$, $y = ${sol[1]}$ et $x = ${sol[0]}$. La solution est $(x ; y ; z) = (${sol.join(' ; ')})$.`
@@ -1217,6 +1217,8 @@ return Q(id, t, 'Produit d\'une matrice et de sa transposée', 'Utiliser les for
 function remplacer(q, de, vers) {
 ['statement', 'answer', 'hint1', 'hint2', 'solution'].forEach((k) => { if (typeof q[k] === 'string') q[k] = q[k].replace(de, vers); });
 ['options', 'choices'].forEach((k) => { if (Array.isArray(q[k])) q[k] = q[k].map((o) => (typeof o === 'string' ? o.replace(de, vers) : o)); });
+const conv = (x) => (typeof x === 'string' ? x.replace(de, vers) : x);
+if (q.fautes) q.fautes = q.fautes.map((x) => ({ ...x, a: conv(x.a), m: conv(x.m) }));
 return q;
 }
 const RETOUCHES = {
@@ -1237,9 +1239,20 @@ const texte = (s) => (typeof s !== 'string' ? s : math(s)
 .replace(/\$\\chi_A\$/g, `le polynôme $${DET}$`)
 .replace(/Polynôme caractéristique/g, `Polynôme $${DET}$`)
 .replace(/le polynôme caractéristique/g, `le polynôme $${DET}$`)
-.replace(/polynôme caractéristique/g, `polynôme $${DET}$`));
+.replace(/polynôme caractéristique/g, `polynôme $${DET}$`)
+.replace(/ de le polynôme /g, ' du polynôme '));
+const message = (m) => {
+if (typeof m !== 'string') return m;
+const r = texte(m.replace('développer $\\det(XI_2 - A)$, où les coefficients diagonaux deviennent $X - a_{11}$ et $X - a_{22}$', `développer $${DET}$, où les coefficients diagonaux deviennent $a_{11} - \\lambda$ et $a_{22} - \\lambda$`)
+.replace('dans $\\det(XI_2 - A)$, les coefficients diagonaux de $A$ sont retranchés de $X$', 'le terme en $\\lambda$ vient du produit $(a_{11} - \\lambda)(a_{22} - \\lambda)$')
+.replace('$c = \\chi_A(0) = \\det(-A)$, et la matrice est de taille $2$', 'c\'est la valeur du polynôme pour $\\lambda = 0$')
+.replace('le terme constant du polynôme caractéristique est $\\det(-A)$, pour une matrice de taille $2$', 'c\'est la valeur du polynôme pour $\\lambda = 0$')
+.replace(/(à|avec|sont) la trace(?![a-z])/g, '$1 la somme des coefficients diagonaux'));
+return /\\operatorname\{tr\}|\\mathrm\{Tr\}/.test(r) ? `${r} Ici, $\\mathrm{Tr}(A)$ désigne la somme des coefficients diagonaux de $A$.` : r;
+};
 ['title', 'skill', 'statement', 'answer', 'hint1', 'hint2', 'solution'].forEach((k) => { q[k] = texte(q[k]); });
 ['options', 'choices'].forEach((k) => { if (Array.isArray(q[k])) q[k] = q[k].map(texte); });
+if (q.fautes) q.fautes = q.fautes.map((x) => ({ ...x, a: texte(x.a), m: message(x.m) }));
 remplacer(q, '(trace et déterminant)', `: ce sont les racines du polynôme $${DET}$`);
 remplacer(q, /\\operatorname\{tr\}/g, '\\mathrm{Tr}');
 ['hint1', 'hint2'].filter((k) => /\\mathrm\{Tr\}/.test(q[k])).slice(0, 1).forEach((k) => { q[k] += ' Ici, $\\mathrm{Tr}(A)$ désigne la somme des coefficients diagonaux de $A$.'; });
@@ -1643,4 +1656,4 @@ return tire(tier, { 1: [coefTransition08, secondaires08, pivot08, grapheTransiti
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["veto-08"] = "550bd0";
+(window.MathsChapitres = window.MathsChapitres || {})["veto-08"] = "2dfd20";

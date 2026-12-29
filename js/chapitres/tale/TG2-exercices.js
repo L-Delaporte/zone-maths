@@ -903,4 +903,4 @@ solution: [`À la fin de la boucle, \`s\` est le premier membre de l'équation d
 });
 function n0(v) { return nuls(v) === 0; }
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["TG2"] = "e7edd9";
+(window.MathsChapitres = window.MathsChapitres || {})["TG2"] = "c4dcac";

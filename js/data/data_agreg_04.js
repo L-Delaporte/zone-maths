@@ -869,6 +869,29 @@ Or, pour $n = 5$, $\lambda = 2\cos\frac{2\pi}{5}$ appartient à $]0 ; 1[$, car $
   ];
 
   (window.MATHS_COURSES = window.MATHS_COURSES || {})[id] = COURSE;
+  // ----- Explication de chaque choix faux, dans l'ordre des options (la première est la bonne) -----
+  const POURQUOI = {
+    2: [
+      r`Cette symétrie centrale s'écrit $z \mapsto -z + 2$. Que change la conjugaison ?`,
+      r`Une symétrie glissée de vecteur non nul n'a aucun point fixe. Avec $z = x + iy$, l'équation $f(z) = z$ a-t-elle des solutions ?`,
+      r`Une translation s'écrit $z \mapsto z + b$. Ici, $z$ est remplacé par $-\bar z$ avant l'ajout de $2$.`
+    ],
+    6: [
+      r`La partie linéaire est bien une rotation, mais $f$ a-t-elle un point fixe ? Résolvez $x = y$, $y = z$ et $z = x + 3$.`,
+      r`La partie linéaire $(x, y, z) \mapsto (y, z, x)$ n'est pas l'identité : $f$ n'est pas une translation.`,
+      r`La partie linéaire est une permutation circulaire des coordonnées : son déterminant vaut $1$, donc $f$ conserve l'orientation.`
+    ],
+    9: [
+      r`Cherchez les rotations qui conservent un prisme droit à base carrée : elles forment un groupe d'ordre $8$, si le prisme n'est pas un cube. Est-il cyclique ?`,
+      r`Dans $(\mathbb{Z}/2\mathbb{Z})^3$, il y aurait sept demi-tours qui commutent, donc d'axes deux à deux orthogonaux. Est-ce possible dans l'espace ?`,
+      r`Il y a cinq groupes d'ordre $8$ à isomorphisme près. Or un sous-groupe fini de $SO(3)$ est cyclique, diédral, ou d'ordre $12$, $24$ ou $60$.`
+    ]
+  };
+  EXERCISES.forEach((e) => {
+    const m = POURQUOI[+e.id.slice(id.length + 1)];
+    if (m) e.explanations = ['', ...m];
+  });
+
   (window.MATHS_EXERCISES = window.MATHS_EXERCISES || {})[id] = EXERCISES;
   (window.MATHS_DS_BANK = window.MATHS_DS_BANK || {})[id] = DS;
 })();

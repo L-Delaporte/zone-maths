@@ -800,6 +800,29 @@ D'autre part $\mathbb{E}(N) = \sum_{n \geq 1}u_n$ (somme d'indicatrices) et $\ma
   ];
 
   (window.MATHS_COURSES = window.MATHS_COURSES || {})[id] = COURSE;
+  // ----- Explication de chaque choix faux, dans l'ordre des options (la première est la bonne) -----
+  const POURQUOI = {
+    2: [
+      r`L'indépendance suffit, mais est-elle nécessaire ? Essayez $X$ uniforme sur $\{-1 ; 0 ; 1\}$ et $Y = X^2$.`,
+      r`Essayez $Y = X$ : que vaut $\operatorname{Var}(2X)$ ?`,
+      r`Développez $\operatorname{Var}(X + Y)$ : un terme croisé apparaît. Essayez aussi avec $Y = X$.`
+    ],
+    5: [
+      r`Calculez $\mathbb{P}(A \cap B \cap C)$ et comparez avec $\mathbb{P}(A)\,\mathbb{P}(B)\,\mathbb{P}(C) = \frac18$.`,
+      r`Quand le premier dé est pair, avec quelle probabilité la somme est-elle paire ? Comparez avec $\mathbb{P}(C)$.`,
+      r`Que se passe-t-il si les deux dés sont pairs ?`
+    ],
+    10: [
+      r`La dérivée seconde de cette fonction en $0$ est nulle : que vaudrait alors $\mathbb{E}(X^2)$ ?`,
+      r`Une fonction caractéristique vaut $1$ en $0$. Que vaut celle-ci en $0$ ?`,
+      r`Comme $\varphi(-t) = \overline{\varphi(t)}$, une fonction caractéristique à valeurs réelles est paire. Est-ce le cas ici ?`
+    ]
+  };
+  EXERCISES.forEach((e) => {
+    const m = POURQUOI[+e.id.slice(id.length + 1)];
+    if (m) e.explanations = ['', ...m];
+  });
+
   (window.MATHS_EXERCISES = window.MATHS_EXERCISES || {})[id] = EXERCISES;
   (window.MATHS_DS_BANK = window.MATHS_DS_BANK || {})[id] = DS;
 })();

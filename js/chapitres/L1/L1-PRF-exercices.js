@@ -111,7 +111,7 @@ return this._L23_mcq('L1-PRF', 1, 'Théorème des valeurs intermédiaires : hypo
 'Identifier l\'hypothèse d\'un théorème qui n\'est pas vérifiée',
 `Soit $f$ la fonction définie sur $${J}$ par $f(x) = -${m}$ si $x < ${c}$ et $f(x) = ${p}$ si $x \\geq ${c}$. On a $f(${a}) < 0 < f(${b})$, et pourtant $f$ ne s'annule pas sur $${J}$.\n**Quelle hypothèse du théorème des valeurs intermédiaires n'est pas vérifiée ?**`,
 `La continuité de $f$ sur $${J}$.`,
-[`Le fait que $0$ soit compris entre $f(${a})$ et $f(${b})$.`, `Le fait que $${J}$ soit un intervalle.`, `La dérivabilité de $f$ sur $${J}$.`],
+[[`Le fait que $0$ soit compris entre $f(${a})$ et $f(${b})$.`, 'Cette condition est vérifiée : les valeurs aux deux bornes sont de signes contraires.'], [`Le fait que $${J}$ soit un intervalle.`, 'Cette condition est vérifiée : un segment est un intervalle.'], [`La dérivabilité de $f$ sur $${J}$.`, 'La fonction n\'est pas dérivable partout, mais le théorème ne le demande pas.']],
 `Regarde ce qui se passe en $x = ${c}$.`,
 'Le théorème des valeurs intermédiaires demande une fonction continue sur un intervalle ; il ne demande pas la dérivabilité.',
 `$f$ saute de $-${m}$ à $${p}$ en $x = ${c}$ : elle n'est pas continue en ce point, donc pas continue sur $${J}$. Les autres conditions sont réunies ($0$ est bien compris entre les valeurs aux bornes, et $${J}$ est un intervalle). La dérivabilité ne fait pas partie des hypothèses du théorème.`);
@@ -122,7 +122,7 @@ return this._L23_mcq('L1-PRF', 2, 'Récurrence : l\'égalité clé de l\'héréd
 'Trouver l\'étape manquante d\'une récurrence',
 `On démontre par récurrence que, pour tout entier $n \\geq 0$, $${a}^n - 1$ est divisible par $${d}$. Pour l'hérédité, on suppose que $${a}^n - 1$ est divisible par $${d}$.\n**Quelle égalité permet de conclure au rang $n + 1$ ?**`,
 `$${a}^{n+1} - 1 = ${a}(${a}^n - 1) + ${d}$`,
-[`$${a}^{n+1} - 1 = ${a}(${a}^n - 1) + 1$`, `$${a}^{n+1} - 1 = (${a}^n - 1) + ${d}$`, `$${a}^{n+1} - 1 = ${a}(${a}^n - 1)$`, `$${a}^{n+1} - 1 = ${a}(${a}^n - 1) - ${d}$`],
+[[`$${a}^{n+1} - 1 = ${a}(${a}^n - 1) + 1$`, `Cette égalité est fausse : en développant, le membre de droite est égal à $${a}^{n+1} - ${a} + 1$.`], [`$${a}^{n+1} - 1 = (${a}^n - 1) + ${d}$`, `Cette égalité est fausse en général : pour passer de $${a}^n$ à $${a}^{n+1}$, on multiplie par $${a}$, on n'ajoute pas une constante.`], [`$${a}^{n+1} - 1 = ${a}(${a}^n - 1)$`, `Cette égalité est fausse : en développant, le membre de droite est égal à $${a}^{n+1} - ${a}$.`], [`$${a}^{n+1} - 1 = ${a}(${a}^n - 1) - ${d}$`, `Cette égalité est fausse : en développant, le membre de droite est égal à $${a}^{n+1} - ${a} - ${d}$.`]],
 `Fais apparaître $${a}^n - 1$ dans $${a}^{n+1} - 1$ en factorisant par $${a}$.`,
 `Développe chaque proposition : une seule redonne exactement $${a}^{n+1} - 1$.`,
 `$${a}(${a}^n - 1) + ${d} = ${a}^{n+1} - ${a} + ${d} = ${a}^{n+1} - 1$. Par hypothèse de récurrence, $${d}$ divise $${a}^n - 1$, donc il divise $${a}(${a}^n - 1)$ ; il se divise lui-même : il divise la somme, c'est-à-dire $${a}^{n+1} - 1$.`);
@@ -180,7 +180,7 @@ return this._L23_mcq('L1-PRF', 2, 'Théorème de Rolle : hypothèse manquante',
 'Identifier l\'hypothèse d\'un théorème qui n\'est pas vérifiée',
 `Soit $f(x) = |${expr}|$ sur $[${a} ; ${b}]$. On a $f(${a}) = f(${b}) = ${r}$, et pourtant $f'$ ne s'annule en aucun point où elle est définie.\n**Quelle hypothèse du théorème de Rolle n'est pas vérifiée ?**`,
 `La dérivabilité de $f$ sur $]${a} ; ${b}[$.`,
-[`La continuité de $f$ sur $[${a} ; ${b}]$.`, `L'égalité $f(${a}) = f(${b})$.`, `Le fait que $${a} < ${b}$.`],
+[[`La continuité de $f$ sur $[${a} ; ${b}]$.`, 'La valeur absolue d\'une fonction affine est continue partout, même au point où sa courbe forme un angle.'], [`L'égalité $f(${a}) = f(${b})$.`, 'Cette égalité est vérifiée : l\'énoncé donne la même valeur aux deux bornes.'], [`Le fait que $${a} < ${b}$.`, 'Cette condition est vérifiée : les deux bornes sont distinctes et dans le bon ordre.']],
 `Regarde le point où $${expr}$ s'annule.`,
 'Le théorème de Rolle demande : continuité sur le segment, dérivabilité sur l\'intervalle ouvert, égalité des valeurs aux bornes.',
 `$f$ est continue sur $[${a} ; ${b}]$ et $f(${a}) = f(${b})$. En revanche, $f$ n'est pas dérivable en $${c}$ : le nombre dérivé à gauche vaut $-1$ et à droite $1$. C'est donc la dérivabilité sur $]${a} ; ${b}[$ qui manque.`);
@@ -199,7 +199,7 @@ return this._L23_mcq('L1-PRF', 3, 'Chasse aux sophismes : où est l\'erreur ?',
 'Repérer l\'étape fausse d\'une démonstration',
 `Voici une « démonstration » que $2 = 1$ :\n${lignes.map((l, i) => `**Étape ${i + 1}.** ${l}`).join('\n')}\n**Quelle étape est fausse ?**`,
 `L'étape 5, car on divise par $${x} - ${k}$, qui est nul.`,
-[`L'étape 4, car la factorisation de $${x}^2 - ${k * k}$ est fausse.`, `L'étape 3, car on ne peut pas retrancher un même nombre aux deux membres.`, `L'étape 2, car on ne peut pas multiplier les deux membres par $${x}$.`, `L'étape 6, car on ne peut pas remplacer $${x}$ par $${k}$.`],
+[[`L'étape 4, car la factorisation de $${x}^2 - ${k * k}$ est fausse.`, 'Cette factorisation est juste : c\'est une différence de deux carrés.'], [`L'étape 3, car on ne peut pas retrancher un même nombre aux deux membres.`, 'Retrancher un même nombre aux deux membres d\'une égalité donne toujours une égalité vraie.'], [`L'étape 2, car on ne peut pas multiplier les deux membres par $${x}$.`, 'Multiplier les deux membres d\'une égalité par un même nombre donne toujours une égalité vraie.'], [`L'étape 6, car on ne peut pas remplacer $${x}$ par $${k}$.`, 'Ce remplacement est permis par la définition posée à l\'étape 1 : l\'erreur est ailleurs.']],
 `Quelle est la valeur de $${x} - ${k}$ ?`,
 'On ne peut simplifier une égalité par un facteur que si ce facteur est non nul.',
 `Comme $${x} = ${k}$, on a $${x} - ${k} = 0$. L'égalité de l'étape 4 s'écrit $0 = 0$ ; la simplification de l'étape 5 revient à diviser par $0$, ce qui est interdit. Les étapes 1 à 4 sont justes.`);
@@ -221,7 +221,7 @@ return this._L23_mcq('L1-PRF', 3, 'Chasse aux sophismes : passage à la limite',
 'Vérifier les hypothèses d\'un passage à la limite',
 `Soit $(u_n)$ la suite définie par $u_0 = ${c}$ et $u_{n+1} = ${q} u_n$. Un étudiant écrit : « Soit $\\ell$ la limite de $(u_n)$. En passant à la limite, $\\ell = ${q} \\ell$, donc $\\ell = 0$. »\n**Que penser de ce raisonnement ?**`,
 `Il suppose à tort que $(u_n)$ converge : en fait, $u_n = ${c} \\times ${q}^n$ tend vers $+\\infty$.`,
-['Il est correct : $(u_n)$ converge vers $0$.', `L'équation $\\ell = ${q} \\ell$ a pour solution $\\ell = ${c}$.`, `Il est correct, car $u_0 \\neq 0$.`],
+[['Il est correct : $(u_n)$ converge vers $0$.', 'Calculer $u_1$ et $u_2$ : les termes se rapprochent-ils de $0$ ?'], [`L'équation $\\ell = ${q} \\ell$ a pour solution $\\ell = ${c}$.`, 'Remplacer $\\ell$ par cette valeur dans l\'équation : les deux membres ne sont pas égaux.'], [`Il est correct, car $u_0 \\neq 0$.`, 'Un premier terme non nul ne garantit pas que la suite a une limite, ce que suppose la première phrase.']],
 'Passer à la limite dans la relation de récurrence suppose que la limite existe.',
 `Calcule quelques termes : que fait $${q}^n$ quand $n$ devient grand ?`,
 `$(u_n)$ est géométrique de raison $${q} > 1$ et de premier terme $${c} > 0$ : $u_n = ${c} \\times ${q}^n$ tend vers $+\\infty$. L'égalité $\\ell = ${q} \\ell$ n'est valable que si la suite converge, ce qui n'a pas été montré. Elle montre seulement que $0$ est la seule limite finie possible.`);
@@ -425,7 +425,7 @@ return this._L23_mcq('L1-PRF', 4, 'Raisonnement par l\'absurde : irrationalité 
 'Traduire une hypothèse dans un raisonnement par l\'absurde',
 `On démontre par l'absurde que $\\frac{\\ln ${a}}{\\ln ${b}}$ est irrationnel. On suppose $\\frac{\\ln ${a}}{\\ln ${b}} = \\frac{p}{q}$, avec $p$ et $q$ entiers strictement positifs.\n**Quelle égalité en déduit-on ?**`,
 `$${a}^q = ${b}^p$`,
-[`$${a}^p = ${b}^q$`, `$${a} q = ${b} p$`, `$${a}^q \\times ${b}^p = 1$`, `$q^{${a}} = p^{${b}}$`],
+[[`$${a}^p = ${b}^q$`, `Les exposants sont échangés : après le produit en croix, quel entier multiplie $\\ln ${a}$ ?`], [`$${a} q = ${b} p$`, `Le nombre $q \\ln ${a}$ n'est pas le logarithme de $${a} q$ : un facteur devant un logarithme devient un exposant.`], [`$${a}^q \\times ${b}^p = 1$`, 'Le produit en croix donne deux logarithmes égaux. Cette égalité-ci demanderait qu\'ils soient opposés.'], [`$q^{${a}} = p^{${b}}$`, `La base et l'exposant sont échangés : dans $q \\ln ${a}$, le nombre dont on prend le logarithme est $${a}$.`]],
 'Fais un produit en croix, puis utilise la propriété $n \\ln x = \\ln(x^n)$.',
 'La fonction exponentielle permet ensuite de faire disparaître les logarithmes.',
 `Le produit en croix donne $q \\ln ${a} = p \\ln ${b}$, soit $\\ln(${a}^q) = \\ln(${b}^p)$, donc $${a}^q = ${b}^p$. Comme $${a}$ et $${b}$ sont deux nombres premiers distincts, cette égalité contredit l'unicité de la décomposition en facteurs premiers.`);
@@ -822,4 +822,4 @@ return tire(tier, { 1: F, 2: F, 3: F, 4: F });
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["L1-PRF"] = "c3305a";
+(window.MathsChapitres = window.MathsChapitres || {})["L1-PRF"] = "93d97c";

@@ -23,9 +23,9 @@ const variants = [
 stmt: "$\\forall x \\in \\mathbb{R}, \\exists y \\in \\mathbb{R}, x + y > 0$",
 ans: "$\\exists x \\in \\mathbb{R}, \\forall y \\in \\mathbb{R}, x + y \\le 0$",
 dists: [
-"$\\forall x \\in \\mathbb{R}, \\forall y \\in \\mathbb{R}, x + y \\le 0$",
-"$\\exists x \\in \\mathbb{R}, \\exists y \\in \\mathbb{R}, x + y \\le 0$",
-"$\\exists y \\in \\mathbb{R}, \\forall x \\in \\mathbb{R}, x + y \\le 0$"
+["$\\forall x \\in \\mathbb{R}, \\forall y \\in \\mathbb{R}, x + y \\le 0$", "L'inégalité est bien niée, mais le premier quantificateur a été gardé : « pour tout $x$ » est faux dès qu'un seul $x$ ne convient pas."],
+["$\\exists x \\in \\mathbb{R}, \\exists y \\in \\mathbb{R}, x + y \\le 0$", "L'inégalité est bien niée, mais le second quantificateur a été gardé : que signifie « il n'existe aucun $y$ qui convient » ?"],
+["$\\exists y \\in \\mathbb{R}, \\forall x \\in \\mathbb{R}, x + y \\le 0$", "L'ordre des variables a été modifié : la négation change chaque quantificateur, mais chacun garde sa variable et sa place."]
 ],
 exp: "La négation échange $\\forall$ et $\\exists$ et inverse l'inégalité stricte en inégalité large."
 },
@@ -33,9 +33,9 @@ exp: "La négation échange $\\forall$ et $\\exists$ et inverse l'inégalité st
 stmt: "$\\exists x \\in \\mathbb{R}, \\forall y \\in \\mathbb{R}, x \\le y^2$",
 ans: "$\\forall x \\in \\mathbb{R}, \\exists y \\in \\mathbb{R}, x > y^2$",
 dists: [
-"$\\exists x \\in \\mathbb{R}, \\exists y \\in \\mathbb{R}, x > y^2$",
-"$\\forall x \\in \\mathbb{R}, \\forall y \\in \\mathbb{R}, x > y^2$",
-"$\\forall y \\in \\mathbb{R}, \\exists x \\in \\mathbb{R}, x \\ge y^2$"
+["$\\exists x \\in \\mathbb{R}, \\exists y \\in \\mathbb{R}, x > y^2$", "Le premier quantificateur a été gardé : pour nier « il existe un $x$ tel que », il faut considérer chaque $x$."],
+["$\\forall x \\in \\mathbb{R}, \\forall y \\in \\mathbb{R}, x > y^2$", "Le second quantificateur a été gardé : pour nier « pour tout $y$ », un seul contre-exemple suffit."],
+["$\\forall y \\in \\mathbb{R}, \\exists x \\in \\mathbb{R}, x \\ge y^2$", "Les variables ont changé de place, et l'inégalité $\\le$ est mal niée : le cas d'égalité ne doit pas rester."]
 ],
 exp: "$\\neg(\\exists x, \\forall y, P(x, y)) \\iff \\forall x, \\exists y, \\neg P(x, y)$ avec $\\neg(x \\le y^2) \\iff x > y^2$."
 },
@@ -43,9 +43,9 @@ exp: "$\\neg(\\exists x, \\forall y, P(x, y)) \\iff \\forall x, \\exists y, \\ne
 stmt: "$\\forall \\varepsilon > 0, \\exists \\eta > 0, |x - x_0| < \\eta \\implies |f(x) - f(x_0)| < \\varepsilon$",
 ans: "$\\exists \\varepsilon > 0, \\forall \\eta > 0, |x - x_0| < \\eta \\text{ et } |f(x) - f(x_0)| \\ge \\varepsilon$",
 dists: [
-"$\\exists \\varepsilon > 0, \\exists \\eta > 0, |x - x_0| \\ge \\eta \\implies |f(x) - f(x_0)| \\ge \\varepsilon$",
-"$\\forall \\varepsilon > 0, \\forall \\eta > 0, |x - x_0| < \\eta \\text{ et } |f(x) - f(x_0)| \\ge \\varepsilon$",
-"$\\exists \\varepsilon > 0, \\forall \\eta > 0, |x - x_0| \\ge \\eta \\text{ ou } |f(x) - f(x_0)| < \\varepsilon$"
+["$\\exists \\varepsilon > 0, \\exists \\eta > 0, |x - x_0| \\ge \\eta \\implies |f(x) - f(x_0)| \\ge \\varepsilon$", "Nier une implication ne donne pas une implication : quand « $P \\implies Q$ » est-elle fausse ? Le quantificateur sur $\\eta$ est aussi à revoir."],
+["$\\forall \\varepsilon > 0, \\forall \\eta > 0, |x - x_0| < \\eta \\text{ et } |f(x) - f(x_0)| \\ge \\varepsilon$", "L'implication est bien niée, mais le quantificateur sur $\\varepsilon$ a été gardé : un seul $\\varepsilon$ qui ne convient pas suffit."],
+["$\\exists \\varepsilon > 0, \\forall \\eta > 0, |x - x_0| \\ge \\eta \\text{ ou } |f(x) - f(x_0)| < \\varepsilon$", "Les quantificateurs sont justes, mais « non $P$ ou $Q$ » est l'implication elle-même, écrite autrement : ce n'est pas sa négation."]
 ],
 exp: "La négation de $P \\implies Q$ est $P \\text{ et } \\neg Q$."
 },
@@ -53,9 +53,9 @@ exp: "La négation de $P \\implies Q$ est $P \\text{ et } \\neg Q$."
 stmt: "$\\forall n \\in \\mathbb{N}, \\exists p \\ge n, p \\text{ est premier}$",
 ans: "$\\exists n \\in \\mathbb{N}, \\forall p \\ge n, p \\text{ n'est pas premier}$",
 dists: [
-"$\\exists n \\in \\mathbb{N}, \\exists p \\ge n, p \\text{ n'est pas premier}$",
-"$\\forall n \\in \\mathbb{N}, \\forall p \\ge n, p \\text{ n'est pas premier}$",
-"$\\exists p \\in \\mathbb{N}, \\forall n \\ge p, p \\text{ est premier}$"
+["$\\exists n \\in \\mathbb{N}, \\exists p \\ge n, p \\text{ n'est pas premier}$", "Le second quantificateur a été gardé : pour nier « il existe un $p$ premier », un seul $p$ non premier ne suffit pas."],
+["$\\forall n \\in \\mathbb{N}, \\forall p \\ge n, p \\text{ n'est pas premier}$", "Le premier quantificateur a été gardé : pour nier « pour tout $n$ », un seul entier $n$ suffit."],
+["$\\exists p \\in \\mathbb{N}, \\forall n \\ge p, p \\text{ est premier}$", "Les variables ont été échangées et la propriété « $p$ est premier » n'a pas été niée : la négation agit aussi sur la fin de la phrase."]
 ],
 exp: "Échange des quantificateurs et négation de la proposition finale."
 },
@@ -63,9 +63,9 @@ exp: "Échange des quantificateurs et négation de la proposition finale."
 stmt: "$\\exists M > 0, \\forall x \\in E, \\|f(x)\\| \\le M \\|x\\|$",
 ans: "$\\forall M > 0, \\exists x \\in E, \\|f(x)\\| > M \\|x\\|$",
 dists: [
-"$\\forall M > 0, \\forall x \\in E, \\|f(x)\\| > M \\|x\\|$",
-"$\\exists M > 0, \\exists x \\in E, \\|f(x)\\| > M \\|x\\|$",
-"$\\forall M \\le 0, \\exists x \\in E, \\|f(x)\\| > M \\|x\\|$"
+["$\\forall M > 0, \\forall x \\in E, \\|f(x)\\| > M \\|x\\|$", "Le second quantificateur a été gardé : pour nier « pour tout $x$ », un seul $x$ qui ne convient pas suffit."],
+["$\\exists M > 0, \\exists x \\in E, \\|f(x)\\| > M \\|x\\|$", "Le premier quantificateur a été gardé : pour nier « il existe un $M$ », aucun $M$ ne doit convenir."],
+["$\\forall M \\le 0, \\exists x \\in E, \\|f(x)\\| > M \\|x\\|$", "La condition $M > 0$ indique où $M$ est choisi : elle ne se nie pas. Seuls les quantificateurs et la propriété finale changent."]
 ],
 exp: "Négation standard d'une assertion bornée $\\exists M, \\forall x$."
 }
@@ -177,9 +177,9 @@ return this.makeMcq(
 `Soit l'application $f : [0 ; +\\infty[ \\to \\mathbb{R}$ définie par $f(x) = x^2 + ${c}$. L'application $f$ est-elle injective ?`,
 `Oui, car sur $[0 ; +\\infty[$, $x^2 + ${c} = x'^2 + ${c} \\implies x^2 = x'^2 \\implies x = x'$`,
 [
-`Non, car $f(-1) = f(1)$`,
-`Non, car $f(x) \\ge ${c}$ pour tout $x$`,
-`Non, car la dérivée s'annule en $x = 0$`
+[`Non, car $f(-1) = f(1)$`, "Pour comparer deux images, les deux nombres doivent appartenir à l'ensemble de départ : est-ce le cas de $-1$ ?"],
+[`Non, car $f(x) \\ge ${c}$ pour tout $x$`, "Cette inégalité est vraie, mais elle porte sur les valeurs atteintes : elle concerne la surjectivité, pas l'injectivité."],
+[`Non, car la dérivée s'annule en $x = 0$`, "Une dérivée nulle en un seul point n'empêche pas l'injectivité : penser à la fonction $x \\mapsto x^3$ sur $\\mathbb{R}$."]
 ],
 "Attention à l'ensemble de départ : les antécédents doivent appartenir à $[0 ; +\\infty[$ !",
 "Sur $\\mathbb{R}_+$, deux réels qui ont le même carré sont nécessairement égaux.",
@@ -245,9 +245,9 @@ return this.makeMcq(
 "Soit l'application $f : \\mathbb{R} \\to \\mathbb{R}$ définie par $f(x) = e^x$. L'application $f$ est-elle surjective ?",
 "Non, car aucun réel négatif ou nul (par exemple $-1$) n'a d'antécédent dans $\\mathbb{R}$",
 [
-"Oui, car pour tout réel $y > 0$, $\\ln(y)$ est un antécédent",
-"Oui, car la fonction exponentielle est strictement croissante",
-"Non, car $f(0) = 1 \\neq 0$"
+["Oui, car pour tout réel $y > 0$, $\\ln(y)$ est un antécédent", "Le calcul est juste pour $y > 0$, mais la surjectivité concerne tous les réels de l'ensemble d'arrivée, qui est ici $\\mathbb{R}$."],
+["Oui, car la fonction exponentielle est strictement croissante", "La stricte croissance prouve l'injectivité. Pour la surjectivité, il faut chercher quelles valeurs sont atteintes."],
+["Non, car $f(0) = 1 \\neq 0$", "Cette justification ne prouve rien : $x \\mapsto x + 1$ vérifie aussi $f(0) = 1$, et elle est surjective de $\\mathbb{R}$ dans $\\mathbb{R}$."]
 ],
 "Vérifie si tous les éléments de l'ensemble d'arrivée $\\mathbb{R}$ peuvent être atteints par $e^x$.",
 "Quel est le signe de $e^x$ pour n'importe quel réel $x$ ?",
@@ -262,9 +262,9 @@ return this.makeMcq(
 `Soit l'application $f : \\mathbb{R} \\setminus \\{1\\} \\to \\mathbb{R}$ définie par $f(x) = \\frac{${a}x + ${b}}{x - 1}$. L'application $f$ est-elle surjective ?`,
 `Non, car le réel $${a}$ n'admet aucun antécédent par $f$ dans $\\mathbb{R} \\setminus \\{1\\}$`,
 [
-"Oui, car la fonction est injective",
-"Oui, car le numérateur ne s'annule pas en $1$",
-"Non, car $1$ n'appartient pas à l'ensemble de départ"
+["Oui, car la fonction est injective", "L'injectivité assure au plus un antécédent. La surjectivité en demande au moins un, pour chaque réel de l'ensemble d'arrivée."],
+["Oui, car le numérateur ne s'annule pas en $1$", "Cela montre que $f$ tend vers l'infini en $1$, pas que toutes les valeurs sont atteintes : résoudre l'équation $f(x) = y$."],
+["Non, car $1$ n'appartient pas à l'ensemble de départ", "La surjectivité porte sur l'ensemble d'arrivée : c'est là qu'il faut chercher un réel sans antécédent."]
 ],
 `Tente de résoudre l'équation $f(x) = ${a}$ pour trouver un antécédent éventuel.`,
 `Que devient l'égalité en multipliant par $(x - 1)$ ?`,
@@ -387,19 +387,19 @@ const variant = this.randChoice([
 {
 q: "Que vaut l'image réciproque de l'intersection : $f^{-1}(A \\cap B)$ ?",
 ans: "$f^{-1}(A) \\cap f^{-1}(B)$",
-dists: ["$f^{-1}(A) \\cup f^{-1}(B)$", "$f^{-1}(A) \\setminus f^{-1}(B)$", "$\\emptyset$"],
+dists: [["$f^{-1}(A) \\cup f^{-1}(B)$", "Un élément $x$ de cette réunion vérifie $f(x) \\in A$ ou $f(x) \\in B$ : l'énoncé demande que $f(x)$ soit dans $A \\cap B$."], ["$f^{-1}(A) \\setminus f^{-1}(B)$", "Un élément $x$ de cet ensemble vérifie $f(x) \\in A$ et $f(x) \\notin B$ : peut-il avoir son image dans $A \\cap B$ ?"], ["$\\emptyset$", "Prendre $A = B = F$ : tous les éléments de $E$ ont leur image dans $A \\cap B$. L'image réciproque n'est donc pas toujours vide."]],
 exp: "$x \\in f^{-1}(A \\cap B) \\iff f(x) \\in A \\text{ et } f(x) \\in B \\iff x \\in f^{-1}(A) \\cap f^{-1}(B)$."
 },
 {
 q: "Que vaut l'image réciproque de la réunion : $f^{-1}(A \\cup B)$ ?",
 ans: "$f^{-1}(A) \\cup f^{-1}(B)$",
-dists: ["$f^{-1}(A) \\cap f^{-1}(B)$", "$f(A) \\cup f(B)$", "$A \\cup B$"],
+dists: [["$f^{-1}(A) \\cap f^{-1}(B)$", "Un élément $x$ de cette intersection a son image à la fois dans $A$ et dans $B$ : c'est plus que ce que demande $f(x) \\in A \\cup B$."], ["$f(A) \\cup f(B)$", "Les parties $A$ et $B$ sont dans l'ensemble d'arrivée $F$ : leurs images directes par $f$ n'ont pas de sens ici."], ["$A \\cup B$", "$A \\cup B$ est une partie de $F$, alors qu'une image réciproque est une partie de $E$, l'ensemble de départ."]],
 exp: "$x \\in f^{-1}(A \\cup B) \\iff f(x) \\in A \\text{ ou } f(x) \\in B \\iff x \\in f^{-1}(A) \\cup f^{-1}(B)$."
 },
 {
 q: "Que vaut l'image réciproque du complémentaire : $f^{-1}(F \\setminus B)$ pour $B \\subset F$ ?",
 ans: "$E \\setminus f^{-1}(B)$",
-dists: ["$f^{-1}(F) \\setminus B$", "$E \\cap f(B)$", "$\\emptyset$"],
+dists: [["$f^{-1}(F) \\setminus B$", "$f^{-1}(F)$ est une partie de $E$ et $B$ une partie de $F$ : retirer $B$ n'a pas de sens, il faut rester dans $E$."], ["$E \\cap f(B)$", "$B$ est une partie de l'ensemble d'arrivée $F$ : son image directe par $f$ n'a pas de sens ici."], ["$\\emptyset$", "Prendre $B = \\emptyset$ : on obtient $f^{-1}(F)$, qui contient tous les éléments de $E$. Ce n'est donc pas toujours l'ensemble vide."]],
 exp: "$x \\in f^{-1}(F \\setminus B) \\iff f(x) \\notin B \\iff x \\notin f^{-1}(B) \\iff x \\in E \\setminus f^{-1}(B)$."
 }
 ]);
@@ -491,7 +491,7 @@ return this.makeMcq(
 'Calculer réunion, intersection et différence',
 `${setup} Déterminer $${op.t}$.`,
 S(op.v),
-[UAB, IAB, minus(A, B), minus(B, A), CA, CB, E].map(S),
+[[UAB, `C'est $A \\cup B$, les éléments qui sont dans $A$ ou dans $B$ : l'opération demandée, $${op.t}$, en garde moins.`], [IAB, `C'est $A \\cap B$, l'ensemble des éléments communs à $A$ et à $B$ : relire l'opération demandée, $${op.t}$.`], [minus(A, B), `C'est $A \\setminus B$, les éléments de $A$ qui ne sont pas dans $B$ : relire l'opération demandée, $${op.t}$.`], [minus(B, A), `C'est $B \\setminus A$, les éléments de $B$ qui ne sont pas dans $A$ : relire l'opération demandée, $${op.t}$.`], [CA, `C'est le complémentaire de $A$ dans $E$ : relire l'opération demandée, $${op.t}$, où $A$ et $B$ interviennent tous deux.`], [CB, `C'est le complémentaire de $B$ dans $E$ : relire l'opération demandée, $${op.t}$, où $A$ et $B$ interviennent tous deux.`], [E, `C'est $E$ tout entier : chacun de ses éléments vérifie-t-il la condition qui définit $${op.t}$ ?`]].map(([Z, m]) => [S(Z), m]),
 `Reviens à la définition de $${op.t}$ avec les connecteurs « et », « ou », « non ».`,
 `Passe en revue les éléments de $E$ : on cherche ${op.d}.`,
 `Par définition, $${op.t}$ est formé par ${op.d}, donc $${op.t} = ${tex(op.v)}$.`
@@ -696,7 +696,7 @@ const q = this.makeMcq(
 'Distinguer plus grand élément et plus grand entier',
 `On munit $\\mathbb{N}^{\\ast}$ de la relation d'ordre « divise ». Quel est le plus grand élément de la partie $A = ${tex(A)}$ ?`,
 isG ? PG(M) : NONE,
-isG ? [...A.filter((a) => a !== M).map(PG), NONE] : A.map(PG),
+isG ? [...A.filter((a) => a !== M).map((a) => [PG(a), `Tous les éléments de $A$ devraient diviser $${a}$ : est-ce possible pour ceux qui sont plus grands que lui ?`]), [NONE, 'Un des éléments de $A$ est-il un multiple de tous les autres ? Tester le plus grand entier de $A$.']] : A.map((a) => [PG(a), a === M ? `C'est le plus grand entier de $A$ au sens usuel. Mais tous les éléments de $A$ divisent-ils $${a}$ ?` : `Tous les éléments de $A$ devraient diviser $${a}$ : est-ce possible pour ceux qui sont plus grands que lui ?`]),
 'Pour cet ordre, le plus grand élément de $A$ est un élément de $A$ multiple de tous les autres.',
 'Repère le plus grand entier de $A$ au sens usuel : c\'est le seul candidat possible. Tout élément de $A$ le divise-t-il ?',
 isG
@@ -779,7 +779,7 @@ return this.makeMcq(
 "Identifier réunion et intersection comme bornes dans $(\\mathcal{P}(E), \\subset)$",
 `Dans $E = \\{1, \\dots, ${n}\\}$, on munit $\\mathcal{P}(E)$ de l'inclusion. Soient $X = ${S(X).slice(1, -1)}$ et $Y = ${S(Y).slice(1, -1)}$. Déterminer la borne ${isSup ? 'supérieure' : 'inférieure'} de $\\{X, Y\\}$.`,
 S(ans),
-[isSup ? I : U, X, Y, E, []].map(S),
+[isSup ? [I, 'C\'est $X \\cap Y$ : cette partie contient-elle tous les éléments de $X$ et tous ceux de $Y$ ?'] : [U, 'C\'est $X \\cup Y$ : cette partie est-elle contenue dans $X$ et dans $Y$ ?'], [X, isSup ? 'C\'est $X$, qui ne contient pas tous les éléments de $Y$ : ce n\'est donc pas un majorant de $\\{X, Y\\}$.' : 'C\'est $X$, qui n\'est pas contenu dans $Y$ : ce n\'est donc pas un minorant de $\\{X, Y\\}$.'], [Y, isSup ? 'C\'est $Y$, qui ne contient pas tous les éléments de $X$ : ce n\'est donc pas un majorant de $\\{X, Y\\}$.' : 'C\'est $Y$, qui n\'est pas contenu dans $X$ : ce n\'est donc pas un minorant de $\\{X, Y\\}$.'], [E, isSup ? '$E$ contient bien $X$ et $Y$, mais une partie plus petite convient aussi : la borne supérieure est le plus petit des majorants.' : '$E$ n\'est contenu ni dans $X$ ni dans $Y$ : ce n\'est donc pas un minorant de $\\{X, Y\\}$.'], [[], isSup ? 'L\'ensemble vide est contenu dans $X$ et dans $Y$ : c\'est un minorant, pas un majorant.' : 'L\'ensemble vide est bien un minorant, mais une partie plus grande convient aussi : la borne inférieure est le plus grand des minorants.']].map(([Z, m]) => [S(Z), m]),
 isSup ? 'Un majorant de $\\{X, Y\\}$ est une partie contenant $X$ et $Y$.' : 'Un minorant de $\\{X, Y\\}$ est une partie contenue dans $X$ et dans $Y$.',
 isSup ? 'Quelle est la plus petite partie contenant à la fois $X$ et $Y$ ?' : 'Quelle est la plus grande partie contenue à la fois dans $X$ et dans $Y$ ?',
 isSup
@@ -798,7 +798,7 @@ return this._L1x(this.makeMcq(
 'Démontrer la bijectivité en résolvant $y = f(x)$ et expliciter la réciproque',
 `On admet que $f : ${dom(-d)} \\to ${dom(a)}$, $f(x) = ${f}$, est bijective. Déterminer sa bijection réciproque $f^{-1}$.`,
 inv(-d, b, -a),
-[inv(d, -b, -a), inv(-d, b, a), inv(a, b, d), inv(-d, -b, -a), inv(1, -b, -a)],
+[[inv(d, -b, -a), 'Le dénominateur est juste, mais tout le numérateur a le signe opposé : reprendre le regroupement des termes en $x$ dans un seul membre.'], [inv(-d, b, a), `Contrôler le dénominateur : il doit s'annuler pour la valeur que $f$ n'atteint pas, $${a}$.`], [inv(a, b, d), 'C\'est $f$ elle-même, avec $y$ à la place de $x$ : il faut résoudre $y = f(x)$ pour exprimer $x$ en fonction de $y$.'], [inv(-d, -b, -a), 'Le dénominateur et le terme en $y$ sont justes : contrôler le signe du terme constant du numérateur.'], [inv(1, -b, -a), 'Contrôler le numérateur : développer $y$ fois le dénominateur de $f$, regrouper les termes en $x$ dans un membre, puis relire ce qui reste dans l\'autre.']],
 `Pour $y \\neq ${a}$, résous l'équation $y = f(x)$ d'inconnue $x \\neq ${-d}$.`,
 `Multiplie par $${this.poly([[1, 'x'], [d, '']])}$ puis regroupe les termes en $x$ : $x(y ${a < 0 ? '+' : '-'} ${Math.abs(a)}) = \\dots$`,
 `Pour $y \\neq ${a}$ : $${d === 0 ? 'yx' : `y(${this.poly([[1, 'x'], [d, '']])})`} = ${this.poly([[a, 'x'], [b, '']])} \\iff x(${this.poly([[1, 'y'], [-a, '']])}) = ${this.poly([[-d, 'y'], [b, '']])} \\iff x = \\dfrac{${this.poly([[-d, 'y'], [b, '']])}}{${this.poly([[1, 'y'], [-a, '']])}}$. Cette solution est unique et différente de $${-d}$ (sinon on aurait $${a * d - b} = 0$) : tout $y$ de $${dom(a)}$ a exactement un antécédent, donc ${inv(-d, b, -a)}.`
@@ -832,7 +832,7 @@ return this.makeMcq(
 'Manipuler les quantificateurs universel et existentiel',
 `Quelle est la négation logique exacte de l'assertion : « ${stmt} » ?`,
 ans,
-[S(sw(q1), sw(q2), op, false), S(q1, q2, neg[op], false), S(sw(q1), sw(q2), bad[op], false), ...(q1 !== q2 ? [S(sw(q2), sw(q1), neg[op], true)] : [S(q1, sw(q2), neg[op], false)])],
+[[S(sw(q1), sw(q2), op, false), 'Les quantificateurs sont justes, mais la propriété finale n\'a pas été niée : l\'inégalité est la même que dans l\'énoncé.'], [S(q1, q2, neg[op], false), 'L\'inégalité est bien niée, mais les quantificateurs sont ceux de l\'énoncé : la négation agit aussi sur eux.'], [S(sw(q1), sw(q2), bad[op], false), 'Les quantificateurs sont justes. Pour l\'inégalité, examiner le cas d\'égalité : il doit figurer dans l\'énoncé ou dans sa négation, jamais dans les deux.'], ...(q1 !== q2 ? [[S(sw(q2), sw(q1), neg[op], true), 'L\'inégalité est bien niée, mais l\'ordre des variables a changé : chaque variable doit garder sa place, seul son quantificateur change.']] : [[S(q1, sw(q2), neg[op], false), 'L\'inégalité et le second quantificateur sont justes, mais le premier quantificateur est resté celui de l\'énoncé.']])],
 'La négation échange $\\forall$ et $\\exists$, sans changer l\'ordre des variables, puis nie la propriété finale.',
 `La négation de « $A ${op} B$ » est « $A ${neg[op]} B$ ».`,
 `On échange chaque quantificateur (dans le même ordre) et on nie l'inégalité : la négation est ${ans}. Attention : la négation d'une inégalité ${op === '<' || op === '>' ? 'stricte est une inégalité large' : 'large est une inégalité stricte'}.`
@@ -884,7 +884,7 @@ return this.makeMcq(
 'Utiliser la caractérisation $f(x) = f(y)$ d\'une relation d\'équivalence',
 `Sur $\\mathbb{R}^2$, on pose $(x, y) \\mathcal{R} (x', y') \\iff x + y = x' + y'$. Lequel de ces points appartient à la classe de $(${a}, ${b})$ ?`,
 P(a + t, b - t),
-[P(a + t, b + t), P(b + 1, a + 1), P(a - t, b - t), P(-a, -b === b ? b + 1 : -b)].filter((x) => { const m = x.match(/-?\d+/g).map(Number); return m[0] + m[1] !== s; }),
+[[P(a + t, b + t), `Les deux coordonnées ont varié du même nombre, dans le même sens : la somme $x + y$ reste-t-elle la même ?`], [P(b + 1, a + 1), `Échanger les coordonnées ne change pas leur somme, mais ici $1$ a aussi été ajouté à chacune d'elles.`], [P(a - t, b - t), `Les deux coordonnées ont varié du même nombre, dans le même sens : la somme $x + y$ reste-t-elle la même ?`], [P(-a, -b === b ? b + 1 : -b), `La somme des coordonnées de ce point vaut $${-a + (-b === b ? b + 1 : -b)}$ : est-ce celle des coordonnées de $(${a}, ${b})$ ?`]].filter(([x]) => { const m = x.match(/-?\d+/g).map(Number); return m[0] + m[1] !== s; }),
 `La classe de $(${a}, ${b})$ est la droite d'équation $x + y = ${s}$.`,
 'Calcule $x + y$ pour chaque proposition.',
 `$${a + t} ${b - t < 0 ? '-' : '+'} ${Math.abs(b - t)} = ${s}$, la même somme que pour $(${a}, ${b})$ : ce point est dans la classe, qui est la droite $x + y = ${s}$.`
@@ -900,7 +900,7 @@ return this.makeMcq(
 'Reconnaître les éléments d\'une même classe modulo $n$',
 `Dans $\\mathbb{Z}$, on considère $x \\mathcal{R} y \\iff ${n} \\mid (x - y)$. Lequel de ces entiers est dans la classe de $${a}$ ?`,
 I(good),
-[I(good + 1), I(good - 1), I(a + k * (n + 1)), I(-a === a ? a + 2 : -a)].filter((x) => ((+x.slice(1, -1) - a) % n + n) % n !== 0),
+[good + 1, good - 1, a + k * (n + 1), -a === a ? a + 2 : -a].map((v) => [I(v), v - a === good ? `Calculer la différence entre ce nombre et $${a}$ : est-ce un multiple de $${n}$ ?` : `La différence entre ce nombre et $${a}$ est $${v - a}$ : est-ce un multiple de $${n}$ ?`]).filter(([x]) => ((+x.slice(1, -1) - a) % n + n) % n !== 0).concat(Math.abs(k) === 1 && 2 * a % n === 0 ? [[I(good + 2), a === 2 ? `Calculer la différence entre ce nombre et $${a}$ : est-ce un multiple de $${n}$ ?` : `La différence entre ce nombre et $${a}$ est $${good + 2 - a}$ : est-ce un multiple de $${n}$ ?`]] : []),
 'Deux entiers sont équivalents si leur différence est un multiple de ' + n + '.',
 `Calcule $x - (${a})$ pour chaque proposition.`,
 `$${a === 0 ? '' : `${good} - ${this.paren(a)} = `}${k * n} = ${k} \\times ${n}$ est divisible par $${n}$ : $${good}$ est dans la classe de $${a}$.`
@@ -950,7 +950,7 @@ return this.makeMcq(
 'Déterminer une image réciproque contenant des valeurs non atteintes',
 `Soit $f : \\mathbb{R} \\to \\mathbb{R}$, $f(x) = x^2$. Déterminer $f^{-1}([-${d} ; ${c * c}])$.`,
 I(ans),
-[I(`[-${d} ; ${c}]`), I(`[0 ; ${c}]`), I(`[-${c * c} ; ${c * c}]`), '$\\emptyset$'],
+[[I(`[-${d} ; ${c}]`), `La borne $-${d}$ a été recopiée : elle concerne les valeurs de $x^2$, alors que l'on cherche les valeurs de $x$.`], [I(`[0 ; ${c}]`), 'Seuls les antécédents positifs ou nuls sont donnés : un nombre et son opposé ont le même carré.'], [I(`[-${c * c} ; ${c * c}]`), `Contrôle : si $x = ${c * c}$, alors $x^2 = ${c ** 4}$. Il faut revenir de $x^2$ à $x$ par une racine carrée.`], ['$\\emptyset$', `Les valeurs négatives n'ont pas d'antécédent, mais $0$ appartient à l'intervalle : a-t-il un antécédent ?`], ...(c === 1 && d === 1 ? [[I('[0 ; +\\infty['), 'C\'est l\'ensemble des valeurs prises par $f$ : on cherche ici des valeurs de $x$.']] : [])],
 'Les valeurs négatives de $[-' + d + ' ; ' + c * c + ']$ n\'ont aucun antécédent.',
 `Résous $-${d} \\le x^2 \\le ${c * c}$.`,
 `$x^2 \\ge 0 > -${d}$ est toujours vrai, donc la condition se réduit à $x^2 \\le ${c * c} \\iff |x| \\le ${c}$ : $f^{-1}([-${d} ; ${c * c}]) = ${ans}$.`
@@ -1731,6 +1731,8 @@ function fracTex(p, q) { const g = gcd(p, q); return q / g === 1 ? String(p / g)
 function remplacer(q, de, vers) {
 ['statement', 'answer', 'hint1', 'hint2', 'solution'].forEach((k) => { if (typeof q[k] === 'string') q[k] = q[k].replace(de, vers); });
 ['options', 'choices'].forEach((k) => { if (Array.isArray(q[k])) q[k] = q[k].map((o) => (typeof o === 'string' ? o.replace(de, vers) : o)); });
+const conv = (x) => (typeof x === 'string' ? x.replace(de, vers) : x);
+if (q.fautes) q.fautes = q.fautes.map((x) => ({ ...x, a: conv(x.a), m: conv(x.m) }));
 return q;
 }
 const RETOUCHES = {};
@@ -1747,9 +1749,20 @@ const texte = (s) => (typeof s !== 'string' ? s : math(s)
 .replace(/\$\\chi_A\$/g, `le polynôme $${DET}$`)
 .replace(/Polynôme caractéristique/g, `Polynôme $${DET}$`)
 .replace(/le polynôme caractéristique/g, `le polynôme $${DET}$`)
-.replace(/polynôme caractéristique/g, `polynôme $${DET}$`));
+.replace(/polynôme caractéristique/g, `polynôme $${DET}$`)
+.replace(/ de le polynôme /g, ' du polynôme '));
+const message = (m) => {
+if (typeof m !== 'string') return m;
+const r = texte(m.replace('développer $\\det(XI_2 - A)$, où les coefficients diagonaux deviennent $X - a_{11}$ et $X - a_{22}$', `développer $${DET}$, où les coefficients diagonaux deviennent $a_{11} - \\lambda$ et $a_{22} - \\lambda$`)
+.replace('dans $\\det(XI_2 - A)$, les coefficients diagonaux de $A$ sont retranchés de $X$', 'le terme en $\\lambda$ vient du produit $(a_{11} - \\lambda)(a_{22} - \\lambda)$')
+.replace('$c = \\chi_A(0) = \\det(-A)$, et la matrice est de taille $2$', 'c\'est la valeur du polynôme pour $\\lambda = 0$')
+.replace('le terme constant du polynôme caractéristique est $\\det(-A)$, pour une matrice de taille $2$', 'c\'est la valeur du polynôme pour $\\lambda = 0$')
+.replace(/(à|avec|sont) la trace(?![a-z])/g, '$1 la somme des coefficients diagonaux'));
+return /\\operatorname\{tr\}|\\mathrm\{Tr\}/.test(r) ? `${r} Ici, $\\mathrm{Tr}(A)$ désigne la somme des coefficients diagonaux de $A$.` : r;
+};
 ['title', 'skill', 'statement', 'answer', 'hint1', 'hint2', 'solution'].forEach((k) => { q[k] = texte(q[k]); });
 ['options', 'choices'].forEach((k) => { if (Array.isArray(q[k])) q[k] = q[k].map(texte); });
+if (q.fautes) q.fautes = q.fautes.map((x) => ({ ...x, a: texte(x.a), m: message(x.m) }));
 remplacer(q, '(trace et déterminant)', `: ce sont les racines du polynôme $${DET}$`);
 remplacer(q, /\\operatorname\{tr\}/g, '\\mathrm{Tr}');
 ['hint1', 'hint2'].filter((k) => /\\mathrm\{Tr\}/.test(q[k])).slice(0, 1).forEach((k) => { q[k] += ' Ici, $\\mathrm{Tr}(A)$ désigne la somme des coefficients diagonaux de $A$.'; });
@@ -1924,9 +1937,12 @@ sol = `Pour $n = 2p$ pair, $u_{2p} = ${a} + \\dfrac{${b}}{2p}$ décroît de $u_2
 const B = quoi === 'sup' ? '\\sup' : '\\inf';
 const opt = (x, att) => `$${B} A = ${x}$, ${att ? 'atteinte' : 'non atteinte'}`;
 const pas = quoi === 'sup' ? '$A$ n\'est pas majorée' : '$A$ n\'est pas minorée';
+const ditAtt = (x, att) => (att ? `« Atteinte » veut dire que $${x}$ est l'un des éléments de $A$. Lequel ?` : `« Non atteinte » veut dire que $${x}$ n'est pas un élément de $A$. Cherche s'il en est un.`);
+const ditAutre = `$${autre}$ ne ${quoi === 'sup' ? 'majore' : 'minore'} pas $A$ : trouve un élément de $A$ plus ${quoi === 'sup' ? 'grand' : 'petit'}.`;
+const ditPas = `Cela voudrait dire que $A$ contient des nombres aussi ${quoi === 'sup' ? 'grands' : 'petits'} qu'on veut. Trouves-tu un élément ${quoi === 'sup' ? 'plus grand que $1\\,000$' : 'plus petit que $-1\\,000$'} ?`;
 return Q(id, t, quoi === 'sup' ? 'Borne supérieure d\'une partie de R' : 'Borne inférieure d\'une partie de R', 'Déterminer une borne et dire si elle est atteinte',
 `On considère $${ens}$. Déterminer $${B} A$ et préciser si elle est atteinte (c'est-à-dire si elle appartient à $A$).`,
-opt(val, atteinte), [opt(val, !atteinte), opt(autre, !atteinte), opt(autre, atteinte), pas],
+opt(val, atteinte), [[opt(val, !atteinte), ditAtt(val, !atteinte)], [opt(autre, !atteinte), ditAutre], [opt(autre, atteinte), ditAutre], [pas, ditPas]],
 `${quoi === 'sup' ? 'La borne supérieure est le plus petit des majorants' : 'La borne inférieure est le plus grand des minorants'} ; elle est atteinte si elle appartient à $A$. Pour un ensemble de valeurs d'une suite, étudie son sens de variation et sa limite.`,
 h2, sol, null);
 }
@@ -1957,9 +1973,15 @@ const CAS = [
 ];
 const [expr, E, F, nat, h2, sol] = pick(CAS);
 const NAT = { inj: 'Injective mais non surjective', surj: 'Surjective mais non injective', bij: 'Bijective', ni: 'Ni injective ni surjective' };
+const estInj = (k) => k === 'inj' || k === 'bij', estSurj = (k) => k === 'surj' || k === 'bij';
+const dit = (k) => (estInj(k) !== estInj(nat)
+? (estInj(k) ? `Revois l'injectivité : cherche deux éléments distincts de l'ensemble de départ, $${E}$, qui ont la même image.`
+: `Pour affirmer que $f$ n'est pas injective, il faut deux éléments distincts de $${E}$ qui ont la même image. En trouves-tu ?`)
+: (estSurj(k) ? `Revois la surjectivité : cherche un élément de l'ensemble d'arrivée, $${F}$, qui n'a pas d'antécédent.`
+: `Pour affirmer que $f$ n'est pas surjective, il faut un élément de $${F}$ sans antécédent. En trouves-tu un ?`));
 return Q(id, t, 'Injection, surjection, bijection', 'Reconnaître une application injective, surjective ou bijective',
 `On considère l'application $f : ${E} \\to ${F}$, $x \\mapsto ${expr}$. Cette application est :`,
-NAT[nat], Object.keys(NAT).filter((k) => k !== nat).map((k) => NAT[k]),
+NAT[nat], Object.keys(NAT).filter((k) => k !== nat).map((k) => [NAT[k], dit(k)]),
 'Injective : deux éléments distincts de l\'ensemble de départ ont des images distinctes. Surjective : tout élément de l\'ensemble d\'arrivée a au moins un antécédent. La réponse dépend des ensembles de départ et d\'arrivée.',
 h2, `${sol}\nConclusion : ${NAT[nat].toLowerCase()}.`, null);
 }
@@ -2389,4 +2411,4 @@ return tire(tier, { 1: [sommeConstante01, changeIndice01, valeurAbsolue01, contr
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["veto-01"] = "550bd0";
+(window.MathsChapitres = window.MathsChapitres || {})["veto-01"] = "2dfd20";

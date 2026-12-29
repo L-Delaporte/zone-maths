@@ -398,6 +398,8 @@ normOption(s) {
 return String(s).replace(/\s+/g, '').replace(/\\[,;!:]/g, '');
 },
 makeMcq(chapterId, tier, title, skill, statement, correctAnswer, distractors, hint1, hint2, solution) {
+const mots = new Map();
+distractors = (distractors || []).map((d) => { if (!Array.isArray(d)) return d; if (d[1] && !mots.has(d[0])) mots.set(d[0], d[1]); return d[0]; });
 const seen = new Set([U.normOption(correctAnswer)]);
 const cVal = U.numValue(correctAnswer);
 const ok = (d) => {
@@ -442,7 +444,9 @@ offset++;
 }
 const picked = U.shuffleArray(unique).slice(0, 3);
 const allOptions = U.shuffleArray([correctAnswer, ...picked]);
+const fautes = picked.filter((o) => mots.has(o)).map((o) => ({ a: o, m: mots.get(o) }));
 return {
+...(fautes.length ? { fautes } : {}),
 id: `${chapterId}-gen-${Date.now()}-${Math.floor(Math.random() * 100000)}`,
 chapterId,
 tier,
@@ -837,4 +841,4 @@ return `<line x1="${r2(x1)}" y1="${r2(y1)}" x2="${r2(x2)}" y2="${r2(y2)}" stroke
 }
 });
 })();
-(window.MathsCommuns = window.MathsCommuns || {})["tale"] = "e7edd9";
+(window.MathsCommuns = window.MathsCommuns || {})["tale"] = "c4dcac";

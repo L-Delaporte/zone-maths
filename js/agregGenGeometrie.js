@@ -56,6 +56,20 @@
 
   const CONIQUES = ['Une ellipse', 'Une hyperbole', 'Une parabole', 'Un point', 'L\'ensemble vide', 'La réunion de deux droites sécantes', 'La réunion de deux droites parallèles'];
   const QUADRIQUES = ['Un ellipsoïde', 'Un hyperboloïde à une nappe', 'Un hyperboloïde à deux nappes', 'Un cône', 'Un paraboloïde elliptique', 'Un paraboloïde hyperbolique'];
+  /** Message pour la conique de rang i choisie à la place de celle de rang vrai : ce qu'elle demande, puis ce qu'il faut regarder */
+  const conique = (i, vrai) => {
+    const demande = [r`Une ellipse demande deux carrés indépendants de même signe.`, r`Une hyperbole demande deux carrés de signes contraires et une constante non nulle.`, r`Une parabole demande un seul carré et une forme affine indépendante.`,
+      r`On obtient un point quand une somme de deux carrés indépendants est nulle.`, r`L'ensemble est vide quand une somme de carrés est égale à un nombre strictement négatif.`, r`On obtient deux droites sécantes quand une différence de deux carrés est nulle.`, r`On obtient deux droites parallèles quand un seul carré est égal à une constante strictement positive.`][i];
+    const forme = [0, 1, 2, 0, 0, 1, 2]; // deux carrés de même signe, deux de signes contraires, un seul
+    return `${demande} ${forme[i] !== forme[vrai] ? 'Combien de carrés trouvez-vous ici, et de quels signes ?' : forme[i] === 2 ? 'Reste-t-il ici un terme du premier degré indépendant du carré ?' : 'Quelle constante reste-t-il ici, une fois les carrés formés ?'}`;
+  };
+  /** Même principe pour les quadriques */
+  const quadrique = (i, vrai) => {
+    const demande = [r`Un ellipsoïde demande trois carrés de même signe.`, r`Un hyperboloïde à une nappe demande, avec un second membre strictement positif, deux carrés positifs et un négatif.`, r`Un hyperboloïde à deux nappes demande, avec un second membre strictement positif, un carré positif et deux négatifs.`,
+      r`Un cône demande un second membre nul et trois carrés qui ne sont pas tous de même signe.`, r`Un paraboloïde elliptique demande deux carrés de même signe et une variable du premier degré.`, r`Un paraboloïde hyperbolique demande deux carrés de signes contraires et une variable du premier degré.`][i];
+    const suite = (i > 3) !== (vrai > 3) ? 'Combien de carrés trouvez-vous ici ?' : i > 3 ? 'Comparez ici les signes des deux carrés.' : i === 3 || vrai === 3 ? 'Que vaut ici le second membre ?' : 'Comptez ici les signes, après avoir rendu le second membre positif.';
+    return `${demande} ${suite}`;
+  };
 
   const DEDICATED = {
     /** Formes quadratiques, espaces euclidiens */
@@ -102,9 +116,15 @@
               : g[0][0] * (g[1][1] * g[2][2] - g[1][2] ** 2) - g[0][1] * (g[0][1] * g[2][2] - g[1][2] * g[0][2]) + g[0][2] * (g[0][1] * g[1][2] - g[1][1] * g[0][2]);
           } while (G === 0 || H === 0 || G > 60);
           const nom = k === 1 ? r`la droite $F$ engendrée par $v = ${pt(v[0])}$` : r`le plan $F$ engendré par $v = ${pt(v[0])}$ et $w = ${pt(v[1])}$`;
+          const p0 = [dot(x, v[0]), dot(v[0], v[0])], p1 = k === 1 ? null : [dot(x, v[1]), dot(v[1], v[1])];
+          /** Erreur sur le projeté : division oubliée (droite), ou projections ajoutées sans orthogonalité (plan) */
+          const faux = k === 1 ? [dot(x, x) - p0[0] ** 2, 1] : [dot(x, x) * p0[1] * p1[1] - p0[0] ** 2 * p1[1] - p1[0] ** 2 * p0[1], p0[1] * p1[1]];
           return ask(id, t, 'Carré de la distance à un sous-espace', 'Calculer une distance à un sous-espace',
             r`Dans $\mathbb{R}^${n}$ euclidien usuel, soit ${nom}. Calculez $d(u, F)^2$ pour $u = ${pt(x)}$.`,
-            `$${F(H, G)}$`, [`$${dot(x, x)}$`, `$${F(dot(x, x) * G - H, G)}$`, `$${F(H, G * 2)}$`, `$${H}$`],
+            `$${F(H, G)}$`, [[`$${dot(x, x)}$`, r`C'est $\|u\|^2$, le carré de la distance de $u$ à l'origine. Existe-t-il un point de $F$ plus proche ?`],
+              [`$${F(dot(x, x) * G - H, G)}$`, r`C'est le carré de la norme du projeté de $u$ sur $F$. La distance se mesure entre $u$ et ce projeté.`],
+              faux[0] > 0 ? [`$${F(...faux)}$`, k === 1 ? r`Dans la formule du projeté, on divise par $\|v\|^2$ : avez-vous oublié ce facteur ?` : r`Vous avez ajouté les projections sur $v$ et sur $w$ : c'est permis seulement si ces deux vecteurs sont orthogonaux.`] : '',
+              [`$${H}$`, k === 1 ? r`C'est le déterminant de Gram de $(v, u)$ : il faut le comparer à celui de la base de $F$.` : r`C'est le déterminant de Gram de $(v, w, u)$ : il faut le comparer à celui de la base de $F$.`]],
             r`La distance est atteinte au projeté orthogonal de $u$ sur $F$.`,
             k === 1 ? r`$d(u, F)^2 = \|u\|^2 - \dfrac{\langle u, v \rangle^2}{\|v\|^2}$.` : r`Utilisez le quotient des déterminants de Gram $\dfrac{G(v, w, u)}{G(v, w)}$, ou calculez le projeté.`,
             k === 1 ? r`$\|u\|^2 = ${dot(x, x)}$, $\langle u, v \rangle = ${dot(x, v[0])}$ et $\|v\|^2 = ${G}$, donc $d(u, F)^2 = ${dot(x, x)} - \frac{${dot(x, v[0]) ** 2}}{${G}} = ${F(H, G)}$.`
@@ -228,7 +248,10 @@
           const v = f(D)[0], I = T.map(f);
           return ask(id, t, 'Image d\'un point par une application affine', 'Utiliser les applications affines',
             r`Une application affine $f$ du plan dans lui-même envoie $A${pt(T[0])}$ sur $A'${pt(I[0])}$, $B${pt(T[1])}$ sur $B'${pt(I[1])}$ et $C${pt(T[2])}$ sur $C'${pt(I[2])}$. Quelle est l'abscisse de l'image du point $D${pt(D)}$ ?`,
-            `$${v}$`, [`$${v - b[0]}$`, `$${f(D)[1]}$`, `$${v + 1}$`, `$${I[0][0] + I[1][0] + I[2][0]}$`],
+            `$${v}$`, [[`$${v - b[0]}$`, r`C'est l'abscisse de l'image par la partie linéaire seule : une application affine peut déplacer l'origine.`],
+              [`$${f(D)[1]}$`, r`C'est l'ordonnée de l'image de $D$ : l'énoncé demande l'abscisse.`],
+              [`$${A[0][0] * D[1] + A[0][1] * D[0] + b[0]}$`, r`Vous avez échangé les coefficients de $x$ et de $y$ dans l'abscisse $ax + by + c$. Contrôlez avec les images de $A$, $B$ et $C$.`],
+              [`$${I[0][0] + I[1][0] + I[2][0]}$`, r`Vous avez ajouté les abscisses de $A'$, $B'$ et $C'$. Écrivez d'abord $D$ comme barycentre de $A$, $B$ et $C$, avec des coefficients de somme $1$.`]],
             r`Une application affine est déterminée par l'image d'un repère affine et conserve les barycentres.`,
             r`Cherchez l'abscisse de $f(x, y)$ sous la forme $ax + by + c$ : les trois points donnent trois équations.`,
             r`L'abscisse de $f(x, y)$ est de la forme $ax + by + c$. Les trois images donnent un système de solution $a = ${A[0][0]}$, $b = ${A[0][1]}$, $c = ${b[0]}$. Pour $D${pt(D)}$, on obtient $${U.paren(A[0][0])} \times ${U.paren(D[0])} + ${U.paren(A[0][1])} \times ${U.paren(D[1])} ${U.formatSign(b[0])} = ${v}$.`, v);
@@ -239,9 +262,13 @@
           const f = (P) => p * (P[0] - a) ** 2 + q * (P[1] - b) ** 2;
           const vals = T.map(f), v = Math.max(...vals);
           const sq = (x, m) => (m === 0 ? `${x}^2` : `(${x} ${U.formatSign(-m)})^2`);
+          const separe = p * Math.max(...T.map((P) => (P[0] - a) ** 2)) + q * Math.max(...T.map((P) => (P[1] - b) ** 2));
           return ask(id, t, 'Maximum d\'une fonction convexe sur un triangle', 'Utiliser la convexité',
             r`Soit $K$ le triangle plein de sommets ${names(T, 'ABC')}. Quel est le maximum sur $K$ de $f(x, y) = ${U.poly([[p, sq('x', a)], [q, sq('y', b)]])}$ ?`,
-            `$${v}$`, [`$${Math.min(...vals)}$`, `$${vals[0] + vals[1] + vals[2] - v - Math.min(...vals)}$`, `$${v + p}$`, '$0$'],
+            `$${v}$`, [[`$${Math.min(...vals)}$`, r`C'est la valeur en un sommet, mais $f$ est plus grande ailleurs : calculez-la aux trois sommets.`],
+              [`$${vals[0] + vals[1] + vals[2] - v - Math.min(...vals)}$`, r`C'est la valeur en un sommet, mais $f$ est plus grande ailleurs : calculez-la aux trois sommets.`],
+              [`$${separe}$`, r`Vous avez rendu maximal chaque carré séparément : les deux maximums sont-ils atteints au même point du triangle ?`],
+              ['$0$', r`C'est le minimum de $f$ sur le plan, atteint en $(${a} ; ${b})$. L'énoncé demande le maximum sur $K$.`]],
             r`$f$ est convexe : où une fonction convexe atteint-elle son maximum sur un polygone ?`,
             r`Tout point de $K$ est barycentre à coefficients positifs des sommets : utilisez l'inégalité de Jensen.`,
             r`$f$ est convexe et tout point de $K$ est barycentre à coefficients positifs de $A$, $B$, $C$ : par l'inégalité de Jensen, $f \leq \max(f(A), f(B), f(C))$. Or $f(A) = ${vals[0]}$, $f(B) = ${vals[1]}$ et $f(C) = ${vals[2]}$. Le maximum est $${v}$.`, v);
@@ -265,7 +292,7 @@
           const eq = U.poly([[c.xx || 0, 'x^2'], [c.xy || 0, 'xy'], [c.yy || 0, 'y^2'], [c.x || 0, 'x'], [c.y || 0, 'y'], [c.k || 0, '']]);
           return ask(id, t, 'Nature d\'une courbe du second degré', 'Reconnaître une conique',
             r`Dans un repère orthonormé du plan, quelle est la nature de l'ensemble d'équation $${eq} = 0$ ?`,
-            CONIQUES[kind], CONIQUES.filter((x, i) => i !== kind),
+            CONIQUES[kind], CONIQUES.map((x, i) => [x, conique(i, kind)]).filter((x, i) => i !== kind),
             r`Écrivez le premier membre à l'aide de carrés de formes affines, en commençant par les termes en $x$.`,
             r`Regroupez les termes en $x$ dans le carré de $${lin(u)}$, puis examinez ce qui reste.`,
             r`L'équation équivaut à $${red}$. C'est ${why}. (La réduction de Gauss suffit pour la nature ; elle ne donne pas les longueurs des axes.)`, null);
@@ -317,7 +344,7 @@
           const terms = co.map((x, j) => [x, l[j]]).filter((x) => x[0] !== 0);
           return ask(id, t, 'Nature d\'une quadrique donnée par son équation', 'Reconnaître une quadrique',
             r`Dans un repère orthonormé de l'espace, quelle est la nature de la surface d'équation $${quad(c)} = ${right}$ ?`,
-            QUADRIQUES[kind], QUADRIQUES.filter((x, j) => j !== kind),
+            QUADRIQUES[kind], QUADRIQUES.map((x, j) => [x, quadrique(j, kind)]).filter((x, j) => j !== kind),
             r`Déterminez la signature de la partie quadratique par la méthode de Gauss.`,
             r`Le premier carré est $${squares([[co[0], l[0]]])}$. Tenez compte ensuite du second membre.`,
             r`La méthode de Gauss donne $${squares(terms)} = ${right}$. On reconnaît ${why}. C'est ${QUADRIQUES[kind].toLowerCase()}. La nature affine se lit ainsi ; les axes demandent une réduction en base orthonormée.`, null);

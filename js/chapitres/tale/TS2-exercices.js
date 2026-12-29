@@ -636,4 +636,4 @@ fautes: f.filter((x) => x.a !== rep(N2 * a, b))
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["TS2"] = "e7edd9";
+(window.MathsChapitres = window.MathsChapitres || {})["TS2"] = "c4dcac";

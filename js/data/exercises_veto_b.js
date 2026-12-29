@@ -12,9 +12,9 @@
     id: `${chapterId}-${n}`, chapterId, tier, title, statement, type: 'exact', answer,
     placeholder: 'Ta réponse', hint1, hint2, solution, skill
   }, extra || {});
-  const Q = (chapterId, n, tier, title, statement, options, correctIndex, hint1, hint2, solution, skill) => ({
+  const Q = (chapterId, n, tier, title, statement, options, correctIndex, hint1, hint2, solution, skill, explanations) => ({
     id: `${chapterId}-${n}`, chapterId, tier, title, statement, type: 'mcq', options, correctIndex,
-    answer: options[correctIndex], hint1, hint2, solution, skill
+    answer: options[correctIndex], hint1, hint2, solution, skill, ...(explanations ? { explanations } : {})
   });
 
   const EX = {
@@ -117,7 +117,12 @@
         "Développe $(A + B)(A + B)$ sans permuter les facteurs.",
         "Teste avec $A = \\begin{pmatrix} 1 & 0 \\\\ 0 & 0 \\end{pmatrix}$ et $B = \\begin{pmatrix} 0 & 1 \\\\ 0 & 0 \\end{pmatrix}$, qui ne commutent pas.",
         "$(A + B)^{2} = A^{2} + AB + BA + B^{2}$, qui vaut $A^{2} + 2AB + B^{2}$ si et seulement si $AB = BA$.\nAvec l'exemple de l'indice : $AB = B$ mais $BA = 0$, donc la formule de l'étudiant est fausse.\nRéponse : **faux en général, vrai seulement si $A$ et $B$ commutent**.",
-        'Analyser une erreur'),
+        'Analyser une erreur', [
+          '',
+          "Pour les réels, $AB$ et $BA$ sont égaux. Développe $(A + B)(A + B)$ en gardant l'ordre des facteurs : peux-tu regrouper les termes du milieu ?",
+          "Développe $(A + B)(A + B)$ : quatre produits apparaissent. Lesquels ont disparu ici ?",
+          "L'inversibilité n'intervient pas quand on développe. Quelle propriété du produit utilise-t-on pour réunir $AB$ et $BA$ ?"
+        ]),
       X('veto-08', 14, 4, 'Leslie à trois classes d\'âge',
         "Une population de rongeurs est structurée en trois classes d'âge. Le vecteur des effectifs vérifie $X_{n+1} = LX_n$ avec $L = \\begin{pmatrix} 0 & 2 & 3 \\\\ \\frac{1}{2} & 0 & 0 \\\\ 0 & \\frac{1}{3} & 0 \\end{pmatrix}$ et $X_0 = \\begin{pmatrix} 60 \\\\ 30 \\\\ 30 \\end{pmatrix}$.\nQuel est l'effectif total de la population à l'instant $n = 2$ ?",
         '175',
@@ -136,7 +141,12 @@
         "Échelonne le système en éliminant d'abord $x$, puis $y$ dans la dernière ligne.",
         "Après échelonnement, la dernière équation est de la forme $(m - c)z = d$ : examine $d$.",
         "$L_2 - L_1$ : $y + 2z = 1$ ; $L_3 - L_1$ : $2y + (m - 1)z = 2$ ; puis $L_3 \\leftarrow L_3 - 2L_2$ : $(m - 5)z = 0$.\nSi $m \\neq 5$ : $z = 0$, $y = 1$, $x = 0$, solution unique. Si $m = 5$ : la dernière équation est $0 = 0$, le système a une infinité de solutions (une droite). Il n'est jamais incompatible.\nRéponse : **solution unique si $m \\neq 5$, infinité si $m = 5$**.",
-        'Raisonner'),
+        'Raisonner', [
+          '',
+          "Pour $m = 5$, la dernière équation n'a bien plus d'inconnue après élimination. Vérifie son second membre : est-elle contradictoire, ou toujours vraie ?",
+          "Échelonne le système : le coefficient de $z$ dans la dernière équation dépend de $m$. Peut-il s'annuler ?",
+          "Essaie une valeur simple, par exemple $m = 0$ : après élimination, la dernière équation impose-t-elle la valeur de $z$ ?"
+        ]),
       X('veto-08', 16, 4, 'Matrice non inversible',
         "Pour $t \\in \\mathbb{R}$, on pose $A_t = \\begin{pmatrix} 1 & 1 & 1 \\\\ 1 & 2 & t \\\\ 1 & 4 & t^{2} \\end{pmatrix}$.\nDétermine les réels $t$ pour lesquels $A_t$ n'est pas inversible et donne leur somme.",
         '3',
@@ -217,7 +227,12 @@
         "Un sous-espace contient la matrice nulle et est stable par combinaison linéaire.",
         "Teste d'abord la matrice nulle, puis la stabilité par somme : par exemple, que vaut le déterminant de $\\begin{pmatrix} 1 & 0 \\\\ 0 & 0 \\end{pmatrix} + \\begin{pmatrix} 0 & 0 \\\\ 0 & 1 \\end{pmatrix}$ ?",
         "Les matrices inversibles et celles dont le coefficient en ligne 1, colonne 1 vaut 1 ne contiennent pas la matrice nulle.\nLes matrices de déterminant nul contiennent $\\begin{pmatrix} 1 & 0 \\\\ 0 & 0 \\end{pmatrix}$ et $\\begin{pmatrix} 0 & 0 \\\\ 0 & 1 \\end{pmatrix}$, mais pas leur somme $I_2$.\nSi $A^{T} = A$ et $B^{T} = B$, alors $(\\lambda A + \\mu B)^{T} = \\lambda A + \\mu B$ et la matrice nulle est symétrique.\nRéponse : **les matrices symétriques**.",
-        'Raisonner'),
+        'Raisonner', [
+          '',
+          "Un sous-espace vectoriel contient toujours la matrice nulle : est-elle inversible ?",
+          "Quel est le coefficient en ligne 1, colonne 1 de la matrice nulle ? Et celui de la somme de deux matrices de cet ensemble ?",
+          "La matrice nulle convient, mais l'ensemble est-il stable par somme ? Additionne $\\begin{pmatrix} 1 & 0 \\\\ 0 & 0 \\end{pmatrix}$ et $\\begin{pmatrix} 0 & 0 \\\\ 0 & 1 \\end{pmatrix}$."
+        ]),
       X('veto-09', 7, 3, 'Puissance d\'une matrice diagonalisable',
         "Soit $A = \\begin{pmatrix} 4 & 1 \\\\ 2 & 3 \\end{pmatrix}$. Diagonalise $A$, puis donne le coefficient en ligne 1, colonne 2 de $A^{3}$.",
         '39',
@@ -433,7 +448,12 @@
         "Rappelle ce que le théorème spectral affirme sur les sous-espaces propres d'une matrice symétrique réelle.",
         "Calcule le produit scalaire des deux vecteurs proposés.",
         "D'après le théorème spectral, les sous-espaces propres d'une matrice symétrique réelle sont deux à deux orthogonaux. Or $(1, 1) \\cdot (1, 2) = 3 \\neq 0$.\nRéponse : **c'est impossible** (une matrice ayant ces éléments propres existe, mais elle n'est pas symétrique).",
-        'Analyser une erreur'),
+        'Analyser une erreur', [
+          '',
+          "C'est vrai pour une matrice diagonalisable quelconque, mais $S$ est symétrique : que sais-tu alors de ses sous-espaces propres ?",
+          "$\\begin{pmatrix} 1 & 0 \\\\ 0 & 4 \\end{pmatrix}$ est symétrique et n'a pas de valeur propre double. Regarde plutôt les vecteurs annoncés.",
+          "Avec $1$ et $4$ pour valeurs propres, $S$ est déjà inversible : cette condition n'apporte rien. Étudie plutôt les deux vecteurs."
+        ]),
       X('veto-10', 14, 4, 'Moindres carrés et projection',
         "On cherche les réels $\\alpha$ et $\\beta$ qui rendent minimale la somme $S(\\alpha, \\beta) = (\\alpha - \\beta)^{2} + (\\alpha - 1)^{2} + (\\alpha + \\beta - 1)^{2} + (\\alpha + 2\\beta - 4)^{2}$.\n1. Avec $A = \\begin{pmatrix} 1 & -1 \\\\ 1 & 0 \\\\ 1 & 1 \\\\ 1 & 2 \\end{pmatrix}$ et $b = (0, 1, 1, 4)$, interprète $S(\\alpha, \\beta)$ comme le carré d'une distance dans $\\mathbb{R}^{4}$.\n2. Résous les équations normales $A^{T}A\\begin{pmatrix} \\alpha \\\\ \\beta \\end{pmatrix} = A^{T}b$.\n3. **Quelle est la plus petite valeur de $S$ ?** (fraction irréductible)",
         '9/5',
@@ -466,7 +486,12 @@
         "Élève l'égalité au carré et développe $\\|x + y\\|^{2}$.",
         "Tu obtiens une égalité portant sur $\\langle x, y \\rangle$ : compare-la au cas d'égalité de l'inégalité de Cauchy-Schwarz.",
         "En élevant au carré : $\\|x\\|^{2} + 2\\langle x, y \\rangle + \\|y\\|^{2} = \\|x\\|^{2} + 2\\|x\\|\\,\\|y\\| + \\|y\\|^{2}$, donc $\\langle x, y \\rangle = \\|x\\|\\,\\|y\\|$.\nC'est le cas d'égalité de Cauchy-Schwarz : $y = \\lambda x$ (car $x \\neq 0$), et $\\langle x, y \\rangle = \\lambda \\|x\\|^{2}$ donne $\\lambda = \\dfrac{\\|y\\|}{\\|x\\|} > 0$.\nRéponse : **il existe $\\lambda > 0$ tel que $y = \\lambda x$**. On n'a pas forcément $x = y$ : $y = 2x$ convient.",
-        'Raisonner')
+        'Raisonner', [
+          '',
+          "Si $x$ et $y$ sont orthogonaux, le théorème de Pythagore donne $\\|x + y\\|^{2} = \\|x\\|^{2} + \\|y\\|^{2}$. Compare avec le carré de $\\|x\\| + \\|y\\|$.",
+          "Essaie avec $y = -x$ : que vaut alors $\\|x + y\\|$ ?",
+          "Si $x = y$, l'égalité est vraie, mais est-ce le seul cas ? Essaie avec $y = 2x$."
+        ])
     ],
 
     // -----------------------------------------------------------------------
@@ -573,7 +598,12 @@
         "La variance n'est pas linéaire : que vaut $V(-Y)$ ?",
         "Avec $V(-Y) = (-1)^{2}V(Y)$, applique la formule de la variance d'une somme de variables indépendantes.",
         "$V(-Y) = V(Y)$, et pour des variables indépendantes $V(X + (-Y)) = V(X) + V(-Y)$.\n**$V(X - Y) = V(X) + V(Y)$** : une différence ajoute les dispersions. La formule de l'étudiant peut même donner une variance négative.",
-        'Analyser une erreur'),
+        'Analyser une erreur', [
+          '',
+          "L'espérance est linéaire, pas la variance : $V(aX) = a^{2}V(X)$. Que donne cette règle pour $a = -1$ ?",
+          "Cette condition évite une variance négative, mais elle ne rend pas l'égalité vraie. Prends deux variables indépendantes de même variance : leur différence est-elle constante ?",
+          "Les lots sont indépendants : que vaut la covariance ? Vérifie aussi le signe devant $V(Y)$ : une variance peut-elle être retranchée ici ?"
+        ]),
       X('veto-11', 14, 4, 'Deux tests successifs',
         "Dans un élevage, 10 % des animaux sont infectés. Un test est positif chez 90 % des infectés et chez 20 % des sains. On fait deux tests sur le même animal ; on suppose que, conditionnellement à l'état de l'animal, les résultats des deux tests sont indépendants.\nSachant que les deux tests sont positifs, quelle est la probabilité que l'animal soit infecté ? (fraction irréductible)",
         '9/13',
@@ -587,7 +617,12 @@
         "Conditionne par la valeur de $N$ : sachant $N = n$, quelle est la loi de $Y$ ?",
         "Écris $P(Y = k) = \\sum_{n \\geq k} P(N = n)\\binom{n}{k}p^{k}(1 - p)^{n - k}$ et pose $m = n - k$ pour reconnaître une série exponentielle.",
         "$P(Y = k) = \\sum_{n \\geq k} e^{-\\lambda}\\dfrac{\\lambda^{n}}{n!}\\dfrac{n!}{k!(n - k)!}p^{k}(1 - p)^{n - k} = e^{-\\lambda}\\dfrac{(\\lambda p)^{k}}{k!}\\sum_{m \\geq 0}\\dfrac{(\\lambda(1 - p))^{m}}{m!}$.\nLa somme vaut $e^{\\lambda(1 - p)}$, d'où $P(Y = k) = e^{-\\lambda p}\\dfrac{(\\lambda p)^{k}}{k!}$ : **$Y \\sim \\mathcal{P}(\\lambda p)$**.",
-        'Raisonner'),
+        'Raisonner', [
+          '',
+          "Le premier paramètre d'une loi binomiale est un nombre d'épreuves fixé à l'avance. Ici, le nombre d'œufs pondus est aléatoire.",
+          "C'est la loi du nombre d'œufs pondus : elle ne tient pas compte de ceux qui n'éclosent pas.",
+          "Cette loi donnerait en moyenne $\\dfrac{\\lambda}{p}$ œufs éclos, soit plus que d'œufs pondus dès que $p < 1$."
+        ]),
       X('veto-11', 16, 4, 'Loi définie à une constante près',
         "Une variable $X$ à valeurs dans $\\mathbb{N}$ vérifie $P(X = k) = c\\left(\\dfrac{2}{3}\\right)^{k}$ pour tout $k \\in \\mathbb{N}$.\nDétermine la constante $c$, puis calcule $E(X)$.",
         '2',
@@ -613,7 +648,12 @@
         "Par $\\sigma$-additivité, la probabilité de la réunion se calcule à partir des $P(A_n)$.",
         "Calcule $\\sum_{n \\geq 1} \\dfrac{1}{2^{n}}$, puis reviens à la définition d'un système quasi-complet.",
         "Les $A_n$ étant deux à deux incompatibles, $P\\left(\\bigcup_{n \\geq 1} A_n\\right) = \\sum_{n \\geq 1} \\dfrac{1}{2^{n}} = 1$ : la réunion est presque sûre, donc **la famille est quasi-complète**.\nOn ne peut pas affirmer que la réunion est égale à $\\Omega$ : son complémentaire est seulement négligeable.",
-        'Raisonner'),
+        'Raisonner', [
+          '',
+          "Un événement de probabilité nulle peut rester en dehors de la réunion. « De probabilité $1$ » et « égal à $\\Omega$ » ont-ils le même sens ?",
+          "Une famille infinie dénombrable est permise. Quelle condition porte sur la somme des probabilités ?",
+          "Rien n'impose que ces probabilités soient égales. Calcule plutôt leur somme."
+        ]),
       X('veto-11', 19, 2, 'Loi conditionnelle d\'un couple',
         "Dans un élevage, $X$ vaut 1 si un animal est vacciné (0 sinon) et $Y$ est le nombre de ses maladies dans l'année, à valeurs dans $\\{0, 1, 2\\}$. La loi du couple est :\n$P(X = 1, Y = 0) = 0{,}3$, $P(X = 1, Y = 1) = 0{,}2$, $P(X = 1, Y = 2) = 0{,}1$, $P(X = 0, Y = 0) = 0{,}1$, $P(X = 0, Y = 1) = 0{,}2$, $P(X = 0, Y = 2) = 0{,}1$.\nQuelle est la probabilité qu'un animal n'ayant eu aucune maladie soit vacciné ? (fraction irréductible)",
         '3/4',
@@ -785,7 +825,12 @@
         "Rappelle les deux conditions qui définissent une densité de probabilité.",
         "Calcule $\\int_0^{1/3} 3\\,dx$ ; la valeur $f(x)$ n'est pas une probabilité.",
         "$f \\geq 0$ et $\\int_0^{1/3} 3\\,dx = 1$ : $f$ est la densité de la loi uniforme sur $\\left[0 ; \\frac{1}{3}\\right]$.\n**L'étudiant a tort** : $P(a \\leq X \\leq b) = \\int_a^b f$ est majorée par 1, pas $f(x)$ elle-même.",
-        'Analyser une erreur'),
+        'Analyser une erreur', [
+          '',
+          "Une densité n'est pas une probabilité : c'est son intégrale sur un intervalle qui en est une. Combien vaut l'aire sous $f$ ?",
+          "Avec la valeur $1$ sur $\\left[0 ; \\dfrac{1}{3}\\right]$, l'aire sous la courbe vaudrait $\\dfrac{1}{3}$. Que doit valoir l'intégrale d'une densité ?",
+          "Être positive ne suffit pas : la fonction constante égale à $1$ sur $\\mathbb{R}$ est-elle une densité ?"
+        ]),
       X('veto-12', 14, 4, 'Approximation normale d\'une binomiale',
         "Dans une population, 10 % des animaux sont porteurs sains d'une bactérie. On prélève 100 animaux (tirages assimilés à des tirages indépendants) et on note $X$ le nombre de porteurs. On donne $\\Phi(1) \\approx 0{,}8413$.\nÀ l'aide du théorème de Moivre-Laplace (approximation par une loi normale, sans correction de continuité), estime $P(7 \\leq X \\leq 13)$, arrondi à $10^{-4}$.",
         '0.6826',
@@ -825,7 +870,12 @@
         "Calcule la valeur observée de $T_n = \\dfrac{\\overline{X}_n - m_0}{S_n/\\sqrt{n}}$, puis compare $|t_n|$ à $1{,}96$.",
         "Ici $\\dfrac{s}{\\sqrt{n}} = \\dfrac{18}{12}$.",
         "$\\dfrac{s}{\\sqrt{n}} = 1{,}5$ et $t_n = \\dfrac{252 - 250}{1{,}5} \\approx 1{,}33$. Comme $|t_n| \\leq 1{,}96$, **on ne rejette pas $H_0$** au seuil de 5 %.\nCela ne démontre pas que $m = 250$ : les données sont seulement compatibles avec cette valeur.",
-        'Raisonner'),
+        'Raisonner', [
+          '',
+          "Recalcule $t_n = \\dfrac{\\overline{x} - m_0}{s / \\sqrt{n}}$, avec $\\sqrt{144} = 12$ : dépasse-t-il vraiment $1{,}96$ ?",
+          "Un test ne démontre jamais $H_0$ : ces données seraient aussi compatibles avec $m = 251$, par exemple.",
+          "Une moyenne d'échantillon est presque toujours différente de $m_0$, même si $H_0$ est vraie. À quoi faut-il comparer cet écart ?"
+        ]),
       X('veto-12', 22, 4, 'Test sur une proportion : valeur de rejet',
         "Selon une référence, 20 % des animaux d'une population sont porteurs d'un parasite. Sur $n = 2\\,500$ animaux d'une région, on note $k$ le nombre de porteurs et $f = \\dfrac{k}{n}$ la fréquence observée. On teste $H_0 : p = 0{,}2$ contre $H_1 : p \\neq 0{,}2$ au seuil de 5 % par majoration de l'écart-type : on rejette $H_0$ si $|f - 0{,}2| > \\dfrac{0{,}98}{\\sqrt{n}}$.\nQuel est le plus petit entier $k$ supérieur à 500 qui conduit au rejet de $H_0$ ?",
         '550',
@@ -919,7 +969,12 @@
         "Le signe de $r$ indique le sens de la liaison, sa valeur absolue son intensité.",
         "Une corrélation, même forte, peut s'expliquer par un facteur commun : elle ne suffit pas à établir un lien de cause à effet.",
         "$|r| = 0{,}95$ est proche de 1 : nuage très proche d'une droite de pente négative. **Forte liaison linéaire décroissante**, mais une étude expérimentale serait nécessaire pour parler de causalité (un facteur comme l'intensité agricole peut agir sur les deux variables).",
-        'Interpréter'),
+        'Interpréter', [
+          '',
+          "$r$ n'est pas un pourcentage d'espèces : il mesure à quel point les points du nuage sont proches d'une droite.",
+          "Le signe de $r$ donne le sens de variation. Quelle valeur de $r$ signalerait l'absence de liaison linéaire ?",
+          "$|r|$ ne vaut $1$ que si les points sont parfaitement alignés. Où se situe $0{,}95$ entre $0$ et $1$ ?"
+        ]),
       X('veto-13', 9, 3, 'Ajustement exponentiel',
         "Une culture bactérienne compte $N$ bactéries (en milliers) au temps $t$ (en heures) :\n$t$ : 0 ; 1 ; 2 ; 3 et $N$ : 50 ; 150 ; 450 ; 1 350.\nOn pose $z = \\ln N$ et on ajuste $z$ en $t$ par une droite $z = at + b$, ce qui donne un modèle $N = k q^{t}$. Donne la valeur de $q$.",
         '3',
@@ -961,7 +1016,12 @@
         "Écris $a = \\dfrac{\\mathrm{cov}(x, y)}{V(x)}$ et $a'$ de façon analogue.",
         "Multiplie les deux pentes et compare avec $r = \\dfrac{\\mathrm{cov}(x, y)}{\\sigma_x \\sigma_y}$.",
         "$aa' = \\dfrac{\\mathrm{cov}(x, y)}{V(x)} \\times \\dfrac{\\mathrm{cov}(x, y)}{V(y)} = \\left(\\dfrac{\\mathrm{cov}(x, y)}{\\sigma_x\\sigma_y}\\right)^{2} =$ **$r^{2}$**.\nLes deux droites sont confondues seulement si $r^{2} = 1$.",
-        'Raisonner'),
+        'Raisonner', [
+          '',
+          "Ce serait vrai si les points étaient alignés, car les deux droites seraient confondues. En général, multiplie les expressions des deux pentes.",
+          "Les deux pentes ont le même numérateur, la covariance, mais l'une est divisée par $V(x)$ et l'autre par $V(y)$.",
+          "$a$ et $a'$ ont des unités inverses l'une de l'autre : leur somme n'a pas de sens en général. Quelle opération donne un nombre sans unité ?"
+        ]),
       X('veto-13', 14, 4, 'Changement d\'unité',
         "Les températures rectales d'un troupeau ont pour moyenne $38{,}5$ °C et pour écart-type $0{,}4$ °C. On les convertit en degrés Fahrenheit par $F = 1{,}8C + 32$.\nQuel est l'écart-type des températures en degrés Fahrenheit ?",
         '0.72',
@@ -980,7 +1040,12 @@
         "Représente le nuage et la droite de régression : les points sont-ils répartis au hasard de part et d'autre ?",
         "Pour une parabole, les points extrêmes sont au-dessus de la droite et les points du milieu en dessous.",
         "Une corrélation élevée mesure seulement la proximité à une droite. Ici la liaison est exactement quadratique : les résidus sont positifs aux extrémités et négatifs au centre (forme en U).\n**La conclusion est abusive** ; un ajustement de $y$ en $x^{2}$ (changement de variable) serait parfait.",
-        'Analyser une erreur'),
+        'Analyser une erreur', [
+          '',
+          "Un $r$ élevé ne rend pas un modèle exact : ici, les points viennent de $y = x^{2}$. Que montreraient les résidus de la droite ?",
+          "Le signe de $r$ indique seulement que $y$ augmente avec $x$. Il ne dit pas si la relation est affine.",
+          "Des données sans bruit donnent $|r| = 1$ seulement si la relation est affine. Est-ce le cas ici ?"
+        ]),
       X('veto-13', 16, 4, 'Prévision par régression',
         "Effectif d'une colonie de manchots (en centaines) au cours des années : $x$ (rang de l'année) : 0 ; 1 ; 2 ; 3 ; 4 et $y$ : 1 ; 3 ; 4 ; 6 ; 6.\nDétermine la droite de régression de $y$ en $x$ par les moindres carrés, puis l'effectif prévu (en centaines) pour l'année de rang 6.",
         '9.2',

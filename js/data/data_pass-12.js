@@ -12,8 +12,8 @@ window.MATHS_DS_BANK = window.MATHS_DS_BANK || {};
   const X = (n, tier, title, skill, statement, answer, hint1, hint2, solution, plus) => Object.assign({
     id: `pass-12-${n}`, chapterId: 'pass-12', tier, title, statement, type: 'exact', answer, placeholder: 'Un nombre', hint1, hint2, solution, skill
   }, avecUnite(statement, answer), plus);
-  const Q = (n, tier, title, skill, statement, options, correctIndex, hint1, hint2, solution) => ({
-    id: `pass-12-${n}`, chapterId: 'pass-12', tier, title, statement, type: 'mcq', options, correctIndex, answer: options[correctIndex], hint1, hint2, solution, skill
+  const Q = (n, tier, title, skill, statement, options, correctIndex, hint1, hint2, solution, explanations) => ({
+    id: `pass-12-${n}`, chapterId: 'pass-12', tier, title, statement, type: 'mcq', options, correctIndex, answer: options[correctIndex], hint1, hint2, solution, skill, ...(explanations ? { explanations } : {})
   });
   /** Propositions justes, saisies par leurs lettres. l : [[texte, vrai ou faux, justification], …] */
   const M = (n, tier, title, skill, sujet, l, hint1, hint2) => {
@@ -216,7 +216,10 @@ Quelle conclusion est la plus correcte ?`,
       'Quelle hypothèse fait-on quand on donne un seul hazard ratio ?', 'Les risques proportionnels supposent un rapport constant entre les deux risques instantanés.',
       r`Avant $8$ mois, les patients opérés vont moins bien, sans doute à cause du risque de l'opération. Ensuite, ils vont mieux. Le rapport des risques instantanés **change avec le temps** : les risques ne sont pas proportionnels, et un $HR$ unique masquerait cette évolution.
 
-Se croiser ne veut pas dire être identiques. Et dire « l'opération est meilleure » oublie les décès plus nombreux du début : la décision dépend de la situation du patient.`),
+Se croiser ne veut pas dire être identiques. Et dire « l'opération est meilleure » oublie les décès plus nombreux du début : la décision dépend de la situation du patient.`,
+      ['', r`Se croiser en un point ne veut pas dire être confondues : comparer les deux courbes avant, puis après $8$ mois.`,
+        r`Un $HR$ égal à $1$ pendant tout le suivi donnerait des courbes confondues. Ici, l'une est d'abord nettement sous l'autre.`,
+        r`Regarder seulement la fin du suivi oublie ce qui se passe avant $8$ mois : quel groupe a alors le plus de décès ?`]),
 
     // ------------------------------------------------------------------ palier 4
     X(16, 4, 'Retrouver les patients censurés', 'Remonter un tableau de Kaplan-Meier',

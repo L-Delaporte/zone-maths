@@ -27,7 +27,7 @@ const sub = (x, y) => Q(x.n * y.d - y.n * x.d, x.d * y.d);
 const mul = (x, y) => Q(x.n * y.n, x.d * y.d);
 const div = (x, y) => Q(x.n * y.d, x.d * y.n);
 const $ = (x) => `$${x.tex}$`;
-const wrong = (list, lo, hi) => list.filter((x) => (lo === undefined || x.n / x.d > lo) && (hi === undefined || x.n / x.d < hi)).map($);
+const wrong = (list, lo, hi) => list.map((x) => (Array.isArray(x) ? x : [x])).filter(([x]) => (lo === undefined || x.n / x.d > lo) && (hi === undefined || x.n / x.d < hi)).map(([x, m]) => (m ? [$(x), m] : $(x)));
 const fact = (n) => (n <= 1 ? 1 : n * fact(n - 1));
 const bin = (n, k) => fact(n) / (fact(k) * fact(n - k));
 const dix = (k) => (k === 0 ? '0' : k === 10 ? '1' : `0{,}${k}`);
@@ -39,9 +39,12 @@ stationnaire() {
 const a = R(1, 9), b = R(1, 6), c = R(1, 9 - b), d = R(1, 9), k = R(1, 3);
 const w = [b * d, a * d, a * c], S = sum(w), v = Q(w[k - 1], S);
 const P = [[10 - a, a, 0], [b, 10 - b - c, c], [0, d, 10 - d]].map((l) => l.map(dix));
+const autre = (j) => [Q(w[j], S), r`C'est la proportion du temps passé dans l'état $${j + 1}$ : l'énoncé demande celle de l'état $${k}$.`];
 return ask(id, t, 'Loi stationnaire à trois états', 'Déterminer une loi stationnaire',
 r`Une chaîne de Markov sur $\{1, 2, 3\}$ a pour matrice de transition $P = ${mat(P)}$. Vers quelle valeur tend la proportion du temps passé dans l'état $${k}$ ?`,
-$(v), wrong([Q(1, 3), Q(w[k % 3], S), Q(w[(k + 1) % 3], S), Q(w[k - 1] + 1, S + 1)], 0, 1),
+$(v), wrong([[Q(1, 3), r`La loi uniforme est stationnaire seulement si la somme de chaque colonne de $P$ vaut $1$. Est-ce le cas ici ?`], autre(k % 3), autre((k + 1) % 3),
+[Q([10 - a, 10 - b - c, 10 - d][k - 1], 10), r`C'est la probabilité de rester dans l'état $${k}$ en une étape : la proportion du temps dépend aussi des retours depuis les autres états.`],
+[Q([10 - a + b, 10 + a - b - c + d, 10 + c - d][k - 1], 30), r`C'est la probabilité d'être dans l'état $${k}$ après une seule étape, en partant de la loi uniforme. L'énoncé demande une limite.`]], 0, 1),
 r`La chaîne est irréductible sur un ensemble fini : quel théorème donne cette limite ?`,
 r`Les flux s'équilibrent entre états voisins : $${dix(a)}\,\pi_1 = ${dix(b)}\,\pi_2$ et $${dix(c)}\,\pi_2 = ${dix(d)}\,\pi_3$.`,
 r`La chaîne est irréductible et finie, donc récurrente positive ; par le théorème ergodique, la proportion cherchée tend presque sûrement vers $\pi_${k}$. L'équation $\pi P = \pi$ équivaut ici à $${dix(a)}\,\pi_1 = ${dix(b)}\,\pi_2$ et $${dix(c)}\,\pi_2 = ${dix(d)}\,\pi_3$, donc $\pi = \frac{1}{${S}}(${w.join(', ')})$ et $\pi_${k} = ${v.tex}$.`, v.txt);
@@ -100,7 +103,10 @@ const m1 = R(-3, 3), m2 = R(-3, 3), x = m1 + NZ(-4, 4), esp = Math.random() < 0.
 const E = add(Q(m2, 1), Q(c * (x - m1), s)), V = Q(s * t2 - c * c, s), v = esp ? E : V;
 return ask(id, t, 'Conditionnement dans un couple gaussien', 'Utiliser un vecteur gaussien',
 r`$(X, Y)$ est un couple gaussien d'espérance $(${m1} ; ${m2})$ et de matrice de covariance $${mat([[s, c], [c, t2]])}$. Quelle est ${esp ? 'l\'espérance' : 'la variance'} de $Y$ sachant $X = ${x}$ ?`,
-$(v), [esp ? `$${m2}$` : `$${t2}$`, $(esp ? V : E), $(esp ? add(Q(m2, 1), Q(c * x, s)) : Q(c * c, s)), $(esp ? add(Q(m2, 1), Q(c * (x - m1), t2)) : Q(s * t2 - c * c, t2))],
+$(v), esp ? [[`$${m2}$`, r`C'est l'espérance de $Y$ sans tenir compte de $X$. Or la covariance de $X$ et $Y$ n'est pas nulle.`], [$(V), r`C'est la variance de $Y$ sachant $X = ${x}$ : l'énoncé demande l'espérance.`],
+[$(add(Q(m2, 1), Q(c * x, s))), r`Il faut multiplier par l'écart entre $${x}$ et l'espérance de $X$, et non par $${x}$.`], [$(add(Q(m2, 1), Q(c * (x - m1), t2))), r`Vous avez divisé la covariance par la variance de $Y$ : c'est $X$ qui est connue.`]]
+: [[`$${t2}$`, r`C'est la variance de $Y$ sans tenir compte de $X$. Or connaître $X$ réduit l'incertitude sur $Y$.`], [$(E), r`C'est l'espérance de $Y$ sachant $X = ${x}$ : l'énoncé demande la variance.`],
+[$(Q(c * c, s)), r`C'est la part de la variance de $Y$ expliquée par $X$. Que reste-t-il quand $X$ est connue ?`], [$(Q(s * t2 - c * c, t2)), r`C'est la variance de $X$ sachant $Y$ : les rôles des deux variables sont échangés.`]],
 r`Cherchez un réel $a$ tel que $Y - aX$ soit non corrélée à $X$.`,
 r`Dans un vecteur gaussien, la non-corrélation entraîne l'indépendance. Ici $a = \frac{\operatorname{Cov}(X, Y)}{\operatorname{Var}(X)}$.`,
 r`Avec $a = ${U.frac(c, s)}$, $W = Y - aX$ est non corrélée à $X$, donc indépendante de $X$ puisque le couple $(X, W)$ est gaussien. ${esp
@@ -112,7 +118,10 @@ const T = R(2, 6), s = R(1, T - 1), n = R(2, 5), k = R(1, n);
 const v = Q(bin(n, k) * s ** k * (T - s) ** (n - k), T ** n);
 return ask(id, t, 'Arrivées dans une partie de l\'intervalle', 'Utiliser un processus de Poisson',
 r`Des clients arrivent selon un processus de Poisson. On sait qu'il en est arrivé exactement $${n}$ pendant les $${T}$ premières heures. Quelle est la probabilité que $${k}$ exactement d'entre eux soi${k > 1 ? 'en' : ''}t arrivé${k > 1 ? 's' : ''} pendant ${s > 1 ? `les $${s}$ premières heures` : 'la première heure'} ?`,
-$(v), wrong([Q(s ** k * (T - s) ** (n - k), T ** n), Q(1, n + 1), Q(s, T), sub(Q(1, 1), v), Q(bin(n, k) * (T - s) ** k * s ** (n - k), T ** n)], 0, 1),
+$(v), wrong([[Q(s ** k * (T - s) ** (n - k), T ** n), r`Vous avez fixé quels clients arrivent dans la première partie. De combien de façons peut-on les choisir ?`], [Q(1, n + 1), r`Les $${n + 1}$ nombres possibles de clients dans la première partie ne sont pas équiprobables.`],
+[Q(s, T), r`C'est la probabilité qu'un client donné arrive dans cette partie de l'intervalle. Il faut tenir compte des $${n}$ clients.`],
+[Q(bin(n, k) * (T - s) ** k * s ** (n - k), T ** n), r`Vous avez échangé les deux parties de l'intervalle : quelle est la probabilité qu'un client donné arrive dans la première ?`],
+[Q(T ** n - (T - s) ** n, T ** n), r`C'est la probabilité qu'au moins un client arrive dans cette partie de l'intervalle, et non un nombre fixé.`]], 0, 1),
 r`L'intensité du processus n'est pas donnée : disparaît-elle du résultat ?`,
 r`Sachant $N_{${T}} = ${n}$, les instants d'arrivée se comportent comme $${n}$ points uniformes indépendants.`,
 r`Sachant $N_{${T}} = ${n}$, $N_{${s}}$ suit la loi $\mathcal{B}\big(${n}, ${U.frac(s, T)}\big)$, quelle que soit l'intensité. La probabilité est $\binom{${n}}{${k}}\big(${U.frac(s, T)}\big)^{${k}}\big(${U.frac(T - s, T)}\big)^{${n - k}} = ${v.tex}$.`, v.txt);
@@ -171,17 +180,20 @@ const SKIPPED = {};
 const VOUS_SURS = {
 fais: 'faites', refais: 'refaites', écris: 'écrivez', réécris: 'réécrivez', décris: 'décrivez', résous: 'résolvez', construis: 'construisez',
 reconnais: 'reconnaissez', soustrais: 'soustrayez', choisis: 'choisissez', descends: 'descendez', déduis: 'déduisez', réduis: 'réduisez',
-prends: 'prenez', mets: 'mettez', lis: 'lisez', retiens: 'retenez', dois: 'devez', peux: 'pouvez', obtiens: 'obtenez', tu: 'vous'
+prends: 'prenez', mets: 'mettez', lis: 'lisez', retiens: 'retenez', dois: 'devez', peux: 'pouvez', obtiens: 'obtenez', tu: 'vous',
+reprends: 'reprenez', relis: 'relisez', pars: 'partez', comprends: 'comprenez', vois: 'voyez', sais: 'savez', viens: 'venez', perds: 'perdez', remets: 'remettez', as: 'avez',
+ta: 'votre', ton: 'votre', tes: 'vos', toi: 'vous'
 };
 const VOUS_VERBES = Object.assign({
 essaie: 'essayez', complète: 'complétez', intègre: 'intégrez', procède: 'procédez', considère: 'considérez', sépare: 'séparez', repère: 'repérez'
 }, ...('calcule cherche commence développe utilise remplace décompose pose compte factorise divise multiplie identifie passe compare annule isole diagonalise '
 + 'étudie majore minore applique compose pense note exploite vérifie change élimine ajoute reporte trigonalise dérive additionne dresse teste regroupe '
-+ 'détermine traite regarde contrôle montre relie recommence oublie trouve simplifie').split(' ').map((v) => ({ [v]: `${v}z` })));
++ 'détermine traite regarde contrôle montre relie recommence oublie trouve simplifie recalcule recopie place garde évalue dessine trace résume rappelle distingue raisonne normalise').split(' ').map((v) => ({ [v]: `${v}z` })));
 const SUJETS = new Set('on il elle ils elles qui je nous vous ce cela ça'.split(' '));
 function vouvoyer(text) {
 const kept = [];
-const s = String(text).replace(/-tu(?!\p{L})/gu, '-vous').replace(/(^|[^\p{L}])as-vous/gu, '$1avez-vous').replace(/```[\s\S]*?```|`[^`\n]+`|\$\$[\s\S]+?\$\$|\$[^$]+?\$|<[^>]+>/g, (m) => `\uE000${kept.push(m) - 1}\uE001`);
+const s = String(text).replace(/-tu(?!\p{L})/gu, '-vous').replace(/(^|[^\p{L}])(as|es|\p{L}+es)-vous/giu, (m, a, v) => `${a}${/^as$/i.test(v) ? (v[0] === 'A' ? 'Avez' : 'avez') : /^es$/i.test(v) ? 'êtes' : v.replace(/es$/, 'ez')}-vous`)
+.replace(/(^|[^\p{L}])(tu (?:(?:ne|le|la|les|l'|n'|y|en) ?)*)(\p{L}+)es(?!\p{L})/giu, '$1$2$3ez').replace(/```[\s\S]*?```|`[^`\n]+`|\$\$[\s\S]+?\$\$|\$[^$]+?\$|<[^>]+>/g, (m) => `\uE000${kept.push(m) - 1}\uE001`);
 let start = true, link = 0, imperative = false, subject = false;
 const out = s.replace(/[\p{L}]+|\uE000\d+\uE001|[^\p{L}\uE000]+/gu, (tok) => {
 if (!/^\p{L}/u.test(tok)) {
@@ -213,6 +225,7 @@ const notation = NOTATIONS[chapterId];
 if (notation) {
 const conv = (x) => (typeof x === 'string' ? x.replace(/\$[^$]+\$/g, notation) : Array.isArray(x) ? x.map(conv) : x);
 ['statement', 'hint1', 'hint2', 'solution', 'answer', 'options', 'explanations'].forEach((k) => { if (q[k]) q[k] = conv(q[k]); });
+if (q.fautes) q.fautes = q.fautes.map((x) => ({ ...x, a: conv(x.a), m: conv(x.m) }));
 }
 ['statement', 'hint1', 'hint2', 'solution'].forEach((k) => {
 if (typeof q[k] !== 'string') return;
@@ -221,6 +234,7 @@ if (chapterId === 'agreg-08') {
 q[k] = q[k].replace(/\\,\{\}\^\{t\}\s*u/g, '\\,u^{\\mathsf T}').replace(/(signature[^.]{0,20}\(\d), (\d\))/gi, '$1 ; $2');
 }
 });
+if (q.fautes) q.fautes = q.fautes.map((x) => ({ ...x, m: vouvoyer(x.m) }));
 return q;
 }
 const STATIC_SHARE = { 1: 0.35, 2: 0.35, 3: 0.45, 4: 0.6 };
@@ -255,4 +269,4 @@ return api._agregGenerate(id, tier);
 });
 Object.assign(window.MathsGenerators, api);
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["agreg-23"] = "7a67ca";
+(window.MathsChapitres = window.MathsChapitres || {})["agreg-23"] = "a050aa";

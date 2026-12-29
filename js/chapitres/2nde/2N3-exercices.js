@@ -915,4 +915,4 @@ fautes: inv ? [{ a: String(k + 1), m: 'Calcule l\'écart total dans le pire cas 
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["2N3"] = "e264e4";
+(window.MathsChapitres = window.MathsChapitres || {})["2N3"] = "722aea";

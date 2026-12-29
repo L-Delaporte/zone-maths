@@ -190,7 +190,7 @@ const b = pick(banque);
 return qcm({
 title: 'Hypothèse manquante', skill: 'Énoncer les hypothèses exactes d\'un théorème',
 statement: `**On sait :** ${b.s}\n\n**On voudrait conclure :** ${b.c}\n\n**Quelle hypothèse suffit-il d'ajouter pour pouvoir conclure ?**`,
-options: b.h, hint1: indice, hint2: indice2, solution: `L'hypothèse à ajouter est : ${b.h[0]}\n\n${b.p}`
+options: b.h, explanations: b.f && ['', ...b.f], hint1: indice, hint2: indice2, solution: `L'hypothèse à ajouter est : ${b.h[0]}\n\n${b.p}`
 });
 };
 const refuter = (banque, indice, indice2) => {
@@ -198,7 +198,7 @@ const b = pick(banque);
 return qcm({
 title: 'Choisir un contre-exemple', skill: 'Réfuter une affirmation par un contre-exemple',
 statement: `Un étudiant affirme : « ${b.a} »\n\nC'est faux. **Quel exemple le prouve ?**`,
-options: b.o, hint1: indice, hint2: indice2, solution: `Le contre-exemple est : ${b.o[0]}\n\n${b.p}`
+options: b.o, explanations: b.f && ['', ...b.f], hint1: indice, hint2: indice2, solution: `Le contre-exemple est : ${b.o[0]}\n\n${b.p}`
 });
 };
 const critique = (o) => exo(Object.assign({
@@ -405,22 +405,62 @@ La fonction $t \mapsto \frac{${M}}{t^${p}}$ est décroissante : c'est ce qui per
 };
 const intManque = () => manque([
 { s: r`$f$ est intégrable sur $[a ; b]$, avec $a < b$, positive, et $\int_a^b f(t)\,\mathrm{d}t = 0$.`, c: r`$f$ est nulle sur $[a ; b]$.`, h: [r`$f$ est continue.`, r`$f$ est bornée.`, r`$f$ est décroissante.`, r`$f$ est continue par morceaux.`],
+f: [
+r`La fonction nulle partout sauf en $a$, où elle vaut $1$, est bornée, positive et d'intégrale nulle, sans être nulle.`,
+r`La fonction égale à $1$ en $a$ et nulle ailleurs est décroissante, positive et d'intégrale nulle, sans être nulle.`,
+r`Une fonction continue par morceaux peut être non nulle en quelques points isolés sans que son intégrale change.`
+],
 p: r`Si une fonction continue et positive est strictement positive en un point, elle l'est sur un intervalle, et son intégrale est strictement positive. Sans continuité, la fonction nulle partout sauf en $a$, où elle vaut $1$, est positive, décroissante, continue par morceaux, et d'intégrale nulle.` },
 { s: r`$f$ et $g$ sont continues sur $[0 ; +\infty[$, avec $f \le g$, et $\int_0^{+\infty} g(t)\,\mathrm{d}t$ converge.`, c: r`$\int_0^{+\infty} f(t)\,\mathrm{d}t$ converge.`, h: [r`$f$ est positive.`, r`$f$ est majorée.`, r`$f$ tend vers $0$ en $+\infty$.`, r`$g$ est strictement positive.`],
+f: [
+r`Prenez $f(t) = \frac{-1}{1 + t}$ : elle est majorée par $0$, et son intégrale tend vers $-\infty$.`,
+r`Tendre vers $0$ ne suffit pas : $f(t) = \frac{-1}{1 + t}$ tend vers $0$, et son intégrale tend vers $-\infty$.`,
+r`Le signe de $g$ ne contrôle pas $f$ vers le bas : avec $g(t) = \frac{1}{(1 + t)^2}$, $f(t) = \frac{-1}{1 + t}$ vérifie $f \le g$, et son intégrale diverge.`
+],
 p: r`Pour une fonction positive, $x \mapsto \int_0^x f$ est croissante : majorée, elle converge. Avec $f(t) = \frac{-1}{1 + t}$ et $g(t) = \frac{1}{(1 + t)^2}$, on a $f \le g$, $f$ majorée, $f \to 0$ et $g > 0$, mais l'intégrale de $f$ diverge.` },
 { s: r`$f$ est définie sur $[a ; b]$ et intégrable. On pose $F(x) = \int_a^x f(t)\,\mathrm{d}t$.`, c: r`$F$ est dérivable sur $[a ; b]$ et $F' = f$.`, h: [r`$f$ est continue.`, r`$f$ est croissante.`, r`$f$ est positive.`, r`$f$ est bornée.`],
+f: [
+r`La fonction égale à $0$ avant $c$ et à $1$ après est croissante, mais $F$ a deux demi-tangentes différentes en $c$.`,
+r`Le signe de $f$ donne le sens de variation de $F$, pas sa dérivabilité : pensez à une fonction positive qui a un saut.`,
+r`Une fonction intégrable au sens de Riemann est déjà bornée. $F$ est alors continue, mais un saut de $f$ empêche $F$ d'être dérivable.`
+],
 p: r`C'est le théorème fondamental de l'analyse. La fonction égale à $0$ avant $c$ et à $1$ après est croissante, positive et bornée, mais $F$ n'est pas dérivable en $c$.` },
 { s: r`$f$ est positive et intégrable sur tout segment de $[1 ; +\infty[$.`, c: r`$\sum_{n \ge 1} f(n)$ et $\int_1^{+\infty} f(t)\,\mathrm{d}t$ sont de même nature.`, h: [r`$f$ est décroissante.`, r`$f$ est continue.`, r`$f$ est bornée.`, r`$f$ tend vers $0$ en $+\infty$.`],
+f: [
+r`Une fonction continue peut avoir des pics étroits autour des entiers : $\sum f(n)$ diverge et l'intégrale converge.`,
+r`Une fonction bornée peut valoir $1$ en chaque entier et être presque toujours nulle ailleurs : la série diverge et l'intégrale converge.`,
+r`Des pics de hauteur $\frac{1}{n}$, très étroits, autour des entiers donnent une fonction qui tend vers $0$ : comparez $\sum f(n)$ et l'intégrale.`
+],
 p: r`La décroissance donne $f(n + 1) \le \int_n^{n+1} f(t)\,\mathrm{d}t \le f(n)$. Une fonction continue peut avoir des pics étroits autour des entiers : la série diverge et l'intégrale converge.` }
 ], 'Chercher une fonction en escalier, ou à pics, pour laquelle la conclusion est fausse.', 'Se demander quelle étape de la démonstration deviendrait impossible sans l\'hypothèse.');
 const intRefuter = () => refuter([
 { a: 'Si f tend vers 0 en +∞, alors l\'intégrale de f sur [0 ; +∞[ converge.', o: [r`$f(t) = \frac{1}{1 + t}$`, r`$f(t) = e^{-t}$`, r`$f(t) = \frac{1}{1 + t^2}$`, r`$f(t) = \frac{t}{1 + t}$`],
+f: [
+r`Cette fonction tend vers $0$ et son intégrale converge, vers $1$ : elle vérifie l'affirmation.`,
+r`Cette fonction tend vers $0$ et son intégrale converge, vers $\frac{\pi}{2}$ : elle vérifie l'affirmation.`,
+r`L'intégrale diverge, mais la fonction tend vers $1$, pas vers $0$ : l'hypothèse n'est pas vérifiée.`
+],
 p: r`$f(t) \to 0$, mais $\int_0^x \frac{\mathrm{d}t}{1 + t} = \ln(1 + x) \to +\infty$. Pour $\frac{t}{1 + t}$, l'intégrale diverge aussi, mais la fonction tend vers $1$ : l'hypothèse n'est pas vérifiée.` },
 { a: 'Si l\'intégrale de f sur [a ; b] est nulle, alors f est nulle sur [a ; b].', o: [r`$f(t) = t$ sur $[-1 ; 1]$`, r`$f(t) = t^2$ sur $[-1 ; 1]$`, r`$f(t) = 0$ sur $[0 ; 1]$`, r`$f(t) = t$ sur $[0 ; 1]$`],
+f: [
+r`L'intégrale de $t^2$ sur $[-1 ; 1]$ vaut $\frac{2}{3}$, pas $0$ : l'hypothèse n'est pas vérifiée.`,
+r`Cette fonction est bien nulle : elle vérifie l'affirmation au lieu de la contredire.`,
+r`L'intégrale de $t$ sur $[0 ; 1]$ vaut $\frac{1}{2}$ : l'hypothèse n'est pas vérifiée. Que faut-il pour que des aires se compensent ?`
+],
 p: r`$\int_{-1}^{\,1} t\,\mathrm{d}t = 0$ et $f$ n'est pas la fonction nulle. L'affirmation devient vraie si $f$ est continue **et positive**.` },
 { a: 'L\'intégrale d\'un produit est le produit des intégrales.', o: [r`$f(t) = g(t) = t$ sur $[0 ; 1]$`, r`$f(t) = g(t) = 1$ sur $[0 ; 1]$`, r`$f(t) = 0$ et $g(t) = t$ sur $[0 ; 1]$`, r`$f(t) = 1$ et $g(t) = t$ sur $[0 ; 1]$`],
+f: [
+r`Les trois intégrales valent $1$ : l'égalité est vraie dans ce cas particulier.`,
+r`L'intégrale du produit et le produit des intégrales sont nuls tous les deux : l'égalité est vraie ici.`,
+r`Multiplier par la constante $1$ ne change rien, sur un intervalle de longueur $1$ : les deux membres valent $\frac{1}{2}$.`
+],
 p: r`$\int_0^{\,1} t^2\,\mathrm{d}t = \frac{1}{3}$, alors que $\left(\int_0^{\,1} t\,\mathrm{d}t\right)^2 = \frac{1}{4}$. Dans les autres exemples, l'égalité est vraie par hasard.` },
 { a: 'Si |f| est intégrable sur [0 ; 1] au sens de Riemann, alors f l\'est aussi.', o: [r`$f(t) = 1$ si $t$ est rationnel, $f(t) = -1$ sinon`, r`$f(t) = 1$ si $t$ est rationnel, $f(t) = 0$ sinon`, r`$f(t) = 1$ si $t < \frac{1}{2}$, $f(t) = -1$ sinon`, r`$f(t) = 1 - 2t$`],
+f: [
+r`Cette fonction n'est pas intégrable, mais $|f| = f$ ne l'est pas non plus : l'hypothèse n'est pas vérifiée.`,
+r`Cette fonction en escalier est intégrable : elle vérifie l'affirmation.`,
+r`Cette fonction est continue, donc intégrable : elle vérifie l'affirmation.`
+],
 p: r`$|f|$ est constante égale à $1$, donc intégrable. Mais sur tout intervalle non réduit à un point, $f$ prend les valeurs $1$ et $-1$ : les sommes inférieures et supérieures restent à distance $2$. L'implication réciproque, elle, est vraie.` }
 ], 'Vérifier d\'abord quels exemples satisfont l\'hypothèse de l\'affirmation.', 'Parmi ceux qui restent, calculer ce que prévoit la conclusion.');
 const intJuger = (n) => juger({
@@ -464,4 +504,4 @@ return tire(tier, {
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["capes-06"] = "7dd8b0";
+(window.MathsChapitres = window.MathsChapitres || {})["capes-06"] = "4a2ea8";

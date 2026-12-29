@@ -17,11 +17,17 @@ const f = shape();
 const x0 = this.randInt(-2, 2), y0 = this.randInt(-2, 2);
 const [gx, gy] = f.g(x0, y0);
 const A = (u, v) => `$\\nabla f(${x0}, ${y0}) = (${u}, ${v})$`;
-return this.makeMcq('L2-CAL', 1, 'Gradient d\'une fonction de deux variables',
+return this._mcqMots('Reprends les deux dérivées partielles une par une, l\'autre variable restant constante, puis remplace.', 'L2-CAL', 1, 'Gradient d\'une fonction de deux variables',
 'Calculer les dérivées partielles',
 `Soit $f(x, y) = ${f.str}$. Calculer $\\nabla f(${x0}, ${y0})$.`,
 A(gx, gy),
-[A(gy, gx), A(-gx, gy), A(gx + 1, gy - 1), A(gx, -gy), A(gx + 2, gy)],
+[
+[A(gy, gx), "Les deux dérivées partielles ont été échangées : la première coordonnée du gradient est la dérivée par rapport à $x$."],
+[A(-gx, gy), "Reprends la dérivée par rapport à $x$, en faisant attention aux signes au moment de remplacer."],
+[A(gx + 1, gy - 1), "Reprends les deux dérivées partielles une par une, l'autre variable restant constante, puis remplace."],
+[A(gx, -gy), "Reprends la dérivée par rapport à $y$, en faisant attention aux signes au moment de remplacer."],
+[A(gx + 2, gy), "Reprends la dérivée par rapport à $x$ terme par terme : $y$ y est traité comme une constante."]
+],
 '$\\nabla f = \\left(\\frac{\\partial f}{\\partial x}, \\frac{\\partial f}{\\partial y}\\right)$.',
 'Dérive par rapport à une variable en traitant l\'autre comme une constante.',
 `$\\nabla f(x, y) = ${f.gs}$, donc ${A(gx, gy)}.`
@@ -41,7 +47,13 @@ return this.makeMcq('L2-CAL', 2, 'Point critique d\'une fonction de deux variabl
 'Résoudre $\\nabla f = 0$',
 `Déterminer l'unique point critique de $f(x, y) = ${Q.str}$.`,
 P(Q.x0, Q.y0),
-[P(-Q.x0, -Q.y0), P(Q.y0, Q.x0), P(Q.x0, -Q.y0), P(-Q.x0, Q.y0), P(Q.x0 + 1, Q.y0)].filter((x) => x !== P(Q.x0, Q.y0)),
+[
+[P(-Q.x0, -Q.y0), 'Vérifier les signes : en ce point, les deux dérivées partielles s\'annulent-elles ?'],
+[P(Q.y0, Q.x0), 'Les deux coordonnées ont été échangées. Remplacer dans les deux dérivées partielles pour s\'en assurer.'],
+[P(Q.x0, -Q.y0), 'Reprendre le calcul de $y$ : en ce point, les deux dérivées partielles ne sont pas nulles toutes les deux.'],
+[P(-Q.x0, Q.y0), 'Reprendre le calcul de $x$ : en ce point, les deux dérivées partielles ne sont pas nulles toutes les deux.'],
+...(Q.x0 || Q.y0 ? [[1, 0]] : [[1, 0], [0, 1], [1, 1]]).map(([i, j]) => [P(Q.x0 + i, Q.y0 + j), 'Remplacer $x$ et $y$ par ces valeurs dans les deux dérivées partielles : s\'annulent-elles toutes les deux ?'])
+].filter(([x]) => x !== P(Q.x0, Q.y0)),
 'Un point critique annule les deux dérivées partielles.',
 `$\\frac{\\partial f}{\\partial x} = ${this.poly([[2 * Q.a, 'x'], [Q.b, 'y'], [Q.d, '']])}$ et $\\frac{\\partial f}{\\partial y} = ${this.poly([[Q.b, 'x'], [2 * Q.c, 'y'], [Q.e, '']])}$.`,
 `Le système $${this.poly([[2 * Q.a, 'x'], [Q.b, 'y'], [Q.d, '']])} = 0$, $${this.poly([[Q.b, 'x'], [2 * Q.c, 'y'], [Q.e, '']])} = 0$ a pour déterminant $${4 * Q.a * Q.c - Q.b * Q.b} \\neq 0$ et pour unique solution ${P(Q.x0, Q.y0)}.`
@@ -104,7 +116,7 @@ return this._L23_mcq('L2-CAL', 1, 'Matrice jacobienne',
 'Écrire la matrice jacobienne d\'une fonction de $\\mathbb{R}^2$ dans $\\mathbb{R}^2$',
 `Soit $F(x, y) = (${F1}, ${F2})$. On note $J_F(${x0}, ${y0}) = \\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}$ sa matrice jacobienne en $(${x0}, ${y0})$. Donner $(a ; b ; c ; d)$.`,
 T(J.flat()),
-[T([J[0][0], J[1][0], J[0][1], J[1][1]]), T([J[0][1], J[0][0], J[1][1], J[1][0]]), T([a * x0 * x0 * y0 + d, 0, b * x0, c * y0 * y0]), T(J.flat().map((x) => -x))].filter((x) => x !== T(J.flat())),
+[[T([J[0][0], J[1][0], J[0][1], J[1][1]]), 'C\'est la matrice transposée : chaque ligne de la jacobienne contient les dérivées partielles d\'une même composante de $F$.'], [T([J[0][1], J[0][0], J[1][1], J[1][0]]), 'Les colonnes sont échangées : la première contient les dérivées par rapport à $x$, la seconde les dérivées par rapport à $y$.'], [T([a * x0 * x0 * y0 + d, 0, b * x0, c * y0 * y0]), 'Les termes de $F$ ont été évalués au point sans être dérivés.'], [T(J.flat().map((x) => -x)), 'Erreur de signe sur tous les coefficients : dériver $x^2y$, $x$ ou $y^2$ n\'introduit aucun signe moins.'], [T([a * x0 * y0, a * x0 * x0, b, c * y0]), 'Le facteur $2$ est oublié en dérivant les carrés $x^2$ et $y^2$.'], [T([2 * a * x0 * y0 + d, a * x0 * x0 + d, b, 2 * c * y0]), 'La dérivée d\'une constante est nulle : le terme constant de la première composante ne doit pas rester.']],
 'La ligne $i$ de la jacobienne contient les dérivées partielles de la $i$-ème composante.',
 '$J_F = \\begin{pmatrix} \\partial_x F_1 & \\partial_y F_1 \\\\ \\partial_x F_2 & \\partial_y F_2 \\end{pmatrix}$.',
 `$\\partial_x F_1 = ${this.coefStr(2 * a, 'xy')}$, $\\partial_y F_1 = ${this.coefStr(a, 'x^2')}$, $\\partial_x F_2 = ${b}$, $\\partial_y F_2 = ${this.coefStr(2 * c, 'y')}$. En $(${x0}, ${y0})$ : $J_F = ${this._L2_pm(J)}$.`,
@@ -122,8 +134,8 @@ return this.makeMcq('L2-CAL', 1, 'Dérivée partielle croisée',
 'Calculer une dérivée partielle d\'ordre 2',
 `Soit $f(x, y) = ${f}$. Calculer $\\frac{\\partial^2 f}{\\partial x \\partial y}(${x0}, ${y0})$.`,
 `$\\frac{\\partial^2 f}{\\partial x \\partial y}(${x0}, ${y0}) = ${ans}$`,
-[a * p * (p - 1) * (p > 1 ? x0 ** (p - 2) : 0) * y0 ** q + 2 * b, a * q * (q - 1) * x0 ** p, a * x0 ** (p - 1) * y0 ** (q - 1), a * p * x0 ** (p - 1) * y0 ** q + 2 * b * x0, a * q * x0 ** p * y0 ** (q - 1) + c, -ans]
-.filter((x, i, l) => x !== ans && l.indexOf(x) === i).map((x) => `$\\frac{\\partial^2 f}{\\partial x \\partial y}(${x0}, ${y0}) = ${x}$`),
+[[a * p * (p - 1) * (p > 1 ? x0 ** (p - 2) : 0) * y0 ** q + 2 * b, 'C\'est $\\frac{\\partial^2 f}{\\partial x^2}$ : l\'une des deux dérivations doit se faire par rapport à $y$.'], [a * q * (q - 1) * x0 ** p, 'C\'est $\\frac{\\partial^2 f}{\\partial y^2}$ : l\'une des deux dérivations doit se faire par rapport à $x$.'], [a * x0 ** (p - 1) * y0 ** (q - 1), 'Les exposants ont baissé d\'une unité, mais ils n\'ont pas été mis en facteur.'], [a * p * x0 ** (p - 1) * y0 ** q + 2 * b * x0, 'C\'est $\\frac{\\partial f}{\\partial x}$, une dérivée première : il reste à dériver par rapport à $y$.'], [a * q * x0 ** p * y0 ** (q - 1) + c, 'C\'est $\\frac{\\partial f}{\\partial y}$, une dérivée première : il reste à dériver par rapport à $x$.'], [-ans, 'Erreur de signe : à vérifier sur le coefficient et sur les puissances de $x$ et de $y$ au point donné.']]
+.filter(([x], i, l) => x !== ans && l.findIndex(([z]) => z === x) === i).map(([x, m]) => [`$\\frac{\\partial^2 f}{\\partial x \\partial y}(${x0}, ${y0}) = ${x}$`, m]),
 'Dérive d\'abord par rapport à $y$, puis le résultat par rapport à $x$ (Schwarz : l\'ordre est indifférent).',
 'Les termes qui ne dépendent que d\'une seule variable disparaissent dans la dérivée croisée.',
 `$\\frac{\\partial f}{\\partial y} = ${this.poly([[a * q, mono(p, q - 1)], [c, '']])}$, puis $\\frac{\\partial^2 f}{\\partial x \\partial y} = ${this.poly([[a * p * q, mono(p - 1, q - 1)]])}$, qui vaut $${ans}$ en $(${x0}, ${y0})$.`
@@ -141,7 +153,7 @@ return this.makeMcq('L2-CAL', 2, 'Dérivée d\'une fonction composée',
 'Appliquer la règle de la chaîne $g\'(t) = \\partial_x f \\, x\'(t) + \\partial_y f \\, y\'(t)$',
 `Soit $f(x, y) = ${f}$ et $g(t) = f(x(t), y(t))$ avec $x(t) = ${this.poly([[al, 't'], [be, '']])}$ et $y(t) = ${this.poly([[ga, 't^2'], [de, '']])}$. Calculer $g'(${t0})$.`,
 `$g'(${t0}) = ${ans}$`,
-[fx + fy, fx * Xp, fy * Yp + fx, -ans, fx * Yp + fy * Xp].map((x) => `$g'(${t0}) = ${x}$`),
+[[fx + fy, 'Les dérivées $x\'(t)$ et $y\'(t)$ sont oubliées : chaque dérivée partielle doit être multipliée par l\'une d\'elles.'], [fx * Xp, 'Il manque la contribution de $y(t)$ : la variable $t$ agit aussi sur $f$ par sa seconde variable.'], [fy * Yp + fx, 'La dérivée partielle par rapport à $x$ n\'a pas été multipliée par $x\'(t)$.'], [-ans, 'Erreur de signe : à vérifier sur les dérivées partielles, puis sur $x\'(t)$ et $y\'(t)$ à l\'instant donné.'], [fx * Yp + fy * Xp, 'Les produits sont croisés : chaque dérivée partielle se multiplie par la dérivée de la même variable.'], [fy * Yp, 'Il manque la contribution de $x(t)$ : la variable $t$ agit aussi sur $f$ par sa première variable.']].map(([x, m]) => [`$g'(${t0}) = ${x}$`, m]),
 'Règle de la chaîne : $g\'(t) = \\frac{\\partial f}{\\partial x}(x(t), y(t)) \\, x\'(t) + \\frac{\\partial f}{\\partial y}(x(t), y(t)) \\, y\'(t)$.',
 `Calcule d'abord le point $(x(${t0}), y(${t0}))$ et les dérivées $x'(${t0})$, $y'(${t0})$.`,
 `$(x(${t0}), y(${t0})) = (${X}, ${Y})$, $x'(${t0}) = ${Xp}$, $y'(${t0}) = ${Yp}$. $\\partial_x f = ${this.poly([[2 * a, 'x'], [b, 'y']])}$ vaut $${fx}$ et $\\partial_y f = ${this.coefStr(b, 'x')}$ vaut $${fy}$. Donc $g'(${t0}) = ${[[fx, Xp], [fy, Yp]].filter(([u, w]) => u !== 0 && w !== 0).map(([u, w]) => `${this.paren(u)} \\times ${this.paren(w)}`).join(' + ').replace(/(.+)/, '$1 = ')}${ans}$.`
@@ -194,7 +206,7 @@ return this._L23_mcq('L2-CAL', 3, 'Plan tangent à une surface',
 'Écrire l\'équation du plan tangent $z = f(a) + \\nabla f(a) \\cdot (X - a)$',
 `Soit la surface $\\Sigma : z = ${f}$. Son plan tangent au point d'abscisses $(${x0}, ${y0})$ a pour équation $z = \\alpha x + \\beta y + \\gamma$. Donner $(\\alpha ; \\beta ; \\gamma)$.`,
 T([fx, fy, g]),
-[T([fx, fy, z0]), T([fy, fx, g]), T([fx, fy, -g]), T([2 * a, 2 * c, g])].filter((x) => x !== T([fx, fy, g])),
+[[T([fx, fy, z0]), 'Le troisième nombre est l\'altitude du point de contact. Or $\\gamma$ est la valeur de $z$ sur le plan pour $x = y = 0$.'], [T([fy, fx, g]), 'Les deux dérivées partielles sont échangées : $\\alpha$ multiplie $x$, c\'est la dérivée par rapport à $x$.'], [T([fx, fy, -g]), 'Le signe de $\\gamma$ est à revoir : le plan doit passer par le point de contact.'], [T([2 * a, 2 * c, g]), 'Les dérivées partielles doivent être évaluées au point de contact, sans oublier le terme en $xy$.'], [T([a, b, c]), 'Ce sont les coefficients de l\'équation de la surface : il faut d\'abord calculer les dérivées partielles.']],
 'Plan tangent au graphe de $f$ en $(x_0, y_0)$ : $z = f(x_0, y_0) + \\partial_x f(x_0, y_0)(x - x_0) + \\partial_y f(x_0, y_0)(y - y_0)$.',
 `Calcule $f(${x0}, ${y0})$ et les deux dérivées partielles en ce point, puis développe.`,
 `$f(${x0}, ${y0}) = ${z0}$, $\\partial_x f = ${this.poly([[2 * a, 'x'], [b, 'y']])}$ vaut $${fx}$, $\\partial_y f = ${this.poly([[b, 'x'], [2 * c, 'y']])}$ vaut $${fy}$. Le plan tangent est $z = ${this.poly([[fx, 'x'], [fy, 'y'], [g, '']])}$.`,
@@ -216,7 +228,7 @@ return this.makeMcq('L2-CAL', 3, 'Tangente à une ligne de niveau',
 'Utiliser l\'orthogonalité du gradient et de la ligne de niveau',
 `Soit $f(x, y) = ${f}$. Déterminer la pente $m$ de la tangente au point $(${x0}, ${y0})$ à la ligne de niveau de $f$ passant par ce point.`,
 M(ans),
-[this.frac(fx, fy), this.frac(fy, fx), this.frac(-fy, fx), String(-fx), String(fy)].map(M),
+[[this.frac(fx, fy), 'Erreur de signe : le long de la tangente, $\\partial_x f \\, dx + \\partial_y f \\, dy = 0$, et la pente est $\\frac{dy}{dx}$.'], [this.frac(fy, fx), 'C\'est la pente de la direction du gradient, qui est perpendiculaire à la ligne de niveau.'], [this.frac(-fy, fx), 'Le quotient est renversé : le long de la tangente, $\\partial_x f \\, dx + \\partial_y f \\, dy = 0$, et la pente est $\\frac{dy}{dx}$.'], [String(-fx), 'Il manque la division par la dérivée partielle par rapport à $y$.'], [String(fy), 'C\'est la dérivée partielle par rapport à $y$ au point donné, et non la pente d\'une droite du plan $(x, y)$.'], [String(fx), 'C\'est la dérivée partielle par rapport à $x$ au point donné, et non la pente d\'une droite du plan $(x, y)$.']].map(([x, m]) => [M(x), m]),
 'En un point où $\\nabla f \\neq 0$, la tangente à la ligne de niveau est orthogonale au gradient.',
 `Ici $\\nabla f(${x0}, ${y0}) = (${fx}, ${fy})$ : écris l'équation de la droite passant par le point et orthogonale à ce vecteur.`,
 `$\\partial_x f = ${this.poly([[2 * a, 'x'], [b, 'y']])}$ vaut $${fx}$ et $\\partial_y f = ${this.poly([[b, 'x'], [2 * c, 'y']])}$ vaut $${fy}$. La tangente a pour équation $${fx === 1 ? '' : fx === -1 ? '-' : fx}${shift('x', x0)} ${fy < 0 ? '-' : '+'} ${Math.abs(fy) === 1 ? '' : Math.abs(fy)}${shift('y', y0)} = 0$, donc sa pente est $m = -\\frac{\\partial_x f}{\\partial_y f} = ${ans}$.`
@@ -439,17 +451,20 @@ const SKIPPED = {
 const VOUS_SURS = {
 fais: 'faites', refais: 'refaites', écris: 'écrivez', réécris: 'réécrivez', décris: 'décrivez', résous: 'résolvez', construis: 'construisez',
 reconnais: 'reconnaissez', soustrais: 'soustrayez', choisis: 'choisissez', descends: 'descendez', déduis: 'déduisez', réduis: 'réduisez',
-prends: 'prenez', mets: 'mettez', lis: 'lisez', retiens: 'retenez', dois: 'devez', peux: 'pouvez', obtiens: 'obtenez', tu: 'vous'
+prends: 'prenez', mets: 'mettez', lis: 'lisez', retiens: 'retenez', dois: 'devez', peux: 'pouvez', obtiens: 'obtenez', tu: 'vous',
+reprends: 'reprenez', relis: 'relisez', pars: 'partez', comprends: 'comprenez', vois: 'voyez', sais: 'savez', viens: 'venez', perds: 'perdez', remets: 'remettez', as: 'avez',
+ta: 'votre', ton: 'votre', tes: 'vos', toi: 'vous'
 };
 const VOUS_VERBES = Object.assign({
 essaie: 'essayez', complète: 'complétez', intègre: 'intégrez', procède: 'procédez', considère: 'considérez', sépare: 'séparez', repère: 'repérez'
 }, ...('calcule cherche commence développe utilise remplace décompose pose compte factorise divise multiplie identifie passe compare annule isole diagonalise '
 + 'étudie majore minore applique compose pense note exploite vérifie change élimine ajoute reporte trigonalise dérive additionne dresse teste regroupe '
-+ 'détermine traite regarde contrôle montre relie recommence oublie trouve simplifie').split(' ').map((v) => ({ [v]: `${v}z` })));
++ 'détermine traite regarde contrôle montre relie recommence oublie trouve simplifie recalcule recopie place garde évalue dessine trace résume rappelle distingue raisonne normalise').split(' ').map((v) => ({ [v]: `${v}z` })));
 const SUJETS = new Set('on il elle ils elles qui je nous vous ce cela ça'.split(' '));
 function vouvoyer(text) {
 const kept = [];
-const s = String(text).replace(/-tu(?!\p{L})/gu, '-vous').replace(/(^|[^\p{L}])as-vous/gu, '$1avez-vous').replace(/```[\s\S]*?```|`[^`\n]+`|\$\$[\s\S]+?\$\$|\$[^$]+?\$|<[^>]+>/g, (m) => `\uE000${kept.push(m) - 1}\uE001`);
+const s = String(text).replace(/-tu(?!\p{L})/gu, '-vous').replace(/(^|[^\p{L}])(as|es|\p{L}+es)-vous/giu, (m, a, v) => `${a}${/^as$/i.test(v) ? (v[0] === 'A' ? 'Avez' : 'avez') : /^es$/i.test(v) ? 'êtes' : v.replace(/es$/, 'ez')}-vous`)
+.replace(/(^|[^\p{L}])(tu (?:(?:ne|le|la|les|l'|n'|y|en) ?)*)(\p{L}+)es(?!\p{L})/giu, '$1$2$3ez').replace(/```[\s\S]*?```|`[^`\n]+`|\$\$[\s\S]+?\$\$|\$[^$]+?\$|<[^>]+>/g, (m) => `\uE000${kept.push(m) - 1}\uE001`);
 let start = true, link = 0, imperative = false, subject = false;
 const out = s.replace(/[\p{L}]+|\uE000\d+\uE001|[^\p{L}\uE000]+/gu, (tok) => {
 if (!/^\p{L}/u.test(tok)) {
@@ -481,6 +496,7 @@ const notation = NOTATIONS[chapterId];
 if (notation) {
 const conv = (x) => (typeof x === 'string' ? x.replace(/\$[^$]+\$/g, notation) : Array.isArray(x) ? x.map(conv) : x);
 ['statement', 'hint1', 'hint2', 'solution', 'answer', 'options', 'explanations'].forEach((k) => { if (q[k]) q[k] = conv(q[k]); });
+if (q.fautes) q.fautes = q.fautes.map((x) => ({ ...x, a: conv(x.a), m: conv(x.m) }));
 }
 ['statement', 'hint1', 'hint2', 'solution'].forEach((k) => {
 if (typeof q[k] !== 'string') return;
@@ -489,6 +505,7 @@ if (chapterId === 'agreg-08') {
 q[k] = q[k].replace(/\\,\{\}\^\{t\}\s*u/g, '\\,u^{\\mathsf T}').replace(/(signature[^.]{0,20}\(\d), (\d\))/gi, '$1 ; $2');
 }
 });
+if (q.fautes) q.fautes = q.fautes.map((x) => ({ ...x, m: vouvoyer(x.m) }));
 return q;
 }
 const STATIC_SHARE = { 1: 0.35, 2: 0.35, 3: 0.45, 4: 0.6 };
@@ -523,4 +540,4 @@ return api._agregGenerate(id, tier);
 });
 Object.assign(window.MathsGenerators, api);
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["agreg-15"] = "7a67ca";
+(window.MathsChapitres = window.MathsChapitres || {})["agreg-15"] = "a050aa";

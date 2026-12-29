@@ -1177,4 +1177,4 @@ fautes: [{ a: String(d), m: 'Cette fréquence est donnée dans l\'énoncé, avec
 }
 ];
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["1TC2"] = "cfb12f";
+(window.MathsChapitres = window.MathsChapitres || {})["1TC2"] = "cb0cf9";

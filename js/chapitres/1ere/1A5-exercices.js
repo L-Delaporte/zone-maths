@@ -1005,4 +1005,4 @@ fautes: [{ a: [String(u[n - 1]), String(u[n + 1])], m: 'Es-tu au bon rang ? Écr
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["1A5"] = "816ee0";
+(window.MathsChapitres = window.MathsChapitres || {})["1A5"] = "b1e55b";

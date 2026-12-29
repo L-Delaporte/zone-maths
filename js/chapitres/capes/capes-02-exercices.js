@@ -225,7 +225,7 @@ const b = pick(banque);
 return qcm({
 title: 'Hypothèse manquante', skill: 'Énoncer les hypothèses exactes d\'un théorème',
 statement: `**On sait :** ${b.s}\n\n**On voudrait conclure :** ${b.c}\n\n**Quelle hypothèse suffit-il d'ajouter pour pouvoir conclure ?**`,
-options: b.h, hint1: indice, hint2: indice2, solution: `L'hypothèse à ajouter est : ${b.h[0]}\n\n${b.p}`
+options: b.h, explanations: b.f && ['', ...b.f], hint1: indice, hint2: indice2, solution: `L'hypothèse à ajouter est : ${b.h[0]}\n\n${b.p}`
 });
 };
 const refuter = (banque, indice, indice2) => {
@@ -233,7 +233,7 @@ const b = pick(banque);
 return qcm({
 title: 'Choisir un contre-exemple', skill: 'Réfuter une affirmation par un contre-exemple',
 statement: `Un étudiant affirme : « ${b.a} »\n\nC'est faux. **Quel exemple le prouve ?**`,
-options: b.o, hint1: indice, hint2: indice2, solution: `Le contre-exemple est : ${b.o[0]}\n\n${b.p}`
+options: b.o, explanations: b.f && ['', ...b.f], hint1: indice, hint2: indice2, solution: `Le contre-exemple est : ${b.o[0]}\n\n${b.p}`
 });
 };
 const critique = (o) => exo(Object.assign({
@@ -443,24 +443,69 @@ La dimension est $${dims.map((x) => `${x}^2`).join(' + ')} = ${s}$.`
 };
 const redManque = () => manque([
 { s: r`Le polynôme caractéristique de $A \in \mathcal{M}_n(\mathbb{R})$ est scindé sur $\mathbb{R}$.`, c: r`$A$ est diagonalisable.`, h: [r`Les racines de $\chi_A$ sont simples.`, r`Les racines de $\chi_A$ sont non nulles.`, r`$A$ est inversible.`, r`Les racines de $\chi_A$ sont positives.`],
+f: [
+r`$\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$ a un polynôme scindé dont la racine n'est pas nulle, et elle n'est pas diagonalisable.`,
+r`$\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$ est inversible, de polynôme scindé, et elle n'est pas diagonalisable : être inversible ne dit rien des sous-espaces propres.`,
+r`Le signe des valeurs propres ne donne pas la dimension des sous-espaces propres : testez $\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$.`
+],
 p: r`$n$ valeurs propres distinctes donnent $n$ droites propres en somme directe. Sinon, $\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$ est inversible, avec un polynôme scindé à racines strictement positives, et n'est pas diagonalisable.` },
 { s: r`Toutes les valeurs propres complexes de $A \in \mathcal{M}_n(\mathbb{R})$ sont réelles.`, c: r`$A$ est diagonalisable dans une base orthonormée.`, h: [r`$A$ est symétrique.`, r`$A$ est inversible.`, r`$A$ est triangulaire.`, r`Les valeurs propres de $A$ sont distinctes.`],
+f: [
+r`$\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$ est inversible, avec une valeur propre réelle, et elle n'est même pas diagonalisable.`,
+r`Une matrice triangulaire n'est pas toujours diagonalisable : testez $\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$.`,
+r`$A$ est alors diagonalisable, mais pas forcément dans une base orthonormée : cherchez les vecteurs propres de $\begin{pmatrix} 1 & 1 \\ 0 & 2 \end{pmatrix}$.`
+],
 p: r`C'est le théorème spectral. Des valeurs propres distinctes donnent une base de vecteurs propres, mais pas orthogonale en général : $\begin{pmatrix} 1 & 1 \\ 0 & 2 \end{pmatrix}$.` },
 { s: r`$u$ et $v$ sont deux endomorphismes de $E$, et $F$ est un sous-espace propre de $u$.`, c: r`$F$ est stable par $v$.`, h: [r`$u$ et $v$ commutent.`, r`$u$ et $v$ sont diagonalisables.`, r`$v$ est bijectif.`, r`$u$ et $v$ ont les mêmes valeurs propres.`],
+f: [
+r`Dans le plan, prenez deux symétries orthogonales d'axes différents, ni confondus ni perpendiculaires : chacune est diagonalisable, et déplace les axes de l'autre.`,
+r`Une rotation d'angle $\frac{\pi}{2}$ est bijective et ne laisse stable aucune droite du plan.`,
+r`Deux symétries orthogonales du plan ont les mêmes valeurs propres, $1$ et $-1$, mais leurs axes peuvent être différents.`
+],
 p: r`Si $u(x) = \lambda x$, alors $u(v(x)) = v(u(x)) = \lambda v(x)$, donc $v(x) \in F$. Sans commutation, une rotation d'angle $\frac{\pi}{2}$ ne laisse stable aucune droite du plan.` },
 { s: r`Le polynôme $P$ annule l'endomorphisme $u$ d'un espace de dimension finie.`, c: r`$u$ est diagonalisable.`, h: [r`$P$ est scindé à racines simples.`, r`$P$ est scindé.`, r`$P$ est de degré $\dim E$.`, r`$P$ n'a pas $0$ pour racine.`],
+f: [
+r`Scindé ne suffit pas : $(X - 1)^2$ annule $\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$, qui n'est pas diagonalisable.`,
+r`Le degré ne compte pas : $(X - 1)^2$, de degré $2$, annule $\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$, qui n'est pas diagonalisable.`,
+r`Cela rend seulement $u$ bijectif. $(X - 1)^2$ n'a pas $0$ pour racine et annule $\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$, qui n'est pas diagonalisable.`
+],
 p: r`Le lemme des noyaux donne alors $E$ comme somme directe de sous-espaces propres. « Scindé » ne suffit pas : $(X - 1)^2$ annule $\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$, qui n'est pas diagonalisable.` }
 ], 'Chercher une matrice $2 \\times 2$ pour laquelle la conclusion est fausse.', r`Penser à $\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$ : quelles propositions vérifie-t-elle ?`);
 const redRefuter = () => refuter([
 { a: 'Deux matrices carrées qui ont le même polynôme caractéristique sont semblables.', o: [r`$\begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}$ et $\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$`, r`$\begin{pmatrix} 1 & 0 \\ 0 & 2 \end{pmatrix}$ et $\begin{pmatrix} 2 & 0 \\ 0 & 1 \end{pmatrix}$`, r`$\begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}$ et $\begin{pmatrix} 2 & 0 \\ 0 & 2 \end{pmatrix}$`, r`$\begin{pmatrix} 1 & 1 \\ 0 & 2 \end{pmatrix}$ et $\begin{pmatrix} 1 & 0 \\ 0 & 2 \end{pmatrix}$`],
+f: [
+r`Ces deux matrices sont semblables : on échange les deux vecteurs de base. Elles ne contredisent donc rien.`,
+r`Leurs polynômes caractéristiques sont $(X - 1)^2$ et $(X - 2)^2$ : l'hypothèse n'est pas vérifiée.`,
+r`Ces deux matrices ont deux valeurs propres distinctes, $1$ et $2$ : toutes deux sont semblables à la même matrice diagonale.`
+],
 p: r`Ces deux matrices ont pour polynôme caractéristique $(X - 1)^2$, mais $P^{-1}IP = I$ : la matrice $I$ n'est semblable qu'à elle-même. Les autres paires sont formées de matrices semblables, ou de polynômes différents.` },
 { a: 'Toute matrice diagonalisable est inversible.', o: [r`$\begin{pmatrix} 1 & 0 \\ 0 & 0 \end{pmatrix}$`, r`$\begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}$`, r`$\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$`, r`$\begin{pmatrix} 2 & 0 \\ 0 & 1 \end{pmatrix}$`],
+f: [
+r`Cette matrice n'est pas inversible, mais elle n'est pas diagonalisable non plus : l'hypothèse n'est pas vérifiée.`,
+r`Cette matrice n'est pas diagonalisable : l'hypothèse n'est pas vérifiée. Elle est d'ailleurs inversible.`,
+r`Cette matrice est diagonale et inversible : elle illustre l'affirmation au lieu de la contredire.`
+],
 p: r`Elle est diagonale, donc diagonalisable, et son déterminant est nul. $\begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}$ n'est pas inversible non plus, mais elle n'est pas diagonalisable : elle ne contredit rien.` },
 { a: 'Toute matrice inversible est diagonalisable.', o: [r`$\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$`, r`$\begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}$`, r`$\begin{pmatrix} 1 & 1 \\ 0 & 2 \end{pmatrix}$`, r`$\begin{pmatrix} 1 & 0 \\ 0 & 0 \end{pmatrix}$`],
+f: [
+r`Cette matrice n'est pas diagonalisable, mais elle n'est pas inversible non plus : l'hypothèse n'est pas vérifiée.`,
+r`Cette matrice a deux valeurs propres distinctes, $1$ et $2$ : elle est diagonalisable.`,
+r`Cette matrice n'est pas inversible, et elle est diagonale : elle ne vérifie pas l'hypothèse.`
+],
 p: r`Son déterminant vaut $1$. Sa seule valeur propre est $1$, et le sous-espace propre est de dimension $1$ : elle n'est pas diagonalisable. Un contre-exemple doit vérifier l'hypothèse, donc être inversible.` },
 { a: 'Toute matrice réelle a au moins une valeur propre réelle.', o: [r`$\begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}$`, r`$\begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$`, r`$\begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}$`, r`$\begin{pmatrix} -1 & 0 \\ 0 & -1 \end{pmatrix}$`],
+f: [
+r`Cette matrice est symétrique réelle : ses valeurs propres, $1$ et $-1$, sont réelles.`,
+r`Cette matrice a $0$ pour valeur propre, qui est un réel. Elle n'est pas diagonalisable, mais ce n'est pas la question.`,
+r`Cette matrice est diagonale : ses valeurs propres se lisent sur la diagonale, et elles sont réelles.`
+],
 p: r`Son polynôme caractéristique est $X^2 + 1$, sans racine réelle : c'est la rotation d'angle $\frac{\pi}{2}$. En dimension impaire, l'affirmation est vraie.` },
 { a: 'La somme de deux matrices diagonalisables est diagonalisable.', o: [r`$\begin{pmatrix} 1 & 1 \\ 0 & 2 \end{pmatrix}$ et $\begin{pmatrix} 2 & 0 \\ 0 & 1 \end{pmatrix}$`, r`$\begin{pmatrix} 1 & 0 \\ 0 & 2 \end{pmatrix}$ et $\begin{pmatrix} 2 & 0 \\ 0 & 1 \end{pmatrix}$`, r`$\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$ et $\begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}$`, r`$\begin{pmatrix} 1 & 1 \\ 1 & 1 \end{pmatrix}$ et $\begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}$`],
+f: [
+r`Ces deux matrices sont diagonales, et leur somme aussi : elles vérifient l'affirmation.`,
+r`La première matrice n'est pas diagonalisable : l'hypothèse n'est pas vérifiée.`,
+r`Ces deux matrices sont symétriques réelles, et leur somme aussi : elle est donc diagonalisable.`
+],
 p: r`Chacune a deux valeurs propres distinctes, $1$ et $2$, donc est diagonalisable. Leur somme $\begin{pmatrix} 3 & 1 \\ 0 & 3 \end{pmatrix}$ ne l'est pas.` }
 ], 'Un contre-exemple doit vérifier toutes les hypothèses de l\'affirmation, et pas sa conclusion.', 'Éliminer d\'abord les exemples qui ne vérifient pas l\'hypothèse.');
 const redJuger = (n) => juger({
@@ -513,4 +558,4 @@ return tire(tier, {
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["capes-02"] = "7dd8b0";
+(window.MathsChapitres = window.MathsChapitres || {})["capes-02"] = "4a2ea8";

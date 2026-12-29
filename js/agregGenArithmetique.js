@@ -76,7 +76,10 @@
           const k0 = (x - a) / m, c = mod(b - a, n);
           return ask(id, t, 'Deux congruences simultanées', 'Résoudre un système de congruences',
             r`Quel est le plus petit entier naturel $x$ tel que $x \equiv ${a} \pmod{${m}}$ et $x \equiv ${b} \pmod{${n}}$ ?`,
-            `$${x}$`, [`$${x + l}$`, `$${mod(x + m, l)}$`, `$${mod(x + n, l)}$`, `$${mod(l - x, l)}$`],
+            `$${x}$`, [[`$${x + l}$`, r`Ce nombre vérifie les deux congruences, mais est-ce le plus petit entier naturel possible ?`],
+              [`$${mod(x + m, l)}$`, r`Ce nombre vérifie la première congruence, mais pas la seconde : calculez son reste modulo $${n}$.`],
+              [`$${mod(x + n, l)}$`, r`Ce nombre vérifie la seconde congruence, mais pas la première : calculez son reste modulo $${m}$.`],
+              [`$${mod(l - x, l)}$`, r`Ce nombre est congru à $${a ? -a : 0}$ modulo $${m}$ et à $${b ? -b : 0}$ modulo $${n}$ : reprenez les signes.`]],
             r`Écrivez $x = ${a} + ${m}k$ et traduisez la seconde congruence.`,
             r`On doit résoudre $${m}k \equiv ${c} \pmod{${n}}$${d > 1 ? r`, puis diviser par $${d}$ **y compris le module**` : ''}.`,
             r`${d > 1 ? r`$${m} \wedge ${n} = ${d}$ divise $${b} - ${a} = ${b - a}$ : le système a des solutions` : r`$${m}$ et $${n}$ sont premiers entre eux : le système a des solutions`}, uniques modulo $${m} \vee ${n} = ${l}$. Avec $x = ${a} + ${m}k$, on obtient $${m}k \equiv ${c} \pmod{${n}}$${d > 1 ? r`, soit $${m / d}k \equiv ${c / d} \pmod{${n / d}}$` : ''}, donc $k \equiv ${k0} \pmod{${n / d}}$. La plus petite solution est $${a} + ${m} \times ${k0} = ${x}$.`, x);
@@ -226,9 +229,15 @@
           const s = [3, s1, s1 * s1 - 2 * s2];
           for (let i = 3; i <= k; i++) s.push(s1 * s[i - 1] - s2 * s[i - 2] + s3 * s[i - 3]);
           const v = s[k];
+          /** Même calcul avec une erreur : signe devant sigma_2, signe de sigma_3, ou s_0 faux */
+          const avec = (e2, e3, s0) => { const z = [s0, s1, s1 * s1 - 2 * e2]; for (let i = 3; i <= k; i++) z.push(s1 * z[i - 1] - e2 * z[i - 2] + e3 * z[i - 3]); return `$${z[k]}$`; };
           return ask(id, t, 'Somme de puissances des racines', 'Exprimer une fonction symétrique des racines',
             r`Soit $x_1, x_2, x_3$ les racines complexes, répétées selon leur multiplicité, de $P = ${U.polyX([1, -s1, s2, -s3], 'X')}$. Calculez $x_1^{${k}} + x_2^{${k}} + x_3^{${k}}$.`,
-            `$${v}$`, [`$${-v}$`, `$${Math.pow(s1, k)}$`, `$${v + s1}$`, `$${v - 2 * s2}$`, `$${v + 3 * s3}$`],
+            `$${v}$`, [[`$${Math.pow(s1, k)}$`, r`C'est $(x_1 + x_2 + x_3)^{${k}}$ : la puissance d'une somme n'est pas la somme des puissances.`],
+              [avec(-s2, s3, 3), r`Reprenez le signe devant $\sigma_2$ : $x_1^2 + x_2^2 + x_3^2 = \sigma_1^2 - 2\sigma_2$, et ce signe revient dans la récurrence.`],
+              [avec(s2, -s3, 3), r`Reprenez le signe de $\sigma_3$ : pour un polynôme unitaire de degré $3$, le terme constant est $-x_1x_2x_3$.`],
+              [avec(s2, s3, 1), r`Dans la récurrence, la somme des puissances d'exposant $0$ compte les racines : combien y en a-t-il ?`],
+              [`$${-v}$`, r`Reprenez les signes : le coefficient de $X^2$ est $-(x_1 + x_2 + x_3)$ et le terme constant est $-x_1x_2x_3$.`]],
             r`Lisez les fonctions symétriques élémentaires sur les coefficients, en faisant attention aux signes.`,
             r`$\sigma_1 = ${s1}$, $\sigma_2 = ${s2}$, $\sigma_3 = ${s3}$. ${k === 2 ? r`Développez $\sigma_1^2$.` : r`Sommez les égalités $x_i^{m} = \sigma_1x_i^{m-1} - \sigma_2x_i^{m-2} + \sigma_3x_i^{m-3}$.`}`,
             r`$\sigma_1 = ${s1}$, $\sigma_2 = ${s2}$, $\sigma_3 = ${s3}$. Notons $s_m$ la somme des puissances $m$-ièmes : $s_0 = 3$, $s_1 = ${s1}$, $s_2 = \sigma_1^2 - 2\sigma_2 = ${s[2]}$${k > 2 ? r`, puis $s_m = \sigma_1s_{m-1} - \sigma_2s_{m-2} + \sigma_3s_{m-3}$ pour $m \geq 3$, d'où ${s.slice(3).map((x, i) => `$s_${i + 3} = ${x}$`).join(', ')}` : ''}. La réponse est $${v}$.`, v);
@@ -270,7 +279,11 @@
           const v = divs.length;
           return ask(id, t, 'Nombre de facteurs irréductibles sur les rationnels', 'Utiliser les polynômes cyclotomiques',
             r`Combien de facteurs irréductibles unitaires la décomposition de $X^{${n}} ${plus ? '+' : '-'} 1$ dans $\mathbb{Q}[X]$ comporte-t-elle ?`,
-            `$${v}$`, [`$${n}$`, `$${phi(n)}$`, `$${v + 1}$`, `$${v > 1 ? v - 1 : 3}$`, '$2$'],
+            `$${v}$`, [[`$${n}$`, r`C'est le degré, donc le nombre de facteurs sur $\mathbb{C}$. Sur $\mathbb{Q}$, plusieurs racines se regroupent dans un même facteur.`],
+              [`$${phi(n)}$`, r`C'est $\varphi(${n})$, le degré du polynôme cyclotomique $\Phi_{${n}}$ : un degré, et non un nombre de facteurs.`],
+              plus ? [`$${divisors(2 * n).length}$`, r`C'est le nombre de facteurs de $X^{${2 * n}} - 1$ : tous ne divisent pas $X^{${n}} + 1$.`] : [`$${v - 1}$`, r`Il manque un facteur : avez-vous compté tous les diviseurs de $${n}$, y compris $1$ et $${n}$ ?`],
+              plus ? [`$${divisors(n).length}$`, r`C'est le nombre de facteurs de $X^{${n}} - 1$, et non de $X^{${n}} + 1$.`] : ['$2$', r`La factorisation par $X - 1$ donne deux facteurs, mais le second se décompose encore.`],
+              [`$${plus ? Math.ceil(n / 2) : Math.floor(n / 2) + 1}$`, r`C'est le nombre de facteurs sur $\mathbb{R}$. Les trinômes obtenus sont-ils tous à coefficients rationnels ?`]],
             plus ? r`$X^{${n}} + 1 = \dfrac{X^{${2 * n}} - 1}{X^{${n}} - 1}$.` : r`Classez les racines de $X^{${n}} - 1$ selon leur ordre.`,
             plus ? r`On obtient le produit des $\Phi_d$ pour $d$ divisant $${2 * n}$ mais ne divisant pas $${n}$.` : r`$X^{${n}} - 1 = \prod_{d \mid ${n}}\Phi_d$ et chaque $\Phi_d$ est irréductible sur $\mathbb{Q}$.`,
             r`${plus ? r`$X^{${n}} + 1 = \frac{X^{${2 * n}} - 1}{X^{${n}} - 1}$ est le produit des $\Phi_d$ pour $d$ divisant $${2 * n}$ sans diviser $${n}$` : r`$X^{${n}} - 1$ est le produit des $\Phi_d$ pour $d$ divisant $${n}$`}, et ces polynômes sont irréductibles et distincts. Ici $d \in \{${divs.join(' ; ')}\}$ : il y a $${v}$ facteur${v > 1 ? 's' : ''}.`, v);
@@ -427,10 +440,13 @@
             L.forEach((x) => { const s = sf(x); if (!span.includes(s)) { gens.push(x); span.slice().forEach((y) => span.push(sf(y * s))); } });
           } while (gens.length !== k || new Set(L).size < L.length || L.some((x) => x > 200 || Number.isInteger(Math.sqrt(x))));
           const v = span.length;
-          const dep = L.filter((x) => !gens.includes(x));
+          const dep = L.filter((x) => !gens.includes(x)), max = 2 ** L.length;
+          const dit = (x) => (x > max ? r`Chaque racine carrée multiplie le degré par $1$ ou par $2$ : avec $${L.length}$ racines, il ne peut pas dépasser $${max}$.`
+            : x > v ? r`Vous comptez trop de racines indépendantes : cherchez parmi ces nombres un produit qui soit le carré d'un rationnel.`
+              : r`Une racine ne change rien au degré seulement si son radicande est, à un carré près, un produit des précédents. Recomptez les racines vraiment nouvelles.`);
           return ask(id, t, 'Degré d\'une extension multiquadratique', 'Calculer le degré d\'une extension',
             r`Quel est le degré sur $\mathbb{Q}$ du corps $\mathbb{Q}(${L.map((x) => r`\sqrt{${x}}`).join(', ')})$ ?`,
-            `$${v}$`, [2, 4, 8, 16].filter((x) => x !== v).map((x) => `$${x}$`), // toujours en QCM : en saisie, 4 pour 2 ferait dire « il reste à prendre la racine carrée »
+            `$${v}$`, [2, 4, 8, 16].filter((x) => x !== v).map((x) => [`$${x}$`, dit(x)]), // toujours en QCM : en saisie, 4 pour 2 ferait dire « il reste à prendre la racine carrée »
             r`Y a-t-il, à un carré près, une relation multiplicative entre les nombres sous les radicaux ?`,
             r`On adjoint les racines une par une : chacune multiplie le degré par $1$ ou par $2$, selon que le nombre est ou non un carré dans le corps précédent.`,
             r`Le degré est $2^k$, où $k$ est le nombre de générateurs indépendants modulo les carrés de $\mathbb{Q}$. ${dep.length ? r`Ici, ${dep.map((x) => r`$\sqrt{${x}}$`).join(' et ')} ${dep.length > 1 ? 'sont des produits' : 'est un produit'} de racines déjà adjointes et ${dep.length > 1 ? 'de rationnels' : 'd\'un rationnel'} : il reste $${gens.map((x) => r`\sqrt{${x}}`).join(', ')}$.` : r`Aucun produit de plusieurs de ces nombres n'est un carré de $\mathbb{Q}$ : ils sont tous indépendants.`} Le degré est $2^{${gens.length}} = ${v}$.`, null);
@@ -445,7 +461,11 @@
           const bt = b === 1 ? r`\theta` : r`${b}\theta`;
           return ask(id, t, 'Inverse dans un corps de rupture', 'Calculer dans un corps fini',
             r`Le polynôme $X^2 - ${d}$ est irréductible sur $\mathbb{F}_{${p}}$. Soit $\theta$ l'une de ses racines. On écrit $(${a} + ${bt})^{-1} = u + v\theta$ avec $u, v \in \{0, \dots, ${p - 1}\}$. Que vaut $u$ ?`,
-            `$${u}$`, [`$${w}$`, `$${mod(-u, p)}$`, `$${invmod(a, p)}$`, `$${mod(u + 1, p)}$`, `$${mod(u + 2, p)}$`],
+            `$${u}$`, [[`$${w}$`, r`C'est $v$, le coefficient de $\theta$ : l'énoncé demande $u$.`],
+              [`$${mod(-u, p)}$`, r`Reprenez le signe du produit de $${a} + ${bt}$ par sa quantité conjuguée : on retranche $(${bt})^2$ à $${a}^2$, et non l'inverse.`],
+              [`$${invmod(a, p)}$`, r`C'est l'inverse de $${a}$ seul : l'inverse d'une somme n'est pas la somme des inverses.`],
+              mod(a * a + d * b * b, p) ? [`$${mod(a * invmod(mod(a * a + d * b * b, p), p), p)}$`, r`Vous avez calculé $${a}^2 + ${d} \times ${b}^2$ : le produit par la quantité conjuguée donne une différence de deux carrés.`] : '',
+              [`$${mod(a * N, p)}$`, r`Vous avez multiplié par $(${a} + ${bt})(${a} - ${bt})$ : c'est son inverse dans $\mathbb{F}_{${p}}$ qu'il faut utiliser.`]],
             r`Multipliez par la quantité conjuguée $${a} - ${bt}$.`,
             r`$(${a} + ${bt})(${a} - ${bt}) = ${a * a} - ${d * b * b} \equiv ${N} \pmod{${p}}$, qu'il reste à inverser dans $\mathbb{F}_{${p}}$.`,
             r`$(${a} + ${bt})(${a} - ${bt}) = ${a * a} - ${b * b} \times ${d} = ${N}$ dans $\mathbb{F}_{${p}}$, et l'inverse de $${N}$ est $${iN}$. Donc $(${a} + ${bt})^{-1} = ${iN}(${a} - ${bt}) = ${u} + ${w}\theta$, et $u = ${u}$.`, u);
@@ -473,10 +493,12 @@
             a = vise ? b + p * pick([0, 0, R(1, 6), R(1, 6), R(1, 6)]) : p * R(2, 9);
           } while (vise && (Number.isInteger(Math.sqrt(b)) || legendre(b, p) !== vise));
           const red = a >= p ? r`$${a} = ${Math.floor(a / p)} \times ${p}${b ? ` + ${b}` : ''}$` : '';
+          const reduire = r`Un symbole de Legendre est non nul si et seulement si $${p}$ ne divise pas $${a}$. Effectuez la division euclidienne.`;
+          const euler = [`$${p - 1}$`, r`Le critère d'Euler donne une classe modulo $${p}$. Le symbole est, parmi les trois valeurs rappelées dans l'énoncé, l'entier de cette classe.`];
           if (!vise) {
             return ask(id, t, 'Symbole de Legendre', 'Utiliser la réciprocité quadratique',
               r`Calculez le symbole de Legendre $${leg(a, p)}$, où $${p}$ est premier. Il vaut $0$ si $${p}$ divise $${a}$ ; sinon, il vaut $1$ si $${a}$ est un carré modulo $${p}$, et $-1$ dans le cas contraire.`,
-              '$0$', ['$1$', '$-1$'],
+              '$0$', [['$1$', reduire], ['$-1$', reduire], euler],
               r`Le symbole ne dépend que de la classe de $${a}$ modulo $${p}$ : commencez par réduire.`,
               r`Effectuez la division euclidienne de $${a}$ par $${p}$.`,
               r`${red} : $${p}$ divise $${a}$, donc $${leg(a, p)} = 0$.`, null);
@@ -490,7 +512,7 @@
           };
           return ask(id, t, 'Symbole de Legendre', 'Utiliser la réciprocité quadratique',
             r`Calculez le symbole de Legendre $${leg(a, p)}$, où $${p}$ est premier. Il vaut $0$ si $${p}$ divise $${a}$ ; sinon, il vaut $1$ si $${a}$ est un carré modulo $${p}$, et $-1$ dans le cas contraire.`,
-            `$${v}$`, [`$${-v}$`, '$0$'],
+            `$${v}$`, [[`$${-v}$`, r`Reprenez les signes un par un : pour le facteur $2$, regardez $${p}$ modulo $8$ ; la réciprocité change le signe seulement si les deux nombres premiers sont congrus à $3$ modulo $4$.`], ['$0$', reduire], euler],
             red ? r`Le symbole ne dépend que de la classe de $${a}$ modulo $${p}$ : commencez par réduire.` : r`Commencez par savoir si $${a}$ est premier ; sinon, utilisez la multiplicativité du symbole.`,
             r`${red ? r`Le reste de $${a}$ modulo $${p}$ est $${b}$. ` : ''}${fac.some(([l]) => l === 2) ? r`Pour le facteur $2$, regardez $${p}$ modulo $8$. ` : ''}${fac.some(([l]) => l !== 2) ? r`Appliquez la loi de réciprocité quadratique à chaque facteur premier impair d'exposant impair${red ? r` de $${b}$` : ''}. Le signe change seulement si les deux nombres premiers sont congrus à $3$ modulo $4$.` : ''}`,
             r`${red ? r`${red}, donc $${leg(a, p)} = ${leg(b, p)}$. ` : ''}${factorize(b).length === 1 && factorize(b)[0][1] === 1 ? r`$${b}$ est premier.` : r`$${b} = ${texFactors(factorize(b))}$${factorize(b).some(([, e]) => e % 2 === 0) ? ' ; un facteur d\'exposant pair ne compte pas' : ''}.`} ${fac.map(why).join(' ; ')}. ${fac.length > 1 ? 'Le produit donne' : 'Donc'} $${leg(a, p)} = ${v}$.`, null);

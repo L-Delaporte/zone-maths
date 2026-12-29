@@ -14,7 +14,7 @@ return this.makeMcq('L2-PRB', 1, 'Espérance d\'une variable aléatoire discrèt
 'Calculer $E(X) = \\sum x_i P(X = x_i)$',
 `Une variable aléatoire $X$ suit la loi : $\\begin{array}{c|c:c:c} x_i & ${xs.join(' & ')} \\\\ \\hline P(X = x_i) & ${ps.map((p) => this.dec(p / 10)).join(' & ')} \\end{array}$. Calculer $E(X)$.`,
 `$E(X) = ${ans}$`,
-[this.dec((xs[0] + xs[1] + xs[2]) / 3, 2), this.dec(e10), this.dec(-e10 / 10), this.dec((xs[0] * p3 + xs[1] * p2 + xs[2] * p1) / 10), this.dec(e10 / 10 + 1)].map((x) => `$E(X) = ${x}$`),
+[[this.dec((xs[0] + xs[1] + xs[2]) / 3, 2), 'C\'est la moyenne simple des trois valeurs, comme si elles étaient équiprobables : chacune compte selon sa probabilité.'], [this.dec(e10), 'Les probabilités ont été comptées en dixièmes, $3$ au lieu de $0{,}3$ par exemple : il reste à diviser.'], [this.dec(-e10 / 10), 'Le signe du résultat est à revoir : reprendre la somme des produits en gardant le signe de chaque valeur.'], [this.dec((xs[0] * p3 + xs[1] * p2 + xs[2] * p1) / 10), 'Les probabilités ont été associées aux valeurs dans l\'ordre inverse : relire le tableau colonne par colonne.'], [this.dec((e10 - (xs[0] ? xs[0] * p1 : xs[2] * p3)) / 10), `Il manque un terme dans la somme : le produit de $${xs[0] || xs[2]}$ par sa probabilité.`]].map(([x, m]) => [`$E(X) = ${x}$`, m]),
 '$E(X) = \\sum_i x_i \\, P(X = x_i)$.',
 'Vérifie d\'abord que les probabilités somment à $1$.',
 `$E(X) = ${xs.map((x, i) => `${this.paren(x)} \\times ${this.dec(ps[i] / 10)}`).join(' + ')} = ${ans}$.`
@@ -62,7 +62,7 @@ return this.makeMcq('L2-PRB', 3, 'Nombre d\'échecs avant le premier succès',
 'Transférer espérance et variance par une transformation affine',
 `${ctx} On note $Y = X - 1$ le nombre d'échecs avant le premier succès. Calculer $E(Y)$ et $V(Y)$.`,
 ans,
-[T(this.frac(b, a), vY), T(eY, this.frac(b - a, a * a)), T(eY, this.frac((b - a) * (b - a), a * a)), T(this.frac(b - a, b), vY), T(this.frac(b, a), this.frac(b - a, a * a))].filter((x) => x !== ans),
+[[T(this.frac(b, a), vY), 'La variance est juste, mais cette espérance est celle de $X$ : que devient-elle quand on retranche $1$ à la variable ?'], [T(eY, this.frac(b - a, a * a)), `L'espérance est juste. Pour la variance, reprendre le quotient $\\frac{1 - p}{p^2}$ avec $p = ${pS}$ : une simplification est fausse.`], [T(eY, this.frac((b - a) * (b - a), a * a)), 'L\'espérance est juste, mais son carré n\'est pas la variance : comparer plutôt $V(X - 1)$ et $V(X)$.'], [T(this.frac(b - a, b), vY), 'La variance est juste, mais $1 - p$ est la probabilité d\'un échec, pas le nombre moyen d\'échecs.'], [T(this.frac(b, a), this.frac(b - a, a * a)), `Cette espérance est celle de $X$, pas de $Y$. Et le quotient $\\frac{1 - p}{p^2}$, avec $p = ${pS}$, est mal simplifié.`]].filter(([x]) => x !== ans),
 'Pour des réels $\\alpha$ et $\\beta$ : $E(\\alpha X + \\beta) = \\alpha E(X) + \\beta$ et $V(\\alpha X + \\beta) = \\alpha^2 V(X)$.',
 '$E(X) = \\frac{1}{p}$ et $V(X) = \\frac{1 - p}{p^2}$ ; une translation ne change pas la variance.',
 `$E(Y) = E(X) - 1 = \\frac{1}{p} - 1 = \\frac{1 - p}{p} = ${eY}$ et $V(Y) = V(X) = \\frac{1 - p}{p^2} = ${vY}$.`
@@ -76,7 +76,7 @@ return this.makeMcq('L2-PRB', 3, 'Loi géométrique : absence de mémoire',
 'Calculer $P(X > n)$ et utiliser l\'absence de mémoire',
 `${ctx} Calculer $${lab}$.`,
 `$${lab} = ${ans}$`,
-[pw(m + k), pw(m), this.frac((b - a) ** (k - 1) * a, b ** k), this.frac(b ** k - (b - a) ** k, b ** k), this.frac(a ** k, b ** k)].filter((x) => x !== ans).map((x) => `$${lab} = ${x}$`),
+[[pw(m + k), `C'est $P(X > ${m + k})$ : la condition $X > ${m}$ n'a pas été prise en compte.`], [pw(m), `C'est $P(X > ${m})$, la probabilité de la condition : ce n'est pas elle qui est demandée.`], [this.frac((b - a) ** (k - 1) * a, b ** k), `C'est la probabilité que le premier succès arrive exactement à la $${k}$-ième épreuve supplémentaire, et non après.`], [this.frac(b ** k - (b - a) ** k, b ** k), `C'est la probabilité de l'événement contraire : au moins un succès au cours des $${k}$ épreuves supplémentaires.`], [this.frac(a ** k, b ** k), `C'est la probabilité de $${k}$ succès de suite : l'événement étudié impose-t-il des succès ou des échecs ?`], ...(2 * a === b && m === k ? [[pw(1), `Une seule épreuve supplémentaire a été comptée : combien y en a-t-il entre la $${m}$-ième et la $${m + k}$-ième ?`]] : [])].filter(([x]) => x !== ans).map(([x, m]) => [`$${lab} = ${x}$`, m]),
 `L'événement $X > n$ signifie que les $n$ premières épreuves sont des échecs : $P(X > n) = (1 - p)^n$.`,
 `$P(X > ${m + k} \\mid X > ${m}) = \\frac{P(X > ${m + k})}{P(X > ${m})}$, car l'événement $X > ${m + k}$ est inclus dans $X > ${m}$.`,
 `Comme $\\{X > ${m + k}\\} \\subset \\{X > ${m}\\}$ : $${lab} = \\frac{(1 - p)^{${m + k}}}{(1 - p)^{${m}}} = (1 - p)^{${k}} = \\left(${qS}\\right)^{${k}} = ${ans}$. C'est $P(X > ${k})$ : la loi géométrique est sans mémoire.`
@@ -91,7 +91,7 @@ return this.makeMcq('L2-PRB', 4, 'Somme de variables de Poisson indépendantes',
 'Utiliser la stabilité de la loi de Poisson par somme indépendante',
 `$X$ et $Y$ sont indépendantes, $X \\sim \\mathcal{P}(${l1})$ et $Y \\sim \\mathcal{P}(${l2})$. Calculer $P(X + Y = ${k})$.`,
 ans,
-[f((l1 * l2) ** k, fact, l1 * l2), f(lam ** k, fact, l1 * l2), f(lam ** k, 1, lam), f(l1 ** k * l2 ** k, fact * fact, lam), f(lam ** (k + 1), fact * (k + 1), lam)].map((x) => `$P(X + Y = ${k}) = ${x}$`),
+[[f((l1 * l2) ** k, fact, l1 * l2), 'Les deux paramètres ont été multipliés : comment se combinent les espérances de $X$ et de $Y$ dans celle de $X + Y$ ?'], [f(lam ** k, fact, l1 * l2), 'Le même paramètre doit figurer dans la puissance et dans l\'exponentielle : ici, ce sont deux nombres différents.'], [f(lam ** k, 1, lam), `Le paramètre est juste, mais la division par $${k}!$ a été oubliée.`], [f(l1 ** k * l2 ** k, fact * fact, lam), `C'est $P(X = ${k})\\,P(Y = ${k})$ : la somme $X + Y$ vaudrait alors $${2 * k}$, et non $${k}$.`], [f(lam ** (k + 1), fact * (k + 1), lam), `C'est la probabilité que $X + Y$ soit égale à $${k + 1}$ : relire l'événement demandé.`], ...(k === 0 ? [[`1 - e^{-${lam}}`, 'C\'est la probabilité de l\'événement contraire : au moins une des deux variables n\'est pas nulle.'], [`e^{-${l1}}`, 'C\'est $P(X = 0)$ : la variable $Y$ doit être nulle elle aussi.']] : (k === 1 || k === 3) && l1 * l2 === lam ? [[f(l1 ** k, fact, l1), `C'est $P(X = ${k})$ : la variable $Y$ n'a pas été prise en compte.`], [f(2 * l1 ** k, fact, l1), `Les probabilités $P(X = ${k})$ et $P(Y = ${k})$ ont été ajoutées : si une variable vaut $${k}$, combien doit valoir l'autre ?`]] : [])].map(([x, m]) => [`$P(X + Y = ${k}) = ${x}$`, m]),
 '$X + Y \\sim \\mathcal{P}(\\lambda_1 + \\lambda_2)$ (fonctions génératrices ou produit de convolution).',
 '$P(Z = k) = e^{-\\lambda}\\frac{\\lambda^k}{k!}$.',
 `$X + Y \\sim \\mathcal{P}(${lam})$, donc $P(X + Y = ${k}) = e^{-${lam}} \\frac{${lam}^{${k}}}{${k}!} = ${f(lam ** k, fact, lam)}$.`
@@ -136,7 +136,7 @@ return this.makeMcq(C, 1, 'Loi exponentielle : absence de mémoire',
 'Utiliser la propriété d\'absence de mémoire',
 `Soit $X$ une variable aléatoire de loi exponentielle de paramètre $\\lambda = ${l}$. Calculer la probabilité conditionnelle $P(X > ${s + t} \\mid X > ${s})$.`,
 `$${ans}$`,
-[`e^{-${l * (s + t)}}`, `e^{-${l * s}}`, `1 - e^{-${l * t}}`, `e^{-${l * s * t}}`, `e^{-${t}}`].filter((w) => w !== ans).map((w) => `$${w}$`),
+[[`e^{-${l * (s + t)}}`, `C'est $P(X > ${s + t})$ : la condition $X > ${s}$ n'a pas été prise en compte.`], [`e^{-${l * s}}`, `C'est $P(X > ${s})$, la probabilité de la condition : ce n'est pas elle qui est demandée.`], [`1 - e^{-${l * t}}`, `C'est la probabilité de l'événement contraire, $X \\leq ${s + t}$, sachant la même condition.`], [`e^{-${l * s * t}}`, 'Les deux durées ont été multipliées : dans un quotient d\'exponentielles, les exposants se soustraient.'], [`e^{-${t}}`, `Le paramètre $\\lambda = ${l}$ a été oublié dans l'exposant.`], ...(l === 1 && s === t && s < 3 ? [[`1 - e^{-${s + t}}`, `C'est $P(X \\leq ${s + t})$ : ni l'événement demandé, ni la condition.`]] : [])].filter(([w]) => w !== ans).map(([w, m]) => [`$${w}$`, m]),
 `Écris la définition $P(A \\mid B) = \\frac{P(A \\cap B)}{P(B)}$ et remarque que $\\{X > ${s + t}\\} \\subset \\{X > ${s}\\}$ ; utilise $P(X > u) = e^{-\\lambda u}$.`,
 `$P(X > ${s + t} \\mid X > ${s}) = \\frac{P(X > ${s + t})}{P(X > ${s})} = \\frac{e^{-${l * (s + t)}}}{e^{-${l * s}}}$.`,
 `Comme $\\{X > ${s + t}\\} \\subset \\{X > ${s}\\}$, $P(X > ${s + t} \\mid X > ${s}) = \\frac{e^{-${l * (s + t)}}}{e^{-${l * s}}} = e^{-${l * t}} = P(X > ${t})$ : la loi exponentielle est sans mémoire.`);
@@ -168,7 +168,7 @@ return this._L23_mcq(C, 2, 'Transformation affine d\'une variable gaussienne',
 'Déterminer la loi de $aX + b$ pour $X$ gaussienne',
 `Soit $X \\sim \\mathcal{N}(${mu}, ${s2})$ (moyenne $${mu}$, variance $${s2}$). Quelle est la loi de $Y = ${this.poly([[a, 'X'], [b, '']])}$ ?`,
 N(a * mu + b, a * a * s2),
-[N(a * mu + b, Math.abs(a) * s2), N(a * mu, a * a * s2), N(a * mu + b, a * a * s2 + b * b), N(mu + b, a * a * s2), N(a * mu + b, s2), N(a * mu - b, a * a * s2), N(a * mu + b, a * a * s2 + 1), N(a * mu + b + 1, a * a * s2)],
+[[N(a * mu + b, Math.abs(a) * s2), 'L\'espérance est juste. Pour la variance, l\'effet d\'un coefficient multiplicateur n\'est pas simplement proportionnel : il s\'élève au carré.'], [N(a * mu, a * a * s2), 'La variance est juste, mais l\'espérance ne tient pas compte du terme constant de $Y$.'], [N(a * mu + b, a * a * s2 + b * b), 'L\'espérance est juste. Ajouter une constante décale toutes les valeurs : la dispersion change-t-elle ?'], [N(mu + b, a * a * s2), 'La variance est juste, mais le coefficient de $X$ doit aussi multiplier l\'espérance.'], [N(a * mu + b, s2), 'L\'espérance est juste, mais la variance de $X$ a été recopiée : multiplier $X$ par un nombre change la dispersion.'], [N(a * mu - b, a * a * s2), 'La variance est juste. Pour l\'espérance, contrôler le signe du terme constant de $Y$.'], [N(a * mu + b, a * a * s2 + 1), 'L\'espérance est juste. Contrôler la variance : seul le coefficient de $X$ y intervient, rien ne s\'ajoute.'], [N(a * mu + b + 1, a * a * s2), `La variance est juste. Pour l'espérance, remplacer $X$ par sa moyenne $${mu}$ dans l'expression de $Y$.`]],
 'Une transformation affine d\'une gaussienne est gaussienne : il suffit de calculer son espérance avec $E(aX + b) = aE(X) + b$ et sa variance avec $\\text{Var}(aX + b) = a^2\\,\\text{Var}(X)$.',
 `$E(Y) = ${a} \\times ${this.paren(mu)}${b ? ' ' + this.formatSign(b) : ''} = ${a * mu + b}$ ; reste la variance, où le terme constant n'intervient pas.`,
 `$Y$ est gaussienne, d'espérance $${a} \\times ${this.paren(mu)}${b ? ' ' + this.formatSign(b) : ''} = ${a * mu + b}$ et de variance $${this.paren(a)}^2 \\times ${s2} = ${a * a * s2}$.`,
@@ -229,7 +229,7 @@ return this.makeMcq(C, 4, 'Théorème central limite : approximation gaussienne'
 'Centrer et réduire une somme de variables i.i.d.',
 `Soient $X_1, \\dots, X_{${n}}$ des variables i.i.d. d'espérance $${mu}$ et d'écart-type $${sigma}$, et $S = X_1 + \\dots + X_{${n}}$. D'après le théorème central limite, $P(S \\le ${s})$ est approximativement égale à (où $\\Phi$ est la fonction de répartition de $\\mathcal{N}(0, 1)$) :`,
 Phi(z),
-[Phi(-z), Phi(z * m), Phi(z * sigma), Phi((z * m) / 2), Phi(z * sigma * m)],
+[[Phi(-z), `Contrôler le signe : $${s}$ est-il au-dessus ou au-dessous de l'espérance de $S$ ?`], [Phi(z * m), 'Le centrage est juste, mais l\'écart-type d\'une somme de $n$ variables n\'est pas celui d\'une seule : il manque un facteur qui dépend de $n$.'], [Phi(z * sigma), 'Le centrage et le facteur $\\sqrt{n}$ sont justes, mais l\'écart-type $\\sigma$ de chaque variable a été oublié.'], [Phi((z * m) / 2), `L'écart $${s} - n\\mu$ vaut $${this.dec(z * sigma * m)}$ : par quel écart-type, celui de $S$, faut-il le diviser ?`], [Phi(z * sigma * m), 'La somme a été centrée, mais pas réduite : il reste à diviser par son écart-type.']],
 '$\\frac{S - n\\mu}{\\sigma\\sqrt{n}}$ suit approximativement $\\mathcal{N}(0, 1)$.',
 `Ici $n\\mu = ${n * mu}$ et $\\sigma\\sqrt{n} = ${sigma * m}$.`,
 `$P(S \\le ${s}) = P\\left(\\frac{S - ${n * mu}}{${sigma * m}} \\le \\frac{${s} - ${n * mu}}{${sigma * m}}\\right) \\approx \\Phi(${this.dec(z)})$.`);
@@ -254,20 +254,22 @@ return this.makeMcq('L2-PRB', 1, 'Probabilité pour une loi géométrique',
 'Utiliser $P(X = k) = (1 - p)^{k-1} p$',
 `$X$ suit la loi géométrique de paramètre $p = ${this.frac(a, b)}$ (rang du premier succès). Calculer $P(X = ${k})$.`,
 `$P(X = ${k}) = ${this.frac(num, den)}$`,
-[this.frac(a ** (k - 1) * (b - a), den), this.frac((b - a) ** k * a, b ** (k + 1)), this.frac((b - a) ** (k - 1), b ** (k - 1)), this.frac(a ** k, b ** k)].filter((v) => v !== this.frac(num, den)).map((v) => `$P(X = ${k}) = ${v}$`),
+[[this.frac(a ** (k - 1) * (b - a), den), 'Les rôles sont échangés : il faut des échecs, puis un seul succès.'], [this.frac((b - a) ** k * a, b ** (k + 1)), 'Un échec est compté en trop : le succès arrive au rang demandé, et non juste après.'], [this.frac((b - a) ** (k - 1), b ** (k - 1)), 'C\'est la probabilité de n\'avoir que des échecs avant ce rang : il manque le succès qui suit.'], [this.frac(a ** k, b ** k), 'C\'est la probabilité de n\'obtenir que des succès : ici, le premier succès n\'arrive qu\'au rang demandé.'], [this.frac(b ** k - (b - a) ** k, den), 'C\'est la probabilité que le premier succès arrive à ce rang ou avant.']].filter(([v]) => v !== this.frac(num, den)).map(([v, m]) => [`$P(X = ${k}) = ${v}$`, m]),
 `$X = ${k}$ signifie : $${k - 1}$ échec${k > 2 ? 's' : ''} puis un succès.`,
 'Les épreuves sont indépendantes : multiplie les probabilités.',
 `$P(X = ${k}) = \\left(${this.frac(b - a, b)}\\right)^{${k - 1}} \\times ${this.frac(a, b)} = ${this.frac(num, den)}$.`.replace('^{1}', '')
 );
 },
 _L2PRB_total() {
-const pA = this.randInt(1, 9), u = this.randInt(1, 9), v = this.randInt(1, 9);
-const num = pA * u + (10 - pA) * v;
+let pA; let u; let v; let num;
+do {
+pA = this.randInt(1, 9); u = this.randInt(1, 9); v = this.randInt(1, 9); num = pA * u + (10 - pA) * v;
+} while (pA * (u + v) > 100 || new Set([num, pA * u, 5 * (u + v), pA * (u + v), pA * v + (10 - pA) * u]).size < 4);
 return this.makeMcq('L2-PRB', 1, 'Formule des probabilités totales',
 'Décomposer selon un système complet d\'événements',
 `On a $P(A) = ${this.dec(pA / 10)}$, $P(B \\mid A) = ${this.dec(u / 10)}$ et $P(B \\mid \\overline{A}) = ${this.dec(v / 10)}$. Calculer $P(B)$.`,
 `$P(B) = ${this.dec(num / 100)}$`,
-[this.dec(pA * u / 100), this.dec((u + v) / 20), this.dec((pA * u + pA * v) / 100), this.dec((pA * v + (10 - pA) * u) / 100)].filter((x) => x !== this.dec(num / 100)).map((x) => `$P(B) = ${x}$`),
+[[this.dec(pA * u / 100), 'C\'est $P(A \\cap B)$ : l\'événement $B$ peut aussi se produire quand $A$ n\'est pas réalisé.'], [this.dec((u + v) / 20), 'C\'est la moyenne simple des deux probabilités conditionnelles : il faut tenir compte des probabilités de $A$ et de $\\overline{A}$.'], [this.dec((pA * u + pA * v) / 100), 'Les deux probabilités conditionnelles ont été multipliées par $P(A)$ : la seconde est conditionnée par $\\overline{A}$.'], [this.dec((pA * v + (10 - pA) * u) / 100), 'Les deux branches de l\'arbre ont été échangées : associer à chaque probabilité conditionnelle l\'événement qui la conditionne.']].filter(([x]) => x !== this.dec(num / 100)).map(([x, m]) => [`$P(B) = ${x}$`, m]),
 '$(A, \\overline{A})$ est un système complet d\'événements.',
 '$P(B) = P(A)P(B \\mid A) + P(\\overline{A})P(B \\mid \\overline{A})$.',
 `$P(B) = ${this.dec(pA / 10)} \\times ${this.dec(u / 10)} + ${this.dec(1 - pA / 10)} \\times ${this.dec(v / 10)} = ${this.dec(num / 100)}$.`
@@ -287,7 +289,7 @@ return this.makeMcq('L2-PRB', 2, 'Fonction génératrice : espérance et varianc
 'Utiliser $E(X) = G_X\'(1)$ et $V(X) = G_X\'\'(1) + G_X\'(1) - G_X\'(1)^2$',
 `La variable $X$ a pour fonction génératrice $G_X(t) = ${G}$. Calculer $${lab}$.`,
 `$${lab} = ${ans}$`,
-[ask === 'E' ? this.frac(Vn, Vd) : E, this.frac(2 * p[2], S), this.frac(E2n, S), this.frac(p[1] + p[2], S)].filter((v) => v !== ans).map((v) => `$${lab} = ${v}$`),
+[ask === 'E' ? [this.frac(Vn, Vd), 'C\'est la variance de $X$, et non son espérance.'] : [E, 'C\'est l\'espérance de $X$, et non sa variance.'], [this.frac(2 * p[2], S), 'C\'est $G_X\'\'(1) = E(X(X - 1))$, qui n\'est qu\'une étape du calcul de la variance.'], [this.frac(E2n, S), 'C\'est $E(X^2)$, le moment d\'ordre $2$ de $X$.'], [this.frac(p[1] + p[2], S), 'C\'est $P(X \\geq 1)$ : les valeurs prises par $X$ n\'ont pas été multipliées par leurs probabilités.'], [this.frac(p[0] + p[1] + p[2], S), 'C\'est $G_X(1)$, la somme des probabilités, qui vaut $1$ pour toute variable.']].filter(([v]) => v !== ans).map(([v, m]) => [`$${lab} = ${v}$`, m]),
 '$G_X(t) = \\sum_k P(X = k) t^k$ : on lit la loi de $X$ sur les coefficients.',
 ask === 'E' ? '$E(X) = G_X\'(1)$.' : '$G_X\'\'(1) = E(X(X - 1))$, donc $V(X) = G_X\'\'(1) + G_X\'(1) - G_X\'(1)^2$.',
 ask === 'E'
@@ -318,7 +320,7 @@ return this.makeMcq('L2-PRB', 3, 'Loi du minimum de deux variables géométrique
 'Utiliser $P(\\min(X, Y) > k) = P(X > k)P(Y > k)$',
 `$X \\sim \\mathcal{G}\\left(${this.frac(a, b)}\\right)$ et $Y \\sim \\mathcal{G}\\left(${this.frac(c, d)}\\right)$ sont indépendantes. On admet que $Z = \\min(X, Y)$ suit une loi géométrique : calculer son paramètre $r$.`,
 `$r = ${ans}$`,
-[this.frac(a * c, b * d), this.frac(a * d + b * c, 2 * b * d), this.frac((b - a) * (d - c), b * d), this.frac(a * d + c * b, b * d)].filter((v) => v !== ans).map((v) => `$r = ${v}$`),
+[[this.frac(a * c, b * d), 'C\'est la probabilité que les deux succès tombent au même essai. Or le minimum est atteint dès que l\'un des deux arrive.'], [this.frac(a * d + b * c, 2 * b * d), 'C\'est la moyenne des deux paramètres. Or le minimum arrive plus tôt que $X$ et que $Y$ : son paramètre dépasse les deux autres.'], [this.frac((b - a) * (d - c), b * d), 'C\'est la probabilité que les deux essais échouent, $P(Z > 1)$ : il reste à passer à l\'événement contraire.'], [this.frac(a * d + c * b, b * d), 'La somme des deux paramètres compte deux fois le cas où les deux succès tombent au même essai.']].filter(([v]) => v !== ans).map(([v, m]) => [`$r = ${v}$`, m]),
 'Pour $T \\sim \\mathcal{G}(p)$ : $P(T > k) = (1 - p)^k$.',
 '$\\min(X, Y) > k \\iff (X > k \\text{ et } Y > k)$.',
 `$P(Z > k) = \\left(${this.frac(b - a, b)}\\right)^k \\left(${this.frac(d - c, d)}\\right)^k = \\left(${this.frac((b - a) * (d - c), b * d)}\\right)^k$, donc $Z \\sim \\mathcal{G}(r)$ avec $r = 1 - ${this.frac((b - a) * (d - c), b * d)} = ${ans}$.`
@@ -392,7 +394,7 @@ return this.makeMcq('L3-PRC', 1, 'Risque quadratique de la moyenne empirique',
 'Calculer le risque d\'un estimateur sans biais',
 `Soit $(X_1, \\dots, X_{${n}})$ un échantillon i.i.d. d'espérance $\\mu$ et de variance $\\sigma^2 = ${v}$. Calculer le risque quadratique $R = \\mathbb{E}\\left[(\\bar{X}_n - \\mu)^2\\right]$ de la moyenne empirique.`,
 T(ans),
-[this.frac(v * v, n), this.frac(v, n * n), String(v), this.frac(n, v)].filter((x) => x !== ans).map(T),
+[[this.frac(v * v, n), 'La valeur donnée est déjà la variance $\\sigma^2$ : elle n\'est pas à élever de nouveau au carré.'], [this.frac(v, n * n), 'Le facteur $\\frac{1}{n}$ de la moyenne sort bien au carré, mais il multiplie la variance de la somme des $X_i$, qui contient elle-même un facteur $n$.'], [String(v), 'C\'est la variance d\'une seule observation : la moyenne de plusieurs observations fluctue moins.'], [this.frac(n, v), 'Le quotient est renversé : le risque doit diminuer quand la taille de l\'échantillon augmente.']].filter(([x]) => x !== ans).map(([x, m]) => [T(x), m]),
 'Le risque quadratique est la somme de la variance et du carré du biais.',
 'La moyenne empirique est sans biais : il reste à calculer sa variance.',
 `$\\bar{X}_n$ est sans biais, donc $R = \\text{Var}(\\bar{X}_n) = \\frac{\\sigma^2}{n} = ${ans === `\\frac{${v}}{${n}}` ? ans : `\\frac{${v}}{${n}} = ${ans}`}$.`
@@ -421,12 +423,12 @@ const s = this.randInt(1, 9);
 const T = (x) => `$\\delta = ${x}$`;
 const dv = (x) => this.dec(x, 4);
 const ans = 1.96 * s / k;
-const dist = [1.96 * s * s / k, 1.96 * s / (k * k), 1.96 * s / (2 * k), 1.645 * s / k];
+const dist = [[1.96 * s * s / k, 'La variance $\\sigma^2$ a été prise à la place de l\'écart type $\\sigma$.'], [1.96 * s / (k * k), 'Il faut diviser par $\\sqrt{n}$, et non par $n$.'], [1.96 * s / (2 * k), 'Une division par $2$ est de trop : $1{,}96\\,\\frac{\\sigma}{\\sqrt{n}}$ mesure déjà la moitié de l\'intervalle.'], [1.645 * s / k, 'Le quantile $1{,}645$ correspond à un niveau de confiance de $90\\,\\%$.']];
 return this.makeMcq('L3-PRC', 2, 'Demi-largeur d\'un intervalle de confiance',
 'Construire un intervalle de confiance sur une moyenne',
 `Pour un échantillon de taille $n = ${k * k}$ d'une loi gaussienne d'écart type connu $\\sigma = ${s}$, on construit l'intervalle de confiance de niveau $95\\,\\%$ de la moyenne, avec le quantile $1{,}96$. Calculer sa demi-largeur $\\delta$.`,
 T(dv(ans)),
-dist.filter((x) => Math.abs(x - ans) > 1e-9).map((x) => T(dv(x))),
+dist.filter(([x]) => Math.abs(x - ans) > 1e-9).map(([x, m]) => [T(dv(x)), m]),
 'L\'intervalle est $\\bar{x} \\pm 1{,}96\\,\\frac{\\sigma}{\\sqrt{n}}$.',
 `Ici $\\sqrt{n} = ${k}$.`,
 `$\\delta = 1{,}96 \\times \\frac{${s}}{${k}} = ${dv(ans)}$.`
@@ -446,7 +448,7 @@ const q = this.makeMcq('L3-PRC', 3, 'Test bilatéral sur une moyenne',
 'Conduire un test sur une moyenne à variance connue',
 `Sur un échantillon gaussien de taille $n = ${k * k}$, d'écart type connu $\\sigma = ${s}$, on observe $\\bar{x} = ${this.dec(xb, 4)}$. On teste au niveau $5\\,\\%$ l'hypothèse $H_0 : \\mu = ${m0}$ contre $H_1 : \\mu \\neq ${m0}$, avec la statistique $z = \\sqrt{n}\\,\\frac{\\bar{x} - ${m0}}{\\sigma}$ et le seuil $1{,}96$. Quelle est la bonne conclusion ?`,
 T(z, decide(z)),
-[T(z, other(z)), T(z / k, decide(z / k)), T(z * k, decide(z * k)), T(-z, other(z))],
+[[T(z, other(z)), 'La valeur de $z$ est juste, mais pas la décision : $H_0$ est rejetée quand $|z|$ dépasse le seuil.'], [T(z / k, decide(z / k)), 'Le facteur $\\sqrt{n}$ est oublié dans le calcul de $z$.'], [T(z * k, decide(z * k)), 'L\'écart a été multiplié par $n$ au lieu de $\\sqrt{n}$.'], [T(-z, other(z)), 'Le signe de $z$ est celui de la moyenne observée moins la moyenne testée, et la décision compare $|z|$ au seuil.']],
 'Calcule $z$, puis compare $|z|$ au seuil.',
 `Ici $\\sqrt{n} = ${k}$ : attention à ne pas utiliser $n$ à la place de $\\sqrt{n}$.`,
 `$z = ${k} \\times \\frac{${this.dec(xb, 4)} - ${m0}}{${s}} = ${this.dec(z, 4)}$ et $|z| ${Math.abs(z) > 1.96 ? '>' : '<'} 1{,}96$, donc ${decide(z)} au niveau $5\\,\\%$.`
@@ -465,7 +467,7 @@ return this.makeMcq('L3-PRC', 3, 'Décorréler deux composantes gaussiennes',
 'Utiliser le critère d\'indépendance dans un vecteur gaussien',
 `Soit $(X, Y)$ un vecteur gaussien centré avec $\\text{Var}(X) = ${v1}$, $\\text{Var}(Y) = ${v2}$ et $\\text{Cov}(X, Y) = ${c}$. Pour quelle valeur de $a$ les variables $Y - aX$ et $X$ sont-elles indépendantes ?`,
 T(ans),
-[this.frac(c, v2), this.frac(v1, c), this.frac(c, v1 * v2), this.frac(-c, v1)].filter((x) => x !== ans).map(T),
+[[this.frac(c, v2), 'La covariance a été divisée par la variance de $Y$ : dans $Y - aX$, laquelle des deux variables est multipliée par $a$ ?'], [this.frac(v1, c), 'Le quotient est renversé : écrire que $\\text{Cov}(Y - aX, X)$ est nulle, puis isoler $a$.'], [this.frac(c, v1 * v2), 'Une seule des deux variances intervient dans $\\text{Cov}(Y - aX, X)$ : développer cette covariance.'], [this.frac(-c, v1), 'Erreur de signe : avec cette valeur, $\\text{Cov}(Y - aX, X)$ est le double de $\\text{Cov}(X, Y)$, et non $0$.'], [0, 'Pour $a = 0$, il s\'agit de $Y$ et de $X$ : leur covariance n\'est pas nulle.']].filter(([x]) => x !== ans).map(([x, m]) => [T(x), m]),
 '$(X, Y - aX)$ est l\'image linéaire d\'un vecteur gaussien : c\'est un vecteur gaussien, donc l\'indépendance équivaut à une covariance nulle.',
 'Développe $\\text{Cov}(Y - aX, X)$ par bilinéarité.',
 `$(X, Y - aX)$ est gaussien, et $\\text{Cov}(Y - aX, X) = \\text{Cov}(X, Y) - a\\,\\text{Var}(X) = ${c} - ${v1 === 1 ? '' : v1}a$. Cette covariance est nulle si et seulement si $a = ${ans}$.`
@@ -517,7 +519,7 @@ return this.makeMcq('L3-PRC', 2, 'Constante de normalisation d\'une densité',
 'Imposer $\\int f = 1$',
 `Pour quelle valeur de $c$ la fonction $f(x) = ${this.pow('cx', k).replace('cx^', 'cx^')}$ sur $[0 ; ${a}]$ (et $0$ ailleurs) est-elle une densité de probabilité ?`.replace(`cx^{${k}}`, `c x^{${k}}`),
 `$c = ${ans}$`,
-[this.frac(1, a ** (k + 1)), this.frac(k + 1, a ** k), this.frac(k, a ** (k + 1)), this.frac(a ** (k + 1), k + 1)].filter((x) => x !== ans).map((x) => `$c = ${x}$`),
+[[this.frac(1, a ** (k + 1)), 'Une primitive d\'une puissance de $x$ comporte un diviseur, le nouvel exposant : il est oublié ici.'], [this.frac(k + 1, a ** k), 'La borne est élevée à l\'exposant de la densité, au lieu de celui de la primitive.'], [this.frac(k, a ** (k + 1)), 'C\'est l\'exposant de la densité qui est au numérateur, au lieu de celui de la primitive.'], [this.frac(a ** (k + 1), k + 1), 'C\'est l\'intégrale obtenue pour $c = 1$ : que doit valoir l\'intégrale d\'une densité ?']].filter(([x]) => x !== ans).map(([x, m]) => [`$c = ${x}$`, m]),
 'Une densité est positive et d\'intégrale égale à $1$.',
 `$\\int_0^{${a}} ${this.pow('x', k)} \\, dx = \\frac{${a}^{${k + 1}}}{${k + 1}}$.`,
 `$c \\times \\frac{${a ** (k + 1)}}{${k + 1}} = 1$, donc $c = ${ans}$ (et $f \\geq 0$).`
@@ -564,7 +566,7 @@ const sub = (x, y) => Q(x.n * y.d - y.n * x.d, x.d * y.d);
 const mul = (x, y) => Q(x.n * y.n, x.d * y.d);
 const div = (x, y) => Q(x.n * y.d, x.d * y.n);
 const $ = (x) => `$${x.tex}$`;
-const wrong = (list, lo, hi) => list.filter((x) => (lo === undefined || x.n / x.d > lo) && (hi === undefined || x.n / x.d < hi)).map($);
+const wrong = (list, lo, hi) => list.map((x) => (Array.isArray(x) ? x : [x])).filter(([x]) => (lo === undefined || x.n / x.d > lo) && (hi === undefined || x.n / x.d < hi)).map(([x, m]) => (m ? [$(x), m] : $(x)));
 const fact = (n) => (n <= 1 ? 1 : n * fact(n - 1));
 const bin = (n, k) => fact(n) / (fact(k) * fact(n - k));
 const sum = (l) => l.reduce((x, y) => x + y, 0);
@@ -591,9 +593,14 @@ const lin = (x, y) => `${x} + ${y === 1 ? '' : y}s`;
 const E = add(Q(m * b, a + b), Q(n * d, c + d));
 const V = add(Q(m * a * b, (a + b) ** 2), Q(n * c * d, (c + d) ** 2));
 const v = varq ? V : E;
+const autres = varq
+? [[E, r`C'est l'espérance de $X$ : l'énoncé demande la variance.`], [add(Q(m * m * a * b, (a + b) ** 2), Q(n * n * c * d, (c + d) ** 2)), r`Pour une somme de variables indépendantes de même loi, la variance est multipliée par leur nombre, et non par son carré.`],
+[add(Q(a * b, (a + b) ** 2), Q(c * d, (c + d) ** 2)), r`Vous avez oublié les exposants : chacun donne le nombre de variables de Bernoulli que l'on ajoute.`], [add(V, sub(mul(E, E), E)), r`C'est $G_X''(1) = \mathbb{E}(X(X - 1))$. Il reste à en déduire la variance.`]]
+: [[V, r`C'est la variance de $X$ : l'énoncé demande l'espérance.`], [add(Q(m * a, a + b), Q(n * c, c + d)), r`Vous avez utilisé les probabilités d'échec : c'est le coefficient de $s$ qui donne la probabilité de succès.`],
+[add(Q(b, a + b), Q(d, c + d)), r`Vous avez oublié les exposants : chacun donne le nombre de variables de Bernoulli que l'on ajoute.`], [mul(Q(m * b, a + b), Q(n * d, c + d)), r`Vous avez multiplié les deux espérances : un produit de fonctions génératrices correspond à une somme de variables indépendantes.`]];
 return ask(id, t, 'Moments par une fonction génératrice', 'Utiliser une fonction génératrice',
 r`Une variable $X$ à valeurs dans $\mathbb{N}$ a pour fonction génératrice $$G_X(s) = \Big(\frac{${lin(a, b)}}{${a + b}}\Big)^{${m}}\Big(\frac{${lin(c, d)}}{${c + d}}\Big)^{${n}}.$$ Calculez ${varq ? 'la variance' : 'l\'espérance'} de $X$.`,
-$(v), wrong([varq ? E : V, Q(m + n, 2), add(v, Q(1, a + b)), Q(v.n + v.d, v.d)], 0),
+$(v), wrong(autres, 0),
 r`Un produit de fonctions génératrices : que peut-on dire d'une variable ayant cette loi ?`,
 r`$X$ a la loi d'une somme de deux variables binomiales indépendantes : identifiez leurs paramètres.`,
 r`$X$ a la loi de $Y + Z$ avec $Y \sim \mathcal{B}\big(${m}, ${U.frac(b, a + b)}\big)$ et $Z \sim \mathcal{B}\big(${n}, ${U.frac(d, c + d)}\big)$ indépendantes. ${varq
@@ -723,7 +730,10 @@ const v = Q(n * sxy - sx * sy, n * sxx - sx * sx);
 const vyy = n * syy - sy * sy;
 return ask(id, t, 'Pente d\'une droite de régression', 'Calculer une droite de régression',
 r`On observe les points $${xs.map((x, i) => `(${x} ; ${ys[i]})`).join('$, $')}$. Calculez le coefficient directeur de la droite de régression de $y$ en $x$ (méthode des moindres carrés).`,
-$(v), [$(Q(ys[3] - ys[0], xs[3] - xs[0])), vyy ? $(Q(n * sxy - sx * sy, vyy)) : '', sx ? $(Q(sy, sx)) : '', $(Q(v.n + v.d, v.d))],
+$(v), [[$(Q(ys[3] - ys[0], xs[3] - xs[0])), r`C'est la pente de la droite qui joint le premier point au dernier : les deux autres points comptent aussi.`],
+vyy ? [$(Q(n * sxy - sx * sy, vyy)), r`Vous avez divisé par la variance de $y$ : ce serait la régression de $x$ en $y$.`] : '',
+sx ? [$(Q(sy, sx)), r`C'est $\frac{\bar{y}}{\bar{x}}$, la pente de la droite qui joint l'origine au point moyen. La droite de régression passe-t-elle par l'origine ?`] : '',
+[$(Q(sxy, sxx)), r`C'est $\frac{\sum x_iy_i}{\sum x_i^2}$ : vous n'avez pas retranché les moyennes.`]],
 r`Calculez les moyennes $\bar{x}$ et $\bar{y}$, puis la covariance des deux séries.`,
 r`Le coefficient directeur est $\frac{\sum(x_i - \bar{x})(y_i - \bar{y})}{\sum(x_i - \bar{x})^2}$.`,
 r`$\bar{x} = ${U.frac(sx, n)}$ et $\bar{y} = ${U.frac(sy, n)}$. $\sum(x_i - \bar{x})(y_i - \bar{y}) = ${sxy} - 4\bar{x}\bar{y} = ${U.frac(n * sxy - sx * sy, n)}$ et $\sum(x_i - \bar{x})^2 = ${sxx} - 4\bar{x}^2 = ${U.frac(n * sxx - sx * sx, n)}$. Le quotient vaut $${v.tex}$.`, v.txt);
@@ -734,7 +744,9 @@ const v = Q(6 * a, 6 * a + 3 * b + 2 * c);
 const poly = U.poly([[a, ''], [b, 'x'], [c, 'x^2']]);
 return ask(id, t, 'Loi limite d\'un minimum', 'Étudier une convergence en loi',
 r`Soit $X_1, X_2, \dots$ des variables indépendantes de même densité $f(x) = \kappa(${poly})$ sur $[0 ; 1]$ (nulle ailleurs), où $\kappa$ est la constante qui convient. La suite $n\min(X_1, \dots, X_n)$ converge en loi vers une loi exponentielle. Quel est son paramètre ?`,
-$(v), wrong([Q(a, 1), Q(v.d, v.n), Q(a + b + c, 1), Q(6 * (a + b + c), 6 * a + 3 * b + 2 * c), Q(1, a + b + c)], 0),
+$(v), wrong([[Q(a, 1), r`Vous avez oublié la constante $\kappa$ : pour que $f$ soit une densité, son intégrale doit valoir $1$.`], [Q(v.d, v.n), r`C'est l'espérance de la loi limite, c'est-à-dire l'inverse de son paramètre.`],
+[Q(6 * (a + b + c), 6 * a + 3 * b + 2 * c), r`C'est $f(1)$. Près de quel point de $[0 ; 1]$ le minimum se trouve-t-il quand $n$ est grand ?`],
+[Q(a + b + c, 1), r`Vous avez pris la valeur du polynôme en $1$, sans la constante $\kappa$. Près de quel point le minimum se trouve-t-il quand $n$ est grand ?`]], 0),
 r`Calculez $\mathbb{P}(n\min(X_1, \dots, X_n) > u)$ pour $u > 0$ fixé.`,
 r`Cette probabilité est $\big(1 - F\big(\frac{u}{n}\big)\big)^n$ : quel est le développement limité de $F$ en $0^+$ ?`,
 r`$\mathbb{P}(n\min X_i > u) = \big(1 - F\big(\frac{u}{n}\big)\big)^n$ et $F\big(\frac{u}{n}\big) = \frac{f(0)u}{n} + o\big(\frac{1}{n}\big)$ : la limite est $e^{-f(0)u}$. Or $\frac{1}{\kappa} = \int_0^1(${poly})\,dx = ${U.frac(6 * a + 3 * b + 2 * c, 6)}$, donc le paramètre est $f(0) = ${a === 1 ? '' : a}\kappa = ${v.tex}$.`, v.txt);
@@ -766,7 +778,10 @@ const bi = Q(a * pd - b * pn, pd * (n + b));
 const v = add(vr, mul(bi, bi));
 return ask(id, t, 'Risque quadratique d\'un estimateur', 'Calculer un risque quadratique',
 r`Soit $X_1, \dots, X_{${n}}$ un échantillon de la loi de Bernoulli de paramètre $p$, $S = X_1 + \dots + X_{${n}}$, et $T = \dfrac{S + ${a}}{${n + b}}$, estimateur de $p$. Calculez le risque quadratique $\mathbb{E}\big((T - p)^2\big)$ lorsque $p = ${p.tex}$.`,
-$(v), wrong([vr, Q(pn * (pd - pn), pd * pd * n), add(vr, Q(Math.abs(bi.n), bi.d)), add(v, vr)], 0),
+$(v), wrong([[vr, r`C'est la variance de $T$. L'estimateur est-il sans biais ?`], [Q(pn * (pd - pn), pd * pd * n), r`C'est le risque de la moyenne empirique $\frac{S}{${n}}$, et non celui de $T$.`],
+[add(vr, Q(Math.abs(bi.n), bi.d)), r`Vous avez ajouté le biais à la variance : dans la décomposition du risque, il est élevé au carré.`], [mul(bi, bi), r`C'est le carré du biais. La variance de $T$ compte aussi.`],
+[Q(n * pn * (pd - pn), pd * pd), r`C'est la variance de $S$ : que devient-elle quand on divise par $${n + b}$ ?`],
+[Q(n * pn * (pd - pn), pd * pd * (n + b)), r`Dans la variance de $T$, le facteur $\frac{1}{${n + b}}$ sort-il tel quel ?`]], 0),
 r`Décomposez le risque en variance et carré du biais.`,
 r`$\mathbb{E}(S) = ${n}p$ et $\operatorname{Var}(S) = ${n}p(1-p)$. Attention : une constante ajoutée ne change pas la variance, mais le facteur $\frac{1}{${n + b}}$ la divise par son carré.`,
 r`Biais : $\frac{${n}p + ${a}}{${n + b}} - p = \frac{${a} - ${b}p}{${n + b}} = ${bi.tex}$. Variance : $\frac{${n}p(1-p)}{${n + b}^2} = ${vr.tex}$. Risque : $${vr.tex} + \big(${bi.tex}\big)^2 = ${v.tex}$.`, v.txt);
@@ -829,17 +844,20 @@ const SKIPPED = {};
 const VOUS_SURS = {
 fais: 'faites', refais: 'refaites', écris: 'écrivez', réécris: 'réécrivez', décris: 'décrivez', résous: 'résolvez', construis: 'construisez',
 reconnais: 'reconnaissez', soustrais: 'soustrayez', choisis: 'choisissez', descends: 'descendez', déduis: 'déduisez', réduis: 'réduisez',
-prends: 'prenez', mets: 'mettez', lis: 'lisez', retiens: 'retenez', dois: 'devez', peux: 'pouvez', obtiens: 'obtenez', tu: 'vous'
+prends: 'prenez', mets: 'mettez', lis: 'lisez', retiens: 'retenez', dois: 'devez', peux: 'pouvez', obtiens: 'obtenez', tu: 'vous',
+reprends: 'reprenez', relis: 'relisez', pars: 'partez', comprends: 'comprenez', vois: 'voyez', sais: 'savez', viens: 'venez', perds: 'perdez', remets: 'remettez', as: 'avez',
+ta: 'votre', ton: 'votre', tes: 'vos', toi: 'vous'
 };
 const VOUS_VERBES = Object.assign({
 essaie: 'essayez', complète: 'complétez', intègre: 'intégrez', procède: 'procédez', considère: 'considérez', sépare: 'séparez', repère: 'repérez'
 }, ...('calcule cherche commence développe utilise remplace décompose pose compte factorise divise multiplie identifie passe compare annule isole diagonalise '
 + 'étudie majore minore applique compose pense note exploite vérifie change élimine ajoute reporte trigonalise dérive additionne dresse teste regroupe '
-+ 'détermine traite regarde contrôle montre relie recommence oublie trouve simplifie').split(' ').map((v) => ({ [v]: `${v}z` })));
++ 'détermine traite regarde contrôle montre relie recommence oublie trouve simplifie recalcule recopie place garde évalue dessine trace résume rappelle distingue raisonne normalise').split(' ').map((v) => ({ [v]: `${v}z` })));
 const SUJETS = new Set('on il elle ils elles qui je nous vous ce cela ça'.split(' '));
 function vouvoyer(text) {
 const kept = [];
-const s = String(text).replace(/-tu(?!\p{L})/gu, '-vous').replace(/(^|[^\p{L}])as-vous/gu, '$1avez-vous').replace(/```[\s\S]*?```|`[^`\n]+`|\$\$[\s\S]+?\$\$|\$[^$]+?\$|<[^>]+>/g, (m) => `\uE000${kept.push(m) - 1}\uE001`);
+const s = String(text).replace(/-tu(?!\p{L})/gu, '-vous').replace(/(^|[^\p{L}])(as|es|\p{L}+es)-vous/giu, (m, a, v) => `${a}${/^as$/i.test(v) ? (v[0] === 'A' ? 'Avez' : 'avez') : /^es$/i.test(v) ? 'êtes' : v.replace(/es$/, 'ez')}-vous`)
+.replace(/(^|[^\p{L}])(tu (?:(?:ne|le|la|les|l'|n'|y|en) ?)*)(\p{L}+)es(?!\p{L})/giu, '$1$2$3ez').replace(/```[\s\S]*?```|`[^`\n]+`|\$\$[\s\S]+?\$\$|\$[^$]+?\$|<[^>]+>/g, (m) => `\uE000${kept.push(m) - 1}\uE001`);
 let start = true, link = 0, imperative = false, subject = false;
 const out = s.replace(/[\p{L}]+|\uE000\d+\uE001|[^\p{L}\uE000]+/gu, (tok) => {
 if (!/^\p{L}/u.test(tok)) {
@@ -874,6 +892,7 @@ const notation = NOTATIONS[chapterId];
 if (notation) {
 const conv = (x) => (typeof x === 'string' ? x.replace(/\$[^$]+\$/g, notation) : Array.isArray(x) ? x.map(conv) : x);
 ['statement', 'hint1', 'hint2', 'solution', 'answer', 'options', 'explanations'].forEach((k) => { if (q[k]) q[k] = conv(q[k]); });
+if (q.fautes) q.fautes = q.fautes.map((x) => ({ ...x, a: conv(x.a), m: conv(x.m) }));
 }
 ['statement', 'hint1', 'hint2', 'solution'].forEach((k) => {
 if (typeof q[k] !== 'string') return;
@@ -882,6 +901,7 @@ if (chapterId === 'agreg-08') {
 q[k] = q[k].replace(/\\,\{\}\^\{t\}\s*u/g, '\\,u^{\\mathsf T}').replace(/(signature[^.]{0,20}\(\d), (\d\))/gi, '$1 ; $2');
 }
 });
+if (q.fautes) q.fautes = q.fautes.map((x) => ({ ...x, m: vouvoyer(x.m) }));
 return q;
 }
 const STATIC_SHARE = { 1: 0.35, 2: 0.35, 3: 0.45, 4: 0.6 };
@@ -916,4 +936,4 @@ return api._agregGenerate(id, tier);
 });
 Object.assign(window.MathsGenerators, api);
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["agreg-21"] = "7a67ca";
+(window.MathsChapitres = window.MathsChapitres || {})["agreg-21"] = "a050aa";

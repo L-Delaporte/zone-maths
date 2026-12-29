@@ -792,6 +792,29 @@ Dans le cas général, soit $g = \frac{a + b + c}{3}$. Le polynôme $Q(X) = P(X 
   ];
 
   (window.MATHS_COURSES = window.MATHS_COURSES || {})[id] = COURSE;
+  // ----- Explication de chaque choix faux, dans l'ordre des options (la première est la bonne) -----
+  const POURQUOI = {
+    2: [
+      r`Une ellipse demande une partie quadratique de rang $2$. Or $x^2 + 4xy + 4y^2$ est le carré d'une forme linéaire : laquelle ?`,
+      r`Une hyperbole demande deux carrés de signes contraires. Or $x^2 + 4xy + 4y^2$ est le carré d'une forme linéaire : laquelle ?`,
+      r`La partie quadratique est bien un seul carré, $(x + 2y)^2$, mais la partie linéaire $-2x + y$ est-elle proportionnelle à $x + 2y$ ?`
+    ],
+    6: [
+      r`$I_n$ et $-I_n$ sont inversibles : leur milieu l'est-il ?`,
+      r`$E_{11}$ et $E_{22}$ sont de rang $1$ : quel est le rang de leur milieu ?`,
+      r`$I_n$ et $-I_n$ sont orthogonales : leur milieu l'est-il ?`
+    ],
+    8: [
+      r`Avec un second membre égal à $1$, il faudrait deux valeurs propres strictement positives et une strictement négative. Quelles sont celles de $\frac12(J - I_3)$, où tous les coefficients de $J$ valent $1$ ?`,
+      r`Un ellipsoïde demande trois valeurs propres de même signe. Or la matrice de $xy + yz + zx$ a une trace nulle.`,
+      r`Un cône demande un second membre nul une fois l'origine placée au centre de la surface. Combien vaut-il ici ?`
+    ]
+  };
+  EXERCISES.forEach((e) => {
+    const m = POURQUOI[+e.id.slice(id.length + 1)];
+    if (m) e.explanations = ['', ...m];
+  });
+
   (window.MATHS_EXERCISES = window.MATHS_EXERCISES || {})[id] = EXERCISES;
   (window.MATHS_DS_BANK = window.MATHS_DS_BANK || {})[id] = DS;
 })();

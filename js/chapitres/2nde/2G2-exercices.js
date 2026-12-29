@@ -1001,4 +1001,4 @@ return [{ a: String(-bon), m: 'La taille est bonne, mais pas le signe. Remplace 
 { a: String(b + c - a), m: 'Tu as ajouté le même nombre aux deux coordonnées. Des vecteurs colinéaires ont des coordonnées **proportionnelles** : on multiplie.' }, { a: o.fraction(b, c), m: 'Vérifie ton équation : $\\det(\\vec{u}, \\vec{v})$ contient deux produits, dont un seul contient $m$.' }, { a: String(b * c), m: 'C\'est la valeur du produit où $m$ apparaît, pas celle de $m$ : il reste une division.' }];
 }
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["2G2"] = "e264e4";
+(window.MathsChapitres = window.MathsChapitres || {})["2G2"] = "722aea";

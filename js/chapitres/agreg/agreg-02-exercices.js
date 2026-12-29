@@ -15,9 +15,14 @@ const tr = l1 + l2;
 const det = l1 * l2;
 const chi = this.polyX([1, -tr, det], 'X');
 const fact = `${this._L2_fx(Math.min(l1, l2))}${this._L2_fx(Math.max(l1, l2))}`;
-const distr = [vp(-l1, -l2), vp(l1 + 1, l2 - 1), 'Aucune valeur propre réelle', vp(tr, det)];
+const distr = [
+[vp(-l1, -l2), 'La somme des valeurs propres est égale à la trace. Est-ce le cas ici ? Vérifier les signes.'],
+[vp(l1 + 1, l2 - 1), 'La somme de ces deux nombres est bien égale à la trace. Comparer maintenant leur produit avec le déterminant.'],
+['Aucune valeur propre réelle', 'Cela suppose un discriminant strictement négatif. Calculer $\\mathrm{Tr}(A)^2 - 4\\det(A)$.'],
+[vp(tr, det), 'Ces deux nombres sont la trace et le déterminant : ils donnent les coefficients de $\\chi_A$. Il reste à chercher ses racines.']
+];
 if (tier === 1) {
-return this.makeMcq('L2-RED1', 1, 'Valeurs propres et polynôme caractéristique 2x2',
+return this._mcqMots("Comparer la somme de ces deux nombres avec la trace, puis leur produit avec le déterminant.", 'L2-RED1', 1, 'Valeurs propres et polynôme caractéristique 2x2',
 "Déterminer les valeurs propres d'une matrice à partir de sa trace et de son déterminant",
 `Soit une matrice $A \\in \\mathcal{M}_2(\\mathbb{R})$ de trace $\\mathrm{Tr}(A) = ${tr}$ et de déterminant $\\det(A) = ${det}$. Quelles sont ses valeurs propres ?`,
 vp(l1, l2), distr,
@@ -28,10 +33,10 @@ vp(l1, l2), distr,
 }
 let A;
 do { A = this._L2_conj(this._L2_unimod(2), [[l1, 0], [0, l2]]); } while (A.flat().some((x) => Math.abs(x) > 30));
-return this.makeMcq('L2-RED1', 2, "Valeurs propres d'une matrice 2x2",
+return this._mcqMots("Comparer la somme de ces deux nombres avec la trace, puis leur produit avec le déterminant.", 'L2-RED1', 2, "Valeurs propres d'une matrice 2x2",
 'Calculer le polynôme caractéristique et ses racines',
 `Déterminer les valeurs propres de la matrice $A = ${this._L2_pm(A)}$.`,
-vp(l1, l2), [...distr, vp(A[0][0], A[1][1])],
+vp(l1, l2), [...distr, [vp(A[0][0], A[1][1]), 'Ce sont les coefficients diagonaux. On lit les valeurs propres sur la diagonale seulement si la matrice est triangulaire.']],
 '$\\chi_A(X) = \\det(XI_2 - A) = X^2 - \\mathrm{Tr}(A)X + \\det(A)$.',
 `Ici $\\mathrm{Tr}(A) = ${tr}$ et $\\det(A) = ${det}$.`,
 `$\\mathrm{Tr}(A) = ${A[0][0] !== 0 && A[1][1] !== 0 ? `${A[0][0]} ${this.formatSign(A[1][1])} = ` : ''}${tr}$ et $\\det(A) = ${det}$, donc $\\chi_A(X) = ${chi} = ${fact}$. Valeurs propres : $${Math.min(l1, l2)}$ et $${Math.max(l1, l2)}$.`
@@ -50,7 +55,9 @@ const f = (c) => `$${this._L2_tuple(c)}$`;
 return this.makeMcq('L2-RED1', 3, 'Vecteur propre associé à une valeur propre',
 'Vérifier $Av = \\lambda v$ pour identifier un vecteur propre',
 `Soit $A = ${this._L2_pm(A)}$, qui admet $\\lambda = ${l1}$ pour valeur propre. Lequel de ces vecteurs est un vecteur propre de $A$ associé à $\\lambda = ${l1}$ ?`,
-f(v), cands.map(f),
+f(v), cands.map((c) => [f(c), isEig(c, l2) ? 'C\'est bien un vecteur propre de $A$, mais associé à l\'autre valeur propre.'
+: Math.abs((A[0][0] * c[0] + A[0][1] * c[1]) * v[1]) === Math.abs((A[1][0] * c[0] + A[1][1] * c[1]) * v[0]) ? `Calculer $Av$ pour ce vecteur : est-ce $${l1}$ fois $v$ ?`
+: `Pour ce vecteur, $Av = ${this._L2_tuple([A[0][0] * c[0] + A[0][1] * c[1], A[1][0] * c[0] + A[1][1] * c[1]])}$. Est-ce $${l1}$ fois $v$ ?`]),
 '$v$ est vecteur propre associé à $\\lambda$ si $v \\neq 0$ et $Av = \\lambda v$.',
 `Calcule $Av$ pour chaque proposition et compare avec $${this.coefStr(l1, 'v')}$.`,
 `Pour $v = ${this._L2_tuple(v)}$ : $Av = ${this._L2_tuple([A[0][0] * v[0] + A[0][1] * v[1], A[1][0] * v[0] + A[1][1] * v[1]])} = ${l1} \\cdot ${this._L2_tuple(v)}$. C'est donc un vecteur propre associé à $${l1}$ (il engendre $E_{${l1}}(A) = \\ker(${this.poly([[1, 'A'], [-l1, 'I_2']])})$).`
@@ -89,7 +96,12 @@ else sol = `$\\chi_A(X) = ${chi}$ a pour discriminant $${disc} < 0$ : aucune val
 return this.makeMcq('L2-RED1', 4, 'Critère de diagonalisabilité',
 'Décider si une matrice $2 \\times 2$ est diagonalisable dans $\\mathbb{R}$',
 `La matrice $A = ${this._L2_pm(A)}$ est-elle diagonalisable dans $\\mathbb{R}$ ?`,
-S[kind], Object.keys(S).filter((k) => k !== kind).map((k) => S[k]),
+S[kind], Object.keys(S).filter((k) => k !== kind).map((k) => [S[k], {
+dist: 'Cela suppose un discriminant strictement positif. Calculer $\\mathrm{Tr}(A)^2 - 4\\det(A)$.',
+double: 'Cela suppose un discriminant nul. Calculer $\\mathrm{Tr}(A)^2 - 4\\det(A)$.',
+cplx: 'Cela suppose un discriminant strictement négatif. Calculer $\\mathrm{Tr}(A)^2 - 4\\det(A)$.',
+bad: 'La matrice $\\begin{pmatrix} 0 & 1 \\\\ 0 & 0 \\end{pmatrix}$ est un contre-exemple : sa seule valeur propre est $0$ et elle n\'est pas nulle. Étudier les racines de $\\chi_A$.'
+}[k]]),
 'Commence par calculer $\\chi_A(X) = X^2 - \\mathrm{Tr}(A)X + \\det(A)$.',
 'Racines réelles distinctes : diagonalisable. Racine double : diagonalisable seulement si $A$ est scalaire.',
 sol
@@ -112,7 +124,14 @@ return this.makeMcq('L2-RED2', 1, 'Théorème de Cayley-Hamilton (ordre 2)',
 'Exprimer $A^2$ comme combinaison de $A$ et $I_2$',
 `Soit $A = ${this._L2_pm(A)}$. D'après le théorème de Cayley-Hamilton, $A^2$ s'écrit :`,
 ans,
-[`$A^2 = ${this.poly([[t, 'A'], [d, 'I_2']])}$`, `$A^2 = ${this.poly([[-t, 'A'], [d, 'I_2']])}$`, `$A^2 = ${this.poly([[d, 'A'], [-t, 'I_2']])}$`, `$A^2 = ${this.poly([[-t, 'A'], [-d, 'I_2']])}$`, `$A^2 = ${this.poly([[t + 1, 'A'], [-d, 'I_2']])}$`, `$A^2 = ${this.poly([[t, 'A'], [-d - 1, 'I_2']])}$`],
+[
+[`$A^2 = ${this.poly([[t, 'A'], [d, 'I_2']])}$`, "Pars de $\\chi_A(A) = 0$ : quand tu isoles $A^2$, que devient le signe du terme en $I_2$ ?"],
+[`$A^2 = ${this.poly([[-t, 'A'], [d, 'I_2']])}$`, "Pars de $\\chi_A(A) = 0$ : quand tu isoles $A^2$, les autres termes changent de membre. Que deviennent leurs signes ?"],
+[`$A^2 = ${this.poly([[d, 'A'], [-t, 'I_2']])}$`, "La trace et le déterminant ont été échangés. Dans $\\chi_A$, lequel est le coefficient de $X$ ?"],
+[`$A^2 = ${this.poly([[-t, 'A'], [-d, 'I_2']])}$`, "Reprends le signe du terme en $A$ : dans $\\chi_A(X)$, la trace est précédée d'un signe moins, puis ce terme change de membre."],
+[`$A^2 = ${this.poly([[t + 1, 'A'], [-d, 'I_2']])}$`, "Recalcule la trace : c'est la somme des deux coefficients diagonaux de $A$."],
+[`$A^2 = ${this.poly([[t, 'A'], [-d - 1, 'I_2']])}$`, "Recalcule le déterminant $ad - bc$, en faisant attention aux signes."]
+],
 'Cayley-Hamilton : $\\chi_A(A) = 0$.',
 `Ici $\\chi_A(X) = X^2 - \\mathrm{Tr}(A)X + \\det(A)$ avec $\\mathrm{Tr}(A) = ${t}$ et $\\det(A) = ${d}$.`,
 `$\\chi_A(X) = ${chi}$, donc $\\chi_A(A) = 0$ donne ${ans}.`
@@ -123,9 +142,16 @@ return this.makeMcq('L2-RED2', 2, 'Inverse par Cayley-Hamilton',
 "Déduire l'inverse d'une matrice de son polynôme caractéristique",
 `Soit $A = ${this._L2_pm(A)}$. À l'aide du théorème de Cayley-Hamilton, exprimer $A^{-1}$ en fonction de $A$ et $I_2$.`,
 ans,
-[[-t, d, 1, d], [t, 1, -1, 1], [d, t, -1, t], [-1, d, t, d], [t, d, 1, d], [-t, d, -1, d]]
+[
+[-t, d, 1, d, "Tous les signes sont inversés. Multiplier cette expression par $A$ : le résultat est-il $I_2$ ?"],
+[t, 1, -1, 1, "Multiplier cette expression par $A$ : le résultat est un multiple de $I_2$. Quelle division reste-t-il à faire ?"],
+[d, t, -1, t, "La division est faite par la trace. Dans $\\chi_A(A) = 0$, quel nombre multiplie $I_2$ ?"],
+[-1, d, t, d, "Les coefficients de $I_2$ et de $A$ ont été échangés. Pour les retrouver, mettre $A$ en facteur dans $\\chi_A(A) = 0$."],
+[t, d, 1, d, "Vérifier le signe devant $A$ : isoler le terme en $I_2$ dans $\\chi_A(A) = 0$, puis mettre $A$ en facteur."],
+[-t, d, -1, d, "Vérifier le signe devant $I_2$ : isoler le terme en $I_2$ dans $\\chi_A(A) = 0$, puis mettre $A$ en facteur."]
+]
 .filter(([an, ad, bn, bd]) => an * d !== t * ad || bn * d !== -bd)
-.map(([an, ad, bn, bd]) => `$A^{-1} = ${this.poly([[this.frac(an, ad), 'I_2'], [this.frac(bn, bd), 'A']])}$`),
+.map(([an, ad, bn, bd, m]) => [`$A^{-1} = ${this.poly([[this.frac(an, ad), 'I_2'], [this.frac(bn, bd), 'A']])}$`, m]),
 `$\\chi_A(X) = ${chi}$ et $\\chi_A(A) = 0$.`,
 `Écris $A(${this.poly([[t, 'I_2'], [-1, 'A']])}) = ${this.coefStr(d, 'I_2')}$ puis divise par $${d}$.`,
 `$${this.poly([[1, 'A^2'], [-t, 'A'], [d, 'I_2']])} = 0$ donc $A(${this.poly([[t, 'I_2'], [-1, 'A']])}) = ${this.coefStr(d, 'I_2')}$, d'où ${ans}.`
@@ -151,13 +177,13 @@ return cnt[r] === 1 ? f : `${f}^${cnt[r]}`;
 const ans = `$\\chi_T(X) = ${fmt(diag)}$`;
 const offd = [T[0][1], T[0][2], T[1][2]];
 const distr = [
-`$\\chi_T(X) = ${fmt(diag.map((x) => -x))}$`,
-`$\\chi_T(X) = ${fmt([diag[0], diag[0], diag[0]])}$`,
-`$\\chi_T(X) = ${fmt([diag[2], diag[2], diag[1]])}$`,
-`$\\chi_T(X) = ${fmt(offd)}$`,
-`$\\chi_T(X) = ${fmt([diag[0] + 1, diag[1], diag[2]])}$`
+[`$\\chi_T(X) = ${fmt(diag.map((x) => -x))}$`, 'Les racines sont ici les opposés des coefficients diagonaux. En quelle valeur de $X$ le facteur $X - a$ s\'annule-t-il ?'],
+[`$\\chi_T(X) = ${fmt([diag[0], diag[0], diag[0]])}$`, `Cela suppose que $${diag[0]}$ est la seule valeur propre. Relire les trois coefficients diagonaux.`],
+[`$\\chi_T(X) = ${fmt([diag[2], diag[2], diag[1]])}$`, 'Vérifier les multiplicités : combien de fois chaque nombre apparaît-il sur la diagonale ?'],
+[`$\\chi_T(X) = ${fmt(offd)}$`, 'Ces racines sont les coefficients situés au-dessus de la diagonale. Interviennent-ils dans le déterminant d\'une matrice triangulaire ?'],
+[`$\\chi_T(X) = ${fmt([diag[0] + 1, diag[1], diag[2]])}$`, 'Comparer une par une les racines de ce polynôme, avec leurs multiplicités, et les coefficients diagonaux de $T$.']
 ];
-return this.makeMcq('L2-RED2', 3, "Polynôme caractéristique d'une matrice triangulaire",
+return this._mcqMots('Comparer le degré de ce polynôme avec l\'ordre de la matrice, puis ses racines avec les coefficients diagonaux.', 'L2-RED2', 3, "Polynôme caractéristique d'une matrice triangulaire",
 'Lire les valeurs propres (avec multiplicité) sur la diagonale',
 `Soit $T = ${this._L2_pm(T)}$. Quel est son polynôme caractéristique $\\chi_T(X) = \\det(XI_3 - T)$ ?`,
 ans, distr,
@@ -240,7 +266,7 @@ return this._L23_mcq('L2-RED1', 1, "Polynôme caractéristique d'une matrice 2x2
 'Calculer $\\chi_A(X) = \\det(XI_2 - A)$',
 `Soit $A = ${this._L2_pm(M)}$. On écrit $\\chi_A(X) = \\det(XI_2 - A) = X^2 + bX + c$. Donner $(b ; c)$.`,
 T(-t, d),
-[T(t, d), T(-t, -d), T(t, -d), T(-t, M[0][0] * M[1][1] + M[0][1] * M[1][0])],
+[[T(t, d), 'Le signe de $b$ est à revoir : dans $\\det(XI_2 - A)$, les coefficients diagonaux de $A$ sont retranchés de $X$.'], [T(-t, -d), 'Le signe de $c$ est à revoir : $c = \\chi_A(0) = \\det(-A)$, et la matrice est de taille $2$.'], [T(t, -d), 'Les deux signes sont à revoir : développer $\\det(XI_2 - A)$, où les coefficients diagonaux deviennent $X - a_{11}$ et $X - a_{22}$.'], [T(-t, M[0][0] * M[1][1] + M[0][1] * M[1][0]), 'Le terme constant est calculé avec une addition : un déterminant $2 \\times 2$ est la différence de deux produits.']],
 'En dimension $2$, $\\chi_A(X) = X^2 - \\mathrm{Tr}(A) X + \\det(A)$.',
 'Calcule la trace (somme des coefficients diagonaux) et le déterminant $ad - bc$ de $A$.',
 `$\\mathrm{Tr}(A) = ${t}$ et $\\det(A) = ${d}$, donc $\\chi_A(X) = ${this.polyX([1, -t, d], 'X')}$ : $(b ; c) = ${this._L23_tup([-t, d])}$.`,
@@ -258,7 +284,7 @@ return this.makeMcq('L2-RED1', 2, 'Valeur propre associée à un vecteur propre'
 'Identifier la valeur propre $\\lambda$ telle que $Av = \\lambda v$',
 `Soit $A = ${this._L2_pm(A)}$ et $v = ${this._L2_col(v)}$. Sachant que $v$ est un vecteur propre de $A$, déterminer la valeur propre $\\lambda$ associée.`,
 `$\\lambda = ${l}$`,
-[other, -l, Av[0] === l ? Av[1] : Av[0], A[0][0] + A[1][1]].map((x) => `$\\lambda = ${x}$`),
+[[other, 'C\'est bien une valeur propre de $A$, mais elle n\'est pas associée à la direction de $v$. Que donne le produit $Av$ ?'], [-l, 'Erreur de signe : comparer les composantes de $Av$ à celles de $v$, signes compris.'], [Av[0] === l ? Av[1] : Av[0], 'C\'est une composante de $Av$. La valeur propre est le nombre par lequel il faut multiplier $v$ pour obtenir $Av$.'], [A[0][0] + A[1][1], 'C\'est la trace de $A$, c\'est-à-dire la somme de ses deux valeurs propres.'], [l + 1, 'Multiplier $v$ par ce nombre ne redonne pas $Av$ : comparer les deux vecteurs composante par composante.']].map(([v, m]) => [`$\\lambda = ${v}$`, m]),
 'Calcule le produit $Av$ et compare-le à $v$.',
 'Si $Av = \\lambda v$, le rapport des composantes non nulles de $Av$ et de $v$ donne $\\lambda$.',
 `$Av = ${this._L2_col(Av)} = ${l} \\cdot ${this._L2_col(v)}$, donc $\\lambda = ${l}$.`
@@ -298,12 +324,12 @@ const k = v[0] < 0 ? -1 : 1;
 v = v.map((x) => x * k);
 const y = v[1];
 const A = D.A;
-const wrong = A[0][1] !== 0 ? this.frac(l * v[0] - A[0][0] * v[0], -A[0][1]) : null;
+const wrong = A[0][1] !== 0 ? this.frac(-A[0][0] * v[0], A[0][1]) : null;
 return this._L23_mcq('L2-RED1', 3, "Composante d'un vecteur propre",
 'Résoudre $(A - \\lambda I_2)v = 0$',
 `Soit $A = ${this._L2_pm(A)}$, qui admet $\\lambda = ${l}$ pour valeur propre. Déterminer le réel $y$ tel que $v = ${this._L2_col([v[0], 'y'])}$ soit un vecteur propre de $A$ associé à $\\lambda = ${l}$.`,
 `$y = ${y}$`,
-[-y, wrong, y + 1, this.frac(v[0] * (A[0][0] - l), A[0][1] || 1)].filter((x) => x !== null).map((x) => `$y = ${x}$`),
+[[-y, 'Erreur de signe : en isolant $y$ dans une ligne de $(A - \\lambda I_2)v = 0$, l\'autre terme change de membre, donc de signe.'], [this.frac(v[0] * v[0], y), 'Le quotient est renversé : c\'est le coefficient de $y$ dans la ligne utilisée qui passe au dénominateur.'], [wrong, 'Cette valeur annule la première composante de $Av$ : elle vient de $Av = 0$, alors qu\'il faut $Av = \\lambda v$.'], [v[0], 'Avec deux composantes égales, $Av$ n\'est pas égal à $\\lambda v$ : le calcul du produit $Av$ le montre.'], [y + 1, 'Cette valeur ne vérifie pas le système $(A - \\lambda I_2)v = 0$ : la remplacer dans les deux lignes pour le voir.'], [y - 1, 'Cette valeur ne vérifie pas le système $(A - \\lambda I_2)v = 0$ : la remplacer dans les deux lignes pour le voir.']].filter((x) => x[0] !== null).slice(0, 5).map(([x, m]) => [`$y = ${x}$`, m]),
 `Écris le système $${this._L23_sh('A', l, 'I_2')} v = 0$.`,
 'Utilise une ligne du système dont le coefficient de $y$ est non nul : elle relie la composante connue et $y$.',
 `$${this._L23_sh('A', l, 'I_2').slice(1, -1)} = ${this._L2_pm([[A[0][0] - l, A[0][1]], [A[1][0], A[1][1] - l]])}$ est de rang $1$. ${A[0][1] !== 0 ? 'La première ligne' : 'La première ligne est nulle ; la seconde'} donne $${this.poly(A[0][1] !== 0 ? [[A[0][1], 'y'], [(A[0][0] - l) * v[0], '']] : [[A[1][1] - l, 'y'], [A[1][0] * v[0], '']])} = 0$, donc $y = ${y}$. Vérification : $A${this._L2_col(v)} = ${this._L2_col([A[0][0] * v[0] + A[0][1] * v[1], A[1][0] * v[0] + A[1][1] * v[1]])} = ${l} \\cdot ${this._L2_col(v)}$.`,
@@ -327,7 +353,7 @@ return this.makeMcq('L2-RED1', 3, "Dimension d'un sous-espace propre",
 `Calculer $\\dim E_\\lambda = n - \\mathrm{rg}(A - \\lambda I_n)$`,
 `Soit $A = ${this._L2_pm(T)}$. Quelle est la dimension du sous-espace propre $E_{${l}}(A) = \\ker${this._L23_sh('A', l, In)}$ ?`,
 `$\\dim E_{${l}}(A) = ${dim}$`,
-[1, 2, 3, 4, 0].filter((x) => x !== dim && x <= n).map((x) => `$\\dim E_{${l}}(A) = ${x}$`),
+[1, 2, 3, 4, 0].filter((x) => x !== dim && x <= n).map((x) => [`$\\dim E_{${l}}(A) = ${x}$`, x === 0 ? `$${l}$ est un coefficient diagonal d'une matrice triangulaire : c'est une valeur propre, donc le noyau contient un vecteur non nul.` : x === n ? `Cela signifierait que $A - \\lambda ${In}$, avec $\\lambda = ${l}$, est la matrice nulle : est-ce le cas ?` : x === k ? `C'est la multiplicité de la valeur propre $${l}$ : elle majore la dimension du sous-espace propre, sans lui être toujours égale.` : `Il faudrait que $A - \\lambda ${In}$, avec $\\lambda = ${l}$, soit de rang $${n - x}$ : compter ses lignes indépendantes.`]),
 `Théorème du rang : $\\dim \\ker(A - \\lambda ${In}) = ${n} - \\mathrm{rg}(A - \\lambda ${In})$.`,
 `Écris la matrice $${this._L23_sh('A', l, In).slice(1, -1)}$ et cherche son rang : combien de lignes sont indépendantes ?`,
 `$${this._L23_sh('A', l, In).slice(1, -1)} = ${this._L2_pm(S)}$. La dernière ligne permet d'annuler le reste de la dernière colonne ; ${bloc}. Le rang total est donc $${k - dim} + 1 = ${n - dim}$, et $\\dim E_{${l}}(A) = ${n} - ${n - dim} = ${dim}$${dim === k ? `. C'est la multiplicité de la valeur propre $${l}$ ; l'autre valeur propre $${m}$ est simple, donc $A$ est diagonalisable.` : `, strictement inférieure à la multiplicité $${k}$ de la valeur propre $${l}$ : $A$ n'est pas diagonalisable.`}`
@@ -389,7 +415,7 @@ const T = (u, v) => `$(\\alpha ; \\beta) = ${this._L23_tup([u, v])}$`;
 return this._L23_mcq('L2-RED2', 1, 'Polynôme annulateur de degré 2',
 'Appliquer le théorème de Cayley-Hamilton',
 `Soit $A = ${this._L2_pm(A)}$. Déterminer les réels $\\alpha$ et $\\beta$ tels que $A^2 + \\alpha A + \\beta I_2 = 0$ (donnés par le théorème de Cayley-Hamilton).`,
-T(-t, d), [T(t, d), T(-t, -d), T(t, -d), T(d, -t)],
+T(-t, d), [[T(t, d), 'Le signe de $\\alpha$ est à revoir : dans $\\det(XI_2 - A)$, les coefficients diagonaux de $A$ sont retranchés de $X$.'], [T(-t, -d), 'Le signe de $\\beta$ est à revoir : le terme constant du polynôme caractéristique est $\\det(-A)$, pour une matrice de taille $2$.'], [T(t, -d), 'Ce sont les coefficients de l\'égalité où $A^2$ est isolé. Ici, tous les termes sont dans le même membre.'], [T(d, -t), 'Les deux coefficients sont échangés : $\\alpha$ multiplie $A$ et $\\beta$ multiplie $I_2$.']],
 'D\'après le théorème de Cayley-Hamilton, $A$ annule son polynôme caractéristique $\\chi_A$.',
 `$\\chi_A(X) = X^2 - \\mathrm{Tr}(A) X + \\det(A)$ ; calcule la trace et le déterminant de $A$.`,
 `$\\mathrm{Tr}(A) = ${t}$, $\\det(A) = ${d}$, donc $\\chi_A(X) = ${this.polyX([1, -t, d], 'X')}$ et $${this.poly([[1, 'A^2'], [-t, 'A'], [d, 'I_2']])} = 0$ : $(\\alpha ; \\beta) = ${this._L23_tup([-t, d])}$.`,
@@ -405,7 +431,7 @@ return this.makeMcq('L2-RED2', 1, "Carré d'une matrice strictement triangulaire
 'Calculer les puissances d\'une matrice nilpotente',
 `Soit $N = ${this._L2_pm(N)}$. Calculer le coefficient $(N^2)_{13}$ (ligne $1$, colonne $3$) de $N^2$.`,
 `$(N^2)_{13} = ${N2[0][2]}$`,
-[b * b, a * b, b * c, a + c, -a * c].map((x) => `$(N^2)_{13} = ${x}$`),
+[[b * b, 'C\'est le carré du coefficient $(1, 3)$ : le carré d\'une matrice ne s\'obtient pas en élevant chaque coefficient au carré.'], [a * b, 'Ce produit utilise deux coefficients de la ligne $1$. Il faut multiplier la ligne $1$ par la colonne $3$.'], [b * c, 'Ce produit utilise deux coefficients de la colonne $3$. Il faut multiplier la ligne $1$ par la colonne $3$.'], [a + c, 'Les deux coefficients utiles sont additionnés : dans un produit ligne par colonne, ils se multiplient.'], [-a * c, 'Erreur de signe : aucun signe moins ne s\'ajoute dans un produit de matrices, seuls comptent les signes des coefficients.']].map(([x, m]) => [`$(N^2)_{13} = ${x}$`, m]),
 'Le coefficient $(1, 3)$ de $N^2$ est $\\sum_{k} N_{1,k} N_{k,3}$.',
 'Seul le terme $k = 2$ peut être non nul, car $N_{11} = 0$ et $N_{33} = 0$.',
 `$(N^2)_{13} = \\sum_{k} N_{1,k} N_{k,3}$ ; seul le terme $k = 2$ est non nul : $(N^2)_{13} = N_{1,2} N_{2,3} = ${this.paren(a)} \\times ${this.paren(c)} = ${a * c}$. C'est le seul coefficient non nul de $N^2$, et $N^3 = 0$.`
@@ -432,7 +458,7 @@ return this._L23_mcq('L2-RED2', 2, "Inverse par Cayley-Hamilton (coefficients)",
 'Déduire $A^{-1}$ de $\\chi_A(A) = 0$',
 `Soit $A = ${this._L2_pm(A)}$, inversible. Déterminer $\\alpha, \\beta$ tels que $A^{-1} = \\alpha A + \\beta I_2$.`,
 T(this.frac(-1, d), this.frac(t, d)),
-[T(this.frac(1, d), this.frac(-t, d)), T(this.frac(-1, d), this.frac(-t, d)), T(this.frac(t, d), this.frac(-1, d)), T(-1, t)],
+[[T(this.frac(1, d), this.frac(-t, d)), 'Les deux signes sont inversés : isoler d\'abord $\\det(A) I_2$ dans l\'égalité de Cayley-Hamilton.'], [T(this.frac(-1, d), this.frac(-t, d)), 'Le signe de $\\beta$ est à revoir : quand on isole $\\det(A) I_2$, le terme $-\\mathrm{Tr}(A) A$ change de membre, donc de signe.'], [T(this.frac(t, d), this.frac(-1, d)), 'Les deux coefficients sont échangés : après multiplication par $A^{-1}$, c\'est le terme en $A^2$ qui donne le terme en $A$.'], [T(-1, t), 'Il manque la division par $\\det(A)$ : cette combinaison est égale à $\\det(A)\\,A^{-1}$.']],
 'Cayley-Hamilton : $A^2 - \\mathrm{Tr}(A) A + \\det(A) I_2 = 0$.',
 'Factorise par $A$ : $A\\,(\\mathrm{Tr}(A) I_2 - A) = \\det(A) I_2$, puis divise par $\\det(A)$.',
 `$\\mathrm{Tr}(A) = ${t}$ et $\\det(A) = ${d}$, d'où $A(${this.poly([[t, 'I_2'], [-1, 'A']])}) = ${this.coefStr(d, 'I_2')}$ et $A^{-1} = ${this.poly([[this.frac(-1, d), 'A'], [this.frac(t, d), 'I_2']])}$.`,
@@ -451,7 +477,7 @@ return this.makeMcq('L2-RED2', 3, 'Degré du polynôme minimal',
 'Déterminer le polynôme minimal d\'une matrice triangulaire',
 `Soit $T = ${this._L2_pm(T)}$. Quel est le degré du polynôme minimal $\\pi_T$ ?`,
 `$\\deg \\pi_T = ${deg}$`,
-[1, 2, 3, 4].filter((x) => x !== deg).map((x) => `$\\deg \\pi_T = ${x}$`),
+[[1, 'Un polynôme minimal de degré $1$ signifierait que $T$ est un multiple de l\'identité : est-ce le cas ?'], [2, `Il faudrait que $${this._L23_sh('T', l, 'I_3')}${this._L23_sh('T', m, 'I_3')}$ soit la matrice nulle : effectuer ce produit.`], [3, 'C\'est le degré du polynôme caractéristique : un diviseur plus petit, qui a les mêmes racines, annule-t-il déjà $T$ ?'], [4, 'D\'après le théorème de Cayley-Hamilton, le polynôme minimal divise le polynôme caractéristique : quel est le degré de ce dernier ?']].filter(([x]) => x !== deg).map(([x, m]) => [`$\\deg \\pi_T = ${x}$`, m]),
 `$\\pi_T$ divise $\\chi_T(X) = ${this._L2_fx(l)}^2${this._L2_fx(m)}$ et a les mêmes racines.`,
 `Teste si $${this._L23_sh('T', l, 'I_3')}${this._L23_sh('T', m, 'I_3')} = 0$.`,
 `$\\pi_T$ est $${this._L2_fx(l)}${this._L2_fx(m)}$ ou $${this._L2_fx(l)}^2${this._L2_fx(m)}$. ${a === 0 ? `Ici $${this._L23_sh('T', l, 'I_3')}${this._L23_sh('T', m, 'I_3')} = 0$ (le bloc associé à $${l}$ est scalaire), donc $\\pi_T = ${this._L2_fx(l)}${this._L2_fx(m)}$, de degré $2$ : $T$ est diagonalisable.` : `Le produit $${this._L23_sh('T', l, 'I_3')}${this._L23_sh('T', m, 'I_3')}$ a pour coefficient $(1, 2)$ la valeur $${a} \\times ${this.paren(l - m)} \\neq 0$, donc $\\pi_T = \\chi_T$, de degré $3$ : $T$ n'est pas diagonalisable.`}`
@@ -558,7 +584,10 @@ const dim = parts.reduce((x, y) => x + y * y, 0);
 const chi = vals.map((v, i) => `${v === 0 ? 'X' : `(X ${U.formatSign(-v)})`}${parts[i] > 1 ? `^{${parts[i]}}` : ''}`).join('');
 return ask(id, t, 'Dimension du commutant', 'Étudier les endomorphismes qui commutent',
 r`Soit $A \in \mathcal{M}_{${n}}(\mathbb{C})$ une matrice **diagonalisable** de polynôme caractéristique $${chi}$. Quelle est la dimension du sous-espace $\{M : AM = MA\}$ ?`,
-`$${dim}$`, [`$${n}$`, `$${s}$`, `$${n * n}$`, `$${dim + 2}$`],
+`$${dim}$`, [[`$${n}$`, r`C'est le minimum possible, atteint quand les valeurs propres sont toutes simples. Est-ce le cas ici ?`],
+[`$${s}$`, r`C'est la dimension de l'espace des polynômes en $A$. D'autres matrices commutent avec $A$.`],
+[`$${n * n}$`, r`Toutes les matrices ne commutent avec $A$ que si $A$ est une homothétie. Ici, $A$ a plusieurs valeurs propres.`],
+[`$${n * n - dim}$`, r`C'est le nombre de coefficients situés hors des blocs diagonaux, dans une base de vecteurs propres : ceux-là doivent être nuls.`]],
 r`$M$ commute avec $A$ si et seulement si $M$ laisse stable chaque sous-espace propre de $A$.`,
 r`Dans une base de vecteurs propres, $M$ est diagonale par blocs ; la taille des blocs est donnée par les multiplicités.`,
 r`Dans une base de vecteurs propres, $M$ est diagonale par blocs, de tailles les multiplicités $${parts.join(', ')}$. La dimension vaut $${parts.map((p) => `${p}^2`).join(' + ')} = ${dim}$.`, dim);
@@ -669,17 +698,20 @@ const SKIPPED = {};
 const VOUS_SURS = {
 fais: 'faites', refais: 'refaites', écris: 'écrivez', réécris: 'réécrivez', décris: 'décrivez', résous: 'résolvez', construis: 'construisez',
 reconnais: 'reconnaissez', soustrais: 'soustrayez', choisis: 'choisissez', descends: 'descendez', déduis: 'déduisez', réduis: 'réduisez',
-prends: 'prenez', mets: 'mettez', lis: 'lisez', retiens: 'retenez', dois: 'devez', peux: 'pouvez', obtiens: 'obtenez', tu: 'vous'
+prends: 'prenez', mets: 'mettez', lis: 'lisez', retiens: 'retenez', dois: 'devez', peux: 'pouvez', obtiens: 'obtenez', tu: 'vous',
+reprends: 'reprenez', relis: 'relisez', pars: 'partez', comprends: 'comprenez', vois: 'voyez', sais: 'savez', viens: 'venez', perds: 'perdez', remets: 'remettez', as: 'avez',
+ta: 'votre', ton: 'votre', tes: 'vos', toi: 'vous'
 };
 const VOUS_VERBES = Object.assign({
 essaie: 'essayez', complète: 'complétez', intègre: 'intégrez', procède: 'procédez', considère: 'considérez', sépare: 'séparez', repère: 'repérez'
 }, ...('calcule cherche commence développe utilise remplace décompose pose compte factorise divise multiplie identifie passe compare annule isole diagonalise '
 + 'étudie majore minore applique compose pense note exploite vérifie change élimine ajoute reporte trigonalise dérive additionne dresse teste regroupe '
-+ 'détermine traite regarde contrôle montre relie recommence oublie trouve simplifie').split(' ').map((v) => ({ [v]: `${v}z` })));
++ 'détermine traite regarde contrôle montre relie recommence oublie trouve simplifie recalcule recopie place garde évalue dessine trace résume rappelle distingue raisonne normalise').split(' ').map((v) => ({ [v]: `${v}z` })));
 const SUJETS = new Set('on il elle ils elles qui je nous vous ce cela ça'.split(' '));
 function vouvoyer(text) {
 const kept = [];
-const s = String(text).replace(/-tu(?!\p{L})/gu, '-vous').replace(/(^|[^\p{L}])as-vous/gu, '$1avez-vous').replace(/```[\s\S]*?```|`[^`\n]+`|\$\$[\s\S]+?\$\$|\$[^$]+?\$|<[^>]+>/g, (m) => `\uE000${kept.push(m) - 1}\uE001`);
+const s = String(text).replace(/-tu(?!\p{L})/gu, '-vous').replace(/(^|[^\p{L}])(as|es|\p{L}+es)-vous/giu, (m, a, v) => `${a}${/^as$/i.test(v) ? (v[0] === 'A' ? 'Avez' : 'avez') : /^es$/i.test(v) ? 'êtes' : v.replace(/es$/, 'ez')}-vous`)
+.replace(/(^|[^\p{L}])(tu (?:(?:ne|le|la|les|l'|n'|y|en) ?)*)(\p{L}+)es(?!\p{L})/giu, '$1$2$3ez').replace(/```[\s\S]*?```|`[^`\n]+`|\$\$[\s\S]+?\$\$|\$[^$]+?\$|<[^>]+>/g, (m) => `\uE000${kept.push(m) - 1}\uE001`);
 let start = true, link = 0, imperative = false, subject = false;
 const out = s.replace(/[\p{L}]+|\uE000\d+\uE001|[^\p{L}\uE000]+/gu, (tok) => {
 if (!/^\p{L}/u.test(tok)) {
@@ -711,6 +743,7 @@ const notation = NOTATIONS[chapterId];
 if (notation) {
 const conv = (x) => (typeof x === 'string' ? x.replace(/\$[^$]+\$/g, notation) : Array.isArray(x) ? x.map(conv) : x);
 ['statement', 'hint1', 'hint2', 'solution', 'answer', 'options', 'explanations'].forEach((k) => { if (q[k]) q[k] = conv(q[k]); });
+if (q.fautes) q.fautes = q.fautes.map((x) => ({ ...x, a: conv(x.a), m: conv(x.m) }));
 }
 ['statement', 'hint1', 'hint2', 'solution'].forEach((k) => {
 if (typeof q[k] !== 'string') return;
@@ -719,6 +752,7 @@ if (chapterId === 'agreg-08') {
 q[k] = q[k].replace(/\\,\{\}\^\{t\}\s*u/g, '\\,u^{\\mathsf T}').replace(/(signature[^.]{0,20}\(\d), (\d\))/gi, '$1 ; $2');
 }
 });
+if (q.fautes) q.fautes = q.fautes.map((x) => ({ ...x, m: vouvoyer(x.m) }));
 return q;
 }
 const STATIC_SHARE = { 1: 0.35, 2: 0.35, 3: 0.45, 4: 0.6 };
@@ -753,4 +787,4 @@ return api._agregGenerate(id, tier);
 });
 Object.assign(window.MathsGenerators, api);
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["agreg-02"] = "7a67ca";
+(window.MathsChapitres = window.MathsChapitres || {})["agreg-02"] = "a050aa";

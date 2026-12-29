@@ -19,13 +19,20 @@ const F = (x) => R.add(R.add(R.Q(al * x ** 3, 3), R.Q(be * x * x, 2)), R.Q(ga * 
 const val = R.sub(F(q), F(p));
 const f = this.poly([[al, 'x^2'], [be, 'x'], [ga, '']]);
 const Fs = this.poly([[R.s(R.Q(al, 3)), 'x^3'], [R.s(R.Q(be, 2)), 'x^2'], [ga, 'x']]);
-const wrong1 = R.add(R.sub(F(q), F(p)), R.Q(al * (q - p)));
+const fx = (x) => al * x * x + be * x + ga;
 return this.makeMcq(
 'L1-INT', 1, "Intégrale d'un polynôme",
 'Calculer une intégrale à l\'aide d\'une primitive',
 `Calculer $I = \\displaystyle\\int_{${p}}^{${q}} (${f}) \\, dx$.`,
 I(R.s(val)),
-[I(R.s(R.add(F(q), F(p)))), I(R.s(R.sub(F(p), F(q)))), I(R.s(wrong1)), I(R.s(R.add(val, R.Q(1)))), I(R.s(R.sub(val, R.Q(1)))), I(R.s(R.add(val, R.Q(be * (q - p), 2))))],
+[
+[I(R.s(R.add(F(q), F(p)))), `C'est $F(${q}) + F(${p})$, où $F$ est une primitive. Quelle opération relie ces deux valeurs dans une intégrale ?`],
+[I(R.s(R.sub(F(p), F(q)))), "Les bornes ont été prises dans l'ordre inverse. Quelle valeur de la primitive vient en premier ?"],
+[I(R.s(R.add(val, R.Q(2 * al * (q ** 3 - p ** 3), 3)))), "Vérifie la primitive du terme en $x^2$ : dérive-la pour retrouver l'intégrande. Une division manque."],
+[I(R.s(R.Q(fx(q) - fx(p)))), `Tu as calculé $f(${q}) - f(${p})$ avec la fonction à intégrer. Il faut d'abord en chercher une primitive.`],
+[I(R.s(R.add(val, R.Q(1)))), "La méthode est peut-être bonne : recalcule la primitive à chaque borne, en faisant attention aux signes et aux fractions."],
+[I(R.s(R.add(val, R.Q(be * (q * q - p * p), 2)))), "Vérifie la primitive du terme en $x$ : dérive-la pour retrouver l'intégrande. Une division manque."]
+],
 'Détermine une primitive $F$ de l\'intégrande.',
 `Prends la primitive $F : x \\mapsto ${Fs}$, puis calcule $F(${q}) - F(${p})$.`,
 `$I = \\left[${Fs}\\right]_{${p}}^{${q}} = ${R.s(F(q))}${F(p)[0] === 0 ? '' : ` - ${this.paren(R.s(F(p)))} = ${R.s(val)}`}$.`
@@ -42,7 +49,12 @@ return this.makeMcq(
 'Utiliser les primitives de $\\sin(kx)$ et $\\cos(kx)$',
 `Calculer $I = \\displaystyle\\int_0^{${up}} ${fn} \\, dx$.`,
 I(R.s(val)),
-[I(R.s(R.mul(val, R.Q(k * k)))), I(R.s(R.neg(val))), I('0'), I(R.s(R.mul(val, R.Q(1, 2))))],
+[
+[I(R.s(R.mul(val, R.Q(k * k)))), `Dérive ta primitive : le facteur $${k}$ de $${arg(k)}$ doit se simplifier, et non s'ajouter.`],
+[I(R.s(R.neg(val))), "La fonction est positive sur cet intervalle : quel est le signe de son intégrale ?"],
+[I('0'), "La fonction est positive sur cet intervalle et n'y est pas toujours nulle : son intégrale peut-elle être nulle ?"],
+[I(R.s(R.mul(val, R.Q(1, 2)))), isSin ? "Une seule borne semble comptée : que vaut la primitive en $0$ ?" : `Le facteur de la primitive vient de $${arg(k)}$, pas de la borne $${up}$.`]
+],
 isSin ? `Une primitive de $${fn}$ est $-\\frac{1}{${k}}\\cos(${arg(k)})$.`.replace('\\frac{1}{1}', '') : `Une primitive de $${fn}$ est $\\frac{1}{${k}}\\sin(${arg(k)})$.`.replace('\\frac{1}{1}', ''),
 'Évalue la primitive aux deux bornes.',
 isSin
@@ -58,8 +70,13 @@ return this.makeMcq(
 'Utiliser la primitive $\\ln|x|$',
 `Calculer $I = \\displaystyle\\int_1^{${N}} \\frac{${a}}{x} \\, dx$.`,
 I(this.coefStr(a, lnN)),
-[[I(`${this.frac(a, N)}`), a / N], [I(this.coefStr(a + 1, lnN)), (a + 1) * Math.log(N)], [I(`${a * (N - 1)}`), a * (N - 1)], [I(`\\ln(${a * N})`), Math.log(a * N)]]
-.filter(([, v]) => Math.abs(v - a * Math.log(N)) > 1e-9).map(([x]) => x),
+[
+[I(`${this.frac(a, N)}`), a / N, `C'est la valeur de la fonction en $${N}$, pas une intégrale. Quelle est une primitive de $\\frac{1}{x}$ ?`],
+[I(this.coefStr(a + 1, lnN)), (a + 1) * Math.log(N), `Le numérateur $${a}$ sort de l'intégrale sans changer. D'où viendrait un autre facteur ?`],
+[I(`${a * (N - 1)}`), a * (N - 1), `C'est l'intégrale de la constante $${a}$ : le dénominateur $x$ a disparu.`],
+[I(`\\ln(${a * N})`), Math.log(a * N), 'Un facteur placé devant une intégrale multiplie le résultat. Peut-il entrer tel quel dans le logarithme ?']
+]
+.filter(([, v]) => Math.abs(v - a * Math.log(N)) > 1e-9).map(([x, , m]) => [x, m]),
 'Une primitive de $\\frac{1}{x}$ sur $]0 ; +\\infty[$ est $\\ln x$.',
 'Pense à $\\ln 1 = 0$.',
 `$I = ${a === 1 ? '' : a}\\left[\\ln x\\right]_1^{${N}} = ${a === 1 ? '' : a}(\\ln ${N} - \\ln 1) = ${this.coefStr(a, lnN)}$.`
@@ -79,10 +96,10 @@ return this._L1x(this.makeMcq(
 `Déterminer une primitive sur $]0 ; +\\infty[$ de $f(x) = ${xn}\\ln x$.`,
 ans,
 [
-`$${this.poly([[this.frac(1, m), `x^{${m}}\\ln x`], [this.frac(1, m * m), `x^{${m}}`]]).replace(/\^\{(\d)\}/g, '^$1')}${C}$`,
-`$${this.poly([[this.frac(1, m), `x^{${m}}\\ln x`], [this.frac(-1, m), `x^{${m}}`]]).replace(/\^\{(\d)\}/g, '^$1')}${C}$`,
-`$${this.poly([[n, `${n === 1 ? '' : n === 2 ? 'x' : `x^${n - 1}`}\\ln x`], [1, n === 1 ? '' : n === 2 ? 'x' : `x^${n - 1}`]])}${C}$`,
-`$${this.poly([[this.frac(1, m), `x^{${m}}`], [-1, 'x']]).replace(/\^\{(\d)\}/g, '^$1')}${C}$`
+[`$${this.poly([[this.frac(1, m), `x^{${m}}\\ln x`], [this.frac(1, m * m), `x^{${m}}`]]).replace(/\^\{(\d)\}/g, '^$1')}${C}$`, "Dérive cette expression : les termes sans logarithme se compensent-ils ? Reprends la formule $\\int uv' = uv - \\int u'v$."],
+[`$${this.poly([[this.frac(1, m), `x^{${m}}\\ln x`], [this.frac(-1, m), `x^{${m}}`]]).replace(/\^\{(\d)\}/g, '^$1')}${C}$`, "Le terme avec le logarithme est juste. Pour l'autre, il reste une puissance de $x$ à intégrer : une division manque."],
+[`$${this.poly([[n, `${n === 1 ? '' : n === 2 ? 'x' : `x^${n - 1}`}\\ln x`], [1, n === 1 ? '' : n === 2 ? 'x' : `x^${n - 1}`]])}${C}$`, "Tu as dérivé $f$. On cherche au contraire une fonction dont la dérivée est $f$."],
+[`$${this.poly([[this.frac(1, m), `x^{${m}}`], [-1, 'x']]).replace(/\^\{(\d)\}/g, '^$1')}${C}$`, "Dérive cette expression : le logarithme de $f$ n'apparaît pas. Choisis $u(x) = \\ln x$ dans l'intégration par parties."]
 ],
 `Pose $u(x) = \\ln x$ et $v'(x) = ${xn}$, donc $u'(x) = \\frac{1}{x}$ et $v(x) = \\frac{x^${m}}{${m}}$.`,
 '$\\int u v\' = uv - \\int u\' v$.',
@@ -103,19 +120,43 @@ const e = `e^{${arg(a)}}`;
 const P = (c1, c0) => { const inn = this.poly([[c1, 'x'], [c0, '']]); return `${/ /.test(inn) ? `\\left(${inn}\\right)` : inn}${e}${C}`; };
 const xb = this.poly([[1, 'x'], [b, '']]);
 ans = `$${P(ia, this.frac(a * b - 1, a * a))}$`;
-d = [`$${P(ia, this.frac(a * b + 1, a * a))}$`, `$${P(ia, this.frac(b - 1, a))}$`, `$${P(a, a * b - 1)}$`, `$${P(1, this.frac(a * b - 1, a))}$`, `$${P(ia, this.frac(-1, a * a))}$`, `$${P(1, b)}$`, `$${P(ia, this.frac(b, a))}$`];
+d = [
+[`$${P(ia, this.frac(a * b + 1, a * a))}$`, "Reprends la formule : $\\int u'v$ se retranche de $uv$. Dérive ta réponse pour vérifier."],
+[`$${P(ia, this.frac(b - 1, a))}$`, `L'exponentielle est intégrée deux fois : une fois pour $v$, une autre dans $\\int u'v$. Le facteur dû à $${arg(a)}$ manque la seconde fois.`],
+[`$${P(a, a * b - 1)}$`, `Tu as pris pour $v$ la dérivée de $${e}$. Il en faut une primitive.`],
+[`$${P(1, this.frac(a * b - 1, a))}$`, "Dérive ta réponse : tu retrouves $f$ à un facteur près. D'où vient-il ?"],
+[`$${P(ia, this.frac(-1, a * a))}$`, `Le terme constant de $u(x) = ${xb}$ s'est perdu en route. Développe $uv$ en entier.`],
+[`$${P(1, b)}$`, "C'est la fonction $f$ elle-même, à une constante près. Sa dérivée est-elle $f$ ?"],
+[`$${P(ia, this.frac(b, a))}$`, "C'est seulement le produit $uv$. Il reste à retrancher $\\int u'v$."]
+];
 uv = `$u(x) = ${xb}$ et $v'(x) = ${e}$, donc $u'(x) = 1$ et $v(x) = ${this.coefStr(ia, e)}$`;
 sol = `$\\int (${xb})${e} \\, dx = ${this.coefStr(ia, `(${xb})` + e)} - \\int ${this.coefStr(ia, e)} \\, dx = ${ans.slice(1, -1)}$`;
 } else if (fam === 'xcos') {
 const s = `\\sin(${arg(a)})`; const c = `\\cos(${arg(a)})`;
 ans = `$${this.poly([[ik, 'x' + s], [ik2, c]])}${C}$`;
-d = [`$${this.poly([[nik, 'x' + s], [ik2, c]])}${C}$`, `$${this.poly([[ik2, 'x' + c], [nik, s]])}${C}$`, `$${this.poly([[ik, 'x' + c], [ik2, s]])}${C}$`, `$${this.poly([[ik2, 'x' + s], [ik, c]])}${C}$`, `$${this.poly([[ik, 'x' + s], [nik2, c]])}${C}$`, `$${this.poly([[ik, 'x' + s], [ik, c]])}${C}$`, `$${this.poly([[kk * a, 'x' + s], [kk, c]])}${C}$`];
+const xs = "Dérive le terme en $x\\cos$ de ta réponse : tu obtiens un terme en $x\\sin$, alors que $f$ contient $x\\cos$.";
+d = [
+[`$${this.poly([[nik, 'x' + s], [ik2, c]])}${C}$`, `Vérifie le signe de $v$ : quelle fonction a pour dérivée $${c}$ ?`],
+[`$${this.poly([[ik2, 'x' + c], [nik, s]])}${C}$`, xs],
+[`$${this.poly([[ik, 'x' + c], [ik2, s]])}${C}$`, xs],
+[`$${this.poly([[ik2, 'x' + s], [ik, c]])}${C}$`, "Les deux coefficients sont échangés : lequel des deux termes demande deux intégrations successives ?"],
+[`$${this.poly([[ik, 'x' + s], [nik2, c]])}${C}$`, "Vérifie le signe du second terme : on retranche $\\int u'v$, et une primitive de $\\sin$ est $-\\cos$."],
+[`$${this.poly([[ik, 'x' + s], [ik, c]])}${C}$`, "Le second terme demande une intégration de plus, donc une division de plus. Dérive ta réponse pour le voir."],
+[`$${this.poly([[kk * a, 'x' + s], [kk, c]])}${C}$`, `Dérive ta réponse : le facteur $${a}$ de $${arg(a)}$ doit se simplifier, et non s'ajouter.`]
+];
 uv = `$u(x) = ${kx}$ et $v'(x) = ${c}$, donc $u'(x) = ${kk}$ et $v(x) = ${this.coefStr(ia, s)}$`;
 sol = `$\\int ${kx}${c} \\, dx = ${this.coefStr(ik, 'x' + s)} - \\int ${this.coefStr(ik, s)} \\, dx = ${ans.slice(1, -1)}$`;
 } else {
 const s = `\\sin(${arg(a)})`; const c = `\\cos(${arg(a)})`;
 ans = `$${this.poly([[nik, 'x' + c], [ik2, s]])}${C}$`;
-d = [`$${this.poly([[nik, 'x' + s], [ik2, c]])}${C}$`, `$${this.poly([[ik2, 'x' + c], [nik, s]])}${C}$`, `$${this.poly([[ik, 'x' + c], [ik2, s]])}${C}$`, `$${this.poly([[nik, 'x' + c], [nik2, s]])}${C}$`, `$${this.poly([[nik, 'x' + c], [ik, s]])}${C}$`, `$${this.poly([[-kk * a, 'x' + c], [kk, s]])}${C}$`];
+d = [
+[`$${this.poly([[nik, 'x' + s], [ik2, c]])}${C}$`, "Dérive le terme en $x\\sin$ de ta réponse : tu obtiens un terme en $x\\cos$, alors que $f$ contient $x\\sin$."],
+[`$${this.poly([[ik2, 'x' + c], [nik, s]])}${C}$`, "Dérive le terme en $x\\cos$ de ta réponse : retrouves-tu $f$, avec son signe et son coefficient ?"],
+[`$${this.poly([[ik, 'x' + c], [ik2, s]])}${C}$`, `Vérifie le signe de $v$ : quelle fonction a pour dérivée $${s}$ ?`],
+[`$${this.poly([[nik, 'x' + c], [nik2, s]])}${C}$`, "Vérifie le signe du second terme : on retranche $\\int u'v$, et $v$ porte déjà un signe moins."],
+[`$${this.poly([[nik, 'x' + c], [ik, s]])}${C}$`, "Le second terme demande une intégration de plus, donc une division de plus. Dérive ta réponse pour le voir."],
+[`$${this.poly([[-kk * a, 'x' + c], [kk, s]])}${C}$`, `Dérive ta réponse : le facteur $${a}$ de $${arg(a)}$ doit se simplifier, et non s'ajouter.`]
+];
 uv = `$u(x) = ${kx}$ et $v'(x) = ${s}$, donc $u'(x) = ${kk}$ et $v(x) = ${this.coefStr(this.frac(-1, a), c)}$`;
 sol = `$\\int ${kx}${s} \\, dx = ${this.coefStr(nik, 'x' + c)} + \\int ${this.coefStr(ik, c)} \\, dx = ${ans.slice(1, -1)}$`;
 }
@@ -154,7 +195,12 @@ return this._L1x(this.makeMcq(
 'Décomposer une fraction rationnelle pour l\'intégrer',
 `Déterminer les réels $a$ et $b$ tels que, pour tout $x \\notin \\{${p}, ${q}\\}$ : $\\dfrac{${num}}{${den}} = \\dfrac{a}{${this.poly([[1, 'x'], [-p, '']])}} + \\dfrac{b}{${this.poly([[1, 'x'], [-q, '']])}}$.`,
 AB(A, B),
-[AB(B, A), AB(R.neg(A), R.neg(B)), AB(R.Q(al * p + be), R.Q(al * q + be)), AB(A, R.neg(B))],
+[
+[AB(B, A), `Les deux valeurs sont échangées : $a$ est au-dessus de $${this.poly([[1, 'x'], [-p, '']])}$, il se calcule donc avec la valeur de $x$ qui annule ce facteur.`],
+[AB(R.neg(A), R.neg(B)), q === 0 ? `Vérifie le signe du quotient : le numérateur et l'autre facteur sont pris tous les deux en $x = ${p}$.` : `Vérifie le signe de l'autre facteur : que vaut $${this.poly([[1, 'x'], [-q, '']])}$ pour $x = ${p}$ ?`],
+[AB(R.Q(al * p + be), R.Q(al * q + be)), "Ce sont les valeurs du numérateur. Il faut encore les diviser par la valeur de l'autre facteur."],
+[AB(A, R.neg(B)), p === 0 ? `La valeur de $a$ est juste. Pour $b$, vérifie le signe du quotient : le numérateur et l'autre facteur sont pris tous les deux en $x = ${q}$.` : `La valeur de $a$ est juste. Pour $b$, que vaut $${this.poly([[1, 'x'], [-p, '']])}$ quand $x = ${q}$ ? Attention au signe.`]
+],
 `Multiplie par $${this._L1fac(p, 'x')}$ puis évalue en $x = ${p}$ pour obtenir $a$.`,
 `De même, multiplie par $${this._L1fac(q, 'x')}$ et évalue en $x = ${q}$.`,
 `$a = \\left.\\dfrac{${num}}{${this.poly([[1, 'x'], [-q, '']])}}\\right|_{x = ${p}} = \\dfrac{${al * p + be}}{${p} - ${this.paren(q)}} = ${R.s(A)}$ et $b = \\left.\\dfrac{${num}}{${this.poly([[1, 'x'], [-p, '']])}}\\right|_{x = ${q}} = \\dfrac{${al * q + be}}{${q} - ${this.paren(p)}} = ${R.s(B)}$. On en déduit une primitive $${this.coefStr(R.s(A), `\\ln|${this.poly([[1, 'x'], [-p, '']])}|`)} ${B[0] < 0 ? '-' : '+'} ${this.coefStr(R.s([Math.abs(B[0]), B[1]]), `\\ln|${this.poly([[1, 'x'], [-q, '']])}|`)}$.`
@@ -175,10 +221,16 @@ return this.makeMcq(
 'Reconnaître une forme $\\frac{u\'}{u}$',
 `Calculer $I = \\displaystyle\\int_0^{${k}} \\frac{${m === 1 ? '' : m}x}{x^2 + ${c}} \\, dx$.`,
 ans,
-[[m, top / c, I(this.coefStr(m, lnr))], [m / 2, top, I(this.coefStr(coef, `\\ln(${top})`))], [m / 2, k * k, I(this.coefStr(coef, `\\ln(${k * k})`))], [m / 4, top / c, I(this.coefStr(this.frac(m, 4), lnr))], [m / 2, c / top, I(`-${this.coefStr(coef, lnr)}`)]]
-.map(([q, x, s]) => [q * Math.log(x), s])
+[
+[m, top / c, I(this.coefStr(m, lnr)), "Avec $du = 2x \\, dx$, que devient $x \\, dx$ ? Un facteur a été oublié."],
+[m / 2, top, I(this.coefStr(coef, `\\ln(${top})`)), `La borne $x = 0$ compte aussi : que vaut $\\ln(x^2 + ${c})$ en $0$ ?`],
+[m / 2, k * k, I(this.coefStr(coef, `\\ln(${k * k})`)), `La constante $${c}$ a disparu : c'est $x^2 + ${c}$ qui se trouve dans le logarithme, aux deux bornes.`],
+[m / 4, top / c, I(this.coefStr(this.frac(m, 4), lnr)), "Le facteur $\\frac{1}{2}$ qui vient de $du = 2x \\, dx$ ne doit intervenir qu'une fois."],
+[m / 2, c / top, I(`-${this.coefStr(coef, lnr)}`), "La fonction à intégrer est positive sur cet intervalle : quel est le signe de l'intégrale ?"]
+]
+.map(([q, x, s, msg]) => [q * Math.log(x), s, msg])
 .filter(([v], i, l) => Math.abs(v - m / 2 * Math.log(top / c)) > 1e-9 && l.findIndex(([w]) => Math.abs(w - v) < 1e-9) === i)
-.map(([, s]) => s),
+.map(([, s, msg]) => [s, msg]),
 `Pose $u = x^2 + ${c}$, donc $du = 2x \\, dx$.`,
 `$\\frac{${m === 1 ? '' : m}x}{x^2 + ${c}} = ${coef === '1' ? '' : coef} \\cdot \\frac{2x}{x^2 + ${c}}$.`,
 `Avec $u = x^2 + ${c}$ ($du = 2x \\, dx$), l'intégrande est $${coef === '1' ? '' : coef} \\cdot \\frac{u'}{u}$ : $I = ${coef === '1' ? '' : coef}\\left[\\ln(x^2 + ${c})\\right]_0^{${k}} = ${coef === '1' ? '' : coef}\\left(\\ln ${top} - \\ln ${c}\\right) = ${this.coefStr(coef, lnr)}$.`
@@ -224,7 +276,13 @@ return this.makeMcq(
 'Reconnaître une somme de Riemann sur $[0 ; a]$',
 `Déterminer $\\ell = \\lim\\limits_{n \\to +\\infty} \\displaystyle\\sum_{k=1}^{${a === 1 ? 'n' : a + 'n'}} \\frac{1}{n + k}$.`,
 L(`\\ln(${a + 1})`),
-[L(a === 1 ? '\\frac{1}{2}' : `\\ln(${a})`), L(`${a}`), L('0'), L(`\\ln(${a + 2})`), L('+\\infty')],
+[
+a === 1 ? [L('\\frac{1}{2}'), "C'est $n$ fois le plus petit terme de la somme : une valeur qu'elle dépasse dès que $n \\geq 2$, pas sa limite."] : [L(`\\ln(${a})`), "Évalue la primitive de $\\frac{1}{1 + x}$ à la borne supérieure, sans oublier le $1$."],
+[L(`${a}`), `C'est la longueur de l'intervalle $[0 ; ${a}]$. Cela suppose que la fonction $\\frac{1}{1 + x}$ reste égale à $1$.`],
+[L('0'), "Chaque terme tend vers $0$, mais il y en a de plus en plus. Cherche une somme de Riemann."],
+[L(`\\ln(${a + 2})`), "Vérifie la borne supérieure : que vaut $\\frac{k}{n}$ pour la dernière valeur de $k$ ?"],
+[L('+\\infty'), `Chaque terme est inférieur à $\\frac{1}{n}$, et il y en a ${a === 1 ? '$n$' : `$${a}n$`} : la somme peut-elle dépasser $${a}$ ?`]
+],
 'Factorise par $n$ au dénominateur : $\\frac{1}{n + k} = \\frac{1}{n} \\cdot \\frac{1}{1 + k/n}$.',
 `C'est une somme de Riemann de $x \\mapsto \\frac{1}{1 + x}$ sur $[0 ; ${a}]$, de pas $\\frac{1}{n}$.`,
 `$\\sum_{k=1}^{${a === 1 ? 'n' : a + 'n'}} \\frac{1}{n} \\cdot \\frac{1}{1 + \\frac{k}{n}} \\to \\int_0^{${a}} \\frac{dx}{1 + x} = \\ln(${a + 1})$.`
@@ -238,7 +296,12 @@ return this.makeMcq(
 'Identifier la fonction intégrée dans une somme de Riemann',
 `Déterminer $\\ell = \\lim\\limits_{n \\to +\\infty} \\displaystyle\\sum_{k=1}^{n} \\frac{n}{n^2 + ${a === 1 ? '' : a * a}k^2}$.`,
 L(ans),
-[L(a === 1 ? '\\frac{\\pi}{2}' : `\\arctan(${a})`), L(a === 1 ? '\\ln(2)' : `\\frac{\\pi}{${4 * a}}`), L('1'), L(`\\frac{1}{${a * a + 1}}`)],
+[
+a === 1 ? [L('\\frac{\\pi}{2}'), "C'est la limite de $\\arctan$ en $+\\infty$. Ici, $\\frac{k}{n}$ reste entre $0$ et $1$."] : [L(`\\arctan(${a})`), `Dérive $\\arctan(${arg(a)})$ : retrouves-tu exactement la fonction à intégrer ? Un facteur manque.`],
+a === 1 ? [L('\\ln(2)'), "C'est l'intégrale de $\\frac{1}{1 + x}$ sur $[0 ; 1]$. Regarde la puissance de $\\frac{k}{n}$ au dénominateur."] : [L(`\\frac{\\pi}{${4 * a}}`), `Le facteur est juste, mais $\\frac{\\pi}{4}$ est la valeur de $\\arctan(1)$. Que vaut $${arg(a)}$ à la borne $x = 1$ ?`],
+[L('1'), "Cela suppose que chaque terme vaut $\\frac{1}{n}$. Or les termes diminuent quand $k$ augmente."],
+[L(`\\frac{1}{${a * a + 1}}`), "C'est $n$ fois le dernier terme, le plus petit : une valeur que la somme dépasse dès que $n \\geq 2$, pas sa limite."]
+],
 'Écris $\\frac{n}{n^2 + c k^2} = \\frac{1}{n} \\cdot \\frac{1}{1 + c(k/n)^2}$.',
 `Primitive : $\\int \\frac{dx}{1 + ${a === 1 ? '' : a * a}x^2} = ${a === 1 ? '' : `\\frac{1}{${a}}`}\\arctan(${arg(a)})$.`,
 `$\\sum_{k=1}^{n} \\frac{1}{n} \\cdot \\frac{1}{1 + ${a === 1 ? '' : a * a}\\left(\\frac{k}{n}\\right)^2} \\to \\int_0^1 \\frac{dx}{1 + ${a === 1 ? '' : a * a}x^2} = ${ans}$.`
@@ -247,7 +310,15 @@ L(ans),
 const a = this.randChoice([-6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6]);
 const ea = a === 1 ? 'e' : `e^{${a}}`;
 const good = a === 1 ? 'e - 1' : a === -1 ? '1 - e^{-1}' : a > 0 ? `\\frac{e^{${a}} - 1}{${a}}` : `\\frac{1 - e^{${a}}}{${-a}}`;
-const dists = [L(ea), L('1'), L(`${ea} + 1`), L(a === 1 ? '\\frac{e}{2}' : a > 0 ? `\\frac{${ea} + 1}{${a}}` : a === -1 ? 'e - 1' : `\\frac{e^{${-a}} - 1}{${-a}}`), L(a === 1 ? 'e' : `${ea} - 1`)];
+const dists = [
+[L(ea), `C'est la valeur de $e^{${arg(a)}}$ en $x = 1$. Il faut l'intégrale de cette fonction sur $[0 ; 1]$, donc une primitive prise aux deux bornes.`],
+[L('1'), `C'est la valeur de $e^{${arg(a)}}$ en $x = 0$. Or la fonction varie sur $[0 ; 1]$ : la limite est son intégrale.`],
+[L(`${ea} + 1`), "Dans une intégrale, on retranche la valeur de la primitive en $0$, on ne l'ajoute pas." + (a === 1 ? '' : ' Vérifie aussi la primitive.')],
+a === 1 ? [L('\\frac{e}{2}'), "Une primitive de $e^x$ est $e^x$ : d'où viendrait un facteur $\\frac{1}{2}$ ? N'oublie pas la borne $0$."]
+: a > 0 ? [L(`\\frac{${ea} + 1}{${a}}`), "La primitive est juste, mais on retranche sa valeur en $0$, on ne l'ajoute pas."]
+: [L(a === -1 ? 'e - 1' : `\\frac{e^{${-a}} - 1}{${-a}}`), `C'est le résultat obtenu avec $e^{${arg(-a)}}$. Vérifie le signe de l'exposant.`],
+[L(a === 1 ? 'e' : `${ea} - 1`), `Dérive $e^{${arg(a)}}$ : ce n'est pas encore une primitive de la fonction à intégrer. Quel facteur manque ?`]
+];
 return this.makeMcq(
 'L1-INT', 4, 'Somme de Riemann et exponentielle',
 'Calculer la limite d\'une somme de Riemann',
@@ -296,7 +367,7 @@ return this.makeMcq('L2-ING', 2, 'Intégrale généralisée avec exponentielle',
 'Calculer $\\int_0^{+\\infty} x^n e^{-ax} \\, dx$ par intégrations par parties',
 `Calculer $I = \\int_0^{+\\infty} ${integrand} \\, dx$.`,
 `$I = ${ans}$`,
-[this.frac(fact, a ** n), this.frac(1, a ** (n + 1)), this.frac(fact * a, 1), this.frac(n + 1, a ** (n + 1)), this.frac(fact, a ** (n + 2))].map((x) => `$I = ${x}$`),
+[[this.frac(fact, a ** n), `Il manque un facteur $\\frac{1}{${a}}$ : chaque intégration de l'exponentielle en fournit un, y compris la toute dernière.`], [this.frac(1, a ** (n + 1)), `La puissance de $${a}$ est bonne, mais dériver $x^${n}$ à chaque intégration par parties fait sortir des facteurs qui ont disparu ici.`], [this.frac(fact * a, 1), `Plus le coefficient de $-x$ dans l'exponentielle est grand, plus l'intégrale est petite : ce nombre doit donc diviser, pas multiplier.`], [this.frac(n + 1, a ** (n + 1)), n === 1 ? 'Dériver $x$ une seule fois donne le facteur $1$ : d\'où viendrait le nombre $2$ ?' : `Les dérivations successives de $x^{${n}}$ font sortir les facteurs $${n}$, puis $${n - 1}$, etc. Le nombre $${n + 1}$, utilisé ici, n'en fait pas partie.`], [this.frac(fact, a ** (n + 2)), `Il y a un facteur $\\frac{1}{${a}}$ de trop. Contrôle sur un cas simple : que vaut l'intégrale de l'exponentielle seule ?`], ...(a === 1 ? [['+\\infty', `Un intervalle infini ne donne pas toujours une intégrale infinie : comment l'exponentielle se comporte-t-elle en $+\\infty$ face aux puissances de $x$ ?`], ['0', `La fonction intégrée est strictement positive sur $]0 ; +\\infty[$ : son intégrale peut-elle être nulle ?`], [`-${ans}`, `La fonction intégrée est positive, donc son intégrale aussi. Revoir le signe de la primitive de l'exponentielle.`]] : [])].map(([x, m]) => [`$I = ${x}$`, m]),
 n === 0 ? `Une primitive de $${ex}$ est $${a === 1 ? '-' : this.frac(-1, a)}${ex}$.` : 'Intègre par parties en dérivant la puissance de $x$ (les termes de bord sont nuls).',
 '$\\int_0^{+\\infty} x^n e^{-ax} \\, dx = \\frac{n!}{a^{n+1}}$ (récurrence sur $n$).',
 `Par ${n === 0 ? 'calcul direct' : `$${n}$ intégration${n > 1 ? 's' : ''} par parties`}, $I = \\frac{${n}!}{${a}^{${n + 1}}} = ${ans}$.`.replace(`^{1}`, '')
@@ -318,7 +389,7 @@ const kind = d >= 2 ? 'conv' : 'div';
 return this.makeMcq('L2-ING', 3, 'Nature d\'une intégrale généralisée',
 'Utiliser le critère d\'équivalence pour les fonctions positives',
 `Quelle est la nature de $\\int_1^{+\\infty} f(x) \\, dx$ avec $f(x) = \\frac{${numer}}{${this.pow('x', q)} + ${c}}$ ?`,
-S[kind], Object.keys(S).filter((k) => k !== kind && !(kind === 'div' && d === 0 && k === 'fake')).map((k) => S[k]),
+S[kind], Object.keys(S).filter((k) => k !== kind && !(kind === 'div' && d === 0 && k === 'fake')).map((k) => [S[k], { conv: 'L\'équivalent est juste. Reste à lire l\'exposant de $x$ au dénominateur ($0$ pour une constante) : dépasse-t-il strictement $1$ ?', div: 'L\'équivalent est juste. Reste à lire l\'exposant de $x$ au dénominateur et à le comparer à $1$ : de quel côté est-il ?', fake: 'Tendre vers $0$ ne suffit pas : $\\frac{1}{\\sqrt{x}}$ tend vers $0$ et son intégrale sur $[1 ; +\\infty[$ diverge. C\'est la vitesse de décroissance qui compte.', cont: 'La continuité garantit l\'intégrale sur chaque segment $[1 ; A]$, pas une limite finie quand $A \\to +\\infty$ : penser à une fonction constante.', nc: 'Aucune primitive n\'est nécessaire : pour une fonction positive, un équivalent simple en $+\\infty$ suffit à conclure.' }[k]]),
 '$f$ est continue et positive sur $[1 ; +\\infty[$ : cherche un équivalent en $+\\infty$.',
 '$\\int_1^{+\\infty} \\frac{dx}{x^{\\alpha}}$ converge si et seulement si $\\alpha > 1$.',
 `$f(x) \\sim ${eq}$ en $+\\infty$. ${d >= 2 ? `Exposant $${d} > 1$ : l'intégrale converge` : `Exposant $${d} \\leq 1$ : l'intégrale diverge`} (critère d'équivalence pour les fonctions positives).`
@@ -546,7 +617,7 @@ return this.makeMcq('L2-ING', 1, 'Intégrale impropre d\'une puissance',
 'Calculer une intégrale convergente sur $[a ; +\\infty[$',
 `Calculer $I = \\int_{${a}}^{+\\infty} \\frac{${c}}{(x + ${b})^{${k}}} \\, dx$.`,
 `$I = ${this.frac(num, den)}$`,
-[this.frac(c, k * (a + b) ** (k - 1)), this.frac(c, (k - 1) * (a + b) ** k), this.frac(c, (a + b) ** (k - 1)), this.frac(-num, den)].map((x) => `$I = ${x}$`),
+[[this.frac(c, k * (a + b) ** (k - 1)), 'Le facteur au dénominateur de la primitive est le nouvel exposant, en valeur absolue, et non l\'exposant de départ.'], [this.frac(c, (k - 1) * (a + b) ** k), 'La puissance n\'a pas changé : une primitive de $u^{-k}$ est proportionnelle à $u^{-k+1}$.'], [this.frac(c, (a + b) ** (k - 1)), 'La puissance est juste, mais le facteur $\\frac{1}{k - 1}$ de la primitive est oublié, où $k$ est l\'exposant du dénominateur.'], [this.frac(-num, den), 'La fonction intégrée est strictement positive : l\'intégrale ne peut pas être négative.'], ['0', 'La fonction intégrée est strictement positive : l\'intégrale ne peut pas être nulle.']].map(([x, m]) => [`$I = ${x}$`, m]),
 `Une primitive de $(x + ${b})^{-${k}}$ est $\\frac{(x + ${b})^{-${k - 1}}}{-${k - 1}}$.`.replace('{-1}}{-1}', '{-1}}{-1}'),
 'Calcule l\'intégrale sur $[a ; A]$, puis fais tendre $A$ vers $+\\infty$.',
 `$\\int_{${a}}^{A} \\frac{${c} \\, dx}{(x + ${b})^{${k}}} = ${c === k - 1 ? '' : this.frac(c, k - 1)}\\left(${this.frac(1, (a + b) ** (k - 1))} - \\frac{1}{${this.pow(`(A + ${b})`, k - 1)}}\\right) \\to ${this.frac(num, den)}$ quand $A \\to +\\infty$.`
@@ -577,7 +648,7 @@ return this.makeMcq('L2-ING', 2, 'Intégrale de polynôme × exponentielle',
 'Intégrer par parties sur $[0 ; +\\infty[$',
 `Calculer $I = \\int_0^{+\\infty} (${P}) ${ex} \\, dx$.`,
 `$I = ${this.frac(num, den)}$`,
-[this.frac(a + b * k + c * k * k, den), this.frac(2 * a + b + c, 1), this.frac(num, k * k), this.frac(-num, den)].map((x) => `$I = ${x}$`),
+[[this.frac(a + b * k + c * k * k, den), 'Le facteur $2! = 2$ du terme en $x^2$ est oublié : ce terme demande deux intégrations par parties.'], [this.frac(2 * a + b + c, 1), 'Le coefficient de l\'exponentielle n\'est pas pris en compte : chaque primitive de $e^{-kx}$ fait apparaître une division par $k$.'], [this.frac(num, k * k), 'Il manque une division par le coefficient de l\'exponentielle : $\\int_0^{+\\infty} e^{-kx} \\, dx = \\frac{1}{k}$.'], [this.frac(-num, den), 'Erreur de signe : la primitive de $e^{-kx}$ contient un signe moins, et la borne $0$ en apporte un second.'], [this.frac(c, k), c === 0 ? 'Une valeur nulle demanderait que les intégrales des termes du polynôme se compensent : calculer chacune d\'elles.' : 'Seul le terme constant est pris en compte : le reste du polynôme contribue aussi à l\'intégrale.'], [this.frac(2 * a - b * k + c * k * k, den), 'Erreur de signe sur le terme en $x$ : $x e^{-kx}$ est positif sur $[0 ; +\\infty[$, son intégrale aussi.']].map(([x, m]) => [`$I = ${x}$`, m]),
 'Utilise la linéarité et $\\int_0^{+\\infty} x^n e^{-kx} \\, dx = \\frac{n!}{k^{n+1}}$ (intégrations par parties successives).',
 'Les termes de bord des intégrations par parties sont nuls en $0$ (facteur $x$) ou en $+\\infty$ (croissances comparées), sauf le terme constant.',
 `$I = ${this.paren(a)} \\times ${this.frac(2, k ** 3)} + ${this.paren(b)} \\times ${this.frac(1, k ** 2)} + ${this.paren(c)} \\times ${this.frac(1, k)} = ${this.frac(num, den)}$.`
@@ -945,6 +1016,12 @@ const avecMessages = (q, faux, dit) => {
 if (q && Array.isArray(q.options)) q.explanations = q.options.map((o) => { const i = faux.indexOf(o); return i < 0 ? null : dit[i]; });
 return q;
 };
+const replis = (q, m) => {
+if (!q || !Array.isArray(q.options)) return q;
+const dits = (q.fautes || []).map((f) => f.a), reste = q.options.filter((o, i) => i !== q.correctIndex && !dits.includes(o));
+if (reste.length) q.fautes = (q.fautes || []).concat(reste.map((a) => ({ a, m })));
+return q;
+};
 const DEDICATED = {
 'veto-05'(t, id) {
 const expo = (e, q) => (q === 1 ? String(e) : `${e}/${q}`);
@@ -1039,9 +1116,9 @@ fracInput(1, dn));
 return Q(id, t, 'Comparaison : divergence', 'Conclure à la divergence par comparaison',
 `Quelle est la nature de $\\displaystyle\\int_1^{+\\infty} f(x)\\,dx$ avec $f(x) = \\dfrac{${num}}{${pw(a + 1)} + ${c}}$ ?`,
 `Elle diverge : $f(x) \\geq \\dfrac{1}{${1 + c}x}$ pour $x \\geq 1$ et $\\displaystyle\\int_1^A \\dfrac{dx}{x} = \\ln A \\to +\\infty$`,
-['Elle converge car $f(x) \\to 0$ en $+\\infty$',
-'Elle converge : $f(x) \\leq \\dfrac{1}{x}$ pour $x \\geq 1$ et $\\displaystyle\\int_1^A \\dfrac{dx}{x}$ a une limite finie',
-'Elle diverge car $f$ n\'est pas continue sur $[1 ; +\\infty[$'],
+[['Elle converge car $f(x) \\to 0$ en $+\\infty$', 'Tendre vers $0$ ne suffit pas : pense à $x \\mapsto \\dfrac{1}{x}$ sur $[1 ; +\\infty[$.'],
+['Elle converge : $f(x) \\leq \\dfrac{1}{x}$ pour $x \\geq 1$ et $\\displaystyle\\int_1^A \\dfrac{dx}{x}$ a une limite finie', 'La majoration est juste, mais une primitive de $\\dfrac{1}{x}$ est $\\ln x$ : que fait $\\ln A$ quand $A \\to +\\infty$ ?'],
+['Elle diverge car $f$ n\'est pas continue sur $[1 ; +\\infty[$', 'Pour $x \\geq 1$, le dénominateur est strictement positif : $f$ est-elle vraiment discontinue ? Cherche plutôt une comparaison en $+\\infty$.']],
 'Minorer $f$ par une fonction positive dont on sait calculer l\'intégrale sur $[1 ; A]$.',
 `Pour $x \\geq 1$, on a $${pw(a + 1)} + ${c} \\leq ${1 + c}${pw(a + 1)}$.`,
 `Pour $x \\geq 1$ : $${pw(a + 1)} + ${c} \\leq ${1 + c}${pw(a + 1)}$, donc $f(x) \\geq \\dfrac{1}{${1 + c}x} \\geq 0$. Or $\\displaystyle\\int_1^A \\dfrac{dx}{${1 + c}x} = \\dfrac{\\ln A}{${1 + c}} \\to +\\infty$ : par comparaison de fonctions positives, l'intégrale diverge.`, null);
@@ -1053,14 +1130,18 @@ const co = (k, s) => `${k === 1 ? '' : k}${s}`;
 const nT = co(p, pw(a)), dT = co(q, pw(a + d));
 const eqv = `\\dfrac{${P}}{${co(Qd, pw(d))}}`;
 const ans = fracTex(P, Qd * dn);
-return Q(id, t, 'Équivalent : démontrer la nature de la référence', 'Conclure par équivalence après avoir calculé une primitive',
+return replis(Q(id, t, 'Équivalent : démontrer la nature de la référence', 'Conclure par équivalence après avoir calculé une primitive',
 `On étudie $\\displaystyle\\int_1^{+\\infty} f(x)\\,dx$ avec $f(x) = \\dfrac{${co(p, pw(a))} + ${e}}{${co(q, pw(a + d))} + ${c}}$.\nDéterminer l'équivalent $g(x) = \\dfrac{k}{x^{\\alpha}}$ de $f(x)$ en $+\\infty$, puis calculer $\\displaystyle\\lim_{A \\to +\\infty} \\int_1^A g(x)\\,dx$.`,
 `$${ans}$`,
-[`$${fracTex(P, Qd * d)}$`, `$${fracTex(1, dn)}$`, `$${fracTex(P, Qd)}$`, `$${fracTex(P * dn, Qd)}$`],
+[[`$${fracTex(P, Qd * d)}$`, `On a divisé par $${d}$, l'exposant de $x$ dans $g$. Quel est l'exposant d'une primitive de $x^{-${d}}$ ?`],
+[`$${fracTex(1, dn)}$`, `C'est la limite de l'intégrale de $\\dfrac{1}{x^{${d}}}$ seul : qu'est devenu le coefficient $k$ ?`],
+[`$${fracTex(P, Qd)}$`, `C'est le coefficient $k$ de l'équivalent. Il reste à intégrer $\\dfrac{1}{x^{${d}}}$ sur $[1 ; A]$.`],
+[`$${fracTex(P * dn, Qd)}$`, 'On a multiplié par un facteur au lieu de diviser. Dérive ta primitive pour la contrôler.']],
 'Garder le terme dominant du numérateur et celui du dénominateur pour obtenir $g$, puis intégrer $g$ sur $[1 ; A]$ à l\'aide d\'une primitive de la puissance.',
 `En $+\\infty$, le numérateur est équivalent à $${nT}$ et le dénominateur à $${dT}$ : simplifie leur quotient.`,
 `En $+\\infty$ : $f(x) \\sim \\dfrac{${nT}}{${dT}} = ${eqv} = g(x)$, et $f$ et $g$ sont positives sur $[1 ; +\\infty[$. Pour $A > 1$ : $\\displaystyle\\int_1^A ${eqv}\\,dx = ${cf(fracTex(P, Qd * dn))}\\left(1 - A^{-${dn}}\\right) \\to ${ans}$. Cette limite est finie : l'intégrale de la référence converge, donc, par équivalence de fonctions positives, $\\displaystyle\\int_1^{+\\infty} f(x)\\,dx$ converge.`,
-fracInput(P, Qd * dn));
+fracInput(P, Qd * dn)),
+`Contrôle les deux étapes : le coefficient $k$ de l'équivalent, puis la limite de l'intégrale de $\\dfrac{1}{x^{${d}}}$ sur $[1 ; A]$.`);
 }
 const div = d === 1;
 const calc = div
@@ -1071,12 +1152,14 @@ const good = div
 ? `Elle diverge : $f(x) \\sim ${eqv}$ en $+\\infty$ et $\\displaystyle\\int_1^A \\dfrac{dx}{x} \\to +\\infty$`
 : `Elle converge : $f(x) \\sim ${eqv}$ en $+\\infty$ et $\\displaystyle\\int_1^A \\dfrac{dx}{${pw(d)}}$ a une limite finie`;
 const wrong = div
-? [`Elle converge : $f(x) \\sim ${eqv}$ en $+\\infty$ et $\\displaystyle\\int_1^A \\dfrac{dx}{x}$ a une limite finie`, 'Elle converge car $f(x) \\to 0$ en $+\\infty$']
-: [`Elle diverge : $f(x) \\sim ${eqv}$ en $+\\infty$ et $\\displaystyle\\int_1^A \\dfrac{dx}{${pw(d)}} \\to +\\infty$`, 'Elle diverge car le numérateur tend vers $+\\infty$'];
+? [[`Elle converge : $f(x) \\sim ${eqv}$ en $+\\infty$ et $\\displaystyle\\int_1^A \\dfrac{dx}{x}$ a une limite finie`, 'L\'équivalent est juste, mais une primitive de $\\dfrac{1}{x}$ est $\\ln x$ : que fait $\\ln A$ quand $A \\to +\\infty$ ?'],
+['Elle converge car $f(x) \\to 0$ en $+\\infty$', 'Tendre vers $0$ ne suffit pas : pense à $x \\mapsto \\dfrac{1}{\\sqrt{x}}$ sur $[1 ; +\\infty[$. Cherche un équivalent de $f$.']]
+: [[`Elle diverge : $f(x) \\sim ${eqv}$ en $+\\infty$ et $\\displaystyle\\int_1^A \\dfrac{dx}{${pw(d)}} \\to +\\infty$`, `L'équivalent est juste. Calcule l'intégrale sur $[1 ; A]$ avec une primitive de $x^{-${d}}$ : que devient-elle quand $A \\to +\\infty$ ?`],
+['Elle diverge car le numérateur tend vers $+\\infty$', 'Le dénominateur tend lui aussi vers $+\\infty$, et plus vite : que devient le quotient ? Garde les termes dominants.']];
 return Q(id, t, 'Équivalent : démontrer la nature de la référence', 'Conclure par équivalence après avoir calculé une primitive',
 `Quelle est la nature de $\\displaystyle\\int_1^{+\\infty} f(x)\\,dx$ avec $f(x) = \\dfrac{${pw(a)} + ${e}}{${pw(a + d)} + ${c}}$ ?`,
 good,
-[...wrong, 'On ne peut pas conclure sans primitive de $f$'],
+[...wrong, ['On ne peut pas conclure sans primitive de $f$', 'Pour des fonctions positives, une comparaison ou un équivalent suffit : il n\'est pas nécessaire de savoir intégrer $f$.']],
 '$f$ est continue et positive sur $[1 ; +\\infty[$ : chercher un équivalent simple en $+\\infty$.',
 `Garder les termes dominants, puis calculer $\\displaystyle\\int_1^A \\dfrac{dx}{${pw(d)}}$ avec une primitive.`,
 `$f(x) \\sim ${eqv}$ en $+\\infty$, et ces fonctions sont positives. Or ${calc}. Par équivalence, ${div ? 'l\'intégrale diverge' : 'l\'intégrale converge'}.`, null);
@@ -1088,6 +1171,8 @@ function fracInput(p, q) { const g = gcd(p, q); return q / g === 1 ? String(p / 
 function remplacer(q, de, vers) {
 ['statement', 'answer', 'hint1', 'hint2', 'solution'].forEach((k) => { if (typeof q[k] === 'string') q[k] = q[k].replace(de, vers); });
 ['options', 'choices'].forEach((k) => { if (Array.isArray(q[k])) q[k] = q[k].map((o) => (typeof o === 'string' ? o.replace(de, vers) : o)); });
+const conv = (x) => (typeof x === 'string' ? x.replace(de, vers) : x);
+if (q.fautes) q.fautes = q.fautes.map((x) => ({ ...x, a: conv(x.a), m: conv(x.m) }));
 return q;
 }
 const RETOUCHES = {};
@@ -1104,9 +1189,20 @@ const texte = (s) => (typeof s !== 'string' ? s : math(s)
 .replace(/\$\\chi_A\$/g, `le polynôme $${DET}$`)
 .replace(/Polynôme caractéristique/g, `Polynôme $${DET}$`)
 .replace(/le polynôme caractéristique/g, `le polynôme $${DET}$`)
-.replace(/polynôme caractéristique/g, `polynôme $${DET}$`));
+.replace(/polynôme caractéristique/g, `polynôme $${DET}$`)
+.replace(/ de le polynôme /g, ' du polynôme '));
+const message = (m) => {
+if (typeof m !== 'string') return m;
+const r = texte(m.replace('développer $\\det(XI_2 - A)$, où les coefficients diagonaux deviennent $X - a_{11}$ et $X - a_{22}$', `développer $${DET}$, où les coefficients diagonaux deviennent $a_{11} - \\lambda$ et $a_{22} - \\lambda$`)
+.replace('dans $\\det(XI_2 - A)$, les coefficients diagonaux de $A$ sont retranchés de $X$', 'le terme en $\\lambda$ vient du produit $(a_{11} - \\lambda)(a_{22} - \\lambda)$')
+.replace('$c = \\chi_A(0) = \\det(-A)$, et la matrice est de taille $2$', 'c\'est la valeur du polynôme pour $\\lambda = 0$')
+.replace('le terme constant du polynôme caractéristique est $\\det(-A)$, pour une matrice de taille $2$', 'c\'est la valeur du polynôme pour $\\lambda = 0$')
+.replace(/(à|avec|sont) la trace(?![a-z])/g, '$1 la somme des coefficients diagonaux'));
+return /\\operatorname\{tr\}|\\mathrm\{Tr\}/.test(r) ? `${r} Ici, $\\mathrm{Tr}(A)$ désigne la somme des coefficients diagonaux de $A$.` : r;
+};
 ['title', 'skill', 'statement', 'answer', 'hint1', 'hint2', 'solution'].forEach((k) => { q[k] = texte(q[k]); });
 ['options', 'choices'].forEach((k) => { if (Array.isArray(q[k])) q[k] = q[k].map(texte); });
+if (q.fautes) q.fautes = q.fautes.map((x) => ({ ...x, a: texte(x.a), m: message(x.m) }));
 remplacer(q, '(trace et déterminant)', `: ce sont les racines du polynôme $${DET}$`);
 remplacer(q, /\\operatorname\{tr\}/g, '\\mathrm{Tr}');
 ['hint1', 'hint2'].filter((k) => /\\mathrm\{Tr\}/.test(q[k])).slice(0, 1).forEach((k) => { q[k] += ' Ici, $\\mathrm{Tr}(A)$ désigne la somme des coefficients diagonaux de $A$.'; });
@@ -1570,4 +1666,4 @@ return tire(tier, { 1: [primitiveCondition05, chasles05, parite05, deriverIntegr
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["veto-05"] = "550bd0";
+(window.MathsChapitres = window.MathsChapitres || {})["veto-05"] = "2dfd20";

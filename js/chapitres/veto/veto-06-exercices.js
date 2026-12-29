@@ -11,7 +11,7 @@ return this.makeMcq('L2-EDO', 1, 'Équation linéaire homogène d\'ordre 1',
 'Résoudre $y\' = ay$ avec condition initiale',
 `Résoudre le problème de Cauchy $y' = ${this.coefStr(a, 'y')}$, $y(0) = ${y0}$.`,
 sol(y0, a),
-[sol(y0, -a), sol(a, y0), sol(y0 * a, a), `$y(t) = ${this.poly([[1, E(a)], [y0 - 1, '']])}$`, sol(-y0, a), sol(y0, a + 1), sol(y0 + 1, a)],
+[[sol(y0, -a), `Cette fonction vérifie $y' = ${this.coefStr(-a, 'y')}$ : comparer avec l'équation donnée.`], [sol(a, y0), `Les rôles de $${a}$ et de $${y0}$ sont échangés : que vaut cette fonction en $t = 0$ ?`], [sol(y0 * a, a), `En $t = 0$, cette fonction vaut $${y0 * a}$ : c'est la valeur de $y'(0)$, pas celle de $y(0)$.`], [`$y(t) = ${this.poly([[1, E(a)], [y0 - 1, '']])}$`, `La condition initiale est vérifiée, mais pas l'équation : la constante multiplie l'exponentielle, elle ne s'ajoute pas.`], [sol(-y0, a), `L'exponentielle convient, mais quelle est la valeur de cette fonction en $t = 0$ ? Regarder le signe.`], [sol(y0, a + 1), `La condition initiale est vérifiée, mais dériver cette fonction ne la multiplie pas par $${a}$ : l'exposant est à revoir.`], [sol(y0 + 1, a), `L'exponentielle convient, mais cette fonction vaut $${y0 + 1}$ en $t = 0$ : comparer avec la condition initiale.`]],
 `Les solutions de $y' = ay$ sont $t \\mapsto Ce^{at}$.`,
 'La condition initiale fixe la constante $C = y(0)$.',
 `Les solutions sont $y(t) = C${E(a)}$ ; $y(0) = C = ${y0}$, donc ${sol(y0, a)}.`
@@ -28,7 +28,7 @@ return this.makeMcq('L2-EDO', 2, 'Équation linéaire d\'ordre 1 à second membr
 'Solution générale = solution homogène + solution particulière',
 `Déterminer la solution générale sur $\\mathbb{R}$ de l'équation $${lhs} = ${b}$.`,
 ans(-a, cstr),
-[ans(a, cstr), ans(-a, neg), ans(-a, this.frac(a, b)), ans(a, neg), ans(-a, b)],
+[[ans(a, cstr), `La solution constante est juste. L'équation homogène s'écrit $y' = ${this.coefStr(-a, 'y')}$ : quel est alors le signe de l'exposant ?`], [ans(-a, neg), `La partie exponentielle est juste. Reporter la constante dans l'équation : le premier membre donne $${-b}$, et non $${b}$.`], [ans(-a, this.frac(a, b)), `Le quotient est inversé : une solution constante vérifie $${this.coefStr(a, 'y')} = ${b}$, puisque sa dérivée est nulle.`], [ans(a, neg), `Deux signes sont à revoir : celui de l'exposant (équation homogène $y' = ${this.coefStr(-a, 'y')}$) et celui de la solution constante.`], [ans(-a, b), `La constante $${b}$ n'est pas solution : en la reportant, le premier membre vaut $${a * b}$.`]],
 `L'équation homogène $${lhs} = 0$ a pour solutions $Ce^{${this.coefStr(-a, 't')}}$.`,
 'Cherche une solution particulière constante.',
 `Solution particulière constante $y_p = ${cstr}$ (car $${this.coefStr(a, 'y_p')} = ${b}$). Solution générale : ${ans(-a, cstr)}, $C \\in \\mathbb{R}$.`
@@ -50,19 +50,19 @@ let r1, r2;
 do { r1 = this.randInt(-4, 4); r2 = this.randInt(-4, 4); } while (r1 >= r2);
 p = -(r1 + r2); q = r1 * r2;
 ans = two(r1, r2);
-distr.push(two(-r2, -r1), dbl(r1), two(r1, -r2), two(r1 + 1, r2 + 1), two(r1 - 1, r2), two(r1, r2 + 1), dbl(r2));
+distr.push([two(-r2, -r1), `Les signes sont inversés : dans $r^2 + pr + q = 0$, la somme des racines vaut $-p$. La comparer à la somme de ces deux exposants.`], [dbl(r1), 'Le facteur $C_1 + C_2 t$ n\'apparaît que pour une racine double. Combien de racines distinctes l\'équation caractéristique a-t-elle ici ?'], [two(r1, -r2), `Contrôle : les racines de l'équation caractéristique ont pour somme $${-p}$ et pour produit $${q}$. Est-ce le cas de ces deux exposants ?`], [two(r1 + 1, r2 + 1), `Reporter $r = ${r2 + 1}$ dans $${this.polyX([1, p, q], 'r')}$ : le résultat est-il nul ?`], [two(r1 - 1, r2), `Reporter $r = ${r1 - 1}$ dans $${this.polyX([1, p, q], 'r')}$ : le résultat est-il nul ?`], [two(r1, r2 + 1), `Reporter $r = ${r2 + 1}$ dans $${this.polyX([1, p, q], 'r')}$ : le résultat est-il nul ?`], [dbl(r2), 'Le facteur $C_1 + C_2 t$ n\'apparaît que pour une racine double. Combien de racines distinctes l\'équation caractéristique a-t-elle ici ?']);
 sol = `Équation caractéristique $${this.polyX([1, p, q], 'r')} = 0$, de racines $${r1}$ et $${r2}$ : ${ans}.`;
 } else if (kind === 'double') {
 const r = this.randNonZero(-4, 4);
 p = -2 * r; q = r * r;
 ans = dbl(r);
-distr.push(dbl(-r), two(r, -r), `$y(t) = C_1${E(r)} + C_2${E(r)}$`, trig(r, 1));
+distr.push([dbl(-r), `La forme est la bonne, mais la racine double de $r^2 + pr + q$ est $-\\frac{p}{2}$ : contrôler le signe de l'exposant.`], [two(r, -r), `Ces fonctions sont les solutions de $y'' ${this.poly([[-q, 'y']]).replace('-', '- ')} = 0$, une autre équation. Ici, quel est le signe du coefficient de $y$, et que vaut le discriminant ?`], [`$y(t) = C_1${E(r)} + C_2${E(r)}$`, 'Les deux termes sont proportionnels : il ne reste en fait qu\'une constante. Il faut une seconde solution, indépendante de la première.'], [trig(r, 1), 'Le cosinus et le sinus correspondent à des racines complexes non réelles. Que vaut le discriminant ici ?']);
 sol = `Équation caractéristique $${this.polyX([1, p, q], 'r')} = ${this._L2_fx(r, 'r')}^2 = 0$ : racine double $${r}$, donc ${ans}.`;
 } else {
 const al = this.randInt(-2, 2), be = this.randInt(1, 3);
 p = -2 * al; q = al * al + be * be;
 ans = trig(al, be);
-distr.push(trig(-al, be), trig(be, al === 0 ? 1 : Math.abs(al)), two(al - be, al + be), trig(al, be + 1));
+distr.push([trig(-al, be), 'L\'exponentielle contient la partie réelle des racines, égale à $-\\frac{p}{2}$ pour $r^2 + pr + q$ : contrôler son signe.'], [trig(be, al === 0 ? 1 : Math.abs(al)), 'La partie réelle des racines va dans l\'exponentielle, la partie imaginaire dans le cosinus et le sinus : identifier chacune.'], [two(al - be, al + be), 'Deux exponentielles réelles supposent un discriminant strictement positif. Quel est son signe ici ?'], [trig(al, be + 1), 'Le nombre qui multiplie $t$ dans le cosinus est la partie imaginaire des racines, $\\frac{\\sqrt{-\\Delta}}{2}$ : recalculer le discriminant.']);
 sol = `Équation caractéristique $${this.polyX([1, p, q], 'r')} = 0$, de discriminant $${p * p - 4 * q} < 0$ : racines $${this.poly([[al, ''], [1, `${be === 1 ? '' : be}i`]]).replace(/^0 \+ /, '')}$ et sa conjuguée. Donc ${ans}.`;
 }
 return this.makeMcq('L2-EDO', 3, 'Équation linéaire d\'ordre 2 à coefficients constants',
@@ -84,10 +84,10 @@ const v1 = [P[0][0], P[1][0]], v2 = [P[0][1], P[1][1]];
 const isEig = (v, l) => A[0][0] * v[0] + A[0][1] * v[1] === l * v[0] && A[1][0] * v[0] + A[1][1] * v[1] === l * v[1];
 const form = (x1, k1, x2, k2) => `$X(t) = C_1 ${E(k1)}${this._L2_col(x1)} + C_2 ${E(k2)}${this._L2_col(x2)}$`;
 const ans = form(v1, l1, v2, l2);
-const cands = [[v2, l1, v1, l2], [[P[0][0], P[0][1]], l1, [P[1][0], P[1][1]], l2], [v1, -l1, v2, -l2], [v1, l2, v2, l1].map((x) => x)]
+const cands = [[v2, l1, v1, l2, 'Les vecteurs et les exponentielles sont mal associés : calculer $AV$ pour chaque vecteur $V$ et lire par quel nombre il est multiplié.'], [[P[0][0], P[0][1]], l1, [P[1][0], P[1][1]], l2, 'Dans une matrice de passage, les vecteurs propres se lisent en colonnes, pas en lignes. Contrôle : calculer $AV$ pour chacun de ces vecteurs $V$.'], [v1, -l1, v2, -l2, 'Les exposants sont les opposés des valeurs propres. Si $AV = \\lambda V$, dériver $e^{-\\lambda t}V$ donne le facteur $-\\lambda$, qui ne convient pas.'], [v1, l2, v2, l1, 'Les vecteurs et les exponentielles sont mal associés : calculer $AV$ pour chaque vecteur $V$ et lire par quel nombre il est multiplié.']]
 .filter(([x1, k1, x2, k2]) => !(isEig(x1, k1) && isEig(x2, k2)))
-.map(([x1, k1, x2, k2]) => form(x1, k1, x2, k2));
-cands.push(`$X(t) = ${E(l1 + l2)}\\begin{pmatrix} C_1 \\\\ C_2 \\end{pmatrix}$`);
+.map(([x1, k1, x2, k2, m]) => [form(x1, k1, x2, k2), m]);
+cands.push([`$X(t) = ${E(l1 + l2)}\\begin{pmatrix} C_1 \\\\ C_2 \\end{pmatrix}$`, 'Chaque valeur propre donne sa propre exponentielle, portée par un vecteur propre. Ici, les deux valeurs propres ont été additionnées et les vecteurs propres ont disparu.']);
 const sc = (l, v) => (l === 0 ? '0' : `${l === 1 ? '' : l === -1 ? '-' : l}${this._L2_col(v)}`);
 return this.makeMcq('L2-EDO', 4, 'Système différentiel linéaire',
 'Résoudre $X\' = AX$ par diagonalisation',
@@ -319,7 +319,7 @@ return this.makeMcq('L2-EDO', 1, 'Solutions constantes d\'une équation à varia
 'Déterminer les solutions constantes de $y\' = a(t) g(y)$',
 `Quelles sont les solutions constantes sur $\\mathbb{R}$ de l'équation $y' = ${a}\\,${fact}$ ?`,
 ans,
-[r1 === -r2 ? null : both(-r2, -r1), `$y = ${r1}$ uniquement`, `$y = ${r2}$ uniquement`, r1 === 0 || r2 === 0 ? null : '$y = 0$ uniquement', 'Aucune solution constante'],
+[[r1 === -r2 ? null : both(-r2, -r1), 'Les signes sont inversés : pour quelle valeur de $y$ chaque facteur s\'annule-t-il ?'], [`$y = ${r1}$ uniquement`, 'C\'est bien une solution constante, mais le second membre contient un autre facteur en $y$, qui peut aussi s\'annuler.'], [`$y = ${r2}$ uniquement`, 'C\'est bien une solution constante, mais le second membre contient un autre facteur en $y$, qui peut aussi s\'annuler.'], [r1 === 0 || r2 === 0 ? null : '$y = 0$ uniquement', 'En $y = 0$, aucun des deux facteurs en $y$ n\'est nul : la fonction nulle ne vérifie pas l\'équation.'], ['Aucune solution constante', 'Une constante convient dès qu\'elle annule un facteur en $y$, quel que soit $t$. Ces facteurs peuvent-ils s\'annuler ?']],
 'Une fonction constante $y = c$ a une dérivée nulle : le second membre doit être nul pour tout $t$.',
 'Le facteur qui dépend de $t$ n\'est pas la fonction nulle : c\'est le facteur en $y$ qui doit s\'annuler en $c$.',
 `Si $y = c$ est constante, alors $y' = 0$ : il faut que le second membre soit nul pour tout $t$. Comme $t \\mapsto ${a.replace(/^\((.*)\)$/, '$1')}$ n'est pas la fonction nulle, cela équivaut à $${fact.replace(/y/g, 'c')} = 0$. Les solutions constantes sont donc ${ans}.`
@@ -338,7 +338,7 @@ return this.makeMcq('L2-EDO', 2, 'Problème de Cauchy à variables séparables',
 'Séparer les variables dans $y\' = a(t) y^2$',
 `Déterminer la solution maximale du problème $y' = ${lead}$, $y(0) = ${this.frac(1, m)}$.`,
 ans,
-[inv(denom(k)), inv(denom(-k, -m)), n === 1 ? inv(denom(-2 * k)) : inv(denom(-n * k)), `$y(t) = ${this.poly([[this.frac(1, m), ''], [-k, mon]])}$`, `$y(t) = ${this.frac(1, m) === '1' ? '' : this.frac(1, m) === '-1' ? '-' : `${this.frac(1, m)}\\,`}e^{${this.coefStr(k, mon)}}$`],
+[[inv(denom(k)), 'Erreur de signe : $\\frac{y\'}{y^2}$ est la dérivée de $-\\frac{1}{y}$, et non de $\\frac{1}{y}$.'], [inv(denom(-k, -m)), 'La condition initiale n\'est pas vérifiée : que vaut cette fonction en $t = 0$ ?'], [n === 1 ? inv(denom(-2 * k)) : inv(denom(-n * k)), 'La condition initiale est vérifiée, mais pas l\'équation : dériver $-\\frac{1}{y}$ pour contrôler le coefficient de $t$.'], [`$y(t) = ${this.poly([[this.frac(1, m), ''], [-k, mon]])}$`, 'Cette fonction est un polynôme en $t$. Or c\'est l\'inverse $\\frac{1}{y(t)}$ qui en est un, et l\'inverse d\'une somme ne se prend pas terme à terme.'], [`$y(t) = ${this.frac(1, m) === '1' ? '' : this.frac(1, m) === '-1' ? '-' : `${this.frac(1, m)}\\,`}e^{${this.coefStr(k, mon)}}$`, 'Une exponentielle est solution d\'une équation de la forme $y\' = a(t)\\,y$. Ici, le second membre contient $y^2$.']],
 '$y(0) \\neq 0$ et la fonction nulle est solution : par unicité, $y$ ne s\'annule pas et on peut diviser par $y^2$.',
 `Une primitive de $\\frac{y'}{y^2}$ est $-\\frac{1}{y}$, donc $-\\frac{1}{y(t)} = ${this.poly([[k, mon], ['C', '']])}$ ; la condition initiale fixe $C$.`,
 `En divisant par $y^2$ : $\\frac{y'}{y^2} = ${n === 1 ? k : coef}$, donc $-\\frac{1}{y(t)} = ${this.poly([[k, mon], ['C', '']])}$. La condition $y(0) = ${this.frac(1, m)}$ donne $C = ${-m}$, d'où $\\frac{1}{y(t)} = ${denom(-k)}$, c'est-à-dire ${ans}, sur le plus grand intervalle contenant $0$ où ce dénominateur ne s'annule pas.`
@@ -352,7 +352,7 @@ return this.makeMcq('L2-EDO', 2, 'Problème de Cauchy à variables séparables',
 'Séparer les variables dans $y\' = k e^{-y}$',
 `Déterminer la solution maximale du problème $y' = ${this.coefStr(k, 'e^{-y}')}$, $y(0) = ${lnM}$.`,
 ans,
-[lnOf(-k), lnOf(2 * k), lnOf(k, m + 1), `$y(t) = ${this.poly([[k, 't'], [lnM, '']])}$`],
+[[lnOf(-k), 'Erreur de signe : la dérivée de $e^{y}$ doit redonner le coefficient de l\'équation, signe compris.'], [lnOf(2 * k), 'La condition initiale est vérifiée, mais la dérivée de $e^{y}$ n\'est pas égale au coefficient de l\'équation.'], [lnOf(k, m + 1), 'La condition initiale n\'est pas vérifiée : que vaut cette fonction en $t = 0$ ?'], [`$y(t) = ${this.poly([[k, 't'], [lnM, '']])}$`, 'Cette fonction a une dérivée constante : le facteur $e^{-y}$ de l\'équation est oublié.']],
 'Multiplie les deux membres par $e^{y}$ : $y\'e^{y}$ est la dérivée de $e^{y}$.',
 `On a $(e^{y})' = ${k}$, donc $e^{y(t)} = ${this.poly([[k, 't'], ['C', '']])}$ ; la condition initiale fixe $C$.`,
 `En multipliant par $e^{y}$ : $(e^{y})' = ${k}$, donc $e^{y(t)} = ${this.poly([[k, 't'], ['C', '']])}$. Comme $e^{y(0)} = ${m}$, on a $C = ${m}$, d'où ${ans}, sur l'intervalle où $${this.poly([[k, 't'], [m, '']])} > 0$.`
@@ -374,7 +374,7 @@ const sym = p > 0 ? iv(mt, t) : iv(t, mt);
 const other = p > 0 ? iv('-\\infty', p) : iv(p, '+\\infty');
 return this.makeMcq('L2-EDO', 3, title, skill,
 `Quel est l'intervalle de définition de la solution maximale du problème $y' = ${this.coefStr(k, 'y^2')}$, $y(0) = ${y0}$ ?`,
-ans, [lim, R, sym, other], h1, h2,
+ans, [[lim, 'Cet intervalle ne contient pas $0$, où la condition initiale est donnée.'], [R, 'La solution n\'est pas définie sur $\\mathbb{R}$ : l\'expression de $\\frac{1}{y(t)}$ s\'annule en un point, où $y$ n\'a pas de limite finie.'], [sym, 'Rien n\'impose un intervalle symétrique : $\\frac{1}{y(t)}$ est ici une fonction affine de $t$, qui ne s\'annule qu\'une fois.'], [other, 'La borne est à revoir : elle doit annuler $\\frac{1}{y(t)}$, et la résolution de cette équation demande une division.']], h1, h2,
 `La fonction nulle est solution et $y(0) \\neq 0$, donc $y$ ne s'annule pas. En séparant, $-\\frac{1}{y(t)} = ${this.poly([[k, 't'], ['C', '']])}$ avec $C = ${this.frac(-1, y0)}$, d'où $y(t) = ${y0 < 0 ? '-' : ''}\\frac{${Math.abs(y0)}}{${this.poly([[1, ''], [-p, 't']])}}$. Le dénominateur s'annule en $t = ${t}$, où $y$ n'est pas prolongeable. L'intervalle maximal est celui qui contient $0$ : ${ans}.`
 );
 }
@@ -385,8 +385,8 @@ const denom = this.poly([[m, ''], [-k, 't^2']]);
 const inner = iv(ms, s);
 const ans = blow ? inner : R;
 const distr = blow
-? [R, iv(-s * s, s * s), iv('-\\infty', s), iv(ms, '+\\infty'), iv(0, s)]
-: [inner, iv(-s * s, s * s), iv('-\\infty', s), iv(0, '+\\infty')];
+? [[R, 'La solution n\'est pas définie sur $\\mathbb{R}$ : l\'expression de $\\frac{1}{y(t)}$ s\'annule en certains points.'], [iv(-s * s, s * s), 'Il manque une racine carrée : l\'équation à résoudre pour trouver les bornes porte sur $t^2$.'], [iv('-\\infty', s), '$\\frac{1}{y(t)}$ s\'annule aussi pour une valeur négative de $t$, que la solution ne peut pas franchir.'], [iv(ms, '+\\infty'), '$\\frac{1}{y(t)}$ s\'annule aussi pour une valeur positive de $t$, que la solution ne peut pas franchir.'], [iv(0, s), 'La solution existe aussi avant $t = 0$ : l\'intervalle maximal est ouvert et contient $0$.']]
+: [[inner, 'Le signe est à revoir : $\\frac{1}{y(t)}$ s\'annule-t-il vraiment aux bornes de cet intervalle ?'], [iv(-s * s, s * s), 'L\'intervalle peut être agrandi : $\\frac{1}{y(t)}$ s\'annule-t-il vraiment aux bornes de cet intervalle ?'], [iv('-\\infty', s), 'L\'intervalle peut être agrandi : $\\frac{1}{y(t)}$ s\'annule-t-il vraiment à la borne de droite ?'], [iv(0, '+\\infty'), 'La solution existe aussi avant $t = 0$ : l\'intervalle maximal est ouvert et contient $0$.']];
 const fin = blow
 ? `Cette expression s'annule en $t = \\pm ${s}$, où $y$ n'est pas prolongeable : l'intervalle maximal contenant $0$ est ${ans}.`
 : `Cette expression vaut $${k === -1 ? `t^2 + ${s * s}` : this.coefStr(-k, `(t^2 + ${s * s})`)}$ et ne s'annule jamais : la solution est définie sur ${ans}.`;
@@ -489,7 +489,7 @@ const sol = `y(t) = C_1${this._L2_exp(r1)} + C_2${this._L2_exp(r2)}`;
 return this._L23_mcq('L2-EDO', 2, 'Problème de Cauchy d\'ordre 2',
 'Déterminer les constantes à partir des conditions initiales',
 `La solution de $${lhs} = 0$ telle que $y(0) = ${y0}$ et $y'(0) = ${y1}$ s'écrit $${sol}$. Donner $(C_1 ; C_2)$.`,
-T(C1, C2), [T(C2, C1), T(-C1, -C2), T(y0, y1), T(C1 + 1, C2 - 1)].filter((x) => x !== T(C1, C2)),
+T(C1, C2), [[T(C2, C1), `Les deux constantes sont échangées : $C_1$ accompagne la racine $${r1}$, et $C_2$ la racine $${r2}$. Contrôler $y'(0)$.`], [T(-C1, -C2), `Contrôler le signe : la somme $C_1 + C_2$ doit redonner $y(0) = ${y0}$, et $y'(0)$ doit valoir $${y1}$.`], [T(y0, y1), 'Ce sont les valeurs $y(0)$ et $y\'(0)$ recopiées : elles donnent deux équations d\'inconnues $C_1$ et $C_2$, à résoudre.'], [T(C1 + 1, C2 - 1), `La condition sur $y(0)$ est vérifiée. Et celle sur $y'(0)$ ? Calculer $${this.poly([[r1, 'C_1'], [r2, 'C_2']])}$.`]].filter(([x]) => x !== T(C1, C2)),
 `Les racines caractéristiques sont $${r1}$ et $${r2}$.`,
 `Écris $y(0) = C_1 + C_2$ et $y'(0) = ${this.poly([[r1, 'C_1'], [r2, 'C_2']])}$, puis résous le système.`,
 r1 === 0
@@ -506,7 +506,7 @@ return this.makeMcq('L2-EDO', 3, 'Exponentielle d\'une matrice nilpotente',
 'Calculer $e^N = I + N + \\frac{N^2}{2}$ quand $N^3 = 0$',
 `Soit $N = ${this._L2_pm(N)}$. Calculer le coefficient $(e^N)_{13}$ (ligne $1$, colonne $3$) de l'exponentielle de $N$.`,
 `$(e^N)_{13} = ${ans}$`,
-[String(b), this.frac(b + a * c, 1), this.frac(2 * b - a * c, 2), this.frac(6 * b + a * c, 6)].map((x) => `$(e^N)_{13} = ${x}$`),
+[[String(b), 'C\'est le coefficient de $N$ : le terme $\\frac{1}{2}N^2$ de la série a aussi un coefficient à cette place.'], [this.frac(b + a * c, 1), 'Le facteur $\\frac{1}{2!}$ devant $N^2$ est oublié.'], [this.frac(2 * b - a * c, 2), 'Le terme en $N^2$ est retranché, alors que tous les coefficients de la série exponentielle sont positifs.'], [this.frac(6 * b + a * c, 6), 'Le terme en $N^2$ est divisé par $3!$ au lieu de $2!$.']].map(([x, m]) => [`$(e^N)_{13} = ${x}$`, m]),
 '$N$ est strictement triangulaire, donc nilpotente : la série $\\sum \\frac{N^k}{k!}$ est une somme finie.',
 '$N^3 = 0$, donc $e^N = I_3 + N + \\frac{1}{2}N^2$ ; calcule $N^2$.',
 `$N^2$ n'a qu'un coefficient non nul, $(N^2)_{13} = ${this.paren(a)} \\times ${this.paren(c)} = ${a * c}$. Donc $(e^N)_{13} = ${b} + \\frac{${a * c}}{2} = ${ans}$.`.replace(`\\frac{${a * c}}{2}`, this.frac(a * c, 2)).replace('+ -', '- ')
@@ -781,6 +781,12 @@ if (instruction) q.exactInstruction = instruction;
 }
 return U.applyExactPolicy(q, tier);
 }
+const replis = (q, m) => {
+if (!q || !Array.isArray(q.options)) return q;
+const dits = (q.fautes || []).map((f) => f.a), reste = q.options.filter((o, i) => i !== q.correctIndex && !dits.includes(o));
+if (reste.length) q.fautes = (q.fautes || []).concat(reste.map((a) => ({ a, m })));
+return q;
+};
 const DEDICATED = {
 'veto-06'(t, id) {
 const fam = pick(t <= 2 ? ['logi', 'logi', 'gomp', 'euler', 'euler'] : ['logi', 'stab', 'stab', 'gomp', 'euler']);
@@ -798,7 +804,9 @@ return Q(id, t, 'Modèle de Gompertz : équilibre', 'Déterminer l\'équilibre d
 if (t === 3) {
 return Q(id, t, 'Modèle de Gompertz : vitesse maximale', 'Étudier la vitesse de croissance dans un modèle de Gompertz',
 `Un effectif suit $N' = \\varphi(N)$ avec $\\varphi(N) = ${D(r)}\\,N\\ln\\left(${quot}\\right)$ sur $]0 ; +\\infty[$. On admet que $\\varphi'(N) = ${D(r)}\\left(\\ln\\left(${quot}\\right) - 1\\right)$.\nPour quelle valeur de $N$ la vitesse de croissance est-elle maximale ?`,
-`$\\dfrac{${K}}{e}$`, [`$${K / 2}$`, `$${K}$`, `$\\dfrac{${K}}{e^{2}}$`],
+`$\\dfrac{${K}}{e}$`, [[`$${K / 2}$`, 'C\'est la valeur du modèle logistique. Ici, le second membre contient un logarithme : résous $\\varphi\'(N) = 0$.'],
+[`$${K}$`, 'Pour cette valeur, le logarithme vaut $\\ln 1 = 0$ : la vitesse est nulle. C\'est l\'équilibre du modèle.'],
+[`$\\dfrac{${K}}{e^{2}}$`, `Pour cette valeur, le logarithme vaut $2$, donc $\\varphi'(N) = ${D(r)}$ : la dérivée n'est pas nulle.`]],
 'Chercher où $\\varphi\'$ s\'annule, puis étudier son signe.',
 `Résoudre $\\ln\\left(${quot}\\right) = 1$.`,
 `$\\varphi'(N) > 0 \\iff \\ln\\left(${quot}\\right) > 1 \\iff N < \\dfrac{${K}}{e}$ : $\\varphi$ croît puis décroît, donc elle est maximale pour $N = \\dfrac{${K}}{e}$.`, null);
@@ -819,7 +827,9 @@ if (t >= 3 && Math.random() < 0.4) {
 const r = R(1, 3), K = pick([10, 20, 50, 100]);
 return Q(id, t, 'Programmer la méthode d\'Euler', 'Programmer la méthode d\'Euler',
 `On souhaite programmer la méthode d'Euler $y_{n+1} = y_n + h\\,F(y_n)$ pour l'équation $y' = ${r === 1 ? '' : r}y\\left(1 - \\dfrac{y}{${K}}\\right)$.\n\`\`\`python\ndef F(y):\n    return ${r === 1 ? '' : r + ' * '}y * (1 - y / ${K})\n\ndef euler(y0, h, n):\n    y = y0\n    for k in range(n):\n        # ligne à compléter\n    return y\n\`\`\`\nQuelle ligne faut-il écrire dans la boucle ?`,
-'`y = y + h * F(y)`', ['`y = h * F(y)`', '`y = y + F(y)`', '`y = y + h * y`'],
+'`y = y + h * F(y)`', [['`y = h * F(y)`', 'Cette ligne ne garde que l\'accroissement : que devient la valeur précédente $y_n$ ?'],
+['`y = y + F(y)`', 'Compare avec la relation de récurrence : le pas $h$ n\'apparaît pas dans cette ligne.'],
+['`y = y + h * y`', 'La pente utilisée ici est $y_n$. Dans l\'équation $y\' = F(y)$, que vaut la pente au point $y_n$ ?']],
 'Traduire la relation de récurrence : la nouvelle valeur dépend de l\'ancienne, du pas et de $F$.',
 'À droite du signe `=`, `y` désigne la valeur $y_n$.',
 'Dans la boucle, `y` vaut $y_n$ avant l\'affectation et $y_{n+1}$ après. La relation s\'écrit donc `y = y + h * F(y)`.', null);
@@ -865,12 +875,15 @@ if (fam === 'logi') {
 const r = pick([0.2, 0.5, 0.8, 1.2, 2]), K = pick([100, 200, 500, 1000, 5000]);
 const askK = Math.random() < 0.5;
 if (askK) {
-return Q(id, t, 'Modèle logistique : équilibres', 'Déterminer les points d\'équilibre d\'une équation autonome',
+return replis(Q(id, t, 'Modèle logistique : équilibres', 'Déterminer les points d\'équilibre d\'une équation autonome',
 `Une population de bactéries (en milliers) vérifie $y' = ${D(r)}\\,y\\left(1 - \\dfrac{y}{${K}}\\right)$. Quel est le point d'équilibre non nul de cette équation ?`,
-`$${K}$`, [`$${D(r)}$`, `$${K / 2}$`, `$${D(rd(K * r))}$`],
+`$${K}$`, [[`$${D(r)}$`, 'C\'est le taux de croissance du modèle. Remplace $y$ par ce nombre : le second membre est-il nul ?'],
+[`$${K / 2}$`, 'Pour cette valeur, la vitesse de croissance est maximale. Que doit valoir $y\'$ à l\'équilibre ?'],
+[`$${D(rd(K * r))}$`, 'Remplace $y$ par ce nombre dans le second membre : l\'un des facteurs est-il nul ?']],
 'Un point d\'équilibre est une valeur $y^*$ telle que $f(y^*) = 0$, la fonction constante $y^*$ étant alors solution.',
 'Le produit est nul si et seulement si l\'un des facteurs est nul.',
-`$${D(r)}\\,y\\left(1 - \\dfrac{y}{${K}}\\right) = 0 \\iff y = 0$ ou $y = ${K}$ : l'équilibre non nul est la capacité d'accueil $K = ${K}$.`, String(K));
+`$${D(r)}\\,y\\left(1 - \\dfrac{y}{${K}}\\right) = 0 \\iff y = 0$ ou $y = ${K}$ : l'équilibre non nul est la capacité d'accueil $K = ${K}$.`, String(K)),
+'Remplace $y$ par ce nombre dans le second membre : l\'un des facteurs est-il nul ?');
 }
 const y0 = pick([K / 10, K / 5, K / 4]);
 const v = rd(r * y0 * (1 - y0 / K));
@@ -890,7 +903,9 @@ const poly = `${c === 1 ? '' : c === -1 ? '-' : c}${fa1}${fa2}`;
 const outs = c > 0 ? 'positive' : 'négative', ins = c > 0 ? 'négative' : 'positive';
 return Q(id, t, 'Stabilité d\'un équilibre', 'Étudier la stabilité des points d\'équilibre d\'une équation autonome',
 `On considère l'équation autonome $y' = f(y)$ avec $f(y) = ${poly}$. Ses points d'équilibre sont $${a}$ et $${b}$. On admet qu'une solution croît là où $f > 0$ et décroît là où $f < 0$. Lequel de ces équilibres est stable (les solutions partant près de lui s'en rapprochent) ?`,
-`$${askStable}$`, [`$${other}$`, 'Les deux', 'Aucun'],
+`$${askStable}$`, [[`$${other}$`, `Étudie le signe de $f$ juste en dessous et juste au-dessus de $${other}$ : les solutions s'en rapprochent-elles, ou s'en éloignent-elles ?`],
+['Les deux', `Entre les deux équilibres, $f$ garde un signe constant : les solutions y varient toutes dans le même sens. Peuvent-elles se rapprocher des deux équilibres ?`],
+['Aucun', `Entre les deux équilibres, $f$ garde un signe constant : une solution qui part de là croît ou décroît. De quel équilibre se rapproche-t-elle ?`]],
 'Étudier le signe de $f$ de part et d\'autre de chaque équilibre : les solutions se rapprochent d\'un équilibre si elles croissent juste en dessous et décroissent juste au-dessus.',
 `$f$ est un polynôme du second degré de coefficient dominant $${c}$ : il a le signe de ce coefficient à l'extérieur de ses racines.`,
 `$f$ est ${outs} à l'extérieur de $[${a} ; ${b}]$ et ${ins} sur $]${a} ; ${b}[$. Juste en dessous de $${askStable}$, $f > 0$ et les solutions croissent ; juste au-dessus, $f < 0$ et elles décroissent : elles se rapprochent de $${askStable}$, qui est stable. Autour de $${other}$, elles s'en éloignent : $${other}$ est instable.`, null);
@@ -926,6 +941,8 @@ return Q(id, t, 'Modèle logistique : temps de demi-saturation', 'Étudier un mo
 function remplacer(q, de, vers) {
 ['statement', 'answer', 'hint1', 'hint2', 'solution'].forEach((k) => { if (typeof q[k] === 'string') q[k] = q[k].replace(de, vers); });
 ['options', 'choices'].forEach((k) => { if (Array.isArray(q[k])) q[k] = q[k].map((o) => (typeof o === 'string' ? o.replace(de, vers) : o)); });
+const conv = (x) => (typeof x === 'string' ? x.replace(de, vers) : x);
+if (q.fautes) q.fautes = q.fautes.map((x) => ({ ...x, a: conv(x.a), m: conv(x.m) }));
 return q;
 }
 const RETOUCHES = {
@@ -960,9 +977,20 @@ const texte = (s) => (typeof s !== 'string' ? s : math(s)
 .replace(/\$\\chi_A\$/g, `le polynôme $${DET}$`)
 .replace(/Polynôme caractéristique/g, `Polynôme $${DET}$`)
 .replace(/le polynôme caractéristique/g, `le polynôme $${DET}$`)
-.replace(/polynôme caractéristique/g, `polynôme $${DET}$`));
+.replace(/polynôme caractéristique/g, `polynôme $${DET}$`)
+.replace(/ de le polynôme /g, ' du polynôme '));
+const message = (m) => {
+if (typeof m !== 'string') return m;
+const r = texte(m.replace('développer $\\det(XI_2 - A)$, où les coefficients diagonaux deviennent $X - a_{11}$ et $X - a_{22}$', `développer $${DET}$, où les coefficients diagonaux deviennent $a_{11} - \\lambda$ et $a_{22} - \\lambda$`)
+.replace('dans $\\det(XI_2 - A)$, les coefficients diagonaux de $A$ sont retranchés de $X$', 'le terme en $\\lambda$ vient du produit $(a_{11} - \\lambda)(a_{22} - \\lambda)$')
+.replace('$c = \\chi_A(0) = \\det(-A)$, et la matrice est de taille $2$', 'c\'est la valeur du polynôme pour $\\lambda = 0$')
+.replace('le terme constant du polynôme caractéristique est $\\det(-A)$, pour une matrice de taille $2$', 'c\'est la valeur du polynôme pour $\\lambda = 0$')
+.replace(/(à|avec|sont) la trace(?![a-z])/g, '$1 la somme des coefficients diagonaux'));
+return /\\operatorname\{tr\}|\\mathrm\{Tr\}/.test(r) ? `${r} Ici, $\\mathrm{Tr}(A)$ désigne la somme des coefficients diagonaux de $A$.` : r;
+};
 ['title', 'skill', 'statement', 'answer', 'hint1', 'hint2', 'solution'].forEach((k) => { q[k] = texte(q[k]); });
 ['options', 'choices'].forEach((k) => { if (Array.isArray(q[k])) q[k] = q[k].map(texte); });
+if (q.fautes) q.fautes = q.fautes.map((x) => ({ ...x, a: texte(x.a), m: message(x.m) }));
 remplacer(q, '(trace et déterminant)', `: ce sont les racines du polynôme $${DET}$`);
 remplacer(q, /\\operatorname\{tr\}/g, '\\mathrm{Tr}');
 ['hint1', 'hint2'].filter((k) => /\\mathrm\{Tr\}/.test(q[k])).slice(0, 1).forEach((k) => { q[k] += ' Ici, $\\mathrm{Tr}(A)$ désigne la somme des coefficients diagonaux de $A$.'; });
@@ -1410,4 +1438,4 @@ return tire(tier, { 1: [retrouverEquation06, penteSolution06, demiVie06, figureE
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["veto-06"] = "550bd0";
+(window.MathsChapitres = window.MathsChapitres || {})["veto-06"] = "2dfd20";

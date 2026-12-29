@@ -744,4 +744,4 @@ propositions: l.map(([t, v, p]) => ({ t: `$${t}$`, v, p })), indice: 'Pour réfu
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["1G1"] = "816ee0";
+(window.MathsChapitres = window.MathsChapitres || {})["1G1"] = "b1e55b";

@@ -658,6 +658,29 @@ Sur $N_i$, $u = \lambda_i\,\mathrm{id} + \nu$ avec $\nu$ nilpotent et $\dim \ker
   ];
 
   (window.MATHS_COURSES = window.MATHS_COURSES || {})[id] = COURSE;
+  // ----- Explication de chaque choix faux, dans l'ordre des options (la première est la bonne) -----
+  const POURQUOI = {
+    2: [
+      r`Toute racine d'un polynôme annulateur n'est pas forcément valeur propre : $A = I_n$ vérifie la relation. Quelles sont ses valeurs propres ?`,
+      r`Factorisez $X^2 + X - 2$ : ses racines sont-elles réelles ?`,
+      r`$A$ est bien inversible, mais les racines du polynôme annulateur $X^2 + X - 2$ sont-elles simples ? Qu'en déduit-on ?`
+    ],
+    6: [
+      r`Ces deux matrices ne commutent pas : comparez $DN$ et $ND$. Séparer la diagonale du reste ne suffit pas.`,
+      r`Ici, $D$ n'est pas diagonalisable, et $N$ n'est pas nilpotente, puisque $N^2 = N$.`,
+      r`Le polynôme caractéristique $(X - 1)(X - 2)$ est scindé : le théorème de Dunford s'applique à $A$.`
+    ],
+    10: [
+      r`Avec $A = \begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}$, la seule valeur propre est $0$. Les solutions sont-elles toutes bornées ?`,
+      r`On veut des solutions bornées sur $\mathbb{R}$ tout entier. Que fait $e^{-t}$ quand $t \to -\infty$ ?`,
+      r`Cette condition suffit, mais elle n'est pas nécessaire : essayez $\begin{pmatrix} 0 & -1 \\ 4 & 0 \end{pmatrix}$, qui n'est pas antisymétrique.`
+    ]
+  };
+  EXERCISES.forEach((e) => {
+    const m = POURQUOI[+e.id.slice(id.length + 1)];
+    if (m) e.explanations = ['', ...m];
+  });
+
   (window.MATHS_EXERCISES = window.MATHS_EXERCISES || {})[id] = EXERCISES;
   (window.MATHS_DS_BANK = window.MATHS_DS_BANK || {})[id] = DS;
 })();

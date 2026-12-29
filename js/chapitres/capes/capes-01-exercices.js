@@ -203,7 +203,7 @@ const b = pick(banque);
 return qcm({
 title: 'Hypothèse manquante', skill: 'Énoncer les hypothèses exactes d\'un théorème',
 statement: `**On sait :** ${b.s}\n\n**On voudrait conclure :** ${b.c}\n\n**Quelle hypothèse suffit-il d'ajouter pour pouvoir conclure ?**`,
-options: b.h, hint1: indice, hint2: indice2, solution: `L'hypothèse à ajouter est : ${b.h[0]}\n\n${b.p}`
+options: b.h, explanations: b.f && ['', ...b.f], hint1: indice, hint2: indice2, solution: `L'hypothèse à ajouter est : ${b.h[0]}\n\n${b.p}`
 });
 };
 const critique = (o) => exo(Object.assign({
@@ -425,12 +425,32 @@ indice: 'À chaque étape : a-t-on le droit de faire cette opération, et le cal
 };
 const edoManque = () => manque([
 { s: r`$y$ est dérivable sur une partie $D$ de $\mathbb{R}$ et $y'(t) = 0$ pour tout $t \in D$.`, c: r`$y$ est constante sur $D$.`, h: [r`$D$ est un intervalle.`, r`$D$ est une partie ouverte.`, r`$D$ est une partie bornée.`, r`$y$ est bornée sur $D$.`],
+f: [
+r`Un ouvert peut être en plusieurs morceaux : sur $\mathbb{R}^*$, une fonction peut valoir $1$ d'un côté et $-1$ de l'autre, avec une dérivée nulle.`,
+r`Une partie bornée peut être en deux morceaux, comme $]-1 ; 0[ \cup ]0 ; 1[$ : la fonction peut y prendre deux valeurs différentes.`,
+r`La fonction égale à $1$ pour $t > 0$ et à $-1$ pour $t < 0$ est bornée, de dérivée nulle, et elle n'est pas constante sur $\mathbb{R}^*$.`
+],
 p: r`Sur un intervalle, on applique les accroissements finis entre deux points. Sur $\mathbb{R}^*$, la fonction égale à $1$ pour $t > 0$ et à $-1$ pour $t < 0$ a une dérivée nulle, est bornée, et n'est pas constante.` },
 { s: r`$g$ est définie sur $\mathbb{R}$. Deux solutions de $y' = g(y)$ sur $\mathbb{R}$ sont égales en $t_0$.`, c: 'Ces deux solutions sont égales partout.', h: [r`$g$ est dérivable et sa dérivée est continue.`, r`$g$ est continue.`, r`$g$ est positive.`, r`$g$ est continue et bornée.`],
+f: [
+r`La continuité donne l'existence des solutions, pas l'unicité : $y' = 2\sqrt{|y|}$ avec $y(0) = 0$ a plusieurs solutions.`,
+r`Le signe de $g$ ne suffit pas : $2\sqrt{|y|}$ est positif, et $y' = 2\sqrt{|y|}$ avec $y(0) = 0$ a plusieurs solutions.`,
+r`Borner $g$ n'assure pas l'unicité. Prenez pour $g(y)$ le plus petit des nombres $2\sqrt{|y|}$ et $1$ : deux solutions nulles en $0$ sont encore différentes ensuite.`
+],
 p: r`C'est l'hypothèse du théorème de Cauchy-Lipschitz. La continuité ne suffit pas : $y' = 2\sqrt{|y|}$ avec $y(0) = 0$ a pour solutions la fonction nulle, et la fonction égale à $t^2$ pour $t \ge 0$ et à $0$ pour $t \le 0$. Remplacer le second membre par le plus petit des nombres $2\sqrt{|y|}$ et $1$, positif, continu et borné, n'y change rien : la nouvelle équation a encore deux solutions, nulles avant $0$ et différentes après.` },
 { s: r`$m$ est une racine réelle de l'équation caractéristique $ar^2 + br + c = 0$.`, c: r`L'équation $ay'' + by' + cy = e^{mt}$ a une solution de la forme $\lambda te^{mt}$.`, h: [r`$m$ est une racine simple.`, r`$m$ est une racine double.`, r`$m$ n'est pas nul.`, r`$a$, $b$ et $c$ sont positifs.`],
+f: [
+r`Dans ce cas, $te^{mt}$ est déjà solution de l'équation homogène : le premier membre s'annule et ne peut pas donner $e^{mt}$.`,
+r`$m$ peut être non nul et racine double : pour $y'' + 2y' + y = e^{-t}$, la fonction $\lambda te^{-t}$ ne convient pas.`,
+r`Les signes ne décident pas de la multiplicité : pour $y'' + 2y' + y = e^{-t}$, tous les coefficients sont positifs, et $\lambda te^{-t}$ ne convient pas.`
+],
 p: r`On cherche $\lambda t^ke^{mt}$, où $k$ est la multiplicité de $m$. Pour une racine double, $te^{mt}$ est déjà solution de l'équation homogène : il faut prendre $\lambda t^2e^{mt}$.` },
 { s: r`$\lambda$ et $\omega_0$ sont réels, avec $\omega_0 > 0$. La fonction $x$ est une solution quelconque de $x'' + 2\lambda x' + \omega_0^2x = 0$.`, c: r`$x(t) \to 0$ quand $t \to +\infty$.`, h: [r`$\lambda > 0$`, r`$\lambda \neq 0$`, r`$\lambda < \omega_0$`, r`$\lambda^2 = \omega_0^2$`],
+f: [
+r`Cette condition laisse passer les valeurs négatives : les solutions peuvent alors devenir de plus en plus grandes.`,
+r`Cette condition laisse passer $\lambda = 0$ : $\cos(\omega_0t)$ est alors solution et ne tend pas vers $0$.`,
+r`Cette égalité laisse passer $\lambda = -\omega_0$ : $e^{\omega_0t}$ est alors solution et tend vers $+\infty$.`
+],
 p: r`Si $\lambda > 0$, les deux racines caractéristiques ont une partie réelle strictement négative : leur somme est $-2\lambda$ et leur produit $\omega_0^2$. Pour $\lambda = 0$, $\cos(\omega_0t)$ ne tend pas vers $0$. Pour $\lambda < 0$, il y a des solutions non bornées.` }
 ], 'Chercher un exemple où la conclusion est fausse, puis regarder quelle hypothèse il ne vérifie pas.', 'Une hypothèse trop faible laisse passer un contre-exemple : tester chaque proposition sur les exemples du cours.');
 const edoJuger = (n) => juger({
@@ -539,4 +559,4 @@ return tire(tier, {
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["capes-01"] = "7dd8b0";
+(window.MathsChapitres = window.MathsChapitres || {})["capes-01"] = "4a2ea8";

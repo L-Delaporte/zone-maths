@@ -84,10 +84,13 @@ span = [1]; gens = [];
 L.forEach((x) => { const s = sf(x); if (!span.includes(s)) { gens.push(x); span.slice().forEach((y) => span.push(sf(y * s))); } });
 } while (gens.length !== k || new Set(L).size < L.length || L.some((x) => x > 200 || Number.isInteger(Math.sqrt(x))));
 const v = span.length;
-const dep = L.filter((x) => !gens.includes(x));
+const dep = L.filter((x) => !gens.includes(x)), max = 2 ** L.length;
+const dit = (x) => (x > max ? r`Chaque racine carrée multiplie le degré par $1$ ou par $2$ : avec $${L.length}$ racines, il ne peut pas dépasser $${max}$.`
+: x > v ? r`Vous comptez trop de racines indépendantes : cherchez parmi ces nombres un produit qui soit le carré d'un rationnel.`
+: r`Une racine ne change rien au degré seulement si son radicande est, à un carré près, un produit des précédents. Recomptez les racines vraiment nouvelles.`);
 return ask(id, t, 'Degré d\'une extension multiquadratique', 'Calculer le degré d\'une extension',
 r`Quel est le degré sur $\mathbb{Q}$ du corps $\mathbb{Q}(${L.map((x) => r`\sqrt{${x}}`).join(', ')})$ ?`,
-`$${v}$`, [2, 4, 8, 16].filter((x) => x !== v).map((x) => `$${x}$`),
+`$${v}$`, [2, 4, 8, 16].filter((x) => x !== v).map((x) => [`$${x}$`, dit(x)]),
 r`Y a-t-il, à un carré près, une relation multiplicative entre les nombres sous les radicaux ?`,
 r`On adjoint les racines une par une : chacune multiplie le degré par $1$ ou par $2$, selon que le nombre est ou non un carré dans le corps précédent.`,
 r`Le degré est $2^k$, où $k$ est le nombre de générateurs indépendants modulo les carrés de $\mathbb{Q}$. ${dep.length ? r`Ici, ${dep.map((x) => r`$\sqrt{${x}}$`).join(' et ')} ${dep.length > 1 ? 'sont des produits' : 'est un produit'} de racines déjà adjointes et ${dep.length > 1 ? 'de rationnels' : 'd\'un rationnel'} : il reste $${gens.map((x) => r`\sqrt{${x}}`).join(', ')}$.` : r`Aucun produit de plusieurs de ces nombres n'est un carré de $\mathbb{Q}$ : ils sont tous indépendants.`} Le degré est $2^{${gens.length}} = ${v}$.`, null);
@@ -101,7 +104,11 @@ const N = mod(a * a - d * b * b, p), iN = invmod(N, p), u = mod(a * iN, p), w = 
 const bt = b === 1 ? r`\theta` : r`${b}\theta`;
 return ask(id, t, 'Inverse dans un corps de rupture', 'Calculer dans un corps fini',
 r`Le polynôme $X^2 - ${d}$ est irréductible sur $\mathbb{F}_{${p}}$. Soit $\theta$ l'une de ses racines. On écrit $(${a} + ${bt})^{-1} = u + v\theta$ avec $u, v \in \{0, \dots, ${p - 1}\}$. Que vaut $u$ ?`,
-`$${u}$`, [`$${w}$`, `$${mod(-u, p)}$`, `$${invmod(a, p)}$`, `$${mod(u + 1, p)}$`, `$${mod(u + 2, p)}$`],
+`$${u}$`, [[`$${w}$`, r`C'est $v$, le coefficient de $\theta$ : l'énoncé demande $u$.`],
+[`$${mod(-u, p)}$`, r`Reprenez le signe du produit de $${a} + ${bt}$ par sa quantité conjuguée : on retranche $(${bt})^2$ à $${a}^2$, et non l'inverse.`],
+[`$${invmod(a, p)}$`, r`C'est l'inverse de $${a}$ seul : l'inverse d'une somme n'est pas la somme des inverses.`],
+mod(a * a + d * b * b, p) ? [`$${mod(a * invmod(mod(a * a + d * b * b, p), p), p)}$`, r`Vous avez calculé $${a}^2 + ${d} \times ${b}^2$ : le produit par la quantité conjuguée donne une différence de deux carrés.`] : '',
+[`$${mod(a * N, p)}$`, r`Vous avez multiplié par $(${a} + ${bt})(${a} - ${bt})$ : c'est son inverse dans $\mathbb{F}_{${p}}$ qu'il faut utiliser.`]],
 r`Multipliez par la quantité conjuguée $${a} - ${bt}$.`,
 r`$(${a} + ${bt})(${a} - ${bt}) = ${a * a} - ${d * b * b} \equiv ${N} \pmod{${p}}$, qu'il reste à inverser dans $\mathbb{F}_{${p}}$.`,
 r`$(${a} + ${bt})(${a} - ${bt}) = ${a * a} - ${b * b} \times ${d} = ${N}$ dans $\mathbb{F}_{${p}}$, et l'inverse de $${N}$ est $${iN}$. Donc $(${a} + ${bt})^{-1} = ${iN}(${a} - ${bt}) = ${u} + ${w}\theta$, et $u = ${u}$.`, u);
@@ -127,10 +134,12 @@ b = vise ? R(5, p - 1) : 0;
 a = vise ? b + p * pick([0, 0, R(1, 6), R(1, 6), R(1, 6)]) : p * R(2, 9);
 } while (vise && (Number.isInteger(Math.sqrt(b)) || legendre(b, p) !== vise));
 const red = a >= p ? r`$${a} = ${Math.floor(a / p)} \times ${p}${b ? ` + ${b}` : ''}$` : '';
+const reduire = r`Un symbole de Legendre est non nul si et seulement si $${p}$ ne divise pas $${a}$. Effectuez la division euclidienne.`;
+const euler = [`$${p - 1}$`, r`Le critère d'Euler donne une classe modulo $${p}$. Le symbole est, parmi les trois valeurs rappelées dans l'énoncé, l'entier de cette classe.`];
 if (!vise) {
 return ask(id, t, 'Symbole de Legendre', 'Utiliser la réciprocité quadratique',
 r`Calculez le symbole de Legendre $${leg(a, p)}$, où $${p}$ est premier. Il vaut $0$ si $${p}$ divise $${a}$ ; sinon, il vaut $1$ si $${a}$ est un carré modulo $${p}$, et $-1$ dans le cas contraire.`,
-'$0$', ['$1$', '$-1$'],
+'$0$', [['$1$', reduire], ['$-1$', reduire], euler],
 r`Le symbole ne dépend que de la classe de $${a}$ modulo $${p}$ : commencez par réduire.`,
 r`Effectuez la division euclidienne de $${a}$ par $${p}$.`,
 r`${red} : $${p}$ divise $${a}$, donc $${leg(a, p)} = 0$.`, null);
@@ -144,7 +153,7 @@ return r`$${leg(l, p)} = ${neg ? '-' : ''}${leg(p, l)} = ${neg ? '-' : ''}${leg(
 };
 return ask(id, t, 'Symbole de Legendre', 'Utiliser la réciprocité quadratique',
 r`Calculez le symbole de Legendre $${leg(a, p)}$, où $${p}$ est premier. Il vaut $0$ si $${p}$ divise $${a}$ ; sinon, il vaut $1$ si $${a}$ est un carré modulo $${p}$, et $-1$ dans le cas contraire.`,
-`$${v}$`, [`$${-v}$`, '$0$'],
+`$${v}$`, [[`$${-v}$`, r`Reprenez les signes un par un : pour le facteur $2$, regardez $${p}$ modulo $8$ ; la réciprocité change le signe seulement si les deux nombres premiers sont congrus à $3$ modulo $4$.`], ['$0$', reduire], euler],
 red ? r`Le symbole ne dépend que de la classe de $${a}$ modulo $${p}$ : commencez par réduire.` : r`Commencez par savoir si $${a}$ est premier ; sinon, utilisez la multiplicativité du symbole.`,
 r`${red ? r`Le reste de $${a}$ modulo $${p}$ est $${b}$. ` : ''}${fac.some(([l]) => l === 2) ? r`Pour le facteur $2$, regardez $${p}$ modulo $8$. ` : ''}${fac.some(([l]) => l !== 2) ? r`Appliquez la loi de réciprocité quadratique à chaque facteur premier impair d'exposant impair${red ? r` de $${b}$` : ''}. Le signe change seulement si les deux nombres premiers sont congrus à $3$ modulo $4$.` : ''}`,
 r`${red ? r`${red}, donc $${leg(a, p)} = ${leg(b, p)}$. ` : ''}${factorize(b).length === 1 && factorize(b)[0][1] === 1 ? r`$${b}$ est premier.` : r`$${b} = ${texFactors(factorize(b))}$${factorize(b).some(([, e]) => e % 2 === 0) ? ' ; un facteur d\'exposant pair ne compte pas' : ''}.`} ${fac.map(why).join(' ; ')}. ${fac.length > 1 ? 'Le produit donne' : 'Donc'} $${leg(a, p)} = ${v}$.`, null);
@@ -215,17 +224,20 @@ const SKIPPED = {};
 const VOUS_SURS = {
 fais: 'faites', refais: 'refaites', écris: 'écrivez', réécris: 'réécrivez', décris: 'décrivez', résous: 'résolvez', construis: 'construisez',
 reconnais: 'reconnaissez', soustrais: 'soustrayez', choisis: 'choisissez', descends: 'descendez', déduis: 'déduisez', réduis: 'réduisez',
-prends: 'prenez', mets: 'mettez', lis: 'lisez', retiens: 'retenez', dois: 'devez', peux: 'pouvez', obtiens: 'obtenez', tu: 'vous'
+prends: 'prenez', mets: 'mettez', lis: 'lisez', retiens: 'retenez', dois: 'devez', peux: 'pouvez', obtiens: 'obtenez', tu: 'vous',
+reprends: 'reprenez', relis: 'relisez', pars: 'partez', comprends: 'comprenez', vois: 'voyez', sais: 'savez', viens: 'venez', perds: 'perdez', remets: 'remettez', as: 'avez',
+ta: 'votre', ton: 'votre', tes: 'vos', toi: 'vous'
 };
 const VOUS_VERBES = Object.assign({
 essaie: 'essayez', complète: 'complétez', intègre: 'intégrez', procède: 'procédez', considère: 'considérez', sépare: 'séparez', repère: 'repérez'
 }, ...('calcule cherche commence développe utilise remplace décompose pose compte factorise divise multiplie identifie passe compare annule isole diagonalise '
 + 'étudie majore minore applique compose pense note exploite vérifie change élimine ajoute reporte trigonalise dérive additionne dresse teste regroupe '
-+ 'détermine traite regarde contrôle montre relie recommence oublie trouve simplifie').split(' ').map((v) => ({ [v]: `${v}z` })));
++ 'détermine traite regarde contrôle montre relie recommence oublie trouve simplifie recalcule recopie place garde évalue dessine trace résume rappelle distingue raisonne normalise').split(' ').map((v) => ({ [v]: `${v}z` })));
 const SUJETS = new Set('on il elle ils elles qui je nous vous ce cela ça'.split(' '));
 function vouvoyer(text) {
 const kept = [];
-const s = String(text).replace(/-tu(?!\p{L})/gu, '-vous').replace(/(^|[^\p{L}])as-vous/gu, '$1avez-vous').replace(/```[\s\S]*?```|`[^`\n]+`|\$\$[\s\S]+?\$\$|\$[^$]+?\$|<[^>]+>/g, (m) => `\uE000${kept.push(m) - 1}\uE001`);
+const s = String(text).replace(/-tu(?!\p{L})/gu, '-vous').replace(/(^|[^\p{L}])(as|es|\p{L}+es)-vous/giu, (m, a, v) => `${a}${/^as$/i.test(v) ? (v[0] === 'A' ? 'Avez' : 'avez') : /^es$/i.test(v) ? 'êtes' : v.replace(/es$/, 'ez')}-vous`)
+.replace(/(^|[^\p{L}])(tu (?:(?:ne|le|la|les|l'|n'|y|en) ?)*)(\p{L}+)es(?!\p{L})/giu, '$1$2$3ez').replace(/```[\s\S]*?```|`[^`\n]+`|\$\$[\s\S]+?\$\$|\$[^$]+?\$|<[^>]+>/g, (m) => `\uE000${kept.push(m) - 1}\uE001`);
 let start = true, link = 0, imperative = false, subject = false;
 const out = s.replace(/[\p{L}]+|\uE000\d+\uE001|[^\p{L}\uE000]+/gu, (tok) => {
 if (!/^\p{L}/u.test(tok)) {
@@ -257,6 +269,7 @@ const notation = NOTATIONS[chapterId];
 if (notation) {
 const conv = (x) => (typeof x === 'string' ? x.replace(/\$[^$]+\$/g, notation) : Array.isArray(x) ? x.map(conv) : x);
 ['statement', 'hint1', 'hint2', 'solution', 'answer', 'options', 'explanations'].forEach((k) => { if (q[k]) q[k] = conv(q[k]); });
+if (q.fautes) q.fautes = q.fautes.map((x) => ({ ...x, a: conv(x.a), m: conv(x.m) }));
 }
 ['statement', 'hint1', 'hint2', 'solution'].forEach((k) => {
 if (typeof q[k] !== 'string') return;
@@ -265,6 +278,7 @@ if (chapterId === 'agreg-08') {
 q[k] = q[k].replace(/\\,\{\}\^\{t\}\s*u/g, '\\,u^{\\mathsf T}').replace(/(signature[^.]{0,20}\(\d), (\d\))/gi, '$1 ; $2');
 }
 });
+if (q.fautes) q.fautes = q.fautes.map((x) => ({ ...x, m: vouvoyer(x.m) }));
 return q;
 }
 const STATIC_SHARE = { 1: 0.35, 2: 0.35, 3: 0.45, 4: 0.6 };
@@ -299,4 +313,4 @@ return api._agregGenerate(id, tier);
 });
 Object.assign(window.MathsGenerators, api);
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["agreg-07"] = "7a67ca";
+(window.MathsChapitres = window.MathsChapitres || {})["agreg-07"] = "a050aa";

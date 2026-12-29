@@ -39,7 +39,7 @@ return this.makeMcq(C, 2, 'Égalité de Parseval pour un polynôme trigonométri
 'Calculer une moyenne quadratique par Parseval',
 `Soit $f(x) = ${T.f}$. Calculer $M = \\frac{1}{2\\pi} \\int_{-\\pi}^{\\pi} f(x)^2 \\, dx$.`,
 `$M = ${ans}$`,
-[this.frac(T.al * T.al + T.be * T.be + T.ga * T.ga, 1), this.frac(T.al * T.al + T.be * T.be + T.ga * T.ga, 2), this.frac(2 * T.al * T.al + T.be * T.be + T.ga * T.ga, 1), this.frac((T.al + T.be + T.ga) ** 2, 1), this.frac(4 * T.al * T.al + T.be * T.be + T.ga * T.ga, 2), this.frac(T.be * T.be + T.ga * T.ga, 2), this.frac(2 * T.al * T.al + T.be * T.be + T.ga * T.ga, 4)].map((v) => `$M = ${v}$`),
+[[this.frac(T.al * T.al + T.be * T.be + T.ga * T.ga, 1), 'Les carrés ont été ajoutés sans coefficient : quelle est la valeur moyenne de $\\cos^2$ et de $\\sin^2$ sur une période ?'], [this.frac(T.al * T.al + T.be * T.be + T.ga * T.ga, 2), 'Le facteur $\\frac{1}{2}$ vient de la moyenne de $\\cos^2$ et de $\\sin^2$ : s\'applique-t-il aussi au terme constant ?'], [this.frac(2 * T.al * T.al + T.be * T.be + T.ga * T.ga, 1), 'C\'est $\\frac{1}{\\pi}\\int_{-\\pi}^{\\pi} f^2$ : relire le coefficient placé devant l\'intégrale.'], [this.frac((T.al + T.be + T.ga) ** 2, 1), 'Les coefficients ont été ajoutés avant d\'être élevés au carré : les produits croisés ont une intégrale nulle.'], [this.frac(4 * T.al * T.al + T.be * T.be + T.ga * T.ga, 2), 'Les termes en cosinus et en sinus sont justes, mais le carré moyen d\'une constante est simplement son carré.'], [this.frac(T.be * T.be + T.ga * T.ga, 2), 'Les termes en cosinus et en sinus sont justes, mais le terme constant de $f$ a été oublié.'], [this.frac(2 * T.al * T.al + T.be * T.be + T.ga * T.ga, 4), 'Une division par $2$ de trop : reprendre le carré moyen de chaque terme séparément.']].map(([v, m]) => [`$M = ${v}$`, m]),
 'Parseval, avec $a_0$ égal à la moyenne de $f$ : $\\frac{1}{2\\pi} \\int_{-\\pi}^{\\pi} f^2 = a_0^2 + \\frac{1}{2} \\sum_{n \\geq 1} (a_n^2 + b_n^2)$.',
 'La moyenne $a_0$ est le terme constant de $f$ ; les autres coefficients se lisent devant le cosinus et le sinus.',
 `Les fonctions $1$, $${T.ck}$, $${T.sm}$ sont orthogonales, de carrés moyens $1$, $\\frac{1}{2}$, $\\frac{1}{2}$. Donc $M = ${T.al * T.al ? `${T.al * T.al} + ` : ''}\\frac{${T.be * T.be} + ${T.ga * T.ga}}{2} = ${ans}$.`);
@@ -56,24 +56,24 @@ let sol;
 if (fam === 0) {
 fx = this.coefStr(a, 'x'); name = `b_{${n}}`;
 ans = this.frac(2 * a * (n % 2 ? 1 : -1), n);
-wrong = [this.frac(-2 * a * (n % 2 ? 1 : -1), n), this.frac(a * (n % 2 ? 1 : -1), n), this.frac(2 * a, n * n), '0'];
+wrong = [[this.frac(-2 * a * (n % 2 ? 1 : -1), n), 'La valeur est bonne au signe près : l\'intégration par parties fait apparaître $-\\cos(n\\pi)$, avec $\\cos(n\\pi) = (-1)^n$.'], [this.frac(a * (n % 2 ? 1 : -1), n), 'Il manque un facteur $2$ : la fonction $f(x)\\sin(nx)$ est paire, l\'intégrale sur $[-\\pi ; \\pi]$ est le double de celle sur $[0 ; \\pi]$.'], [this.frac(2 * a, n * n), 'Une seule intégration par parties suffit ici : elle ne fait apparaître $n$ qu\'une fois au dénominateur du terme restant.'], ['0', 'La fonction est impaire : ce sont les coefficients devant les cosinus qui sont nuls, pas ceux devant les sinus.']];
 sol = `$f$ est impaire donc $a_n = 0$, et une intégration par parties donne $b_n = \\frac{2}{\\pi}\\int_0^{\\pi} ${fx}\\sin(nx)\\,dx = \\frac{${2 * a}(-1)^{n+1}}{n}$. Pour $n = ${n}$ : $b_{${n}} = ${ans}$.`;
 } else if (fam === 1) {
 fx = a === 1 ? '|x|' : `${a}|x|`; name = `a_{${n}}`;
 ans = n % 2 ? this._L3fs(-4 * a, n * n, '', '\\pi') : '0';
-wrong = [this._L3fs(4 * a, n * n, '', '\\pi'), this._L3fs(-2 * a, n * n, '', '\\pi'), this._L3fs(-4 * a, n, '', '\\pi'), n % 2 ? '0' : this._L3fs(-4 * a, n * n, '', '\\pi'), this._L3fs(-4 * a, n * n)];
+wrong = [[this._L3fs(4 * a, n * n, '', '\\pi'), n % 2 && 'La valeur est bonne au signe près : l\'intégration par parties fait apparaître $\\cos(n\\pi) - \\cos(0)$.'], [this._L3fs(-2 * a, n * n, '', '\\pi'), n % 2 && 'Il manque un facteur $2$ : que vaut $\\cos(n\\pi) - \\cos(0)$ quand $n$ est impair ?'], [this._L3fs(-4 * a, n, '', '\\pi'), n % 2 && 'Deux primitives successives, celles de $\\cos(nx)$ puis de $\\sin(nx)$, apportent chacune un facteur $\\frac{1}{n}$.'], n % 2 ? ['0', 'La fonction est paire : ce sont les coefficients devant les sinus qui sont tous nuls. Et $\\cos(n\\pi) - \\cos(0)$ est-il nul pour $n$ impair ?'] : [this._L3fs(-4 * a, n * n, '', '\\pi'), 0], [this._L3fs(-4 * a, n * n), n % 2 && 'Le facteur $\\frac{1}{\\pi}$ placé devant l\'intégrale a disparu.']].map(([w, m]) => [w, m || 'Ici $n$ est pair : que vaut alors $\\cos(n\\pi) - \\cos(0)$, qui apparaît en facteur après l\'intégration par parties ?']);
 sol = `$f$ est paire donc $b_n = 0$ et $a_n = \\frac{2}{\\pi}\\int_0^{\\pi} ${a === 1 ? '' : a}x\\cos(nx)\\,dx = \\frac{${2 * a}((-1)^n - 1)}{\\pi n^2}$, qui vaut $0$ pour $n$ pair et $-\\frac{${4 * a}}{\\pi n^2}$ pour $n$ impair. Pour $n = ${n}$ : $a_{${n}} = ${ans}$.`;
 } else {
 fx = this.coefStr(a, 'x^2'); name = `a_{${n}}`;
 ans = this.frac(4 * a * (n % 2 ? -1 : 1), n * n);
-wrong = [this.frac(-4 * a * (n % 2 ? -1 : 1), n * n), this.frac(2 * a * (n % 2 ? -1 : 1), n * n), this.frac(4 * a * (n % 2 ? -1 : 1), n), '0'];
+wrong = [[this.frac(-4 * a * (n % 2 ? -1 : 1), n * n), 'La valeur est bonne au signe près : elle est du signe de $\\cos(n\\pi) = (-1)^n$.'], [this.frac(2 * a * (n % 2 ? -1 : 1), n * n), 'Il manque un facteur $2$ : la dérivée de $x^2$ en apporte un, le doublement de l\'intégrale sur $[0 ; \\pi]$ en apporte un autre.'], [this.frac(4 * a * (n % 2 ? -1 : 1), n), 'Il faut deux intégrations par parties : chacune apporte un facteur $\\frac{1}{n}$.'], ['0', 'La fonction est paire : ce sont les coefficients devant les sinus qui sont nuls, pas ceux devant les cosinus.']];
 sol = `$f$ est paire donc $b_n = 0$, et deux intégrations par parties donnent $a_n = \\frac{2}{\\pi}\\int_0^{\\pi} ${fx}\\cos(nx)\\,dx = \\frac{${4 * a}(-1)^n}{n^2}$. Pour $n = ${n}$ : $a_{${n}} = ${ans}$.`;
 }
 return this.makeMcq(C, 3, 'Coefficients de Fourier d\'une fonction usuelle',
 'Calculer des coefficients de Fourier par parité et intégration par parties',
 `Soit $f$ la fonction $2\\pi$-périodique définie par $f(x) = ${fx}$ sur $]-\\pi ; \\pi]$. ${conv} Que vaut $${name}$ ?`,
 `$${name} = ${ans}$`,
-wrong.map((w) => `$${name} = ${w}$`),
+wrong.map(([w, m]) => [`$${name} = ${w}$`, m]),
 'Exploite la parité de $f$ pour savoir quels coefficients sont nuls.',
 'Intègre par parties sur $[0 ; \\pi]$.',
 sol);
@@ -199,7 +199,7 @@ return this.makeMcq('L3-FOU', 1, 'Valeur moyenne d\'un polynôme trigonométriqu
 'Calculer le coefficient $a_0 = \\frac{1}{2\\pi}\\int_{-\\pi}^{\\pi} f$',
 `Calculer la valeur moyenne $a_0 = \\frac{1}{2\\pi}\\int_{-\\pi}^{\\pi} f(x) \\, dx$ de $f(x) = \\left(${this.poly([[a, ''], [b, `\\cos(${k === 1 ? '' : k}x)`]])}\\right)^2$.`,
 `$a_0 = ${ans}$`,
-[this.frac(a * a + b * b, 1), String(a * a), this.frac(a * a + b * b, 2), this.frac((a + b) ** 2, 1)].filter((x) => x !== ans).map((x) => `$a_0 = ${x}$`),
+[[this.frac(a * a + b * b, 1), 'La moyenne de $\\cos^2$ sur une période n\'est pas égale à $1$ : linéariser ce carré.'], [String(a * a), 'La moyenne du cosinus est nulle, mais pas celle de son carré : le terme en $\\cos^2$ contribue aussi.'], [this.frac(a * a + b * b, 2), 'Le facteur $\\frac{1}{2}$ ne porte que sur le terme en $\\cos^2$ : une constante est égale à sa propre moyenne.'], [this.frac((a + b) ** 2, 1), 'C\'est $f(0)$, une valeur particulière de la fonction, et non sa moyenne.'], [a === 0 ? this.frac(b * b, 4) : null, 'Un facteur $\\frac{1}{2}$ est compté en trop : la linéarisation de $\\cos^2$ ne le fait apparaître qu\'une fois.']].filter(([x]) => x !== null && x !== ans).map(([x, m]) => [`$a_0 = ${x}$`, m]),
 'Développe le carré et linéarise $\\cos^2$.',
 '$\\cos^2 u = \\frac{1 + \\cos(2u)}{2}$, et la moyenne de $\\cos(mx)$ ($m \\neq 0$) sur une période est nulle.',
 `$f(x) = ${this.poly([[a * a, ''], [2 * a * b, `\\cos(${k === 1 ? '' : k}x)`], [this.frac(b * b, 2), ''], [this.frac(b * b, 2), `\\cos(${2 * k}x)`]])}$ : la valeur moyenne est $${a * a} + ${this.frac(b * b, 2)} = ${ans}$.`
@@ -213,7 +213,7 @@ const T = (u, v) => `$(${coef}_1 ; ${coef}_3) = ${this._L23_tup([u, v])}$`;
 return this._L23_mcq('L3-FOU', 2, 'Coefficients de Fourier par linéarisation',
 'Linéariser une puissance de $\\cos$ ou $\\sin$',
 `Soit $f(x) = ${this.coefStr(c, `\\${fn}^3 x`)}$. Ses seuls coefficients de Fourier non nuls sont $${coef}_1$ et $${coef}_3$. Donner $(${coef}_1 ; ${coef}_3)$.`,
-T(c1, c3), [T(c3, c1), T(this.frac(c, 2), this.frac(c, 2)), T(c1, this.frac(-(fn === 'cos' ? 1 : -1) * c, 4)), T(c, 0)].filter((x) => x !== T(c1, c3)),
+T(c1, c3), [[T(c3, c1), 'Les deux coefficients sont échangés : l\'indice $3$ désigne le terme de fréquence triple.'], [T(this.frac(c, 2), this.frac(c, 2)), 'Les coefficients $\\frac{1}{2}$ viennent de la linéarisation d\'un carré. Ici, la puissance est un cube.'], [T(c1, this.frac(-(fn === 'cos' ? 1 : -1) * c, 4)), 'Le signe du terme de fréquence triple est à revoir : les signes ne sont pas disposés de la même façon pour le cosinus et pour le sinus.'], [T(c, 0), 'Un cube n\'est pas proportionnel à la fonction elle-même : sa linéarisation contient aussi un terme de fréquence triple.']],
 fn === 'cos' ? 'Utilise $\\cos(3x) = 4\\cos^3 x - 3\\cos x$.' : 'Utilise $\\sin(3x) = 3\\sin x - 4\\sin^3 x$.',
 'Par unicité des coefficients d\'un polynôme trigonométrique, il suffit d\'identifier.',
 `${fn === 'cos' ? '$\\cos^3 x = \\frac{3}{4}\\cos x + \\frac{1}{4}\\cos(3x)$' : '$\\sin^3 x = \\frac{3}{4}\\sin x - \\frac{1}{4}\\sin(3x)$'}, donc $(${coef}_1 ; ${coef}_3) = ${this._L23_tup([c1, c3])}$.`,
@@ -493,6 +493,7 @@ statement: r`On dispose d'une fonction $2\pi$-périodique ${f}. On veut ${but}.
 
 **Quel résultat permet de conclure directement ?**`,
 options: [bon, ...[D, Pa, RL, U].filter((x) => x !== bon)],
+explanations: ['', ...[[D, bon === U ? r`Ce théorème demande une fonction plus régulière qu'une fonction continue, par exemple dérivable par morceaux. L'énoncé donne-t-il cette hypothèse ?` : r`En un point, la série de Fourier donne une somme des coefficients eux-mêmes, sans carrés. Est-ce une telle somme que l'on cherche ici ?`], [Pa, r`Cette égalité donne la somme des carrés des modules des coefficients. Est-ce une telle somme que l'on cherche ici ?`], [RL, r`Ce lemme dit seulement que les coefficients de Fourier tendent vers $0$. Il ne donne ni la valeur d'une somme, ni une égalité de fonctions.`], [U, r`Ce résultat sert à montrer que deux fonctions continues sont égales. Est-ce ce que l'on demande ici ?`]].filter(([x]) => x !== bon).map(([, m]) => m)],
 hint1: r`Regarde ce que l'on cherche : une valeur de somme sans carrés, une somme de carrés, une limite, ou une égalité de fonctions ?`, hint2: r`Pour une somme, compare l'exposant de $n$ demandé avec celui du coefficient, puis avec celui de son carré.`,
 solution: r`La bonne réponse : **${bon}**.
 
@@ -653,4 +654,4 @@ return tire(tier, {
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["L3-FOU"] = "134da7";
+(window.MathsChapitres = window.MathsChapitres || {})["L3-FOU"] = "5b0c22";

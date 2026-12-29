@@ -770,4 +770,4 @@ fautes: [...(t === 'nom' ? [{ a: String(c / 2), m: 'Tu as divisé par $2$. Écha
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["TS3"] = "e7edd9";
+(window.MathsChapitres = window.MathsChapitres || {})["TS3"] = "c4dcac";

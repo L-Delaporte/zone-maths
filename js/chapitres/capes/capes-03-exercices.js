@@ -282,7 +282,7 @@ const b = pick(banque);
 return qcm({
 title: 'Hypothèse manquante', skill: 'Énoncer les hypothèses exactes d\'un théorème',
 statement: `**On sait :** ${b.s}\n\n**On voudrait conclure :** ${b.c}\n\n**Quelle hypothèse suffit-il d'ajouter pour pouvoir conclure ?**`,
-options: b.h, hint1: indice, hint2: indice2, solution: `L'hypothèse à ajouter est : ${b.h[0]}\n\n${b.p}`
+options: b.h, explanations: b.f && ['', ...b.f], hint1: indice, hint2: indice2, solution: `L'hypothèse à ajouter est : ${b.h[0]}\n\n${b.p}`
 });
 };
 const critique = (o) => exo(Object.assign({
@@ -450,12 +450,32 @@ $${cum[N - 2]}$ ne suffit pas, $${cum[N - 1]}$ suffit : il faut garder $${N}$ ha
 };
 const fouManque = () => manque([
 { s: r`$f$ est $2\pi$-périodique et continue par morceaux.`, c: r`En tout réel $t$, la série de Fourier de $f$ converge vers $\frac{1}{2}(f(t^+) + f(t^-))$.`, h: [r`$f$ est dérivable par morceaux, à dérivée continue par morceaux.`, r`$f$ est bornée.`, r`$f$ est paire.`, r`$f$ a une valeur moyenne nulle.`],
+f: [
+r`Une fonction $2\pi$-périodique et continue par morceaux est déjà bornée : cette condition n'apporte rien de nouveau.`,
+r`La parité annule les $b_n$, mais elle ne dit rien de la régularité de $f$, dont dépend la convergence en un point.`,
+r`La valeur moyenne ne change que $a_0$ : lui imposer d'être nulle n'aide pas la série à converger.`
+],
 p: r`C'est l'hypothèse du théorème de Dirichlet. Une fonction continue par morceaux est déjà bornée : cela n'apporte rien. Il existe même des fonctions continues dont la série de Fourier diverge en un point.` },
 { s: r`$f$ est $2\pi$-périodique, dérivable par morceaux à dérivée continue par morceaux.`, c: r`La série de Fourier de $f$ converge **normalement** vers $f$ sur $\mathbb{R}$.`, h: [r`$f$ est continue sur $\mathbb{R}$.`, r`$f$ est impaire.`, r`$f$ est bornée.`, r`$f$ est positive.`],
+f: [
+r`Le créneau est impair et présente un saut : une série normalement convergente aurait pourtant une somme continue.`,
+r`Cette condition est déjà vérifiée. Le créneau est borné, et sa série de Fourier ne converge pas normalement.`,
+r`Ajoutez $2$ au créneau : la fonction obtenue est positive, avec les mêmes sauts, donc sans convergence normale.`
+],
 p: r`Une convergence normale donne une somme continue : si $f$ a un saut, c'est impossible. Le créneau est impair et borné, et sa série de Fourier ne converge pas normalement.` },
 { s: r`$f$ et $g$ sont $2\pi$-périodiques et ont les mêmes coefficients de Fourier.`, c: r`$f = g$.`, h: [r`$f$ et $g$ sont continues.`, r`$f$ et $g$ sont continues par morceaux.`, r`$f$ et $g$ sont bornées.`, r`$f$ et $g$ sont paires.`],
+f: [
+r`En changeant la valeur de $f$ en un seul point, on obtient une autre fonction continue par morceaux, avec les mêmes coefficients.`,
+r`Changer la valeur de $f$ en un point ne change aucun coefficient et laisse la fonction bornée : on n'a donc pas $f = g$.`,
+r`Changez la valeur de $f$ en $0$ seulement : la fonction reste paire et ses coefficients ne changent pas.`
+],
 p: r`Parseval appliqué à $f - g$ donne $\int |f - g|^2 = 0$. Avec la continuité, $f - g = 0$. Sinon, on peut changer la valeur de $f$ en un point sans changer aucun coefficient.` },
 { s: r`$f$ est $2\pi$-périodique et dérivable, et $c_n(f)$ désigne son coefficient de rang $n$.`, c: r`$c_n(f') = in\,c_n(f)$ pour tout $n \in \mathbb{Z}$.`, h: [r`$f'$ est continue.`, r`$f$ est de valeur moyenne nulle.`, r`$f$ est impaire.`, r`$f$ est positive.`],
+f: [
+r`La moyenne de $f$ n'intervient pas dans l'intégration par parties : le terme entre crochets s'annule par périodicité.`,
+r`La parité n'intervient pas dans l'intégration par parties. Demandez-vous plutôt ce qu'il faut pour pouvoir intégrer $f'$.`,
+r`Le signe de $f$ n'intervient pas dans l'intégration par parties. Quelle condition porte sur $f'$ ?`
+],
 p: r`On fait une intégration par parties : il faut pouvoir intégrer $f'$. Le terme entre crochets est nul parce que $f$ est périodique, sans condition sur sa moyenne ni sa parité.` }
 ], 'Se demander où la démonstration du résultat utilise l\'hypothèse ajoutée.', r`Tester chaque proposition sur le créneau, qui vaut $1$ sur $]0 ; \pi[$ et $-1$ sur $]-\pi ; 0[$.`);
 const fouJuger = (n) => juger({
@@ -497,4 +517,4 @@ return tire(tier, {
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["capes-03"] = "7dd8b0";
+(window.MathsChapitres = window.MathsChapitres || {})["capes-03"] = "4a2ea8";

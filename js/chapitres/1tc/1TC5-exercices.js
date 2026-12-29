@@ -965,4 +965,4 @@ fautes: [{ a: rep(faux), m: 'C\'est l\'aire au sommet de la parabole. Le côté 
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["1TC5"] = "cfb12f";
+(window.MathsChapitres = window.MathsChapitres || {})["1TC5"] = "cb0cf9";

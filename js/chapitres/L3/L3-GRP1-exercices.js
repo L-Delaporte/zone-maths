@@ -1,5 +1,11 @@
 // Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/complementsL3.js, js/complementsL3b.js, js/complementsL3c.js, js/complementsL3d.js : ne pas modifier.
 window.MathsAdvancedGenerators = Object.assign(window.MathsAdvancedGenerators || {}, {
+_mcqMots(m, ...args) {
+const q = this.makeMcq(...args), dits = (q.fautes || []).map((f) => f.a);
+const reste = q.options.filter((o, i) => i !== q.correctIndex && !dits.includes(o));
+if (reste.length) q.fautes = [...(q.fautes || []), ...reste.map((a) => ({ a, m }))];
+return q;
+},
 generateL3_GRP1(tier) {
 const more = this._L23_more('L3GRP1', tier);
 if (more) return more;
@@ -9,11 +15,17 @@ const n = this.randInt(6, 40);
 const k = this.randInt(2, n - 1);
 const g = this.gcd(k, n);
 const ord = n / g;
-return this.makeMcq(C, 1, "Ordre d'un élément de $\\mathbb{Z}/n\\mathbb{Z}$",
+return this._mcqMots(`Multiplie $\\bar{${k}}$ par cet entier : obtiens-tu $\\bar{0}$ ? Est-ce le plus petit entier strictement positif qui convient ?`, C, 1, "Ordre d'un élément de $\\mathbb{Z}/n\\mathbb{Z}$",
 "Calculer l'ordre d'une classe dans un groupe cyclique",
 `Dans le groupe additif $(\\mathbb{Z}/${n}\\mathbb{Z}, +)$, quel est l'ordre de la classe $\\bar{${k}}$ ?`,
 `$${ord}$`,
-[`$${g}$`, `$${n}$`, `$${k}$`, `$${n - k}$`, `$${2 * ord}$`],
+[
+[`$${g}$`, `C'est $k \\wedge n$, avec $k = ${k}$. Quel est le plus petit entier $m \\geq 1$ tel que $m\\,\\bar{${k}} = \\bar{0}$ ?`],
+[`$${n}$`, `On a bien $${n}\\,\\bar{${k}} = \\bar{0}$, mais un entier strictement positif plus petit convient déjà.`],
+[`$${k}$`, `C'est le représentant de la classe, pas son ordre. Quel est le plus petit entier $m \\geq 1$ tel que $m\\,\\bar{${k}} = \\bar{0}$ ?`],
+[`$${n - k}$`, `C'est un représentant de l'opposé de $\\bar{${k}}$, pas son ordre.`],
+[`$${2 * ord}$`, `Multiplier $\\bar{${k}}$ par cet entier donne bien $\\bar{0}$, mais un entier strictement positif plus petit convient déjà.`]
+],
 "L'ordre de $\\bar{k}$ est le plus petit entier $m \\geq 1$ tel que $n$ divise $mk$.",
 `Calcule $${k} \\wedge ${n}$.`,
 `L'ordre de $\\bar{k}$ dans $\\mathbb{Z}/n\\mathbb{Z}$ vaut $\\dfrac{n}{k \\wedge n}$. Ici $${k} \\wedge ${n} = ${g}$, donc l'ordre de $\\bar{${k}}$ est $${n} / ${g} = ${ord}$.`);
@@ -26,7 +38,7 @@ return this.makeMcq(C, 2, "Générateurs d'un groupe cyclique",
 "Dénombrer les générateurs de $\\mathbb{Z}/n\\mathbb{Z}$ avec l'indicatrice d'Euler",
 `Combien le groupe cyclique $(\\mathbb{Z}/${n}\\mathbb{Z}, +)$ possède-t-il de générateurs ?`,
 `$${phi}$`,
-[`$${n - 1}$`, `$${n - phi}$`, `$${this._L3divisors(n).length}$`, `$${Math.floor(n / 2)}$`, `$${phi / 2}$`],
+[[`$${n - 1}$`, `Tous les éléments non nuls ont été comptés : un diviseur de $${n}$ autre que $1$ engendre-t-il le groupe entier ?`], [`$${n - phi}$`, 'C\'est le nombre d\'éléments qui n\'engendrent pas le groupe : il reste à passer au complémentaire.'], [`$${this._L3divisors(n).length}$`, 'C\'est le nombre de diviseurs, donc de sous-groupes du groupe cyclique, et non de générateurs.'], [`$${Math.floor(n / 2)}$`, n % 2 ? `Un élément sur deux : d'où viendrait cette proportion, alors que $${n}$ est impair ? Écarter plutôt les multiples de ses facteurs premiers.` : `Seules les classes paires ont été écartées : les autres facteurs premiers de $${n}$ comptent aussi.`], [`$${phi / 2}$`, 'Un générateur et son opposé ont été comptés une seule fois : ils engendrent le même groupe, mais ce sont deux éléments différents.']],
 "La classe $\\bar{k}$ engendre $\\mathbb{Z}/n\\mathbb{Z}$ si et seulement si $k \\wedge n = 1$.",
 `Décompose $${n}$ en facteurs premiers et utilise $\\varphi(n) = n \\prod_{p \\mid n} \\left(1 - \\frac{1}{p}\\right)$.`,
 `Les générateurs sont les $\\bar{k}$ avec $k \\wedge ${n} = 1$. Leur nombre est $\\varphi(${n})$ ; comme ${this._L3factorTex(n) === String(n) ? `$${n}$ est premier` : `$${n} = ${this._L3factorTex(n)}$`}, on obtient $\\varphi(${n}) = ${phi}$.`);
@@ -39,7 +51,7 @@ return this.makeMcq(C, 2, 'Théorème de Lagrange et sous-groupes d\'un groupe c
 "Utiliser Lagrange et la structure des sous-groupes de $\\mathbb{Z}/n\\mathbb{Z}$",
 `Soit $G$ un groupe cyclique d'ordre $${N}$. Lequel des entiers suivants est l'ordre d'un sous-groupe de $G$ ?`,
 `$${d}$`,
-non.map((x) => `$${x}$`),
+non.map((x) => [`$${x}$`, `D'après le théorème de Lagrange, l'ordre d'un sous-groupe divise $${N}$ : la division de $${N}$ par $${x}$ tombe-t-elle juste ?`]),
 "D'après le théorème de Lagrange, l'ordre d'un sous-groupe divise l'ordre du groupe.",
 "Dans un groupe cyclique d'ordre $n$, il existe exactement un sous-groupe d'ordre $d$ pour chaque diviseur $d$ de $n$.",
 `Par Lagrange, l'ordre d'un sous-groupe divise $${N}$ : seul $${d}$ convient parmi les propositions. Réciproquement, $G$ étant cyclique, il possède un (unique) sous-groupe d'ordre $${d}$.`);
@@ -70,7 +82,7 @@ return this.makeMcq(C, 3, "Ordre d'une permutation",
 'Décomposer en cycles disjoints et utiliser le PPCM des longueurs',
 `Dans le groupe symétrique $\\mathfrak{S}_{${n}}$, on considère $\\sigma = ${sigmaTex}$ (produit de cycles à supports disjoints). Quel est l'ordre de $\\sigma$ ?`,
 `$${lcmAll}$`,
-[`$${sum}$`, `$${prod}$`, `$${Math.max(...lens)}$`, `$${n}$`, `$${this._L3fact(n)}$`],
+[[`$${sum}$`, 'Les longueurs des cycles ne s\'ajoutent pas : l\'ordre est le plus petit $k \\geq 1$ pour lequel chaque cycle, élevé à la puissance $k$, donne l\'identité.'], [`$${prod}$`, 'Cette puissance de $\\sigma$ est bien l\'identité, mais une plus petite convient déjà : les longueurs ont un facteur commun.'], [`$${Math.max(...lens)}$`, 'Cette puissance ramène le plus long cycle à l\'identité, mais pas tous les autres : vérifier avec un cycle plus court.'], [`$${n}$`, `C'est le nombre d'éléments sur lesquels $\\sigma$ agit, pas son ordre : regarder la longueur de chaque cycle.`], [`$${this._L3fact(n)}$`, `C'est l'ordre du groupe $\\mathfrak{S}_{${n}}$ tout entier, et non celui de l'élément $\\sigma$.`]],
 "Des cycles à supports disjoints commutent.",
 "L'ordre d'un $\\ell$-cycle est $\\ell$ ; l'ordre d'un produit de cycles disjoints est le PPCM des longueurs.",
 `Les longueurs des cycles sont $${lens.join(', ')}$. L'ordre de $\\sigma$ est donc $\\operatorname{ppcm}(${lens.join(', ')}) = ${lcmAll}$. (Au passage, sa signature vaut $\\varepsilon(\\sigma) = ${sig}$.)`);
@@ -593,4 +605,4 @@ return tire(tier, {
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["L3-GRP1"] = "134da7";
+(window.MathsChapitres = window.MathsChapitres || {})["L3-GRP1"] = "5b0c22";

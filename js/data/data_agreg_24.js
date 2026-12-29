@@ -911,6 +911,29 @@ L'écart est divisé par $4$ quand $J$ double : le schéma est d'ordre $2$, et l
   ];
 
   (window.MATHS_COURSES = window.MATHS_COURSES || {})[id] = COURSE;
+  // ----- Explication de chaque choix faux, dans l'ordre des options (la première est la bonne) -----
+  const POURQUOI = {
+    3: [
+      r`Une condition porte sur $u(0)$, l'autre sur $u(1)$ : connaît-on $u'(0)$ pour commencer le calcul ?`,
+      r`On connaît $u'(0)$, mais l'autre condition porte sur $u(1)$ : connaît-on $u(0)$ pour commencer le calcul ?`,
+      r`On connaît $u(0)$, mais pas $u'(0)$ : l'autre condition est donnée en $1$. Peut-on avancer de proche en proche ?`
+    ],
+    6: [
+      r`Cette matrice correspond à des extrémités maintenues à $0$. Pour une barre isolée, la somme des températures reste constante : que doit valoir la somme de chaque colonne ?`,
+      r`Cette matrice relie aussi les cellules $1$ et $3$ : c'est celle d'un anneau. Sont-elles voisines dans une barre ?`,
+      r`La cellule du milieu échange avec deux voisines : que doit valoir son coefficient diagonal ?`
+    ],
+    11: [
+      r`Un coefficient de diffusion négatif raidirait les fronts et rendrait l'équation instable : est-ce compatible avec l'étalement observé ?`,
+      r`Cette équation transporte la solution sans la déformer : seule la vitesse change. Quel terme peut étaler un front ?`,
+      r`Pour $\sigma = 1$, le schéma transporte exactement les valeurs, donc la diffusion numérique doit s'annuler. Vérifiez le signe de la contribution de $\partial_{tt}u$.`
+    ]
+  };
+  EXERCISES.forEach((e) => {
+    const m = POURQUOI[+e.id.slice(id.length + 1)];
+    if (m) e.explanations = ['', ...m];
+  });
+
   (window.MATHS_EXERCISES = window.MATHS_EXERCISES || {})[id] = EXERCISES;
   (window.MATHS_DS_BANK = window.MATHS_DS_BANK || {})[id] = DS;
 })();

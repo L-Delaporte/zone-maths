@@ -17,11 +17,17 @@ const f = shape();
 const x0 = this.randInt(-2, 2), y0 = this.randInt(-2, 2);
 const [gx, gy] = f.g(x0, y0);
 const A = (u, v) => `$\\nabla f(${x0}, ${y0}) = (${u}, ${v})$`;
-return this.makeMcq('L2-CAL', 1, 'Gradient d\'une fonction de deux variables',
+return this._mcqMots('Reprends les deux dérivées partielles une par une, l\'autre variable restant constante, puis remplace.', 'L2-CAL', 1, 'Gradient d\'une fonction de deux variables',
 'Calculer les dérivées partielles',
 `Soit $f(x, y) = ${f.str}$. Calculer $\\nabla f(${x0}, ${y0})$.`,
 A(gx, gy),
-[A(gy, gx), A(-gx, gy), A(gx + 1, gy - 1), A(gx, -gy), A(gx + 2, gy)],
+[
+[A(gy, gx), "Les deux dérivées partielles ont été échangées : la première coordonnée du gradient est la dérivée par rapport à $x$."],
+[A(-gx, gy), "Reprends la dérivée par rapport à $x$, en faisant attention aux signes au moment de remplacer."],
+[A(gx + 1, gy - 1), "Reprends les deux dérivées partielles une par une, l'autre variable restant constante, puis remplace."],
+[A(gx, -gy), "Reprends la dérivée par rapport à $y$, en faisant attention aux signes au moment de remplacer."],
+[A(gx + 2, gy), "Reprends la dérivée par rapport à $x$ terme par terme : $y$ y est traité comme une constante."]
+],
 '$\\nabla f = \\left(\\frac{\\partial f}{\\partial x}, \\frac{\\partial f}{\\partial y}\\right)$.',
 'Dérive par rapport à une variable en traitant l\'autre comme une constante.',
 `$\\nabla f(x, y) = ${f.gs}$, donc ${A(gx, gy)}.`
@@ -41,7 +47,13 @@ return this.makeMcq('L2-CAL', 2, 'Point critique d\'une fonction de deux variabl
 'Résoudre $\\nabla f = 0$',
 `Déterminer l'unique point critique de $f(x, y) = ${Q.str}$.`,
 P(Q.x0, Q.y0),
-[P(-Q.x0, -Q.y0), P(Q.y0, Q.x0), P(Q.x0, -Q.y0), P(-Q.x0, Q.y0), P(Q.x0 + 1, Q.y0)].filter((x) => x !== P(Q.x0, Q.y0)),
+[
+[P(-Q.x0, -Q.y0), 'Vérifier les signes : en ce point, les deux dérivées partielles s\'annulent-elles ?'],
+[P(Q.y0, Q.x0), 'Les deux coordonnées ont été échangées. Remplacer dans les deux dérivées partielles pour s\'en assurer.'],
+[P(Q.x0, -Q.y0), 'Reprendre le calcul de $y$ : en ce point, les deux dérivées partielles ne sont pas nulles toutes les deux.'],
+[P(-Q.x0, Q.y0), 'Reprendre le calcul de $x$ : en ce point, les deux dérivées partielles ne sont pas nulles toutes les deux.'],
+...(Q.x0 || Q.y0 ? [[1, 0]] : [[1, 0], [0, 1], [1, 1]]).map(([i, j]) => [P(Q.x0 + i, Q.y0 + j), 'Remplacer $x$ et $y$ par ces valeurs dans les deux dérivées partielles : s\'annulent-elles toutes les deux ?'])
+].filter(([x]) => x !== P(Q.x0, Q.y0)),
 'Un point critique annule les deux dérivées partielles.',
 `$\\frac{\\partial f}{\\partial x} = ${this.poly([[2 * Q.a, 'x'], [Q.b, 'y'], [Q.d, '']])}$ et $\\frac{\\partial f}{\\partial y} = ${this.poly([[Q.b, 'x'], [2 * Q.c, 'y'], [Q.e, '']])}$.`,
 `Le système $${this.poly([[2 * Q.a, 'x'], [Q.b, 'y'], [Q.d, '']])} = 0$, $${this.poly([[Q.b, 'x'], [2 * Q.c, 'y'], [Q.e, '']])} = 0$ a pour déterminant $${4 * Q.a * Q.c - Q.b * Q.b} \\neq 0$ et pour unique solution ${P(Q.x0, Q.y0)}.`
@@ -104,7 +116,7 @@ return this._L23_mcq('L2-CAL', 1, 'Matrice jacobienne',
 'Écrire la matrice jacobienne d\'une fonction de $\\mathbb{R}^2$ dans $\\mathbb{R}^2$',
 `Soit $F(x, y) = (${F1}, ${F2})$. On note $J_F(${x0}, ${y0}) = \\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}$ sa matrice jacobienne en $(${x0}, ${y0})$. Donner $(a ; b ; c ; d)$.`,
 T(J.flat()),
-[T([J[0][0], J[1][0], J[0][1], J[1][1]]), T([J[0][1], J[0][0], J[1][1], J[1][0]]), T([a * x0 * x0 * y0 + d, 0, b * x0, c * y0 * y0]), T(J.flat().map((x) => -x))].filter((x) => x !== T(J.flat())),
+[[T([J[0][0], J[1][0], J[0][1], J[1][1]]), 'C\'est la matrice transposée : chaque ligne de la jacobienne contient les dérivées partielles d\'une même composante de $F$.'], [T([J[0][1], J[0][0], J[1][1], J[1][0]]), 'Les colonnes sont échangées : la première contient les dérivées par rapport à $x$, la seconde les dérivées par rapport à $y$.'], [T([a * x0 * x0 * y0 + d, 0, b * x0, c * y0 * y0]), 'Les termes de $F$ ont été évalués au point sans être dérivés.'], [T(J.flat().map((x) => -x)), 'Erreur de signe sur tous les coefficients : dériver $x^2y$, $x$ ou $y^2$ n\'introduit aucun signe moins.'], [T([a * x0 * y0, a * x0 * x0, b, c * y0]), 'Le facteur $2$ est oublié en dérivant les carrés $x^2$ et $y^2$.'], [T([2 * a * x0 * y0 + d, a * x0 * x0 + d, b, 2 * c * y0]), 'La dérivée d\'une constante est nulle : le terme constant de la première composante ne doit pas rester.']],
 'La ligne $i$ de la jacobienne contient les dérivées partielles de la $i$-ème composante.',
 '$J_F = \\begin{pmatrix} \\partial_x F_1 & \\partial_y F_1 \\\\ \\partial_x F_2 & \\partial_y F_2 \\end{pmatrix}$.',
 `$\\partial_x F_1 = ${this.coefStr(2 * a, 'xy')}$, $\\partial_y F_1 = ${this.coefStr(a, 'x^2')}$, $\\partial_x F_2 = ${b}$, $\\partial_y F_2 = ${this.coefStr(2 * c, 'y')}$. En $(${x0}, ${y0})$ : $J_F = ${this._L2_pm(J)}$.`,
@@ -122,8 +134,8 @@ return this.makeMcq('L2-CAL', 1, 'Dérivée partielle croisée',
 'Calculer une dérivée partielle d\'ordre 2',
 `Soit $f(x, y) = ${f}$. Calculer $\\frac{\\partial^2 f}{\\partial x \\partial y}(${x0}, ${y0})$.`,
 `$\\frac{\\partial^2 f}{\\partial x \\partial y}(${x0}, ${y0}) = ${ans}$`,
-[a * p * (p - 1) * (p > 1 ? x0 ** (p - 2) : 0) * y0 ** q + 2 * b, a * q * (q - 1) * x0 ** p, a * x0 ** (p - 1) * y0 ** (q - 1), a * p * x0 ** (p - 1) * y0 ** q + 2 * b * x0, a * q * x0 ** p * y0 ** (q - 1) + c, -ans]
-.filter((x, i, l) => x !== ans && l.indexOf(x) === i).map((x) => `$\\frac{\\partial^2 f}{\\partial x \\partial y}(${x0}, ${y0}) = ${x}$`),
+[[a * p * (p - 1) * (p > 1 ? x0 ** (p - 2) : 0) * y0 ** q + 2 * b, 'C\'est $\\frac{\\partial^2 f}{\\partial x^2}$ : l\'une des deux dérivations doit se faire par rapport à $y$.'], [a * q * (q - 1) * x0 ** p, 'C\'est $\\frac{\\partial^2 f}{\\partial y^2}$ : l\'une des deux dérivations doit se faire par rapport à $x$.'], [a * x0 ** (p - 1) * y0 ** (q - 1), 'Les exposants ont baissé d\'une unité, mais ils n\'ont pas été mis en facteur.'], [a * p * x0 ** (p - 1) * y0 ** q + 2 * b * x0, 'C\'est $\\frac{\\partial f}{\\partial x}$, une dérivée première : il reste à dériver par rapport à $y$.'], [a * q * x0 ** p * y0 ** (q - 1) + c, 'C\'est $\\frac{\\partial f}{\\partial y}$, une dérivée première : il reste à dériver par rapport à $x$.'], [-ans, 'Erreur de signe : à vérifier sur le coefficient et sur les puissances de $x$ et de $y$ au point donné.']]
+.filter(([x], i, l) => x !== ans && l.findIndex(([z]) => z === x) === i).map(([x, m]) => [`$\\frac{\\partial^2 f}{\\partial x \\partial y}(${x0}, ${y0}) = ${x}$`, m]),
 'Dérive d\'abord par rapport à $y$, puis le résultat par rapport à $x$ (Schwarz : l\'ordre est indifférent).',
 'Les termes qui ne dépendent que d\'une seule variable disparaissent dans la dérivée croisée.',
 `$\\frac{\\partial f}{\\partial y} = ${this.poly([[a * q, mono(p, q - 1)], [c, '']])}$, puis $\\frac{\\partial^2 f}{\\partial x \\partial y} = ${this.poly([[a * p * q, mono(p - 1, q - 1)]])}$, qui vaut $${ans}$ en $(${x0}, ${y0})$.`
@@ -141,7 +153,7 @@ return this.makeMcq('L2-CAL', 2, 'Dérivée d\'une fonction composée',
 'Appliquer la règle de la chaîne $g\'(t) = \\partial_x f \\, x\'(t) + \\partial_y f \\, y\'(t)$',
 `Soit $f(x, y) = ${f}$ et $g(t) = f(x(t), y(t))$ avec $x(t) = ${this.poly([[al, 't'], [be, '']])}$ et $y(t) = ${this.poly([[ga, 't^2'], [de, '']])}$. Calculer $g'(${t0})$.`,
 `$g'(${t0}) = ${ans}$`,
-[fx + fy, fx * Xp, fy * Yp + fx, -ans, fx * Yp + fy * Xp].map((x) => `$g'(${t0}) = ${x}$`),
+[[fx + fy, 'Les dérivées $x\'(t)$ et $y\'(t)$ sont oubliées : chaque dérivée partielle doit être multipliée par l\'une d\'elles.'], [fx * Xp, 'Il manque la contribution de $y(t)$ : la variable $t$ agit aussi sur $f$ par sa seconde variable.'], [fy * Yp + fx, 'La dérivée partielle par rapport à $x$ n\'a pas été multipliée par $x\'(t)$.'], [-ans, 'Erreur de signe : à vérifier sur les dérivées partielles, puis sur $x\'(t)$ et $y\'(t)$ à l\'instant donné.'], [fx * Yp + fy * Xp, 'Les produits sont croisés : chaque dérivée partielle se multiplie par la dérivée de la même variable.'], [fy * Yp, 'Il manque la contribution de $x(t)$ : la variable $t$ agit aussi sur $f$ par sa première variable.']].map(([x, m]) => [`$g'(${t0}) = ${x}$`, m]),
 'Règle de la chaîne : $g\'(t) = \\frac{\\partial f}{\\partial x}(x(t), y(t)) \\, x\'(t) + \\frac{\\partial f}{\\partial y}(x(t), y(t)) \\, y\'(t)$.',
 `Calcule d'abord le point $(x(${t0}), y(${t0}))$ et les dérivées $x'(${t0})$, $y'(${t0})$.`,
 `$(x(${t0}), y(${t0})) = (${X}, ${Y})$, $x'(${t0}) = ${Xp}$, $y'(${t0}) = ${Yp}$. $\\partial_x f = ${this.poly([[2 * a, 'x'], [b, 'y']])}$ vaut $${fx}$ et $\\partial_y f = ${this.coefStr(b, 'x')}$ vaut $${fy}$. Donc $g'(${t0}) = ${[[fx, Xp], [fy, Yp]].filter(([u, w]) => u !== 0 && w !== 0).map(([u, w]) => `${this.paren(u)} \\times ${this.paren(w)}`).join(' + ').replace(/(.+)/, '$1 = ')}${ans}$.`
@@ -194,7 +206,7 @@ return this._L23_mcq('L2-CAL', 3, 'Plan tangent à une surface',
 'Écrire l\'équation du plan tangent $z = f(a) + \\nabla f(a) \\cdot (X - a)$',
 `Soit la surface $\\Sigma : z = ${f}$. Son plan tangent au point d'abscisses $(${x0}, ${y0})$ a pour équation $z = \\alpha x + \\beta y + \\gamma$. Donner $(\\alpha ; \\beta ; \\gamma)$.`,
 T([fx, fy, g]),
-[T([fx, fy, z0]), T([fy, fx, g]), T([fx, fy, -g]), T([2 * a, 2 * c, g])].filter((x) => x !== T([fx, fy, g])),
+[[T([fx, fy, z0]), 'Le troisième nombre est l\'altitude du point de contact. Or $\\gamma$ est la valeur de $z$ sur le plan pour $x = y = 0$.'], [T([fy, fx, g]), 'Les deux dérivées partielles sont échangées : $\\alpha$ multiplie $x$, c\'est la dérivée par rapport à $x$.'], [T([fx, fy, -g]), 'Le signe de $\\gamma$ est à revoir : le plan doit passer par le point de contact.'], [T([2 * a, 2 * c, g]), 'Les dérivées partielles doivent être évaluées au point de contact, sans oublier le terme en $xy$.'], [T([a, b, c]), 'Ce sont les coefficients de l\'équation de la surface : il faut d\'abord calculer les dérivées partielles.']],
 'Plan tangent au graphe de $f$ en $(x_0, y_0)$ : $z = f(x_0, y_0) + \\partial_x f(x_0, y_0)(x - x_0) + \\partial_y f(x_0, y_0)(y - y_0)$.',
 `Calcule $f(${x0}, ${y0})$ et les deux dérivées partielles en ce point, puis développe.`,
 `$f(${x0}, ${y0}) = ${z0}$, $\\partial_x f = ${this.poly([[2 * a, 'x'], [b, 'y']])}$ vaut $${fx}$, $\\partial_y f = ${this.poly([[b, 'x'], [2 * c, 'y']])}$ vaut $${fy}$. Le plan tangent est $z = ${this.poly([[fx, 'x'], [fy, 'y'], [g, '']])}$.`,
@@ -216,7 +228,7 @@ return this.makeMcq('L2-CAL', 3, 'Tangente à une ligne de niveau',
 'Utiliser l\'orthogonalité du gradient et de la ligne de niveau',
 `Soit $f(x, y) = ${f}$. Déterminer la pente $m$ de la tangente au point $(${x0}, ${y0})$ à la ligne de niveau de $f$ passant par ce point.`,
 M(ans),
-[this.frac(fx, fy), this.frac(fy, fx), this.frac(-fy, fx), String(-fx), String(fy)].map(M),
+[[this.frac(fx, fy), 'Erreur de signe : le long de la tangente, $\\partial_x f \\, dx + \\partial_y f \\, dy = 0$, et la pente est $\\frac{dy}{dx}$.'], [this.frac(fy, fx), 'C\'est la pente de la direction du gradient, qui est perpendiculaire à la ligne de niveau.'], [this.frac(-fy, fx), 'Le quotient est renversé : le long de la tangente, $\\partial_x f \\, dx + \\partial_y f \\, dy = 0$, et la pente est $\\frac{dy}{dx}$.'], [String(-fx), 'Il manque la division par la dérivée partielle par rapport à $y$.'], [String(fy), 'C\'est la dérivée partielle par rapport à $y$ au point donné, et non la pente d\'une droite du plan $(x, y)$.'], [String(fx), 'C\'est la dérivée partielle par rapport à $x$ au point donné, et non la pente d\'une droite du plan $(x, y)$.']].map(([x, m]) => [M(x), m]),
 'En un point où $\\nabla f \\neq 0$, la tangente à la ligne de niveau est orthogonale au gradient.',
 `Ici $\\nabla f(${x0}, ${y0}) = (${fx}, ${fy})$ : écris l'équation de la droite passant par le point et orthogonale à ce vecteur.`,
 `$\\partial_x f = ${this.poly([[2 * a, 'x'], [b, 'y']])}$ vaut $${fx}$ et $\\partial_y f = ${this.poly([[b, 'x'], [2 * c, 'y']])}$ vaut $${fy}$. La tangente a pour équation $${fx === 1 ? '' : fx === -1 ? '-' : fx}${shift('x', x0)} ${fy < 0 ? '-' : '+'} ${Math.abs(fy) === 1 ? '' : Math.abs(fy)}${shift('y', y0)} = 0$, donc sa pente est $m = -\\frac{\\partial_x f}{\\partial_y f} = ${ans}$.`
@@ -312,7 +324,7 @@ const b = pick(banque);
 return qcm({
 title: 'Hypothèse manquante', skill: 'Repérer l\'hypothèse dont dépend un théorème',
 statement: `**On sait :** ${b.s}\n\n**On voudrait conclure :** ${b.c}\n\nIl manque une hypothèse. **Laquelle permet de conclure ?**`,
-options: b.h, hint1: indice, hint2: b.i || indice2, solution: `L'hypothèse à ajouter est : ${b.h[0]}\n\n${b.p}`
+options: b.h, explanations: b.f && ['', ...b.f], hint1: indice, hint2: b.i || indice2, solution: `L'hypothèse à ajouter est : ${b.h[0]}\n\n${b.p}`
 });
 };
 const INK = 'var(--text-main, #0f172a)', SOFT = 'var(--text-muted, #64748b)', BLUE = 'var(--fig-bleu, #2563eb)', RED = 'var(--fig-rouge, #dc2626)';
@@ -593,22 +605,47 @@ p: r`Il manque les dérivées des fonctions intérieures : le second terme doit 
 ], 'Pour chaque « donc », quel théorème est utilisé ? Ses hypothèses sont-elles toutes là ?', 'Pour une limite, teste un chemin qui n\'est pas une droite. Pour un extremum, pense au signe de $rt - s^2$ et au bord du domaine.');
 const calManque = () => manque([
 { s: r`$f : \mathbb{R}^2 \to \mathbb{R}$ admet des dérivées partielles en tout point.`, c: r`$f$ est différentiable en tout point.`, h: [r`Les dérivées partielles sont continues sur $\mathbb{R}^2$.`, r`$f$ est continue sur $\mathbb{R}^2$.`, r`$f$ admet en tout point une dérivée selon tout vecteur.`, r`$f$ est bornée.`],
+f: [
+r`$f(x, y) = \frac{x^3}{x^2 + y^2}$, prolongée par $0$, est continue et a des dérivées partielles, mais n'est pas différentiable en $(0, 0)$.`,
+r`Ces dérivées doivent aussi dépendre linéairement du vecteur : pour $\frac{x^3}{x^2 + y^2}$ en $(0, 0)$, la dérivée selon $(u ; v)$ est $\frac{u^3}{u^2 + v^2}$.`,
+r`$f(x, y) = \frac{xy}{x^2 + y^2}$, prolongée par $0$, est bornée et a des dérivées partielles, mais elle n'est même pas continue en $(0, 0)$.`
+],
 p: r`C'est le théorème « $\mathcal{C}^1$ implique différentiable ».
 
 Contre-exemple pour les autres : $f(x, y) = \frac{x^3}{(x^2 + y^2)(1 + x^2)}$, avec $f(0, 0) = 0$. Elle est continue, bornée, et sa dérivée en $(0, 0)$ selon $(u ; v)$ vaut $\frac{u^3}{u^2 + v^2}$. Cette expression n'est pas linéaire en $(u ; v)$ : $f$ n'est pas différentiable en $(0, 0)$.` },
 { s: r`$f$ est de classe $\mathcal{C}^2$ sur $\mathbb{R}^2$ et $(0, 0)$ est un point critique. On note $r$, $s$ et $t$ ses dérivées secondes en ce point.`, c: r`$f$ a un minimum local strict en $(0, 0)$.`, h: [r`$rt - s^2 > 0$ et $r > 0$.`, r`$r > 0$ et $t > 0$.`, r`$rt - s^2 \ge 0$ et $r > 0$.`, r`$rt - s^2 > 0$.`],
+f: [
+r`$x^2 + 3xy + y^2$ a $r > 0$ et $t > 0$, mais elle est négative en $(1, -1)$ : le terme croisé compte.`,
+r`Le cas $rt - s^2 = 0$ ne permet pas de conclure : pour $x^2 - y^4$, $r > 0$ et $(0, 0)$ est un col.`,
+r`Cela assure un extremum, mais pas lequel : pour $-x^2 - y^2$, $rt - s^2 > 0$ et c'est un maximum.`
+],
 p: r`Ces deux conditions disent ensemble que la hessienne est définie positive.
 
 Contre-exemples : $x^2 + 3xy + y^2$ a $r > 0$ et $t > 0$, mais c'est un col ; $x^2 - y^4$ vérifie $rt - s^2 = 0$ et $r > 0$, et c'est un col ; $-x^2 - y^2$ a $rt - s^2 > 0$, et c'est un maximum.` },
 { s: r`$f$ est de classe $\mathcal{C}^1$ sur $\mathbb{R}^2$ et sa restriction à un ensemble $K$ a un maximum en $a$.`, c: r`$\nabla f(a) = 0$.`, h: [r`$a$ est un point intérieur à $K$.`, r`$K$ est fermé et borné.`, r`$K$ est convexe.`, r`Ce maximum est strict.`],
+f: [
+r`Le disque unité est fermé et borné, et $f(x, y) = x$ y a son maximum en $(1, 0)$, mais $\nabla f = (1 ; 0)$.`,
+r`Le disque unité est convexe, et $f(x, y) = x$ y a son maximum en $(1, 0)$, sur le bord, mais $\nabla f = (1 ; 0)$.`,
+r`Sur le disque unité, le maximum de $f(x, y) = x$ est strict, en $(1, 0)$, mais $\nabla f = (1 ; 0)$. Où se trouve ce point ?`
+],
 p: r`À l'intérieur, on peut bouger dans toutes les directions : les dérivées partielles doivent s'annuler.
 
 Contre-exemple pour les autres : $f(x, y) = x$ sur le disque unité fermé. Le maximum est strict, en $(1, 0)$, mais $\nabla f = (1 ; 0)$.` },
 { s: r`$f$ est continue sur une partie $K$ non vide de $\mathbb{R}^2$.`, c: r`$f$ atteint un maximum sur $K$.`, h: [r`$K$ est fermée et bornée.`, r`$K$ est fermée.`, r`$K$ est bornée.`, r`$f$ est bornée sur $K$.`],
+f: [
+r`$\mathbb{R}^2$ est fermé, et $f(x, y) = x$ n'y a pas de maximum. Que manque-t-il à $K$ ?`,
+r`La boule unité ouverte est bornée, et $f(x, y) = x$ s'y approche de $1$ sans l'atteindre. Que manque-t-il à $K$ ?`,
+r`Une fonction bornée a une borne supérieure, mais elle peut ne pas l'atteindre : prends $f(x, y) = x$ sur la boule unité ouverte.`
+],
 p: r`C'est le théorème des bornes atteintes sur un compact.
 
 Contre-exemples : $f(x, y) = x$ sur $\mathbb{R}^2$ (fermé) ; $f(x, y) = x$ sur la boule unité ouverte (bornée), où $f$ est bornée elle aussi, mais ne prend pas la valeur $1$.` },
 { s: r`$f$ est de classe $\mathcal{C}^1$ sur un ouvert $U$ non vide et $\nabla f = 0$ en tout point de $U$.`, c: r`$f$ est constante sur $U$.`, h: [r`Deux points quelconques de $U$ sont joints par une ligne brisée contenue dans $U$.`, r`$U$ est borné.`, r`$f$ est de classe $\mathcal{C}^2$.`, r`$f$ est bornée.`],
+f: [
+r`La réunion de deux disques ouverts disjoints est bornée, et $f$ peut valoir $0$ sur l'un et $1$ sur l'autre.`,
+r`Une fonction qui vaut $0$ sur un disque ouvert et $1$ sur un autre, disjoint, est de classe $\mathcal{C}^2$ sur leur réunion.`,
+r`Une fonction qui vaut $0$ sur un disque ouvert et $1$ sur un autre, disjoint, est bornée, de gradient nul, et n'est pas constante.`
+],
 p: r`Le long d'un segment contenu dans $U$, la dérivée de $f$ est nulle : $f$ y est constante. De segment en segment, elle est constante sur $U$ : c'est ce que permet un ouvert connexe.
 
 Contre-exemple pour les autres : $U$ est la réunion de deux disques ouverts disjoints, $f$ vaut $0$ sur l'un et $1$ sur l'autre.` }
@@ -754,4 +791,4 @@ return tire(tier, {
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["L2-CAL"] = "4ca99f";
+(window.MathsChapitres = window.MathsChapitres || {})["L2-CAL"] = "9b4ae3";

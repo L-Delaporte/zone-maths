@@ -814,6 +814,29 @@ $$\frac{(n-2)!}{(n - 2k)!} = 2^{k-1}\,k!. \qquad (*)$$
   ];
 
   (window.MATHS_COURSES = window.MATHS_COURSES || {})[id] = COURSE;
+  // ----- Explication de chaque choix faux, dans l'ordre des options (la première est la bonne) -----
+  const POURQUOI = {
+    3: [
+      r`Ce sous-groupe est formé de l'identité et de toutes les doubles transpositions : il est réunion de classes de conjugaison, donc distingué.`,
+      r`C'est le noyau de la signature, et le noyau d'un morphisme est toujours distingué.`,
+      r`Le sous-groupe réduit à l'élément neutre est distingué dans tout groupe.`
+    ],
+    6: [
+      r`L'ordre convient, mais un élément d'ordre $6$ du quotient proviendrait d'un élément de $\mathfrak{S}_4$ d'ordre multiple de $6$. Y en a-t-il ?`,
+      r`$\mathfrak{A}_3$ a $3$ éléments. Combien le quotient en a-t-il ?`,
+      r`Ce groupe a $4$ éléments : c'est l'ordre de $V_4$, pas celui du quotient.`
+    ],
+    9: [
+      r`Dans $\mathfrak{S}_3$, le sous-groupe $\mathfrak{A}_3$ est d'indice $2$, mais le centre est réduit à l'identité.`,
+      r`Le sous-groupe $\mathfrak{A}_4$ est d'indice $2$ dans $\mathfrak{S}_4$ : est-il cyclique ?`,
+      r`Le sous-groupe $\mathfrak{A}_4$, d'indice $2$ dans $\mathfrak{S}_4$, n'est pas abélien. Étudiez plutôt l'action de $G$ sur l'ensemble des classes $G/H$.`
+    ]
+  };
+  EXERCISES.forEach((e) => {
+    const m = POURQUOI[+e.id.slice(id.length + 1)];
+    if (m) e.explanations = ['', ...m];
+  });
+
   (window.MATHS_EXERCISES = window.MATHS_EXERCISES || {})[id] = EXERCISES;
   (window.MATHS_DS_BANK = window.MATHS_DS_BANK || {})[id] = DS;
 })();

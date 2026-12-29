@@ -1173,4 +1173,4 @@ fautes: fa.filter(([v], i, l) => v !== bon && l.findIndex((x) => x[0] === v) ===
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["1T8"] = "6dd04a";
+(window.MathsChapitres = window.MathsChapitres || {})["1T8"] = "0bdfab";

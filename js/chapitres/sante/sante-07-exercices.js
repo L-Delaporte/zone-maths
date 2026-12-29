@@ -288,12 +288,15 @@ return Q(id, t, 'Croissance bactérienne', 'Calculer un terme d\'une suite géom
 if (fam07 === 'arith') {
 const d0 = pick([5, 10, 20, 25, 50]), r = pick([2, 2.5, 5, 10]), na = t === 1 ? R(2, 6) : R(6, 12);
 const un = rd(d0 + na * r);
-return Q(id, t, 'Dose progressive', 'Calculer un terme d\'une suite arithmétique en contexte',
+return replis(Q(id, t, 'Dose progressive', 'Calculer un terme d\'une suite arithmétique en contexte',
 `Un traitement débute à $${d0}\\ \\mathrm{mg}$ par jour, puis la dose quotidienne est augmentée de $${D(r)}\\ \\mathrm{mg}$ chaque semaine. On note $u_n$ la dose quotidienne (en mg) au bout de $n$ semaines, avec $u_0 = ${d0}$. Calculer $u_{${na}}$.`,
-`$${D(un)}$`, distinct(un, [rd(d0 + (na - 1) * r), rd(d0 + (na + 1) * r), rd(na * r), rd(d0 + r)]).slice(0, 3).map((v) => `$${D(v)}$`),
+`$${D(un)}$`, dits(un, [[rd(d0 + (na - 1) * r), `Il manque $${D(r)}\\ \\mathrm{mg}$. Compter les augmentations depuis $u_0$, sans oublier la dose de départ.`],
+[rd(d0 + (na + 1) * r), 'Il y a une augmentation de trop : au bout d\'une semaine, on est à $u_1$, après une seule augmentation.'],
+[rd(na * r), 'Cette valeur ne compte que les augmentations : que devient la dose de départ ?'], [rd(d0 + r), 'C\'est la dose au bout d\'une seule semaine.']]),
 `La suite $(u_n)$ est arithmétique de raison $${D(r)}$ : $u_n = u_0 + n\\,r$.`,
 `$u_{${na}} = ${d0} + ${na} \\times ${D(r)}$.`,
-`$u_{${na}} = ${d0} + ${na} \\times ${D(r)} = ${d0} + ${D(rd(na * r))} = ${D(un)}\\ \\mathrm{mg}$.`, inp(un), 'Saisir le nombre seul, en mg.');
+`$u_{${na}} = ${d0} + ${na} \\times ${D(r)} = ${d0} + ${D(rd(na * r))} = ${D(un)}\\ \\mathrm{mg}$.`, inp(un), 'Saisir le nombre seul, en mg.'),
+`Contrôler en écrivant les doses semaine après semaine : partir de $${d0}\\ \\mathrm{mg}$ et ajouter $${D(r)}\\ \\mathrm{mg}$ à chaque fois.`);
 }
 if (t <= 2) {
 const u1 = rd(q * Dd + Dd), u2 = rd(q * u1 + Dd);
@@ -301,7 +304,10 @@ const ask2 = t === 2;
 const ans = ask2 ? u2 : u1;
 return Q(id, t, 'Doses répétées', 'Calculer les premiers termes d\'une suite arithmético-géométrique',
 `Un patient reçoit $${D(Dd)}\\ \\mathrm{mg}$ d'un médicament toutes les $12$ heures. Entre deux prises, l'organisme élimine $${D(100 * (1 - q))}\\,\\%$ du médicament présent. On note $u_n$ la quantité (en mg) juste après la $(n+1)$-ième prise, avec $u_0 = ${D(Dd)}$. Calculer $u_{${ask2 ? 2 : 1}}$.`,
-`$${D(ans)}$`, [`$${D(ask2 ? 3 * Dd : 2 * Dd)}$`, `$${D(ask2 ? u1 * q : Dd * q)}$`, `$${D(ans + Dd * q)}$`],
+`$${D(ans)}$`, [[`$${D(ask2 ? 3 * Dd : 2 * Dd)}$`, 'C\'est la quantité qu\'on aurait si l\'organisme n\'éliminait rien entre deux prises.'],
+[`$${D(ask2 ? u1 * q : Dd * q)}$`, 'C\'est ce qu\'il reste juste **avant** la nouvelle prise. Que se passe-t-il ensuite ?'],
+q === 0.5 && !ask2 ? [`$${D(Dd)}$`, 'C\'est $u_0$, la quantité après la première prise. Entre-temps, une partie a été éliminée et une dose a été ajoutée : se compensent-elles ?']
+: [`$${D(ans + Dd * q)}$`, `Il y a $${D(Dd * q)}\\ \\mathrm{mg}$ de trop. À chaque étape : prendre ce qu'il reste de la quantité précédente, puis ajouter une seule dose.`]],
 `Il reste $${D(100 * q)}\\,\\%$ du médicament avant chaque nouvelle prise : $u_{n+1} = ${D(q)}\\,u_n + ${D(Dd)}$.`,
 `$u_1 = ${D(q)} \\times ${D(Dd)} + ${D(Dd)}$.`,
 `$u_1 = ${D(q)} \\times ${D(Dd)} + ${D(Dd)} = ${D(u1)}$${ask2 ? `, puis $u_2 = ${D(q)} \\times ${D(u1)} + ${D(Dd)} = ${D(u2)}$` : ''}.`, inp(ans), 'Saisir le nombre seul, en mg.');
@@ -317,6 +323,14 @@ return Q(id, t, 'Quantité limite', 'Déterminer la limite d\'une suite arithmé
 }
 };
 const NB = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\\,');
+const replis = (q, m) => {
+if (!q || !Array.isArray(q.options)) return q;
+const dits = (q.fautes || []).map((f) => f.a), reste = q.options.filter((o, i) => i !== q.correctIndex && !dits.includes(o));
+if (reste.length) q.fautes = (q.fautes || []).concat(reste.map((a) => ({ a, m })));
+return q;
+};
+const dits = (ans, paires, ecrire = D) => paires.filter(([v], i) => Number.isFinite(v) && Math.abs(v - ans) > 1e-9 && paires.findIndex(([w]) => Math.abs(w - v) < 1e-9) === i)
+.slice(0, 3).map(([v, m]) => [`$${ecrire(v)}$`, m]);
 const distinct = (ans, list) => list.filter((v, i) => Number.isFinite(v) && Math.abs(v - ans) > 1e-9 && list.findIndex((w) => Math.abs(w - v) < 1e-9) === i);
 function suitesSante(fam, t, id) {
 if (fam === 'epid') {
@@ -583,4 +597,4 @@ return tire(tier, { 1: [ecrireSuite, paliers, compterTermes], 2: [compterTermes,
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["sante-07"] = "b34cf0";
+(window.MathsChapitres = window.MathsChapitres || {})["sante-07"] = "edeaa3";

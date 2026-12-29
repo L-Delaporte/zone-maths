@@ -35,7 +35,13 @@ return this._L1x(this.makeMcq(
 'Déterminer les racines carrées d\'un complexe sous forme algébrique',
 `Déterminer les racines carrées dans $\\mathbb{C}$ de $Z = ${z}$, c'est-à-dire les complexes $w = a + ib$ tels que $w^2 = Z$.`,
 pm(p, q),
-[pm(Math.abs(q), q > 0 ? p : -p), pm(p, -q), pm(q, p), pm(A, B / 2), pm(p + 1, q)],
+[
+[pm(Math.abs(q), q > 0 ? p : -p), 'Le carré de ce nombre a la bonne partie imaginaire, mais une partie réelle de signe contraire. Reprends $a^2 - b^2 = \\text{Re}(Z)$.'],
+[pm(p, -q), 'Le carré de ce nombre est le conjugué de $Z$. Quel doit être le signe de $2ab$ ?'],
+[pm(q, p), 'Le carré de ce nombre a la bonne partie imaginaire, mais une partie réelle de signe contraire. Reprends $a^2 - b^2 = \\text{Re}(Z)$.'],
+[pm(A, B / 2), 'Ce nombre reprend la partie réelle de $Z$ et la moitié de sa partie imaginaire. Élève-le au carré : retrouves-tu $Z$ ?'],
+[pm(p + 1, q), 'Calcule la partie imaginaire $2ab$ du carré de ce nombre : est-ce celle de $Z$ ?']
+],
 'Écris $w = a + ib$ : $w^2 = Z$ donne $a^2 - b^2 = \\text{Re}(Z)$ et $2ab = \\text{Im}(Z)$.',
 'Ajoute l\'égalité des modules : $a^2 + b^2 = |Z|$.',
 `$|Z| = \\sqrt{${A * A} + ${B * B}} = ${p * p + q * q}$. On résout $a^2 - b^2 = ${A}$, $a^2 + b^2 = ${p * p + q * q}$ : $a^2 = ${p * p}$ et $b^2 = ${q * q}$. Comme $2ab = ${B} ${B > 0 ? '> 0' : '< 0'}$, $a$ et $b$ sont de ${B > 0 ? 'même signe' : 'signes contraires'} : les racines carrées de $Z$ sont $\\pm(${this._L1cx(p, q)})$.`
@@ -117,7 +123,13 @@ return this._L1x(this.makeMcq(
 'Factoriser un polynôme de degré 3 à racines entières',
 `Factoriser complètement dans $\\mathbb{R}[X]$ le polynôme $P(X) = ${P}$, sachant que $${r1}$ est une racine évidente.`,
 F(r1, r2, r3),
-[F(-r1, -r2, -r3), F(r1, -r2, -r3), F(r1, r2, -r3), F(-r1, r2, r3), F(r1, r1, r2 === -r1 ? r3 : r2)],
+[
+[F(-r1, -r2, -r3), 'Tous les signes sont inversés : le facteur $X - r$ s\'annule en $r$, le facteur $X + r$ en $-r$. Quelles sont les racines de ce produit ?'],
+[F(r1, -r2, -r3), 'La racine donnée est bien utilisée, mais vérifie les deux autres : la somme des trois racines doit être l\'opposé du coefficient de $X^2$.'],
+[F(r1, r2, -r3), 'Développe seulement le terme constant de ce produit : est-ce celui de $P$ ?'],
+[F(-r1, r2, r3), `Remplace $X$ par $${r1}$ dans ce produit : il devrait s'annuler, puisque $${r1}$ est racine de $P$.`],
+[F(r1, r1, r2 === -r1 ? r3 : r2), `Cela suppose que $${r1}$ est racine double, donc que $P'(${r1}) = 0$. Est-ce le cas ?`]
+],
 `Effectue la division euclidienne de $P(X)$ par $${this._L1fac(r1)}$ (ou identifie les coefficients).`,
 'Factorise ensuite le quotient du second degré à l\'aide de son discriminant ou de la somme et du produit des racines.',
 `$P(${r1}) = 0$ et la division de $P$ par $${this._L1fac(r1)}$ donne $P(X) = ${this._L1fac(r1)}(${quo})$. Le quotient a pour racines $${r2}$ et $${r3}$ (somme $${r2 + r3}$, produit $${r2 * r3}$), d'où $P(X) = ${F(r1, r2, r3).slice(1, -1)}$.`
@@ -133,7 +145,13 @@ return this._L1x(this.makeMcq(
 'Effectuer la division euclidienne de polynômes et calculer un pgcd',
 `Soient $P(X) = ${prod3(a, b, c)}$ et $Q(X) = ${prod3(a, b, d)}$. Sachant que $${a}$ et $${b}$ sont racines communes, déterminer le pgcd unitaire de $P$ et $Q$.`,
 G(a, b),
-[G(-a, -b), G(a, c), `$\\text{pgcd}(P, Q) = ${this._L1fac(a)}$`, `$\\text{pgcd}(P, Q) = 1$`, G(c, d)],
+[
+[G(-a, -b), `Ce trinôme a pour racines $${-a}$ et $${-b}$ : les signes sont inversés. Quel facteur du premier degré s'annule en $${a}$ ?`],
+[G(a, c), `Ce trinôme s'annule en $${c}$, qui est bien racine de $P$. Est-ce aussi une racine de $Q$ ?`],
+[`$\\text{pgcd}(P, Q) = ${this._L1fac(a)}$`, 'Ce polynôme divise bien $P$ et $Q$, mais on cherche le diviseur commun de plus haut degré. Combien de racines communes l\'énoncé donne-t-il ?'],
+[`$\\text{pgcd}(P, Q) = 1$`, 'Un pgcd égal à $1$ signifie que $P$ et $Q$ n\'ont aucune racine commune. Relire l\'énoncé.'],
+[G(c, d), `Ce trinôme s'annule en $${c}$ et en $${d}$ : l'un n'est racine que de $P$, l'autre que de $Q$. Le pgcd ne garde que les facteurs communs.`]
+],
 'Le pgcd unitaire de deux polynômes scindés est le produit des facteurs $(X - r)$ communs (avec la plus petite multiplicité).',
 `Factorise $P$ et $Q$ : chacun a une troisième racine, différente pour les deux polynômes (utilise la somme des racines).`,
 `Somme des racines : $P$ a pour racines $${a}$, $${b}$ et $${c}$ ; $Q$ a pour racines $${a}$, $${b}$ et $${d}$. Donc $P = ${this._L1fac(a)}${this._L1fac(b)}${this._L1fac(c)}$, $Q = ${this._L1fac(a)}${this._L1fac(b)}${this._L1fac(d)}$ et $\\text{pgcd}(P, Q) = ${this._L1fac(a)}${this._L1fac(b)} = ${this.polyX([1, -(a + b), a * b], 'X')}$ (on peut aussi l'obtenir par l'algorithme d'Euclide).`
@@ -312,9 +330,9 @@ return this.makeMcq(
 `Quelle est la factorisation complète dans $\\mathbb{R}[X]$ du polynôme $P(X) = X^2 ${signB}X + ${c}$, et quelle est la multiplicité de sa racine ?`,
 `$${factor}$ ; $${a}$ est une racine double (multiplicité 2)`,
 [
-`$${wrongFactor}$ ; deux racines simples distinctes`,
-`$${factor}$ ; $${a}$ est une racine simple`,
-"Irréductible dans $\\mathbb{R}[X]$"
+[`$${wrongFactor}$ ; deux racines simples distinctes`, "Développe ce produit : les termes en $X$ se compensent. Or $P$ possède un terme en $X$."],
+[`$${factor}$ ; $${a}$ est une racine simple`, "Regarde l'exposant du facteur dans cette factorisation : que dit-il de la multiplicité de la racine ?"],
+["Irréductible dans $\\mathbb{R}[X]$", "Un trinôme est irréductible dans $\\mathbb{R}[X]$ quand son discriminant est strictement négatif. Calcule celui de $P$."]
 ],
 "Calcule le discriminant $\\Delta = b^2 - 4ac$ du trinôme.",
 "Si $\\Delta = 0$, le polynôme admet une unique racine réelle de multiplicité 2.",
@@ -329,9 +347,9 @@ return this.makeMcq(
 "Soit $P \\in \\mathbb{K}[X]$ et $a \\in \\mathbb{K}$. Quelle condition nécessaire et suffisante caractérise le fait que $a$ soit une racine de multiplicité exactement 2 (racine double) de $P$ ?",
 "$P(a) = 0$, $P'(a) = 0$ et $P''(a) \\neq 0$",
 [
-"$P(a) = 0$ et $P'(a) = 0$ seulement",
-"$P(a) = 0$ et $P''(a) = 0$",
-"$P'(a) = 0$ et $P''(a) \\neq 0$"
+["$P(a) = 0$ et $P'(a) = 0$ seulement", "Ces conditions donnent une multiplicité au moins égale à $2$. Teste avec $P = X^3$ et $a = 0$ : elles sont vraies, mais quelle est la multiplicité de $0$ ?"],
+["$P(a) = 0$ et $P''(a) = 0$", "Teste avec $P = X$ et $a = 0$ : ces deux conditions sont vraies. Quelle est la multiplicité de $0$ ?"],
+["$P'(a) = 0$ et $P''(a) \\neq 0$", "Rien n'assure ici que $a$ soit racine de $P$. Teste avec $P = X^2 + 1$ et $a = 0$."]
 ],
 "Pense au développement de Taylor du polynôme $P$ en $a$ : $P(X) = \\sum_{k=0}^n \\frac{P^{(k)}(a)}{k!} (X - a)^k$.",
 "Pour que $(X - a)^2$ divise $P$ sans que $(X - a)^3$ ne le divise, les deux premiers termes doivent s'annuler mais pas le troisième.",
@@ -350,9 +368,9 @@ return this.makeMcq(
 `Factoriser complètement dans $\\mathbb{R}[X]$ le polynôme $P(X) = ${polyStr}$, sachant que $${r1}$ est une racine évidente.`,
 `$(X - ${r1})(X - ${r2})(X + ${Math.abs(r3)})$`,
 [
-`$(X - ${r1})^2 (X - ${r2})$`,
-`$(X - ${r1})(X^2 + ${p})$`,
-`$(X + ${r1})(X + ${r2})(X - ${Math.abs(r3)})$`
+[`$(X - ${r1})^2 (X - ${r2})$`, `Cela suppose que $${r1}$ est racine double, donc que $P'(${r1}) = 0$. Est-ce le cas ?`],
+[`$(X - ${r1})(X^2 + ${p})$`, "Développe ce produit : il contient un terme en $X^2$, que $P$ n'a pas."],
+[`$(X + ${r1})(X + ${r2})(X - ${Math.abs(r3)})$`, `Remplace $X$ par $${r1}$ dans ce produit : il devrait s'annuler, puisque $${r1}$ est racine de $P$.`]
 ],
 `Effectue la division euclidienne de $P(X)$ par $X - ${r1}$.`,
 "Puis factorise le quotient du second degré obtenu à l'aide de son discriminant.",
@@ -367,9 +385,9 @@ return this.makeMcq(
 `Quelle est la décomposition en facteurs irréductibles de $P(X) = X^2 + ${a}$ dans $\\mathbb{C}[X]$ ?`,
 `$(X - ${sqrtA === 1 ? '' : sqrtA}i)(X + ${sqrtA === 1 ? '' : sqrtA}i)$`,
 [
-`$(X - ${sqrtA})(X + ${sqrtA})$`,
-`$(X + ${sqrtA === 1 ? '' : sqrtA}i)^2$`,
-"Irréductible dans $\\mathbb{C}[X]$"
+[`$(X - ${sqrtA})(X + ${sqrtA})$`, `Développe : tu obtiens $X^2 - ${a}$, et non $X^2 + ${a}$. Quels nombres complexes ont pour carré $-${a}$ ?`],
+[`$(X + ${sqrtA === 1 ? '' : sqrtA}i)^2$`, "En développant ce carré, tu obtiens un terme en $X$, que $P$ n'a pas. Les deux racines sont-elles vraiment égales ?"],
+["Irréductible dans $\\mathbb{C}[X]$", "C'est vrai dans $\\mathbb{R}[X]$. Mais dans $\\mathbb{C}[X]$, quel est le degré d'un polynôme irréductible ?"]
 ],
 "Dans $\\mathbb{C}$, tout polynôme est scindé (théorème de d'Alembert-Gauss).",
 `$X^2 + ${a} = X^2 - (${sqrtA === 1 ? '' : sqrtA}i)^2$.`,
@@ -441,7 +459,12 @@ return this.makeMcq(
 "Comparer la factorisation en irréductibles dans $\\mathbb{R}[X]$ et $\\mathbb{C}[X]$",
 `Quelle est la décomposition en facteurs irréductibles de $P(X) = ${c.poly}$ dans $\\mathbb{R}[X]$ et dans $\\mathbb{C}[X]$ ?`,
 `Dans $\\mathbb{R}[X]$ : $${realSol}$ ; Dans $\\mathbb{C}[X]$ : $${cplxSol}$`,
-c.distractors,
+c.distractors.map((x, i) => [x, [
+`Regarde l'écriture réelle : elle vaut $(X^2 - ${c.sqRoot})^2$ et contient donc un terme en $X^2$, que $P$ n'a pas.`,
+`Le carré $(X^2 - ${c.sqRoot})^2$ contient un terme en $X^2$, que $P$ n'a pas. Et dans $\\mathbb{C}[X]$, le facteur $X^2 + ${c.sqRoot}$ se factorise encore.`,
+c.root === 1 ? "Développe l'écriture réelle : elle vaut $(X^2 - 1)^2$ et contient donc un terme en $X^2$, que $P$ n'a pas."
+: `Développe $(X - ${c.sqRoot})(X + ${c.sqRoot})$ : est-ce $X^2 - ${c.sqRoot}$ ? N'oublie pas la racine carrée.`
+][i]]),
 `Remarque que $${c.poly} = (X^2)^2 - ${c.sqRoot}^2$, puis applique la différence de deux carrés : $(X^2 - ${c.sqRoot})(X^2 + ${c.sqRoot})$.`,
 `Dans $\\mathbb{R}[X]$, factorise $X^2 - ${c.sqRoot} = (X - ${c.root})(X + ${c.root})$ et conserve $X^2 + ${c.sqRoot}$ qui est irréductible ($\\Delta < 0$). Dans $\\mathbb{C}[X]$, factorise $X^2 + ${c.sqRoot} = (X - ${c.root === 1 ? '' : c.root}i)(X + ${c.root === 1 ? '' : c.root}i)$.`,
 `$${c.poly} = (X^2 - ${c.sqRoot})(X^2 + ${c.sqRoot}) = ${realSol}$. Le facteur $X^2 + ${c.sqRoot}$ n'a aucune racine réelle ($\\Delta = -4(${c.sqRoot}) < 0$), donc il est irréductible dans $\\mathbb{R}[X]$. Dans $\\mathbb{C}[X]$, il se factorise en $(X - ${c.root === 1 ? '' : c.root}i)(X + ${c.root === 1 ? '' : c.root}i)$.`
@@ -505,7 +528,11 @@ return this.makeMcq(
 "Identifier des racines doubles dans un polynôme de degré 4",
 `Factoriser complètement le polynôme $P(X) = ${c.poly}$ dans $\\mathbb{R}[X]$ et préciser la multiplicité de ses racines :`,
 `$${c.factor}$ (deux racines doubles : $${c.root}$ et $-${c.root}$)`,
-c.distractors,
+c.distractors.map((x, i) => [x, [
+`Cette égalité est vraie, mais $X^2 - ${c.root ** 2}$ se factorise encore. Combien de fois chaque facteur du premier degré apparaît-il alors ?`,
+`Développe le début de $(X - ${c.root})^4$ : il y a un terme en $X^3$, que $P$ n'a pas.`,
+`Ce produit vaut $X^4 - ${c.root ** 4}$ : compare avec $P$, qui a un terme en $X^2$.`
+][i]]),
 "Reconnais une identité remarquable de la forme $(X^2 - a^2)^2$.",
 "Factorise ensuite la différence de carrés à l'intérieur de la puissance.",
 `On reconnaît $${c.poly} = (X^2 - ${c.root * c.root})^2 = [(X - ${c.root})(X + ${c.root})]^2 = ${c.factor}$. Les racines $${c.root}$ et $-${c.root}$ sont donc toutes les deux des racines de multiplicité 2 (racines doubles).`
@@ -636,7 +663,10 @@ return this.makeMcq(
 "Factoriser par la méthode de complétion du carré",
 `Quelle est la factorisation en produit de polynômes irréductibles dans $\\mathbb{R}[X]$ du polynôme $Q(X) = ${c.poly}$ ?`,
 c.ans,
-c.distractors,
+c.distractors.map((x) => [x, /^Irr/.test(x) ? "Dans $\\mathbb{R}[X]$, un polynôme irréductible est de degré $1$, ou de degré $2$ sans racine réelle. Quel est le degré de $Q$ ?"
+: /\^2\$$/.test(x) ? "Développe ce carré : son terme en $X^2$ est-il celui de $Q$ ? Que faut-il ajouter ou retrancher pour retrouver $Q$ ?"
+: /^\$\(X\^2 - \d+\)\(/.test(x) ? "Développe ce produit : quel est le signe du terme constant ? Compare avec $Q$."
+: "Chacun de ces deux trinômes a un discriminant positif, donc des racines réelles. Or $Q$ n'a aucune racine réelle."]),
 c.hint1,
 c.hint2,
 c.sol
@@ -715,7 +745,12 @@ return this.makeMcq(
 "Factoriser un polynôme réductible de degré 6 par changement de variable",
 `Quelle est la factorisation en produit de polynômes irréductibles dans $\\mathbb{R}[X]$ du polynôme $P(X) = ${c.poly}$ ?`,
 c.ans,
-c.distractors,
+c.distractors.map((x, i) => [x, [
+"Cette égalité est vraie, mais un polynôme réel de degré $3$ a toujours une racine réelle : ces facteurs ne sont pas irréductibles.",
+"Un polynôme de la forme $X^3 - a^3$ n'est pas égal à $(X - a)^3$. Développe un de ces cubes pour comparer.",
+c.poly === 'X^6 - 7X^3 - 8' ? "Ce produit vaut $(X^3 - 1)(X^3 + 8)$ : compare son terme en $X^3$ avec celui de $P$."
+: "Ce produit a des racines négatives. Or, pour $x < 0$, tous les termes de $P(x)$ sont positifs : $P$ peut-il s'y annuler ?"
+][i]]),
 c.hint1,
 c.hint2,
 c.sol
@@ -784,7 +819,11 @@ return this.makeMcq(
 "Identifier la forme de la DES pour un dénominateur à racine multiple",
 `Quelle est la forme générale théorique de la décomposition en éléments simples dans $\\mathbb{R}(X)$ de $F(X) = ${c.fraction}$ ?`,
 c.ans,
-c.distractors,
+c.distractors.map((x, i) => [x, [
+"Le pôle double n'a ici qu'un seul terme. Combien de termes un pôle de multiplicité $2$ fournit-il ?",
+"Un numérateur de degré $1$ se place au-dessus d'un facteur irréductible de degré $2$. Ici, le facteur répété est de degré $1$.",
+"Réduis cette somme au même dénominateur : le facteur du pôle double n'y apparaît qu'à la puissance $1$."
+][i]]),
 `Le pôle $${c.poleDouble}$ est de multiplicité 2 (pôle double).`,
 "Chaque pôle multiple de multiplicité $m$ génère une somme de fractions $\\sum_{k=1}^m \\frac{\\alpha_k}{(X - a)^k}$.",
 `Le dénominateur admet le pôle simple $${c.poleSimple}$ et le pôle double $${c.poleDouble}$. D'après le théorème fondamental de décomposition en éléments simples, le pôle double contribue par deux termes successifs. D'où la forme $${c.ans.replace(/\$/g, '')}$.`
@@ -849,9 +888,9 @@ if (n === 'n') {
 nStr = 'n';
 correctAns = "$nX - (n - 1)$";
 distractors = [
-"$nX + (n - 1)$",
-"$nX + 1$",
-"$n(X - 1)^2$"
+["$nX + (n - 1)$", "Évalue en $X = 1$ : le diviseur s'y annule, donc le reste doit y prendre la même valeur que $X^n$. Est-ce le cas ?"],
+["$nX + 1$", "Le coefficient de $X$ vient bien de la dérivée. Pour le terme constant, évalue en $X = 1$ : le reste doit y valoir $1$."],
+["$n(X - 1)^2$", "Ce polynôme est de degré $2$. Quel est le degré maximal du reste quand on divise par $(X - 1)^2$ ?"]
 ];
 solDetail = "Comme $\\deg((X - 1)^2) = 2$, le reste est de la forme $R(X) = aX + b$. On a $X^n = Q(X)(X - 1)^2 + aX + b$. En évaluant en $X = 1$ : $1 = a + b$. En dérivant : $n X^{n-1} = Q'(X)(X - 1)^2 + 2Q(X)(X - 1) + a$, d'où en $X = 1$ : $a = n$. On en déduit $b = 1 - n = -(n - 1)$, soit $R(X) = nX - (n - 1)$.";
 } else {
@@ -860,9 +899,9 @@ nStr = `${numN}`;
 const c = numN - 1;
 correctAns = `$${numN}X - ${c}$`;
 distractors = [
-`$${numN}X + ${c}$`,
-`$${numN}X + 1$`,
-`$${c}X - ${numN}$`
+[`$${numN}X + ${c}$`, `Évalue en $X = 1$ : le diviseur s'y annule, donc le reste doit y prendre la même valeur que $X^{${numN}}$. Est-ce le cas ?`],
+[`$${numN}X + 1$`, "Le coefficient de $X$ vient bien de la dérivée. Pour le terme constant, évalue en $X = 1$ : le reste doit y valoir $1$."],
+[`$${c}X - ${numN}$`, "En $X = 1$, ce polynôme vaut $-1$. Or le diviseur s'y annule : quelle valeur le reste doit-il y prendre ?"]
 ];
 solDetail = `Comme $\\deg((X - 1)^2) = 2$, le reste est de la forme $R(X) = aX + b$. On a $X^{${numN}} = Q(X)(X - 1)^2 + aX + b$. En évaluant en $X = 1$ : $1 = a + b$. En dérivant : $${numN} X^{${numN - 1}} = Q'(X)(X - 1)^2 + 2Q(X)(X - 1) + a$, d'où en $X = 1$ : $a = ${numN}$. On en déduit $b = 1 - ${numN} = -${c}$, soit $R(X) = ${numN}X - ${c}$.`;
 }
@@ -1423,4 +1462,4 @@ return tire(tier, {
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["L1-CMP"] = "c3305a";
+(window.MathsChapitres = window.MathsChapitres || {})["L1-CMP"] = "93d97c";

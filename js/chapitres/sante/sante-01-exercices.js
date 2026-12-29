@@ -29,9 +29,12 @@ const down = Math.random() < 0.5;
 const val = down ? v : rd(v * f);
 const res = down ? rd(v * f) : v;
 const [from, to] = down ? [big, small] : [small, big];
+const facteur = (g) => (g === 1 ? `Le nombre n'a pas changé, alors que $1\\ \\mathrm{${big}}$ et $1\\ \\mathrm{${small}}$ ne sont pas la même quantité.`
+: `On a ${down ? 'multiplié' : 'divisé'} par $${g}$. Combien y a-t-il de $\\mathrm{${small}}$ dans $1\\ \\mathrm{${big}}$ ?`);
 return Q(id, t, 'Conversion d\'unités', 'Convertir des unités de masse et de volume',
 `Convertir $${D(val)}\\ \\mathrm{${from}}$ en $\\mathrm{${to}}$.`,
-`$${D(res)}$`, [`$${D(down ? res / 100 : res * 100)}$`, `$${D(down ? res / 10 : res * 10)}$`, `$${D(down ? v / f : val * f)}$`],
+`$${D(res)}$`, [[`$${D(down ? res / 100 : res * 100)}$`, facteur(f / 100)], [`$${D(down ? res / 10 : res * 10)}$`, facteur(f / 10)],
+[`$${D(down ? v / f : val * f, 6)}$`, `On a ${down ? 'divisé' : 'multiplié'}. L'unité demandée est plus ${down ? 'petite' : 'grande'} : pour une même quantité, le nombre doit-il augmenter ou diminuer ?`]],
 `$1\\ \\mathrm{${big}} = ${f}\\ \\mathrm{${small}}$.`,
 down ? `Passer à l'unité plus petite : on multiplie par $${f}$.` : `Passer à l'unité plus grande : on divise par $${f}$.`,
 `$${D(val)}\\ \\mathrm{${from}} = ${D(val)} ${down ? '\\times' : '\\div'} ${f} = ${D(res)}\\ \\mathrm{${to}}$.`,
@@ -313,4 +316,4 @@ return tire(tier, { 1: [prefixe, ordreGrandeur, composee], 2: [composee, ranger,
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["sante-01"] = "b34cf0";
+(window.MathsChapitres = window.MathsChapitres || {})["sante-01"] = "edeaa3";

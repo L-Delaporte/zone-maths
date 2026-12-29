@@ -17,7 +17,14 @@ return this.makeMcq('L2-RED2', 1, 'Théorème de Cayley-Hamilton (ordre 2)',
 'Exprimer $A^2$ comme combinaison de $A$ et $I_2$',
 `Soit $A = ${this._L2_pm(A)}$. D'après le théorème de Cayley-Hamilton, $A^2$ s'écrit :`,
 ans,
-[`$A^2 = ${this.poly([[t, 'A'], [d, 'I_2']])}$`, `$A^2 = ${this.poly([[-t, 'A'], [d, 'I_2']])}$`, `$A^2 = ${this.poly([[d, 'A'], [-t, 'I_2']])}$`, `$A^2 = ${this.poly([[-t, 'A'], [-d, 'I_2']])}$`, `$A^2 = ${this.poly([[t + 1, 'A'], [-d, 'I_2']])}$`, `$A^2 = ${this.poly([[t, 'A'], [-d - 1, 'I_2']])}$`],
+[
+[`$A^2 = ${this.poly([[t, 'A'], [d, 'I_2']])}$`, "Pars de $\\chi_A(A) = 0$ : quand tu isoles $A^2$, que devient le signe du terme en $I_2$ ?"],
+[`$A^2 = ${this.poly([[-t, 'A'], [d, 'I_2']])}$`, "Pars de $\\chi_A(A) = 0$ : quand tu isoles $A^2$, les autres termes changent de membre. Que deviennent leurs signes ?"],
+[`$A^2 = ${this.poly([[d, 'A'], [-t, 'I_2']])}$`, "La trace et le déterminant ont été échangés. Dans $\\chi_A$, lequel est le coefficient de $X$ ?"],
+[`$A^2 = ${this.poly([[-t, 'A'], [-d, 'I_2']])}$`, "Reprends le signe du terme en $A$ : dans $\\chi_A(X)$, la trace est précédée d'un signe moins, puis ce terme change de membre."],
+[`$A^2 = ${this.poly([[t + 1, 'A'], [-d, 'I_2']])}$`, "Recalcule la trace : c'est la somme des deux coefficients diagonaux de $A$."],
+[`$A^2 = ${this.poly([[t, 'A'], [-d - 1, 'I_2']])}$`, "Recalcule le déterminant $ad - bc$, en faisant attention aux signes."]
+],
 'Cayley-Hamilton : $\\chi_A(A) = 0$.',
 `Ici $\\chi_A(X) = X^2 - \\mathrm{Tr}(A)X + \\det(A)$ avec $\\mathrm{Tr}(A) = ${t}$ et $\\det(A) = ${d}$.`,
 `$\\chi_A(X) = ${chi}$, donc $\\chi_A(A) = 0$ donne ${ans}.`
@@ -28,9 +35,16 @@ return this.makeMcq('L2-RED2', 2, 'Inverse par Cayley-Hamilton',
 "Déduire l'inverse d'une matrice de son polynôme caractéristique",
 `Soit $A = ${this._L2_pm(A)}$. À l'aide du théorème de Cayley-Hamilton, exprimer $A^{-1}$ en fonction de $A$ et $I_2$.`,
 ans,
-[[-t, d, 1, d], [t, 1, -1, 1], [d, t, -1, t], [-1, d, t, d], [t, d, 1, d], [-t, d, -1, d]]
+[
+[-t, d, 1, d, "Tous les signes sont inversés. Multiplier cette expression par $A$ : le résultat est-il $I_2$ ?"],
+[t, 1, -1, 1, "Multiplier cette expression par $A$ : le résultat est un multiple de $I_2$. Quelle division reste-t-il à faire ?"],
+[d, t, -1, t, "La division est faite par la trace. Dans $\\chi_A(A) = 0$, quel nombre multiplie $I_2$ ?"],
+[-1, d, t, d, "Les coefficients de $I_2$ et de $A$ ont été échangés. Pour les retrouver, mettre $A$ en facteur dans $\\chi_A(A) = 0$."],
+[t, d, 1, d, "Vérifier le signe devant $A$ : isoler le terme en $I_2$ dans $\\chi_A(A) = 0$, puis mettre $A$ en facteur."],
+[-t, d, -1, d, "Vérifier le signe devant $I_2$ : isoler le terme en $I_2$ dans $\\chi_A(A) = 0$, puis mettre $A$ en facteur."]
+]
 .filter(([an, ad, bn, bd]) => an * d !== t * ad || bn * d !== -bd)
-.map(([an, ad, bn, bd]) => `$A^{-1} = ${this.poly([[this.frac(an, ad), 'I_2'], [this.frac(bn, bd), 'A']])}$`),
+.map(([an, ad, bn, bd, m]) => [`$A^{-1} = ${this.poly([[this.frac(an, ad), 'I_2'], [this.frac(bn, bd), 'A']])}$`, m]),
 `$\\chi_A(X) = ${chi}$ et $\\chi_A(A) = 0$.`,
 `Écris $A(${this.poly([[t, 'I_2'], [-1, 'A']])}) = ${this.coefStr(d, 'I_2')}$ puis divise par $${d}$.`,
 `$${this.poly([[1, 'A^2'], [-t, 'A'], [d, 'I_2']])} = 0$ donc $A(${this.poly([[t, 'I_2'], [-1, 'A']])}) = ${this.coefStr(d, 'I_2')}$, d'où ${ans}.`
@@ -56,13 +70,13 @@ return cnt[r] === 1 ? f : `${f}^${cnt[r]}`;
 const ans = `$\\chi_T(X) = ${fmt(diag)}$`;
 const offd = [T[0][1], T[0][2], T[1][2]];
 const distr = [
-`$\\chi_T(X) = ${fmt(diag.map((x) => -x))}$`,
-`$\\chi_T(X) = ${fmt([diag[0], diag[0], diag[0]])}$`,
-`$\\chi_T(X) = ${fmt([diag[2], diag[2], diag[1]])}$`,
-`$\\chi_T(X) = ${fmt(offd)}$`,
-`$\\chi_T(X) = ${fmt([diag[0] + 1, diag[1], diag[2]])}$`
+[`$\\chi_T(X) = ${fmt(diag.map((x) => -x))}$`, 'Les racines sont ici les opposés des coefficients diagonaux. En quelle valeur de $X$ le facteur $X - a$ s\'annule-t-il ?'],
+[`$\\chi_T(X) = ${fmt([diag[0], diag[0], diag[0]])}$`, `Cela suppose que $${diag[0]}$ est la seule valeur propre. Relire les trois coefficients diagonaux.`],
+[`$\\chi_T(X) = ${fmt([diag[2], diag[2], diag[1]])}$`, 'Vérifier les multiplicités : combien de fois chaque nombre apparaît-il sur la diagonale ?'],
+[`$\\chi_T(X) = ${fmt(offd)}$`, 'Ces racines sont les coefficients situés au-dessus de la diagonale. Interviennent-ils dans le déterminant d\'une matrice triangulaire ?'],
+[`$\\chi_T(X) = ${fmt([diag[0] + 1, diag[1], diag[2]])}$`, 'Comparer une par une les racines de ce polynôme, avec leurs multiplicités, et les coefficients diagonaux de $T$.']
 ];
-return this.makeMcq('L2-RED2', 3, "Polynôme caractéristique d'une matrice triangulaire",
+return this._mcqMots('Comparer le degré de ce polynôme avec l\'ordre de la matrice, puis ses racines avec les coefficients diagonaux.', 'L2-RED2', 3, "Polynôme caractéristique d'une matrice triangulaire",
 'Lire les valeurs propres (avec multiplicité) sur la diagonale',
 `Soit $T = ${this._L2_pm(T)}$. Quel est son polynôme caractéristique $\\chi_T(X) = \\det(XI_3 - T)$ ?`,
 ans, distr,
@@ -110,7 +124,7 @@ const T = (u, v) => `$(\\alpha ; \\beta) = ${this._L23_tup([u, v])}$`;
 return this._L23_mcq('L2-RED2', 1, 'Polynôme annulateur de degré 2',
 'Appliquer le théorème de Cayley-Hamilton',
 `Soit $A = ${this._L2_pm(A)}$. Déterminer les réels $\\alpha$ et $\\beta$ tels que $A^2 + \\alpha A + \\beta I_2 = 0$ (donnés par le théorème de Cayley-Hamilton).`,
-T(-t, d), [T(t, d), T(-t, -d), T(t, -d), T(d, -t)],
+T(-t, d), [[T(t, d), 'Le signe de $\\alpha$ est à revoir : dans $\\det(XI_2 - A)$, les coefficients diagonaux de $A$ sont retranchés de $X$.'], [T(-t, -d), 'Le signe de $\\beta$ est à revoir : le terme constant du polynôme caractéristique est $\\det(-A)$, pour une matrice de taille $2$.'], [T(t, -d), 'Ce sont les coefficients de l\'égalité où $A^2$ est isolé. Ici, tous les termes sont dans le même membre.'], [T(d, -t), 'Les deux coefficients sont échangés : $\\alpha$ multiplie $A$ et $\\beta$ multiplie $I_2$.']],
 'D\'après le théorème de Cayley-Hamilton, $A$ annule son polynôme caractéristique $\\chi_A$.',
 `$\\chi_A(X) = X^2 - \\mathrm{Tr}(A) X + \\det(A)$ ; calcule la trace et le déterminant de $A$.`,
 `$\\mathrm{Tr}(A) = ${t}$, $\\det(A) = ${d}$, donc $\\chi_A(X) = ${this.polyX([1, -t, d], 'X')}$ et $${this.poly([[1, 'A^2'], [-t, 'A'], [d, 'I_2']])} = 0$ : $(\\alpha ; \\beta) = ${this._L23_tup([-t, d])}$.`,
@@ -126,7 +140,7 @@ return this.makeMcq('L2-RED2', 1, "Carré d'une matrice strictement triangulaire
 'Calculer les puissances d\'une matrice nilpotente',
 `Soit $N = ${this._L2_pm(N)}$. Calculer le coefficient $(N^2)_{13}$ (ligne $1$, colonne $3$) de $N^2$.`,
 `$(N^2)_{13} = ${N2[0][2]}$`,
-[b * b, a * b, b * c, a + c, -a * c].map((x) => `$(N^2)_{13} = ${x}$`),
+[[b * b, 'C\'est le carré du coefficient $(1, 3)$ : le carré d\'une matrice ne s\'obtient pas en élevant chaque coefficient au carré.'], [a * b, 'Ce produit utilise deux coefficients de la ligne $1$. Il faut multiplier la ligne $1$ par la colonne $3$.'], [b * c, 'Ce produit utilise deux coefficients de la colonne $3$. Il faut multiplier la ligne $1$ par la colonne $3$.'], [a + c, 'Les deux coefficients utiles sont additionnés : dans un produit ligne par colonne, ils se multiplient.'], [-a * c, 'Erreur de signe : aucun signe moins ne s\'ajoute dans un produit de matrices, seuls comptent les signes des coefficients.']].map(([x, m]) => [`$(N^2)_{13} = ${x}$`, m]),
 'Le coefficient $(1, 3)$ de $N^2$ est $\\sum_{k} N_{1,k} N_{k,3}$.',
 'Seul le terme $k = 2$ peut être non nul, car $N_{11} = 0$ et $N_{33} = 0$.',
 `$(N^2)_{13} = \\sum_{k} N_{1,k} N_{k,3}$ ; seul le terme $k = 2$ est non nul : $(N^2)_{13} = N_{1,2} N_{2,3} = ${this.paren(a)} \\times ${this.paren(c)} = ${a * c}$. C'est le seul coefficient non nul de $N^2$, et $N^3 = 0$.`
@@ -153,7 +167,7 @@ return this._L23_mcq('L2-RED2', 2, "Inverse par Cayley-Hamilton (coefficients)",
 'Déduire $A^{-1}$ de $\\chi_A(A) = 0$',
 `Soit $A = ${this._L2_pm(A)}$, inversible. Déterminer $\\alpha, \\beta$ tels que $A^{-1} = \\alpha A + \\beta I_2$.`,
 T(this.frac(-1, d), this.frac(t, d)),
-[T(this.frac(1, d), this.frac(-t, d)), T(this.frac(-1, d), this.frac(-t, d)), T(this.frac(t, d), this.frac(-1, d)), T(-1, t)],
+[[T(this.frac(1, d), this.frac(-t, d)), 'Les deux signes sont inversés : isoler d\'abord $\\det(A) I_2$ dans l\'égalité de Cayley-Hamilton.'], [T(this.frac(-1, d), this.frac(-t, d)), 'Le signe de $\\beta$ est à revoir : quand on isole $\\det(A) I_2$, le terme $-\\mathrm{Tr}(A) A$ change de membre, donc de signe.'], [T(this.frac(t, d), this.frac(-1, d)), 'Les deux coefficients sont échangés : après multiplication par $A^{-1}$, c\'est le terme en $A^2$ qui donne le terme en $A$.'], [T(-1, t), 'Il manque la division par $\\det(A)$ : cette combinaison est égale à $\\det(A)\\,A^{-1}$.']],
 'Cayley-Hamilton : $A^2 - \\mathrm{Tr}(A) A + \\det(A) I_2 = 0$.',
 'Factorise par $A$ : $A\\,(\\mathrm{Tr}(A) I_2 - A) = \\det(A) I_2$, puis divise par $\\det(A)$.',
 `$\\mathrm{Tr}(A) = ${t}$ et $\\det(A) = ${d}$, d'où $A(${this.poly([[t, 'I_2'], [-1, 'A']])}) = ${this.coefStr(d, 'I_2')}$ et $A^{-1} = ${this.poly([[this.frac(-1, d), 'A'], [this.frac(t, d), 'I_2']])}$.`,
@@ -172,7 +186,7 @@ return this.makeMcq('L2-RED2', 3, 'Degré du polynôme minimal',
 'Déterminer le polynôme minimal d\'une matrice triangulaire',
 `Soit $T = ${this._L2_pm(T)}$. Quel est le degré du polynôme minimal $\\pi_T$ ?`,
 `$\\deg \\pi_T = ${deg}$`,
-[1, 2, 3, 4].filter((x) => x !== deg).map((x) => `$\\deg \\pi_T = ${x}$`),
+[[1, 'Un polynôme minimal de degré $1$ signifierait que $T$ est un multiple de l\'identité : est-ce le cas ?'], [2, `Il faudrait que $${this._L23_sh('T', l, 'I_3')}${this._L23_sh('T', m, 'I_3')}$ soit la matrice nulle : effectuer ce produit.`], [3, 'C\'est le degré du polynôme caractéristique : un diviseur plus petit, qui a les mêmes racines, annule-t-il déjà $T$ ?'], [4, 'D\'après le théorème de Cayley-Hamilton, le polynôme minimal divise le polynôme caractéristique : quel est le degré de ce dernier ?']].filter(([x]) => x !== deg).map(([x, m]) => [`$\\deg \\pi_T = ${x}$`, m]),
 `$\\pi_T$ divise $\\chi_T(X) = ${this._L2_fx(l)}^2${this._L2_fx(m)}$ et a les mêmes racines.`,
 `Teste si $${this._L23_sh('T', l, 'I_3')}${this._L23_sh('T', m, 'I_3')} = 0$.`,
 `$\\pi_T$ est $${this._L2_fx(l)}${this._L2_fx(m)}$ ou $${this._L2_fx(l)}^2${this._L2_fx(m)}$. ${a === 0 ? `Ici $${this._L23_sh('T', l, 'I_3')}${this._L23_sh('T', m, 'I_3')} = 0$ (le bloc associé à $${l}$ est scalaire), donc $\\pi_T = ${this._L2_fx(l)}${this._L2_fx(m)}$, de degré $2$ : $T$ est diagonalisable.` : `Le produit $${this._L23_sh('T', l, 'I_3')}${this._L23_sh('T', m, 'I_3')}$ a pour coefficient $(1, 2)$ la valeur $${a} \\times ${this.paren(l - m)} \\neq 0$, donc $\\pi_T = \\chi_T$, de degré $3$ : $T$ n'est pas diagonalisable.`}`
@@ -282,7 +296,7 @@ const b = pick(banque);
 return qcm({
 title: 'Hypothèse manquante', skill: 'Repérer l\'hypothèse dont dépend un théorème',
 statement: `**On sait :** ${b.s}\n\n**On voudrait conclure :** ${b.c}\n\nIl manque une hypothèse. **Laquelle permet de conclure ?**`,
-options: b.h, hint1: indice, hint2: b.i || indice2, solution: `L'hypothèse à ajouter est : ${b.h[0]}\n\n${b.p}`
+options: b.h, explanations: b.f && ['', ...b.f], hint1: indice, hint2: b.i || indice2, solution: `L'hypothèse à ajouter est : ${b.h[0]}\n\n${b.p}`
 });
 };
 const inv3 = (P) => {
@@ -296,6 +310,14 @@ const INK = 'var(--text-main, #0f172a)', SOFT = 'var(--text-muted, #64748b)', BL
 const R2 = (v) => Math.round(v * 100) / 100;
 const T = (x, y, s, o = {}) => `<text x="${R2(x)}" y="${R2(y)}" text-anchor="${o.a || 'middle'}" font-family="system-ui, sans-serif" font-size="${o.s || 14}" font-weight="${o.w || 700}" fill="${o.c || INK}">${s}</text>`;
 const L = (x1, y1, x2, y2, o = {}) => `<line x1="${R2(x1)}" y1="${R2(y1)}" x2="${R2(x2)}" y2="${R2(y2)}" stroke="${o.c || INK}" stroke-width="${o.w || 2}"${o.d ? ` stroke-dasharray="${o.d}"` : ''}/>`;
+const plan = (xmin, xmax, ymin, ymax, u, gx = 14, gy = 12) => {
+const X = (x) => gx + (x - xmin) * u, Y = (y) => gy + (ymax - y) * u;
+let body = '';
+for (let x = xmin; x <= xmax; x++) body += L(X(x), Y(ymin), X(x), Y(ymax), { c: SOFT, w: x ? 0.4 : 1.5 });
+for (let y = ymin; y <= ymax; y++) body += L(X(xmin), Y(y), X(xmax), Y(y), { c: SOFT, w: y ? 0.4 : 1.5 });
+body += T(X(1), Y(0) + 13, '1', { s: 11, w: 500 }) + T(X(0) - 7, Y(1) + 4, '1', { s: 11, w: 500 });
+return { X, Y, w: gx * 2 + (xmax - xmin) * u, h: gy * 2 + (ymax - ymin) * u, body };
+};
 const red1 = (a, b) => {
 const p = rnd(-2, 2), q = rnd(-2, 2, [0]), u = [1, p], v = [q, p * q + 1];
 const A = [[a * u[0] * v[1] - b * v[0] * u[1], -a * u[0] * v[0] + b * v[0] * u[0]], [a * u[1] * v[1] - b * v[1] * u[1], -a * u[1] * v[0] + b * v[1] * u[0]]];
@@ -560,6 +582,11 @@ statement: r`Soit $A \in \mathcal{M}_4(\mathbb{R})$ telle que $${lin(P, ['A^3', 
 
 **$A$ est-elle diagonalisable sur $\mathbb{R}$ ?**`,
 options: [DIAG_REP[cas], ...DIAG_REP.filter((_, i) => i !== cas)],
+explanations: ['', ...[
+r`Ce critère demande un polynôme annulateur scindé à racines simples. Factorise celui de l'énoncé : ses racines sont-elles toutes réelles et simples ?`,
+cas === 0 ? r`Avant d'exclure cette possibilité, factorise le polynôme annulateur : ses racines sont-elles réelles et simples ?` : r`La matrice $${kI(v ? b : a)}$ est diagonale. Vérifie-t-elle la relation de l'énoncé ?`,
+cas === 0 ? r`Pour rester dans le doute, il faudrait une matrice non diagonalisable qui vérifie la relation. Que donne la factorisation du polynôme annulateur ?` : r`Pour rester dans le doute, il faudrait une matrice diagonale qui vérifie ces conditions. Quels nombres pourrais-tu mettre sur sa diagonale ?`
+].filter((_, i) => i !== cas)],
 hint1: 'Écris le polynôme annulateur et factorise-le sur $\\mathbb{R}$.', hint2: 'Racines réelles toutes simples : on conclut. Sinon, cherche une matrice diagonale qui vérifie les conditions, puis une matrice qui les vérifie sans être diagonalisable.',
 solution: r`$A$ annule $${lin(P, ['X^3', 'X^2', 'X', ''].slice(4 - P.length))}${F === 'X^2' || F === lin(P, ['X^3', 'X^2', 'X', ''].slice(4 - P.length)) ? '' : ` = ${F}`}$.
 
@@ -588,19 +615,44 @@ titre: 'Polynômes et réduction : juger des affirmations', competence: 'Connaî
 vrai: RED2_VRAI, faux: RED2_FAUX, indice: r`Teste chaque affirmation sur $I_2$ et sur $\begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}$.`, indice2: 'Vérifie les hypothèses oubliées : racines simples, matrices qui commutent, polynôme minimal plutôt que n\'importe quel annulateur.'
 });
 const manqueRed2 = () => manque([
-{ s: r`$A$ et $B$ sont deux matrices diagonalisables de $\mathcal{M}_n(\mathbb{K})$.`, c: r`il existe une base de vecteurs propres communs à $A$ et $B$.`, h: [r`$AB = BA$.`, r`$A$ et $B$ sont inversibles.`, r`$\chi_A = \chi_B$.`, r`$A$ et $B$ sont triangulaires.`], p: r`Si $A$ et $B$ commutent, chaque sous-espace propre de $A$ est stable par $B$, et on diagonalise $B$ dans chacun d'eux.
+{ s: r`$A$ et $B$ sont deux matrices diagonalisables de $\mathcal{M}_n(\mathbb{K})$.`, c: r`il existe une base de vecteurs propres communs à $A$ et $B$.`, h: [r`$AB = BA$.`, r`$A$ et $B$ sont inversibles.`, r`$\chi_A = \chi_B$.`, r`$A$ et $B$ sont triangulaires.`],
+f: [
+r`$\begin{pmatrix} 1 & 0 \\ 0 & 2 \end{pmatrix}$ et $\begin{pmatrix} 1 & 1 \\ 0 & 2 \end{pmatrix}$ sont inversibles. Compare leurs vecteurs propres pour la valeur propre $2$.`,
+r`$\begin{pmatrix} 1 & 0 \\ 0 & 2 \end{pmatrix}$ et $\begin{pmatrix} 1 & 1 \\ 0 & 2 \end{pmatrix}$ ont le même polynôme caractéristique, mais pas les mêmes vecteurs propres pour la valeur propre $2$.`,
+r`$\begin{pmatrix} 1 & 0 \\ 0 & 2 \end{pmatrix}$ et $\begin{pmatrix} 1 & 1 \\ 0 & 2 \end{pmatrix}$ sont triangulaires, mais n'ont pas les mêmes vecteurs propres pour la valeur propre $2$.`
+], p: r`Si $A$ et $B$ commutent, chaque sous-espace propre de $A$ est stable par $B$, et on diagonalise $B$ dans chacun d'eux.
 
 Les autres hypothèses ne suffisent pas : $\begin{pmatrix} 1 & 0 \\ 0 & 2 \end{pmatrix}$ et $\begin{pmatrix} 1 & 1 \\ 0 & 2 \end{pmatrix}$ sont triangulaires, inversibles et de même polynôme caractéristique, mais elles n'ont pas de base propre commune.` },
-{ s: r`$A \in \mathcal{M}_n(\mathbb{K})$ annule un polynôme $P$ scindé sur $\mathbb{K}$.`, c: r`$A$ est diagonalisable.`, h: [r`Les racines de $P$ sont simples.`, r`$P$ est unitaire.`, r`$P$ est de degré $n$.`, r`$P(0) \neq 0$.`], p: r`Un polynôme annulateur scindé **à racines simples** suffit.
+{ s: r`$A \in \mathcal{M}_n(\mathbb{K})$ annule un polynôme $P$ scindé sur $\mathbb{K}$.`, c: r`$A$ est diagonalisable.`, h: [r`Les racines de $P$ sont simples.`, r`$P$ est unitaire.`, r`$P$ est de degré $n$.`, r`$P(0) \neq 0$.`],
+f: [
+r`On peut toujours diviser $P$ par son coefficient dominant : cela n'apporte rien. $(X - 1)^2$ est unitaire et annule $\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$, qui n'est pas diagonalisable.`,
+r`$(X - 1)^2$ est de degré $2$ et annule $\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$, qui n'est pas diagonalisable : le degré ne suffit pas.`,
+r`Cela dit seulement que $0$ n'est pas racine de $P$. $(X - 1)^2$ annule $\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$, qui n'est pas diagonalisable.`
+], p: r`Un polynôme annulateur scindé **à racines simples** suffit.
 
 Les autres hypothèses ne suffisent pas : $\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$ annule $(X - 1)^2$, qui est unitaire, de degré $2$ et non nul en $0$. Pourtant, elle n'est pas diagonalisable.` },
-{ s: r`$u$ est un endomorphisme d'un espace vectoriel **réel** de dimension $n \ge 1$.`, c: r`$u$ est trigonalisable sur $\mathbb{R}$.`, h: [r`$\chi_u$ est scindé sur $\mathbb{R}$.`, r`$u$ est inversible.`, r`$\chi_u$ est de degré $n$.`, r`$u$ a au moins une valeur propre réelle.`], p: r`C'est le critère de trigonalisation. Le degré de $\chi_u$ est toujours $n$ : cela n'apporte rien.
+{ s: r`$u$ est un endomorphisme d'un espace vectoriel **réel** de dimension $n \ge 1$.`, c: r`$u$ est trigonalisable sur $\mathbb{R}$.`, h: [r`$\chi_u$ est scindé sur $\mathbb{R}$.`, r`$u$ est inversible.`, r`$\chi_u$ est de degré $n$.`, r`$u$ a au moins une valeur propre réelle.`],
+f: [
+r`Une rotation du plan d'angle $\frac{\pi}{2}$ est inversible, mais elle n'a aucune valeur propre réelle.`,
+r`Le degré de $\chi_u$ est toujours $n$ : cela n'apporte rien. Quelle condition porte sur ses racines ?`,
+r`Une seule valeur propre réelle ne suffit pas : une rotation de l'espace d'angle $\frac{\pi}{2}$ a la valeur propre $1$, et les deux autres ne sont pas réelles.`
+], p: r`C'est le critère de trigonalisation. Le degré de $\chi_u$ est toujours $n$ : cela n'apporte rien.
 
 Une seule valeur propre réelle ne suffit pas : une rotation de l'espace d'angle $\frac{\pi}{2}$ est inversible et a la valeur propre $1$, mais son polynôme caractéristique $(X - 1)(X^2 + 1)$ n'est pas scindé.` },
-{ s: r`$P$ et $Q$ sont deux polynômes tels que $(PQ)(u) = 0$, où $u \in \mathcal{L}(E)$.`, c: r`$E = \text{Ker}\,P(u) \oplus \text{Ker}\,Q(u)$.`, h: [r`$P$ et $Q$ sont premiers entre eux.`, r`$P$ et $Q$ sont scindés.`, r`$P(u)$ et $Q(u)$ commutent.`, r`$P$ et $Q$ sont unitaires.`], p: r`C'est l'hypothèse du lemme des noyaux : elle donne la relation de Bézout. Deux polynômes en $u$ commutent toujours : cela n'apporte rien.
+{ s: r`$P$ et $Q$ sont deux polynômes tels que $(PQ)(u) = 0$, où $u \in \mathcal{L}(E)$.`, c: r`$E = \text{Ker}\,P(u) \oplus \text{Ker}\,Q(u)$.`, h: [r`$P$ et $Q$ sont premiers entre eux.`, r`$P$ et $Q$ sont scindés.`, r`$P(u)$ et $Q(u)$ commutent.`, r`$P$ et $Q$ sont unitaires.`],
+f: [
+r`Avec $P = Q = X$, scindés, et $u$ non nul tel que $u^2 = 0$, les deux noyaux sont le même sous-espace.`,
+r`Deux polynômes en $u$ commutent toujours : cela n'apporte rien. De quoi a-t-on besoin pour écrire une relation de Bézout ?`,
+r`Avec $P = Q = X$, unitaires, et $u$ non nul tel que $u^2 = 0$, les deux noyaux sont le même sous-espace.`
+], p: r`C'est l'hypothèse du lemme des noyaux : elle donne la relation de Bézout. Deux polynômes en $u$ commutent toujours : cela n'apporte rien.
 
 Pour $P = Q = X$ et $u$ de matrice $\begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}$, les autres hypothèses sont vraies, mais les deux noyaux sont la même droite.` },
-{ s: r`$A \in \mathcal{M}_n(\mathbb{R})$ et $\chi_A = (X - 3)^n$.`, c: r`$A = 3I_n$.`, h: [r`$A$ est diagonalisable.`, r`$A$ est inversible.`, r`$A$ est triangulaire.`, r`$\det(A) = 3^n$.`], p: r`Si $A = PDP^{-1}$, alors $D = 3I_n$ et $A = 3PP^{-1} = 3I_n$.
+{ s: r`$A \in \mathcal{M}_n(\mathbb{R})$ et $\chi_A = (X - 3)^n$.`, c: r`$A = 3I_n$.`, h: [r`$A$ est diagonalisable.`, r`$A$ est inversible.`, r`$A$ est triangulaire.`, r`$\det(A) = 3^n$.`],
+f: [
+r`La valeur propre $3$ n'est pas nulle, donc $A$ est déjà inversible : cela n'apporte rien.`,
+r`$\begin{pmatrix} 3 & 1 \\ 0 & 3 \end{pmatrix}$ est triangulaire, de polynôme caractéristique $(X - 3)^2$, et différente de $3I_2$.`,
+r`Le déterminant se déduit déjà de $\chi_A$, comme produit des valeurs propres : cela n'apporte rien.`
+], p: r`Si $A = PDP^{-1}$, alors $D = 3I_n$ et $A = 3PP^{-1} = 3I_n$.
 
 Les autres hypothèses ne suffisent pas : $\begin{pmatrix} 3 & 1 \\ 0 & 3 \end{pmatrix}$ est triangulaire, inversible et de déterminant $3^2$, mais elle est différente de $3I_2$.` }
 ], 'Quel théorème donne cette conclusion ? Récite ses hypothèses et compare avec ce qu\'on sait.', 'Élimine les hypothèses déjà vraies et celles qu\'un contre-exemple de taille $2$ met en défaut.');
@@ -672,4 +724,4 @@ return tire(tier, {
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["L2-RED2"] = "4ca99f";
+(window.MathsChapitres = window.MathsChapitres || {})["L2-RED2"] = "9b4ae3";

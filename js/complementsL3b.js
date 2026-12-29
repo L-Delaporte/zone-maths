@@ -275,6 +275,12 @@ La convergence est uniforme pour $\alpha \in \left]-\infty ; ${ff(p * q, s)}\rig
 
 **Quelle affirmation décrit correctement le comportement de la suite $(f_n)$ sur cet ensemble ?**`,
       options: [ok, ...[U, D, P, N].filter((x) => x !== ok)],
+      explanations: ['', ...[
+        [U, r`Il faudrait un majorant de $|f_n(x) - f(x)|$ qui ne dépend pas de $x$ et qui tend vers $0$. Existe-t-il sur tout l'ensemble donné ?`],
+        [D, r`Calcule la limite simple en chaque point de l'ensemble, et seulement là. Existe-t-elle partout, et a-t-elle vraiment un saut ?`],
+        [P, ok === U ? r`Cherche le plus grand écart $|f_n(x) - f(x)|$ sur l'ensemble : s'il tend vers $0$, aucun choix des points $x_n$ ne peut convenir.` : r`Cet argument suppose que la limite simple existe partout et qu'elle est continue. Vérifie-le aux bornes de l'ensemble.`],
+        [N, r`Fixe $x$ dans l'ensemble, puis fais tendre $n$ vers $+\infty$. Trouves-tu une valeur de $x$ pour laquelle $f_n(x)$ n'a pas de limite ?`]
+      ].filter(([x]) => x !== ok).map(([, m]) => m)],
       hint1: r`Commence par la limite simple, sans oublier les bornes de l'ensemble. Existe-t-elle partout ? Est-elle continue ?`, hint2: r`Si la limite est continue, cherche où l'écart est le plus grand : près d'une borne, ou en un point qui dépend de $n$.`,
       solution: `${ok}\n\n${why}`
     });
@@ -886,6 +892,7 @@ $$\|f - S_{${N}}(f)\|_2^2 = \dfrac{${gros.map((i) => `${par(c[i])}^2`).join(' + 
 
 **Quel résultat permet de conclure directement ?**`,
       options: [bon, ...[D, Pa, RL, U].filter((x) => x !== bon)],
+      explanations: ['', ...[[D, bon === U ? r`Ce théorème demande une fonction plus régulière qu'une fonction continue, par exemple dérivable par morceaux. L'énoncé donne-t-il cette hypothèse ?` : r`En un point, la série de Fourier donne une somme des coefficients eux-mêmes, sans carrés. Est-ce une telle somme que l'on cherche ici ?`], [Pa, r`Cette égalité donne la somme des carrés des modules des coefficients. Est-ce une telle somme que l'on cherche ici ?`], [RL, r`Ce lemme dit seulement que les coefficients de Fourier tendent vers $0$. Il ne donne ni la valeur d'une somme, ni une égalité de fonctions.`], [U, r`Ce résultat sert à montrer que deux fonctions continues sont égales. Est-ce ce que l'on demande ici ?`]].filter(([x]) => x !== bon).map(([, m]) => m)],
       hint1: r`Regarde ce que l'on cherche : une valeur de somme sans carrés, une somme de carrés, une limite, ou une égalité de fonctions ?`, hint2: r`Pour une somme, compare l'exposant de $n$ demandé avec celui du coefficient, puis avec celui de son carré.`,
       solution: r`La bonne réponse : **${bon}**.
 
@@ -1124,6 +1131,7 @@ $$${lin([a, b, c, d, e, f], ['x_1^2', 'x_{1}x_2', 'x_2^2', 'x_0x_1', 'x_0x_2', '
 
 **Quelle est la nature de sa trace dans le plan affine ?**`,
       options: [noms[type], ...noms.filter((_, i) => i !== type), r`Une droite`],
+      explanations: ['', ...[r`Une ellipse n'a aucun point réel à l'infini. Avec $x_0 = 0$, il faudrait un discriminant strictement négatif, et il vaut $${D}$.`, r`Une hyperbole a deux points à l'infini. Avec $x_0 = 0$, il faudrait un discriminant strictement positif, et il vaut $${D}$.`, r`Une parabole a un seul point à l'infini. Avec $x_0 = 0$, il faudrait un discriminant nul, et il vaut $${D}$.`].filter((_, i) => i !== type), r`L'énoncé dit que la conique n'est pas dégénérée : son équation ne se factorise pas, et elle ne contient aucune droite.`],
       hint1: r`Cherche les points de la conique qui sont sur la droite à l'infini : que devient l'équation ?`, hint2: r`Avec $x_0 = 0$, il reste une équation du second degré en $t = \dfrac{x_1}{x_2}$. Son discriminant donne le nombre de points à l'infini.`,
       solution: r`On coupe avec la droite à l'infini, en posant $x_0 = 0$ : il reste $${q} = 0$. Le discriminant de cette forme est $${b < 0 ? `(${b})` : b}^2 - 4 \times ${a} \times ${par(c)} = ${D}$.
 
@@ -1953,6 +1961,10 @@ Dans le simplexe, cela se voit à un coût réduit nul pour une variable hors ba
 ${plTexte(lin(z, ['x', 'y']), cs)}
 **Quelle affirmation décrit ce programme ?**`,
       options: [O[t], ...O.filter((_, i) => i !== t)],
+      explanations: ['', ...O.map((_, i) => (t === 3 ? r`Avant de parler d'optimum, cherche un point qui vérifie toutes les contraintes à la fois. En trouves-tu un ?`
+        : i === 3 ? r`Teste l'origine : $(0, 0)$ vérifie-t-elle toutes les contraintes ?`
+        : t === 2 ? r`Regarde d'abord si $Z$ peut augmenter sans fin : essaie les points $(t, t)$ avec $t$ de plus en plus grand.`
+        : [r`Compare les coefficients de $Z$ avec ceux des contraintes : $Z$ peut-elle garder la même valeur tout le long d'un côté du domaine ?`, r`Il faudrait que $Z$ soit constante sur tout un côté du domaine. Compare ses coefficients avec ceux des contraintes atteintes à l'optimum.`, r`Cherche à majorer $Z$ à l'aide des contraintes : y a-t-il un nombre qu'elle ne peut pas dépasser ?`][i])).filter((_, i) => i !== t)],
       hint1: r`Fais un dessin rapide. Le domaine est-il vide ? Est-il borné ?`, hint2: r`Un domaine non borné n'empêche pas forcément un maximum : regarde si $Z$ augmente dans les directions qui partent à l'infini.`,
       solution: r`**${O[t]}.** ${why}`
     });
@@ -2222,21 +2234,28 @@ L'ensemble cherché est $${tex}$. ${t === 2 ? r`Sur $]0 ; +\infty[$, appartenir 
 
   const mesDomination = () => {
     const a = rnd(2, 6), q = r`1 + ${a}x^2`, R = r`[0 ; +\infty[`;
-    const [f, E, ok, ko, why] = pick([
-      [r`n\sin\left(\dfrac{x}{n}\right)e^{-${a}x}`, R, r`x\,e^{-${a}x}`, [r`e^{-${a}x}`, r`n\,e^{-${a}x}`, 'x'], r`$|\sin u| \le |u|$ donne $\left|n\sin\frac{x}{n}\right| \le x$. La fonction $e^{-${a}x}$ est trop petite pour $x > 1$, $n\,e^{-${a}x}$ dépend de $n$, et $x$ n'est pas intégrable.`],
-      [r`\dfrac{\cos(nx)}{${q}}`, R, r`\dfrac{1}{${q}}`, [r`\dfrac{|\cos(nx)|}{${q}}`, '1', r`\dfrac{1}{1 + ${a}x}`], r`$|\cos(nx)| \le 1$ suffit. Le majorant $\frac{|\cos(nx)|}{${q}}$ dépend de $n$, et les deux autres ne sont pas intégrables sur $[0 ; +\infty[$.`],
-      [r`\dfrac{x^n}{${a} + x}`, '[0 ; 1]', r`\dfrac{1}{${a}}`, ['0', r`\dfrac{x^n}{${a}}`, r`\dfrac{1}{x}`], r`$x^n \le 1$ et $${a} + x \ge ${a}$. Une constante est intégrable sur un segment. La limite $0$ ne majore pas $f_n$, $\frac{x^n}{${a}}$ dépend de $n$, et $\frac{1}{x}$ n'est pas intégrable en $0$.`],
-      [r`\left(1 + \dfrac{x}{n}\right)^n e^{-${a}x}`, R, a === 2 ? 'e^{-x}' : `e^{-${a - 1}x}`, [`e^{-${a}x}`, 'e^{x}', r`(1 + x)^n e^{-${a}x}`], r`$\left(1 + \frac{x}{n}\right)^n \le e^x$, d'où $f_n(x) \le e^{-${a === 2 ? '' : a - 1}x}$. La fonction $e^{-${a}x}$ est plus petite que $f_n$, $e^x$ n'est pas intégrable, et la dernière dépend de $n$.`],
-      [r`\dfrac{nx}{(1 + nx)(${q})}`, R, r`\dfrac{1}{${q}}`, [r`\dfrac{nx}{${q}}`, '1', r`\dfrac{x}{${q}}`], r`$0 \le \frac{nx}{1 + nx} \le 1$. Le majorant $\frac{nx}{${q}}$ dépend de $n$, $1$ n'est pas intégrable. La fonction $\frac{x}{${q}}$ est équivalente à $\frac{1}{${a}x}$ en $+\infty$ : elle n'est pas intégrable, et elle est trop petite près de $0$.`],
-      [r`\dfrac{1}{x^2 + ${a} + \sin(nx)}`, R, r`\dfrac{1}{x^2 + ${a - 1}}`, [r`\dfrac{1}{x^2 + ${a}}`, r`\dfrac{1}{x^2 + ${a + 1}}`, '1'], r`$\sin(nx) \ge -1$, donc le dénominateur est au moins $x^2 + ${a - 1}$. Les deux autres fractions sont trop petites quand $\sin(nx) < 0$, et $1$ n'est pas intégrable.`],
-      [r`\dfrac{e^{-x^2/n}}{${a} + x^2}`, R, r`\dfrac{1}{${a} + x^2}`, [`e^{-x^2}`, r`\dfrac{1}{${a} + x}`, r`\dfrac{e^{-x^2/n}}{${a}}`], r`$e^{-x^2/n} \le 1$. La fonction $e^{-x^2}$ devient plus petite que $f_n$ quand $n$ est grand, $\frac{1}{${a} + x}$ n'est pas intégrable, et la dernière dépend de $n$.`]
+    const [f, E, ok, ko, why, mess] = pick([
+      [r`n\sin\left(\dfrac{x}{n}\right)e^{-${a}x}`, R, r`x\,e^{-${a}x}`, [r`e^{-${a}x}`, r`n\,e^{-${a}x}`, 'x'], r`$|\sin u| \le |u|$ donne $\left|n\sin\frac{x}{n}\right| \le x$. La fonction $e^{-${a}x}$ est trop petite pour $x > 1$, $n\,e^{-${a}x}$ dépend de $n$, et $x$ n'est pas intégrable.`,
+        [r`Pour $x > 1$, $f_n(x)$ tend vers $x\,e^{-${a}x}$, qui est plus grand que $e^{-${a}x}$ : cette fonction est trop petite.`, r`Cette fonction dépend de $n$ : il faut une seule fonction $g$, la même pour toutes les $f_n$.`, r`Elle majore bien les $f_n$, mais $\int_0^{+\infty} x\,dx = +\infty$ : elle n'est pas intégrable.`]],
+      [r`\dfrac{\cos(nx)}{${q}}`, R, r`\dfrac{1}{${q}}`, [r`\dfrac{|\cos(nx)|}{${q}}`, '1', r`\dfrac{1}{1 + ${a}x}`], r`$|\cos(nx)| \le 1$ suffit. Le majorant $\frac{|\cos(nx)|}{${q}}$ dépend de $n$, et les deux autres ne sont pas intégrables sur $[0 ; +\infty[$.`,
+        [r`Cette fonction dépend de $n$ : il faut une seule fonction $g$, la même pour toutes les $f_n$.`, r`La constante $1$ majore bien les $f_n$, mais elle n'est pas intégrable sur $[0 ; +\infty[$.`, r`En $+\infty$, elle se comporte comme $\frac{1}{${a}x}$ : elle n'est pas intégrable sur $[0 ; +\infty[$.`]],
+      [r`\dfrac{x^n}{${a} + x}`, '[0 ; 1]', r`\dfrac{1}{${a}}`, ['0', r`\dfrac{x^n}{${a}}`, r`\dfrac{1}{x}`], r`$x^n \le 1$ et $${a} + x \ge ${a}$. Une constante est intégrable sur un segment. La limite $0$ ne majore pas $f_n$, $\frac{x^n}{${a}}$ dépend de $n$, et $\frac{1}{x}$ n'est pas intégrable en $0$.`,
+        [r`$0$ est la limite des $f_n(x)$ pour $x < 1$, mais $f_n(x) > 0$ dès que $x > 0$ : elle ne les majore pas.`, r`Cette fonction dépend de $n$ : il faut une seule fonction $g$, la même pour toutes les $f_n$.`, r`Elle majore bien les $f_n$, mais elle n'est pas intégrable près de $0$.`]],
+      [r`\left(1 + \dfrac{x}{n}\right)^n e^{-${a}x}`, R, a === 2 ? 'e^{-x}' : `e^{-${a - 1}x}`, [`e^{-${a}x}`, 'e^{x}', r`(1 + x)^n e^{-${a}x}`], r`$\left(1 + \frac{x}{n}\right)^n \le e^x$, d'où $f_n(x) \le e^{-${a === 2 ? '' : a - 1}x}$. La fonction $e^{-${a}x}$ est plus petite que $f_n$, $e^x$ n'est pas intégrable, et la dernière dépend de $n$.`,
+        [r`Le facteur $\left(1 + \frac{x}{n}\right)^n$ est plus grand que $1$ pour $x > 0$ : cette fonction est plus petite que $f_n$.`, r`Elle majore bien les $f_n$, mais elle tend vers $+\infty$ : elle n'est pas intégrable sur $[0 ; +\infty[$.`, r`Cette fonction dépend de $n$ : il faut une seule fonction $g$, la même pour toutes les $f_n$.`]],
+      [r`\dfrac{nx}{(1 + nx)(${q})}`, R, r`\dfrac{1}{${q}}`, [r`\dfrac{nx}{${q}}`, '1', r`\dfrac{x}{${q}}`], r`$0 \le \frac{nx}{1 + nx} \le 1$. Le majorant $\frac{nx}{${q}}$ dépend de $n$, $1$ n'est pas intégrable. La fonction $\frac{x}{${q}}$ est équivalente à $\frac{1}{${a}x}$ en $+\infty$ : elle n'est pas intégrable, et elle est trop petite près de $0$.`,
+        [r`Cette fonction dépend de $n$ : il faut une seule fonction $g$, la même pour toutes les $f_n$.`, r`La constante $1$ majore bien les $f_n$, mais elle n'est pas intégrable sur $[0 ; +\infty[$.`, r`En $+\infty$, elle se comporte comme $\frac{1}{${a}x}$ : elle n'est pas intégrable sur $[0 ; +\infty[$.`]],
+      [r`\dfrac{1}{x^2 + ${a} + \sin(nx)}`, R, r`\dfrac{1}{x^2 + ${a - 1}}`, [r`\dfrac{1}{x^2 + ${a}}`, r`\dfrac{1}{x^2 + ${a + 1}}`, '1'], r`$\sin(nx) \ge -1$, donc le dénominateur est au moins $x^2 + ${a - 1}$. Les deux autres fractions sont trop petites quand $\sin(nx) < 0$, et $1$ n'est pas intégrable.`,
+        [r`Quand $\sin(nx) < 0$, le dénominateur de $f_n(x)$ est plus petit que $x^2 + ${a}$ : la fraction $f_n(x)$ est alors plus grande que celle-ci.`, r`Le dénominateur de $f_n(x)$ est toujours au plus $x^2 + ${a + 1}$ : cette fraction minore les $f_n$, elle ne les majore pas.`, r`La constante $1$ n'est pas intégrable sur $[0 ; +\infty[$.`]],
+      [r`\dfrac{e^{-x^2/n}}{${a} + x^2}`, R, r`\dfrac{1}{${a} + x^2}`, [`e^{-x^2}`, r`\dfrac{1}{${a} + x}`, r`\dfrac{e^{-x^2/n}}{${a}}`], r`$e^{-x^2/n} \le 1$. La fonction $e^{-x^2}$ devient plus petite que $f_n$ quand $n$ est grand, $\frac{1}{${a} + x}$ n'est pas intégrable, et la dernière dépend de $n$.`,
+        [r`Pour $x$ fixé, $f_n(x)$ tend vers $\frac{1}{${a} + x^2}$, qui dépasse $e^{-x^2}$ quand $x$ est grand : cette fonction est trop petite.`, r`En $+\infty$, elle se comporte comme $\frac{1}{x}$ : elle n'est pas intégrable sur $[0 ; +\infty[$.`, r`Cette fonction dépend de $n$ : il faut une seule fonction $g$, la même pour toutes les $f_n$.`]]
     ]);
     return qcm({
       title: 'Trouver une fonction dominante', skill: 'Vérifier l\'hypothèse de domination',
       statement: r`Pour $n \ge 1$, on pose $f_n(x) = ${f}$ sur $${E}$. On veut appliquer le théorème de convergence dominée.
 
 **Quelle fonction $g$ peut servir de fonction dominante ?**`,
-      options: [ok, ...ko].map((g) => `$g(x) = ${g}$`),
+      options: [ok, ...ko].map((g) => `$g(x) = ${g}$`), explanations: ['', ...mess],
       hint1: r`Une bonne fonction $g$ remplit trois conditions. Lesquelles ?`, hint2: r`$|f_n(x)| \le g(x)$ pour tout $n$ et presque tout $x$, $g$ ne dépend pas de $n$, et $g$ est intégrable sur $${E}$.`,
       solution: r`$g(x) = ${ok}$ convient : elle majore $|f_n|$ pour tout $n$, elle ne dépend pas de $n$, et elle est intégrable sur $${E}$.
 
@@ -2307,6 +2326,13 @@ L'intégrale de Lebesgue se construit ainsi, par les hauteurs : $\displaystyle\i
       title: 'Choisir le théorème qui s\'applique', skill: 'Choisir le bon théorème de passage à la limite ou d\'échange',
       statement: q + '\n\n**Quel résultat permet de conclure directement ?**',
       options: [ok, ...autres],
+      explanations: ['', ...autres.map((x) => ({
+        [M]: r`Ce théorème demande une suite croissante de fonctions positives. L'énoncé en fournit-il une ?`,
+        [D]: r`Ce théorème demande une suite de fonctions et une même fonction intégrable qui les majore toutes en valeur absolue. Laquelle prendrais-tu ?`,
+        [F]: r`Ce lemme demande des fonctions positives et ne donne qu'une inégalité entre une intégrale et une limite inférieure. Est-ce suffisant ici ?`,
+        [T]: r`Ce théorème échange l'ordre de deux intégrales pour une fonction positive de deux variables. Y a-t-il ici deux intégrales à échanger ?`,
+        [B]: r`Ce théorème échange l'ordre de deux intégrales pour une fonction intégrable de deux variables. Y a-t-il ici deux intégrales à échanger ?`
+      })[x])],
       hint1: r`Relève les hypothèses : signe, monotonie, majoration, intégrabilité. Laquelle est donnée ? Laquelle manque ?`, hint2: r`Croissance et positivité : convergence monotone. Majorant intégrable : convergence dominée. Positivité seule : Fatou pour une suite, Tonelli pour deux variables.`,
       solution: `**${ok}.** ${why}`
     });

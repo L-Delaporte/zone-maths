@@ -27,6 +27,12 @@
           "La stricte monotonie de $f$ sur $[a ; b]$",
           "La convexité de $f$ sur $[a ; b]$"
         ],
+        explanations: [
+          "",
+          "La dérivabilité sur $]a ; b[$ demande trop à l'intérieur, et elle ne dit rien aux bornes, où $f$ pourrait faire un saut.",
+          "La monotonie stricte assure que la racine est unique, pas qu'elle existe : une fonction croissante peut sauter par-dessus $0$.",
+          "La convexité ne joue aucun rôle : $\\sin$ n'est pas convexe sur $[-1 ; 2]$ et s'y annule. Qu'est-ce qui empêche une fonction de sauter par-dessus $0$ ?"
+        ],
         correctIndex: 0,
         answer: "La continuité de $f$ sur le segment $[a ; b]$",
         hint1: "Si une fonction fait un « saut » sans être continue (par exemple $f(x) = -1$ si $x < 0$ et $f(x) = 1$ si $x \\ge 0$, sur $[-1 ; 1]$), elle peut passer du négatif au positif sans jamais s'annuler.",
@@ -45,6 +51,12 @@
           "Monotone",
           "À termes strictement positifs",
           "À termes entiers"
+        ],
+        explanations: [
+          "",
+          "Une suite monotone peut partir à l'infini, comme $u_n = n$ : aucune de ses sous-suites ne converge.",
+          "Le signe ne retient pas la suite : $u_n = n + 1$ est à termes strictement positifs et tend vers $+\\infty$, comme toutes ses sous-suites.",
+          "$u_n = n$ est à termes entiers, et toutes ses sous-suites tendent vers $+\\infty$. Qu'est-ce qui empêcherait une suite de partir à l'infini ?"
         ],
         correctIndex: 0,
         answer: "Bornée",
@@ -66,6 +78,12 @@
           "$$\\frac{b - a}{n^2}$$",
           "$$\\frac{b - a}{\\sqrt{n}}$$"
         ],
+        explanations: [
+          "",
+          "Avec cette formule, l'étape 2 donnerait la moitié de $b - a$, mais l'étape 3 le tiers. Or chaque étape coupe le segment en deux.",
+          "Avec cette formule, passer de l'étape 1 à l'étape 2 diviserait la longueur par $4$. Or chaque étape coupe le segment en deux.",
+          "Avec cette formule, il faudrait aller de l'étape 1 à l'étape 4 pour diviser la longueur par $2$. Que fait la dichotomie à chaque étape ?"
+        ],
         correctIndex: 0,
         answer: "$$\\frac{b - a}{2^n}$$",
         hint1: "À chaque étape, on coupe le segment en deux moitiés égales.",
@@ -84,6 +102,12 @@
           "Car l'application $u$ est injective sur $E$ tout entier",
           "Car $\\dim(F)$ est nécessairement supérieure ou égale à $n$",
           "Car $u$ est un isomorphisme"
+        ],
+        explanations: [
+          "",
+          "Si $u$ était injective, son noyau serait réduit à $0_E$. Ici, $e_1, \\dots, e_k$ sont dans le noyau : la preuve doit valoir aussi pour $k \\ge 1$.",
+          "$F$ peut être plus petit que $E$, par exemple si $u$ est nulle. Et une inégalité entre dimensions ne montre pas qu'une famille est libre.",
+          "Un isomorphisme a un noyau nul, ce qui n'est pas supposé ici. Pars d'une combinaison linéaire nulle des $u(e_i)$ et utilise la linéarité."
         ],
         correctIndex: 0,
         answer: "Car si $\\sum_{i=k+1}^n \\lambda_i u(e_i) = 0$, alors $\\sum_{i=k+1}^n \\lambda_i e_i \\in \\ker(u)$, ce qui impose $\\lambda_i = 0$ par indépendance de la base de $E$",
@@ -104,6 +128,12 @@
           "Le théorème des suites adjacentes n'autorise pas la convergence vers $c$",
           "La suite $(a_n)$ ne peut pas être croissante",
           "Il est interdit d'appliquer la fonction $f$ aux termes de la suite"
+        ],
+        explanations: [
+          "",
+          "La convergence $a_n \\to c$ est donnée : ce n'est pas elle qui est en cause, mais ce qu'on en tire pour $f(c)$.",
+          "Le sens de variation de $(a_n)$ n'intervient pas dans la phrase. Regarde ce que devient l'inégalité quand $n \\to +\\infty$.",
+          "Écrire $f(a_n)$ est permis : les $a_n$ sont dans l'ensemble de définition. Regarde plutôt le passage de $f(a_n)$ à $f(c)$."
         ],
         correctIndex: 0,
         answer: "Le passage à la limite préserve les inégalités larges ($\\le 0$ et non $< 0$) et suppose que $f$ est continue en $c$",
@@ -146,6 +176,12 @@
           "$\\varepsilon = 1$",
           "$\\varepsilon = 2|\\ell - \\ell'|$"
         ],
+        explanations: [
+          "",
+          "On obtiendrait $|\\ell - \\ell'| < 2|\\ell - \\ell'|$, ce qui est vrai : aucune contradiction. Il y a deux écarts, et ils s'ajoutent.",
+          "On obtiendrait $|\\ell - \\ell'| < 2$, ce qui n'est absurde que si les deux limites sont assez éloignées. Le choix doit dépendre de $\\ell$ et de $\\ell'$.",
+          "On obtiendrait $|\\ell - \\ell'| < 4|\\ell - \\ell'|$, qui est toujours vrai. Faut-il prendre $\\varepsilon$ plus grand ou plus petit ?"
+        ],
         correctIndex: 0,
         answer: "$\\varepsilon = \\frac{|\\ell - \\ell'|}{2}$",
         hint1: "Pour $n$ assez grand, chacun des deux termes du membre de droite est strictement inférieur à $\\varepsilon$ : quelle majoration stricte de $|\\ell - \\ell'|$ obtient-on ?",
@@ -165,6 +201,12 @@
           "Car tout carré d'entier est pair",
           "Car $p^2 = 2q^2$ entraîne $p = \\sqrt{2}\\, q$",
           "Car $p$ et $q$ sont premiers entre eux"
+        ],
+        explanations: [
+          "",
+          "$3^2 = 9$ est impair : un carré n'est pas toujours pair. De quoi dépend la parité de $p^2$ ?",
+          "L'égalité $p = \\sqrt{2}\\,q$ est l'hypothèse de départ réécrite : comme $\\sqrt{2}$ n'est pas entier, elle ne dit rien de la parité de $p$.",
+          "Cette hypothèse sert à la fin, pour obtenir la contradiction. Elle ne dit pas si $p$ est pair."
         ],
         correctIndex: 0,
         answer: "Par contraposée : si $p = 2k + 1$, alors $p^2 = 2(2k^2 + 2k) + 1$ est impair",
@@ -186,6 +228,12 @@
           "Car $N$ est forcément un nombre premier",
           "Car $N$ est impair"
         ],
+        explanations: [
+          "",
+          "Cela montre que $N$ n'est pas dans la liste, mais la question porte sur son diviseur $p$, qui peut être bien plus petit que $N$.",
+          "$N$ n'est pas toujours premier : $2 \\times 3 \\times 5 \\times 7 \\times 11 \\times 13 + 1 = 59 \\times 509$. Et la question porte sur son diviseur $p$.",
+          "L'imparité de $N$ n'écarte que $p = 2$. Il faut un argument qui vaille pour tous les $p_i$ à la fois."
+        ],
         correctIndex: 0,
         answer: "Si $p = p_i$, alors $p$ divise $N$ et $p_1 \\cdots p_n$, donc il divise leur différence $1$, ce qui est impossible",
         hint1: "Un entier qui divise deux entiers divise aussi leur différence.",
@@ -205,6 +253,12 @@
           "$S_n = \\frac{1 - q^{n}}{1 - q}$",
           "$S_n = \\frac{1 - q^{n+1}}{1 + q}$",
           "$S_n = \\frac{q^{n+1}}{q - 1}$"
+        ],
+        explanations: [
+          "",
+          "Teste avec $n = 1$ : $S_1 = 1 + q$, alors que cette formule donne $1$. Quel est le dernier terme de $q S_n$ ?",
+          "En factorisant $S_n - q S_n$ par $S_n$, quel signe apparaît devant $q$ ? Vérifie avec $n = 0$ : la somme vaut $1$.",
+          "Le terme $1$ du début de $S_n$ a disparu, alors qu'il ne se simplifie avec aucun terme de $q S_n$. Vérifie avec $n = 0$ : la somme vaut $1$."
         ],
         correctIndex: 0,
         answer: "$S_n = \\frac{1 - q^{n+1}}{1 - q}$",
@@ -226,6 +280,12 @@
           "$(|x| + |y|)^2 - |x + y|^2 = 2(|xy| - xy) \\ge 0$, donc l'inégalité est vraie, sans autre justification",
           "$|x + y| = |x| + |y|$ pour tous réels, d'où l'inégalité"
         ],
+        explanations: [
+          "",
+          "Le double produit $2xy$ a été oublié : avec $x = y = 1$, $|x + y|^2 = 4$ et $x^2 + y^2 = 2$.",
+          "Le calcul est juste, mais passer de $a^2 \\le b^2$ à $a \\le b$ demande un argument : avec $a = 2$ et $b = -3$, c'est faux.",
+          "Avec $x = 1$ et $y = -1$, $|x + y| = 0$ et $|x| + |y| = 2$ : l'égalité n'est pas vraie pour tous réels."
+        ],
         correctIndex: 0,
         answer: "$(|x| + |y|)^2 - |x + y|^2 = 2(|xy| - xy) \\ge 0$, puis on conclut car les deux membres sont positifs et la racine carrée est croissante sur $[0 ; +\\infty[$",
         hint1: "Développe $|x + y|^2 = (x + y)^2$ et $(|x| + |y|)^2$, en utilisant $|x|^2 = x^2$ et $|x||y| = |xy|$.",
@@ -245,6 +305,12 @@
           "Car la suite est croissante",
           "Car la suite est majorée par $\\ell$",
           "Car $\\ell$ est atteint par la suite"
+        ],
+        explanations: [
+          "",
+          "La croissance sert ensuite, pour rester au-dessus de $\\ell - \\varepsilon$ après le rang $N$. Elle ne dit pas qu'un terme s'approche de $\\ell$.",
+          "La suite est aussi majorée par $\\ell + 1$, sans jamais s'en approcher. Qu'a de particulier $\\ell$ parmi les majorants ?",
+          "$\\ell$ n'est pas forcément atteint : pour $u_n = 1 - \\frac{1}{n + 1}$, la borne supérieure $1$ n'est la valeur d'aucun terme."
         ],
         correctIndex: 0,
         answer: "Car $\\ell$ est le plus petit des majorants : $\\ell - \\varepsilon < \\ell$ n'est donc pas un majorant de la suite",
@@ -266,6 +332,12 @@
           "L'erreur est que $N$ peut être divisible par l'un des $p_i$",
           "L'erreur est qu'il faudrait poser $N = p_1 \\cdots p_n - 1$"
         ],
+        explanations: [
+          "",
+          "Relis le passage de « n'est divisible par aucun $p_i$ » à « est un nombre premier » : quel résultat faudrait-il citer ?",
+          "Si $p_i$ divisait $N$, il diviserait aussi $N - p_1 \\cdots p_n = 1$ : l'étudiant a raison sur ce point.",
+          "Le signe n'est pas en cause : avec $p_1 \\cdots p_n - 1$, le raisonnement serait le même, avec la même étape à examiner."
+        ],
         correctIndex: 0,
         answer: "L'étape « $N$ est premier » n'est pas justifiée : elle repose sur l'existence d'un diviseur premier de $N$, qui ne peut être aucun des $p_i$ ; hors de l'hypothèse, l'affirmation est d'ailleurs fausse ($2 \\cdot 3 \\cdot 5 \\cdot 7 \\cdot 11 \\cdot 13 + 1 = 59 \\times 509$)",
         hint1: "Demande-toi quel résultat permet de passer de « aucun $p_i$ ne divise $N$ » à « $N$ est premier » : est-il énoncé dans la rédaction ?",
@@ -285,6 +357,12 @@
           "L'initialisation est fausse",
           "Une récurrence ne peut pas porter sur des ensembles",
           "L'hérédité doit être démontrée de $n$ à $n + 2$"
+        ],
+        explanations: [
+          "",
+          "Un ensemble d'un seul cheval n'a qu'une couleur : $\\mathcal{P}(1)$ est vraie. Le problème vient après.",
+          "Une récurrence porte sur l'entier $n$, ici la taille de l'ensemble : c'est permis. Teste plutôt le raisonnement sur de petites valeurs de $n$.",
+          "Passer de $n$ à $n + 1$ est la forme normale d'une récurrence. L'argument vaut-il pour toutes les valeurs de $n$, même les plus petites ?"
         ],
         correctIndex: 0,
         answer: "L'hérédité est fausse pour $n = 1$ : les deux groupes d'un seul cheval n'ont aucun cheval en commun",
@@ -306,6 +384,12 @@
           "$P(t) \\ge 0$ pour tout $t$, donc le discriminant est négatif ou nul, quel que soit $y$",
           "$P(0) = \\|x\\|^2 \\ge 0$, ce qui donne directement l'inégalité"
         ],
+        explanations: [
+          "",
+          "$P$ peut avoir une racine : si $x = -y$ avec $y \\neq 0$, alors $P(1) = 0$. C'est un cas d'égalité.",
+          "Si $y = 0$, $P$ est constant : ce n'est plus un trinôme du second degré, et parler de son discriminant n'a pas de sens.",
+          "$\\|x\\|^2 \\ge 0$ ne fait intervenir ni $y$ ni $\\langle x, y \\rangle$ : il faut utiliser le signe de $P(t)$ pour tous les $t$."
+        ],
         correctIndex: 0,
         answer: "Si $y = 0$, l'inégalité est une égalité ; sinon $P$ est un trinôme du second degré positif sur $\\mathbb{R}$, il a au plus une racine réelle, donc son discriminant est négatif ou nul",
         hint1: "La notion de discriminant n'a de sens que pour un polynôme de degré exactement $2$ : que vaut le coefficient de $t^2$ ?",
@@ -325,6 +409,12 @@
           "$f$ et $g$ sont toutes deux injectives",
           "$g$ est injective, mais $f$ ne l'est pas forcément",
           "Ni $f$ ni $g$ n'est forcément injective"
+        ],
+        explanations: [
+          "",
+          "L'injectivité de $g \\circ f$ ne contrôle $g$ que sur l'ensemble des images $f(E)$ : ailleurs, $g$ peut prendre deux fois la même valeur.",
+          "Teste l'injectivité de $f$ : si $f(a) = f(b)$, que peux-tu dire de $g(f(a))$ et de $g(f(b))$ ?",
+          "Suppose $f(a) = f(b)$ et applique $g$ : l'injectivité de $g \\circ f$ dit alors quelque chose de $a$ et de $b$."
         ],
         correctIndex: 0,
         answer: "$f$ est injective (si $f(a) = f(b)$, alors $g(f(a)) = g(f(b))$, donc $a = b$), mais $g$ ne l'est pas forcément : $f = \\exp$ et $g : x \\mapsto x^2$ sur $\\mathbb{R}$",
@@ -350,6 +440,12 @@
           "Car toute matrice carrée admet uniquement des valeurs propres réelles",
           "Car la trace de $A$ est nulle"
         ],
+        explanations: [
+          "",
+          "Le déterminant peut être négatif ou nul, par exemple pour $\\mathrm{diag}(1, -1)$, et son signe ne dit pas si chaque valeur propre est réelle.",
+          "La matrice $\\begin{pmatrix} 0 & -1 \\\\ 1 & 0 \\end{pmatrix}$ a pour valeurs propres $\\pm i$ : il faut utiliser que $A$ est symétrique et réelle.",
+          "La trace n'est pas nulle en général (pense à $I_n$), et une somme de nombres complexes peut être réelle sans que chacun le soit."
+        ],
         correctIndex: 0,
         answer: "Car ${}^t \\bar{X} A X = \\lambda \\|X\\|^2 = \\bar{\\lambda} \\|X\\|^2$ avec $\\|X\\|^2 > 0$",
         hint1: "Multiplie $AX = \\lambda X$ par le transposé conjugué ${}^t \\bar{X}$ à gauche, puis utilise la symétrie ${}^t A = A = \\bar{A}$.",
@@ -370,6 +466,12 @@
           "$|a_n z^n| \\le \\frac{M}{n}$",
           "$|a_n z^n| \\le M \\cdot \\left|\\frac{z_0}{z}\\right|^n$",
           "$|a_n z^n| \\le M \\cdot |z - z_0|^n$"
+        ],
+        explanations: [
+          "",
+          "Rien ne donne une majoration en $\\frac{1}{n}$, et elle ne permettrait pas de conclure : $\\sum \\frac{1}{n}$ diverge.",
+          "Le quotient est inversé : comme $|z| < |z_0|$, on a $\\left|\\frac{z_0}{z}\\right| > 1$, et cette série géométrique diverge.",
+          "Fais apparaître $a_n z_0^n$ dans $a_n z^n$ : c'est un quotient qui apparaît, pas une différence."
         ],
         correctIndex: 0,
         answer: "$|a_n z^n| \\le M \\cdot \\left|\\frac{z}{z_0}\\right|^n$ avec $\\left|\\frac{z}{z_0}\\right| < 1$",
@@ -392,6 +494,12 @@
           "Car le polynôme caractéristique n'admet jamais de racine",
           "Car Cayley-Hamilton ne s'applique qu'aux matrices nilpotentes"
         ],
+        explanations: [
+          "",
+          "Le déterminant de la matrice nulle vaut bien $0$. Demande-toi plutôt ce que doit être $\\chi_A(A)$ : un nombre ou une matrice ?",
+          "Sur $\\mathbb{C}$, le polynôme caractéristique a toujours des racines, les valeurs propres de $A$. L'erreur est ailleurs.",
+          "Le théorème vaut pour toute matrice carrée. C'est la preuve proposée qui est en cause, pas le résultat."
+        ],
         correctIndex: 0,
         answer: "Car $\\det(X I_n - A)$ est un polynôme en l'indéterminée $X$ : on y substitue $A$ après développement, et non à l'intérieur du déterminant",
         hint1: "$\\chi_A(X)$ est un polynôme à coefficients scalaires $P(X) = X^n + \\dots$. $P(A)$ est une matrice, alors que $\\det(0)$ est le nombre zéro !",
@@ -413,6 +521,12 @@
           "La formule d'inversion de Fourier",
           "Le Théorème de Weierstrass de densité polynomiale"
         ],
+        explanations: [
+          "",
+          "Le théorème de Fubini échange deux intégrales. Ici, on veut majorer un taux d'accroissement à l'aide de la dérivée, à $t$ fixé.",
+          "Aucune transformée de Fourier n'intervient. Quel théorème relie $\\frac{f(x+h, t) - f(x, t)}{h}$ à une valeur de $\\frac{\\partial f}{\\partial x}$ ?",
+          "Ce théorème approche une fonction continue par des polynômes. Ici, il faut relier un taux d'accroissement à une dérivée."
+        ],
         correctIndex: 0,
         answer: "Le Théorème des Accroissements Finis (TAF) par rapport à la variable $x$ pour $t$ fixé",
         hint1: "On cherche à majorer le taux d'accroissement par $g(t)$, alors que l'hypothèse porte sur la dérivée partielle. Quel théorème relie les deux ?",
@@ -433,6 +547,12 @@
           "$A^2 = I_2$ : $A$ est diagonalisable, comme le prévoit le théorème spectral",
           "$A^2 = 2A$ : $A$ est un multiple d'un projecteur, donc diagonalisable",
           "$A^2 = -I_2$ : les valeurs propres de $A$ sont $\\pm i$, non réelles, mais $A$ reste diagonalisable dans une base orthonormée"
+        ],
+        explanations: [
+          "",
+          "On a $i^2 = -1$, pas $1$ : reprends le premier coefficient de $A^2$, égal à $1 \\times 1 + i \\times i$.",
+          "Calcule le premier coefficient de $A^2$ : $1 + i^2$. Est-il égal à $2$, celui de $2A$ ?",
+          "Le premier coefficient de $A^2$ est $1 + i^2$ : est-il égal à $-1$ ? N'oublie pas le terme $1 \\times 1$."
         ],
         correctIndex: 0,
         answer: "$A^2 = 0$ et $A \\neq 0$ : $A$ est nilpotente non nulle, donc non diagonalisable ; le théorème spectral ne s'étend pas aux matrices symétriques complexes",
@@ -458,6 +578,12 @@
           "Car chaque $f_n$ prend de trop grandes valeurs pour être intégrable",
           "Car la convergence n'est pas uniforme, et sans convergence uniforme on ne peut jamais échanger limite et intégrale"
         ],
+        explanations: [
+          "",
+          "$f_n(1/n) = n$ concerne un point qui change avec $n$. À $x$ fixé, $f_n(x) = 0$ dès que $n > \\frac{1}{x}$ : la convergence simple a bien lieu.",
+          "Chaque $f_n$ est bornée sur $[0 ; 1]$, donc intégrable, d'intégrale $n \\times \\frac{1}{n} = 1$.",
+          "La convergence uniforme suffit, mais n'est pas nécessaire : $x^n$ ne converge pas uniformément sur $[0 ; 1]$, et pourtant $\\int_0^1 x^n\\,dx \\to 0$."
+        ],
         correctIndex: 0,
         answer: "Car aucune fonction intégrable $g$ ne majore toutes les $f_n$ : la plus petite majorante, $x \\mapsto \\lfloor 1/x \\rfloor$, n'est pas intégrable sur $]0 ; 1]$",
         hint1: "Calcule $\\int_0^1 f_n(x)\\,dx$, puis relis les hypothèses du théorème de convergence dominée : laquelle n'est pas vérifiée ?",
@@ -477,6 +603,12 @@
           "Car le lemme de Fatou exige des fonctions d'intégrales bornées, et $\\int (g + f_n) \\le 2\\int g$",
           "Car la suite $(g + f_n)$ est croissante, ce que demande le lemme de Fatou",
           "Car $g + f_n$ converge uniformément vers $g + f$, ce que demande le lemme de Fatou"
+        ],
+        explanations: [
+          "",
+          "Cette majoration est vraie, mais le lemme de Fatou ne demande pas d'intégrales bornées. Pourquoi ne pas l'appliquer directement à $f_n$ ?",
+          "Rien ne dit que $(f_n)$ est croissante. La monotonie est l'hypothèse du théorème de convergence monotone, pas du lemme de Fatou.",
+          "On ne suppose qu'une convergence simple presque partout, et le lemme de Fatou ne demande aucune convergence uniforme."
         ],
         correctIndex: 0,
         answer: "Car le lemme de Fatou exige des fonctions positives, et $|f_n| \\le g$ entraîne $g + f_n \\ge 0$",
@@ -498,6 +630,12 @@
           "Pour montrer que tout $x \\in E$ appartient à l'un des $F_n$",
           "Pour affirmer que la boule unité de $E$ est compacte"
         ],
+        explanations: [
+          "",
+          "Les $F_n$ sont fermés parce que les $T_i$ sont continues : la complétude de $E$ n'y joue aucun rôle.",
+          "C'est l'hypothèse « famille bornée en chaque point » qui donne cette propriété, que $E$ soit complet ou non.",
+          "La boule unité fermée n'est compacte qu'en dimension finie (théorème de Riesz), même si $E$ est complet."
+        ],
         correctIndex: 0,
         answer: "Pour appliquer le théorème de Baire à la réunion dénombrable de fermés $E = \\bigcup_{n \\ge 1} F_n$, qui assure qu'un des fermés est d'intérieur non vide",
         hint1: "Écris les étapes de la preuve : définition des fermés $F_n$, réunion, boule contenue dans l'un d'eux, majoration des normes. Laquelle utilise un théorème sur les espaces complets ?",
@@ -517,6 +655,12 @@
           "Car $\\varphi_y(0) = y$ est petit, donc $\\varphi_y$ et sa différentielle sont petites près de $0$",
           "Car $f$ est de classe $\\mathcal{C}^1$, donc $1/2$-lipschitzienne sur une boule assez petite, et $\\varphi_y$ aussi",
           "Car $d\\varphi_y(0) = 0$, ce qui suffit pour que $\\varphi_y$ soit $1/2$-lipschitzienne près de $0$, même si $df$ n'est pas continue"
+        ],
+        explanations: [
+          "",
+          "Une fonction petite peut avoir une grande différentielle. Et $y$ est une constante : elle disparaît quand on dérive $\\varphi_y$.",
+          "Près de $0$, $f$ ressemble à l'identité, dont le rapport de Lipschitz vaut $1$. C'est $x - f(x)$ qu'il faut étudier.",
+          "La valeur de la différentielle en $0$ ne contrôle pas les points voisins : il faut que $\\|d\\varphi_y(x)\\|$ reste petite sur toute une boule."
         ],
         correctIndex: 0,
         answer: "Car $d\\varphi_y(0) = \\mathrm{Id} - df(0) = 0$, donc par continuité de $df$ en $0$, $\\|d\\varphi_y(x)\\| \\le 1/2$ sur $B_f(0, r)$, et l'inégalité des accroissements finis conclut",

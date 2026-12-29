@@ -558,16 +558,16 @@ return Q(id, t, 'Valeur prédictive positive', 'Inverser un conditionnement (for
 `$P(M \\cap T) = ${D(p * se, 6)}$ et $P(T) = ${D(pt, 6)}$, donc $P_T(M) = \\dfrac{${D(p * se, 6)}}{${D(pt, 6)}} \\approx ${D(vpp, 2)}$.${vpp < 0.5 ? ' Quand la maladie est rare, une part importante des tests positifs sont des faux positifs.' : ''}`, inp(vpp, 2));
 }
 };
-function optsMil(ans, cands, minGap) {
+function optsMil(ans, cands, minGap, repli) {
 const f3 = (x) => rd(x, 3).toFixed(3).replace('.', '{,}');
 const out = [], seen = new Set([f3(ans)]);
-const add = (v) => {
+const add = (v, m) => {
 if (out.length >= 3 || !Number.isFinite(v)) return;
 const r = rd(v, 3), str = f3(v);
-if (r > 0 && r < 1 && Math.abs(r - rd(ans, 3)) >= minGap - 1e-9 && !seen.has(str)) { seen.add(str); out.push(`$${str}$`); }
+if (r > 0 && r < 1 && Math.abs(r - rd(ans, 3)) >= minGap - 1e-9 && !seen.has(str)) { seen.add(str); out.push(m ? [`$${str}$`, m] : `$${str}$`); }
 };
-cands.forEach(add);
-[0.05, -0.05, 0.1, -0.1, 0.02, -0.02, 0.2, -0.2].forEach((d) => add(ans + d));
+cands.forEach((c) => (Array.isArray(c) ? add(c[0], c[1]) : add(c)));
+[0.05, -0.05, 0.1, -0.1, 0.02, -0.02, 0.2, -0.2].forEach((d) => add(ans + d, repli));
 return out;
 }
 const THEMES = {};
@@ -811,4 +811,4 @@ return tire(tier, { 1: [arbreSvg, effectifs, tableauCond], 2: [effectifs, jugerD
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["sante-08"] = "b34cf0";
+(window.MathsChapitres = window.MathsChapitres || {})["sante-08"] = "edeaa3";

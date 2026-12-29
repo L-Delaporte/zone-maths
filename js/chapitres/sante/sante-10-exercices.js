@@ -1025,4 +1025,4 @@ return tire(tier, { 1: [partBoite, moyenneTab, rangQuartile], 2: [partBoite, jug
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["sante-10"] = "b34cf0";
+(window.MathsChapitres = window.MathsChapitres || {})["sante-10"] = "edeaa3";

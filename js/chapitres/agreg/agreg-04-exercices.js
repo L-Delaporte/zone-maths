@@ -58,7 +58,13 @@ const A = b === 0 ? (a === -1 ? '-' : String(a)) : a === 0 ? cpx(0, b) : `(${cpx
 const tail = p === 0 && q === 0 ? '' : q === 0 ? ` ${U.formatSign(p)}` : p === 0 ? ` ${q < 0 ? '-' : '+'} ${cpx(0, Math.abs(q))}` : ` ${p < 0 ? '-' : '+'} ${Math.abs(p)} ${q < 0 ? '-' : '+'} ${cpx(0, Math.abs(q))}`;
 return ask(id, t, 'Centre d\'une similitude directe', 'Étudier une similitude directe',
 r`Dans le plan complexe, soit $f$ la similitude directe $z \mapsto ${A}z${tail}$. Donnez les coordonnées de son centre.`,
-`$${vec([x, y])}$`, [`$${vec([p, q])}$`, `$${vec([-x, -y])}$`, `$${vec([y, x])}$`, `$${vec([x + 1, y])}$`],
+`$${vec([x, y])}$`, [[`$${vec([p, q])}$`, r`Ce sont les coordonnées de l'image de l'origine, $f(0)$. Le centre est le point fixe de $f$.`],
+[`$${vec([-x, -y])}$`, r`Reprenez les signes en résolvant $\alpha z + \beta = z$ : de quel côté faut-il regrouper les termes en $z$ ?`],
+[`$${vec([y, x])}$`, r`Dans l'affixe du centre, quelle partie donne l'abscisse, et laquelle donne l'ordonnée ?`],
+[`$${vec([p * (1 - a) + q * b, q * (1 - a) - p * b])}$`, r`Vous avez multiplié $\beta$ par $1 - \alpha$ : reprenez la résolution de $\alpha z + \beta = z$.`],
+[`$${vec([a, b])}$`, r`Ce sont les coordonnées du point d'affixe $\alpha$, le coefficient de $z$. Il donne le rapport et l'angle, pas le centre.`],
+[`$${vec([1 - a, -b])}$`, r`C'est $1 - \alpha$, le coefficient de $z$ dans l'équation $(1 - \alpha)z = \beta$ : il reste à la résoudre.`],
+[`$${vec([1, 0])}$`, r`Remplacez $z$ par $1$ dans la formule : obtenez-vous $1$ ? Le centre est le point fixe de $f$.`]],
 r`Le centre est l'unique point fixe de $f$.`,
 r`Résolvez $f(z) = z$ : son affixe est $\frac{\beta}{1 - \alpha}$ si $f(z) = \alpha z + \beta$.`,
 r`$f(z) = \alpha z + \beta$ avec $\alpha = ${cpx(a, b)}$ et $\beta = ${cpx(p, q)}$. Le centre a pour affixe $\frac{\beta}{1 - \alpha} = \frac{${cpx(p, q)}}{${cpx(1 - a, -b)}} = ${cpx(x, y)}$, donc pour coordonnées $${vec([x, y])}$.`, `(${x};${y})`);
@@ -79,9 +85,14 @@ const inv = (p[0] > p[1]) + (p[0] > p[2]) + (p[1] > p[2]);
 d = (inv % 2 ? -1 : 1) * prod(s);
 } while (Math.abs(tr) === 3);
 const key = `${d}|${tr}`;
+const dit = (k) => {
+const [dk, tk] = k.split('|').map(Number);
+if (dk !== d) return dk === 1 ? r`Cette isométrie est une rotation : son déterminant vaut $1$. Calculez celui de la matrice donnée.` : r`Cette isométrie change l'orientation : son déterminant vaut $-1$. Calculez celui de la matrice donnée.`;
+return r`Le déterminant convient, mais la trace d'une telle isométrie vaut $${tk}$. Calculez celle de la matrice donnée.`;
+};
 return ask(id, t, 'Nature d\'une isométrie vectorielle', 'Classer une isométrie vectorielle',
 r`Dans une base orthonormée de l'espace, un endomorphisme $u$ a pour matrice $${mat(M)}$. Quelle est sa nature ?`,
-LABELS[key], Object.keys(LABELS).filter((k) => k !== key).map((k) => LABELS[k]),
+LABELS[key], Object.keys(LABELS).filter((k) => k !== key).map((k) => [LABELS[k], dit(k)]),
 r`Les colonnes forment une base orthonormée : calculez le déterminant et la trace.`,
 d === 1 ? r`Le déterminant vaut $1$ : $u$ est une rotation, et $\operatorname{tr} u = 1 + 2\cos\theta$.` : r`Le déterminant vaut $-1$ : $\operatorname{tr} u = -1 + 2\cos\theta$, où $\theta$ est l'angle de la rotation associée.`,
 d === 1 ? r`$\det u = 1$ et $\operatorname{tr} u = ${tr} = 1 + 2\cos\theta$, donc $\cos\theta = ${U.frac(tr - 1, 2)}$ : $u$ est ${low(LABELS[key])}.`
@@ -101,7 +112,10 @@ M = M.map((l) => l.map((x) => x / g));
 const tr = M[0][0] + M[1][1] + M[2][2];
 return ask(id, t, 'Cosinus de l\'angle d\'une rotation', 'Déterminer les éléments d\'une rotation',
 r`La matrice $${D === 1 ? '' : `\\frac{1}{${D}}`}${mat(M)}$ est celle, dans une base orthonormée, d'une rotation d'angle $\theta$. Calculez $\cos\theta$.`,
-`$${U.frac(tr - D, 2 * D)}$`, [`$${U.frac(tr, D)}$`, `$${U.frac(tr + D, 2 * D)}$`, `$${U.frac(-(tr - D), 2 * D)}$`, `$${U.frac(tr, 2 * D)}$`],
+`$${U.frac(tr - D, 2 * D)}$`, [[`$${U.frac(tr, D)}$`, r`C'est la trace de la matrice. Quel est son lien avec $\cos\theta$ ?`],
+[`$${U.frac(tr + D, 2 * D)}$`, r`Vous avez utilisé la formule des isométries qui changent l'orientation. Pour une rotation, quelle est la valeur propre associée à l'axe ?`],
+[`$${U.frac(-(tr - D), 2 * D)}$`, r`Reprenez les signes en résolvant l'équation qui relie la trace à $\cos\theta$.`],
+[`$${U.frac(tr, 2 * D)}$`, r`La trace vaut $2\cos\theta$ pour une rotation du plan. Dans l'espace, l'axe apporte une valeur propre de plus.`]],
 r`Quel invariant de la matrice ne dépend pas de la base ?`,
 r`Dans une base orthonormée adaptée, la trace vaut $1 + 2\cos\theta$.`,
 r`La trace vaut $${U.frac(tr, D)}$ et est égale à $1 + 2\cos\theta$. Donc $\cos\theta = ${U.frac(tr - D, 2 * D)}$.`, plain(tr - D, 2 * D));
@@ -117,7 +131,11 @@ if (q) parts.push(coefs(q, -1));
 parts.push(s > 1 ? r`$${s}$ blocs de rotation plane d'angles ${rot}` : r`un bloc de rotation plane d'angle ${rot}`);
 return ask(id, t, 'Nombre minimal de réflexions', 'Écrire une isométrie comme composée de réflexions',
 r`Dans un espace euclidien de dimension $${n}$, une isométrie vectorielle $u$ a, dans une base orthonormée, une matrice diagonale par blocs : ${parts.join(', ')}. Quel est le plus petit nombre de réflexions dont $u$ est la composée ?`,
-`$${v}$`, [`$${n}$`, `$${q + s}$`, `$${p + q}$`, `$${v + 1}$`, `$${v - 1}$`],
+`$${v}$`, [[`$${n}$`, r`C'est le maximum, atteint quand $u$ ne fixe aucun vecteur non nul. Ici, $u$ en fixe : comptez les coefficients égaux à $1$.`],
+[`$${q + s}$`, r`Vous avez compté une réflexion par bloc de rotation : le déterminant d'un tel bloc vaut $1$, et celui d'une réflexion $-1$.`],
+[`$${p + q}$`, r`Les coefficients égaux à $1$ ne demandent aucune réflexion, contrairement aux blocs de rotation.`],
+[`$${n + 1}$`, r`Dans un espace de dimension $${n}$, $${n}$ réflexions suffisent toujours. Combien de directions $u$ laisse-t-elle fixes ?`],
+...[v + 1, v - 1].map((x) => [`$${x}$`, r`Une composée de $${x}$ réflexion${x > 1 ? 's' : ''} a pour déterminant $${x % 2 ? -1 : 1}$. Que vaut $\det u$ ?`])],
 r`Une composée de $k$ réflexions fixe au moins un sous-espace de dimension $${n} - k$.`,
 r`Le nombre minimal est $\operatorname{rg}(u - \mathrm{id})$, c'est-à-dire $${n} - \dim\ker(u - \mathrm{id})$.`,
 r`Le sous-espace des vecteurs fixes est de dimension $${p}$. Une composée de $k$ réflexions fixe l'intersection de $k$ hyperplans, donc $${p} \geq ${n} - k$ et $k \geq ${v}$. Ce nombre suffit : une réflexion par coefficient $-1$ et deux par bloc de rotation, soit $${q} + 2 \times ${s} = ${v}$.`, v);
@@ -220,17 +238,20 @@ const SKIPPED = {};
 const VOUS_SURS = {
 fais: 'faites', refais: 'refaites', écris: 'écrivez', réécris: 'réécrivez', décris: 'décrivez', résous: 'résolvez', construis: 'construisez',
 reconnais: 'reconnaissez', soustrais: 'soustrayez', choisis: 'choisissez', descends: 'descendez', déduis: 'déduisez', réduis: 'réduisez',
-prends: 'prenez', mets: 'mettez', lis: 'lisez', retiens: 'retenez', dois: 'devez', peux: 'pouvez', obtiens: 'obtenez', tu: 'vous'
+prends: 'prenez', mets: 'mettez', lis: 'lisez', retiens: 'retenez', dois: 'devez', peux: 'pouvez', obtiens: 'obtenez', tu: 'vous',
+reprends: 'reprenez', relis: 'relisez', pars: 'partez', comprends: 'comprenez', vois: 'voyez', sais: 'savez', viens: 'venez', perds: 'perdez', remets: 'remettez', as: 'avez',
+ta: 'votre', ton: 'votre', tes: 'vos', toi: 'vous'
 };
 const VOUS_VERBES = Object.assign({
 essaie: 'essayez', complète: 'complétez', intègre: 'intégrez', procède: 'procédez', considère: 'considérez', sépare: 'séparez', repère: 'repérez'
 }, ...('calcule cherche commence développe utilise remplace décompose pose compte factorise divise multiplie identifie passe compare annule isole diagonalise '
 + 'étudie majore minore applique compose pense note exploite vérifie change élimine ajoute reporte trigonalise dérive additionne dresse teste regroupe '
-+ 'détermine traite regarde contrôle montre relie recommence oublie trouve simplifie').split(' ').map((v) => ({ [v]: `${v}z` })));
++ 'détermine traite regarde contrôle montre relie recommence oublie trouve simplifie recalcule recopie place garde évalue dessine trace résume rappelle distingue raisonne normalise').split(' ').map((v) => ({ [v]: `${v}z` })));
 const SUJETS = new Set('on il elle ils elles qui je nous vous ce cela ça'.split(' '));
 function vouvoyer(text) {
 const kept = [];
-const s = String(text).replace(/-tu(?!\p{L})/gu, '-vous').replace(/(^|[^\p{L}])as-vous/gu, '$1avez-vous').replace(/```[\s\S]*?```|`[^`\n]+`|\$\$[\s\S]+?\$\$|\$[^$]+?\$|<[^>]+>/g, (m) => `\uE000${kept.push(m) - 1}\uE001`);
+const s = String(text).replace(/-tu(?!\p{L})/gu, '-vous').replace(/(^|[^\p{L}])(as|es|\p{L}+es)-vous/giu, (m, a, v) => `${a}${/^as$/i.test(v) ? (v[0] === 'A' ? 'Avez' : 'avez') : /^es$/i.test(v) ? 'êtes' : v.replace(/es$/, 'ez')}-vous`)
+.replace(/(^|[^\p{L}])(tu (?:(?:ne|le|la|les|l'|n'|y|en) ?)*)(\p{L}+)es(?!\p{L})/giu, '$1$2$3ez').replace(/```[\s\S]*?```|`[^`\n]+`|\$\$[\s\S]+?\$\$|\$[^$]+?\$|<[^>]+>/g, (m) => `\uE000${kept.push(m) - 1}\uE001`);
 let start = true, link = 0, imperative = false, subject = false;
 const out = s.replace(/[\p{L}]+|\uE000\d+\uE001|[^\p{L}\uE000]+/gu, (tok) => {
 if (!/^\p{L}/u.test(tok)) {
@@ -262,6 +283,7 @@ const notation = NOTATIONS[chapterId];
 if (notation) {
 const conv = (x) => (typeof x === 'string' ? x.replace(/\$[^$]+\$/g, notation) : Array.isArray(x) ? x.map(conv) : x);
 ['statement', 'hint1', 'hint2', 'solution', 'answer', 'options', 'explanations'].forEach((k) => { if (q[k]) q[k] = conv(q[k]); });
+if (q.fautes) q.fautes = q.fautes.map((x) => ({ ...x, a: conv(x.a), m: conv(x.m) }));
 }
 ['statement', 'hint1', 'hint2', 'solution'].forEach((k) => {
 if (typeof q[k] !== 'string') return;
@@ -270,6 +292,7 @@ if (chapterId === 'agreg-08') {
 q[k] = q[k].replace(/\\,\{\}\^\{t\}\s*u/g, '\\,u^{\\mathsf T}').replace(/(signature[^.]{0,20}\(\d), (\d\))/gi, '$1 ; $2');
 }
 });
+if (q.fautes) q.fautes = q.fautes.map((x) => ({ ...x, m: vouvoyer(x.m) }));
 return q;
 }
 const STATIC_SHARE = { 1: 0.35, 2: 0.35, 3: 0.45, 4: 0.6 };
@@ -304,4 +327,4 @@ return api._agregGenerate(id, tier);
 });
 Object.assign(window.MathsGenerators, api);
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["agreg-04"] = "7a67ca";
+(window.MathsChapitres = window.MathsChapitres || {})["agreg-04"] = "a050aa";

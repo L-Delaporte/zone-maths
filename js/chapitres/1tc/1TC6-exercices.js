@@ -810,4 +810,4 @@ fautes: [...(f !== e ? [{ a: String(f), m: 'Tu as comparé seulement les personn
 });
 function lin(b, q, c, d) { const g = b * (q - 1); if (g <= d) return 0; let n = 0; while (b + g * n <= c + d * n) n++; return n; }
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["1TC6"] = "cfb12f";
+(window.MathsChapitres = window.MathsChapitres || {})["1TC6"] = "cb0cf9";

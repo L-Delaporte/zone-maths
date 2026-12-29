@@ -13,9 +13,9 @@
     id: `${chapterId}-${n}`, chapterId, tier, title, statement, type: 'exact', answer,
     placeholder: 'Ta réponse', hint1, hint2, solution, skill
   }, extra || {});
-  const Q = (chapterId, n, tier, title, statement, options, correctIndex, hint1, hint2, solution, skill) => ({
+  const Q = (chapterId, n, tier, title, statement, options, correctIndex, hint1, hint2, solution, skill, explanations) => ({
     id: `${chapterId}-${n}`, chapterId, tier, title, statement, type: 'mcq', options, correctIndex,
-    answer: options[correctIndex], hint1, hint2, solution, skill
+    answer: options[correctIndex], hint1, hint2, solution, skill, ...(explanations ? { explanations } : {})
   });
 
   const EX = {
@@ -100,7 +100,12 @@
         "Écris d'abord la définition de « $f$ croissante » avec des quantificateurs.",
         "La négation d'une implication « A ⇒ B » est « A et non B ».",
         "$f$ croissante : $\\forall (x, y),\\ x \\leq y \\Rightarrow f(x) \\leq f(y)$.\nNégation : **$\\exists (x, y),\\ x \\leq y$ et $f(x) > f(y)$**.\nUne fonction non croissante n'est pas forcément décroissante (exemple : $x \\mapsto x^{2}$).",
-        'Raisonner'),
+        'Raisonner', [
+          '',
+          "La négation d'un « pour tout » est un « il existe ». De plus, avec $x = y$, cette proposition demande $f(x) > f(x)$ : elle n'est jamais vraie.",
+          "Une fonction peut n'être ni croissante ni décroissante : pense à $x \\mapsto x^{2}$ sur $\\mathbb{R}$.",
+          "Le « il existe » est bien là, mais la négation de $P \\Rightarrow Q$ n'est pas une implication. Avec $x > y$, celle-ci est toujours vraie."
+        ]),
       X('veto-01', 10, 3, 'Prélèvement avec au moins un mutant',
         "Une cage contient 12 souris, dont 5 sont porteuses d'une mutation. On prélève simultanément 4 souris.\nCombien de prélèvements contiennent au moins une souris mutante ?",
         '460',
@@ -126,7 +131,12 @@
         "Une récurrence exige deux étapes : regarde si la première est satisfaite à un rang quelconque.",
         "Écris $4^{n} = (3 + 1)^{n}$ et développe avec la formule du binôme : que dire de $4^{n} - 1$ ?",
         "L'hérédité est juste, mais aucune initialisation n'est possible : $4^{0} + 1 = 2$, $4^{1} + 1 = 5$…\nEn effet, par la formule du binôme, $4^{n} = (3 + 1)^{n} = 1 + \\sum_{k=1}^{n} \\binom{n}{k} 3^{k}$, donc $4^{n} - 1$ est un multiple de 3 et $4^{n} + 1 = (4^{n} - 1) + 2$ a pour reste 2 dans la division par 3, pour tout $n$.\nConclusion : **l'hérédité est correcte, mais $4^{n} + 1$ n'est jamais divisible par 3**. Une hérédité seule ne prouve rien.",
-        'Analyser une erreur'),
+        'Analyser une erreur', [
+          '',
+          "Une hérédité seule ne prouve rien : teste la propriété pour $n = 0$ et pour $n = 1$.",
+          "$-3$ s'écrit $3 \\times (-1)$ : c'est bien un multiple de $3$, et la factorisation est juste. Regarde plutôt ce qui manque à la récurrence.",
+          "Teste cette affirmation : $4^{1} + 1$ est-il divisible par $3$ ? Essaie aussi $n = 2$."
+        ]),
       X('veto-01', 13, 4, 'Répartition en trois lots',
         "On répartit 12 souris en trois lots de 4 : un lot recevant la dose 1, un lot recevant la dose 2 et un lot témoin.\nDe combien de façons peut-on faire cette répartition ?",
         '34650',
@@ -159,7 +169,12 @@
         "Dans « $\\forall x\\ \\exists y$ », le $y$ peut dépendre de $x$ ; dans « $\\exists y\\ \\forall x$ », non.",
         "Pour chaque proposition fausse, cherche un contre-exemple (par exemple $y = 0$ ou $x = 1$, $y = -1$).",
         "• « $\\forall x,\\ \\exists y,\\ x + y = 0$ » : pour tout $x$, $y = -x$ convient. **Vraie**.\n• « $\\exists y,\\ \\forall x,\\ x + y = 0$ » : un même $y$ devrait vérifier $1 + y = 0$ et $2 + y = 0$. Fausse.\n• « $\\forall x,\\ \\forall y,\\ xy \\geq 0$ » : $x = 1$, $y = -1$ donne $xy = -1 < 0$. Fausse.\n• « $\\exists x,\\ \\forall y,\\ xy = 1$ » : quel que soit $x$, $y = 0$ donne $xy = 0 \\neq 1$. Fausse.\nRéponse : **$\\forall x \\in \\mathbb{R},\\ \\exists y \\in \\mathbb{R},\\ x + y = 0$**.",
-        'Raisonner')
+        'Raisonner', [
+          '',
+          "Ici, $y$ est choisi en premier et doit convenir à tous les $x$ : un même nombre peut-il être l'opposé de $1$ et de $2$ ?",
+          "Un seul contre-exemple suffit : essaie avec un nombre positif et un nombre négatif.",
+          "Le nombre $x$ est fixé avant $y$ : que vaut $xy$ quand $y = 0$ ?"
+        ])
     ],
 
     // =====================================================================================
@@ -254,7 +269,12 @@
         "Si $z$ est racine d'un polynôme à coefficients réels, que dire de $\\bar{z}$ ?",
         "D'après la factorisation dans $\\mathbb{C}[X]$, le polynôme a exactement 3 racines complexes comptées avec multiplicité : raisonne sur la parité.",
         "Pour $P$ réel, $P(\\bar{z}) = \\overline{P(z)}$ : les racines non réelles vont par paires conjuguées de même multiplicité.\nD'après le théorème de d'Alembert-Gauss (factorisation dans $\\mathbb{C}[X]$), $P$ a exactement 3 racines complexes comptées avec multiplicité, donc au moins une est réelle. **L'affirmation est vraie** (autre preuve : théorème des valeurs intermédiaires, les limites en $\\pm\\infty$ étant de signes opposés).\n$X^{3} + 1$ a la racine $-1$ ; $X^{2} + 1$ montre que le résultat est faux en degré pair.",
-        'Raisonner'),
+        'Raisonner', [
+          '',
+          "Calcule $(-1)^{3} + 1$ : ce polynôme a-t-il vraiment zéro racine réelle ?",
+          "Pense à $X^{2} + 1$ : a-t-il une racine réelle ?",
+          "Pour un polynôme réel, si $z$ est racine, son conjugué l'est aussi. Peut-on alors avoir exactement trois racines non réelles ?"
+        ]),
       X('veto-02', 13, 4, 'Cosinus de pi sur 12',
         "En écrivant $\\dfrac{\\pi}{12} = \\dfrac{\\pi}{3} - \\dfrac{\\pi}{4}$, donne la valeur exacte de $\\cos\\dfrac{\\pi}{12}$ (écrire sqrt pour la racine carrée).",
         '(sqrt(6)+sqrt(2))/4',
@@ -322,7 +342,12 @@
         "$\\cos x = y$ équivaut à $x \\equiv \\arccos y \\ [2\\pi]$ ou $x \\equiv -\\arccos y \\ [2\\pi]$.",
         "$-\\arccos\\dfrac{1}{3}$ est négatif : ajoute la bonne période pour revenir dans $[0 ; 2\\pi[$.",
         "$a = \\arccos\\dfrac{1}{3} \\in \\left]0 ; \\dfrac{\\pi}{2}\\right[$ convient. La seconde famille donne $-a + 2k\\pi$, et seul $2\\pi - a$ appartient à $[0 ; 2\\pi[$.\nDonc **$S = \\left\\{\\arccos\\dfrac{1}{3} ; 2\\pi - \\arccos\\dfrac{1}{3}\\right\\}$**.",
-        'Calculer'),
+        'Calculer', [
+          '',
+          "Pour tout $a$, $\\cos(\\pi - a) = -\\cos a$ : le second nombre a pour cosinus l'opposé de la valeur cherchée.",
+          "Un arccosinus est positif, donc le second nombre est négatif : est-il dans $[0 ; 2\\pi[$ ?",
+          "Trace la droite verticale correspondante sur le cercle trigonométrique : en combien de points le coupe-t-elle ?"
+        ]),
       Q('veto-02', 22, 1, 'Reconnaître un élément de R_2[X]',
         "Lequel de ces polynômes appartient à $\\mathbb{R}_{2}[X]$ ?",
         ["$(X - 1)(X + 2)$", "$X^{3} + 1$", "$iX^{2} + 1$", "$X^{2}(X + 1)$"], 0,
@@ -368,7 +393,12 @@
         "Rappelle la nature des deux séries de référence $\\sum \\dfrac{1}{n^{2}}$ et $\\sum \\dfrac{1}{n}$.",
         "Une série dont le terme général ne tend pas vers 0 diverge grossièrement.",
         "La série $\\sum \\dfrac{1}{n^{2}}$ converge (résultat du cours) et la série harmonique $\\sum \\dfrac{1}{n}$ diverge.\nPour $n \\geq 1$, $\\dfrac{1}{\\sqrt{n}} \\geq \\dfrac{1}{n}$ : par comparaison de séries à termes positifs, $\\sum \\dfrac{1}{\\sqrt{n}}$ diverge.\n$1 + \\dfrac{1}{n} \\to 1 \\neq 0$ : divergence grossière.\nSeule **$\\sum \\dfrac{1}{n^{2}}$** converge.",
-        'Raisonner'),
+        'Raisonner', [
+          '',
+          "Son terme général tend vers $0$, mais cela ne suffit pas : compare la somme partielle $1 + \\dfrac{1}{2} + \\dots + \\dfrac{1}{n}$ à $\\ln n$.",
+          "Pour $n \\geq 1$, on a $\\dfrac{1}{\\sqrt{n}} \\geq \\dfrac{1}{n}$ : compare avec la série harmonique.",
+          "Commence par la limite du terme général : tend-il vers $0$ ?"
+        ]),
       X('veto-03', 3, 1, 'Somme d\'une série géométrique',
         "Calcule $\\displaystyle\\sum_{k=0}^{+\\infty} \\left(\\dfrac{1}{3}\\right)^{k}$ (fraction irréductible).",
         '3/2',
@@ -455,7 +485,12 @@
         "Il faut une suite divergente dont les termes consécutifs se rapprochent pourtant.",
         "Calcule $u_{n+1} - u_{n}$ pour chaque proposition, et regarde aussi si la suite converge.",
         "Pour $u_{n} = \\sqrt{n}$ : $u_{n+1} - u_{n} = \\dfrac{1}{\\sqrt{n+1} + \\sqrt{n}} \\to 0$, mais $\\sqrt{n} \\to +\\infty$.\n**$u_{n} = \\sqrt{n}$** est un contre-exemple. ($\\dfrac{1}{n}$ converge ; pour $(-1)^{n}$ et $2^{n}$, la différence ne tend pas vers 0.)",
-        'Analyser une erreur'),
+        'Analyser une erreur', [
+          '',
+          "Cette suite converge : elle ne contredit pas l'affirmation. Il faut une suite divergente dont les écarts tendent vers $0$.",
+          "Elle diverge, mais ses écarts valent $2$ ou $-2$ : l'hypothèse $u_{n+1} - u_{n} \\to 0$ n'est pas vérifiée.",
+          "Elle diverge, mais $u_{n+1} - u_{n} = 2^{n}$ tend vers $+\\infty$ : l'hypothèse n'est pas vérifiée."
+        ]),
       X('veto-03', 14, 4, 'Allèle récessif létal',
         "Dans une population, un allèle récessif létal (les homozygotes meurent avant de se reproduire) a une fréquence $q_{n}$ à la génération $n$, avec $q_{n+1} = \\dfrac{q_{n}}{1 + q_{n}}$ et $q_{0} = \\dfrac{1}{2}$.\nÀ partir de quelle génération $n$ a-t-on $q_{n} \\leq 0{,}01$ ?",
         '98',
@@ -474,7 +509,12 @@
         "Cherche un équivalent simple du terme général quand $n \\to +\\infty$.",
         "Pour des séries à termes positifs, deux termes généraux équivalents donnent des séries de même nature.",
         "$\\ln\\left(1 + \\dfrac{1}{n^{2}}\\right) \\sim \\dfrac{1}{n^{2}}$, terme positif, et $\\sum \\dfrac{1}{n^{2}}$ converge (série de référence).\n**La série converge** par comparaison des séries à termes positifs. (Un terme général tendant vers 0 ne suffit jamais à conclure.)",
-        'Raisonner'),
+        'Raisonner', [
+          '',
+          "L'équivalent $\\ln(1 + x) \\sim x$ en $0$ est juste, mais que vaut $x$ ici ? Regarde bien l'exposant de $n$.",
+          "Le terme général de $\\sum \\dfrac{1}{n}$ tend aussi vers $0$ : cet argument ne suffit jamais. Cherche un équivalent.",
+          "Ici, on prend le logarithme de nombres proches de $1$. Le comportement de $\\ln$ en $+\\infty$ ne joue aucun rôle."
+        ]),
       X('veto-03', 16, 4, 'Limite d\'une suite récurrente',
         "On pose $u_{0} = 0$ et $u_{n+1} = \\sqrt{2 + u_{n}}$. On admet que $(u_{n})$ est croissante et majorée par 2.\nQuelle est sa limite ?",
         '2',
@@ -595,7 +635,12 @@
         "Une fonction peut-elle être équivalente à la fonction nulle sans être nulle au voisinage du point ?",
         "Les équivalents se multiplient et se divisent, mais pas les sommes : utilise un DL à l'ordre 3.",
         "Être équivalent à 0 signifie être nul au voisinage du point, ce qui est faux pour $\\sin x - x$.\nL'erreur est d'avoir **soustrait des équivalents**. Le DL $\\sin x = x - \\dfrac{x^{3}}{6} + o(x^{3})$ donne $\\sin x - x \\sim -\\dfrac{x^{3}}{6}$.",
-        'Analyser une erreur'),
+        'Analyser une erreur', [
+          '',
+          "$\\sin x$ et $x$ ne sont égaux qu'en $0$. Leur différence est petite, mais elle n'est pas nulle : quel est son premier terme non nul ?",
+          "$\\dfrac{\\sin x}{x} \\to 1$ en $0$ : cet équivalent est juste. C'est l'opération faite ensuite qu'il faut examiner.",
+          "En $0$, on a aussi $x + x^{2} \\sim x$. Que donnerait la soustraction membre à membre de $x \\sim x$ ? Est-ce vrai ?"
+        ]),
       X('veto-04', 15, 4, 'Coefficient d\'un DL',
         "Quel est le coefficient de $x^{2}$ dans le développement limité à l'ordre 2 en 0 de $\\sqrt{1 + x}\\;e^{-x}$ ? (fraction)",
         '-1/8',
@@ -614,7 +659,12 @@
         "Quand $S$ est très petit, le dénominateur est proche de $K_{m}$ ; quand $S$ est très grand, il est proche de $S$.",
         "Calcule $v'(S)$ et la valeur $v(K_{m})$ pour éliminer les autres propositions.",
         "En 0 : $K_{m} + S \\sim K_{m}$, donc $v(S) \\sim \\dfrac{V_{m}}{K_{m}}S$ (régime linéaire). En $+\\infty$ : $v(S) = \\dfrac{V_{m}}{K_{m}/S + 1} \\to V_{m}$ (saturation).\n$v'(S) = \\dfrac{V_{m}K_{m}}{(K_{m} + S)^{2}} > 0$ : $v$ est croissante, et $v(K_{m}) = \\dfrac{V_{m}}{2}$.\nRéponse : **$v(S) \\sim \\dfrac{V_{m}}{K_{m}}S$ en 0 et $v(S) \\to V_{m}$ en $+\\infty$**.",
-        'Interpréter')
+        'Interpréter', [
+          '',
+          "Quand $S \\to 0$, vers quoi tend le dénominateur $K_{m} + S$ ? Pas vers $1$ en général.",
+          "Compare $v(0)$ et la limite en $+\\infty$, ou étudie le signe de $v'(S)$.",
+          "Remplace $S$ par $K_{m}$ : le dénominateur vaut alors $2K_{m}$. Que reste-t-il après simplification ?"
+        ])
     ],
 
     // =====================================================================================
@@ -681,7 +731,12 @@
         "Pour chaque intégrale, calcule une primitive sur un segment qui évite la borne impropre, puis étudie la limite.",
         "Par exemple, pour $A > 1$, $\\displaystyle\\int_{1}^{A} \\dfrac{dx}{x} = \\ln A$, qui tend vers $+\\infty$ : cette intégrale-là diverge.",
         "Pour $\\varepsilon \\in ]0 ; 1[$ et $A > 1$ :\n$\\displaystyle\\int_{\\varepsilon}^{1} \\dfrac{dx}{\\sqrt{x}} = 2 - 2\\sqrt{\\varepsilon} \\to 2$ ;\n$\\displaystyle\\int_{1}^{A} \\dfrac{dx}{x} = \\ln A \\to +\\infty$ ;\n$\\displaystyle\\int_{\\varepsilon}^{1} \\dfrac{dx}{x^{2}} = \\dfrac{1}{\\varepsilon} - 1 \\to +\\infty$ ;\n$\\displaystyle\\int_{1}^{A} \\dfrac{dx}{\\sqrt{x}} = 2\\sqrt{A} - 2 \\to +\\infty$.\n**$\\displaystyle\\int_{0}^{1} \\dfrac{dx}{\\sqrt{x}}$** est la seule qui converge (elle vaut 2).",
-        'Raisonner'),
+        'Raisonner', [
+          '',
+          "Une primitive de $\\dfrac{1}{x}$ est $\\ln x$ : que fait $\\ln A$ quand $A \\to +\\infty$ ?",
+          "Une primitive de $\\dfrac{1}{x^{2}}$ est $-\\dfrac{1}{x}$ : que fait-elle quand $x$ tend vers $0$ par valeurs positives ?",
+          "Une primitive de $\\dfrac{1}{\\sqrt{x}}$ est $2\\sqrt{x}$ : que fait $2\\sqrt{A}$ quand $A \\to +\\infty$ ?"
+        ]),
       X('veto-05', 9, 3, 'Intégrale généralisée par parties',
         "Calcule $\\displaystyle\\int_{0}^{+\\infty} x\\,e^{-2x}\\,dx$ (fraction).",
         '1/4',
@@ -721,7 +776,12 @@
         "Une intégrale d'une fonction positive peut-elle être négative ? Cherche où le calcul n'est pas légitime.",
         "Le théorème fondamental exige une fonction continue sur tout le segment $[-1 ; 1]$.",
         "$x \\mapsto \\dfrac{1}{x^{2}}$ n'est pas continue sur $[-1 ; 1]$ (elle n'est pas définie en 0) : la formule du crochet ne s'applique pas.\nIl faut étudier $\\displaystyle\\int_{0}^{1} \\dfrac{dx}{x^{2}}$ : pour $\\varepsilon \\in ]0 ; 1[$, $\\displaystyle\\int_{\\varepsilon}^{1} \\dfrac{dx}{x^{2}} = \\dfrac{1}{\\varepsilon} - 1 \\to +\\infty$, donc elle diverge.\n**L'intégrale est généralisée en 0 et diverge** ; un résultat négatif pour une fonction positive était un signal d'alerte.",
-        'Analyser une erreur'),
+        'Analyser une erreur', [
+          '',
+          "Le crochet est bien calculé. Le problème est avant : a-t-on le droit d'utiliser une primitive sur tout $[-1 ; 1]$ ?",
+          "Dérive $-\\dfrac{1}{x}$ : tu retrouves $\\dfrac{1}{x^{2}}$. La primitive est juste, mais sur quels intervalles ?",
+          "$\\dfrac{1}{x^{2}}$ est positif : l'intégrale d'une fonction positive, avec les bornes dans le bon ordre, peut-elle être négative ?"
+        ]),
       X('veto-05', 14, 4, 'Une famille d\'intégrales',
         "Pour $n \\in \\mathbb{N}$, on pose $J_{n} = \\displaystyle\\int_{0}^{+\\infty} x^{n}e^{-x}\\,dx$ (on admet la convergence).\nEn établissant une relation entre $J_{n}$ et $J_{n-1}$, calcule $J_{5}$.",
         '120',
@@ -1022,7 +1082,12 @@
         "En chaque point critique $(a, b)$, étudie le signe de $f(a + h, b + k) - f(a, b)$ pour $(h, k)$ petit.",
         "En $(1, 0)$, la différence vaut $3h^{2} + h^{3} + k^{2}$. Calcule-la de même en $(-1, 0)$, puis étudie chaque signe.",
         "En $(1, 0)$ : $f(1 + h, k) - f(1, 0) = 3h^{2} + h^{3} + k^{2} = h^{2}(3 + h) + k^{2} \\geq 0$ dès que $h > -3$ : minimum local.\nEn $(-1, 0)$ : $f(-1 + h, k) - f(-1, 0) = -3h^{2} + h^{3} + k^{2}$. Avec $k = 0$ et $h$ petit non nul, elle vaut $h^{2}(h - 3) < 0$ ; avec $h = 0$ et $k \\neq 0$, elle vaut $k^{2} > 0$ : la différence change de signe, point col.\n**$(1, 0)$ est un minimum local, $(-1, 0)$ un point col.**",
-        'Raisonner'),
+        'Raisonner', [
+          '',
+          "En $(1, 0)$, étudie séparément $x^{3} - 3x$ et $y^{2}$ : le terme $y^{2}$ peut-il faire baisser $f$ ?",
+          "En $(-1, 0)$, étudie séparément les deux directions : $x^{3} - 3x$ a-t-elle un minimum ou un maximum en $-1$ ?",
+          "Près de $(1, 0)$, $x^{3} - 3x$ et $y^{2}$ varient-ils en sens contraires ? Fais le même travail près de $(-1, 0)$."
+        ]),
       X('veto-07', 18, 3, 'Concentration dans une poche de perfusion',
         "La concentration d'un médicament dans une poche de perfusion est $C(m, V) = \\dfrac{m}{V}$ (en mg/L), où la masse $m$ (en mg) et le volume $V$ (en L) dépendent du temps $t$ (en heures) : $m(t) = 200 + 20t$ et $V(t) = 2 + t$. On pose $g(t) = C(m(t), V(t))$.\nCalcule $g'(2)$ (en mg/L par heure).",
         '-10',
@@ -1067,7 +1132,12 @@
         "Calcule $\\dfrac{\\partial G}{\\partial N}$ et $\\dfrac{\\partial G}{\\partial P}$, puis multiplie par $N$ et $P$ respectivement.",
         "Calcule aussi $G(2N, 2P)$ en fonction de $G(N, P)$ : la somme des exposants intervient.",
         "$N\\dfrac{\\partial G}{\\partial N} = 0{,}6\\,G$ et $P\\dfrac{\\partial G}{\\partial P} = 0{,}4\\,G$, de somme $G$.\n$G(2N, 2P) = 2^{0{,}6 + 0{,}4}G(N, P) = 2G(N, P)$.\n$\\dfrac{\\partial G}{\\partial N} = 0{,}6\\,N^{-0{,}4}P^{0{,}4}$ est décroissante en $N$ (rendements décroissants).\nRéponse : **la relation d'Euler $N\\partial_{N}G + P\\partial_{P}G = G$ est vraie, et doubler les apports double $G$**.",
-        'Interpréter'),
+        'Interpréter', [
+          '',
+          "$N\\dfrac{\\partial G}{\\partial N}$ vaut $0{,}6\\,G$. Fais le même calcul pour $P$, puis ajoute : la somme de deux quantités positives peut-elle être nulle ?",
+          "Chaque facteur $2$ garde son exposant : calcule $2^{0{,}6} \\times 2^{0{,}4}$.",
+          "Dans $\\dfrac{\\partial G}{\\partial N}$, l'exposant de $N$ est $0{,}6 - 1$. Quel est son signe, et qu'en déduis-tu pour la variation ?"
+        ]),
       X('veto-07', 16, 4, 'Maximum global',
         "Soit $f(x, y) = 4xy - x^{4} - y^{4}$. Détermine ses points critiques, puis la valeur maximale de $f$ sur $\\mathbb{R}^{2}$.",
         '2',
@@ -1124,7 +1194,12 @@
         "Le test `f(a) * f(m) <= 0` indique sur quelle moitié de l'intervalle $f$ change de signe : c'est cette moitié qu'il faut garder.",
         "Si $f(a)$ et $f(m)$ sont de signes contraires (au sens large), la solution est dans $[a ; m]$ : quelle borne doit changer ?",
         "Si $f(a)f(m) \\leq 0$, le théorème des valeurs intermédiaires garantit une solution dans $[a ; m]$ : on garde $a$ et on remplace la borne droite par $m$, d'où **`b = m`**.\nSinon, $f(m)f(b) \\leq 0$ et l'on garde $[m ; b]$ (ligne `a = m`). À chaque tour, la longueur de l'intervalle est divisée par 2.",
-        'Raisonner'),
+        'Raisonner', [
+          '',
+          "Cette ligne est déjà dans le `else` : on ferait la même chose dans les deux cas. Si $f$ change de signe entre `a` et `m`, quelle moitié faut-il garder ?",
+          "Ni `a` ni `b` ne changerait, et `m` est recalculé à chaque tour : la boucle ne s'arrêterait plus.",
+          "L'intervalle serait réduit au seul point `a` : la boucle s'arrêterait sans avoir approché la solution."
+        ]),
       X('veto-04', 42, 3, 'Nombre d\'itérations de la dichotomie',
         "On applique la fonction `dichotomie` du cours sur l'intervalle $[1 ; 2]$ avec `eps = 0.001`, c'est-à-dire $0{,}001$.\nCombien de fois la boucle `while` est-elle exécutée ?",
         '10',

@@ -36,6 +36,14 @@
     return q;
   };
 
+  /** Donne le message m aux choix faux qui n'en ont pas encore (distracteurs complétés automatiquement par makeMcq) */
+  const replis = (q, m) => {
+    if (!q || !Array.isArray(q.options)) return q;
+    const dits = (q.fautes || []).map((f) => f.a), reste = q.options.filter((o, i) => i !== q.correctIndex && !dits.includes(o));
+    if (reste.length) q.fautes = (q.fautes || []).concat(reste.map((a) => ({ a, m })));
+    return q;
+  };
+
   const DEDICATED = {
     /** Partie entière, bornes, injection et surjection (fonctions définies plus bas) */
     'veto-01'(t, id) { return veto01Dedie(t, id); },
@@ -129,17 +137,23 @@
           let good, dist, h2, sol;
           if (isCos) {
             good = set(A, `2\\pi - ${A}`);
-            dist = [set(A, `\\pi - ${A}`), set(A, `-${A}`), set(A)];
+            dist = [[set(A, `\\pi - ${A}`), 'Pour tout $a$, $\\cos(\\pi - a) = -\\cos a$ : le second nombre a pour cosinus l\'opposé de la valeur cherchée.'],
+              [set(A, `-${A}`), 'Un arccosinus est positif, donc le second nombre est négatif : est-il dans $[0 ; 2\\pi[$ ?'],
+              [set(A), 'Trace la droite verticale correspondante sur le cercle trigonométrique : en combien de points le coupe-t-elle ?']];
             h2 = 'La seconde famille est $-\\arccos y$ à $2\\pi$ près : ajoute la bonne période pour revenir dans $[0 ; 2\\pi[$.';
             sol = `$a = ${A} \\in [0 ; \\pi]$ convient, et $-a + 2k\\pi$ n'appartient à $[0 ; 2\\pi[$ que pour $k = 1$. Solutions : $a$ et $2\\pi - a$.`;
           } else if (!neg) {
             good = set(A, `\\pi - ${A}`);
-            dist = [set(A, `-${A}`), set(A, `2\\pi - ${A}`), set(A)];
+            dist = [[set(A, `-${A}`), 'Pour tout $a$, $\\sin(-a) = -\\sin a$ : le second nombre a pour sinus l\'opposé de la valeur cherchée. De plus, il est négatif.'],
+              [set(A, `2\\pi - ${A}`), 'Pour tout $a$, $\\sin(2\\pi - a) = -\\sin a$. C\'est pour le cosinus que $a$ et $2\\pi - a$ vont ensemble.'],
+              [set(A), 'Trace la droite horizontale correspondante sur le cercle trigonométrique : en combien de points le coupe-t-elle ?']];
             h2 = 'Les deux familles sont $\\arcsin y$ et $\\pi - \\arcsin y$ à $2\\pi$ près : regarde lesquelles tombent dans $[0 ; 2\\pi[$.';
             sol = `$a = ${A} \\in \\left]0 ; \\dfrac{\\pi}{2}\\right[$ : les solutions dans $[0 ; 2\\pi[$ sont $a$ et $\\pi - a$.`;
           } else {
             good = set(`\\pi - ${A}`, `2\\pi + ${A}`);
-            dist = [set(A, `\\pi - ${A}`), set(`-${A}`, `\\pi + ${A}`), set(`2\\pi + ${A}`)];
+            dist = [[set(A, `\\pi - ${A}`), 'L\'arcsinus d\'un nombre négatif est négatif : le premier nombre est-il dans $[0 ; 2\\pi[$ ?'],
+              [set(`-${A}`, `\\pi + ${A}`), 'Pour tout $a$, $\\sin(-a) = -\\sin a$ et $\\sin(\\pi + a) = -\\sin a$ : ces deux nombres ont un sinus positif.'],
+              [set(`2\\pi + ${A}`), 'Trace la droite horizontale correspondante sur le cercle trigonométrique : en combien de points le coupe-t-elle ?']];
             h2 = 'Ici $\\arcsin y$ est négatif : ajoute la bonne période pour revenir dans $[0 ; 2\\pi[$.';
             sol = `$a = ${A} \\in \\left]-\\dfrac{\\pi}{2} ; 0\\right[$ n'appartient pas à $[0 ; 2\\pi[$ ; les solutions sont $\\pi - a$ et $2\\pi + a$.`;
           }
@@ -320,9 +334,9 @@
         return Q(id, t, 'Comparaison : divergence', 'Conclure à la divergence par comparaison',
           `Quelle est la nature de $\\displaystyle\\int_1^{+\\infty} f(x)\\,dx$ avec $f(x) = \\dfrac{${num}}{${pw(a + 1)} + ${c}}$ ?`,
           `Elle diverge : $f(x) \\geq \\dfrac{1}{${1 + c}x}$ pour $x \\geq 1$ et $\\displaystyle\\int_1^A \\dfrac{dx}{x} = \\ln A \\to +\\infty$`,
-          ['Elle converge car $f(x) \\to 0$ en $+\\infty$',
-            'Elle converge : $f(x) \\leq \\dfrac{1}{x}$ pour $x \\geq 1$ et $\\displaystyle\\int_1^A \\dfrac{dx}{x}$ a une limite finie',
-            'Elle diverge car $f$ n\'est pas continue sur $[1 ; +\\infty[$'],
+          [['Elle converge car $f(x) \\to 0$ en $+\\infty$', 'Tendre vers $0$ ne suffit pas : pense à $x \\mapsto \\dfrac{1}{x}$ sur $[1 ; +\\infty[$.'],
+            ['Elle converge : $f(x) \\leq \\dfrac{1}{x}$ pour $x \\geq 1$ et $\\displaystyle\\int_1^A \\dfrac{dx}{x}$ a une limite finie', 'La majoration est juste, mais une primitive de $\\dfrac{1}{x}$ est $\\ln x$ : que fait $\\ln A$ quand $A \\to +\\infty$ ?'],
+            ['Elle diverge car $f$ n\'est pas continue sur $[1 ; +\\infty[$', 'Pour $x \\geq 1$, le dénominateur est strictement positif : $f$ est-elle vraiment discontinue ? Cherche plutôt une comparaison en $+\\infty$.']],
           'Minorer $f$ par une fonction positive dont on sait calculer l\'intégrale sur $[1 ; A]$.',
           `Pour $x \\geq 1$, on a $${pw(a + 1)} + ${c} \\leq ${1 + c}${pw(a + 1)}$.`,
           `Pour $x \\geq 1$ : $${pw(a + 1)} + ${c} \\leq ${1 + c}${pw(a + 1)}$, donc $f(x) \\geq \\dfrac{1}{${1 + c}x} \\geq 0$. Or $\\displaystyle\\int_1^A \\dfrac{dx}{${1 + c}x} = \\dfrac{\\ln A}{${1 + c}} \\to +\\infty$ : par comparaison de fonctions positives, l'intégrale diverge.`, null);
@@ -335,14 +349,18 @@
         const nT = co(p, pw(a)), dT = co(q, pw(a + d));
         const eqv = `\\dfrac{${P}}{${co(Qd, pw(d))}}`;
         const ans = fracTex(P, Qd * dn);
-        return Q(id, t, 'Équivalent : démontrer la nature de la référence', 'Conclure par équivalence après avoir calculé une primitive',
+        return replis(Q(id, t, 'Équivalent : démontrer la nature de la référence', 'Conclure par équivalence après avoir calculé une primitive',
           `On étudie $\\displaystyle\\int_1^{+\\infty} f(x)\\,dx$ avec $f(x) = \\dfrac{${co(p, pw(a))} + ${e}}{${co(q, pw(a + d))} + ${c}}$.\nDéterminer l'équivalent $g(x) = \\dfrac{k}{x^{\\alpha}}$ de $f(x)$ en $+\\infty$, puis calculer $\\displaystyle\\lim_{A \\to +\\infty} \\int_1^A g(x)\\,dx$.`,
           `$${ans}$`,
-          [`$${fracTex(P, Qd * d)}$`, `$${fracTex(1, dn)}$`, `$${fracTex(P, Qd)}$`, `$${fracTex(P * dn, Qd)}$`],
+          [[`$${fracTex(P, Qd * d)}$`, `On a divisé par $${d}$, l'exposant de $x$ dans $g$. Quel est l'exposant d'une primitive de $x^{-${d}}$ ?`],
+            [`$${fracTex(1, dn)}$`, `C'est la limite de l'intégrale de $\\dfrac{1}{x^{${d}}}$ seul : qu'est devenu le coefficient $k$ ?`],
+            [`$${fracTex(P, Qd)}$`, `C'est le coefficient $k$ de l'équivalent. Il reste à intégrer $\\dfrac{1}{x^{${d}}}$ sur $[1 ; A]$.`],
+            [`$${fracTex(P * dn, Qd)}$`, 'On a multiplié par un facteur au lieu de diviser. Dérive ta primitive pour la contrôler.']],
           'Garder le terme dominant du numérateur et celui du dénominateur pour obtenir $g$, puis intégrer $g$ sur $[1 ; A]$ à l\'aide d\'une primitive de la puissance.',
           `En $+\\infty$, le numérateur est équivalent à $${nT}$ et le dénominateur à $${dT}$ : simplifie leur quotient.`,
           `En $+\\infty$ : $f(x) \\sim \\dfrac{${nT}}{${dT}} = ${eqv} = g(x)$, et $f$ et $g$ sont positives sur $[1 ; +\\infty[$. Pour $A > 1$ : $\\displaystyle\\int_1^A ${eqv}\\,dx = ${cf(fracTex(P, Qd * dn))}\\left(1 - A^{-${dn}}\\right) \\to ${ans}$. Cette limite est finie : l'intégrale de la référence converge, donc, par équivalence de fonctions positives, $\\displaystyle\\int_1^{+\\infty} f(x)\\,dx$ converge.`,
-          fracInput(P, Qd * dn));
+          fracInput(P, Qd * dn)),
+        `Contrôle les deux étapes : le coefficient $k$ de l'équivalent, puis la limite de l'intégrale de $\\dfrac{1}{x^{${d}}}$ sur $[1 ; A]$.`);
       }
       const div = d === 1;
       const calc = div
@@ -353,12 +371,14 @@
         ? `Elle diverge : $f(x) \\sim ${eqv}$ en $+\\infty$ et $\\displaystyle\\int_1^A \\dfrac{dx}{x} \\to +\\infty$`
         : `Elle converge : $f(x) \\sim ${eqv}$ en $+\\infty$ et $\\displaystyle\\int_1^A \\dfrac{dx}{${pw(d)}}$ a une limite finie`;
       const wrong = div
-        ? [`Elle converge : $f(x) \\sim ${eqv}$ en $+\\infty$ et $\\displaystyle\\int_1^A \\dfrac{dx}{x}$ a une limite finie`, 'Elle converge car $f(x) \\to 0$ en $+\\infty$']
-        : [`Elle diverge : $f(x) \\sim ${eqv}$ en $+\\infty$ et $\\displaystyle\\int_1^A \\dfrac{dx}{${pw(d)}} \\to +\\infty$`, 'Elle diverge car le numérateur tend vers $+\\infty$'];
+        ? [[`Elle converge : $f(x) \\sim ${eqv}$ en $+\\infty$ et $\\displaystyle\\int_1^A \\dfrac{dx}{x}$ a une limite finie`, 'L\'équivalent est juste, mais une primitive de $\\dfrac{1}{x}$ est $\\ln x$ : que fait $\\ln A$ quand $A \\to +\\infty$ ?'],
+          ['Elle converge car $f(x) \\to 0$ en $+\\infty$', 'Tendre vers $0$ ne suffit pas : pense à $x \\mapsto \\dfrac{1}{\\sqrt{x}}$ sur $[1 ; +\\infty[$. Cherche un équivalent de $f$.']]
+        : [[`Elle diverge : $f(x) \\sim ${eqv}$ en $+\\infty$ et $\\displaystyle\\int_1^A \\dfrac{dx}{${pw(d)}} \\to +\\infty$`, `L'équivalent est juste. Calcule l'intégrale sur $[1 ; A]$ avec une primitive de $x^{-${d}}$ : que devient-elle quand $A \\to +\\infty$ ?`],
+          ['Elle diverge car le numérateur tend vers $+\\infty$', 'Le dénominateur tend lui aussi vers $+\\infty$, et plus vite : que devient le quotient ? Garde les termes dominants.']];
       return Q(id, t, 'Équivalent : démontrer la nature de la référence', 'Conclure par équivalence après avoir calculé une primitive',
         `Quelle est la nature de $\\displaystyle\\int_1^{+\\infty} f(x)\\,dx$ avec $f(x) = \\dfrac{${pw(a)} + ${e}}{${pw(a + d)} + ${c}}$ ?`,
         good,
-        [...wrong, 'On ne peut pas conclure sans primitive de $f$'],
+        [...wrong, ['On ne peut pas conclure sans primitive de $f$', 'Pour des fonctions positives, une comparaison ou un équivalent suffit : il n\'est pas nécessaire de savoir intégrer $f$.']],
         '$f$ est continue et positive sur $[1 ; +\\infty[$ : chercher un équivalent simple en $+\\infty$.',
         `Garder les termes dominants, puis calculer $\\displaystyle\\int_1^A \\dfrac{dx}{${pw(d)}}$ avec une primitive.`,
         `$f(x) \\sim ${eqv}$ en $+\\infty$, et ces fonctions sont positives. Or ${calc}. Par équivalence, ${div ? 'l\'intégrale diverge' : 'l\'intégrale converge'}.`, null);
@@ -381,7 +401,9 @@
         if (t === 3) {
           return Q(id, t, 'Modèle de Gompertz : vitesse maximale', 'Étudier la vitesse de croissance dans un modèle de Gompertz',
             `Un effectif suit $N' = \\varphi(N)$ avec $\\varphi(N) = ${D(r)}\\,N\\ln\\left(${quot}\\right)$ sur $]0 ; +\\infty[$. On admet que $\\varphi'(N) = ${D(r)}\\left(\\ln\\left(${quot}\\right) - 1\\right)$.\nPour quelle valeur de $N$ la vitesse de croissance est-elle maximale ?`,
-            `$\\dfrac{${K}}{e}$`, [`$${K / 2}$`, `$${K}$`, `$\\dfrac{${K}}{e^{2}}$`],
+            `$\\dfrac{${K}}{e}$`, [[`$${K / 2}$`, 'C\'est la valeur du modèle logistique. Ici, le second membre contient un logarithme : résous $\\varphi\'(N) = 0$.'],
+              [`$${K}$`, 'Pour cette valeur, le logarithme vaut $\\ln 1 = 0$ : la vitesse est nulle. C\'est l\'équilibre du modèle.'],
+              [`$\\dfrac{${K}}{e^{2}}$`, `Pour cette valeur, le logarithme vaut $2$, donc $\\varphi'(N) = ${D(r)}$ : la dérivée n'est pas nulle.`]],
             'Chercher où $\\varphi\'$ s\'annule, puis étudier son signe.',
             `Résoudre $\\ln\\left(${quot}\\right) = 1$.`,
             `$\\varphi'(N) > 0 \\iff \\ln\\left(${quot}\\right) > 1 \\iff N < \\dfrac{${K}}{e}$ : $\\varphi$ croît puis décroît, donc elle est maximale pour $N = \\dfrac{${K}}{e}$.`, null);
@@ -402,7 +424,9 @@
           const r = R(1, 3), K = pick([10, 20, 50, 100]);
           return Q(id, t, 'Programmer la méthode d\'Euler', 'Programmer la méthode d\'Euler',
             `On souhaite programmer la méthode d'Euler $y_{n+1} = y_n + h\\,F(y_n)$ pour l'équation $y' = ${r === 1 ? '' : r}y\\left(1 - \\dfrac{y}{${K}}\\right)$.\n\`\`\`python\ndef F(y):\n    return ${r === 1 ? '' : r + ' * '}y * (1 - y / ${K})\n\ndef euler(y0, h, n):\n    y = y0\n    for k in range(n):\n        # ligne à compléter\n    return y\n\`\`\`\nQuelle ligne faut-il écrire dans la boucle ?`,
-            '`y = y + h * F(y)`', ['`y = h * F(y)`', '`y = y + F(y)`', '`y = y + h * y`'],
+            '`y = y + h * F(y)`', [['`y = h * F(y)`', 'Cette ligne ne garde que l\'accroissement : que devient la valeur précédente $y_n$ ?'],
+              ['`y = y + F(y)`', 'Compare avec la relation de récurrence : le pas $h$ n\'apparaît pas dans cette ligne.'],
+              ['`y = y + h * y`', 'La pente utilisée ici est $y_n$. Dans l\'équation $y\' = F(y)$, que vaut la pente au point $y_n$ ?']],
             'Traduire la relation de récurrence : la nouvelle valeur dépend de l\'ancienne, du pas et de $F$.',
             'À droite du signe `=`, `y` désigne la valeur $y_n$.',
             'Dans la boucle, `y` vaut $y_n$ avant l\'affectation et $y_{n+1}$ après. La relation s\'écrit donc `y = y + h * F(y)`.', null);
@@ -450,12 +474,15 @@
         const r = pick([0.2, 0.5, 0.8, 1.2, 2]), K = pick([100, 200, 500, 1000, 5000]);
         const askK = Math.random() < 0.5;
         if (askK) {
-          return Q(id, t, 'Modèle logistique : équilibres', 'Déterminer les points d\'équilibre d\'une équation autonome',
+          return replis(Q(id, t, 'Modèle logistique : équilibres', 'Déterminer les points d\'équilibre d\'une équation autonome',
             `Une population de bactéries (en milliers) vérifie $y' = ${D(r)}\\,y\\left(1 - \\dfrac{y}{${K}}\\right)$. Quel est le point d'équilibre non nul de cette équation ?`,
-            `$${K}$`, [`$${D(r)}$`, `$${K / 2}$`, `$${D(rd(K * r))}$`],
+            `$${K}$`, [[`$${D(r)}$`, 'C\'est le taux de croissance du modèle. Remplace $y$ par ce nombre : le second membre est-il nul ?'],
+              [`$${K / 2}$`, 'Pour cette valeur, la vitesse de croissance est maximale. Que doit valoir $y\'$ à l\'équilibre ?'],
+              [`$${D(rd(K * r))}$`, 'Remplace $y$ par ce nombre dans le second membre : l\'un des facteurs est-il nul ?']],
             'Un point d\'équilibre est une valeur $y^*$ telle que $f(y^*) = 0$, la fonction constante $y^*$ étant alors solution.',
             'Le produit est nul si et seulement si l\'un des facteurs est nul.',
-            `$${D(r)}\\,y\\left(1 - \\dfrac{y}{${K}}\\right) = 0 \\iff y = 0$ ou $y = ${K}$ : l'équilibre non nul est la capacité d'accueil $K = ${K}$.`, String(K));
+            `$${D(r)}\\,y\\left(1 - \\dfrac{y}{${K}}\\right) = 0 \\iff y = 0$ ou $y = ${K}$ : l'équilibre non nul est la capacité d'accueil $K = ${K}$.`, String(K)),
+            'Remplace $y$ par ce nombre dans le second membre : l\'un des facteurs est-il nul ?');
         }
         const y0 = pick([K / 10, K / 5, K / 4]);
         const v = rd(r * y0 * (1 - y0 / K));
@@ -476,7 +503,9 @@
       const outs = c > 0 ? 'positive' : 'négative', ins = c > 0 ? 'négative' : 'positive';
       return Q(id, t, 'Stabilité d\'un équilibre', 'Étudier la stabilité des points d\'équilibre d\'une équation autonome',
         `On considère l'équation autonome $y' = f(y)$ avec $f(y) = ${poly}$. Ses points d'équilibre sont $${a}$ et $${b}$. On admet qu'une solution croît là où $f > 0$ et décroît là où $f < 0$. Lequel de ces équilibres est stable (les solutions partant près de lui s'en rapprochent) ?`,
-        `$${askStable}$`, [`$${other}$`, 'Les deux', 'Aucun'],
+        `$${askStable}$`, [[`$${other}$`, `Étudie le signe de $f$ juste en dessous et juste au-dessus de $${other}$ : les solutions s'en rapprochent-elles, ou s'en éloignent-elles ?`],
+          ['Les deux', `Entre les deux équilibres, $f$ garde un signe constant : les solutions y varient toutes dans le même sens. Peuvent-elles se rapprocher des deux équilibres ?`],
+          ['Aucun', `Entre les deux équilibres, $f$ garde un signe constant : une solution qui part de là croît ou décroît. De quel équilibre se rapproche-t-elle ?`]],
         'Étudier le signe de $f$ de part et d\'autre de chaque équilibre : les solutions se rapprochent d\'un équilibre si elles croissent juste en dessous et décroissent juste au-dessus.',
         `$f$ est un polynôme du second degré de coefficient dominant $${c}$ : il a le signe de ce coefficient à l'extérieur de ses racines.`,
         `$f$ est ${outs} à l'extérieur de $[${a} ; ${b}]$ et ${ins} sur $]${a} ; ${b}[$. Juste en dessous de $${askStable}$, $f > 0$ et les solutions croissent ; juste au-dessus, $f < 0$ et elles décroissent : elles se rapprochent de $${askStable}$, qui est stable. Autour de $${other}$, elles s'en éloignent : $${other}$ est instable.`, null);
@@ -500,7 +529,9 @@
           return Q(id, t, 'Cas d\'égalité de l\'inégalité triangulaire', 'Connaître le cas d\'égalité de l\'inégalité triangulaire',
             `Dans $\\mathbb{R}^{3}$ muni du produit scalaire usuel, on pose $x = ${tup(x)}$. Pour lequel de ces vecteurs $y$ a-t-on $\\|x + y\\| = \\|x\\| + \\|y\\|$ ?`,
             `$y = ${tup(lx)}$`,
-            [`$y = ${tup(lx.map((c) => -c))}$`, `$y = ${tup(orth)}$`, `$y = ${tup(flip)}$`],
+            [[`$y = ${tup(lx.map((c) => -c))}$`, 'Ce vecteur est colinéaire à $x$, mais regarde le signe du coefficient : les deux vecteurs ont-ils le même sens ?'],
+              [`$y = ${tup(orth)}$`, 'Calcule le produit scalaire de $x$ et $y$ : les deux vecteurs sont orthogonaux. Que donne alors le théorème de Pythagore ?'],
+              [`$y = ${tup(flip)}$`, 'Divise chaque coordonnée de $y$ par celle de $x$ : trouves-tu trois fois le même nombre ?']],
             'Pour $x \\neq 0$, l\'égalité a lieu si et seulement si $y = \\lambda x$ avec $\\lambda \\geq 0$.',
             'Écarte les vecteurs non colinéaires à $x$, puis regarde le signe du coefficient de colinéarité.',
             `$${tup(lx)} = ${l}x$ avec $${l} > 0$, donc $\\|x + y\\| = ${l + 1}\\|x\\| = \\|x\\| + \\|y\\|$. Pour $y = ${-l}x$, on a $\\|x + y\\| = ${l === 2 ? '' : l - 1}\\|x\\|$, alors que $\\|x\\| + \\|y\\| = ${l + 1}\\|x\\|$ : colinéaires de sens contraires, il n'y a pas égalité. Les deux autres vecteurs ne sont pas colinéaires à $x$.`, null);
@@ -793,8 +824,12 @@
           const rej = d.a > 1.96, a = D(d.a);
           const ok = rej ? `On rejette $H_0$ au seuil de 5 % : $|t_n| = ${a} > 1{,}96$.` : `On ne rejette pas $H_0$ au seuil de 5 % : $|t_n| = ${a} \\leq 1{,}96$.`;
           const autres = rej
-            ? [`On ne rejette pas $H_0$ au seuil de 5 % : $|t_n| = ${a} \\leq 1{,}96$.`, `On ne rejette pas $H_0$ : $|t_n| = ${D(rd(d.a / d.r, 2))} \\leq 1{,}96$.`, 'On a démontré que $m = m_0$.']
-            : [`On rejette $H_0$ au seuil de 5 % : $|t_n| = ${D(rd(d.a * d.r))} > 1{,}96$.`, 'On rejette $H_0$, car $\\overline{x} \\neq m_0$.', 'On a démontré que $m = m_0$.'];
+            ? [[`On ne rejette pas $H_0$ au seuil de 5 % : $|t_n| = ${a} \\leq 1{,}96$.`, 'Relis l\'inégalité écrite dans cette réponse : le nombre de gauche est-il vraiment inférieur à $1{,}96$ ?'],
+              [`On ne rejette pas $H_0$ : $|t_n| = ${D(rd(d.a / d.r, 2))} \\leq 1{,}96$.`, 'L\'écart a été divisé par $s$ seul : la racine carrée de $n$ manque dans le calcul de $t_n$.'],
+              ['On a démontré que $m = m_0$.', 'Un test ne démontre jamais $H_0$. Il dit seulement si les données sont compatibles ou non avec cette hypothèse.']]
+            : [[`On rejette $H_0$ au seuil de 5 % : $|t_n| = ${D(rd(d.a * d.r))} > 1{,}96$.`, 'L\'écart type $s$ a été divisé par $n$, et non par $\\sqrt{n}$ : recalcule le dénominateur de $t_n$.'],
+              ['On rejette $H_0$, car $\\overline{x} \\neq m_0$.', 'Une moyenne d\'échantillon est presque toujours différente de $m_0$, même si $H_0$ est vraie. Il faut mesurer cet écart avec $t_n$.'],
+              ['On a démontré que $m = m_0$.', 'Un test ne démontre jamais $H_0$ : d\'autres valeurs de $m$, proches de $m_0$, sont aussi compatibles avec ces données.']];
           return Q(id, t, 'Test de conformité à la moyenne', 'Conclure un test de conformité à la moyenne',
             `${d.enonce} Pour $Z \\sim \\mathcal{N}(0, 1)$, on a $P(|Z| \\leq 1{,}96) \\approx 0{,}95$. Quelle est la conclusion du test au seuil de 5 % ?`,
             ok, autres,
@@ -808,9 +843,11 @@
           const R5 = 'On rejette $H_0$ au seuil de 5 % et au seuil de 1 %.', R51 = 'On rejette $H_0$ au seuil de 5 %, mais pas au seuil de 1 %.';
           const R1 = 'On rejette $H_0$ au seuil de 1 %, mais pas au seuil de 5 %.', R0 = 'On ne rejette $H_0$ à aucun de ces deux seuils.';
           const ok = a > 2.58 ? R5 : a > 1.96 ? R51 : R0;
+          const aCinq = 'Compare $|t_n|$ à $1{,}96$ : la valeur observée est-elle dans la zone de rejet au seuil de 5 % ?', aUn = 'Au seuil de 1 %, il faut dépasser $2{,}58$, et non $1{,}96$ : compare $|t_n|$ à cette valeur.';
+          const dit = { [R5]: aUn, [R51]: ok === R5 ? aUn : aCinq, [R1]: 'Dépasser $2{,}58$, c\'est aussi dépasser $1{,}96$ : peut-on rejeter $H_0$ au seuil de 1 % sans la rejeter au seuil de 5 % ?', [R0]: aCinq };
           return Q(id, t, 'Test de conformité : deux seuils', 'Comparer les conclusions d\'un test selon le seuil',
             `${d.enonce} Pour $Z \\sim \\mathcal{N}(0, 1)$, on a $P(|Z| \\leq 1{,}96) \\approx 0{,}95$ et $P(|Z| \\leq 2{,}58) \\approx 0{,}99$. Quelle est la conclusion du test ?`,
-            ok, [R5, R51, R1, R0].filter((x) => x !== ok),
+            ok, [R5, R51, R1, R0].filter((x) => x !== ok).map((x) => [x, dit[x]]),
             'Calcule la valeur observée $t_n$ de $T_n = \\dfrac{\\overline{X}_n - m_0}{S_n / \\sqrt{n}}$.',
             'Compare $|t_n|$ à $1{,}96$ pour le seuil de 5 %, puis à $2{,}58$ pour le seuil de 1 %.',
             `${calculT(d)}, d'où $|t_n| = ${D(a)}$. ${a > 2.58 ? `Comme $|t_n| > 2{,}58 > 1{,}96$, on rejette $H_0$ aux deux seuils.` : a > 1.96 ? `Comme $1{,}96 < |t_n| \\leq 2{,}58$, on rejette $H_0$ au seuil de 5 %, mais pas au seuil de 1 %.` : `Comme $|t_n| \\leq 1{,}96 < 2{,}58$, on ne rejette $H_0$ à aucun des deux seuils.`}`, null);
@@ -836,8 +873,12 @@
           const f = rd(k / n, 6), ec = rd(Math.abs(f - p0), 6), rej = ec > d;
           const okT = rej ? `On rejette $H_0$ au seuil de 5 % : $|f - ${D(p0)}| = ${D(ec, 6)} > ${D(d, 6)}$.` : `On ne rejette pas $H_0$ au seuil de 5 % : $|f - ${D(p0)}| = ${D(ec, 6)} \\leq ${D(d, 6)}$.`;
           const autres = rej
-            ? [`On ne rejette pas $H_0$ au seuil de 5 % : $|f - ${D(p0)}| = ${D(ec, 6)} \\leq ${D(d, 6)}$.`, 'On a démontré que $p \\neq p_0$ avec certitude.', `On ne rejette pas $H_0$, car $f$ et $${D(p0)}$ sont des proportions.`]
-            : [`On rejette $H_0$ au seuil de 5 % : $|f - ${D(p0)}| = ${D(ec, 6)} > ${D(d, 6)}$.`, `On rejette $H_0$, car $f \\neq ${D(p0)}$.`, `On a démontré que $p = ${D(p0)}$.`];
+            ? [[`On ne rejette pas $H_0$ au seuil de 5 % : $|f - ${D(p0)}| = ${D(ec, 6)} \\leq ${D(d, 6)}$.`, 'Compare chiffre par chiffre les deux nombres écrits dans cette réponse : l\'inégalité est-elle vraie ?'],
+              ['On a démontré que $p \\neq p_0$ avec certitude.', 'Un test accepte un risque d\'erreur, ici de 5 % : sa conclusion n\'est jamais une certitude.'],
+              [`On ne rejette pas $H_0$, car $f$ et $${D(p0)}$ sont des proportions.`, 'Deux proportions peuvent être très différentes. Il faut comparer leur écart à la borne du test.']]
+            : [[`On rejette $H_0$ au seuil de 5 % : $|f - ${D(p0)}| = ${D(ec, 6)} > ${D(d, 6)}$.`, 'Compare chiffre par chiffre les deux nombres écrits dans cette réponse : l\'inégalité est-elle vraie ?'],
+              [`On rejette $H_0$, car $f \\neq ${D(p0)}$.`, 'Une fréquence observée varie d\'un échantillon à l\'autre : elle est presque toujours différente de $p_0$. L\'écart est-il assez grand ?'],
+              [`On a démontré que $p = ${D(p0)}$.`, 'Un test ne démontre jamais $H_0$ : d\'autres valeurs de $p$, proches de $p_0$, sont aussi compatibles avec ces données.']];
           return Q(id, t, 'Test de conformité d\'une proportion', 'Conclure un test sur une proportion par majoration de l\'écart type',
             `${hyp}. Sur $n = ${E(n)}$ animaux observés, $${E(k)}$ sont ${carac}. ${majo} On a $P(|Z| \\leq 1{,}96) \\approx 0{,}95$ pour $Z \\sim \\mathcal{N}(0, 1)$. Quelle est la conclusion du test au seuil de 5 % ?`,
             okT, autres,
@@ -938,7 +979,9 @@
         const ex = rd(lam * s);
         return Q(id, t, 'Loi exponentielle : probabilité', 'Calculer une probabilité avec la loi exponentielle',
           `$X$ suit la loi exponentielle de paramètre $\\lambda = ${D(lam)}$. Exprimer $P(X > ${s})$.`,
-          `$e^{-${D(ex)}}$`, [`$1 - e^{-${D(ex)}}$`, `$${D(lam)}e^{-${D(ex)}}$`, `$e^{${D(ex)}}$`],
+          `$e^{-${D(ex)}}$`, [[`$1 - e^{-${D(ex)}}$`, `C'est $P(X \\leq ${s})$, la valeur de la fonction de répartition. Quel est l'événement demandé ?`],
+            [`$${D(lam)}e^{-${D(ex)}}$`, `C'est la valeur de la densité en $${s}$. Une probabilité s'obtient en intégrant la densité.`],
+            [ex === 1 ? '$e$' : `$e^{${D(ex)}}$`, 'Ce nombre est plus grand que $1$ : est-ce possible pour une probabilité ? Vérifie le signe de l\'exposant.']],
           'La fonction de répartition d\'une loi exponentielle est $F(x) = 1 - e^{-\\lambda x}$ pour $x \\geq 0$.',
           '$P(X > s) = 1 - F(s)$.',
           `$P(X > ${s}) = e^{-\\lambda \\times ${s}} = e^{-${D(ex)}}$.`, null);
@@ -947,7 +990,9 @@
         const n = R(1, 5);
         return Q(id, t, 'Normalisation d\'une densité', 'Vérifier qu\'une fonction est une densité',
           `Pour quelle valeur de $c$ la fonction $f$ définie par $f(x) = c\\,x^{${n}}$ sur $[0 ; 1]$ et $f(x) = 0$ ailleurs est-elle une densité de probabilité ?`,
-          `$${n + 1}$`, [`$${n}$`, `$\\dfrac{1}{${n + 1}}$`, `$${n + 2}$`],
+          `$${n + 1}$`, [[`$${n}$`, `C'est l'exposant de $x$. Calcule l'intégrale de $${n === 1 ? 'x' : `x^{${n}}`}$ sur $[0 ; 1]$ avec une primitive.`],
+            [`$\\dfrac{1}{${n + 1}}$`, `C'est l'intégrale de $${n === 1 ? 'x' : `x^{${n}}`}$ sur $[0 ; 1]$. Par quel nombre faut-il la multiplier pour obtenir $1$ ?`],
+            [`$${n + 2}$`, `Contrôle : avec cette valeur de $c$, l'intégrale de $f$ sur $[0 ; 1]$ dépasse $1$. Reprends la primitive de $${n === 1 ? 'x' : `x^{${n}}`}$.`]],
           'Une densité est positive et d\'intégrale égale à 1 sur $\\mathbb{R}$.',
           `$\\displaystyle\\int_0^1 x^{${n}}\\,\\mathrm{d}x = \\dfrac{1}{${n + 1}}$.`,
           `$\\displaystyle\\int_0^1 c\\,x^{${n}}\\,\\mathrm{d}x = \\dfrac{c}{${n + 1}} = 1 \\iff c = ${n + 1}$.`, String(n + 1));
@@ -1027,7 +1072,10 @@
     const X = (s) => `$${s}$`;
     return Q(id, t, 'Maintenir une grandeur stationnaire', 'Exploiter $g\'(t_0) = 0$ pour $g(t) = f(x(t), y(t))$',
       `La biomasse d'un étang est modélisée par $B(T, N) = T N^{2}$, où la température $T$ et la concentration en nutriments $N$ dépendent du temps. On pose $g(t) = B(T(t), N(t))$.\nÀ l'instant $t_0$ : $T(t_0) = ${T0}$, $N(t_0) = ${N0}$ et $T'(t_0) = ${u}$.\nDéterminer la valeur de $N'(t_0)$ pour laquelle $g'(t_0) = 0$.`,
-      X(v(-N0 * u)), [X(v(N0 * u)), X(U.frac(-u, 2 * T0, { d: true })), X(U.frac(-2 * T0 * u, N0, { d: true })), X(U.frac(-N0 * u, T0, { d: true }))],
+      X(v(-N0 * u)), [[X(v(N0 * u)), 'Vérifie le signe : si la température et les nutriments varient dans le même sens, la biomasse peut-elle rester stationnaire ?'],
+        [X(U.frac(-u, 2 * T0, { d: true })), 'En simplifiant le quotient de $N^{2}$ par $2TN$, il reste un facteur $N$ : où est-il passé ?'],
+        [X(U.frac(-2 * T0 * u, N0, { d: true })), 'Le quotient des deux dérivées partielles est inversé. Isole $N\'(t_0)$ pas à pas dans l\'équation $g\'(t_0) = 0$.'],
+        [X(U.frac(-N0 * u, T0, { d: true })), 'Un facteur $2$ a disparu : quelle est la dérivée de $N^{2}$ par rapport à $N$ ?']],
       FORMULE_CHAINE,
       `$\\partial_1 B(T, N) = N^{2}$ et $\\partial_2 B(T, N) = 2TN$ : écrire $g'(t_0) = 0$ au point $(${T0}, ${N0})$.`,
       `$g'(t_0) = T'(t_0) \\times ${N0}^{2} + N'(t_0) \\times 2 \\times ${T0} \\times ${N0} = ${u * N0 * N0} + ${2 * T0 * N0}\\,N'(t_0)$. Cette quantité est nulle si et seulement si $N'(t_0) = ${v(-N0 * u)}$.`);
@@ -1345,6 +1393,8 @@
   function remplacer(q, de, vers) {
     ['statement', 'answer', 'hint1', 'hint2', 'solution'].forEach((k) => { if (typeof q[k] === 'string') q[k] = q[k].replace(de, vers); });
     ['options', 'choices'].forEach((k) => { if (Array.isArray(q[k])) q[k] = q[k].map((o) => (typeof o === 'string' ? o.replace(de, vers) : o)); });
+    const conv = (x) => (typeof x === 'string' ? x.replace(de, vers) : x);
+    if (q.fautes) q.fautes = q.fautes.map((x) => ({ ...x, a: conv(x.a), m: conv(x.m) }));
     return q;
   }
 
@@ -1480,9 +1530,21 @@
       .replace(/\$\\chi_A\$/g, `le polynôme $${DET}$`)
       .replace(/Polynôme caractéristique/g, `Polynôme $${DET}$`)
       .replace(/le polynôme caractéristique/g, `le polynôme $${DET}$`)
-      .replace(/polynôme caractéristique/g, `polynôme $${DET}$`));
+      .replace(/polynôme caractéristique/g, `polynôme $${DET}$`)
+      .replace(/ de le polynôme /g, ' du polynôme '));
+    // Messages des choix faux : écrits en Licence pour det(XI₂ - A), et avec la trace, qui n'est pas au programme
+    const message = (m) => {
+      if (typeof m !== 'string') return m;
+      const r = texte(m.replace('développer $\\det(XI_2 - A)$, où les coefficients diagonaux deviennent $X - a_{11}$ et $X - a_{22}$', `développer $${DET}$, où les coefficients diagonaux deviennent $a_{11} - \\lambda$ et $a_{22} - \\lambda$`)
+        .replace('dans $\\det(XI_2 - A)$, les coefficients diagonaux de $A$ sont retranchés de $X$', 'le terme en $\\lambda$ vient du produit $(a_{11} - \\lambda)(a_{22} - \\lambda)$')
+        .replace('$c = \\chi_A(0) = \\det(-A)$, et la matrice est de taille $2$', 'c\'est la valeur du polynôme pour $\\lambda = 0$')
+        .replace('le terme constant du polynôme caractéristique est $\\det(-A)$, pour une matrice de taille $2$', 'c\'est la valeur du polynôme pour $\\lambda = 0$')
+        .replace(/(à|avec|sont) la trace(?![a-z])/g, '$1 la somme des coefficients diagonaux'));
+      return /\\operatorname\{tr\}|\\mathrm\{Tr\}/.test(r) ? `${r} Ici, $\\mathrm{Tr}(A)$ désigne la somme des coefficients diagonaux de $A$.` : r;
+    };
     ['title', 'skill', 'statement', 'answer', 'hint1', 'hint2', 'solution'].forEach((k) => { q[k] = texte(q[k]); });
     ['options', 'choices'].forEach((k) => { if (Array.isArray(q[k])) q[k] = q[k].map(texte); });
+    if (q.fautes) q.fautes = q.fautes.map((x) => ({ ...x, a: texte(x.a), m: message(x.m) }));
     remplacer(q, '(trace et déterminant)', `: ce sont les racines du polynôme $${DET}$`);
     // La trace n'est pas au programme : la notation est définie dans le premier indice qui l'emploie
     remplacer(q, /\\operatorname\{tr\}/g, '\\mathrm{Tr}');
@@ -1668,9 +1730,12 @@
       const B = quoi === 'sup' ? '\\sup' : '\\inf';
       const opt = (x, att) => `$${B} A = ${x}$, ${att ? 'atteinte' : 'non atteinte'}`;
       const pas = quoi === 'sup' ? '$A$ n\'est pas majorée' : '$A$ n\'est pas minorée';
+      const ditAtt = (x, att) => (att ? `« Atteinte » veut dire que $${x}$ est l'un des éléments de $A$. Lequel ?` : `« Non atteinte » veut dire que $${x}$ n'est pas un élément de $A$. Cherche s'il en est un.`);
+      const ditAutre = `$${autre}$ ne ${quoi === 'sup' ? 'majore' : 'minore'} pas $A$ : trouve un élément de $A$ plus ${quoi === 'sup' ? 'grand' : 'petit'}.`;
+      const ditPas = `Cela voudrait dire que $A$ contient des nombres aussi ${quoi === 'sup' ? 'grands' : 'petits'} qu'on veut. Trouves-tu un élément ${quoi === 'sup' ? 'plus grand que $1\\,000$' : 'plus petit que $-1\\,000$'} ?`;
       return Q(id, t, quoi === 'sup' ? 'Borne supérieure d\'une partie de R' : 'Borne inférieure d\'une partie de R', 'Déterminer une borne et dire si elle est atteinte',
         `On considère $${ens}$. Déterminer $${B} A$ et préciser si elle est atteinte (c'est-à-dire si elle appartient à $A$).`,
-        opt(val, atteinte), [opt(val, !atteinte), opt(autre, !atteinte), opt(autre, atteinte), pas],
+        opt(val, atteinte), [[opt(val, !atteinte), ditAtt(val, !atteinte)], [opt(autre, !atteinte), ditAutre], [opt(autre, atteinte), ditAutre], [pas, ditPas]],
         `${quoi === 'sup' ? 'La borne supérieure est le plus petit des majorants' : 'La borne inférieure est le plus grand des minorants'} ; elle est atteinte si elle appartient à $A$. Pour un ensemble de valeurs d'une suite, étudie son sens de variation et sa limite.`,
         h2, sol, null);
     }
@@ -1703,9 +1768,16 @@
     ];
     const [expr, E, F, nat, h2, sol] = pick(CAS);
     const NAT = { inj: 'Injective mais non surjective', surj: 'Surjective mais non injective', bij: 'Bijective', ni: 'Ni injective ni surjective' };
+    const estInj = (k) => k === 'inj' || k === 'bij', estSurj = (k) => k === 'surj' || k === 'bij';
+    // Le message porte sur la première propriété mal jugée par ce choix
+    const dit = (k) => (estInj(k) !== estInj(nat)
+      ? (estInj(k) ? `Revois l'injectivité : cherche deux éléments distincts de l'ensemble de départ, $${E}$, qui ont la même image.`
+        : `Pour affirmer que $f$ n'est pas injective, il faut deux éléments distincts de $${E}$ qui ont la même image. En trouves-tu ?`)
+      : (estSurj(k) ? `Revois la surjectivité : cherche un élément de l'ensemble d'arrivée, $${F}$, qui n'a pas d'antécédent.`
+        : `Pour affirmer que $f$ n'est pas surjective, il faut un élément de $${F}$ sans antécédent. En trouves-tu un ?`));
     return Q(id, t, 'Injection, surjection, bijection', 'Reconnaître une application injective, surjective ou bijective',
       `On considère l'application $f : ${E} \\to ${F}$, $x \\mapsto ${expr}$. Cette application est :`,
-      NAT[nat], Object.keys(NAT).filter((k) => k !== nat).map((k) => NAT[k]),
+      NAT[nat], Object.keys(NAT).filter((k) => k !== nat).map((k) => [NAT[k], dit(k)]),
       'Injective : deux éléments distincts de l\'ensemble de départ ont des images distinctes. Surjective : tout élément de l\'ensemble d\'arrivée a au moins un antécédent. La réponse dépend des ensembles de départ et d\'arrivée.',
       h2, `${sol}\nConclusion : ${NAT[nat].toLowerCase()}.`, null);
   }

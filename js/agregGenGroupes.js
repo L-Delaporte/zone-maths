@@ -95,15 +95,20 @@
           const n = R(2, 5), a = pick([2, 3, -2, -3, 4, 5]), b = pick([2, -2, 3, 5, -5]), l = pick([2, -2, 3, -1]);
           const s = r`Soit $A$ et $B$ dans $\mathcal{M}_{${n}}(\mathbb{R})$ telles que $\det A = ${a}$ et $\det B = ${b}$. `;
           const ln = Math.pow(l, n);
+          const homog = r`Le facteur $${l}$ multiplie chacune des $${n}$ colonnes : combien de fois sort-il du déterminant ?`, signe = r`Reprenez les signes, en particulier celui des puissances de nombres négatifs.`;
           const v = pick([
-            { e: r`\det(${l === -1 ? '-' : l}AB^{-1})`, num: ln * a, den: b, why: r`$\det(${l === -1 ? '-' : l}AB^{-1}) = ${U.paren(l)}^{${n}} \det(A) \det(B)^{-1}$` },
-            { e: r`\det(${l === -1 ? '-' : l}A^{\mathsf T}A)`, num: ln * a * a, den: 1, why: r`$\det(A^{\mathsf T}) = \det(A)$, donc $\det(${l === -1 ? '-' : l}A^{\mathsf T}A) = ${U.paren(l)}^{${n}} \det(A)^2$` },
-            { e: r`\det(\operatorname{com}(A))`, num: Math.pow(a, n - 1), den: 1, why: r`$A\operatorname{com}(A)^{\mathsf T} = \det(A) I_{${n}}$, donc $\det(A)\det(\operatorname{com}(A)) = \det(A)^{${n}}$ et $\det(\operatorname{com}(A)) = \det(A)^{${n - 1}}$` },
-            { e: r`\det(B^{-1}A^2B^2)`, num: a * a * b, den: 1, why: r`$\det(B^{-1}A^2B^2) = \det(B)^{-1}\det(A)^2\det(B)^2 = \det(A)^2\det(B)$` }
+            { e: r`\det(${l === -1 ? '-' : l}AB^{-1})`, num: ln * a, den: b,
+              d: [[l * a, b, homog], [ln * a * b, 1, r`Vous avez multiplié par $\det B$ : que vaut $\det(B^{-1})$ ?`], [a, b, r`Vous avez oublié le facteur $${l}$ placé devant la matrice.`], [-ln * a, b, signe]], why: r`$\det(${l === -1 ? '-' : l}AB^{-1}) = ${U.paren(l)}^{${n}} \det(A) \det(B)^{-1}$` },
+            { e: r`\det(${l === -1 ? '-' : l}A^{\mathsf T}A)`, num: ln * a * a, den: 1,
+              d: [[l * a * a, 1, homog], [ln * a, 1, r`Il y a deux facteurs, $A^{\mathsf T}$ et $A$ : que vaut le déterminant de chacun ?`], [ln, 1, r`Vous avez traité $A^{\mathsf T}$ comme l'inverse de $A$ : c'est le cas seulement si $A$ est orthogonale.`], [a * a, 1, r`Vous avez oublié le facteur $${l}$ placé devant la matrice.`], [-ln * a * a, 1, signe]], why: r`$\det(A^{\mathsf T}) = \det(A)$, donc $\det(${l === -1 ? '-' : l}A^{\mathsf T}A) = ${U.paren(l)}^{${n}} \det(A)^2$` },
+            { e: r`\det(\operatorname{com}(A))`, num: Math.pow(a, n - 1), den: 1,
+              d: [[Math.pow(a, n), 1, r`C'est le déterminant de $\det(A)I_{${n}} = A\operatorname{com}(A)^{\mathsf T}$, produit de deux matrices : que vaut celui du second facteur ?`], [a, 1, r`La comatrice n'a pas toujours le même déterminant que $A$ : partez de $A\operatorname{com}(A)^{\mathsf T} = \det(A)I_{${n}}$.`], [1, a, r`C'est le déterminant de $A^{-1}$. Or $\operatorname{com}(A)^{\mathsf T} = \det(A)A^{-1}$.`], [-Math.pow(a, n - 1), 1, signe]], why: r`$A\operatorname{com}(A)^{\mathsf T} = \det(A) I_{${n}}$, donc $\det(A)\det(\operatorname{com}(A)) = \det(A)^{${n}}$ et $\det(\operatorname{com}(A)) = \det(A)^{${n - 1}}$` },
+            { e: r`\det(B^{-1}A^2B^2)`, num: a * a * b, den: 1,
+              d: [[a * a * b * b * b, 1, r`Vous avez compté $\det(B^{-1})$ comme $\det B$ : quel est le lien entre ces deux nombres ?`], [a * a, 1, r`Vous avez fait disparaître $B$ : les facteurs $B^{-1}$ et $B^2$ se compensent-ils entièrement ?`], [a * b, 1, r`Vous avez compté $A$ une seule fois : que vaut $\det(A^2)$ ?`], [-a * a * b, 1, signe]], why: r`$\det(B^{-1}A^2B^2) = \det(B)^{-1}\det(A)^2\det(B)^2 = \det(A)^2\det(B)$` }
           ]);
           return ask(id, t, 'Règles de calcul sur les déterminants', 'Appliquer les propriétés du déterminant',
             s + r`Calculez $${v.e}$.`,
-            `$${U.frac(v.num, v.den)}$`, [`$${U.frac(-v.num, v.den)}$`, `$${U.frac(l * a, b)}$`, `$${a * b}$`, `$${U.frac(v.num * 2, v.den)}$`, `$${a}$`],
+            `$${U.frac(v.num, v.den)}$`, v.d.map(([x, y, m]) => [`$${U.frac(x, y)}$`, m]),
             r`Le déterminant est multiplicatif, mais il n'est pas linéaire.`,
             r`Pour $M \in \mathcal{M}_{${n}}(\mathbb{R})$, $\det(\lambda M) = \lambda^{${n}}\det M$.`,
             r`${v.why}. Avec $\det A = ${a}$ et $\det B = ${b}$, on trouve $${U.frac(v.num, v.den)}$.`, plain(v.num, v.den));
@@ -463,7 +468,13 @@
           const tail = p === 0 && q === 0 ? '' : q === 0 ? ` ${U.formatSign(p)}` : p === 0 ? ` ${q < 0 ? '-' : '+'} ${cpx(0, Math.abs(q))}` : ` ${p < 0 ? '-' : '+'} ${Math.abs(p)} ${q < 0 ? '-' : '+'} ${cpx(0, Math.abs(q))}`;
           return ask(id, t, 'Centre d\'une similitude directe', 'Étudier une similitude directe',
             r`Dans le plan complexe, soit $f$ la similitude directe $z \mapsto ${A}z${tail}$. Donnez les coordonnées de son centre.`,
-            `$${vec([x, y])}$`, [`$${vec([p, q])}$`, `$${vec([-x, -y])}$`, `$${vec([y, x])}$`, `$${vec([x + 1, y])}$`],
+            `$${vec([x, y])}$`, [[`$${vec([p, q])}$`, r`Ce sont les coordonnées de l'image de l'origine, $f(0)$. Le centre est le point fixe de $f$.`],
+              [`$${vec([-x, -y])}$`, r`Reprenez les signes en résolvant $\alpha z + \beta = z$ : de quel côté faut-il regrouper les termes en $z$ ?`],
+              [`$${vec([y, x])}$`, r`Dans l'affixe du centre, quelle partie donne l'abscisse, et laquelle donne l'ordonnée ?`],
+              [`$${vec([p * (1 - a) + q * b, q * (1 - a) - p * b])}$`, r`Vous avez multiplié $\beta$ par $1 - \alpha$ : reprenez la résolution de $\alpha z + \beta = z$.`],
+              [`$${vec([a, b])}$`, r`Ce sont les coordonnées du point d'affixe $\alpha$, le coefficient de $z$. Il donne le rapport et l'angle, pas le centre.`],
+              [`$${vec([1 - a, -b])}$`, r`C'est $1 - \alpha$, le coefficient de $z$ dans l'équation $(1 - \alpha)z = \beta$ : il reste à la résoudre.`],
+              [`$${vec([1, 0])}$`, r`Remplacez $z$ par $1$ dans la formule : obtenez-vous $1$ ? Le centre est le point fixe de $f$.`]],
             r`Le centre est l'unique point fixe de $f$.`,
             r`Résolvez $f(z) = z$ : son affixe est $\frac{\beta}{1 - \alpha}$ si $f(z) = \alpha z + \beta$.`,
             r`$f(z) = \alpha z + \beta$ avec $\alpha = ${cpx(a, b)}$ et $\beta = ${cpx(p, q)}$. Le centre a pour affixe $\frac{\beta}{1 - \alpha} = \frac{${cpx(p, q)}}{${cpx(1 - a, -b)}} = ${cpx(x, y)}$, donc pour coordonnées $${vec([x, y])}$.`, `(${x};${y})`);
@@ -485,9 +496,15 @@
             d = (inv % 2 ? -1 : 1) * prod(s);
           } while (Math.abs(tr) === 3);
           const key = `${d}|${tr}`;
+          /** Le déterminant, puis la trace, écartent la nature de clé k = « déterminant|trace » */
+          const dit = (k) => {
+            const [dk, tk] = k.split('|').map(Number);
+            if (dk !== d) return dk === 1 ? r`Cette isométrie est une rotation : son déterminant vaut $1$. Calculez celui de la matrice donnée.` : r`Cette isométrie change l'orientation : son déterminant vaut $-1$. Calculez celui de la matrice donnée.`;
+            return r`Le déterminant convient, mais la trace d'une telle isométrie vaut $${tk}$. Calculez celle de la matrice donnée.`;
+          };
           return ask(id, t, 'Nature d\'une isométrie vectorielle', 'Classer une isométrie vectorielle',
             r`Dans une base orthonormée de l'espace, un endomorphisme $u$ a pour matrice $${mat(M)}$. Quelle est sa nature ?`,
-            LABELS[key], Object.keys(LABELS).filter((k) => k !== key).map((k) => LABELS[k]),
+            LABELS[key], Object.keys(LABELS).filter((k) => k !== key).map((k) => [LABELS[k], dit(k)]),
             r`Les colonnes forment une base orthonormée : calculez le déterminant et la trace.`,
             d === 1 ? r`Le déterminant vaut $1$ : $u$ est une rotation, et $\operatorname{tr} u = 1 + 2\cos\theta$.` : r`Le déterminant vaut $-1$ : $\operatorname{tr} u = -1 + 2\cos\theta$, où $\theta$ est l'angle de la rotation associée.`,
             d === 1 ? r`$\det u = 1$ et $\operatorname{tr} u = ${tr} = 1 + 2\cos\theta$, donc $\cos\theta = ${U.frac(tr - 1, 2)}$ : $u$ est ${low(LABELS[key])}.`
@@ -508,7 +525,10 @@
           const tr = M[0][0] + M[1][1] + M[2][2];
           return ask(id, t, 'Cosinus de l\'angle d\'une rotation', 'Déterminer les éléments d\'une rotation',
             r`La matrice $${D === 1 ? '' : `\\frac{1}{${D}}`}${mat(M)}$ est celle, dans une base orthonormée, d'une rotation d'angle $\theta$. Calculez $\cos\theta$.`,
-            `$${U.frac(tr - D, 2 * D)}$`, [`$${U.frac(tr, D)}$`, `$${U.frac(tr + D, 2 * D)}$`, `$${U.frac(-(tr - D), 2 * D)}$`, `$${U.frac(tr, 2 * D)}$`],
+            `$${U.frac(tr - D, 2 * D)}$`, [[`$${U.frac(tr, D)}$`, r`C'est la trace de la matrice. Quel est son lien avec $\cos\theta$ ?`],
+              [`$${U.frac(tr + D, 2 * D)}$`, r`Vous avez utilisé la formule des isométries qui changent l'orientation. Pour une rotation, quelle est la valeur propre associée à l'axe ?`],
+              [`$${U.frac(-(tr - D), 2 * D)}$`, r`Reprenez les signes en résolvant l'équation qui relie la trace à $\cos\theta$.`],
+              [`$${U.frac(tr, 2 * D)}$`, r`La trace vaut $2\cos\theta$ pour une rotation du plan. Dans l'espace, l'axe apporte une valeur propre de plus.`]],
             r`Quel invariant de la matrice ne dépend pas de la base ?`,
             r`Dans une base orthonormée adaptée, la trace vaut $1 + 2\cos\theta$.`,
             r`La trace vaut $${U.frac(tr, D)}$ et est égale à $1 + 2\cos\theta$. Donc $\cos\theta = ${U.frac(tr - D, 2 * D)}$.`, plain(tr - D, 2 * D));
@@ -525,7 +545,11 @@
           parts.push(s > 1 ? r`$${s}$ blocs de rotation plane d'angles ${rot}` : r`un bloc de rotation plane d'angle ${rot}`);
           return ask(id, t, 'Nombre minimal de réflexions', 'Écrire une isométrie comme composée de réflexions',
             r`Dans un espace euclidien de dimension $${n}$, une isométrie vectorielle $u$ a, dans une base orthonormée, une matrice diagonale par blocs : ${parts.join(', ')}. Quel est le plus petit nombre de réflexions dont $u$ est la composée ?`,
-            `$${v}$`, [`$${n}$`, `$${q + s}$`, `$${p + q}$`, `$${v + 1}$`, `$${v - 1}$`],
+            `$${v}$`, [[`$${n}$`, r`C'est le maximum, atteint quand $u$ ne fixe aucun vecteur non nul. Ici, $u$ en fixe : comptez les coefficients égaux à $1$.`],
+              [`$${q + s}$`, r`Vous avez compté une réflexion par bloc de rotation : le déterminant d'un tel bloc vaut $1$, et celui d'une réflexion $-1$.`],
+              [`$${p + q}$`, r`Les coefficients égaux à $1$ ne demandent aucune réflexion, contrairement aux blocs de rotation.`],
+              [`$${n + 1}$`, r`Dans un espace de dimension $${n}$, $${n}$ réflexions suffisent toujours. Combien de directions $u$ laisse-t-elle fixes ?`],
+              ...[v + 1, v - 1].map((x) => [`$${x}$`, r`Une composée de $${x}$ réflexion${x > 1 ? 's' : ''} a pour déterminant $${x % 2 ? -1 : 1}$. Que vaut $\det u$ ?`])],
             r`Une composée de $k$ réflexions fixe au moins un sous-espace de dimension $${n} - k$.`,
             r`Le nombre minimal est $\operatorname{rg}(u - \mathrm{id})$, c'est-à-dire $${n} - \dim\ker(u - \mathrm{id})$.`,
             r`Le sous-espace des vecteurs fixes est de dimension $${p}$. Une composée de $k$ réflexions fixe l'intersection de $k$ hyperplans, donc $${p} \geq ${n} - k$ et $k \geq ${v}$. Ce nombre suffit : une réflexion par coefficient $-1$ et deux par bloc de rotation, soit $${q} + 2 \times ${s} = ${v}$.`, v);

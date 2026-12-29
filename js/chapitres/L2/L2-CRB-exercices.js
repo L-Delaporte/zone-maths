@@ -29,7 +29,7 @@ return this.makeMcq('L2-CRB', 2, 'Longueur d\'une hélice',
 'Calculer $L = \\int \\|\\gamma\'(t)\\| \\, dt$',
 `Calculer la longueur de l'hélice $\\gamma(t) = (${a}\\cos t, ${a}\\sin t, ${b}t)$ pour $t \\in [0 ; ${end}]$.`,
 `$L = ${L}\\pi$`,
-[`$L = ${2 * k * (a + b)}\\pi$`, `$L = ${k * c}\\pi$`, `$L = ${2 * k * c * c}\\pi$`, `$L = ${2 * k * a}\\pi$`],
+[[`$L = ${2 * k * (a + b)}\\pi$`, `La norme du vecteur vitesse n'est pas la somme $${a} + ${b}$ : elle se calcule avec une racine carrée.`], [`$L = ${k * c}\\pi$`, `La vitesse est juste, mais la longueur de l'intervalle $[0 ; ${end}]$ a été divisée par $2$.`], [`$L = ${2 * k * c * c}\\pi$`, 'C\'est l\'intégrale de $\\|\\gamma\'(t)\\|^2$ : la racine carrée a été oubliée.'], [`$L = ${2 * k * a}\\pi$`, `C'est la longueur du cercle de rayon $${a}$ parcouru dans le plan horizontal : la montée, de vitesse $${b}$, n'est pas comptée.`]],
 '$L = \\int_a^b \\|\\gamma\'(t)\\| \\, dt$.',
 `$\\gamma'(t) = (-${a}\\sin t, ${a}\\cos t, ${b})$.`,
 `$\\|\\gamma'(t)\\| = \\sqrt{${a * a}\\sin^2 t + ${a * a}\\cos^2 t + ${b * b}} = \\sqrt{${a * a + b * b}} = ${c}$, constante. Donc $L = ${c} \\times ${end} = ${L}\\pi$.`
@@ -112,7 +112,7 @@ return this.makeMcq('L2-CRB', 1, 'Symétrie d\'un arc paramétré',
 'Réduire le plan d\'étude en comparant $M(-t)$ à $M(t)$',
 `Soit l'arc $M(t) = (${x}, ${y})$, $t \\in \\mathbb{R}$. Quelle transformation du plan envoie $M(t)$ sur $M(-t)$ pour tout $t$ ?`,
 OPT[key],
-Object.keys(OPT).filter((k) => k !== key).map((k) => OPT[k]),
+[['Ox', 'La symétrie d\'axe $(Ox)$ conserve $x$ et change $y$ en $-y$ : est-ce le cas ici quand $t$ devient $-t$ ?'], ['Oy', 'La symétrie d\'axe $(Oy)$ conserve $y$ et change $x$ en $-x$ : est-ce le cas ici quand $t$ devient $-t$ ?'], ['O', 'La symétrie de centre $O$ change les signes des deux coordonnées. Ici, l\'une au moins est une fonction paire de $t$.'], ['id', 'Cela demanderait deux coordonnées paires. Ici, l\'une au moins est un sinus, qui est une fonction impaire.']].filter(([k]) => k !== key).map(([k, t]) => [OPT[k], t]),
 'Compare $x(-t)$ à $x(t)$ et $y(-t)$ à $y(t)$ : le cosinus est pair, le sinus est impair.',
 `Ici $x(-t) = ${sx}$ : fais de même pour $y$.`,
 `$x(-t) = ${sx}$ et $y(-t) = ${sy}$, donc $M(-t) = (${sx}, ${sy})$. ${key === 'id' ? 'Le point est le même : la moitié $[0 ; +\\infty[$ du paramétrage suffit à décrire la courbe.' : `La transformation est donc ${OPT[key].replace('La ', 'la ')} : on étudie l'arc pour $t \\geq 0$, puis on complète par cette symétrie.`}`
@@ -197,7 +197,7 @@ return this.makeMcq('L2-CRB', 2, 'Longueur d\'arches de cycloïde',
 'Calculer une longueur d\'arc avec $1 - \\cos t = 2\\sin^2\\frac{t}{2}$',
 `Calculer la longueur de la cycloïde $\\gamma(t) = (${this.coefStr(R, '(t - \\sin t)')}, ${this.coefStr(R, '(1 - \\cos t)')})$ pour $t \\in [0 ; ${end}]$.`,
 `$L = ${L}$`,
-[4 * k * R, 2 * k * R, 8 * R, 16 * k * R].filter((v) => v !== L).map((v) => `$L = ${v}$`),
+[[8 * R, 'C\'est la longueur d\'une seule arche : combien d\'arches l\'intervalle donné contient-il ?'], [4 * k * R, 'Il manque un facteur $2$ : une primitive de $\\sin\\frac{t}{2}$ est $-2\\cos\\frac{t}{2}$.'], [2 * k * R, 'Cette longueur est trop petite : elle est inférieure à la distance en ligne droite entre les extrémités de l\'arc.'], [16 * k * R, 'Un facteur $2$ est compté en trop : $\\sqrt{2(1 - \\cos t)} = 2\\left|\\sin\\frac{t}{2}\\right|$, et la valeur absolue s\'intègre ensuite sur chaque arche.']].filter(([v]) => v !== L).map(([v, m]) => [`$L = ${v}$`, m]),
 '$L = \\int \\|\\gamma\'(t)\\| \\, dt$ et $\\|\\gamma\'(t)\\|^2 = 2R^2(1 - \\cos t)$.',
 '$\\sqrt{2(1 - \\cos t)} = 2\\left|\\sin\\frac{t}{2}\\right|$, et $\\int_0^{2\\pi} \\sin\\frac{t}{2} \\, dt = 4$.',
 `$\\|\\gamma'(t)\\| = ${2 * R}\\left|\\sin\\frac{t}{2}\\right|$ ; chaque arche (intervalle de longueur $2\\pi$) a pour longueur $${2 * R} \\times 4 = ${8 * R}$. Avec $${k}$ arche${k > 1 ? 's' : ''} : $L = ${L}$.`
@@ -351,7 +351,7 @@ const b = pick(banque);
 return qcm({
 title: 'Hypothèse manquante', skill: 'Repérer l\'hypothèse dont dépend un théorème',
 statement: `**On sait :** ${b.s}\n\n**On voudrait conclure :** ${b.c}\n\nIl manque une hypothèse. **Laquelle permet de conclure ?**`,
-options: b.h, hint1: indice, hint2: b.i || indice2, solution: `L'hypothèse à ajouter est : ${b.h[0]}\n\n${b.p}`
+options: b.h, explanations: b.f && ['', ...b.f], hint1: indice, hint2: b.i || indice2, solution: `L'hypothèse à ajouter est : ${b.h[0]}\n\n${b.p}`
 });
 };
 const grand = (A) => Math.max(...A.flat().map(Math.abs));
@@ -472,6 +472,9 @@ return qcm({
 title: 'Nature d\'un point lue sur une figure', skill: 'Relier l\'allure d\'une courbe aux parités de p et q',
 statement: r`Voici une courbe paramétrée près de l'un de ses points, avec sa tangente en pointillés.${fig}**Quelle est la nature du point $A$ ?**`,
 options: [NATURES[cas], ...NATURES.filter((_, i) => i !== cas)],
+explanations: ['', ...NATURES.map((_, i) => ((i < 2) !== (cas < 2)
+? i < 2 ? r`En un tel point, la courbe avancerait toujours dans le même sens le long de sa tangente. Suis-la avec le doigt : elle fait demi-tour en $A$.` : r`À un rebroussement, la courbe fait demi-tour. Suis-la avec le doigt : ici, elle continue dans le même sens le long de sa tangente.`
+: [r`En un point ordinaire, la courbe reste du même côté de sa tangente. Compare sa position avant et après $A$.`, r`En un point d'inflexion, la courbe traverse sa tangente. Compare sa position avant et après $A$.`, r`Dans un rebroussement de première espèce, les deux branches sont de part et d'autre de la tangente. Regarde où elles sont ici.`, r`Dans un rebroussement de seconde espèce, les deux branches sont du même côté de la tangente. Regarde où elles sont ici.`][i])).filter((_, i) => i !== cas)],
 hint1: 'Suis la courbe avec le doigt. Au point $A$, est-ce qu\'elle continue dans le même sens ou est-ce qu\'elle fait demi-tour ?', hint2: 'Regarde ensuite si elle traverse sa tangente ou si elle reste du même côté.',
 solution: r`${cas < 2 ? 'La courbe continue dans le même sens en $A$' : 'La courbe fait demi-tour en $A$ : c\'est un rebroussement'}. ${cas === 0 ? 'Elle reste d\'un seul côté de sa tangente : c\'est un point ordinaire.' : cas === 1 ? 'Elle traverse sa tangente : c\'est un point d\'inflexion.' : cas === 2 ? 'Les deux branches sont de part et d\'autre de la tangente : il est de première espèce.' : 'Les deux branches sont du même côté de la tangente : il est de seconde espèce.'}
 
@@ -494,6 +497,10 @@ return qcm({
 title: 'Associer une courbe à son paramétrage', skill: 'Lire des tangentes et des contacts sur une courbe',
 statement: r`La courbe ci-dessous est parcourue quand $t$ décrit $[0 ; 2\pi]$. Ses contacts avec les côtés $y = 1$ et $x = 1$ du carré sont marqués.${fig}**Quel est son paramétrage ?**`,
 options: l.map(lissa),
+explanations: ['', ...l.slice(1).map((x) => {
+const [h, d] = contacts(x), i = dit(h) === dit(haut) ? 1 : 0, v = [h, d][i], c = v.map((t) => `$${FR(t).replace(',', '{,}')}$`).join(', ');
+return r`Avec ce paramétrage, la courbe toucherait le côté $${i ? 'x' : 'y'} = 1$ ${v.length > 1 ? 'aux points' : 'au seul point'} ${i ? 'd\'ordonnée' : 'd\'abscisse'}${v.length > 1 ? 's' : ''} ${c}. Compare avec les points marqués.`;
+})],
 hint1: 'Cherche, pour chaque paramétrage, les points où $y$ est maximal et ceux où $x$ est maximal.', hint2: r`$\sin(bt) = 1$ a $b$ solutions sur un tour, et $\cos(at) = 1$ en a $a$. Attention : deux solutions peuvent donner le même point.`,
 solution: r`Le bon paramétrage est ${lissa(l[0])}. On le vérifie sur les points de contact.
 
@@ -581,6 +588,12 @@ statement: r`Soit l'arc défini pour $t > 0$ par $x(t) = ${x}$ et $y(t) = ${y}$.
 
 **Quelle est la nature de la branche infinie quand $t \to +\infty$ ?**`,
 options: [B[cas], ...B.filter((_, i) => i !== cas)],
+explanations: ['', ...[
+r`Une asymptote verticale demande que $x(t)$ ait une limite finie. Ici, $x(t)$ tend vers $+\infty$.`,
+[r`Pour une asymptote oblique, $x(t)$ et $y(t)$ doivent tendre toutes les deux vers l'infini. Ici, $x(t)$ a une limite finie.`, '', r`Une asymptote oblique demande que $\frac{y}{x}$ ait une limite finie. Ici, $y$ est de degré $2$ et $x$ de degré $1$.`, r`Une limite finie de $\frac{y}{x}$ ne suffit pas. Calcule aussi $y ${pm(-m).replace(/ 1$/, ' ')}x$ : cette différence a-t-elle une limite finie ?`][cas],
+cas ? r`La direction $(Oy)$ demande que $\left|\frac{y}{x}\right|$ tende vers $+\infty$. Calcule la limite de ce quotient.` : r`Pour une branche parabolique, $x(t)$ et $y(t)$ doivent tendre toutes les deux vers l'infini. Ici, $x(t)$ a une limite finie.`,
+[r`Pour une branche parabolique, $x(t)$ et $y(t)$ doivent tendre toutes les deux vers l'infini. Ici, $x(t)$ a une limite finie.`, r`La limite de $\frac{y}{x}$ est la bonne, mais il faut continuer. Calcule $y ${pm(-m).replace(/ 1$/, ' ')}x$ : cette différence a-t-elle une limite finie ?`, r`Cette direction demande que $\frac{y}{x}$ tende vers $${m}$. Ici, $y$ est de degré $2$ et $x$ de degré $1$.`, ''][cas]
+].filter((_, i) => i !== cas)],
 hint1: 'Commence par les limites de $x$ et de $y$ : sont-elles finies ou infinies ?', hint2: r`Si les deux sont infinies, cherche la limite $\alpha$ de $\dfrac{y}{x}$. Si $\alpha$ est un réel non nul, il faut encore étudier $y - \alpha x$.`,
 solution: sol
 });
@@ -607,19 +620,44 @@ La partie tangente $\alpha$ est la dérivée de la vitesse $v$. La partie normal
 });
 };
 const manqueCrb = () => manque([
-{ s: r`$|x(t)|$ et $|y(t)|$ tendent vers $+\infty$ quand $t \to +\infty$, et $\dfrac{y(t)}{x(t)} \to 2$.`, c: r`la courbe admet une asymptote de coefficient directeur $2$.`, h: [r`$y(t) - 2x(t)$ a une limite finie.`, r`$y(t) - 2x(t)$ ne change pas de signe.`, r`$x$ et $y$ sont strictement croissantes.`, r`$x$ et $y$ sont des polynômes.`], p: r`Si $y - 2x \to \beta$, la droite $y = 2x + \beta$ est asymptote.
+{ s: r`$|x(t)|$ et $|y(t)|$ tendent vers $+\infty$ quand $t \to +\infty$, et $\dfrac{y(t)}{x(t)} \to 2$.`, c: r`la courbe admet une asymptote de coefficient directeur $2$.`, h: [r`$y(t) - 2x(t)$ a une limite finie.`, r`$y(t) - 2x(t)$ ne change pas de signe.`, r`$x$ et $y$ sont strictement croissantes.`, r`$x$ et $y$ sont des polynômes.`],
+f: [
+r`Avec $x(t) = t^2$ et $y(t) = 2t^2 + t$, $y - 2x = t$ est positif pour $t > 0$, mais tend vers $+\infty$ : il n'y a pas d'asymptote.`,
+r`Avec $x(t) = t^2$ et $y(t) = 2t^2 + t$, croissantes pour $t > 0$, $y - 2x = t$ tend vers $+\infty$ : il n'y a pas d'asymptote.`,
+r`$x(t) = t^2$ et $y(t) = 2t^2 + t$ sont des polynômes, mais $y - 2x = t$ tend vers $+\infty$ : il n'y a pas d'asymptote.`
+], p: r`Si $y - 2x \to \beta$, la droite $y = 2x + \beta$ est asymptote.
 
 Contre-exemple pour les trois autres : $x(t) = t^2$ et $y(t) = 2t^2 + t$, avec $t > 0$. On a bien $\frac{y}{x} \to 2$, mais $y - 2x = t \to +\infty$ : il n'y a qu'une branche parabolique.` },
-{ s: r`$\gamma$ est de classe $\mathcal{C}^{\infty}$, $\gamma'(t_0) = \vec{0}$ et $\gamma''(t_0) \neq \vec{0}$.`, c: r`le point de paramètre $t_0$ est un rebroussement de **première** espèce.`, h: [r`$\gamma'''(t_0)$ n'est pas colinéaire à $\gamma''(t_0)$.`, r`$\gamma'''(t_0) \neq \vec{0}$.`, r`$\gamma^{(4)}(t_0)$ n'est pas colinéaire à $\gamma''(t_0)$.`, r`Les coordonnées de $\gamma$ sont des polynômes.`], p: r`On a $p = 2$. Avec cette hypothèse, $q = 3$ : $p$ est pair et $q$ est impair, c'est un rebroussement de première espèce.
+{ s: r`$\gamma$ est de classe $\mathcal{C}^{\infty}$, $\gamma'(t_0) = \vec{0}$ et $\gamma''(t_0) \neq \vec{0}$.`, c: r`le point de paramètre $t_0$ est un rebroussement de **première** espèce.`, h: [r`$\gamma'''(t_0)$ n'est pas colinéaire à $\gamma''(t_0)$.`, r`$\gamma'''(t_0) \neq \vec{0}$.`, r`$\gamma^{(4)}(t_0)$ n'est pas colinéaire à $\gamma''(t_0)$.`, r`Les coordonnées de $\gamma$ sont des polynômes.`],
+f: [
+r`Un vecteur non nul peut encore être colinéaire à $\gamma''(t_0)$ : pour $\gamma(t) = (t^2 + t^3, t^4)$ en $0$, le rebroussement est de seconde espèce.`,
+r`Le rang $4$ est pair : si c'est le premier à donner une nouvelle direction, le point est de seconde espèce.`,
+r`$\gamma(t) = (t^2 + t^3, t^4)$ a des coordonnées polynomiales, et son rebroussement en $0$ est de seconde espèce.`
+], p: r`On a $p = 2$. Avec cette hypothèse, $q = 3$ : $p$ est pair et $q$ est impair, c'est un rebroussement de première espèce.
 
 Contre-exemple pour les trois autres : $\gamma(t) = (t^2 + t^3, t^4)$ en $t_0 = 0$. $\gamma'''(0) = (6, 0)$ n'est pas nul, mais il est colinéaire à $\gamma''(0) = (2, 0)$, et $\gamma^{(4)}(0) = (0, 24)$. Donc $q = 4$ : le rebroussement est de seconde espèce.` },
-{ s: r`$\gamma(t) = (x(t), y(t))$ est de classe $\mathcal{C}^2$ et $y'(t_0) = 0$.`, c: r`la courbe a une tangente horizontale au point de paramètre $t_0$.`, h: [r`$x'(t_0) \neq 0$.`, r`$y''(t_0) \neq 0$.`, r`$y(t_0) = 0$.`, r`$y$ a un minimum en $t_0$.`], p: r`Alors $\gamma'(t_0) = (x'(t_0), 0)$ n'est pas nul et dirige la tangente.
+{ s: r`$\gamma(t) = (x(t), y(t))$ est de classe $\mathcal{C}^2$ et $y'(t_0) = 0$.`, c: r`la courbe a une tangente horizontale au point de paramètre $t_0$.`, h: [r`$x'(t_0) \neq 0$.`, r`$y''(t_0) \neq 0$.`, r`$y(t_0) = 0$.`, r`$y$ a un minimum en $t_0$.`],
+f: [
+r`Pour la cycloïde $(t - \sin t, 1 - \cos t)$ en $0$, $y''(0) = 1$, mais le point est stationnaire et la tangente est verticale.`,
+r`L'ordonnée du point ne dit rien de la direction de la tangente. Que faut-il pour que $\gamma'(t_0)$ ne soit pas nul ?`,
+r`En $0$, l'ordonnée de la cycloïde $(t - \sin t, 1 - \cos t)$ est minimale, mais la tangente y est verticale.`
+], p: r`Alors $\gamma'(t_0) = (x'(t_0), 0)$ n'est pas nul et dirige la tangente.
 
 Contre-exemple pour les trois autres : la cycloïde $(t - \sin t, 1 - \cos t)$ en $t_0 = 0$. On a $y(0) = y'(0) = 0$, $y''(0) = 1$ et $y$ est minimal. Mais $x'(0) = 0$ : le point est stationnaire et sa tangente est verticale.` },
-{ s: r`$\gamma$ est un arc plan de classe $\mathcal{C}^2$ et $\gamma'(t_0) \neq \vec{0}$.`, c: r`le centre de courbure au point de paramètre $t_0$ existe.`, h: [r`$\det(\gamma'(t_0), \gamma''(t_0)) \neq 0$.`, r`$\gamma''(t_0) \neq \vec{0}$.`, r`$\|\gamma'(t_0)\| = 1$.`, r`$\gamma$ est de classe $\mathcal{C}^{\infty}$.`], p: r`$C = M + \frac{1}{\kappa}\vec{N}$ demande $\kappa \neq 0$, et $\kappa$ a le signe de $\det(\gamma', \gamma'')$.
+{ s: r`$\gamma$ est un arc plan de classe $\mathcal{C}^2$ et $\gamma'(t_0) \neq \vec{0}$.`, c: r`le centre de courbure au point de paramètre $t_0$ existe.`, h: [r`$\det(\gamma'(t_0), \gamma''(t_0)) \neq 0$.`, r`$\gamma''(t_0) \neq \vec{0}$.`, r`$\|\gamma'(t_0)\| = 1$.`, r`$\gamma$ est de classe $\mathcal{C}^{\infty}$.`],
+f: [
+r`$\gamma''(t_0)$ peut être non nul et colinéaire à $\gamma'(t_0)$ : c'est le cas sur une droite parcourue à vitesse variable, de courbure nulle.`,
+r`La vitesse ne décide pas de la courbure : une droite parcourue à la vitesse $1$ a une courbure nulle.`,
+r`La régularité ne suffit pas : une droite est de classe $\mathcal{C}^{\infty}$, et sa courbure est nulle.`
+], p: r`$C = M + \frac{1}{\kappa}\vec{N}$ demande $\kappa \neq 0$, et $\kappa$ a le signe de $\det(\gamma', \gamma'')$.
 
 Contre-exemple pour les trois autres : $\gamma(t) = (t + t^2, 0)$ en $t_0 = 0$. On a $\gamma'(0) = (1, 0)$ et $\gamma''(0) = (2, 0)$, mais la trajectoire est portée par une droite : la courbure est nulle.` },
-{ s: r`$\gamma$ est un arc de l'espace de classe $\mathcal{C}^3$, $\gamma'$ et $\gamma''$ ne sont jamais colinéaires, et la torsion est nulle pour $t = 0$.`, c: r`la courbe est contenue dans un plan.`, h: [r`La torsion est nulle pour **tout** $t$.`, r`La courbure est strictement positive.`, r`La courbe passe par l'origine.`, r`$\gamma'(0)$ et $\gamma''(0)$ sont orthogonaux.`], p: r`Si $\tau$ est nulle partout, la binormale $\vec{B}$ est constante et la courbe reste dans un plan orthogonal à $\vec{B}$.
+{ s: r`$\gamma$ est un arc de l'espace de classe $\mathcal{C}^3$, $\gamma'$ et $\gamma''$ ne sont jamais colinéaires, et la torsion est nulle pour $t = 0$.`, c: r`la courbe est contenue dans un plan.`, h: [r`La torsion est nulle pour **tout** $t$.`, r`La courbure est strictement positive.`, r`La courbe passe par l'origine.`, r`$\gamma'(0)$ et $\gamma''(0)$ sont orthogonaux.`],
+f: [
+r`C'est déjà vrai, puisque $\gamma'$ et $\gamma''$ ne sont jamais colinéaires : cela n'apporte rien.`,
+r`Déplacer la courbe ne change pas sa forme : passer par l'origine ne la rend pas plane.`,
+r`Une condition en un seul point ne contrôle pas toute la courbe : pense à $\gamma(t) = (t, t^2, t^4)$.`
+], p: r`Si $\tau$ est nulle partout, la binormale $\vec{B}$ est constante et la courbe reste dans un plan orthogonal à $\vec{B}$.
 
 La courbure est déjà strictement positive d'après l'énoncé. Contre-exemple : $\gamma(t) = (t, t^2, t^4)$ passe par l'origine, $\gamma'(0) = (1, 0, 0)$ et $\gamma''(0) = (0, 2, 0)$ sont orthogonaux, et $\gamma'''(0) = \vec{0}$ donne $\tau(0) = 0$. Pourtant cette courbe n'est contenue dans aucun plan.` }
 ], 'Quelle propriété du cours donne cette conclusion ? Compare avec ce qu\'on sait déjà.', 'Cherche une courbe simple (parabole, cycloïde, droite parcourue à vitesse variable) qui vérifie tout sauf la conclusion.');
@@ -742,4 +780,4 @@ return tire(tier, {
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["L2-CRB"] = "4ca99f";
+(window.MathsChapitres = window.MathsChapitres || {})["L2-CRB"] = "9b4ae3";

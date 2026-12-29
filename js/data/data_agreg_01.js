@@ -860,6 +860,29 @@ Ces deux matrices sont égales, donc $[T_{12}(\lambda), T_{23}(1)] = T_{13}(\lam
   ];
 
   (window.MATHS_COURSES = window.MATHS_COURSES || {})[id] = COURSE;
+  // ----- Explication de chaque choix faux, dans l'ordre des options (la première est la bonne) -----
+  const POURQUOI = {
+    2: [
+      r`Cette opération correspond à une multiplication par $I_3 + 3E_{21}$. Dans $AE_{12}$, quelle colonne de $A$ est recopiée, et à quelle place ?`,
+      r`C'est l'effet du passage de $A$ à $TA$ : une multiplication à gauche agit sur les lignes. De quel côté $T$ est-elle ici ?`,
+      r`Une opération sur les lignes vient d'une multiplication à gauche, ici par $I_3 + 3E_{21}$. De quel côté $T$ est-elle placée ?`
+    ],
+    6: [
+      r`Cette matrice est celle d'une réflexion : son déterminant vaut $-1$. Que vaut le déterminant d'une transvection ?`,
+      r`Le déterminant convient, mais $1$ n'est pas valeur propre de cette matrice : une transvection fixe tous les points d'une droite.`,
+      r`Le déterminant convient, mais les valeurs propres sont $2$ et $\frac12$ : cette application ne fixe aucun vecteur non nul.`
+    ],
+    9: [
+      r`Prenez $G = \mathbb{R}^*$ : connaissez-vous un morphisme non constant de $GL_n(\mathbb{R})$ dans ce groupe ?`,
+      r`Les matrices $I_n$ et $\operatorname{diag}(3, -1, 1, \dots, 1)$ ont la même trace. Un morphisme à valeurs dans $\mathbb{R}^*$ leur donne-t-il toujours la même image ?`,
+      r`Le groupe $G$ est quelconque. Même dans $\mathbb{R}^*$, il y a d'autres morphismes : essayez $A \mapsto |\det A|^{1/2}$.`
+    ]
+  };
+  EXERCISES.forEach((e) => {
+    const m = POURQUOI[+e.id.slice(id.length + 1)];
+    if (m) e.explanations = ['', ...m];
+  });
+
   (window.MATHS_EXERCISES = window.MATHS_EXERCISES || {})[id] = EXERCISES;
   (window.MATHS_DS_BANK = window.MATHS_DS_BANK || {})[id] = DS;
 })();

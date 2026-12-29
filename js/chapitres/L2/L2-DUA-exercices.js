@@ -9,11 +9,16 @@ do { c = [this.randInt(-4, 4), this.randInt(-4, 4), this.randInt(-4, 4)]; } whil
 const u = [this.randInt(-3, 4), this.randInt(-3, 4), this.randInt(-3, 4)];
 const val = c[0] * u[0] + c[1] * u[1] + c[2] * u[2];
 const phi = this.poly([[c[0], 'e_1^*'], [c[1], 'e_2^*'], [c[2], 'e_3^*']]);
-return this.makeMcq('L2-DUA', 1, "Évaluation d'une forme linéaire",
+return this._mcqMots("Recalcule un par un les produits d'un coefficient de $\\varphi$ par la coordonnée correspondante de $u$.", 'L2-DUA', 1, "Évaluation d'une forme linéaire",
 'Utiliser les formes coordonnées de la base duale',
 `Dans $\\mathbb{R}^3$ muni de la base canonique $(e_1, e_2, e_3)$ et de sa base duale $(e_1^*, e_2^*, e_3^*)$, on pose $\\varphi = ${phi}$. Calculer $\\varphi(u)$ pour $u = ${this._L2_tuple(u)}$.`,
 `$\\varphi(u) = ${val}$`,
-[`$\\varphi(u) = ${-val}$`, `$\\varphi(u) = ${c[0] + c[1] + c[2] + u[0] + u[1] + u[2]}$`, `$\\varphi(u) = ${c[0] * u[2] + c[1] * u[1] + c[2] * u[0]}$`, `$\\varphi(u) = ${val + 1}$`],
+[
+[`$\\varphi(u) = ${-val}$`, "Reprends les signes de chaque produit, coefficient de $\\varphi$ par coordonnée de $u$, avant d'additionner."],
+[`$\\varphi(u) = ${c[0] + c[1] + c[2] + u[0] + u[1] + u[2]}$`, "Tu as additionné les coefficients de $\\varphi$ et les coordonnées de $u$. Que fait $e_1^*(u)$ : quel nombre donne-t-il, et par quoi est-il multiplié ?"],
+[`$\\varphi(u) = ${c[0] * u[2] + c[1] * u[1] + c[2] * u[0]}$`, "Les coordonnées de $u$ ont été prises dans l'ordre inverse. Quelle coordonnée donne $e_1^*(u)$ ?"],
+[`$\\varphi(u) = ${val + 1}$`, "Recalcule un par un les produits d'un coefficient de $\\varphi$ par la coordonnée correspondante de $u$."]
+],
 '$e_i^*(u)$ est la $i$-ème coordonnée de $u$.',
 '$\\varphi(x, y, z) = ' + this.poly([[c[0], 'x'], [c[1], 'y'], [c[2], 'z']]) + '$.',
 `$\\varphi(u) = ${c.map((x, i) => [x, i]).filter(([x]) => x !== 0).map(([x, i], j) => `${j === 0 ? x : this.formatSign(x)} \\times ${this.paren(u[i])}`).join(' ')} = ${val}$.`
@@ -31,12 +36,18 @@ const f = (r) => this.poly([[r[0], 'x'], [r[1], 'y']]);
 const target = which === 1 ? row1 : row2;
 const other = which === 1 ? row2 : row1;
 const ans = `$e_${which}^*(x, y) = ${f(target)}$`;
-const bad = [other, which === 1 ? e1 : e2, [-target[0], -target[1]], [target[1], target[0]], [P[0][0], P[0][1]]];
+const bad = [
+[other, "C'est l'autre forme de la base duale. Calculer ses valeurs en $e_1$ et en $e_2$."],
+[which === 1 ? e1 : e2, `Ce sont les coordonnées de $e_${which}$. Cette forme vaut-elle $1$ en $e_${which}$ et $0$ sur l'autre vecteur ?`],
+[[-target[0], -target[1]], `Calculer la valeur de cette forme en $e_${which}$ : est-ce $1$ ? Vérifier le déterminant.`],
+[[target[1], target[0]], "Les coefficients de $x$ et de $y$ ont été échangés. Calculer les valeurs de cette forme en $e_1$ et en $e_2$."],
+[[P[0][0], P[0][1]], "C'est une ligne de la matrice $P$ dont les colonnes sont $e_1$ et $e_2$. Quelle matrice faut-il utiliser à la place de $P$ ?"]
+];
 const isDual = (r) => (r[0] * e1[0] + r[1] * e1[1]) === (which === 1 ? 1 : 0) && (r[0] * e2[0] + r[1] * e2[1]) === (which === 2 ? 1 : 0);
 return this._L23_mcq('L2-DUA', 2, 'Calcul d\'une base duale',
 'Déterminer les formes coordonnées dans une base de $\\mathbb{R}^2$',
 `Dans $\\mathbb{R}^2$, on considère la base $\\mathcal{B} = (e_1, e_2)$ avec $e_1 = ${this._L2_tuple(e1)}$ et $e_2 = ${this._L2_tuple(e2)}$. Déterminer la forme linéaire $e_${which}^*$ de la base duale.`,
-ans, bad.filter((r) => !isDual(r) && (r[0] !== 0 || r[1] !== 0)).map((r) => `$e_${which}^*(x, y) = ${f(r)}$`),
+ans, bad.filter(([r]) => !isDual(r) && (r[0] !== 0 || r[1] !== 0)).map(([r, m]) => [`$e_${which}^*(x, y) = ${f(r)}$`, m]),
 '$e_i^*(e_j) = \\delta_{ij}$ (1 si $i = j$, 0 sinon).',
 'Les formes duales sont les lignes de $P^{-1}$, où $P$ a pour colonnes $e_1$ et $e_2$.',
 `$P = ${this._L2_pm(P)}$, $\\det(P) = ${d}$, $P^{-1} = ${this._L2_pm([row1, row2])}$. La ligne ${which} donne ${ans} ; on vérifie $e_${which}^*(e_1) = ${which === 1 ? 1 : 0}$ et $e_${which}^*(e_2) = ${which === 2 ? 1 : 0}$.`,
@@ -78,7 +89,8 @@ const bad = [[nrm[0], -nrm[1], nrm[2]], [nrm[2], nrm[1], nrm[0]], u, v, [nrm[1],
 return this.makeMcq('L2-DUA', 4, "Hyperplan comme noyau d'une forme linéaire",
 'Déterminer une forme linéaire de noyau donné',
 `Dans $\\mathbb{R}^3$, soit $H = \\mathrm{Vect}(u, v)$ avec $u = ${this._L2_tuple(u)}$ et $v = ${this._L2_tuple(v)}$. Laquelle de ces formes linéaires vérifie $\\ker \\varphi = H$ ?`,
-F(nrm), bad.map(F),
+F(nrm), bad.map((c) => [F(c), c === u || c === v ? `Les coefficients de cette forme sont les coordonnées de $${c === u ? 'u' : 'v'}$, un vecteur de $H$. Il faut au contraire un vecteur orthogonal à $H$.`
+: `Pour cette forme, $\\varphi(${dot(c, u) ? 'u' : 'v'}) = ${dot(c, u) || dot(c, v)}$. Or $${dot(c, u) ? 'u' : 'v'}$ appartient à $H$ : combien cela devrait-il valoir ?`]),
 'Une forme non nulle $\\varphi(x, y, z) = ax + by + cz$ a pour noyau $H$ si et seulement si $\\varphi(u) = \\varphi(v) = 0$.',
 'Le vecteur $(a, b, c)$ est orthogonal à $u$ et à $v$ : pense au produit vectoriel $u \\wedge v = (u_2 v_3 - u_3 v_2, u_3 v_1 - u_1 v_3, u_1 v_2 - u_2 v_1)$.',
 `$u \\wedge v = ${this._L2_tuple(nrm.map((x) => x * g * (fnz < 0 ? -1 : 1)))}$, proportionnel à $${this._L2_tuple(nrm)}$. La forme ${F(nrm)} vérifie $\\varphi(u) = 0$ et $\\varphi(v) = 0$ ; comme $\\dim \\ker \\varphi = 2 = \\dim H$, on a $\\ker \\varphi = H$.`
@@ -221,7 +233,7 @@ return this.makeMcq('L2-DUA', 1, "Vecteur du noyau d'une forme linéaire",
 'Écrire $\\ker \\varphi$ comme un hyperplan d\'équation $\\varphi = 0$',
 `Soit $\\varphi \\in (\\mathbb{R}^3)^*$ définie par $\\varphi(x, y, z) = ${phi}$. Pour quelle valeur de $m$ le vecteur $u = (${p}, m, ${r})$ appartient-il à $\\ker \\varphi$ ?`,
 `$m = ${m}$`,
-[-m, m + 1, this.frac(c[0] * p + c[2] * r, 1), c[1]].map((x) => `$m = ${x}$`),
+[[-m, 'Erreur de signe : en isolant $m$ dans $\\varphi(u) = 0$, les termes en $x$ et en $z$ changent de membre, donc de signe.'], [m + 1, 'Avec cette valeur, $\\varphi(u)$ est égal au coefficient de $y$ dans $\\varphi$, et non à $0$.'], [this.frac(c[0] * p + c[2] * r, 1), 'C\'est la contribution des termes en $x$ et en $z$ : il reste à résoudre $\\varphi(u) = 0$ avec le terme en $m$.'], [c[1], 'C\'est le coefficient de $y$ dans $\\varphi$, pas la valeur de $y$ qui annule $\\varphi(u)$.'], [m - 1, 'Avec cette valeur, $\\varphi(u)$ est l\'opposé du coefficient de $y$ dans $\\varphi$, et non $0$.']].map(([x, t]) => [`$m = ${x}$`, t]),
 '$u \\in \\ker \\varphi \\iff \\varphi(u) = 0$.',
 `Remplace $x = ${p}$ et $z = ${r}$ dans $\\varphi(x, y, z) = 0$, puis isole $y = m$.`,
 `$\\varphi(u) = ${c[0] * p + c[2] * r} ${c[1] > 0 ? '+' : '-'} ${Math.abs(c[1]) === 1 ? '' : Math.abs(c[1])}m = 0$, donc $m = ${m}$.`
@@ -239,7 +251,7 @@ const T = (u, v) => `$(p ; q) = ${this._L23_tup([u, v])}$`;
 return this._L23_mcq('L2-DUA', 2, 'Forme linéaire prescrite sur une base',
 'Déterminer une forme linéaire par ses valeurs sur une base',
 `Dans $\\mathbb{R}^2$, soit la base $(e_1, e_2)$ avec $e_1 = ${this._L2_tuple(e1)}$ et $e_2 = ${this._L2_tuple(e2)}$. On cherche la forme linéaire $\\varphi(x, y) = px + qy$ telle que $\\varphi(e_1) = ${al}$ et $\\varphi(e_2) = ${be}$. Donner $(p ; q)$.`,
-T(p, q), [T(q, p), T(al, be), T(-p, -q), T(p, -q)].filter((x) => x !== T(p, q)),
+T(p, q), [[T(q, p), 'Les deux coefficients sont échangés : $p$ multiplie la première coordonnée et $q$ la seconde.'], [T(al, be), 'Ce sont les valeurs de $\\varphi(e_1)$ et de $\\varphi(e_2)$. Elles ne donneraient $p$ et $q$ que si $(e_1, e_2)$ était la base canonique.'], [T(-p, -q), 'Avec ces coefficients, $\\varphi(e_1)$ et $\\varphi(e_2)$ sont les opposés des valeurs demandées.'], [T(p, -q), 'Erreur de signe sur $q$ : remplacer $p$ et $q$ dans les deux conditions, sur $e_1$ et sur $e_2$, pour le voir.'], [T(p + 1, q), 'Ces coefficients ne redonnent pas les deux valeurs demandées : calculer $\\varphi(e_1)$ et $\\varphi(e_2)$ pour le voir.']],
 'Écris les deux conditions $\\varphi(e_1)$ et $\\varphi(e_2)$ : c\'est un système linéaire d\'inconnues $p$ et $q$.',
 `Le système est $${this._L23_lin([e1[0], e1[1]], ['p', 'q'])} = ${al}$, $${this._L23_lin([e2[0], e2[1]], ['p', 'q'])} = ${be}$.`,
 `On résout : $p = ${p}$, $q = ${q}$, donc $\\varphi = ${this.poly([[p, '\\varepsilon_1^*'], [q, '\\varepsilon_2^*']])}$, où $(\\varepsilon_1^*, \\varepsilon_2^*)$ est la base duale de la base canonique $(\\varepsilon_1, \\varepsilon_2)$ de $\\mathbb{R}^2$, soit $\\varphi(x, y) = ${this.poly([[p, 'x'], [q, 'y']])}$. Vérification : $\\varphi(e_1) = ${al}$ et $\\varphi(e_2) = ${be}$.`,
@@ -258,7 +270,7 @@ return this.makeMcq('L2-DUA', 3, "Forme linéaire de l'orthogonal d'une droite",
 'Représenter un sous-espace par des équations duales',
 `Dans $\\mathbb{R}^3$, soit $D = \\mathrm{Vect}(u)$ avec $u = ${this._L2_tuple(u)}$. Pour quelle valeur de $c$ la forme $\\varphi = ${phi}$ appartient-elle à l'orthogonal $D^{\\circ}$ ?`,
 `$c = ${c}$`,
-[-c, a * u[0] + b * u[1], c + 1, a + b].map((x) => `$c = ${x}$`),
+[[-c, 'Erreur de signe : isoler $c$ dans $\\varphi(u) = 0$, en tenant compte du signe de la troisième coordonnée de $u$.'], [-(a * u[1] + b * u[0]) / u[2], 'Les coordonnées de $u$ sont croisées : $e_1^*(u)$ est la première coordonnée de $u$ et $e_2^*(u)$ la deuxième.'], [c + 1, 'Avec cette valeur, $\\varphi(u)$ vaut $1$ ou $-1$, et non $0$ : remplacer dans $\\varphi(u)$ pour le voir.'], [a + b, 'C\'est la somme des deux premiers coefficients de $\\varphi$ : les coordonnées de $u$ n\'interviennent pas.']].map(([x, m]) => [`$c = ${x + 0}$`, m]),
 '$\\varphi \\in D^{\\circ} \\iff \\varphi(u) = 0$.',
 '$e_i^*(u)$ est la $i$-ème coordonnée de $u$.',
 `$\\varphi(u) = ${[[a, u[0]], [b, u[1]]].filter(([x, y]) => x !== 0 && y !== 0).map(([x, y]) => `${this.paren(x)} \\times ${this.paren(y)} + `).join('')}c \\times ${this.paren(u[2])} = ${this.poly([[a * u[0] + b * u[1], ''], [u[2], 'c']])}$, nul pour $c = ${c}$. ($D^{\\circ}$ est un plan de $(\\mathbb{R}^3)^*$ : $\\dim D^{\\circ} = 3 - 1 = 2$.)`
@@ -625,4 +637,4 @@ return tire(tier, {
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["L2-DUA"] = "4ca99f";
+(window.MathsChapitres = window.MathsChapitres || {})["L2-DUA"] = "9b4ae3";

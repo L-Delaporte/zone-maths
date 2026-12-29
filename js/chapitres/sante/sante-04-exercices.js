@@ -578,4 +578,4 @@ return tire(tier, { 1: [equaDiff, facteurDuree, lireSeuil], 2: [lireSeuil, juger
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["sante-04"] = "b34cf0";
+(window.MathsChapitres = window.MathsChapitres || {})["sante-04"] = "edeaa3";

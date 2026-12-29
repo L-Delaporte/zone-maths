@@ -59,7 +59,9 @@ const b = rd(yb - a * xb);
 if (k === 0) {
 return Q(id, t, 'Pente de la droite de régression', 'Calculer la pente de la droite des moindres carrés',
 `Pour une série $(x_i ; y_i)$, on a $\\mathrm{cov}(x, y) = ${D(cov)}$ et $s_x^2 = ${vx}$ (variance de $x$). Quelle est la pente $a$ de la droite de régression de $y$ en $x$ ?`,
-`$${D(a)}$`, [`$${D(rd(vx / cov))}$`, `$${D(rd(cov * vx))}$`, `$${D(rd(cov / Math.sqrt(vx), 3))}$`].filter((x) => x !== `$${D(a)}$`),
+`$${D(a)}$`, [[`$${D(rd(vx / cov))}$`, 'Le quotient est inversé : c\'est la variance de $x$ divisée par la covariance.'],
+[`$${D(rd(cov * vx))}$`, 'La covariance a été multipliée par la variance. Contrôler les unités : une pente s\'exprime en unité de $y$ par unité de $x$.'],
+[`$${D(rd(cov / Math.sqrt(vx), 3))}$`, 'On a divisé par l\'écart type de $x$. L\'énoncé donne $s_x^2$ : est-ce bien lui qu\'il faut transformer ?']].filter(([x]) => x !== `$${D(a)}$`),
 'La pente des moindres carrés est un quotient : covariance et variance de la variable explicative.',
 '$a = \\dfrac{\\mathrm{cov}(x, y)}{s_x^2}$.',
 `$a = \\dfrac{${D(cov)}}{${vx}} = ${D(a)}$.`, inp(a));
@@ -124,9 +126,9 @@ const r = pick([0.82, 0.88, 0.91, 0.76]);
 return Q(id, t, 'Corrélation et causalité', 'Ne pas confondre corrélation et causalité',
 `Une étude trouve un coefficient de corrélation $r = ${D(r)}$ entre ${ctx[0]}. Quelle conclusion est correcte ?`,
 `La liaison linéaire est forte, mais elle peut s'expliquer par ${ctx[1]} : on ne peut pas conclure à une causalité.`,
-['La première variable cause la seconde, puisque $r$ est proche de 1.',
-`$${D(r * 100)}\\,\\%$ des individus vérifient la relation.`,
-'La corrélation est faible, car $r$ est inférieur à 1.'],
+[['La première variable cause la seconde, puisque $r$ est proche de 1.', 'Une liaison forte ne dit pas quelle variable agit, ni même si l\'une agit sur l\'autre. Existe-t-il une autre explication ?'],
+[`$${D(r * 100)}\\,\\%$ des individus vérifient la relation.`, '$r$ n\'est pas un pourcentage d\'individus : il mesure à quel point les points du nuage sont proches d\'une droite.'],
+['La corrélation est faible, car $r$ est inférieur à 1.', '$|r|$ ne dépasse jamais $1$, et n\'atteint $1$ que si tous les points sont alignés. Où se situe la valeur de l\'énoncé entre $0$ et $1$ ?']],
 'Une corrélation mesure une liaison statistique, pas un mécanisme.',
 'Cherchez une troisième variable qui pourrait agir sur les deux.',
 `$r = ${D(r)}$ traduit une liaison linéaire forte, mais une étude observationnelle ne prouve pas la causalité : ${ctx[1]} peut expliquer la liaison.`, null);
@@ -411,4 +413,4 @@ return tire(tier, { 1: [manquant, rSigne, residu, covEcarts], 2: [jugerResumeR, 
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["pass-11"] = "ce0cfe";
+(window.MathsChapitres = window.MathsChapitres || {})["pass-11"] = "b33a1a";

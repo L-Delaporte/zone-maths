@@ -29,7 +29,13 @@ return this.makeMcq(
 "Lever une forme indéterminée en factorisant par le terme dominant",
 `Déterminer la limite $\\ell$ de la suite définie pour $n \\ge 1$ par $u_n = \\dfrac{${num}}{${den}}$.`,
 ans,
-[E(0), INF, MINF, E(this.frac(a, d)), E(this.frac(c, e)), E(a)],
+[
+[E(0), "La limite n'est $0$ que si le dénominateur est de degré strictement supérieur. Compare les deux degrés."],
+...[INF, MINF].map((x) => [x, p > q ? "Les degrés donnent bien une limite infinie. Vérifie maintenant son signe avec celui des coefficients dominants." : "Une limite infinie demande un numérateur de degré strictement supérieur. Compare les deux degrés."]),
+[E(this.frac(a, d)), "C'est le quotient des coefficients dominants : il ne donne la limite que si les deux degrés sont égaux."],
+[E(this.frac(c, e)), "C'est le quotient des termes constants, donc la valeur pour $n = 0$. Quels termes l'emportent quand $n$ devient très grand ?"],
+[E(a), "Tu as gardé le coefficient dominant du numérateur, sans tenir compte du dénominateur."]
+],
 "Factorise le numérateur et le dénominateur par leur terme de plus haut degré.",
 "Compare les degrés : seul le quotient des termes dominants compte.",
 `On factorise par les termes dominants : $u_n = \\dfrac{${p === 2 ? this.coefStr(a, 'n^2') : this.coefStr(a, 'n')}(1 + o(1))}{${q === 2 ? this.coefStr(d, 'n^2') : this.coefStr(d, 'n')}(1 + o(1))}$. Ici ${why}.`
@@ -79,7 +85,12 @@ return this.makeMcq(
 "Déterminer un rang explicite à partir duquel $|u_n - \\ell| < \\varepsilon$",
 `Soit $u_n = ${un}$ pour $n \\ge 1$, qui converge vers $\\ell = ${L}$. Pour $\\varepsilon = ${eps}$, quel est le plus petit entier $N$ tel que pour tout $n \\ge N$, $|u_n - \\ell| < \\varepsilon$ ?`,
 `$N = ${N}$`,
-[`$N = ${N - 1}$`, `$N = ${N + 1}$`, `$N = ${10 ** k}$`, `$N = ${b * 10 ** (k + 1)}$`],
+[
+[`$N = ${N - 1}$`, `Calcule $\\frac{${b}}{n}$ pour ce rang : tu trouves exactement $\\varepsilon$. L'inégalité demandée est-elle large ou stricte ?`],
+[`$N = ${N + 1}$`, "Ce rang convient, mais on demande le plus petit. Teste des entiers plus petits."],
+[`$N = ${10 ** k}$`, `C'est la solution de $\\frac{1}{n} = \\varepsilon$. Ici, l'écart à la limite est $\\frac{${b}}{n}$.`],
+[`$N = ${b * 10 ** (k + 1)}$`, "Ce rang convient, mais il est beaucoup trop grand. Recompte les zéros de $\\frac{1}{\\varepsilon}$."]
+],
 `$|u_n - \\ell| = \\frac{${b}}{n}$ : résous l'inégalité $\\frac{${b}}{n} < ${eps}$.`,
 "Attention à l'inégalité stricte : le cas d'égalité est exclu.",
 `$|u_n ${L >= 0 ? '- ' + L : '+ ' + (-L)}| = \\frac{${b}}{n} < ${eps} \\iff n > \\frac{${b}}{${eps}} = ${N - 1}$. Le plus petit entier convenable est donc $N = ${N}$ (pour $n = ${N - 1}$ on a égalité, ce qui ne convient pas).`
@@ -96,7 +107,12 @@ return this.makeMcq(
 "Majorer $|u_n - \\ell|$ et en déduire un rang",
 `Soit $u_n = \\dfrac{${this.poly([[a, 'n'], [b, '']])}}{n + 1}$ pour $n \\in \\mathbb{N}$. Elle converge vers $\\ell = ${a}$. Quel est le plus petit entier $N$ tel que pour tout $n \\ge N$, $|u_n - \\ell| < \\frac{1}{${m}}$ ?`,
 `$N = ${K}$`,
-[`$N = ${K + 1}$`, `$N = ${K - 1}$`, `$N = ${m}$`, `$N = ${Math.abs(b) * m}$`],
+[
+[`$N = ${K + 1}$`, "Ce rang convient, mais ce n'est pas le plus petit. L'inégalité obtenue porte sur $n + 1$, pas sur $n$."],
+[`$N = ${K - 1}$`, `Pour ce rang, l'écart à la limite est exactement $\\frac{1}{${m}}$. L'inégalité demandée est-elle large ou stricte ?`],
+[`$N = ${m}$`, `Cela suppose que l'écart à la limite est de la forme $\\frac{1}{n}$ ou $\\frac{1}{n + 1}$. Réduis $u_n - ${a}$ au même dénominateur.`],
+[`$N = ${Math.abs(b) * m}$`, `Le terme constant du numérateur change quand on calcule $u_n - ${a}$. Réduis au même dénominateur.`]
+],
 `Écris $u_n - ${a}$ sous la forme d'une seule fraction.`,
 `$u_n - ${a} = \\frac{${b - a}}{n + 1}$.`,
 `$|u_n - ${a}| = \\frac{${Math.abs(b - a)}}{n + 1} < \\frac{1}{${m}} \\iff n + 1 > ${K} \\iff n \\ge ${K}$. Donc $N = ${K}$.`
@@ -131,7 +147,13 @@ return this.makeMcq(
 "Déterminer le point fixe et étudier la convergence",
 `Soit $(u_n)$ définie par $u_0 = ${u0}$ et $u_{n+1} = ${rec}$. Vers quelle limite $\\ell$ converge-t-elle ?`,
 E(R.s(L)),
-[E(b), E(R.s(R.mul(R.Q(b), R.Q(aq[1], aq[1] + aq[0])))), E(u0), E(R.s(R.neg(L))), E(0)],
+[
+[E(b), "Cela revient à oublier le terme en $u_n$. Si $u_n$ tend vers $\\ell$, vers quoi tend $u_{n+1}$ ?"],
+[E(R.s(R.mul(R.Q(b), R.Q(aq[1], aq[1] + aq[0])))), `Reprends l'équation du point fixe : en faisant passer $${as}\\ell$ dans l'autre membre, as-tu changé son signe ?`],
+[E(u0), "C'est le premier terme $u_0$. Une limite doit vérifier la relation de récurrence : remplace $u_n$ et $u_{n+1}$ par $\\ell$."],
+[E(R.s(R.neg(L))), "Remplace $u_n$ par cette valeur dans la relation : $u_{n+1}$ garde-t-il la même valeur ? Vérifie les signes."],
+[E(0), "Remplace $u_n$ par $0$ dans la relation : obtiens-tu $u_{n+1} = 0$ ? La limite doit être un point fixe."]
+],
 "Cherche le réel $\\ell$ tel que $\\ell = a\\ell + b$ (point fixe).",
 "Montre que $v_n = u_n - \\ell$ est géométrique de raison $a$ avec $|a| < 1$.",
 `Le point fixe vérifie $\\ell = ${as}\\ell ${b > 0 ? '+' : '-'} ${Math.abs(b)}$, soit $\\ell = ${R.s(L)}$. Alors $v_n = u_n - \\ell$ vérifie $v_{n+1} = ${as} v_n$ : elle est géométrique de raison $${as}$, avec $|${as}| < 1$, donc $v_n \\to 0$ et $u_n \\to ${R.s(L)}$ (quel que soit $u_0$).`
@@ -164,8 +186,14 @@ const arg = { 2: 'n\\pi', 3: '\\frac{2n\\pi}{3}', 4: '\\frac{n\\pi}{2}', 6: '\\f
 const vals = { 2: ['1', '-1'], 3: ['1', '-\\frac{1}{2}', '-\\frac{1}{2}'], 4: ['1', '0', '-1', '0'], 6: ['1', '\\frac{1}{2}', '-\\frac{1}{2}', '-1', '-\\frac{1}{2}', '\\frac{1}{2}'] }[p];
 const rs = vals.map((_, r) => r).join(', ');
 const table = vals.map((v, r) => `$u_{${p}n${r ? ` + ${r}` : ''}} = ${v}$`).join(', ');
-const dis = [`$\\{${sets[p][1]}\\}$`, '$[-1 ; 1]$', '$\\{0\\}$', "$\\emptyset$ (la suite n'a pas de limite)"];
-if (p !== 2) dis.push('$\\{1\\}$');
+const dis = [
+[`$\\{${sets[p][1]}\\}$`, { 2: "C'est la limite de la sous-suite des indices pairs. Que font les termes d'indice impair ?", 3: "Calcule $u_0$, $u_1$ et $u_2$ : la suite prend-elle la valeur $-1$ ?" }[p]
+|| `Calcule les ${p === 4 ? 'quatre' : 'six'} premiers termes : au moins une valeur, prise une infinité de fois, a été oubliée.`],
+['$[-1 ; 1]$', "C'est l'ensemble des valeurs de la fonction cosinus. Cette suite périodique prend-elle toutes ces valeurs ?"],
+['$\\{0\\}$', "Calcule les premiers termes de la suite : quelles valeurs reviennent une infinité de fois ?"],
+["$\\emptyset$ (la suite n'a pas de limite)", "Une suite sans limite peut avoir des valeurs d'adhérence : ce sont les limites de ses sous-suites. Cette suite est bornée : que dit le théorème de Bolzano-Weierstrass ?"]
+];
+if (p !== 2) dis.push(['$\\{1\\}$', `C'est la valeur des termes dont l'indice est un multiple de $${p}$. Étudie aussi les autres sous-suites.`]);
 return this.makeMcq(
 'L1-SUI', 4, "Valeurs d'adhérence d'une suite périodique",
 "Déterminer l'ensemble des valeurs d'adhérence à l'aide de sous-suites",
@@ -190,7 +218,12 @@ return this.makeMcq(
 "Utiliser les sous-suites $(u_{2n})$ et $(u_{2n+1})$",
 `${stmtBase} Quel est l'ensemble de ses valeurs d'adhérence ?`,
 `$\\{-${a}, ${a}\\}$`,
-[`$\\{${a}\\}$`, '$\\{0\\}$', `$[-${a} ; ${a}]$`, `$\\{${this.frac(-b, c)}, ${this.frac(b, c)}\\}$`],
+[
+[`$\\{${a}\\}$`, "C'est la limite des termes d'indice pair. Que devient $(u_{2n+1})$ ?"],
+['$\\{0\\}$', "Le facteur $(-1)^n$ ne fait pas tendre la suite vers $0$. Quelle est la limite de $|u_n|$ ?"],
+[`$[-${a} ; ${a}]$`, "Une valeur d'adhérence est la limite d'une sous-suite. Les termes s'approchent-ils vraiment de tous les réels de cet intervalle ?"],
+[`$\\{${this.frac(-b, c)}, ${this.frac(b, c)}\\}$`, "Tu as gardé le quotient des termes constants. Quels termes l'emportent quand $n$ devient très grand ?"]
+],
 "Étudie séparément $(u_{2n})$ et $(u_{2n+1})$.",
 `$\\frac{${num}}{n + ${c}} \\to ${a}$.`,
 `$u_{2n} \\to ${a}$ et $u_{2n+1} \\to -${a}$. Toute sous-suite convergente a une infinité d'indices pairs ou impairs, donc les valeurs d'adhérence sont exactement $-${a}$ et $${a}$ : la suite diverge.`
@@ -260,7 +293,7 @@ for (const [c, v] of T) { if (!c) continue; const a = Math.abs(c), t = v ? (a ==
 return s || '0';
 };
 const exo = (o) => Object.assign({ type: 'exact' }, o);
-const qcm = (o, juste, faux) => { const list = G.shuffle([juste, ...faux]); return Object.assign({ type: 'mcq', options: list, correctIndex: list.indexOf(juste), answer: juste }, o); };
+const qcm = (o, juste, faux, mess) => { const list = G.shuffle([juste, ...faux]); return Object.assign({ type: 'mcq', options: list, correctIndex: list.indexOf(juste), answer: juste }, mess && { explanations: list.map((x) => (x === juste ? '' : mess[faux.indexOf(x)])) }, o); };
 const tire = (tier, familles) => (familles[tier] ? pick(familles[tier])() : null);
 const juger = (o, banque) => {
 const v = G.shuffle(banque.filter((x) => x[1])), f = G.shuffle(banque.filter((x) => !x[1])), k = rnd(1, 3);
@@ -500,6 +533,13 @@ Le plus petit entier est $n = ${n}$.`
 const SUI_OUTILS = {
 enc: 'Un encadrement', mono: 'Le théorème de la limite monotone', ext: 'Deux suites extraites de limites différentes', equi: 'Un équivalent usuel', adj: 'Le théorème des suites adjacentes'
 };
+const SUI_MESS = {
+enc: r`Un encadrement demande deux suites de même limite, l'une plus petite que $u_n$, l'autre plus grande. Les connais-tu ici ?`,
+mono: r`Ce théorème demande une suite croissante ou décroissante, et il ne donne pas la valeur de la limite. Suffit-il ici ?`,
+ext: r`Deux limites différentes prouvent qu'une suite n'a pas de limite. Est-ce ce que l'on demande ici ?`,
+equi: r`Un équivalent usuel sert à lever une forme indéterminée, avec un logarithme, un sinus ou une exponentielle, par exemple. Y en a-t-il une ici ?`,
+adj: r`Ce théorème demande deux suites, l'une croissante, l'autre décroissante, dont la différence tend vers $0$. Quelle serait la seconde suite ici ?`
+};
 const outilSUI = () => {
 const a = rnd(2, 9), b = rnd(2, 5);
 const [q, bon, faux, why] = pick([
@@ -518,7 +558,7 @@ statement: r`On veut ${q}.
 
 **Quel est l'outil le plus direct ?**`,
 hint1: 'Regarde la forme de la suite : terme qui oscille, somme de termes positifs, forme indéterminée…', hint2: r`Demande-toi ce que l'on doit prouver : une limite connue, une convergence sans connaître la limite, ou une divergence.`, solution: why
-}, SUI_OUTILS[bon], faux.map((f) => SUI_OUTILS[f]));
+}, SUI_OUTILS[bon], faux.map((f) => SUI_OUTILS[f]), faux.map((f) => SUI_MESS[f]));
 };
 const erreurSUI = () => {
 const a = rnd(2, 9);
@@ -671,4 +711,4 @@ return tire(tier, {
 const D = r`\displaystyle\int`;
 const borne = (b) => (b === 1 ? r`{\,1}` : `{${b}}`);
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["L1-SUI"] = "c3305a";
+(window.MathsChapitres = window.MathsChapitres || {})["L1-SUI"] = "93d97c";

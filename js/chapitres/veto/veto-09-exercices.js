@@ -33,9 +33,14 @@ const tr = l1 + l2;
 const det = l1 * l2;
 const chi = this.polyX([1, -tr, det], 'X');
 const fact = `${this._L2_fx(Math.min(l1, l2))}${this._L2_fx(Math.max(l1, l2))}`;
-const distr = [vp(-l1, -l2), vp(l1 + 1, l2 - 1), 'Aucune valeur propre réelle', vp(tr, det)];
+const distr = [
+[vp(-l1, -l2), 'La somme des valeurs propres est égale à la trace. Est-ce le cas ici ? Vérifier les signes.'],
+[vp(l1 + 1, l2 - 1), 'La somme de ces deux nombres est bien égale à la trace. Comparer maintenant leur produit avec le déterminant.'],
+['Aucune valeur propre réelle', 'Cela suppose un discriminant strictement négatif. Calculer $\\mathrm{Tr}(A)^2 - 4\\det(A)$.'],
+[vp(tr, det), 'Ces deux nombres sont la trace et le déterminant : ils donnent les coefficients de $\\chi_A$. Il reste à chercher ses racines.']
+];
 if (tier === 1) {
-return this.makeMcq('L2-RED1', 1, 'Valeurs propres et polynôme caractéristique 2x2',
+return this._mcqMots("Comparer la somme de ces deux nombres avec la trace, puis leur produit avec le déterminant.", 'L2-RED1', 1, 'Valeurs propres et polynôme caractéristique 2x2',
 "Déterminer les valeurs propres d'une matrice à partir de sa trace et de son déterminant",
 `Soit une matrice $A \\in \\mathcal{M}_2(\\mathbb{R})$ de trace $\\mathrm{Tr}(A) = ${tr}$ et de déterminant $\\det(A) = ${det}$. Quelles sont ses valeurs propres ?`,
 vp(l1, l2), distr,
@@ -46,10 +51,10 @@ vp(l1, l2), distr,
 }
 let A;
 do { A = this._L2_conj(this._L2_unimod(2), [[l1, 0], [0, l2]]); } while (A.flat().some((x) => Math.abs(x) > 30));
-return this.makeMcq('L2-RED1', 2, "Valeurs propres d'une matrice 2x2",
+return this._mcqMots("Comparer la somme de ces deux nombres avec la trace, puis leur produit avec le déterminant.", 'L2-RED1', 2, "Valeurs propres d'une matrice 2x2",
 'Calculer le polynôme caractéristique et ses racines',
 `Déterminer les valeurs propres de la matrice $A = ${this._L2_pm(A)}$.`,
-vp(l1, l2), [...distr, vp(A[0][0], A[1][1])],
+vp(l1, l2), [...distr, [vp(A[0][0], A[1][1]), 'Ce sont les coefficients diagonaux. On lit les valeurs propres sur la diagonale seulement si la matrice est triangulaire.']],
 '$\\chi_A(X) = \\det(XI_2 - A) = X^2 - \\mathrm{Tr}(A)X + \\det(A)$.',
 `Ici $\\mathrm{Tr}(A) = ${tr}$ et $\\det(A) = ${det}$.`,
 `$\\mathrm{Tr}(A) = ${A[0][0] !== 0 && A[1][1] !== 0 ? `${A[0][0]} ${this.formatSign(A[1][1])} = ` : ''}${tr}$ et $\\det(A) = ${det}$, donc $\\chi_A(X) = ${chi} = ${fact}$. Valeurs propres : $${Math.min(l1, l2)}$ et $${Math.max(l1, l2)}$.`
@@ -68,7 +73,9 @@ const f = (c) => `$${this._L2_tuple(c)}$`;
 return this.makeMcq('L2-RED1', 3, 'Vecteur propre associé à une valeur propre',
 'Vérifier $Av = \\lambda v$ pour identifier un vecteur propre',
 `Soit $A = ${this._L2_pm(A)}$, qui admet $\\lambda = ${l1}$ pour valeur propre. Lequel de ces vecteurs est un vecteur propre de $A$ associé à $\\lambda = ${l1}$ ?`,
-f(v), cands.map(f),
+f(v), cands.map((c) => [f(c), isEig(c, l2) ? 'C\'est bien un vecteur propre de $A$, mais associé à l\'autre valeur propre.'
+: Math.abs((A[0][0] * c[0] + A[0][1] * c[1]) * v[1]) === Math.abs((A[1][0] * c[0] + A[1][1] * c[1]) * v[0]) ? `Calculer $Av$ pour ce vecteur : est-ce $${l1}$ fois $v$ ?`
+: `Pour ce vecteur, $Av = ${this._L2_tuple([A[0][0] * c[0] + A[0][1] * c[1], A[1][0] * c[0] + A[1][1] * c[1]])}$. Est-ce $${l1}$ fois $v$ ?`]),
 '$v$ est vecteur propre associé à $\\lambda$ si $v \\neq 0$ et $Av = \\lambda v$.',
 `Calcule $Av$ pour chaque proposition et compare avec $${this.coefStr(l1, 'v')}$.`,
 `Pour $v = ${this._L2_tuple(v)}$ : $Av = ${this._L2_tuple([A[0][0] * v[0] + A[0][1] * v[1], A[1][0] * v[0] + A[1][1] * v[1]])} = ${l1} \\cdot ${this._L2_tuple(v)}$. C'est donc un vecteur propre associé à $${l1}$ (il engendre $E_{${l1}}(A) = \\ker(${this.poly([[1, 'A'], [-l1, 'I_2']])})$).`
@@ -107,7 +114,12 @@ else sol = `$\\chi_A(X) = ${chi}$ a pour discriminant $${disc} < 0$ : aucune val
 return this.makeMcq('L2-RED1', 4, 'Critère de diagonalisabilité',
 'Décider si une matrice $2 \\times 2$ est diagonalisable dans $\\mathbb{R}$',
 `La matrice $A = ${this._L2_pm(A)}$ est-elle diagonalisable dans $\\mathbb{R}$ ?`,
-S[kind], Object.keys(S).filter((k) => k !== kind).map((k) => S[k]),
+S[kind], Object.keys(S).filter((k) => k !== kind).map((k) => [S[k], {
+dist: 'Cela suppose un discriminant strictement positif. Calculer $\\mathrm{Tr}(A)^2 - 4\\det(A)$.',
+double: 'Cela suppose un discriminant nul. Calculer $\\mathrm{Tr}(A)^2 - 4\\det(A)$.',
+cplx: 'Cela suppose un discriminant strictement négatif. Calculer $\\mathrm{Tr}(A)^2 - 4\\det(A)$.',
+bad: 'La matrice $\\begin{pmatrix} 0 & 1 \\\\ 0 & 0 \\end{pmatrix}$ est un contre-exemple : sa seule valeur propre est $0$ et elle n\'est pas nulle. Étudier les racines de $\\chi_A$.'
+}[k]]),
 'Commence par calculer $\\chi_A(X) = X^2 - \\mathrm{Tr}(A)X + \\det(A)$.',
 'Racines réelles distinctes : diagonalisable. Racine double : diagonalisable seulement si $A$ est scalaire.',
 sol
@@ -479,9 +491,9 @@ return this.makeMcq(
 "Quelle est la dimension et un vecteur directeur de la droite $D = \\{(x, y, z) \\in \\mathbb{R}^3 \\mid x + y - z = 0 \\text{ et } 2x - y + z = 0\\}$ ?",
 "$\\dim(D) = 1$, dirigée par le vecteur $(0, 1, 1)$",
 [
-"$\\dim(D) = 2$, engendrée par deux plans",
-"$\\dim(D) = 1$, dirigée par $(1, 1, 1)$",
-"$\\dim(D) = 0$, réduite au singleton $\\{(0, 0, 0)\\}$"
+["$\\dim(D) = 2$, engendrée par deux plans", "Deux plans vectoriels distincts se coupent en un ensemble plus petit qu'un plan : que donne la somme des deux équations ?"],
+["$\\dim(D) = 1$, dirigée par $(1, 1, 1)$", "Contrôle : le vecteur $(1, 1, 1)$ ne vérifie pas la seconde équation, car $2 - 1 + 1 = 2$."],
+["$\\dim(D) = 0$, réduite au singleton $\\{(0, 0, 0)\\}$", "Avec deux équations seulement pour trois inconnues, un système homogène a toujours des solutions non nulles."]
 ],
 "Additionne les deux équations pour éliminer $y$ et $z$ : $(x+y-z) + (2x-y+z) = 3x = 0$.",
 "En déduire $x = 0$, puis $y = z$.",
@@ -667,9 +679,9 @@ return this.makeMcq(
 `Soit $p : \\mathbb{R}^2 \\to \\mathbb{R}^2$ définie par $p(x, y) = (x, 0)$ (projection sur l'axe $(Ox)$ parallèlement à $(Oy)$). Que vaut $p(${x}, ${y})$ et quelle relation caractérise cette projection ?`,
 `$p(${x}, ${y}) = (${x}, 0)$ et $p \\circ p = p$`,
 [
-`$p(${x}, ${y}) = (0, ${y})$ et $p \\circ p = 0$`,
-`$p(${x}, ${y}) = (${x}, 0)$ et $p \\circ p = \\text{Id}$`,
-`$p(${x}, ${y}) = (${x}, ${y})$ et $p$ est bijective`
+[`$p(${x}, ${y}) = (0, ${y})$ et $p \\circ p = 0$`, "Cette image est la projection sur l'axe $(Oy)$. Et projeter une seconde fois ne donne pas toujours le vecteur nul."],
+[`$p(${x}, ${y}) = (${x}, 0)$ et $p \\circ p = \\text{Id}$`, "L'image est juste, mais appliquer $p$ une seconde fois ne permet pas de retrouver la coordonnée $y$, qui a été perdue."],
+[`$p(${x}, ${y}) = (${x}, ${y})$ et $p$ est bijective`, "Seuls les points de l'axe $(Ox)$ sont leur propre image. Et tous les points d'une même verticale ont la même image : $p$ est-elle injective ?"]
 ],
 "La projection sur l'axe des abscisses annule la coordonnée $y$ et conserve $x$.",
 "Calculer $p(p(x, y)) = p(x, 0) = (x, 0) = p(x, y)$ prouve l'idempotence $p^2 = p$.",
@@ -682,9 +694,9 @@ return this.makeMcq(
 "Parmi les applications suivantes de $\\mathbb{R}^2$ dans $\\mathbb{R}$, laquelle n'est pas linéaire ?",
 "$f(x, y) = 2x - 3y + 1$",
 [
-"$g(x, y) = 3x - 5y$",
-"$h(x, y) = -x + 4y$",
-"$k(x, y) = 7x$"
+["$g(x, y) = 3x - 5y$", "$g$ est une combinaison de $x$ et de $y$, sans constante ni produit : elle est linéaire. L'application cherchée ne l'est pas."],
+["$h(x, y) = -x + 4y$", "$h$ est une combinaison de $x$ et de $y$, sans constante ni produit : un coefficient négatif n'empêche pas la linéarité."],
+["$k(x, y) = 7x$", "L'absence de $y$ n'empêche pas la linéarité : son coefficient est simplement $0$. Que vaut $k$ en $(0, 0)$ ?"]
 ],
 "Pour toute application linéaire, l'image du vecteur nul est le vecteur nul ($f(0_E) = 0_F$).",
 "Calcule l'image de $(0, 0)$ par chacune de ces applications.",
@@ -804,9 +816,9 @@ return this.makeMcq(
 `Dans l'espace $\\mathbb{R}_{${deg}}[X]$ muni de la base canonique $${baseCan}$, quelle est la taille et la nature de la matrice représentative de l'opérateur de dérivation $D : P \\mapsto P'$ ?`,
 `Taille $${dimPoly} \\times ${dimPoly}$, triangulaire supérieure stricte (nilpotente)`,
 [
-`Taille $${deg} \\times ${deg}$, inversible`,
-`Taille $${dimPoly} \\times ${dimPoly}$, diagonale`,
-`Taille $${deg} \\times ${dimPoly}$, triangulaire inférieure`
+[`Taille $${deg} \\times ${deg}$, inversible`, "Compte les vecteurs de la base canonique. Et comme $D(1) = 0$, cette matrice peut-elle être inversible ?"],
+[`Taille $${dimPoly} \\times ${dimPoly}$, diagonale`, "Une matrice diagonale demanderait que $D(X)$ soit un multiple de $X$. Que vaut $D(X)$ ?"],
+[`Taille $${deg} \\times ${dimPoly}$, triangulaire inférieure`, "$D$ est ici un endomorphisme : l'espace est le même au départ et à l'arrivée. Écris aussi les coordonnées de $D(X)$ en colonne."]
 ],
 `La dimension de $\\mathbb{R}_n[X]$ est $n + 1$.`,
 `Comme $\\deg(P') < \\deg(P)$, la dérivation abaisse le degré d'au moins 1, d'où la nilpotence.`,
@@ -882,9 +894,9 @@ return this.makeMcq(
 "Soient $f, g \\in \\mathcal{L}(E)$ deux endomorphismes ayant pour matrices respectives $A$ et $B$ dans une base $\\mathcal{B}$. Quelle est la matrice de la composée $g \\circ f$ dans cette base ?",
 "$\\text{Mat}_{\\mathcal{B}}(g \\circ f) = B \\times A$",
 [
-"$\\text{Mat}_{\\mathcal{B}}(g \\circ f) = A \\times B$",
-"$\\text{Mat}_{\\mathcal{B}}(g \\circ f) = A + B$",
-"$\\text{Mat}_{\\mathcal{B}}(g \\circ f) = {}^t A \\times B$"
+["$\\text{Mat}_{\\mathcal{B}}(g \\circ f) = A \\times B$", "Ce produit correspond à $f \\circ g$ : dans $g \\circ f$, quelle application agit en premier sur le vecteur colonne ?"],
+["$\\text{Mat}_{\\mathcal{B}}(g \\circ f) = A + B$", "La somme des matrices correspond à l'application $f + g$ : la composition se traduit par une autre opération."],
+["$\\text{Mat}_{\\mathcal{B}}(g \\circ f) = {}^t A \\times B$", "La transposition n'intervient pas dans une composition : elle sert, par exemple, pour les produits scalaires."]
 ],
 "Attention à l'ordre d'application : pour tout vecteur $x$, $(g \\circ f)(x) = g(f(x))$.",
 "En écriture matricielle : $Y = B(AX) = (BA)X$.",
@@ -915,9 +927,9 @@ return this.makeMcq(
 "Soit $s \\in \\mathcal{L}(E)$. Quelle relation algébrique caractérise une symétrie vectorielle, et quelle est la décomposition associée de $E$ ?",
 "$s^2 = \\text{Id}_E$ et $E = \\text{Ker}(s - \\text{Id}) \\oplus \\text{Ker}(s + \\text{Id})$",
 [
-"$s^2 = -\\text{Id}_E$ et $E = \\text{Ker}(s) \\oplus \\text{Im}(s)$",
-"$s^2 = s$ et $E = \\text{Ker}(s) \\oplus \\text{Im}(s)$",
-"$s = -s$ et $\\text{Ker}(s) = E$"
+["$s^2 = -\\text{Id}_E$ et $E = \\text{Ker}(s) \\oplus \\text{Im}(s)$", "Tester avec un vecteur $x \\neq 0$ laissé fixe par la symétrie : $s(s(x))$ vaut-il $-x$ ?"],
+["$s^2 = s$ et $E = \\text{Ker}(s) \\oplus \\text{Im}(s)$", "C'est la caractérisation d'un projecteur. Une symétrie est bijective : son noyau est réduit au vecteur nul."],
+["$s = -s$ et $\\text{Ker}(s) = E$", "L'égalité $s = -s$ donne $2s = 0$ : seule l'application nulle la vérifie."]
 ],
 "Une symétrie est une involution : $s \\circ s = \\text{Id}_E$.",
 "Décompose $x = \\frac{x + s(x)}{2} + \\frac{x - s(x)}{2}$.",
@@ -930,9 +942,9 @@ return this.makeMcq(
 "Soit $E$ un espace vectoriel de dimension FINIE $n$, et $f \\in \\mathcal{L}(E)$ un endomorphisme. Laquelle des équivalences est TOUJOURS vraie ?",
 "$f \\text{ est injectif} \\iff f \\text{ est surjectif} \\iff f \\text{ est bijectif}$",
 [
-"$f \\text{ injectif} \\implies f = \\text{Id}_E$",
-"L'équivalence entre injectivité et surjectivité reste vraie même en dimension infinie",
-"$f \\text{ surjectif} \\implies \\text{Ker}(f) = E$"
+["$f \\text{ injectif} \\implies f = \\text{Id}_E$", "Contre-exemple : si $E \\neq \\{0\\}$, l'application $x \\mapsto 2x$ est injective et n'est pas l'identité."],
+["L'équivalence entre injectivité et surjectivité reste vraie même en dimension infinie", "Contre-exemple : sur $\\mathbb{R}[X]$, la dérivation est surjective, mais tous les polynômes constants ont la même image."],
+["$f \\text{ surjectif} \\implies \\text{Ker}(f) = E$", "$\\text{Ker}(f) = E$ signifie que $f$ est l'application nulle : est-elle surjective quand $E \\neq \\{0\\}$ ?"]
 ],
 "Utilise le théorème du rang : $\\dim(E) = \\dim(\\text{Ker} f) + \\text{rg}(f)$.",
 "Si $\\text{Ker}(f) = \\{0\\}$, alors $\\text{rg}(f) = \\dim(E)$, donc $f$ est surjectif.",
@@ -1028,7 +1040,7 @@ return this._L1x(this.makeMcq(
 'Utiliser qu\'un sous-espace vectoriel contient le vecteur nul',
 `Pour $m \\in \\mathbb{R}$, on pose $F_m = \\{(x, y, z) \\in \\mathbb{R}^3 \\mid ${lin} = ${rhs}\\}$. Pour quelle valeur de $m$ l'ensemble $F_m$ est-il un sous-espace vectoriel de $\\mathbb{R}^3$ ?`,
 M(ans),
-[M(this.frac(e, k)), M(this.frac(-k, e)), M(String(-e)), M('0')],
+[[M(this.frac(e, k)), `Contrôler le signe : pour cette valeur de $m$, le second membre $${rhs}$ est-il nul ?`], [M(this.frac(-k, e)), 'La fraction est inversée : reprendre la dernière division, par le coefficient de $m$.'], [M(String(-e)), `Il reste à diviser par $${k}$, le coefficient de $m$ dans le second membre.`], [M('0'), `Pour $m = 0$, le second membre vaut $${e}$ : le vecteur nul vérifie-t-il alors l'équation ?`]],
 'Un sous-espace vectoriel contient toujours le vecteur nul.',
 'Remplace $(x, y, z)$ par $(0, 0, 0)$ dans l\'équation.',
 `Si $F_m$ est un sous-espace, $(0, 0, 0) \\in F_m$, d'où $${rhs} = 0$, soit $m = ${ans}$. Réciproquement, pour cette valeur, $F_m$ est le noyau de la forme linéaire non nulle $(x, y, z) \\mapsto ${lin}$ : c'est bien un sous-espace (un plan vectoriel).`
@@ -1225,8 +1237,16 @@ return this.makeMcq(
 'Résoudre $f(u) = 0$ et appliquer le théorème du rang',
 `Soit $f \\in \\mathcal{L}(\\mathbb{R}^2)$ définie par $${fstr}$. Que peut-on dire de $\\text{Ker}(f)$ et de $f$ ?`,
 ans,
-sing ? [iso, K(wrongKer), K(norm([a, b])), `$\\text{Ker}(f) = \\text{Vect}(${vec(ker)})$ : $f$ est surjective mais pas injective`]
-: [K(ker), K(norm([a, b])), '$\\text{Ker}(f) = \\{(0, 0)\\}$ : $f$ est injective mais pas surjective'],
+sing ? [
+[iso, "Un automorphisme a une matrice de déterminant non nul. Calcule ce déterminant."],
+[K(wrongKer), "Calcule l'image par $f$ du vecteur proposé : obtiens-tu $(0, 0)$ ? Vérifie les signes."],
+[K(norm([a, b])), "Ce vecteur reprend les coefficients d'une équation du noyau. Calcule son image par $f$ : obtiens-tu $(0, 0)$ ?"],
+[`$\\text{Ker}(f) = \\text{Vect}(${vec(ker)})$ : $f$ est surjective mais pas injective`, "Le noyau est juste. D'après le théorème du rang, quelle est la dimension de l'image ?"]
+] : [
+[K(ker), "Le vecteur proposé annule la première composante de $f$. Annule-t-il aussi la seconde ?"],
+[K(norm([a, b])), "Ce vecteur reprend les coefficients de la première composante. Calcule son image par $f$ : obtiens-tu $(0, 0)$ ?"],
+['$\\text{Ker}(f) = \\{(0, 0)\\}$ : $f$ est injective mais pas surjective', "Le noyau est juste. D'après le théorème du rang, quelle est la dimension de l'image ?"]
+],
 `Calcule le déterminant de la matrice $\\begin{pmatrix} ${a} & ${b} \\\\ ${c} & ${d} \\end{pmatrix}$ de $f$ dans la base canonique.`,
 'En dimension finie, un endomorphisme injectif est bijectif (théorème du rang).',
 sing
@@ -1251,7 +1271,12 @@ return this.makeMcq(
 'Résoudre le système homogène et en déduire le rang',
 `Soit $f : \\mathbb{R}^3 \\to \\mathbb{R}^2$ définie par $f(x, y, z) = (${comp(r1, V)}, \\, ${comp(r2, V)})$. Déterminer $\\text{Ker}(f)$ et la nature de $f$.`,
 K(ker, good),
-[K(ker, "$f$ est injective mais pas surjective"), K(alt, good), '$\\text{Ker}(f) = \\{(0, 0, 0)\\}$ : $f$ est injective', K(alt, "$f$ n'est ni injective ni surjective (rang 1)")],
+[
+[K(ker, "$f$ est injective mais pas surjective"), "Le noyau est juste, mais il contient des vecteurs non nuls : $f$ peut-elle être injective ?"],
+[K(alt, good), "Calcule l'image par $f$ du vecteur proposé : ses deux composantes sont-elles nulles ?"],
+['$\\text{Ker}(f) = \\{(0, 0, 0)\\}$ : $f$ est injective', "Le système a trois inconnues et seulement deux équations : la solution nulle peut-elle être la seule ?"],
+[K(alt, "$f$ n'est ni injective ni surjective (rang 1)"), "Un rang égal à $1$ demanderait que les deux composantes de $f$ soient proportionnelles. Est-ce le cas ?"]
+],
 'Résous le système de deux équations à trois inconnues.',
 'Par le théorème du rang, $\\text{rg}(f) = 3 - \\dim \\text{Ker}(f)$.',
 `Les deux lignes ne sont pas proportionnelles : le système est de rang 2 et ses solutions forment une droite. On vérifie que $${vec(ker)}$ est solution : $${r1.map((c, i) => [c, ker[i]]).filter(([c, k]) => c && k).map(([c, k]) => `${this.paren(c)} \\times ${this.paren(k)}`).join(' + ') || '0'} = 0$ et $${r2.map((c, i) => [c, ker[i]]).filter(([c, k]) => c && k).map(([c, k]) => `${this.paren(c)} \\times ${this.paren(k)}`).join(' + ') || '0'} = 0$. Donc $\\text{Ker}(f) = \\text{Vect}(${vec(ker)})$, $f$ n'est pas injective, et $\\text{rg}(f) = 3 - 1 = 2 = \\dim \\mathbb{R}^2$ : $f$ est surjective.`
@@ -1345,10 +1370,10 @@ return this.makeMcq(
 `Soit $f \\in \\mathcal{L}(\\mathbb{R}^{${n}}, \\mathbb{R}^{${m}})$ de rang $${r}$. ${askInj ? 'Que vaut la dimension du noyau, et' : 'Quelle est la dimension du noyau, et'} $f$ est-elle injective ou surjective ?`,
 A,
 [
-`$\\dim \\text{Ker}(f) = ${m - r === n - r ? n - r + 1 : m - r}$ ; $f$ ${injective ? 'est injective' : "n'est pas injective"} et ${surjective ? 'est surjective' : "n'est pas surjective"}`,
-`$\\dim \\text{Ker}(f) = ${n - r}$ ; $f$ ${injective ? "n'est pas injective" : 'est injective'} et ${surjective ? 'est surjective' : "n'est pas surjective"}`,
-`$\\dim \\text{Ker}(f) = ${n - r}$ ; $f$ ${injective ? 'est injective' : "n'est pas injective"} et ${surjective ? "n'est pas surjective" : 'est surjective'}`,
-`$\\dim \\text{Ker}(f) = ${r}$ ; $f$ est bijective`
+[`$\\dim \\text{Ker}(f) = ${m - r === n - r ? n - r + 1 : m - r}$ ; $f$ ${injective ? 'est injective' : "n'est pas injective"} et ${surjective ? 'est surjective' : "n'est pas surjective"}`, m === n ? `Contrôler la première valeur : la dimension du noyau et le rang doivent avoir pour somme $${n}$.` : `Le rang a été retiré de $${m}$, la dimension de l'espace d'arrivée : le théorème du rang porte sur l'espace de départ.`],
+[`$\\dim \\text{Ker}(f) = ${n - r}$ ; $f$ ${injective ? "n'est pas injective" : 'est injective'} et ${surjective ? 'est surjective' : "n'est pas surjective"}`, `La dimension du noyau est juste. Que dit-elle de l'injectivité ? Une application linéaire est injective quand son noyau est réduit au vecteur nul.`],
+[`$\\dim \\text{Ker}(f) = ${n - r}$ ; $f$ ${injective ? 'est injective' : "n'est pas injective"} et ${surjective ? "n'est pas surjective" : 'est surjective'}`, `La dimension du noyau est juste. Pour la surjectivité, comparer le rang à la dimension de l'espace d'arrivée.`],
+[`$\\dim \\text{Ker}(f) = ${r}$ ; $f$ est bijective`, `Ces deux affirmations se contredisent : une application bijective a un noyau réduit au vecteur nul, donc de dimension $0$. Et $${r}$ est le rang de $f$.`]
 ],
 '$\\dim \\mathbb{R}^{' + n + '} = \\dim \\text{Ker}(f) + \\text{rg}(f)$.',
 `$f$ est injective ssi $\\text{rg}(f) = ${n}$ ; surjective ssi $\\text{rg}(f) = ${m}$.`,
@@ -1658,7 +1683,7 @@ return this._L23_mcq('L2-RED1', 1, "Polynôme caractéristique d'une matrice 2x2
 'Calculer $\\chi_A(X) = \\det(XI_2 - A)$',
 `Soit $A = ${this._L2_pm(M)}$. On écrit $\\chi_A(X) = \\det(XI_2 - A) = X^2 + bX + c$. Donner $(b ; c)$.`,
 T(-t, d),
-[T(t, d), T(-t, -d), T(t, -d), T(-t, M[0][0] * M[1][1] + M[0][1] * M[1][0])],
+[[T(t, d), 'Le signe de $b$ est à revoir : dans $\\det(XI_2 - A)$, les coefficients diagonaux de $A$ sont retranchés de $X$.'], [T(-t, -d), 'Le signe de $c$ est à revoir : $c = \\chi_A(0) = \\det(-A)$, et la matrice est de taille $2$.'], [T(t, -d), 'Les deux signes sont à revoir : développer $\\det(XI_2 - A)$, où les coefficients diagonaux deviennent $X - a_{11}$ et $X - a_{22}$.'], [T(-t, M[0][0] * M[1][1] + M[0][1] * M[1][0]), 'Le terme constant est calculé avec une addition : un déterminant $2 \\times 2$ est la différence de deux produits.']],
 'En dimension $2$, $\\chi_A(X) = X^2 - \\mathrm{Tr}(A) X + \\det(A)$.',
 'Calcule la trace (somme des coefficients diagonaux) et le déterminant $ad - bc$ de $A$.',
 `$\\mathrm{Tr}(A) = ${t}$ et $\\det(A) = ${d}$, donc $\\chi_A(X) = ${this.polyX([1, -t, d], 'X')}$ : $(b ; c) = ${this._L23_tup([-t, d])}$.`,
@@ -1676,7 +1701,7 @@ return this.makeMcq('L2-RED1', 2, 'Valeur propre associée à un vecteur propre'
 'Identifier la valeur propre $\\lambda$ telle que $Av = \\lambda v$',
 `Soit $A = ${this._L2_pm(A)}$ et $v = ${this._L2_col(v)}$. Sachant que $v$ est un vecteur propre de $A$, déterminer la valeur propre $\\lambda$ associée.`,
 `$\\lambda = ${l}$`,
-[other, -l, Av[0] === l ? Av[1] : Av[0], A[0][0] + A[1][1]].map((x) => `$\\lambda = ${x}$`),
+[[other, 'C\'est bien une valeur propre de $A$, mais elle n\'est pas associée à la direction de $v$. Que donne le produit $Av$ ?'], [-l, 'Erreur de signe : comparer les composantes de $Av$ à celles de $v$, signes compris.'], [Av[0] === l ? Av[1] : Av[0], 'C\'est une composante de $Av$. La valeur propre est le nombre par lequel il faut multiplier $v$ pour obtenir $Av$.'], [A[0][0] + A[1][1], 'C\'est la trace de $A$, c\'est-à-dire la somme de ses deux valeurs propres.'], [l + 1, 'Multiplier $v$ par ce nombre ne redonne pas $Av$ : comparer les deux vecteurs composante par composante.']].map(([v, m]) => [`$\\lambda = ${v}$`, m]),
 'Calcule le produit $Av$ et compare-le à $v$.',
 'Si $Av = \\lambda v$, le rapport des composantes non nulles de $Av$ et de $v$ donne $\\lambda$.',
 `$Av = ${this._L2_col(Av)} = ${l} \\cdot ${this._L2_col(v)}$, donc $\\lambda = ${l}$.`
@@ -1716,12 +1741,12 @@ const k = v[0] < 0 ? -1 : 1;
 v = v.map((x) => x * k);
 const y = v[1];
 const A = D.A;
-const wrong = A[0][1] !== 0 ? this.frac(l * v[0] - A[0][0] * v[0], -A[0][1]) : null;
+const wrong = A[0][1] !== 0 ? this.frac(-A[0][0] * v[0], A[0][1]) : null;
 return this._L23_mcq('L2-RED1', 3, "Composante d'un vecteur propre",
 'Résoudre $(A - \\lambda I_2)v = 0$',
 `Soit $A = ${this._L2_pm(A)}$, qui admet $\\lambda = ${l}$ pour valeur propre. Déterminer le réel $y$ tel que $v = ${this._L2_col([v[0], 'y'])}$ soit un vecteur propre de $A$ associé à $\\lambda = ${l}$.`,
 `$y = ${y}$`,
-[-y, wrong, y + 1, this.frac(v[0] * (A[0][0] - l), A[0][1] || 1)].filter((x) => x !== null).map((x) => `$y = ${x}$`),
+[[-y, 'Erreur de signe : en isolant $y$ dans une ligne de $(A - \\lambda I_2)v = 0$, l\'autre terme change de membre, donc de signe.'], [this.frac(v[0] * v[0], y), 'Le quotient est renversé : c\'est le coefficient de $y$ dans la ligne utilisée qui passe au dénominateur.'], [wrong, 'Cette valeur annule la première composante de $Av$ : elle vient de $Av = 0$, alors qu\'il faut $Av = \\lambda v$.'], [v[0], 'Avec deux composantes égales, $Av$ n\'est pas égal à $\\lambda v$ : le calcul du produit $Av$ le montre.'], [y + 1, 'Cette valeur ne vérifie pas le système $(A - \\lambda I_2)v = 0$ : la remplacer dans les deux lignes pour le voir.'], [y - 1, 'Cette valeur ne vérifie pas le système $(A - \\lambda I_2)v = 0$ : la remplacer dans les deux lignes pour le voir.']].filter((x) => x[0] !== null).slice(0, 5).map(([x, m]) => [`$y = ${x}$`, m]),
 `Écris le système $${this._L23_sh('A', l, 'I_2')} v = 0$.`,
 'Utilise une ligne du système dont le coefficient de $y$ est non nul : elle relie la composante connue et $y$.',
 `$${this._L23_sh('A', l, 'I_2').slice(1, -1)} = ${this._L2_pm([[A[0][0] - l, A[0][1]], [A[1][0], A[1][1] - l]])}$ est de rang $1$. ${A[0][1] !== 0 ? 'La première ligne' : 'La première ligne est nulle ; la seconde'} donne $${this.poly(A[0][1] !== 0 ? [[A[0][1], 'y'], [(A[0][0] - l) * v[0], '']] : [[A[1][1] - l, 'y'], [A[1][0] * v[0], '']])} = 0$, donc $y = ${y}$. Vérification : $A${this._L2_col(v)} = ${this._L2_col([A[0][0] * v[0] + A[0][1] * v[1], A[1][0] * v[0] + A[1][1] * v[1]])} = ${l} \\cdot ${this._L2_col(v)}$.`,
@@ -1745,7 +1770,7 @@ return this.makeMcq('L2-RED1', 3, "Dimension d'un sous-espace propre",
 `Calculer $\\dim E_\\lambda = n - \\mathrm{rg}(A - \\lambda I_n)$`,
 `Soit $A = ${this._L2_pm(T)}$. Quelle est la dimension du sous-espace propre $E_{${l}}(A) = \\ker${this._L23_sh('A', l, In)}$ ?`,
 `$\\dim E_{${l}}(A) = ${dim}$`,
-[1, 2, 3, 4, 0].filter((x) => x !== dim && x <= n).map((x) => `$\\dim E_{${l}}(A) = ${x}$`),
+[1, 2, 3, 4, 0].filter((x) => x !== dim && x <= n).map((x) => [`$\\dim E_{${l}}(A) = ${x}$`, x === 0 ? `$${l}$ est un coefficient diagonal d'une matrice triangulaire : c'est une valeur propre, donc le noyau contient un vecteur non nul.` : x === n ? `Cela signifierait que $A - \\lambda ${In}$, avec $\\lambda = ${l}$, est la matrice nulle : est-ce le cas ?` : x === k ? `C'est la multiplicité de la valeur propre $${l}$ : elle majore la dimension du sous-espace propre, sans lui être toujours égale.` : `Il faudrait que $A - \\lambda ${In}$, avec $\\lambda = ${l}$, soit de rang $${n - x}$ : compter ses lignes indépendantes.`]),
 `Théorème du rang : $\\dim \\ker(A - \\lambda ${In}) = ${n} - \\mathrm{rg}(A - \\lambda ${In})$.`,
 `Écris la matrice $${this._L23_sh('A', l, In).slice(1, -1)}$ et cherche son rang : combien de lignes sont indépendantes ?`,
 `$${this._L23_sh('A', l, In).slice(1, -1)} = ${this._L2_pm(S)}$. La dernière ligne permet d'annuler le reste de la dernière colonne ; ${bloc}. Le rang total est donc $${k - dim} + 1 = ${n - dim}$, et $\\dim E_{${l}}(A) = ${n} - ${n - dim} = ${dim}$${dim === k ? `. C'est la multiplicité de la valeur propre $${l}$ ; l'autre valeur propre $${m}$ est simple, donc $A$ est diagonalisable.` : `, strictement inférieure à la multiplicité $${k}$ de la valeur propre $${l}$ : $A$ n'est pas diagonalisable.`}`
@@ -1874,6 +1899,8 @@ null);
 function remplacer(q, de, vers) {
 ['statement', 'answer', 'hint1', 'hint2', 'solution'].forEach((k) => { if (typeof q[k] === 'string') q[k] = q[k].replace(de, vers); });
 ['options', 'choices'].forEach((k) => { if (Array.isArray(q[k])) q[k] = q[k].map((o) => (typeof o === 'string' ? o.replace(de, vers) : o)); });
+const conv = (x) => (typeof x === 'string' ? x.replace(de, vers) : x);
+if (q.fautes) q.fautes = q.fautes.map((x) => ({ ...x, a: conv(x.a), m: conv(x.m) }));
 return q;
 }
 const RETOUCHES = {
@@ -1918,9 +1945,20 @@ const texte = (s) => (typeof s !== 'string' ? s : math(s)
 .replace(/\$\\chi_A\$/g, `le polynôme $${DET}$`)
 .replace(/Polynôme caractéristique/g, `Polynôme $${DET}$`)
 .replace(/le polynôme caractéristique/g, `le polynôme $${DET}$`)
-.replace(/polynôme caractéristique/g, `polynôme $${DET}$`));
+.replace(/polynôme caractéristique/g, `polynôme $${DET}$`)
+.replace(/ de le polynôme /g, ' du polynôme '));
+const message = (m) => {
+if (typeof m !== 'string') return m;
+const r = texte(m.replace('développer $\\det(XI_2 - A)$, où les coefficients diagonaux deviennent $X - a_{11}$ et $X - a_{22}$', `développer $${DET}$, où les coefficients diagonaux deviennent $a_{11} - \\lambda$ et $a_{22} - \\lambda$`)
+.replace('dans $\\det(XI_2 - A)$, les coefficients diagonaux de $A$ sont retranchés de $X$', 'le terme en $\\lambda$ vient du produit $(a_{11} - \\lambda)(a_{22} - \\lambda)$')
+.replace('$c = \\chi_A(0) = \\det(-A)$, et la matrice est de taille $2$', 'c\'est la valeur du polynôme pour $\\lambda = 0$')
+.replace('le terme constant du polynôme caractéristique est $\\det(-A)$, pour une matrice de taille $2$', 'c\'est la valeur du polynôme pour $\\lambda = 0$')
+.replace(/(à|avec|sont) la trace(?![a-z])/g, '$1 la somme des coefficients diagonaux'));
+return /\\operatorname\{tr\}|\\mathrm\{Tr\}/.test(r) ? `${r} Ici, $\\mathrm{Tr}(A)$ désigne la somme des coefficients diagonaux de $A$.` : r;
+};
 ['title', 'skill', 'statement', 'answer', 'hint1', 'hint2', 'solution'].forEach((k) => { q[k] = texte(q[k]); });
 ['options', 'choices'].forEach((k) => { if (Array.isArray(q[k])) q[k] = q[k].map(texte); });
+if (q.fautes) q.fautes = q.fautes.map((x) => ({ ...x, a: texte(x.a), m: message(x.m) }));
 remplacer(q, '(trace et déterminant)', `: ce sont les racines du polynôme $${DET}$`);
 remplacer(q, /\\operatorname\{tr\}/g, '\\mathrm{Tr}');
 ['hint1', 'hint2'].filter((k) => /\\mathrm\{Tr\}/.test(q[k])).slice(0, 1).forEach((k) => { q[k] += ' Ici, $\\mathrm{Tr}(A)$ désigne la somme des coefficients diagonaux de $A$.'; });
@@ -2330,4 +2368,4 @@ return tire(tier, { 1: [coordTaylor09, imageBase09, figureVP09], 2: [imageBase09
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["veto-09"] = "550bd0";
+(window.MathsChapitres = window.MathsChapitres || {})["veto-09"] = "2dfd20";

@@ -903,6 +903,29 @@ La fonction $\lambda \mapsto |1 - t\lambda|$ est convexe, donc $\rho(B) = \max(|
   ];
 
   (window.MATHS_COURSES = window.MATHS_COURSES || {})[id] = COURSE;
+  // ----- Explication de chaque choix faux, dans l'ordre des options (la première est la bonne) -----
+  const POURQUOI = {
+    3: [
+      r`Il faut une diagonale **strictement** dominante. Ici, $2 = 1 + 1$ sur chaque ligne.`,
+      r`Les deux méthodes divisent par les coefficients diagonaux : que se passe-t-il à la première ligne ?`,
+      r`Sur la première ligne, comparez le coefficient diagonal $1$ avec la somme $2 + 2$ des autres.`
+    ],
+    6: [
+      r`Près de $1$, $\frac{f(x)}{f'(x)} \approx \frac{x - 1}{3}$ : c'est la quantité que l'on retranche. Que reste-t-il de l'erreur ?`,
+      r`La convergence quadratique suppose un zéro simple. Quel est ici l'ordre du zéro $1$ ?`,
+      r`L'exposant $3$ est l'ordre du zéro, pas celui de la méthode. Calculez $\frac{f(x)}{f'(x)}$ près de $1$.`
+    ],
+    12: [
+      r`Prenez $f = 0$ : les racines de $X^2 - 3X + 2$ sont-elles toutes de module au plus $1$ ?`,
+      r`Développez $y(t + 2h) - 3y(t + h) + 2y(t)$ à l'ordre $1$ en $h$, et comparez avec $-hy'(t)$.`,
+      r`Prenez $f = 0$, $y_0 = 0$ et $y_1 = \varepsilon$, puis calculez les premiers termes : la petite erreur $\varepsilon$ reste-t-elle petite ?`
+    ]
+  };
+  EXERCISES.forEach((e) => {
+    const m = POURQUOI[+e.id.slice(id.length + 1)];
+    if (m) e.explanations = ['', ...m];
+  });
+
   (window.MATHS_EXERCISES = window.MATHS_EXERCISES || {})[id] = EXERCISES;
   (window.MATHS_DS_BANK = window.MATHS_DS_BANK || {})[id] = DS;
 })();

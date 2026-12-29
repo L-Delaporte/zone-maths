@@ -749,6 +749,34 @@ Avec la fonction $g$ de la question 6, $G$ est à valeurs dans $[0 ; 1]^2$, car 
   ];
 
   (window.MATHS_COURSES = window.MATHS_COURSES || {})[id] = COURSE;
+  // ----- Explication de chaque choix faux, dans l'ordre des options (la première est la bonne) -----
+  const POURQUOI = {
+    1: [
+      r`L'ensemble des valeurs d'adhérence d'une suite est toujours fermé. Regardez aussi les termes $u_{p^2 - 1}$.`,
+      r`C'est la limite de la sous-suite $(u_{p^2})$. Que se passe-t-il pour les entiers compris entre $p^2$ et $(p + 1)^2$ ?`,
+      r`Ces deux nombres conviennent, mais la suite va de l'un vers l'autre par pas de plus en plus petits : que se passe-t-il entre les deux ?`
+    ],
+    6: [
+      r`Une fonction uniformément continue sur $]0 ; 1]$ a une limite finie en $0$. Est-ce le cas ici ?`,
+      r`Comparez les valeurs en $2\pi n$ et en $2\pi n + \frac1n$ : leur écart tend-il vers $0$ ?`,
+      r`Une fonction uniformément continue est bornée sur $]0 ; 1]$. Que fait $\ln x$ quand $x \to 0$ ?`
+    ],
+    9: [
+      r`Une branche d'hyperbole et son asymptote sont deux fermés disjoints : quelle est leur distance ?`,
+      r`Pensez à une branche d'hyperbole et à son asymptote : la distance de ces deux fermés est-elle atteinte ?`,
+      r`Avec $F = \{xy = 1, x > 0\}$ et l'axe des abscisses pour $G$, on trouve $F + G = \{y > 0\}$ : est-ce un fermé ?`
+    ],
+    10: [
+      r`Par compacité, on peut choisir $p \geq 1$ tel que $f^p(x)$ et $f^p(y)$ soient très proches de $x$ et de $y$. Que dire alors de $d(f(x), f(y))$ ?`,
+      r`Si un point $a$ n'était pas dans le compact $f(K)$, les itérés $f^n(a)$ resteraient à une distance mutuelle minorée. Est-ce possible dans un compact ?`,
+      r`Une rotation d'un quart de tour conserve les distances sur un cercle. A-t-elle un point fixe sur ce cercle ?`
+    ]
+  };
+  EXERCISES.forEach((e) => {
+    const m = POURQUOI[+e.id.slice(id.length + 1)];
+    if (m) e.explanations = ['', ...m];
+  });
+
   (window.MATHS_EXERCISES = window.MATHS_EXERCISES || {})[id] = EXERCISES;
   (window.MATHS_DS_BANK = window.MATHS_DS_BANK || {})[id] = DS;
 })();

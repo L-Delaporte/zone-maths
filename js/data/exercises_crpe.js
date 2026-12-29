@@ -9,9 +9,9 @@
     id: `${chapterId}-${n}`, chapterId, tier, title, statement, type: 'exact', answer,
     placeholder: 'Votre réponse', hint1, hint2, solution, skill
   }, extra || {});
-  const Q = (chapterId, n, tier, title, statement, options, correctIndex, hint1, hint2, solution, skill) => ({
+  const Q = (chapterId, n, tier, title, statement, options, correctIndex, hint1, hint2, solution, skill, explanations) => ({
     id: `${chapterId}-${n}`, chapterId, tier, title, statement, type: 'mcq', options, correctIndex,
-    answer: options[correctIndex], hint1, hint2, solution, skill
+    answer: options[correctIndex], hint1, hint2, solution, skill, ...(explanations ? { explanations } : {})
   });
 
   /** Courbe de la fonction carré et droite y = x + 2 (exercices crpe-06-14 et crpe-06-15) */
@@ -70,7 +70,12 @@
         "Parmi deux entiers qui se suivent, regardez leur parité.",
         "$3$ et $5$ ne sont pas consécutifs.",
         "Deux entiers consécutifs $n$ et $n + 1$ sont de parités différentes : l'un des deux est pair, donc il s'écrit $2k$ et le produit est un multiple de $2$.\n**L'affirmation est vraie.** ($3$ et $5$ ne sont pas consécutifs ; et vérifier quelques cas ne constitue pas une preuve.)",
-        'Raisonner'),
+        'Raisonner', [
+          '',
+          "$3$ et $5$ ne sont pas consécutifs : ils se suivent parmi les impairs, pas parmi les entiers. Testez avec deux entiers qui se suivent vraiment.",
+          "Essayez avec un plus petit nombre impair, par exemple $3 \\times 4$ : que pouvez-vous dire de l'autre facteur ?",
+          "Essayer tous les entiers est impossible, mais un raisonnement peut les traiter tous à la fois. Que dire de la parité de deux entiers qui se suivent ?"
+        ]),
       X('crpe-01', 7, 4, 'Chiffre manquant',
         "Le nombre à trois chiffres $4A6$ (où $A$ désigne un chiffre) est divisible à la fois par $3$ et par $4$.\nQuelle est la valeur de $A$ ?",
         '5',
@@ -215,7 +220,12 @@
         "Cherchez un contre-exemple avec des carrés parfaits.",
         "Essayez $a = 9$ et $b = 16$.",
         "$\\sqrt{9 + 16} = \\sqrt{25} = 5$ mais $\\sqrt{9} + \\sqrt{16} = 3 + 4 = 7$. **L'affirmation est fausse** (elle n'est vraie que si $a = 0$ ou $b = 0$). En revanche, pour $a \\geq 0$ et $b \\geq 0$, $\\sqrt{ab} = \\sqrt{a}\\sqrt{b}$.",
-        'Raisonner'),
+        'Raisonner', [
+          '',
+          "La racine carrée se distribue sur un produit, pas sur une somme en général. Comparez les deux membres pour $a = b = 1$.",
+          "$4$ et $9$ sont des carrés parfaits : comparez $\\sqrt{4 + 9}$ et $\\sqrt{4} + \\sqrt{9}$.",
+          "Prenez deux nombres différents, par exemple $a = 1$ et $b = 4$ : l'égalité est-elle vérifiée ?"
+        ]),
       X('crpe-03', 8, 4, 'Contrôler par un ordre de grandeur',
         "Un élève calcule $398 \\times 0{,}051$ et trouve $202{,}98$. Son résultat est faux.\nQuelle est la valeur exacte du produit ?",
         '20.298',
@@ -410,7 +420,12 @@
         "Pensez à la représentation graphique d'une fonction affine $x \\mapsto ax + b$ avec $b \\neq 0$.",
         "Pour une quantité nulle, une situation de proportionnalité donne une valeur nulle.",
         "Les fonctions affines sont représentées par des droites, mais seules les fonctions linéaires ($b = 0$) traduisent la proportionnalité : leur droite passe par l'origine. **L'affirmation est fausse.**",
-        'Raisonner'),
+        'Raisonner', [
+          '',
+          "Pensez à une course de taxi : $2$ € de prise en charge, puis $1$ € par kilomètre. Le graphique est une droite, mais le prix double-t-il quand la distance double ?",
+          "Le sens de la pente ne décide pas. Dans une situation de proportionnalité, que vaut la seconde grandeur quand la première est nulle ?",
+          "Placez les points qui donnent le prix de $1$, $2$ et $3$ objets identiques à $2$ € : que remarquez-vous ?"
+        ]),
       X('crpe-06', 7, 4, 'Deux bougies',
         "Une bougie A mesure $30$ cm et diminue de $2$ cm par heure. Une bougie B mesure $20$ cm et diminue de $1$ cm par heure. On les allume en même temps.\nAu bout de combien d'heures auront-elles la même hauteur ?",
         '10',
@@ -467,7 +482,12 @@
         "Comptez de combien de façons on obtient chacune des deux sommes.",
         "Les $36$ couples de résultats sont équiprobables, pas les sommes.",
         "Seul le couple $(1 ; 1)$ donne $2$, tandis que $(1 ; 6), (2 ; 5), (3 ; 4), (4 ; 3), (5 ; 2), (6 ; 1)$ donnent $7$. $P(2) = \\frac{1}{36}$ et $P(7) = \\frac{6}{36}$. L'élève suppose à tort l'équiprobabilité des sommes.",
-        'Analyser une erreur'),
+        'Analyser une erreur', [
+          '',
+          "Avoir onze résultats possibles ne suffit pas pour leur donner la même probabilité. De combien de façons les deux dés donnent-ils chaque somme ?",
+          "Chaque dé affiche au moins $1$ : quelle est la plus petite somme possible avec deux dés ?",
+          "Listez les sommes, de la plus petite à la plus grande : combien y en a-t-il ? Et ce nombre règle-t-il la question des chances ?"
+        ]),
       X('crpe-07', 6, 4, 'Tirage sans remise',
         "Une urne contient $4$ boules rouges et $2$ boules vertes. On tire successivement deux boules sans remise. Quelle est la probabilité d'obtenir deux boules vertes ?",
         '1/15',
@@ -815,7 +835,12 @@
         "Un exemple ne suffit pas à prouver une propriété générale.",
         "Notez $n$ l'entier du milieu et exprimez les deux autres en fonction de $n$.",
         "$(n-1) + n + (n+1) = 3n$, qui est un multiple de $3$ pour tout entier $n$ : l'affirmation est **vraie**. Vérifier sur un exemple ne la démontre pas.",
-        'Raisonner'),
+        'Raisonner', [
+          '',
+          "Un exemple illustre la propriété, mais ne la prouve pas pour tous les entiers. Comment écrire trois entiers consécutifs quelconques ?",
+          "L'affirmation porte sur les multiples de $3$, pas sur la parité. Que dire de $9$ ?",
+          "Testez avec un premier entier pair, puis avec un premier entier impair : la divisibilité par $3$ change-t-elle ?"
+        ]),
       Q('crpe-01', 13, 4, "Démontrer : le carré d'un impair",
         "On veut démontrer que le carré d'un nombre impair est toujours impair.\nQuelle rédaction constitue une démonstration correcte ?",
         [
@@ -867,7 +892,12 @@
         "Une démonstration doit valoir pour toutes les fractions décimales, pas seulement pour quelques-unes.",
         "Supposez $\\frac{1}{3} = \\frac{a}{10^n}$ et multipliez les deux membres par $3 \\times 10^n$.",
         "Un affichage de calculatrice ne montre qu'un nombre fini de chiffres ; tester quelques fractions décimales ne les teste pas toutes ; qu'une valeur approchée diffère de $\\frac{1}{3}$ ne dit rien des autres décimaux.\n**Raisonnement par l'absurde** : si $\\frac{1}{3} = \\frac{a}{10^n}$, alors $10^n = 3a$ est un multiple de $3$. Or $10^n$ s'écrit avec un $1$ suivi de zéros : la somme de ses chiffres vaut $1$, qui n'est pas divisible par $3$. Contradiction : **$\\frac{1}{3}$ n'est pas décimal**.",
-        'Raisonner'),
+        'Raisonner', [
+          '',
+          "L'écran n'affiche qu'un nombre fini de chiffres : il ne dit rien de ceux qui suivent. Une observation n'est pas une démonstration.",
+          "Trois essais n'écartent pas toutes les fractions décimales : il en reste une infinité. Il faut un argument valable pour tous les dénominateurs $10^n$.",
+          "Cela montre seulement que $0{,}33$ est une valeur approchée. Un autre nombre décimal, avec plus de chiffres, pourrait-il convenir ?"
+        ]),
       X('crpe-02', 9, 3, 'Fraction irréductible',
         "Écrivez la fraction $\\dfrac{84}{126}$ sous forme irréductible.",
         '2/3',
@@ -888,7 +918,12 @@
         "Une fraction irréductible est décimale si son dénominateur n'a pas d'autres facteurs premiers que $2$ et $5$.",
         "Décomposez chaque dénominateur : $40$, $3$, $6$, $15$.",
         "$40 = 2^3 \\times 5$, donc $\\dfrac{7}{40} = \\dfrac{7 \\times 25}{1\\,000} = 0{,}175$ est **décimal**.\nLes dénominateurs $3$, $6 = 2 \\times 3$ et $15 = 3 \\times 5$ contiennent le facteur $3$ : ces fractions irréductibles ne sont pas décimales.",
-        'Raisonner'),
+        'Raisonner', [
+          '',
+          "Posez la division de $1$ par $3$ : le reste vaut toujours $1$. Peut-elle s'arrêter ?",
+          "Le facteur $2$ du dénominateur ne gêne pas, mais $6$ a un autre facteur premier. La division de $5$ par $6$ s'arrête-t-elle ?",
+          "$15$ a pour facteur $5$, mais aussi un autre nombre premier. Peut-on multiplier $15$ par un entier pour obtenir une puissance de $10$ ?"
+        ]),
       Q('crpe-02', 12, 4, "Erreur d'élève : somme de fractions",
         "Un élève écrit : $\\dfrac{2}{3} + \\dfrac{1}{4} = \\dfrac{3}{7}$.\nQuelle analyse est la plus pertinente ?",
         [
@@ -914,7 +949,12 @@
         "Que peut-on dire de la parité de $p^2$, puis de celle de $p$ ?",
         "Écrivez $p = 2k$ et remplacez dans $p^2 = 2q^2$.",
         "$p^2 = 2q^2$ est pair. Si $p$ était impair, $p^2$ le serait aussi ; donc $p$ est pair : $p = 2k$. Alors $4k^2 = 2q^2$, soit $q^2 = 2k^2$ : $q^2$ est pair, donc $q$ aussi. $p$ et $q$ sont divisibles par $2$, ce qui contredit l'irréductibilité : **$\\sqrt{2}$ est irrationnel**.\nLes autres raisonnements échouent. Écrire « $p = 2q$ » n'est pas justifié : $p$ est pair, mais rien ne dit qu'il vaut le double de $q$. « $p$ pair et $q$ impair » n'est pas une contradiction : c'est possible pour une fraction irréductible. Enfin, écrire $p = \\sqrt{2}\\,q$, c'est seulement répéter l'hypothèse.",
-        'Raisonner'),
+        'Raisonner', [
+          '',
+          "« $p$ est pair » signifie que $p$ est le double d'un certain entier. Rien ne dit que cet entier est $q$.",
+          "La fraction est irréductible et $p$ est pair, donc $q$ est impair : c'est vrai, mais où est la contradiction ? Il faut encore exploiter $p^2 = 2q^2$ pour étudier $q$.",
+          "Retrouver l'hypothèse de départ ne prouve rien : le raisonnement tourne en rond. Cherchez plutôt ce que $p^2 = 2q^2$ dit de la parité de $p$."
+        ]),
       Q('crpe-03', 17, 3, 'Rationnel ou irrationnel ? (voie bac+5)',
         "Lequel de ces nombres est irrationnel ?",
         ["$\\sqrt{50}$", "$\\sqrt{49}$", "$\\sqrt{\\dfrac{9}{4}}$", "$\\sqrt{8} \\times \\sqrt{2}$"], 0,
@@ -949,7 +989,12 @@
         "Rappel : $2^{10} = 1\\,024$, un peu plus que $10^3$.",
         "Écrivez $2^{30} = 8^{10}$ et $3^{20} = 9^{10}$.",
         "$2^{30} = (2^{10})^3 = 1\\,024^3 > 1\\,000^3 = 10^9$.\n$2^{30} = (2^3)^{10} = 8^{10} < 9^{10} = (3^2)^{10} = 3^{20}$.\nDonc **$10^9 < 2^{30} < 3^{20}$**.",
-        'Raisonner'),
+        'Raisonner', [
+          '',
+          "Vous placez $2^{30}$ avant $10^9$. Comparez $2^{10}$ et $10^3$, puis élevez au cube.",
+          "Le plus grand exposant ne donne pas toujours le plus grand nombre. Écrivez $2^{30}$ et $3^{20}$ avec le même exposant, $10$, avant de comparer.",
+          "Vérifiez la place de $10^9$ : comparez $2^{10}$ et $10^3$, puis élevez au cube."
+        ]),
       Q('crpe-03', 12, 3, "Erreur d'élève : soustraire un relatif",
         "Un élève écrit : $-7 - (-3) = -10$.\nQuelle analyse est correcte ?",
         [
@@ -987,7 +1032,12 @@
         "Testez l'affirmation avec un nombre négatif.",
         "Calculez $\\sqrt{(-3)^2}$ en commençant par le carré.",
         "$(-3)^2 = 9$ et $\\sqrt{9} = 3 \\neq -3$. **L'affirmation est fausse** : pour tout réel $a$, $\\sqrt{a^2} = |a|$, qui ne vaut $a$ que si $a \\geq 0$.",
-        'Raisonner')
+        'Raisonner', [
+          '',
+          "C'est juste pour un nombre positif. Faites le calcul avec un nombre négatif : une racine carrée peut-elle être négative ?",
+          "Être entier n'est pas ce qui compte. Essayez avec l'entier $-2$, puis avec $0{,}5$.",
+          "On calcule d'abord $a^2$, puis la racine. Quel est le signe d'un carré, même si $a$ est négatif ?"
+        ])
     ],
     'crpe-04': [
       X('crpe-04', 18, 3, 'Signe d\'un produit (voie bac+5)',
@@ -1158,7 +1208,12 @@
         "Testez avec une fonction affine qui n'est pas linéaire.",
         "Un seul contre-exemple suffit à prouver qu'une affirmation générale est fausse.",
         "Avec $f(x) = x + 1$ : $f(2) = 3$ alors que $f(1) + f(1) = 4$. L'affirmation est **fausse** ; l'égalité n'est vraie pour tous $a$, $b$ que si $f$ est linéaire, c'est-à-dire si $f(x) = mx + p$ avec $p = 0$.",
-        'Raisonner')
+        'Raisonner', [
+          '',
+          "Cette propriété est celle des fonctions linéaires, $x \\mapsto mx$. Que devient-elle quand on ajoute une ordonnée à l'origine non nulle ?",
+          "Une droite ne passe pas toujours par l'origine. Testez l'égalité avec $f(x) = 2x + 3$, pour $a = b = 0$.",
+          "Testez $a = b = 0$ avec $f(x) = 2x + 3$ : l'égalité est-elle vraie ? La condition ne porte pas sur $a$ et $b$."
+        ])
     ],
     'crpe-07': [
       X('crpe-07', 9, 3, 'Fréquence en pourcentage',
@@ -1400,7 +1455,12 @@
         "Quel côté serait l'hypoténuse si le triangle était rectangle ?",
         "Le plus grand côté mesure $8$ cm.",
         "Seul le plus grand côté peut être l'hypoténuse : $8^2 = 64$ et $5^2 + 6^2 = 61$. Comme $64 \\neq 61$, le triangle n'est pas rectangle (contraposée du théorème de Pythagore). La conclusion de l'élève est juste, mais par hasard.",
-        'Analyser une erreur'),
+        'Analyser une erreur', [
+          '',
+          "Comparez le carré du plus grand côté à la somme des carrés des deux autres : sont-ils égaux ?",
+          "Regardez quel côté l'élève a isolé : si un triangle est rectangle, lequel de ses trois côtés est l'hypoténuse ?",
+          "Une figure ne prouverait rien, et les trois longueurs suffisent. Quelle égalité faut-il tester ?"
+        ]),
       X('crpe-09', 13, 1, 'Angles opposés par le sommet',
         "Les droites $(AB)$ et $(CD)$ se coupent en $O$. On sait que $\\widehat{AOC} = 52°$.\nQuelle est la mesure, en degrés, de l'angle $\\widehat{BOD}$ ?",
         '52',
@@ -1562,7 +1622,12 @@
         "Tracez la diagonale $[AC]$ et appliquez le théorème de la droite des milieux dans les triangles $ABC$ et $ACD$.",
         "Dans le triangle $ABC$, $(IJ) \\parallel (AC)$. Que dire de $(LK)$ dans le triangle $ACD$ ?",
         "Dans le triangle $ABC$, $I$ et $J$ sont les milieux de $[AB]$ et $[BC]$, donc $(IJ) \\parallel (AC)$. Dans le triangle $ACD$, de même, $(LK) \\parallel (AC)$. Ainsi $(IJ) \\parallel (LK)$.\nAvec la diagonale $[BD]$ et les triangles $ABD$ et $BCD$ : $(IL) \\parallel (BD)$ et $(JK) \\parallel (BD)$, donc $(IL) \\parallel (JK)$.\nLes côtés opposés de $IJKL$ sont parallèles deux à deux : c'est **toujours un parallélogramme** (théorème de Varignon). Ce n'est pas toujours un rectangle : il faudrait par exemple que les diagonales de $ABCD$ soient perpendiculaires.",
-        'Raisonner'),
+        'Raisonner', [
+          '',
+          "Dessinez un quadrilatère quelconque et ses quatre milieux. Tracez ensuite une diagonale : que dit le théorème des milieux dans chacun des deux triangles ?",
+          "Les côtés de $IJKL$ sont parallèles aux diagonales de $ABCD$. Ces diagonales sont-elles toujours perpendiculaires ?",
+          "Aucune longueur n'est nécessaire : tracez la diagonale $[AC]$, puis appliquez le théorème des milieux dans $ABC$ et dans $ACD$."
+        ]),
       Q('crpe-09', 29, 4, "Erreur d'élève : médiane et médiatrice",
         "Pour tracer la médiane issue de $A$ d'un triangle $ABC$ tel que $AB \\neq AC$, un élève trace la perpendiculaire à $(BC)$ passant par le milieu de $[BC]$.\nQuelle analyse est correcte ?",
         [
@@ -1671,7 +1736,12 @@
         "Calculez d'abord les dimensions réelles de la chambre, puis son aire.",
         "Sur ce plan, $1$ cm représente $200$ cm, c'est-à-dire $2$ m.",
         "Dimensions réelles : $2{,}5 \\times 2 = 5$ m et $2 \\times 2 = 4$ m, donc l'aire réelle vaut $5 \\times 4 =$ **$20$ m²**.\nL'élève multiplie l'aire du plan par $200$ alors que chacune des deux dimensions est multipliée par $200$ : l'aire est multipliée par $200^2 = 40\\,000$ ($5 \\times 40\\,000 = 200\\,000$ cm² $= 20$ m²). L'échelle est un rapport de **longueurs**.",
-        'Analyser une erreur'),
+        'Analyser une erreur', [
+          '',
+          "$0{,}1$ m², c'est moins que deux feuilles A4 : ce résultat est invraisemblable pour une chambre. À quelles grandeurs l'échelle s'applique-t-elle directement ?",
+          "Quand les longueurs sont multipliées par $200$, une aire l'est par $200 \\times 200$, et non par $2 \\times 200$. Contrôlez en calculant d'abord les dimensions réelles.",
+          "L'échelle donne les dimensions réelles de la chambre. Une fois la longueur et la largeur connues, que peut-on calculer ?"
+        ]),
       X('crpe-05', 15, 3, 'Sirop dilué',
         "Sur une bouteille de sirop, on lit : « $1$ volume de sirop pour $7$ volumes d'eau ».\nQuel volume de sirop, en cL, faut-il pour préparer $2$ L de boisson ?",
         '25',
@@ -1723,7 +1793,12 @@
         "Identifiez, pour chaque élève, la relation qu'il établit entre les quantités de stylos.",
         "L'élève C calcule d'abord le prix de $10$ stylos, puis il additionne deux prix.",
         "• A multiplie la quantité et le prix par $3$ : **propriété multiplicative de linéarité** ($f(3x) = 3f(x)$).\n• B calcule le prix d'un stylo : **passage à l'unité** (règle de trois).\n• C obtient $10$ stylos en doublant $5$ (linéarité multiplicative), puis utilise $f(10 + 5) = f(10) + f(5)$ : **propriété additive de linéarité**.\nLes trois procédures sont correctes ; les distinguer aide à choisir les nombres d'un problème pour favoriser l'une ou l'autre.",
-        'Analyser une production'),
+        'Analyser une production', [
+          '',
+          "L'élève A ne calcule pas le prix d'un stylo : quel lien utilise-t-il entre $5$ et $15$ ? Et C trouve le bon prix : sur quoi s'appuie son raisonnement ?",
+          "B passe par le prix d'un stylo, A n'en a pas besoin. Quant à C, il ajoute les prix quand il ajoute les nombres de stylos : est-ce incorrect ?",
+          "Un même problème peut se résoudre de plusieurs façons. Appliquez les idées de A et de C à $20$ stylos : donnent-elles encore le bon prix ?"
+        ]),
       X('crpe-05', 21, 3, 'Mélange selon un ratio',
         "Pour préparer un enduit, on mélange du sable et du ciment dans le ratio $5 : 2$ (masse de sable : masse de ciment). On veut obtenir $28$ kg d'enduit.\nQuelle masse de sable, en kilogrammes, faut-il ?",
         '20',
@@ -1789,7 +1864,12 @@
         "Calculez $f(1{,}5)$ et comparez à la valeur lue.",
         "La valeur lue correspond à l'ordonnée du milieu d'un segment du tracé : lequel ?",
         "$f(1{,}5) = 1{,}5^2 = 2{,}25$. Les points sont justes, mais la courbe n'est pas une ligne brisée : entre $1$ et $2$, elle passe sous le segment joignant $(1 ; 1)$ à $(2 ; 4)$. La valeur $2{,}5$ est l'ordonnée du milieu de ce segment (moyenne de $1$ et $4$).\nRemédiation : placer davantage de points, par exemple d'abscisses $0{,}5$ et $1{,}5$, puis tracer une courbe régulière.",
-        'Analyser une erreur')
+        'Analyser une erreur', [
+          '',
+          "Calculez $1{,}5 \\times 1{,}5$ et comparez avec la valeur lue par l'élève.",
+          "Il part bien de $x = 1{,}5$ et lit une ordonnée : cette démarche est la bonne. C'est le tracé lui-même qu'il faut examiner.",
+          "Ce calcul double $1{,}5$ au lieu de l'élever au carré : $x^2$ signifie $x \\times x$."
+        ])
     ],
     'crpe-08': [
       X('crpe-08', 26, 4, 'Remplir un réservoir cylindrique',
@@ -2041,7 +2121,12 @@
         "Avant d'appliquer la relation de Chasles, comparez l'extrémité du premier vecteur et l'origine du second.",
         "Remplacez $\\overrightarrow{AC}$ par un vecteur égal d'origine $B$.",
         "Soit $D$ le point tel que $\\overrightarrow{BD} = \\overrightarrow{AC}$ : $ABDC$ est un parallélogramme et $\\overrightarrow{AB} + \\overrightarrow{AC} = \\overrightarrow{AB} + \\overrightarrow{BD} = \\overrightarrow{AD}$.\nOr $\\overrightarrow{BC} = \\overrightarrow{BA} + \\overrightarrow{AC}$, qui est différent de $\\overrightarrow{AD}$ puisque $\\overrightarrow{AB} \\neq \\vec{0}$. L'élève applique la relation de Chasles aux lettres, sans vérifier que les vecteurs s'enchaînent.",
-        'Analyser une erreur'),
+        'Analyser une erreur', [
+          '',
+          "Dans la relation de Chasles, le second vecteur part du point où arrive le premier. Où arrive $\\overrightarrow{AB}$, et d'où part $\\overrightarrow{AC}$ ?",
+          "On peut additionner deux vecteurs quelconques. Pensez à deux déplacements successifs dans des directions différentes.",
+          "La somme n'est nulle que si les deux vecteurs sont opposés. Est-ce possible quand $A$, $B$ et $C$ ne sont pas alignés ?"
+        ]),
       Q('crpe-10', 27, 3, 'Reconnaître un rectangle',
         "$ABCD$ est un quadrilatère non croisé. Quelle information suffit à prouver que c'est un rectangle ?",
         [
@@ -2189,7 +2274,12 @@
         "Cherchez deux triangles dont $[BN]$ et $[CM]$ sont des côtés, puis comparez-les.",
         "Dans les triangles $ABN$ et $ACM$, repérez un angle égal compris entre deux côtés égaux.",
         "Dans les triangles $ABN$ et $ACM$ : $AB = AC$ (triangle isocèle en $A$), $AN = AM$ (énoncé), et l'angle $\\widehat{A}$ est le même. Un angle égal compris entre deux côtés égaux deux à deux : **les triangles sont égaux**, donc leurs troisièmes côtés aussi : $BN = CM$.\nDes angles égaux ne suffiraient pas : ils donnent des triangles semblables. Une mesure ne démontre rien. Enfin, rien ne dit que $M$ et $N$ sont des milieux.",
-        'Raisonner')
+        'Raisonner', [
+          '',
+          "Des triangles qui ont les mêmes angles sont semblables, mais pas forcément égaux : il faut aussi connaître au moins une égalité de longueurs.",
+          "Une mesure sur une figure donne une idée, jamais une preuve : elle est approchée et ne vaut que pour ce dessin.",
+          "L'énoncé dit seulement que $AM = AN$ : $M$ peut être ailleurs qu'au milieu de $[AB]$. Utilisez uniquement les données."
+        ])
     ],
     'crpe-11': [
       Q('crpe-11', 13, 4, 'Corriger un script qui calcule une somme',
@@ -2203,7 +2293,12 @@
         "Faites un tableau avec les valeurs de $n$ et de $s$ après chaque passage.",
         "La condition est testée avant chaque passage : que se passe-t-il quand $n$ vaut $5$ ?",
         "Tableau de $(n ; s)$ : $(1 ; 0)$, $(2 ; 1)$, $(3 ; 3)$, $(4 ; 6)$, $(5 ; 10)$. Quand $n$ vaut $5$, la boucle s'arrête **avant** d'ajouter $5$.\nAvec la condition **$n > 5$**, on fait un passage de plus : $(6 ; 15)$. Le résultat est $15$.\nLes autres corrections échouent : s'arrêter à $n = 4$ donne $6$, partir de $s = 1$ donne $11$, et échanger les deux instructions donne $2 + 3 + 4 + 5 = 14$.",
-        'Analyser une erreur')
+        'Analyser une erreur', [
+          '',
+          "Suivez la boucle pas à pas : avec $n = 4$, elle s'arrête encore plus tôt. Quels nombres sont alors ajoutés à $s$ ?",
+          "Le total passerait de $10$ à $11$ : ce n'est pas la somme attendue. Quel nombre manque dans l'addition ?",
+          "En ajoutant d'abord $1$ à $n$, on additionne $2$, $3$, $4$ et $5$ : quel nombre manque alors ?"
+        ])
     ]
   };
   Object.keys(ADD_M4).forEach(k => { EX[k] = (EX[k] || []).concat(ADD_M4[k]); });

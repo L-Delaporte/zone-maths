@@ -135,6 +135,8 @@ normOption(s) {
 return String(s).replace(/\s+/g, '').replace(/\\[,;!:]/g, '');
 },
 makeMcq(chapterId, tier, title, skill, statement, correctAnswer, distractors, hint1, hint2, solution) {
+const mots = new Map();
+distractors = (distractors || []).map((d) => { if (!Array.isArray(d)) return d; if (d[1] && !mots.has(d[0])) mots.set(d[0], d[1]); return d[0]; });
 const seen = new Set([U.normOption(correctAnswer)]);
 const cVal = U.numValue(correctAnswer);
 const ok = (d) => {
@@ -179,7 +181,9 @@ offset++;
 }
 const picked = U.shuffleArray(unique).slice(0, 3);
 const allOptions = U.shuffleArray([correctAnswer, ...picked]);
+const fautes = picked.filter((o) => mots.has(o)).map((o) => ({ a: o, m: mots.get(o) }));
 return {
+...(fautes.length ? { fautes } : {}),
 id: `${chapterId}-gen-${Date.now()}-${Math.floor(Math.random() * 100000)}`,
 chapterId,
 tier,
@@ -505,4 +509,4 @@ exo.answer = options[exo.correctIndex];
 return exo;
 }
 });
-(window.MathsCommuns = window.MathsCommuns || {})["L1"] = "c3305a";
+(window.MathsCommuns = window.MathsCommuns || {})["L1"] = "93d97c";

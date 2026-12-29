@@ -805,6 +805,29 @@ car $t \mapsto -q(t)t$ est continue, positive et non identiquement nulle sur $[0
   ];
 
   (window.MATHS_COURSES = window.MATHS_COURSES || {})[id] = COURSE;
+  // ----- Explication de chaque choix faux, dans l'ordre des options (la première est la bonne) -----
+  const POURQUOI = {
+    3: [
+      r`Un foyer stable demande une trace strictement négative. Que vaut la trace ici ?`,
+      r`Un col demande un déterminant strictement négatif. Que vaut le déterminant ici ?`,
+      r`Un nœud demande des valeurs propres réelles. Quel est le signe du discriminant du polynôme caractéristique ?`
+    ],
+    6: [
+      r`La fonction $\tan$ est solution de cette équation : est-elle définie sur $\mathbb{R}$ ?`,
+      r`La fonction $t \mapsto -\ln(-t)$ est solution de cette équation : peut-on la prolonger au-delà de $0$ ?`,
+      r`Les solutions issues de $[0 ; 1]$ sont définies sur $\mathbb{R}$, mais que devient celle qui vérifie $x(0) = 2$ ?`
+    ],
+    11: [
+      r`Calculez les valeurs propres du linéarisé $x' = y$, $y' = -x$ : quelle est leur partie réelle ?`,
+      r`Quand le linéarisé est un centre, il ne permet pas de conclure : ce sont les termes $-x^3$ et $-y^3$ qui décident. Dérivez $x^2 + y^2$ le long d'une solution.`,
+      r`Une partie réelle nulle ne permet pas de conclure à l'instabilité : il en faudrait une strictement positive.`
+    ]
+  };
+  EXERCISES.forEach((e) => {
+    const m = POURQUOI[+e.id.slice(id.length + 1)];
+    if (m) e.explanations = ['', ...m];
+  });
+
   (window.MATHS_EXERCISES = window.MATHS_EXERCISES || {})[id] = EXERCISES;
   (window.MATHS_DS_BANK = window.MATHS_DS_BANK || {})[id] = DS;
 })();

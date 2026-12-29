@@ -961,6 +961,29 @@ Les produits calculés sont exacts, et les comptages confirment la formule $D(3\
   ];
 
   (window.MATHS_COURSES = window.MATHS_COURSES || {})[id] = COURSE;
+  // ----- Explication de chaque choix faux, dans l'ordre des options (la première est la bonne) -----
+  const POURQUOI = {
+    3: [
+      r`Sur $\mathbb{F}_2$, $X^2 + 1 = (X + 1)^2$ : que dire de la classe de $X + 1$ dans le quotient ?`,
+      r`Dans cet anneau, $2 \times 2 = 0$ : est-ce possible dans un corps ?`,
+      r`Dans cet anneau, calculez $(1, 0) \times (0, 1)$ : est-ce possible dans un corps ?`
+    ],
+    6: [
+      r`Testez avec $t = 1$, qui donne le point $(2 ; 0)$ : ses coordonnées vérifient-elles cette équation ?`,
+      r`Vous avez échangé les rôles de $x + y$ et de $x - y$ : lequel des deux est du premier degré en $t$ ? Contrôlez avec $t = 2$.`,
+      r`Testez avec $t = 1$, qui donne le point $(2 ; 0)$ : ses coordonnées vérifient-elles cette équation ?`
+    ],
+    12: [
+      r`Il y a bien deux fois plus de produits, mais que devient le coût de chacun quand les nombres ont deux fois plus de chiffres ?`,
+      r`L'attaque essaie les facteurs jusqu'à $\sqrt n$, qui est de l'ordre de $2^{N/2}$. Que devient ce nombre quand $N$ double ?`,
+      r`Vous avez échangé les deux croissances : laquelle dépend de $N$ comme une puissance, laquelle comme une exponentielle ?`
+    ]
+  };
+  EXERCISES.forEach((e) => {
+    const m = POURQUOI[+e.id.slice(id.length + 1)];
+    if (m) e.explanations = ['', ...m];
+  });
+
   (window.MATHS_EXERCISES = window.MATHS_EXERCISES || {})[id] = EXERCISES;
   (window.MATHS_DS_BANK = window.MATHS_DS_BANK || {})[id] = DS;
 })();

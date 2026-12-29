@@ -39,7 +39,7 @@ return this.makeMcq(C, 2, 'Égalité de Parseval pour un polynôme trigonométri
 'Calculer une moyenne quadratique par Parseval',
 `Soit $f(x) = ${T.f}$. Calculer $M = \\frac{1}{2\\pi} \\int_{-\\pi}^{\\pi} f(x)^2 \\, dx$.`,
 `$M = ${ans}$`,
-[this.frac(T.al * T.al + T.be * T.be + T.ga * T.ga, 1), this.frac(T.al * T.al + T.be * T.be + T.ga * T.ga, 2), this.frac(2 * T.al * T.al + T.be * T.be + T.ga * T.ga, 1), this.frac((T.al + T.be + T.ga) ** 2, 1), this.frac(4 * T.al * T.al + T.be * T.be + T.ga * T.ga, 2), this.frac(T.be * T.be + T.ga * T.ga, 2), this.frac(2 * T.al * T.al + T.be * T.be + T.ga * T.ga, 4)].map((v) => `$M = ${v}$`),
+[[this.frac(T.al * T.al + T.be * T.be + T.ga * T.ga, 1), 'Les carrés ont été ajoutés sans coefficient : quelle est la valeur moyenne de $\\cos^2$ et de $\\sin^2$ sur une période ?'], [this.frac(T.al * T.al + T.be * T.be + T.ga * T.ga, 2), 'Le facteur $\\frac{1}{2}$ vient de la moyenne de $\\cos^2$ et de $\\sin^2$ : s\'applique-t-il aussi au terme constant ?'], [this.frac(2 * T.al * T.al + T.be * T.be + T.ga * T.ga, 1), 'C\'est $\\frac{1}{\\pi}\\int_{-\\pi}^{\\pi} f^2$ : relire le coefficient placé devant l\'intégrale.'], [this.frac((T.al + T.be + T.ga) ** 2, 1), 'Les coefficients ont été ajoutés avant d\'être élevés au carré : les produits croisés ont une intégrale nulle.'], [this.frac(4 * T.al * T.al + T.be * T.be + T.ga * T.ga, 2), 'Les termes en cosinus et en sinus sont justes, mais le carré moyen d\'une constante est simplement son carré.'], [this.frac(T.be * T.be + T.ga * T.ga, 2), 'Les termes en cosinus et en sinus sont justes, mais le terme constant de $f$ a été oublié.'], [this.frac(2 * T.al * T.al + T.be * T.be + T.ga * T.ga, 4), 'Une division par $2$ de trop : reprendre le carré moyen de chaque terme séparément.']].map(([v, m]) => [`$M = ${v}$`, m]),
 'Parseval, avec $a_0$ égal à la moyenne de $f$ : $\\frac{1}{2\\pi} \\int_{-\\pi}^{\\pi} f^2 = a_0^2 + \\frac{1}{2} \\sum_{n \\geq 1} (a_n^2 + b_n^2)$.',
 'La moyenne $a_0$ est le terme constant de $f$ ; les autres coefficients se lisent devant le cosinus et le sinus.',
 `Les fonctions $1$, $${T.ck}$, $${T.sm}$ sont orthogonales, de carrés moyens $1$, $\\frac{1}{2}$, $\\frac{1}{2}$. Donc $M = ${T.al * T.al ? `${T.al * T.al} + ` : ''}\\frac{${T.be * T.be} + ${T.ga * T.ga}}{2} = ${ans}$.`);
@@ -56,24 +56,24 @@ let sol;
 if (fam === 0) {
 fx = this.coefStr(a, 'x'); name = `b_{${n}}`;
 ans = this.frac(2 * a * (n % 2 ? 1 : -1), n);
-wrong = [this.frac(-2 * a * (n % 2 ? 1 : -1), n), this.frac(a * (n % 2 ? 1 : -1), n), this.frac(2 * a, n * n), '0'];
+wrong = [[this.frac(-2 * a * (n % 2 ? 1 : -1), n), 'La valeur est bonne au signe près : l\'intégration par parties fait apparaître $-\\cos(n\\pi)$, avec $\\cos(n\\pi) = (-1)^n$.'], [this.frac(a * (n % 2 ? 1 : -1), n), 'Il manque un facteur $2$ : la fonction $f(x)\\sin(nx)$ est paire, l\'intégrale sur $[-\\pi ; \\pi]$ est le double de celle sur $[0 ; \\pi]$.'], [this.frac(2 * a, n * n), 'Une seule intégration par parties suffit ici : elle ne fait apparaître $n$ qu\'une fois au dénominateur du terme restant.'], ['0', 'La fonction est impaire : ce sont les coefficients devant les cosinus qui sont nuls, pas ceux devant les sinus.']];
 sol = `$f$ est impaire donc $a_n = 0$, et une intégration par parties donne $b_n = \\frac{2}{\\pi}\\int_0^{\\pi} ${fx}\\sin(nx)\\,dx = \\frac{${2 * a}(-1)^{n+1}}{n}$. Pour $n = ${n}$ : $b_{${n}} = ${ans}$.`;
 } else if (fam === 1) {
 fx = a === 1 ? '|x|' : `${a}|x|`; name = `a_{${n}}`;
 ans = n % 2 ? this._L3fs(-4 * a, n * n, '', '\\pi') : '0';
-wrong = [this._L3fs(4 * a, n * n, '', '\\pi'), this._L3fs(-2 * a, n * n, '', '\\pi'), this._L3fs(-4 * a, n, '', '\\pi'), n % 2 ? '0' : this._L3fs(-4 * a, n * n, '', '\\pi'), this._L3fs(-4 * a, n * n)];
+wrong = [[this._L3fs(4 * a, n * n, '', '\\pi'), n % 2 && 'La valeur est bonne au signe près : l\'intégration par parties fait apparaître $\\cos(n\\pi) - \\cos(0)$.'], [this._L3fs(-2 * a, n * n, '', '\\pi'), n % 2 && 'Il manque un facteur $2$ : que vaut $\\cos(n\\pi) - \\cos(0)$ quand $n$ est impair ?'], [this._L3fs(-4 * a, n, '', '\\pi'), n % 2 && 'Deux primitives successives, celles de $\\cos(nx)$ puis de $\\sin(nx)$, apportent chacune un facteur $\\frac{1}{n}$.'], n % 2 ? ['0', 'La fonction est paire : ce sont les coefficients devant les sinus qui sont tous nuls. Et $\\cos(n\\pi) - \\cos(0)$ est-il nul pour $n$ impair ?'] : [this._L3fs(-4 * a, n * n, '', '\\pi'), 0], [this._L3fs(-4 * a, n * n), n % 2 && 'Le facteur $\\frac{1}{\\pi}$ placé devant l\'intégrale a disparu.']].map(([w, m]) => [w, m || 'Ici $n$ est pair : que vaut alors $\\cos(n\\pi) - \\cos(0)$, qui apparaît en facteur après l\'intégration par parties ?']);
 sol = `$f$ est paire donc $b_n = 0$ et $a_n = \\frac{2}{\\pi}\\int_0^{\\pi} ${a === 1 ? '' : a}x\\cos(nx)\\,dx = \\frac{${2 * a}((-1)^n - 1)}{\\pi n^2}$, qui vaut $0$ pour $n$ pair et $-\\frac{${4 * a}}{\\pi n^2}$ pour $n$ impair. Pour $n = ${n}$ : $a_{${n}} = ${ans}$.`;
 } else {
 fx = this.coefStr(a, 'x^2'); name = `a_{${n}}`;
 ans = this.frac(4 * a * (n % 2 ? -1 : 1), n * n);
-wrong = [this.frac(-4 * a * (n % 2 ? -1 : 1), n * n), this.frac(2 * a * (n % 2 ? -1 : 1), n * n), this.frac(4 * a * (n % 2 ? -1 : 1), n), '0'];
+wrong = [[this.frac(-4 * a * (n % 2 ? -1 : 1), n * n), 'La valeur est bonne au signe près : elle est du signe de $\\cos(n\\pi) = (-1)^n$.'], [this.frac(2 * a * (n % 2 ? -1 : 1), n * n), 'Il manque un facteur $2$ : la dérivée de $x^2$ en apporte un, le doublement de l\'intégrale sur $[0 ; \\pi]$ en apporte un autre.'], [this.frac(4 * a * (n % 2 ? -1 : 1), n), 'Il faut deux intégrations par parties : chacune apporte un facteur $\\frac{1}{n}$.'], ['0', 'La fonction est paire : ce sont les coefficients devant les sinus qui sont nuls, pas ceux devant les cosinus.']];
 sol = `$f$ est paire donc $b_n = 0$, et deux intégrations par parties donnent $a_n = \\frac{2}{\\pi}\\int_0^{\\pi} ${fx}\\cos(nx)\\,dx = \\frac{${4 * a}(-1)^n}{n^2}$. Pour $n = ${n}$ : $a_{${n}} = ${ans}$.`;
 }
 return this.makeMcq(C, 3, 'Coefficients de Fourier d\'une fonction usuelle',
 'Calculer des coefficients de Fourier par parité et intégration par parties',
 `Soit $f$ la fonction $2\\pi$-périodique définie par $f(x) = ${fx}$ sur $]-\\pi ; \\pi]$. ${conv} Que vaut $${name}$ ?`,
 `$${name} = ${ans}$`,
-wrong.map((w) => `$${name} = ${w}$`),
+wrong.map(([w, m]) => [`$${name} = ${w}$`, m]),
 'Exploite la parité de $f$ pour savoir quels coefficients sont nuls.',
 'Intègre par parties sur $[0 ; \\pi]$.',
 sol);
@@ -211,7 +211,7 @@ return this.makeMcq('L3-FOU', 1, 'Valeur moyenne d\'un polynôme trigonométriqu
 'Calculer le coefficient $a_0 = \\frac{1}{2\\pi}\\int_{-\\pi}^{\\pi} f$',
 `Calculer la valeur moyenne $a_0 = \\frac{1}{2\\pi}\\int_{-\\pi}^{\\pi} f(x) \\, dx$ de $f(x) = \\left(${this.poly([[a, ''], [b, `\\cos(${k === 1 ? '' : k}x)`]])}\\right)^2$.`,
 `$a_0 = ${ans}$`,
-[this.frac(a * a + b * b, 1), String(a * a), this.frac(a * a + b * b, 2), this.frac((a + b) ** 2, 1)].filter((x) => x !== ans).map((x) => `$a_0 = ${x}$`),
+[[this.frac(a * a + b * b, 1), 'La moyenne de $\\cos^2$ sur une période n\'est pas égale à $1$ : linéariser ce carré.'], [String(a * a), 'La moyenne du cosinus est nulle, mais pas celle de son carré : le terme en $\\cos^2$ contribue aussi.'], [this.frac(a * a + b * b, 2), 'Le facteur $\\frac{1}{2}$ ne porte que sur le terme en $\\cos^2$ : une constante est égale à sa propre moyenne.'], [this.frac((a + b) ** 2, 1), 'C\'est $f(0)$, une valeur particulière de la fonction, et non sa moyenne.'], [a === 0 ? this.frac(b * b, 4) : null, 'Un facteur $\\frac{1}{2}$ est compté en trop : la linéarisation de $\\cos^2$ ne le fait apparaître qu\'une fois.']].filter(([x]) => x !== null && x !== ans).map(([x, m]) => [`$a_0 = ${x}$`, m]),
 'Développe le carré et linéarise $\\cos^2$.',
 '$\\cos^2 u = \\frac{1 + \\cos(2u)}{2}$, et la moyenne de $\\cos(mx)$ ($m \\neq 0$) sur une période est nulle.',
 `$f(x) = ${this.poly([[a * a, ''], [2 * a * b, `\\cos(${k === 1 ? '' : k}x)`], [this.frac(b * b, 2), ''], [this.frac(b * b, 2), `\\cos(${2 * k}x)`]])}$ : la valeur moyenne est $${a * a} + ${this.frac(b * b, 2)} = ${ans}$.`
@@ -225,7 +225,7 @@ const T = (u, v) => `$(${coef}_1 ; ${coef}_3) = ${this._L23_tup([u, v])}$`;
 return this._L23_mcq('L3-FOU', 2, 'Coefficients de Fourier par linéarisation',
 'Linéariser une puissance de $\\cos$ ou $\\sin$',
 `Soit $f(x) = ${this.coefStr(c, `\\${fn}^3 x`)}$. Ses seuls coefficients de Fourier non nuls sont $${coef}_1$ et $${coef}_3$. Donner $(${coef}_1 ; ${coef}_3)$.`,
-T(c1, c3), [T(c3, c1), T(this.frac(c, 2), this.frac(c, 2)), T(c1, this.frac(-(fn === 'cos' ? 1 : -1) * c, 4)), T(c, 0)].filter((x) => x !== T(c1, c3)),
+T(c1, c3), [[T(c3, c1), 'Les deux coefficients sont échangés : l\'indice $3$ désigne le terme de fréquence triple.'], [T(this.frac(c, 2), this.frac(c, 2)), 'Les coefficients $\\frac{1}{2}$ viennent de la linéarisation d\'un carré. Ici, la puissance est un cube.'], [T(c1, this.frac(-(fn === 'cos' ? 1 : -1) * c, 4)), 'Le signe du terme de fréquence triple est à revoir : les signes ne sont pas disposés de la même façon pour le cosinus et pour le sinus.'], [T(c, 0), 'Un cube n\'est pas proportionnel à la fonction elle-même : sa linéarisation contient aussi un terme de fréquence triple.']],
 fn === 'cos' ? 'Utilise $\\cos(3x) = 4\\cos^3 x - 3\\cos x$.' : 'Utilise $\\sin(3x) = 3\\sin x - 4\\sin^3 x$.',
 'Par unicité des coefficients d\'un polynôme trigonométrique, il suffit d\'identifier.',
 `${fn === 'cos' ? '$\\cos^3 x = \\frac{3}{4}\\cos x + \\frac{1}{4}\\cos(3x)$' : '$\\sin^3 x = \\frac{3}{4}\\sin x - \\frac{1}{4}\\sin(3x)$'}, donc $(${coef}_1 ; ${coef}_3) = ${this._L23_tup([c1, c3])}$.`,
@@ -361,7 +361,10 @@ const u = right + left;
 const expr = U.poly([[be < 0 ? '-' : 1, r`\frac{${U.coefStr(Math.abs(be), 'x')}}{\pi}`], [de, '']]);
 return ask(id, t, 'Valeur de la série de Fourier en un point de discontinuité', 'Appliquer le théorème de Dirichlet',
 r`Soit $f$ une fonction $2\pi$-périodique telle que $f(x) = ${al}$ sur $]-\pi ; 0[$ et $f(x) = ${expr}$ sur $]0 ; \pi[$. Vers quelle valeur sa série de Fourier converge-t-elle au point $${at0 ? '0' : r`\pi`}$ ?`,
-`$${F(u, 2)}$`, [`$${left}$`, `$${right}$`, `$${u}$`, `$${F(at0 ? al + be + de : al + de, 2)}$`],
+`$${F(u, 2)}$`, [[`$${left}$`, r`C'est la limite à gauche de $f$ en ce point. Quel rôle joue la limite à droite ?`],
+[`$${right}$`, r`C'est la limite à droite de $f$ en ce point. Quel rôle joue la limite à gauche ?`],
+[`$${u}$`, r`C'est la somme des limites à gauche et à droite. Que dit exactement le théorème de Dirichlet ?`],
+[`$${F(at0 ? al + be + de : al + de, 2)}$`, at0 ? r`C'est la valeur obtenue au point $\pi$ : l'énoncé demande celle en $0$.` : r`C'est la valeur obtenue au point $0$ : l'énoncé demande celle en $\pi$.`]],
 r`$f$ est de classe $\mathcal{C}^1$ par morceaux : la valeur éventuelle de $f$ au point considéré n'intervient pas.`,
 at0 ? r`Calculez les limites à gauche et à droite en $0$.` : r`Par périodicité, la limite à droite en $\pi$ est la limite à droite en $-\pi$.`,
 r`D'après le théorème de Dirichlet, la somme est la demi-somme des limites à gauche et à droite. ${at0 ? r`En $0$ : $f(0^-) = ${left}$ et $f(0^+) = ${right}$` : r`En $\pi$ : $f(\pi^-) = ${left}$ et $f(\pi^+) = f((-\pi)^+) = ${right}$`}. La limite est $\frac{${left} ${U.formatSign(right)}}{2} = ${F(u, 2)}$.`, inp(u, 2));
@@ -372,7 +375,10 @@ const sg = n % 2 ? -1 : 1;
 const u = even ? 4 * a * sg : -2 * b * sg, d = even ? n * n : n;
 return ask(id, t, 'Coefficient de Fourier d\'un trinôme', 'Calculer un coefficient de Fourier',
 r`Soit $f$ la fonction $2\pi$-périodique telle que $f(x) = ${U.polyX([a, b, k])}$ sur $]-\pi ; \pi]$. Calculez $${even ? 'a' : 'b'}_{${n}}(f) = \dfrac{1}{\pi}\displaystyle\int_{-\pi}^{\pi}f(x)${even ? r`\cos` : r`\sin`}(${n}x)\,dx$.`,
-`$${F(u, d)}$`, [`$${F(-u, d)}$`, `$${F(u, 2 * d)}$`, `$${F(even ? -2 * b * sg : 4 * a * sg, even ? n : n * n)}$`, `$${F(2 * u, d)}$`],
+`$${F(u, d)}$`, [[`$${F(-u, d)}$`, r`Reprenez les signes : $\cos(n\pi) = (-1)^n$, et chaque intégration par parties apporte aussi le sien.`],
+[`$${F(u, 2 * d)}$`, r`Par parité, l'intégrale sur $]-\pi ; \pi]$ est le double de celle sur $[0 ; \pi]$ : l'avez-vous compté ?`],
+[`$${F(even ? -2 * b * sg : 4 * a * sg, even ? n : n * n)}$`, even ? r`C'est le coefficient $b_{${n}}(f)$ : il vient de la partie impaire de $f$.` : r`C'est le coefficient $a_{${n}}(f)$ : il vient de la partie paire de $f$.`],
+[`$${F(2 * u, d)}$`, r`Il y a un facteur $2$ de trop : le doublement dû à la parité ne se compte qu'une fois.`]],
 even ? r`Seule la partie paire de $f$ contribue aux coefficients $a_n$.` : r`Seule la partie impaire de $f$ contribue aux coefficients $b_n$.`,
 even ? r`Il reste $\frac{2}{\pi}\int_0^\pi ${U.coefStr(a, 'x^2')}\cos(${n}x)\,dx$ : intégrez deux fois par parties.` : r`Il reste $\frac{2}{\pi}\int_0^\pi ${U.coefStr(b, 'x')}\sin(${n}x)\,dx$ : intégrez par parties.`,
 even ? r`Les termes $${U.coefStr(b, 'x')}$ et constant ne contribuent pas à $a_{${n}}$ (imparité pour l'un, orthogonalité pour l'autre). Deux intégrations par parties donnent $\frac{2}{\pi}\int_0^\pi x^2\cos(nx)\,dx = \frac{4(-1)^n}{n^2}$. Donc $a_{${n}}(f) = ${a} \times \frac{4 \times ${U.paren(sg)}}{${n * n}} = ${F(u, d)}$.`
@@ -468,17 +474,20 @@ const SKIPPED = {
 const VOUS_SURS = {
 fais: 'faites', refais: 'refaites', écris: 'écrivez', réécris: 'réécrivez', décris: 'décrivez', résous: 'résolvez', construis: 'construisez',
 reconnais: 'reconnaissez', soustrais: 'soustrayez', choisis: 'choisissez', descends: 'descendez', déduis: 'déduisez', réduis: 'réduisez',
-prends: 'prenez', mets: 'mettez', lis: 'lisez', retiens: 'retenez', dois: 'devez', peux: 'pouvez', obtiens: 'obtenez', tu: 'vous'
+prends: 'prenez', mets: 'mettez', lis: 'lisez', retiens: 'retenez', dois: 'devez', peux: 'pouvez', obtiens: 'obtenez', tu: 'vous',
+reprends: 'reprenez', relis: 'relisez', pars: 'partez', comprends: 'comprenez', vois: 'voyez', sais: 'savez', viens: 'venez', perds: 'perdez', remets: 'remettez', as: 'avez',
+ta: 'votre', ton: 'votre', tes: 'vos', toi: 'vous'
 };
 const VOUS_VERBES = Object.assign({
 essaie: 'essayez', complète: 'complétez', intègre: 'intégrez', procède: 'procédez', considère: 'considérez', sépare: 'séparez', repère: 'repérez'
 }, ...('calcule cherche commence développe utilise remplace décompose pose compte factorise divise multiplie identifie passe compare annule isole diagonalise '
 + 'étudie majore minore applique compose pense note exploite vérifie change élimine ajoute reporte trigonalise dérive additionne dresse teste regroupe '
-+ 'détermine traite regarde contrôle montre relie recommence oublie trouve simplifie').split(' ').map((v) => ({ [v]: `${v}z` })));
++ 'détermine traite regarde contrôle montre relie recommence oublie trouve simplifie recalcule recopie place garde évalue dessine trace résume rappelle distingue raisonne normalise').split(' ').map((v) => ({ [v]: `${v}z` })));
 const SUJETS = new Set('on il elle ils elles qui je nous vous ce cela ça'.split(' '));
 function vouvoyer(text) {
 const kept = [];
-const s = String(text).replace(/-tu(?!\p{L})/gu, '-vous').replace(/(^|[^\p{L}])as-vous/gu, '$1avez-vous').replace(/```[\s\S]*?```|`[^`\n]+`|\$\$[\s\S]+?\$\$|\$[^$]+?\$|<[^>]+>/g, (m) => `\uE000${kept.push(m) - 1}\uE001`);
+const s = String(text).replace(/-tu(?!\p{L})/gu, '-vous').replace(/(^|[^\p{L}])(as|es|\p{L}+es)-vous/giu, (m, a, v) => `${a}${/^as$/i.test(v) ? (v[0] === 'A' ? 'Avez' : 'avez') : /^es$/i.test(v) ? 'êtes' : v.replace(/es$/, 'ez')}-vous`)
+.replace(/(^|[^\p{L}])(tu (?:(?:ne|le|la|les|l'|n'|y|en) ?)*)(\p{L}+)es(?!\p{L})/giu, '$1$2$3ez').replace(/```[\s\S]*?```|`[^`\n]+`|\$\$[\s\S]+?\$\$|\$[^$]+?\$|<[^>]+>/g, (m) => `\uE000${kept.push(m) - 1}\uE001`);
 let start = true, link = 0, imperative = false, subject = false;
 const out = s.replace(/[\p{L}]+|\uE000\d+\uE001|[^\p{L}\uE000]+/gu, (tok) => {
 if (!/^\p{L}/u.test(tok)) {
@@ -510,6 +519,7 @@ const notation = NOTATIONS[chapterId];
 if (notation) {
 const conv = (x) => (typeof x === 'string' ? x.replace(/\$[^$]+\$/g, notation) : Array.isArray(x) ? x.map(conv) : x);
 ['statement', 'hint1', 'hint2', 'solution', 'answer', 'options', 'explanations'].forEach((k) => { if (q[k]) q[k] = conv(q[k]); });
+if (q.fautes) q.fautes = q.fautes.map((x) => ({ ...x, a: conv(x.a), m: conv(x.m) }));
 }
 ['statement', 'hint1', 'hint2', 'solution'].forEach((k) => {
 if (typeof q[k] !== 'string') return;
@@ -518,6 +528,7 @@ if (chapterId === 'agreg-08') {
 q[k] = q[k].replace(/\\,\{\}\^\{t\}\s*u/g, '\\,u^{\\mathsf T}').replace(/(signature[^.]{0,20}\(\d), (\d\))/gi, '$1 ; $2');
 }
 });
+if (q.fautes) q.fautes = q.fautes.map((x) => ({ ...x, m: vouvoyer(x.m) }));
 return q;
 }
 const STATIC_SHARE = { 1: 0.35, 2: 0.35, 3: 0.45, 4: 0.6 };
@@ -552,4 +563,4 @@ return api._agregGenerate(id, tier);
 });
 Object.assign(window.MathsGenerators, api);
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["agreg-19"] = "7a67ca";
+(window.MathsChapitres = window.MathsChapitres || {})["agreg-19"] = "a050aa";

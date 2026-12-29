@@ -10,11 +10,17 @@ do { p = this.randInt(-3, 3); q = this.randInt(-4, 4); r = this.randInt(-4, 4); 
 const num = 2 * p * (be ** 3 - al ** 3) + 3 * q * (be ** 2 - al ** 2) + 6 * r * (be - al);
 const f = this.polyX([p, q, r]);
 const F = this.poly([[this.frac(p, 3), 'x^3'], [this.frac(q, 2), 'x^2'], [r, 'x']]);
-return this.makeMcq('L2-RIE', 1, 'Intégrale d\'un polynôme',
+return this._mcqMots("Recalcule la primitive à chaque borne, en faisant attention aux signes et aux fractions.", 'L2-RIE', 1, 'Intégrale d\'un polynôme',
 'Utiliser le théorème fondamental de l\'analyse',
 `Calculer $I = \\int_{${al}}^{${be}} \\left(${f}\\right) dx$.`,
 `$I = ${this.frac(num, 6)}$`,
-[this.frac(-num, 6), this.frac(num, 3), this.frac(2 * p * (be ** 3 - al ** 3) + 6 * q * (be ** 2 - al ** 2) + 6 * r * (be - al), 6), this.frac(6 * p * (be ** 2 - al ** 2) + 6 * q * (be - al), 6), this.frac(num + 6, 6)].map((x) => `$I = ${x}$`),
+[
+[this.frac(-num, 6), "Les bornes ont été prises dans l'ordre inverse. Quelle valeur de la primitive vient en premier ?"],
+[this.frac(num + 4 * p * (be ** 3 - al ** 3), 6), "Vérifie la primitive du terme en $x^2$ : dérive-la pour retrouver l'intégrande. Une division manque."],
+[this.frac(2 * p * (be ** 3 - al ** 3) + 6 * q * (be ** 2 - al ** 2) + 6 * r * (be - al), 6), "Vérifie la primitive du terme en $x$ : dérive-la pour retrouver l'intégrande. Une division manque."],
+[this.frac(6 * p * (be ** 2 - al ** 2) + 6 * q * (be - al), 6), `C'est $f(${be}) - f(${al})$, avec la fonction à intégrer. Il faut d'abord en chercher une primitive.`],
+[this.frac(num + 6, 6), "La méthode est peut-être bonne : recalcule la primitive à chaque borne, en faisant attention aux signes et aux fractions."]
+].map(([x, m]) => [`$I = ${x}$`, m]),
 'Cherche une primitive $F$ de l\'intégrande.',
 'Intègre terme à terme : $x^k$ a pour primitive $\\frac{x^{k+1}}{k + 1}$.',
 `$I = F(${be}) - F(${al}) = ${this.frac(num, 6)}$ avec $F(x) = ${F}$.`
@@ -43,7 +49,13 @@ return this.makeMcq('L2-RIE', 2, "Intégrale d'une fonction en escalier",
 'Calculer l\'intégrale d\'une fonction en escalier',
 `Soit $f$ définie sur $[0 ; ${m}]$ par $f(x) = \\begin{cases} ${c[0]} & \\text{si } 0 \\leq x < ${a} \\\\ ${c[1]} & \\text{si } ${a} \\leq x < ${b} \\\\ ${c[2]} & \\text{si } ${b} \\leq x \\leq ${m} \\end{cases}$. Calculer $\\int_0^{${m}} f(x) \\, dx$.`,
 `$\\int_0^{${m}} f(x) \\, dx = ${val}$`,
-[c[0] + c[1] + c[2], c[0] * a + c[1] * b + c[2] * m, -val, val + c[1], m * (c[0] + c[1] + c[2])].map((x) => `$\\int_0^{${m}} f(x) \\, dx = ${x}$`),
+[
+[c[0] + c[1] + c[2], "Tu as additionné les trois valeurs de $f$. Il manque la longueur de chaque palier."],
+[c[0] * a + c[1] * b + c[2] * m, "Chaque valeur est multipliée par la borne droite de son palier. Quelle est la longueur de chaque palier ?"],
+[-val, "Vérifie les signes : un palier au-dessus de l'axe des abscisses compte positivement, un palier en dessous négativement."],
+[val + c[1], "Recalcule la longueur du palier du milieu : borne droite moins borne gauche."],
+[m * (c[0] + c[1] + c[2]), `Chaque valeur est multipliée par $${m}$, la longueur de tout l'intervalle. Quelle est la longueur de chaque palier ?`]
+].map(([x, msg]) => [`$\\int_0^{${m}} f(x) \\, dx = ${x}$`, msg]),
 'L\'intégrale d\'une fonction en escalier est la somme des (valeur × longueur) sur chaque palier.',
 `Les longueurs des paliers sont $${a}$, $${b - a}$ et $${m - b}$.`,
 `$\\int_0^{${m}} f = ${this.paren(c[0])} \\times ${a} + ${this.paren(c[1])} \\times ${b - a} + ${this.paren(c[2])} \\times ${m - b} = ${val}$.`
@@ -58,7 +70,7 @@ const lnPart = /^-?\d+$/.test(q) ? `\\ln ${q}` : `\\ln\\left(${q}\\right)`;
 return { s: `${c === 1 ? '' : `\\frac{1}{${c}}`}${lnPart}`, v: Math.log(u / v) / c };
 };
 const good = lnq(b, a + b, a);
-const cands = [lnq(1, a + b, a), lnq(a, a + b, a), lnq(b, a + b, b), { s: this.frac(1, a + b), v: 1 / (a + b) }, { s: `-${lnq(b, a + b, a).s}`, v: -good.v }];
+const cands = [{ ...lnq(1, a + b, a), m: `La dérivée de $x \\mapsto \\ln(${this.poly([[a, ''], [b, 'x']])})$ contient le coefficient de $x$ : un facteur manque pour que ce soit une primitive de $f$.` }, { ...lnq(a, a + b, a), m: `Le coefficient placé devant le logarithme se contrôle en dérivant : c'est le coefficient de $x$ dans $${this.poly([[a, ''], [b, 'x']])}$ qui intervient, pas le terme constant.` }, { ...lnq(b, a + b, b), m: `L'erreur est à la borne inférieure : que vaut $${this.poly([[a, ''], [b, 'x']])}$ en $x = 0$ ?` }, { s: this.frac(1, a + b), v: 1 / (a + b), m: `C'est la valeur de la fonction $f$ en $1$, comme si tous les termes étaient égaux au dernier. La somme tend vers l'intégrale de $f$ sur $[0 ; 1]$.` }, { s: `-${lnq(b, a + b, a).s}`, v: -good.v, m: `Tous les termes de la somme sont positifs : la limite peut-elle être négative ? Revoir l'ordre des bornes de l'intégrale.` }];
 const distr = [];
 for (const c of cands) if (Math.abs(c.v - good.v) > 1e-9 && !distr.some((d) => Math.abs(d.v - c.v) < 1e-9)) distr.push(c);
 const den = this.poly([[a, 'n'], [b, 'k']]);
@@ -67,7 +79,7 @@ return this.makeMcq('L2-RIE', 3, 'Somme de Riemann à faire apparaître',
 'Factoriser pour reconnaître une somme de Riemann',
 `Calculer $L = \\lim_{n \\to +\\infty} \\sum_{k=1}^{n} \\frac{1}{${den}}$.`,
 `$L = ${good.s}$`,
-distr.map((d) => `$L = ${d.s}$`),
+distr.map((d) => [`$L = ${d.s}$`, d.m]),
 'Factorise $n$ au dénominateur pour faire apparaître une somme de la forme $\\frac{1}{n} \\sum_{k=1}^{n} f\\left(\\frac{k}{n}\\right)$.',
 `Ici $\\frac{1}{${den}} = \\frac{1}{n} \\times \\frac{1}{${this.poly([[a, ''], [b, '\\frac{k}{n}']])}}$ : identifie la fonction $f$ et vérifie qu'elle est continue sur $[0 ; 1]$.`,
 `$\\sum_{k=1}^{n} \\frac{1}{${den}} = \\frac{1}{n} \\sum_{k=1}^{n} f\\left(\\frac{k}{n}\\right)$ avec $f(x) = \\frac{1}{${fx}}$, continue sur $[0 ; 1]$. Cette somme de Riemann tend vers $L = \\int_0^1 \\frac{dx}{${fx}} = \\left[${b === 1 ? '' : `\\frac{1}{${b}}`}\\ln(${fx})\\right]_0^1 = ${good.s}$.`
@@ -81,10 +93,10 @@ return this.makeMcq('L2-RIE', 4, 'Dérivée d\'une intégrale fonction de sa bor
 `Soit $F(x) = \\int_{${c0}}^{x^${k}} \\left(${g}\\right) dt$. Calculer $F'(x)$.`,
 ans,
 [
-`$F'(x) = ${this.poly([[1, this.pow('x', k * m)], [s, '']])}$`,
-`$F'(x) = ${this.poly([[k, this.pow('x', k * m)], [k * s, '']])}$`,
-`$F'(x) = ${this.poly([[1, this.pow('x', k * m + k - 1)], [s, this.pow('x', k - 1)]])}$`,
-`$F'(x) = ${this.poly([[k, this.pow('x', k * m + k - 1)], [s, this.pow('x', k - 1)]])}$`
+[`$F'(x) = ${this.poly([[1, this.pow('x', k * m)], [s, '']])}$`, `C'est la fonction intégrée, prise en $x^${k}$. La borne $x^${k}$ dépend elle-même de $x$ : sa dérivée doit intervenir aussi.`],
+[`$F'(x) = ${this.poly([[k, this.pow('x', k * m)], [k * s, '']])}$`, `Le facteur dû à la borne est la dérivée de $x^${k}$ : ce n'est pas la constante $${k}$.`],
+[`$F'(x) = ${this.poly([[1, this.pow('x', k * m + k - 1)], [s, this.pow('x', k - 1)]])}$`, `L'idée de la dérivée composée est là, mais la dérivée de $x^${k}$ est incomplète : l'exposant doit passer en facteur.`],
+[`$F'(x) = ${this.poly([[k, this.pow('x', k * m + k - 1)], [s, this.pow('x', k - 1)]])}$`, `La dérivée de la borne multiplie toute la fonction intégrée : ici, le facteur $${k}$ n'a pas été distribué sur le second terme.`]
 ],
 'Si $G$ est une primitive de $g$, alors $F(x) = G(x^' + k + ') - G(' + c0 + ')$.',
 `$F'(x) = ${this.coefStr(k, this.pow('x', k - 1))} \\, g(x^${k})$ où $g(t) = ${g}$.`,
@@ -107,7 +119,7 @@ return this.makeMcq('L2-RIE', 1, 'Valeur moyenne d\'une fonction',
 'Calculer $\\frac{1}{b - a}\\int_a^b f$',
 `Calculer la valeur moyenne $\\mu = \\frac{1}{${m}}\\int_0^{${m}} \\left(${f}\\right) dx$ de $f(x) = ${f}$ sur $[0 ; ${m}]$.`.replace('\\frac{1}{1}', ''),
 `$\\mu = ${ans}$`,
-[this.frac(al * m * m * m + 3 * be * m, 3), this.frac(al * m * m + be, 1), this.frac(al * m * m + 2 * be, 2), this.frac(-(al * m * m + 3 * be), 3)].map((x) => `$\\mu = ${x}$`),
+[[this.frac(al * m * m * m + 3 * be * m, 3), 'C\'est l\'intégrale elle-même : il reste à la diviser par la longueur de l\'intervalle.'], [this.frac(al * m * m + be, 1), 'C\'est la valeur de $f$ à la borne de droite, et non une moyenne sur tout l\'intervalle.'], [this.frac(al * m * m + 2 * be, 2), 'C\'est la moyenne des valeurs de $f$ aux deux bornes : elle ne suffit que pour une fonction affine.'], [this.frac(-(al * m * m + 3 * be), 3), 'Erreur de signe : l\'intégrale est $F(b) - F(a)$, dans cet ordre, où $F$ est une primitive de $f$.'], [this.frac(al * m * m, 3), 'Le terme constant de $f$ est oublié : il a aussi une valeur moyenne.']].map(([x, t]) => [`$\\mu = ${x}$`, t]),
 'La valeur moyenne de $f$ sur $[a ; b]$ est $\\frac{1}{b - a} \\int_a^b f(x) \\, dx$.',
 `Une primitive de $f$ est $F(x) = ${this.poly([[al / 3, 'x^3'], [be, 'x']])}$.`,
 `$\\int_0^{${m}} f = F(${m}) - F(0) = ${al / 3 * m ** 3 + be * m}$, donc $\\mu = \\frac{${al / 3 * m ** 3 + be * m}}{${m}} = ${ans}$.`.replace(`\\frac{${al / 3 * m ** 3 + be * m}}{1} = `, '')
@@ -122,7 +134,7 @@ return this.makeMcq('L2-RIE', 1, 'Somme de Riemann à gauche',
 'Calculer une somme de Riemann pour une subdivision régulière',
 `Calculer la somme de Riemann à gauche $R_{${n}} = \\frac{1}{${n}} \\sum_{k=0}^{${n - 1}} f\\left(\\frac{k}{${n}}\\right)$ de $f(x) = ${fx}$ sur $[0 ; 1]$.`,
 `$R_{${n}} = ${this.frac(S, den)}$`,
-[this.frac(S + n ** p, den), this.frac(1, p + 1), this.frac(S, n ** p), this.frac(S, den * n)].map((x) => `$R_{${n}} = ${x}$`),
+[[this.frac(S + n ** p, den), 'Le dernier point de la subdivision est compté, alors que la somme de Riemann à gauche s\'arrête juste avant.'], [this.frac(1, p + 1), 'C\'est la valeur exacte de l\'intégrale, dont la somme de Riemann n\'est qu\'une approximation.'], [this.frac(S, n ** p), 'C\'est la somme des valeurs de $f$ : il manque la largeur commune des rectangles.'], [this.frac(S, den * n), 'La largeur des rectangles est comptée deux fois.']].map(([x, m]) => [`$R_{${n}} = ${x}$`, m]),
 `La somme porte sur les points $\\frac{k}{${n}}$ pour $k = 0, \\dots, ${n - 1}$ : le point $1$ (obtenu pour $k = ${n}$) est exclu.`,
 p === 1 ? '$\\sum_{k=0}^{n-1} k = \\frac{n(n - 1)}{2}$.' : '$\\sum_{k=0}^{n-1} k^2 = \\frac{(n - 1)n(2n - 1)}{6}$.',
 `$R_{${n}} = \\frac{1}{${n ** (p + 1)}} \\sum_{k=0}^{${n - 1}} k${p === 1 ? '' : '^2'} = \\frac{${S}}{${den}} = ${this.frac(S, den)}$ (à comparer avec $\\int_0^1 ${fx} \\, dx = ${this.frac(1, p + 1)}$).`.replace(`\\frac{${S}}{${den}} = ${this.frac(S, den)}`, this.frac(S, den) === `\\frac{${S}}{${den}}` ? this.frac(S, den) : `\\frac{${S}}{${den}} = ${this.frac(S, den)}`)
@@ -138,7 +150,7 @@ return this.makeMcq('L2-RIE', 2, 'Intégrale de la partie entière',
 'Intégrer une fonction en escalier',
 `Calculer $I = \\int_{${a}}^{${up}} \\lfloor x \\rfloor \\, dx$, où $\\lfloor x \\rfloor$ désigne la partie entière de $x$.`,
 `$I = ${this.frac(num2, 2)}$`,
-[this.frac(num2 + 2 * (b - a), 2), this.frac(b * b - a * a, 2), this.frac(-num2, 2), this.frac(num2 + 1, 2)].map((x) => `$I = ${x}$`),
+[[this.frac(num2 + 2 * (b - a) + (half ? 1 : 0), 2), 'Sur $[k ; k + 1[$, la partie entière vaut $k$, l\'entier de gauche, et non $k + 1$.'], [half ? this.frac((2 * b + 1) ** 2 - 4 * a * a, 8) : this.frac(b * b - a * a, 2), 'C\'est l\'intégrale de la fonction $x \\mapsto x$ : la partie entière n\'a pas été prise en compte.'], [this.frac(-num2, 2), 'Erreur de signe : $\\lfloor x \\rfloor$ est négatif sur les intervalles situés avant $0$ et positif ou nul après.'], half ? [this.frac(num2 - b, 2), 'Le dernier morceau, de longueur $\\frac{1}{2}$, est oublié.'] : [this.frac(num2 + 2 * b, 2), 'Un terme est de trop : la valeur de $\\lfloor x \\rfloor$ à la borne supérieure ne porte sur aucun intervalle.'], half ? [this.frac(num2 + b, 2), 'Le dernier morceau n\'a que $\\frac{1}{2}$ pour longueur : sa contribution est à diviser par deux.'] : [this.frac(num2 - 2 * a, 2), 'Le premier intervalle est oublié : la fonction y est constante, égale à la borne inférieure.']].map(([x, m]) => [`$I = ${x}$`, m]),
 '$\\lfloor x \\rfloor$ est constante égale à $k$ sur chaque intervalle $[k ; k + 1[$ : c\'est une fonction en escalier.',
 `Découpe $[${a} ; ${up}]$ selon les entiers et ajoute les contributions (valeur × longueur).`,
 `$I = ${(() => { const s = `${Array.from({ length: b - a }, (_, i) => a + i).filter((x) => x !== 0).map((x) => this.paren(x)).join(' + ') || '0'}${half ? ` + ${this.paren(b)} \\times \\frac{1}{2}` : ''}`; return s === this.frac(num2, 2) ? s : `${s} = ${this.frac(num2, 2)}`; })()}$.`
@@ -281,7 +293,7 @@ const b = pick(banque);
 return qcm({
 title: 'Hypothèse manquante', skill: 'Repérer l\'hypothèse dont dépend un théorème',
 statement: `**On sait :** ${b.s}\n\n**On voudrait conclure :** ${b.c}\n\nIl manque une hypothèse. **Laquelle permet de conclure ?**`,
-options: b.h, hint1: indice, hint2: b.i || indice2, solution: `L'hypothèse à ajouter est : ${b.h[0]}\n\n${b.p}`
+options: b.h, explanations: b.f && ['', ...b.f], hint1: indice, hint2: b.i || indice2, solution: `L'hypothèse à ajouter est : ${b.h[0]}\n\n${b.p}`
 });
 };
 const INK = 'var(--text-main, #0f172a)', SOFT = 'var(--text-muted, #64748b)', BLUE = 'var(--fig-bleu, #2563eb)', RED = 'var(--fig-rouge, #dc2626)';
@@ -541,19 +553,44 @@ indice: 'Refais le calcul ligne par ligne. Dérive la primitive proposée pour l
 }, 'L2-RIE', 3);
 };
 const rieManque = () => manque([
-{ s: r`$f$ est continue sur $[a ; b]$ et $\int_a^b f = 0$.`, c: r`$f$ est nulle sur $[a ; b]$.`, h: [r`$f$ est positive sur $[a ; b]$.`, r`$f(a) = f(b) = 0$.`, r`$f$ est bornée.`, r`$f$ est dérivable.`], p: r`Une fonction continue, positive et d'intégrale nulle est nulle : une seule valeur strictement positive donnerait une aire strictement positive.
+{ s: r`$f$ est continue sur $[a ; b]$ et $\int_a^b f = 0$.`, c: r`$f$ est nulle sur $[a ; b]$.`, h: [r`$f$ est positive sur $[a ; b]$.`, r`$f(a) = f(b) = 0$.`, r`$f$ est bornée.`, r`$f$ est dérivable.`],
+f: [
+r`La fonction sinus sur $[0 ; 2\pi]$ est nulle aux deux bornes et son intégrale est nulle, sans être la fonction nulle.`,
+r`Une fonction continue sur un segment est toujours bornée : cela n'apporte rien.`,
+r`La fonction sinus sur $[0 ; 2\pi]$ est dérivable et son intégrale est nulle : les aires positives et négatives se compensent.`
+], p: r`Une fonction continue, positive et d'intégrale nulle est nulle : une seule valeur strictement positive donnerait une aire strictement positive.
 
 Les autres hypothèses ne suffisent pas : la fonction sinus sur $[0 ; 2\pi]$ les vérifie toutes, et son intégrale est nulle.` },
-{ s: r`$f$ est réglée et positive sur $[a ; b]$, et $\int_a^b f = 0$.`, c: r`$f$ est nulle sur $[a ; b]$.`, h: [r`$f$ est continue.`, r`$f$ est bornée.`, r`$f$ est en escalier.`, r`$f(a) = f(b) = 0$.`], p: r`C'est la continuité qui propage une valeur strictement positive à tout un petit intervalle.
+{ s: r`$f$ est réglée et positive sur $[a ; b]$, et $\int_a^b f = 0$.`, c: r`$f$ est nulle sur $[a ; b]$.`, h: [r`$f$ est continue.`, r`$f$ est bornée.`, r`$f$ est en escalier.`, r`$f(a) = f(b) = 0$.`],
+f: [
+r`Une fonction réglée est toujours bornée : cela n'apporte rien.`,
+r`Une fonction en escalier peut valoir $1$ en un seul point et $0$ ailleurs : son intégrale est nulle.`,
+r`Contrôler les bornes ne suffit pas : $f$ peut valoir $1$ au milieu du segment et $0$ partout ailleurs.`
+], p: r`C'est la continuité qui propage une valeur strictement positive à tout un petit intervalle.
 
 Les autres hypothèses ne suffisent pas : la fonction nulle partout, sauf en $\frac{a + b}{2}$ où elle vaut $1$, les vérifie toutes.` },
-{ s: r`$(f_n)$ est une suite de fonctions continues qui converge simplement vers $f$ continue sur $[a ; b]$.`, c: r`$\int_a^b f_n \to \int_a^b f$.`, h: [r`$\|f_n - f\|_\infty \to 0$.`, r`Les fonctions $f_n$ sont positives.`, r`Chaque fonction $f_n$ est bornée.`, r`$f_n(a) = f(a)$ et $f_n(b) = f(b)$ pour tout $n$.`], p: r`$\left|\int_a^b f_n - \int_a^b f\right| \le (b - a)\|f_n - f\|_\infty$ : la convergence uniforme suffit.
+{ s: r`$(f_n)$ est une suite de fonctions continues qui converge simplement vers $f$ continue sur $[a ; b]$.`, c: r`$\int_a^b f_n \to \int_a^b f$.`, h: [r`$\|f_n - f\|_\infty \to 0$.`, r`Les fonctions $f_n$ sont positives.`, r`Chaque fonction $f_n$ est bornée.`, r`$f_n(a) = f(a)$ et $f_n(b) = f(b)$ pour tout $n$.`],
+f: [
+r`Sur $[0 ; 1]$, $f_n(x) = n^2x(1 - x)^n$ est positive et converge simplement vers $0$, mais son intégrale tend vers $1$.`,
+r`Une fonction continue sur un segment est toujours bornée : cela n'apporte rien. Il faudrait un contrôle commun à toutes les $f_n$.`,
+r`Sur $[0 ; 1]$, $f_n(x) = n^2x(1 - x)^n$ est nulle aux deux bornes et converge simplement vers $0$, mais son intégrale tend vers $1$.`
+], p: r`$\left|\int_a^b f_n - \int_a^b f\right| \le (b - a)\|f_n - f\|_\infty$ : la convergence uniforme suffit.
 
 Les autres hypothèses ne suffisent pas : sur $[0 ; 1]$, $f_n(x) = n^2x(1 - x)^n$ converge simplement vers $0$ et les vérifie toutes, mais son intégrale tend vers $1$.` },
-{ s: r`$f$ est réglée sur $[a ; b]$, $F(x) = \int_a^x f(t)\, dt$ et $x_0 \in {]a ; b[}$.`, c: r`$F$ est dérivable en $x_0$ et $F'(x_0) = f(x_0)$.`, h: [r`$f$ est continue en $x_0$.`, r`$F$ est continue en $x_0$.`, r`$f$ est croissante.`, r`$f$ est positive.`], p: r`La continuité de $f$ en $x_0$ donne la limite du taux d'accroissement de $F$. La continuité de $F$, elle, est toujours vraie.
+{ s: r`$f$ est réglée sur $[a ; b]$, $F(x) = \int_a^x f(t)\, dt$ et $x_0 \in {]a ; b[}$.`, c: r`$F$ est dérivable en $x_0$ et $F'(x_0) = f(x_0)$.`, h: [r`$f$ est continue en $x_0$.`, r`$F$ est continue en $x_0$.`, r`$f$ est croissante.`, r`$f$ est positive.`],
+f: [
+r`$F$ est toujours continue, même si $f$ a un saut en $x_0$ : cela n'apporte rien.`,
+r`Une fonction croissante peut avoir un saut en $x_0$ : $F$ a alors deux pentes différentes à gauche et à droite.`,
+r`Une fonction positive peut avoir un saut en $x_0$ : $F$ a alors deux pentes différentes à gauche et à droite.`
+], p: r`La continuité de $f$ en $x_0$ donne la limite du taux d'accroissement de $F$. La continuité de $F$, elle, est toujours vraie.
 
 Les autres hypothèses ne suffisent pas : si $f$ vaut $0$ avant $x_0$ et $1$ à partir de $x_0$, elles sont vraies, mais $F$ a une pente $0$ à gauche et une pente $1$ à droite de $x_0$.` },
-{ s: r`$f$ et $g$ sont continues sur $[a ; b]$.`, c: r`Il existe $c \in [a ; b]$ tel que $\int_a^b fg = f(c)\int_a^b g$.`, h: [r`$g$ garde un signe constant sur $[a ; b]$.`, r`$f$ garde un signe constant sur $[a ; b]$.`, r`$\int_a^b g \neq 0$.`, r`$f$ est croissante sur $[a ; b]$.`], p: r`C'est la première formule de la moyenne : le signe de $g$ permet d'intégrer $m\,g \le fg \le M\,g$.
+{ s: r`$f$ et $g$ sont continues sur $[a ; b]$.`, c: r`Il existe $c \in [a ; b]$ tel que $\int_a^b fg = f(c)\int_a^b g$.`, h: [r`$g$ garde un signe constant sur $[a ; b]$.`, r`$f$ garde un signe constant sur $[a ; b]$.`, r`$\int_a^b g \neq 0$.`, r`$f$ est croissante sur $[a ; b]$.`],
+f: [
+r`Le signe utile est celui de la fonction par laquelle on multiplie l'inégalité $m \le f \le M$. Est-ce $f$ ?`,
+r`Pouvoir diviser par $\int_a^b g$ ne suffit pas : avec $f(t) = t$ et $g(t) = t - \frac{2}{5}$ sur $[0 ; 1]$, il faudrait $f(c) = \frac{4}{3}$.`,
+r`$f(t) = t$ est croissante sur $[0 ; 1]$, mais avec $g(t) = t - \frac{2}{5}$, il faudrait $f(c) = \frac{4}{3}$, ce qui est impossible.`
+], p: r`C'est la première formule de la moyenne : le signe de $g$ permet d'intégrer $m\,g \le fg \le M\,g$.
 
 Les autres hypothèses ne suffisent pas : sur $[0 ; 1]$, avec $f(t) = t$ et $g(t) = t - \frac{2}{5}$, on trouve $\int fg = \frac{2}{15}$ et $\int g = \frac{1}{10}$. Il faudrait $f(c) = \frac{4}{3}$, ce qui est impossible.` }
 ], 'Quel théorème donne cette conclusion ? Récite ses hypothèses et compare avec ce qu\'on sait.', 'Élimine les hypothèses déjà vraies ou inutiles, puis cherche un contre-exemple simple : sinus, une fonction en escalier, une bosse qui se resserre.');
@@ -688,4 +725,4 @@ return Object.assign(G._errorQuestion({ sujet, competence, intro: j ? `${e.i}\n\
 const somme = (l) => l.reduce((a, b) => a + b, 0);
 const dx = (l) => l.filter((t) => t[1]).map(([c, i, j]) => [c * i, i - 1, j]);
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["L2-RIE"] = "4ca99f";
+(window.MathsChapitres = window.MathsChapitres || {})["L2-RIE"] = "9b4ae3";

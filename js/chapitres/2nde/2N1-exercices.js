@@ -1345,4 +1345,4 @@ return ordre({ titre: 'Un raisonnement par l\'absurde à reconstituer', competen
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["2N1"] = "e264e4";
+(window.MathsChapitres = window.MathsChapitres || {})["2N1"] = "722aea";

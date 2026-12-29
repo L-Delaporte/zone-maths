@@ -522,4 +522,4 @@ return tire(tier, { 1: [effectifTotal, pointsPct, valeurIndice], 2: [barres, jug
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["sante-03"] = "b34cf0";
+(window.MathsChapitres = window.MathsChapitres || {})["sante-03"] = "edeaa3";

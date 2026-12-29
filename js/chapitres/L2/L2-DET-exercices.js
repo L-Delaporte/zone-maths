@@ -33,7 +33,12 @@ return this.makeMcq('L2-DET', 2, 'Déterminant 3x3',
 "Développer un déterminant d'ordre 3 selon une ligne",
 `Calculer le déterminant de la matrice $A = ${this._L2_pm(M)}$.`,
 `$\\det(A) = ${det}$`,
-[`$\\det(A) = ${a * m1 + b * m2 + c * m3}$`, `$\\det(A) = ${-det}$`, `$\\det(A) = ${pos}$`, `$\\det(A) = ${det + 1}$`, `$\\det(A) = ${det - 2}$`],
+[
+[`$\\det(A) = ${a * m1 + b * m2 + c * m3}$`, 'Les trois produits ont été ajoutés. Dans le développement selon la première ligne, les signes alternent.'],
+[`$\\det(A) = ${-det}$`, 'Reprendre l\'alternance des signes : par quel signe commence le développement selon la première ligne ?'],
+[`$\\det(A) = ${pos}$`, 'Ce sont les trois produits comptés positivement dans la règle de Sarrus. Il en reste trois autres à prendre en compte.'],
+...[det + 1, det - 2].map((x) => [`$\\det(A) = ${x}$`, 'Recalculer séparément les trois déterminants $2 \\times 2$, puis leur somme avec les signes alternés.'])
+],
 'Développe selon la première ligne en alternant les signes $+, -, +$.',
 'Chaque coefficient de la ligne est multiplié par le déterminant $2 \\times 2$ obtenu en supprimant sa ligne et sa colonne (règle de Sarrus possible aussi).',
 `En développant selon la première ligne : $\\det(A) = ${[[a, m1, '+'], [b, m2, '-'], [c, m3, '+']].filter(([x]) => x !== 0).map(([x, m, sg], j) => { const cx = sg === '-' ? -x : x; return `${j === 0 ? (cx < 0 ? '-' : '') : (cx < 0 ? '- ' : '+ ')}${Math.abs(x)} \\times ${P(m)}`; }).join(' ') || '0'} = ${det}$.`
@@ -107,7 +112,7 @@ return this.makeMcq('L2-DET', 1, 'Matrice 2x2 non inversible : valeur du paramè
 'Utiliser le critère $\\det(A) = 0$',
 `Pour quelle valeur du réel $x$ la matrice $A = ${M}$ n'est-elle pas inversible ?`,
 `$x = ${x}$`,
-[`$x = ${-x}$`, `$x = ${this.frac(c * k, a)}$`, `$x = ${a * c * k}$`, `$x = ${this.frac(a * c, c * k)}$`, `$x = ${k}$`],
+[[-x, 'Erreur de signe : le déterminant est le produit des coefficients diagonaux moins le produit des deux autres.'], [this.frac(c * k, a), 'Cette valeur est le quotient des deux coefficients diagonaux. Dans $\\det(A)$, ils sont multipliés entre eux.'], [a * c * k, 'C\'est le produit des coefficients diagonaux. L\'autre produit du déterminant doit lui être égal, et il contient $x$ avec un coefficient.'], [this.frac(a * c, c * k), 'Les deux coefficients de la première colonne ont été multipliés entre eux. Dans $\\det(A)$, chaque produit prend un coefficient dans chaque ligne et dans chaque colonne.'], [k, 'C\'est le rapport des deux coefficients de la seconde ligne. Pour des lignes proportionnelles, il reste à appliquer ce rapport à la première.']].map(([v, m]) => [`$x = ${v}$`, m]),
 '$A$ est inversible si et seulement si $\\det(A) \\neq 0$.',
 `$\\det(A) = ${this.paren(a)} \\times ${this.paren(c * k)} - ${this.paren(c)} \\cdot x$ : résous $\\det(A) = 0$.`,
 `$\\det(A) = ${a * c * k} ${c > 0 ? '-' : '+'} ${Math.abs(c) === 1 ? '' : Math.abs(c)}x$, qui s'annule pour $x = ${x}$. Pour cette valeur, les colonnes de $A$ sont proportionnelles et $A$ n'est pas inversible.`
@@ -142,7 +147,7 @@ return this._L23_mcq('L2-DET', 2, 'Système de Cramer 2x2',
 'Résoudre un système de Cramer à l\'aide des déterminants',
 `Résoudre le système $\\begin{cases} ${this._L23_lin([a, b])} = ${e} \\\\ ${this._L23_lin([c, d])} = ${f} \\end{cases}$ par les formules de Cramer.`,
 T(x, y),
-[T(y, x), T(-x, -y), T(x, -y), T(this.frac(Dx, -D), this.frac(Dy, -D))],
+[[T(y, x), 'Les deux inconnues sont échangées : pour $x$, le second membre remplace la première colonne, celle des coefficients de $x$.'], [T(-x, -y), 'Erreur de signe sur le déterminant du système : il vaut $ad - bc$, et non $bc - ad$.'], [T(x, -y), 'Le signe de $y$ est à revoir : dans $\\det(A_y)$, le second membre remplace la deuxième colonne, sans changer l\'ordre des colonnes.'], [T(Dx, Dy), 'Ce sont les déterminants $\\det(A_x)$ et $\\det(A_y)$ : il reste à les diviser par le déterminant du système.']],
 `Le déterminant du système vaut $${this.paren(a)} \\times ${this.paren(d)} - ${this.paren(b)} \\times ${this.paren(c)}$ : s'il est non nul, le système est de Cramer.`,
 '$x = \\frac{\\det(A_x)}{\\det(A)}$ où $A_x$ s\'obtient en remplaçant la première colonne par le second membre ; de même pour $y$ avec la deuxième colonne.',
 `$\\det(A) = ${D} \\neq 0$, $\\det(A_x) = \\begin{vmatrix} ${e} & ${b} \\\\ ${f} & ${d} \\end{vmatrix} = ${Dx}$ et $\\det(A_y) = \\begin{vmatrix} ${a} & ${e} \\\\ ${c} & ${f} \\end{vmatrix} = ${Dy}$. Donc $x = \\frac{\\det(A_x)}{\\det(A)} = ${x}$ et $y = \\frac{\\det(A_y)}{\\det(A)} = ${y}$.`,
@@ -161,7 +166,7 @@ return this.makeMcq('L2-DET', 2, "Coefficient de l'inverse par la comatrice",
 'Calculer un coefficient de $A^{-1} = \\frac{1}{\\det A} {}^{t}\\mathrm{com}(A)$',
 `Soit $A = ${this._L2_pm(M)}$, de déterminant $${D}$. Calculer le coefficient $${lab}$ (ligne $${i}$, colonne $${j}$) de $A^{-1}$.`,
 `$${lab} = ${this.frac(C, D)}$`,
-[this.frac(cof(i, j), D), this.frac(-C, D), this.frac(minor(j, i) * ((i + j) % 2 ? 1 : -1), D), String(C), this.frac(D, C || 1)].map((x) => `$${lab} = ${x}$`),
+[[this.frac(cof(i, j), D), 'La transposition est oubliée : ce cofacteur est celui de la même position dans $A$. Quelle ligne et quelle colonne de $A$ faut-il supprimer ?'], [this.frac(-C, D), 'Erreur sur le signe $(-1)^{i+j}$ du cofacteur : les signes alternent comme les cases d\'un damier, avec $+$ en haut à gauche.'], [String(C), 'C\'est le cofacteur seul : il reste à le diviser par $\\det(A)$.'], [this.frac(C * D, 1), 'Le cofacteur a été multiplié par $\\det(A)$, alors que l\'inverse demande de le diviser.'], C ? [this.frac(D, C), 'Le quotient est renversé : c\'est le cofacteur que l\'on divise par le déterminant.'] : [String(D), 'C\'est le déterminant de $A$, pas un coefficient de $A^{-1}$ : que vaut le cofacteur correspondant ?'], [C ? null : this.frac(1, D), 'Le facteur $\\frac{1}{\\det(A)}$ multiplie un cofacteur de $A$ : que vaut ce cofacteur ici ?'], [C ? null : this.frac(-1, D), 'Le facteur $\\frac{1}{\\det(A)}$ multiplie un cofacteur de $A$, signe compris : que vaut ce cofacteur ici ?']].filter(([v]) => v !== null).map(([v, m]) => [`$${lab} = ${v}$`, m]),
 '$A^{-1} = \\frac{1}{\\det(A)} {}^{t}\\mathrm{com}(A)$ : attention à la transposition.',
 `Le coefficient $(${i}, ${j})$ de $A^{-1}$ est le cofacteur $C_{${j}${i}}$ divisé par $\\det(A)$ ; on supprime la ligne $${j}$ et la colonne $${i}$ de $A$.`,
 `Le mineur $\\Delta_{${j}${i}}$ (ligne $${j}$ et colonne $${i}$ supprimées) vaut $${minor(j, i)}$, d'où $C_{${j}${i}} = (-1)^{${i + j}} \\times ${this.paren(minor(j, i))} = ${C}$ et $${lab} = \\frac{C_{${j}${i}}}{\\det(A)} = ${this.frac(C, D)}$.`
@@ -196,7 +201,7 @@ return this.makeMcq('L2-DET', 3, "Déterminant d'ordre n à structure",
 'Calculer un déterminant $n \\times n$ par opérations élémentaires',
 `Calculer le déterminant de la matrice de taille $${n}$ : $A = ${this._L2_pm(M)}$.`,
 `$\\det(A) = ${det}$`,
-[(a - b) ** n, (a - b) ** (n - 1) * (a + n * b), a ** n - b ** n, (a - b) * (a + (n - 1) * b) ** (n - 1), -det].map((x) => `$\\det(A) = ${x}$`),
+[[(a - b) ** n, 'C\'est $(a - b)^n$, avec $a$ sur la diagonale et $b$ ailleurs. L\'un des facteurs est différent : que vaut la somme des coefficients d\'une ligne ?'], [(a - b) ** (n - 1) * (a + n * b), 'La somme d\'une ligne est mal comptée : elle contient une fois le coefficient diagonal, mais combien de fois l\'autre coefficient ?'], [a ** n - b ** n, 'C\'est $a^n - b^n$, avec $a$ sur la diagonale et $b$ ailleurs : au-delà de la taille $2$, un déterminant ne se réduit pas à deux produits.'], [(a - b) * (a + (n - 1) * b) ** (n - 1), 'Les exposants sont échangés : la somme d\'une ligne se met en facteur dans une seule colonne, donc une seule fois.'], [-det, 'Erreur de signe : ajouter une colonne à une autre ou retrancher une ligne d\'une autre ne change pas le signe du déterminant.']].map(([v, m]) => [`$\\det(A) = ${v}$`, m]),
 'Ajoute toutes les colonnes à la première : elle devient constante, et l\'on peut factoriser.',
 `Après factorisation par la somme d'une ligne, soustrais la première ligne aux autres : la matrice devient triangulaire.`,
 `La somme de chaque ligne vaut $${a} ${this.formatSign((n - 1) * b)} = ${a + (n - 1) * b}$. En remplaçant $C_1$ par $C_1 + \\dots + C_${n}$ puis en factorisant, et en retranchant la première ligne aux autres, on obtient une matrice triangulaire de diagonale $(1, ${Array(n - 1).fill(a - b).join(', ')})$. Donc $\\det(A) = ${this.paren(a + (n - 1) * b)} \\times ${this.paren(a - b)}^{${n - 1}} = ${det}$.`
@@ -286,7 +291,7 @@ const b = pick(banque);
 return qcm({
 title: 'Hypothèse manquante', skill: 'Repérer l\'hypothèse dont dépend un théorème',
 statement: `**On sait :** ${b.s}\n\n**On voudrait conclure :** ${b.c}\n\nIl manque une hypothèse. **Laquelle permet de conclure ?**`,
-options: b.h, hint1: indice, hint2: b.i || indice2, solution: `L'hypothèse à ajouter est : ${b.h[0]}\n\n${b.p}`
+options: b.h, explanations: b.f && ['', ...b.f], hint1: indice, hint2: b.i || indice2, solution: `L'hypothèse à ajouter est : ${b.h[0]}\n\n${b.p}`
 });
 };
 const grand = (A) => Math.max(...A.flat().map(Math.abs));
@@ -619,4 +624,4 @@ return tire(tier, {
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["L2-DET"] = "4ca99f";
+(window.MathsChapitres = window.MathsChapitres || {})["L2-DET"] = "9b4ae3";

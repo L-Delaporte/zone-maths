@@ -526,9 +526,9 @@ const twoVarCases = [
 setStr: "\\left\\{ \\frac{1}{n} - \\frac{1}{m} \\;\\middle|\\; n, m \\in \\mathbb{N}^* \\right\\}",
 ans: "$\\sup(A) = 1$ (pas de max) et $\\inf(A) = -1$ (pas de min)",
 distractors: [
-"$\\sup(A) = 1$ et $\\max(A) = 1$, $\\inf(A) = -1$ et $\\min(A) = -1$",
-"$\\sup(A) = 0$ et $\\inf(A) = 0$",
-"$\\sup(A) = +\\infty$ et $\\inf(A) = -\\infty$"
+["$\\sup(A) = 1$ et $\\max(A) = 1$, $\\inf(A) = -1$ et $\\min(A) = -1$", "Les bornes sont justes. Sont-elles atteintes ? Il faudrait par exemple $\\frac{1}{n} - \\frac{1}{m} = 1$, avec $\\frac{1}{m} > 0$."],
+["$\\sup(A) = 0$ et $\\inf(A) = 0$", "$0$ est la valeur obtenue quand $n = m$. Mais $n = 1$ et $m = 2$ donnent $\\frac{1}{2}$ : $0$ n'est pas un majorant."],
+["$\\sup(A) = +\\infty$ et $\\inf(A) = -\\infty$", "$\\frac{1}{n}$ et $\\frac{1}{m}$ sont tous deux compris entre $0$ et $1$ : leur différence est donc bornée."]
 ],
 hint1: "Pour maximiser la différence, rends $1/n$ le plus grand possible et $1/m$ le plus petit possible.",
 hint2: "Prends $n=1$ et fais tendre $m \\to +\\infty$ : $1 - 1/m \\to 1$. Mais $1/m > 0$, donc $1 - 1/m < 1$.",
@@ -538,9 +538,9 @@ justif: "Pour tout $n, m \\in \\mathbb{N}^*$, $-1 \\le -\\frac{1}{m} < \\frac{1}
 setStr: "\\left\\{ \\frac{n - m}{n + m} \\;\\middle|\\; n, m \\in \\mathbb{N}^* \\right\\}",
 ans: "$\\sup(A) = 1$ (pas de max) et $\\inf(A) = -1$ (pas de min)",
 distractors: [
-"$\\sup(A) = 1 = \\max(A)$ et $\\inf(A) = -1 = \\min(A)$",
-"$\\sup(A) = 0$ et $\\inf(A) = 0$",
-"$\\sup(A) = +\\infty$ et $\\inf(A) = -\\infty$"
+["$\\sup(A) = 1 = \\max(A)$ et $\\inf(A) = -1 = \\min(A)$", "Les bornes sont justes. Sont-elles atteintes ? Il faudrait par exemple $n - m = n + m$, avec $m \\geq 1$."],
+["$\\sup(A) = 0$ et $\\inf(A) = 0$", "$0$ est la valeur obtenue quand $n = m$. Mais $n = 2$ et $m = 1$ donnent $\\frac{1}{3}$ : $0$ n'est pas un majorant."],
+["$\\sup(A) = +\\infty$ et $\\inf(A) = -\\infty$", "Le numérateur peut être grand, mais on a toujours $|n - m| < n + m$ : le quotient est donc borné."]
 ],
 hint1: "Écris $\\frac{n - m}{n + m} = \\frac{n + m - 2m}{n + m} = 1 - \\frac{2m}{n + m}$.",
 hint2: "Pour tout $n, m \\ge 1$, $-1 < \\frac{n-m}{n+m} < 1$. Prends $m=1$ et $n \\to +\\infty$.",
@@ -550,9 +550,9 @@ justif: "Comme $n, m \\ge 1$, $-1 < \\frac{n-m}{n+m} < 1$. En fixant $m=1$ et en
 setStr: "\\left\\{ \\frac{1}{n} + \\frac{1}{m} \\;\\middle|\\; n, m \\in \\mathbb{N}^* \\right\\}",
 ans: "$\\sup(A) = 2 = \\max(A)$ et $\\inf(A) = 0$ (pas de min)",
 distractors: [
-"$\\sup(A) = 2$ (pas de max) et $\\inf(A) = 0$ (pas de min)",
-"$\\sup(A) = 1$ et $\\inf(A) = 0$",
-"$\\sup(A) = +\\infty$ et $\\inf(A) = 0$"
+["$\\sup(A) = 2$ (pas de max) et $\\inf(A) = 0$ (pas de min)", "Les bornes sont justes. Pour savoir si $2$ est atteint, calculer la valeur obtenue pour $n = m = 1$."],
+["$\\sup(A) = 1$ et $\\inf(A) = 0$", "$1$ est la plus grande valeur de $\\frac{1}{n}$ seul. Quelle est la valeur de la somme pour $n = m = 1$ ?"],
+["$\\sup(A) = +\\infty$ et $\\inf(A) = 0$", "$\\frac{1}{n}$ et $\\frac{1}{m}$ sont tous deux inférieurs ou égaux à $1$ : leur somme est donc majorée."]
 ],
 hint1: "La somme $1/n + 1/m$ est maximale lorsque chaque terme est maximal.",
 hint2: "Pour $n=1$ et $m=1$, la valeur $1/1 + 1/1 = 2$ est atteinte.",
@@ -692,8 +692,8 @@ right, [...new Set(others)].filter((x) => x !== right),
 }
 const good = dec ? O(u1, true, a, false) : O(a, false, u1, true);
 const dist = dec
-? [O(u1, true, a, true), O(u1, false, a, false), O(a, false, u1, true), O('+\\infty', false, a, false)]
-: [O(a, true, u1, true), O(a, false, u1, false), O(u1, true, a, false), O(a, false, '-\\infty', false)];
+? [[O(u1, true, a, true), 'Les deux bornes sont justes. Mais la limite de la suite est-elle égale à l\'un de ses termes ?'], [O(u1, false, a, false), 'Les deux bornes sont justes. Mais l\'une d\'elles est un terme de la suite : lequel ?'], [O(a, false, u1, true), 'Les bornes sont échangées : comparer le premier terme et la limite pour voir si la suite croît ou décroît.'], [O('+\\infty', false, a, false), 'La suite a une limite finie, donc elle est bornée : sa borne supérieure est un nombre réel.']]
+: [[O(a, true, u1, true), 'Les deux bornes sont justes. Mais la limite de la suite est-elle égale à l\'un de ses termes ?'], [O(a, false, u1, false), 'Les deux bornes sont justes. Mais l\'une d\'elles est un terme de la suite : lequel ?'], [O(u1, true, a, false), 'Les bornes sont échangées : comparer le premier terme et la limite pour voir si la suite croît ou décroît.'], [O(a, false, '-\\infty', false), 'La suite a une limite finie, donc elle est bornée : sa borne inférieure est un nombre réel.']];
 return this.makeMcq(
 'L1-REL', 1, 'Bornes d\'une partie définie par une suite',
 'Étudier la monotonie d\'une suite pour en déduire bornes et extrema',
@@ -718,7 +718,7 @@ return this.makeMcq(
 'Distinguer borne et extremum à l\'aide des crochets',
 `Soit $A = ${A}$. Déterminer $${B}(A)$ et dire si $${E}(A)$ existe.`,
 S(X, att),
-[S(X, !att), S(other, true), S(other, false), S(inf, false)],
+[[S(X, !att), `La borne est juste. Reste à lire le crochet en $${X}$ : ce réel appartient-il à $A$ ?`], [S(other, true), `$${other}$ est une borne de l'autre intervalle : $A$ contient aussi des éléments plus ${askSup ? 'grands' : 'petits'}.`], [S(other, false), `$${other}$ est une borne de l'autre intervalle : $A$ contient aussi des éléments plus ${askSup ? 'grands' : 'petits'}.`], [S(inf, false), `$A$ est la réunion de deux intervalles bornés : ses bornes sont des nombres réels, pas l'infini.`]],
 `Repère, parmi les deux intervalles, celui qui contient les éléments ${askSup ? 'les plus grands' : 'les plus petits'} de $A$.`,
 `Regarde le crochet en $${X}$ : ce réel appartient-il à $A$ ?`,
 `Les éléments ${askSup ? 'les plus grands' : 'les plus petits'} de $A$ sont dans $${askSup ? `${m2}${a2} ; ${b2}${ro ? '[' : ']'}` : `${lo ? ']' : '['}${a1} ; ${b1}${m1}`}$, donc $${B}(A) = ${X}$. ${att ? `Comme $${X} \\in A$ (crochet fermé), $${E}(A) = ${X}$.` : `Comme $${X} \\notin A$ (crochet ouvert), $${E}(A)$ n'existe pas.`}`
@@ -739,7 +739,7 @@ return this.makeMcq(
 'Utiliser $\\sup(A + B) = \\sup A + \\sup B$',
 `Soient $A = ${A}$ et $B = ${B}$. On note $A + B = \\{a + b \\mid a \\in A, \\, b \\in B\\}$. Que vaut $\\sup(A + B)$, et est-il atteint ?`,
 S(a2 + b2, false),
-[S(a2 + b2, true), S(a2 * b2 === a2 + b2 ? a2 + b2 + 1 : a2 * b2, false), S(Math.max(a2, b2), true), S(a1 + b2, false)],
+[[S(a2 + b2, true), `La valeur est juste. Pour l'atteindre, il faudrait $a = ${a2}$ et $b = ${b2}$ : ces deux nombres appartiennent-ils à $A$ et à $B$ ?`], [S(a2 * b2 === a2 + b2 ? a2 + b2 + 1 : a2 * b2, false), a2 * b2 === a2 + b2 ? 'Contrôle : quelle est la plus grande valeur dont $a$ peut s\'approcher ? Et $b$ ? Combiner ensuite ces deux nombres.' : 'Les bornes supérieures de $A$ et de $B$ ont été multipliées : les éléments de $A + B$ sont des sommes.'], [S(Math.max(a2, b2), true), 'C\'est la plus grande des deux bornes supérieures, celle de la réunion $A \\cup B$ : les éléments de $A + B$ sont des sommes.'], [S(a1 + b2, false), `$${a1}$ est la borne inférieure de $A$ : pour une borne supérieure, $a$ doit être le plus grand possible.`], ...(Math.max(a2, b2) === a2 + b2 && a2 * b2 === a1 + b2 ? [[S(a1 + b1, false), `C'est la somme des bornes inférieures : pour une borne supérieure, $a$ et $b$ doivent être les plus grands possible.`]] : [])],
 '$\\sup(A + B) = \\sup A + \\sup B$ pour des parties non vides majorées.',
 `$\\sup A = ${a2}$ est atteint, mais $\\sup B = ${b2}$ ne l'est pas.`,
 `$\\sup(A + B) = ${a2 && b2 ? `${this.poly([[a2, ''], [b2, '']])} = ` : ''}${a2 + b2}$. Ce n'est pas un maximum : si $a + b = ${a2 + b2}$ avec $a \\le ${a2}$ et $b < ${b2}$, on aurait $a + b < ${a2 + b2}$, contradiction.`
@@ -752,7 +752,7 @@ return this.makeMcq(
 'Utiliser $\\inf(A + B) = \\inf A + \\inf B$',
 `Soient $A = ${A}$ et $B = ${B}$. Que vaut $\\inf(A + B)$, et est-il atteint ?`,
 S(a1 + b1, false),
-[S(a1 + b1, true), S(a1 + b2, false), S(Math.min(a1, b1), true), S(a2 + b1, true)],
+[[S(a1 + b1, true), `La valeur est juste. Pour l'atteindre, il faudrait $a = ${a1}$ et $b = ${b1}$ : ces deux nombres appartiennent-ils à $A$ et à $B$ ?`], [S(a1 + b2, false), `$${b2}$ est la borne supérieure de $B$ : pour une borne inférieure, $b$ doit être le plus petit possible.`], [S(Math.min(a1, b1), true), 'C\'est la plus petite des deux bornes inférieures, celle de la réunion $A \\cup B$ : les éléments de $A + B$ sont des sommes.'], [S(a2 + b1, true), `$${a2}$ est le maximum de $A$ : pour une borne inférieure, $a$ doit être le plus petit possible.`]],
 '$\\inf(A + B) = \\inf A + \\inf B$.',
 `$\\inf B = ${b1}$ est atteint, mais $\\inf A = ${a1}$ ne l'est pas.`,
 `$\\inf(A + B) = ${a1 && b1 ? `${this.poly([[a1, ''], [b1, '']])} = ` : ''}${a1 + b1}$, non atteint car $a > ${a1}$ pour tout $a \\in A$.`
@@ -799,7 +799,7 @@ return this.makeMcq(
 'L1-REL', 3, 'Partie entière d\'un rationnel',
 'Utiliser la caractérisation $n \\le x < n + 1$',
 `Soit $x = ${x}$. Que vaut $${what}$ ?`,
-E(val), [val + 1, val - 1, askNeg ? -f : Math.trunc(p / q) === val ? val + 2 : Math.trunc(p / q)].map(E),
+E(val), [[val + 1, `Cet entier est plus grand que $${askNeg ? this.frac(-p, q) : x}$ : une partie entière ne dépasse jamais le nombre de départ.`], [val - 1, `Cet entier est bien inférieur à $${askNeg ? this.frac(-p, q) : x}$, mais l'entier suivant l'est aussi : il faut le plus grand possible.`], askNeg ? (f === 0 || f === -1 ? [val + 2, `Cet entier est plus grand que $${this.frac(-p, q)}$ : une partie entière ne dépasse jamais le nombre de départ.`] : [f, 'C\'est $\\lfloor x \\rfloor$ : calculer d\'abord $-x$, puis l\'encadrer par deux entiers consécutifs.']) : val >= 0 || val === -1 ? [val + 2, `Cet entier est plus grand que $${x}$ : une partie entière ne dépasse jamais le nombre de départ.`] : [-val - 1, 'C\'est la partie entière de $-x$ : le signe de $x$ a été perdu.']].map(([v, m]) => [E(v), m]),
 '$\\lfloor y \\rfloor$ est l\'unique entier $n$ tel que $n \\le y < n + 1$.',
 'Attention aux nombres négatifs : $\\lfloor -2{,}5 \\rfloor = -3$.',
 `${askNeg ? `$-x = ${this.frac(-p, q)}$ et ` : ''}$${val} \\le ${askNeg ? this.frac(-p, q) : x} < ${val + 1}$, donc $${what} = ${val}$.`
@@ -909,26 +909,26 @@ const pm = (c, sg) => this.poly([[c, ''], [sg, '\\frac{1}{n}']]);
 const xm = (c) => this.poly([[1, 'x'], [-c, '']]);
 if (fam === 'closedInter') {
 stmt = `\\bigcap_{n \\ge 1} \\left[${pm(a, -1)} ; ${pm(b, 1)}\\right]`;
-ans = `[${a} ; ${b}]`; d = [`]${a} ; ${b}[`, '\\emptyset', `[${a - 1} ; ${b + 1}]`, `]${a} ; ${b}]`];
+ans = `[${a} ; ${b}]`; d = [[`]${a} ; ${b}[`, `Les bornes sont à tester : $${a}$ et $${b}$ appartiennent-ils à tous les segments ?`], ['\\emptyset', `Tester un réel, par exemple $${a}$ : appartient-il à tous les segments ?`], [`[${a - 1} ; ${b + 1}]`, 'C\'est seulement le segment obtenu pour $n = 1$ : les suivants sont de plus en plus petits.'], [`]${a} ; ${b}]`, `La borne $${a}$ est à tester : est-elle dans tous les segments ?`]];
 sol = `Si $x \\in [${a} ; ${b}]$, $x$ est dans tous les segments. Si $x > ${b}$, pour $n > \\frac{1}{${xm(b)}}$ on a $x > ${pm(b, 1)}$ (Archimède) ; de même si $x < ${a}$.`;
 } else if (fam === 'openInter') {
 stmt = `\\bigcap_{n \\ge 1} \\left]${pm(a, -1)} ; ${pm(b, 1)}\\right[`;
-ans = `[${a} ; ${b}]`; d = [`]${a} ; ${b}[`, '\\emptyset', `]${a - 1} ; ${b + 1}[`, `[${a} ; ${b}[`];
+ans = `[${a} ; ${b}]`; d = [[`]${a} ; ${b}[`, `Les bornes sont à tester : $${a}$ et $${b}$ appartiennent-ils à tous les intervalles ?`], ['\\emptyset', `Tester un réel, par exemple $${a}$ : appartient-il à tous les intervalles ?`], [`]${a - 1} ; ${b + 1}[`, 'C\'est seulement l\'intervalle obtenu pour $n = 1$ : les suivants sont de plus en plus petits.'], [`[${a} ; ${b}[`, `La borne $${b}$ est à tester : est-elle dans tous les intervalles ?`]];
 sol = `$${a}$ et $${b}$ appartiennent à tous les intervalles (car $${pm(a, -1)} < ${a}$), et tout $x \\notin [${a} ; ${b}]$ est exclu pour $n$ assez grand (Archimède). Une intersection d'ouverts peut donc être fermée.`;
 } else if (fam === 'emptyInter') {
 stmt = `\\bigcap_{n \\ge 1} \\left]${a} ; ${pm(a, 1)}\\right[`;
-ans = '\\emptyset'; d = [`\\{${a}\\}`, `]${a} ; ${a + 1}[`, `[${a} ; ${a + 1}]`, `\\{${a + 1}\\}`];
+ans = '\\emptyset'; d = [[`\\{${a}\\}`, `Lire le premier crochet : $${a}$ appartient-il à ces intervalles ?`], [`]${a} ; ${a + 1}[`, 'C\'est seulement l\'intervalle obtenu pour $n = 1$ : les suivants sont de plus en plus petits.'], [`[${a} ; ${a + 1}]`, `Une intersection est contenue dans chacun des intervalles : pour $n = 1$, les bornes $${a}$ et $${a + 1}$ sont déjà exclues.`], [`\\{${a + 1}\\}`, `$${a + 1}$ n'est déjà pas dans l'intervalle obtenu pour $n = 1$, dont les bornes sont exclues.`]];
 sol = `$${a}$ n'appartient à aucun intervalle, et si $x > ${a}$, il existe $n$ tel que $\\frac{1}{n} < ${xm(a)}$ (Archimède), donc $x \\notin \\left]${a} ; ${pm(a, 1)}\\right[$. L'intersection est vide (les intervalles ne sont pas fermés).`;
 } else {
 stmt = `\\bigcup_{n \\ge 1} \\left[${pm(a, 1)} ; ${pm(b, -1)}\\right]`;
-ans = `]${a} ; ${b}[`; d = [`[${a} ; ${b}]`, `[${a + 1} ; ${b - 1}]`, '\\emptyset', `]${a} ; ${b}]`];
+ans = `]${a} ; ${b}[`; d = [[`[${a} ; ${b}]`, `Les bornes sont à tester : existe-t-il un segment de la famille qui contient $${a}$, ou $${b}$ ?`], b === a + 1 ? [`[${a} ; ${b}[`, `La borne $${a}$ est à tester : existe-t-il un segment de la famille qui la contient ?`] : [`[${a + 1} ; ${b - 1}]`, 'C\'est seulement ce que donne $n = 1$ : les segments suivants sont de plus en plus grands.'], ['\\emptyset', 'Une réunion contient chacun des segments de la famille : il suffit que l\'un d\'eux ne soit pas vide.'], [`]${a} ; ${b}]`, `La borne $${b}$ est à tester : existe-t-il un segment de la famille qui la contient ?`]];
 sol = `Les bornes $${a}$ et $${b}$ ne sont jamais atteintes, et tout $x \\in ]${a} ; ${b}[$ vérifie $${pm(a, 1)} \\le x \\le ${pm(b, -1)}$ dès que $n$ est assez grand (Archimède). Une réunion de fermés peut donc être ouverte.`;
 }
 return this.makeMcq(
 'L1-REL', 4, fam === 'union' ? 'Réunion d\'une famille de segments' : 'Intersection d\'une famille d\'intervalles emboîtés',
 'Utiliser la propriété d\'Archimède pour décrire une intersection ou une réunion infinie',
 `Déterminer l'ensemble $${stmt}$.`,
-I(ans), d.map(I),
+I(ans), d.map(([u, m]) => [I(u), m]),
 fam === 'union'
 ? 'Un réel est dans la réunion s\'il appartient à au moins un segment : teste les points intérieurs, puis les bornes.'
 : 'Un réel est dans l\'intersection s\'il appartient à tous les intervalles : teste les bornes, puis les points extérieurs.',
@@ -1333,4 +1333,4 @@ const qa = (x, y) => red(x[0] * y[1] + y[0] * x[1], x[1] * y[1]), qm = (x, y) =>
 const D = r`\displaystyle\int`;
 const borne = (b) => (b === 1 ? r`{\,1}` : `{${b}}`);
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["L1-REL"] = "c3305a";
+(window.MathsChapitres = window.MathsChapitres || {})["L1-REL"] = "93d97c";

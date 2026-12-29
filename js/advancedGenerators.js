@@ -209,8 +209,11 @@
      * Construit un QCM. Les distracteurs vides, identiques (aux espaces près) à la bonne réponse,
      * en double ou numériquement égaux à la bonne réponse sont écartés. Si moins de 3 distracteurs
      * restent, on en synthétise en décalant le premier nombre de la bonne réponse (jamais de « $1$ » nu).
+     * Un distracteur peut porter son explication, montrée à l'élève qui le choisit : [choix, message] (voir js/fautes.js).
      */
     makeMcq(chapterId, tier, title, skill, statement, correctAnswer, distractors, hint1, hint2, solution) {
+      const mots = new Map();
+      distractors = (distractors || []).map((d) => { if (!Array.isArray(d)) return d; if (d[1] && !mots.has(d[0])) mots.set(d[0], d[1]); return d[0]; });
       const seen = new Set([U.normOption(correctAnswer)]);
       const cVal = U.numValue(correctAnswer);
       const ok = (d) => {
@@ -257,7 +260,9 @@
       }
       const picked = U.shuffleArray(unique).slice(0, 3);
       const allOptions = U.shuffleArray([correctAnswer, ...picked]);
+      const fautes = picked.filter((o) => mots.has(o)).map((o) => ({ a: o, m: mots.get(o) }));
       return {
+        ...(fautes.length ? { fautes } : {}),
         id: `${chapterId}-gen-${Date.now()}-${Math.floor(Math.random() * 100000)}`,
         chapterId,
         tier,
@@ -591,11 +596,11 @@ window.MathsAdvancedGenerators = {
         const pre = (k) => (k === 1 ? '' : k === -1 ? '-' : this.frac(1, k) + ' ');
         const correctStr = `$A^{-1} = ${pre(det)}${M(d, -b, -c, a)}$`;
         const distractors = [
-          `$A^{-1} = ${M(d, -b, -c, a)}$`,
-          `$A^{-1} = ${pre(det)}${M(a, -b, -c, d)}$`,
-          `$A^{-1} = ${pre(det)}${M(d, b, c, a)}$`,
-          `$A^{-1} = ${pre(-det)}${M(d, -b, -c, a)}$`,
-          `$A^{-1} = ${pre(det)}${M(-d, b, c, -a)}$`
+          [`$A^{-1} = ${M(d, -b, -c, a)}$`, "Multiplie cette matrice par $A$ : obtiens-tu $I_2$, ou seulement un multiple de $I_2$ ? Pense au déterminant."],
+          [`$A^{-1} = ${pre(det)}${M(a, -b, -c, d)}$`, "Regarde la diagonale : dans la formule, les coefficients $a$ et $d$ échangent leurs places. Vérifie en calculant $A\\,A^{-1}$."],
+          [`$A^{-1} = ${pre(det)}${M(d, b, c, a)}$`, "Regarde les coefficients hors de la diagonale. Le produit de cette matrice par $A$ doit y donner des $0$ : est-ce le cas ?"],
+          [`$A^{-1} = ${pre(-det)}${M(d, -b, -c, a)}$`, "Reprends le déterminant : c'est $ad - bc$, et non $bc - ad$."],
+          [`$A^{-1} = ${pre(det)}${M(-d, b, c, -a)}$`, "Les signes ont été changés sur la diagonale. Lesquels faut-il vraiment changer ? Vérifie en calculant $A\\,A^{-1}$."]
         ];
         return this._L1x(this.makeMcq(
           'L1-MAT', 1, "Calcul de l'inverse d'une matrice 2x2",
@@ -726,10 +731,10 @@ window.MathsAdvancedGenerators = {
           `Pour quelle valeur du réel $\\lambda$ la matrice $A = \\begin{pmatrix} \\lambda & ${bVal} \\\\ 1 & ${dVal} \\end{pmatrix}$ n'est-elle PAS inversible ?`,
           `$\\lambda = ${l0}$`,
           [
-            `$\\lambda = ${-l0}$`,
-            "$\\lambda = 0$",
-            `$\\lambda = ${l0 + 2}$`,
-            `$\\lambda = ${l0 - 1}$`
+            [`$\\lambda = ${-l0}$`, "Cette valeur annule $ad + bc$. Or le déterminant est $ad - bc$ : refais le calcul en faisant attention aux signes."],
+            ["$\\lambda = 0$", "Avec $\\lambda = 0$, un coefficient de la matrice est nul, mais pas son déterminant. Calcule $ad - bc$ pour cette valeur."],
+            [`$\\lambda = ${bVal}$`, "C'est la valeur du produit $bc$. Dans l'équation $ad - bc = 0$, par quel nombre $\\lambda$ est-il multiplié ?"],
+            [`$\\lambda = ${l0 - 1}$`, "Remplace $\\lambda$ par cette valeur et calcule $ad - bc$ : trouves-tu $0$ ?"]
           ],
           "Une matrice est non inversible si et seulement si son déterminant est nul : $\\det(A) = 0$.",
           `$\\det(A) = \\lambda \\times (${dVal}) - (${bVal}) \\times 1 = ${this.poly([[dVal, '\\lambda'], [-bVal, '']])} = 0$.`,
@@ -856,9 +861,9 @@ window.MathsAdvancedGenerators = {
           "Soient deux matrices $A \\in \\mathcal{M}_{3,4}(\\mathbb{R})$ et $B \\in \\mathcal{M}_{4,2}(\\mathbb{R})$. Quel produit est bien défini et quelle est sa taille ?",
           "$AB$ est défini et appartient à $\\mathcal{M}_{3,2}(\\mathbb{R})$ ; $BA$ n'est pas défini",
           [
-            "Les deux produits $AB$ et $BA$ sont bien définis et sont carrés",
-            "$BA$ est défini et appartient à $\\mathcal{M}_{4,4}(\\mathbb{R})$ ; $AB$ n'est pas défini",
-            "$AB$ est défini et appartient à $\\mathcal{M}_{4,3}(\\mathbb{R})$"
+            ["Les deux produits $AB$ et $BA$ sont bien définis et sont carrés", "Pour chaque produit, compare le nombre de colonnes de la matrice de gauche et le nombre de lignes de celle de droite."],
+            ["$BA$ est défini et appartient à $\\mathcal{M}_{4,4}(\\mathbb{R})$ ; $AB$ n'est pas défini", "Dans $BA$, les tailles se suivent ainsi : $(4 \\times 2)$ puis $(3 \\times 4)$. Ce sont les deux nombres du milieu qui doivent être égaux, pas ceux des extrémités."],
+            ["$AB$ est défini et appartient à $\\mathcal{M}_{4,3}(\\mathbb{R})$", "Le produit $AB$ a autant de lignes que $A$ et autant de colonnes que $B$. Relis la taille de chacune."]
           ],
           "Pour que le produit $MN$ soit défini, le nombre de colonnes de $M$ doit être égal au nombre de lignes de $N$.",
           "Si $M \\in \\mathcal{M}_{n,p}$ et $N \\in \\mathcal{M}_{p,q}$, alors $MN \\in \\mathcal{M}_{n,q}$.",
@@ -951,9 +956,9 @@ window.MathsAdvancedGenerators = {
           `Pour la matrice diagonale $D = \\begin{pmatrix} ${a} & 0 \\\\ 0 & ${b} \\end{pmatrix}$, quelle est l'expression de $D^n$ pour tout $n \\in \\mathbb{N}^*$ ?`,
           `$D^n = \\begin{pmatrix} ${a}^n & 0 \\\\ 0 & ${b}^n \\end{pmatrix}$`,
           [
-            `$D^n = \\begin{pmatrix} ${a}n & 0 \\\\ 0 & ${b}n \\end{pmatrix}$`,
-            `$D^n = (${a*b})^n \\begin{pmatrix} 1 & 0 \\\\ 0 & 1 \\end{pmatrix}$`,
-            `$D^n = \\begin{pmatrix} ${a}^n & n \\\\ 0 & ${b}^n \\end{pmatrix}$`
+            [`$D^n = \\begin{pmatrix} ${a}n & 0 \\\\ 0 & ${b}n \\end{pmatrix}$`, "Cette matrice est $nD$, la somme de $n$ matrices égales à $D$, et non leur produit. Calcule $D^2$ pour comparer."],
+            [`$D^n = (${a*b})^n \\begin{pmatrix} 1 & 0 \\\\ 0 & 1 \\end{pmatrix}$`, "Cette matrice aurait deux coefficients diagonaux égaux. Calcule $D^2$ : est-ce déjà le cas ?"],
+            [`$D^n = \\begin{pmatrix} ${a}^n & n \\\\ 0 & ${b}^n \\end{pmatrix}$`, "Calcule $D^2$ : que vaut le coefficient en haut à droite ? Peut-il devenir non nul ensuite ?"]
           ],
           "Le produit de matrices diagonales s'effectue terme à terme sur la diagonale.",
           "Par récurrence immédiate, chaque terme diagonal est élevé à la puissance $n$.",
@@ -966,9 +971,9 @@ window.MathsAdvancedGenerators = {
           "Pour toute matrice rectangulaire $A \\in \\mathcal{M}_{n,p}(\\mathbb{R})$, quelle affirmation est TOUJOURS vraie ?",
           "La matrice ${}^t A A$ est carrée d'ordre $p$ et symétrique",
           [
-            "La matrice $A \\, {}^t A$ est égale à ${}^t A A$",
-            "La matrice ${}^t A A$ est antisymétrique",
-            "La transposée vérifie ${}^t(AB) = {}^t A \\, {}^t B$"
+            ["La matrice $A \\, {}^t A$ est égale à ${}^t A A$", "Compare les tailles de ces deux matrices quand $n \\neq p$. Même pour $n = p$, l'égalité n'est pas toujours vraie."],
+            ["La matrice ${}^t A A$ est antisymétrique", "Sa transposée devrait alors être son opposée. Teste avec la matrice $A = (1)$, de taille $1 \\times 1$."],
+            ["La transposée vérifie ${}^t(AB) = {}^t A \\, {}^t B$", "Regarde l'ordre des facteurs : avec des matrices rectangulaires, le produit ${}^t A \\, {}^t B$ n'est même pas toujours défini."]
           ],
           "Calcule la transposée de ${}^t A A$ en appliquant ${}^t(MN) = {}^t N \\, {}^t M$.",
           "${}^t({}^t A A) = {}^t A \\, {}^t({}^t A) = {}^t A A$.",
@@ -984,9 +989,9 @@ window.MathsAdvancedGenerators = {
           `Soit $A = \\begin{pmatrix} ${a} & 5 \\\\ 3 & ${d} \\end{pmatrix}$. Que vaut $\\mathrm{tr}(A)$, et que peut-on affirmer sur $\\mathrm{tr}(AB - BA)$ pour toute matrice $B \\in \\mathcal{M}_2(\\mathbb{R})$ ?`,
           `$\\mathrm{tr}(A) = ${tr}$ et $\\mathrm{tr}(AB - BA) = 0$`,
           [
-            `$\\mathrm{tr}(A) = ${tr}$ et $\\mathrm{tr}(AB - BA) = 2$`,
-            `$\\mathrm{tr}(A) = ${a * d - 15}$ et $\\mathrm{tr}(AB - BA) = 0$`,
-            `$\\mathrm{tr}(A) = ${tr + 1}$ et $\\mathrm{tr}(AB - BA) \\neq 0$`
+            [`$\\mathrm{tr}(A) = ${tr}$ et $\\mathrm{tr}(AB - BA) = 2$`, "L'affirmation doit être vraie pour toute matrice $B$. Teste avec $B = I_2$ : que vaut alors $AB - BA$ ?"],
+            [`$\\mathrm{tr}(A) = ${a * d - 15}$ et $\\mathrm{tr}(AB - BA) = 0$`, "Le premier nombre est le déterminant de $A$, pas sa trace. Quels coefficients additionne-t-on pour la trace ?"],
+            [`$\\mathrm{tr}(A) = ${tr + 1}$ et $\\mathrm{tr}(AB - BA) \\neq 0$`, "Refais la somme des coefficients diagonaux, puis teste la seconde affirmation avec $B = I_2$."]
           ],
           "La trace est la somme des coefficients diagonaux.",
           "Rappelle-toi de la propriété fondamentale : $\\mathrm{tr}(AB) = \\mathrm{tr}(BA)$.",
@@ -1365,7 +1370,13 @@ window.MathsAdvancedGenerators = {
       'Déterminer les racines carrées d\'un complexe sous forme algébrique',
       `Déterminer les racines carrées dans $\\mathbb{C}$ de $Z = ${z}$, c'est-à-dire les complexes $w = a + ib$ tels que $w^2 = Z$.`,
       pm(p, q),
-      [pm(Math.abs(q), q > 0 ? p : -p), pm(p, -q), pm(q, p), pm(A, B / 2), pm(p + 1, q)],
+      [
+        [pm(Math.abs(q), q > 0 ? p : -p), 'Le carré de ce nombre a la bonne partie imaginaire, mais une partie réelle de signe contraire. Reprends $a^2 - b^2 = \\text{Re}(Z)$.'],
+        [pm(p, -q), 'Le carré de ce nombre est le conjugué de $Z$. Quel doit être le signe de $2ab$ ?'],
+        [pm(q, p), 'Le carré de ce nombre a la bonne partie imaginaire, mais une partie réelle de signe contraire. Reprends $a^2 - b^2 = \\text{Re}(Z)$.'],
+        [pm(A, B / 2), 'Ce nombre reprend la partie réelle de $Z$ et la moitié de sa partie imaginaire. Élève-le au carré : retrouves-tu $Z$ ?'],
+        [pm(p + 1, q), 'Calcule la partie imaginaire $2ab$ du carré de ce nombre : est-ce celle de $Z$ ?']
+      ],
       'Écris $w = a + ib$ : $w^2 = Z$ donne $a^2 - b^2 = \\text{Re}(Z)$ et $2ab = \\text{Im}(Z)$.',
       'Ajoute l\'égalité des modules : $a^2 + b^2 = |Z|$.',
       `$|Z| = \\sqrt{${A * A} + ${B * B}} = ${p * p + q * q}$. On résout $a^2 - b^2 = ${A}$, $a^2 + b^2 = ${p * p + q * q}$ : $a^2 = ${p * p}$ et $b^2 = ${q * q}$. Comme $2ab = ${B} ${B > 0 ? '> 0' : '< 0'}$, $a$ et $b$ sont de ${B > 0 ? 'même signe' : 'signes contraires'} : les racines carrées de $Z$ sont $\\pm(${this._L1cx(p, q)})$.`
@@ -1458,7 +1469,13 @@ window.MathsAdvancedGenerators = {
       'Factoriser un polynôme de degré 3 à racines entières',
       `Factoriser complètement dans $\\mathbb{R}[X]$ le polynôme $P(X) = ${P}$, sachant que $${r1}$ est une racine évidente.`,
       F(r1, r2, r3),
-      [F(-r1, -r2, -r3), F(r1, -r2, -r3), F(r1, r2, -r3), F(-r1, r2, r3), F(r1, r1, r2 === -r1 ? r3 : r2)],
+      [
+        [F(-r1, -r2, -r3), 'Tous les signes sont inversés : le facteur $X - r$ s\'annule en $r$, le facteur $X + r$ en $-r$. Quelles sont les racines de ce produit ?'],
+        [F(r1, -r2, -r3), 'La racine donnée est bien utilisée, mais vérifie les deux autres : la somme des trois racines doit être l\'opposé du coefficient de $X^2$.'],
+        [F(r1, r2, -r3), 'Développe seulement le terme constant de ce produit : est-ce celui de $P$ ?'],
+        [F(-r1, r2, r3), `Remplace $X$ par $${r1}$ dans ce produit : il devrait s'annuler, puisque $${r1}$ est racine de $P$.`],
+        [F(r1, r1, r2 === -r1 ? r3 : r2), `Cela suppose que $${r1}$ est racine double, donc que $P'(${r1}) = 0$. Est-ce le cas ?`]
+      ],
       `Effectue la division euclidienne de $P(X)$ par $${this._L1fac(r1)}$ (ou identifie les coefficients).`,
       'Factorise ensuite le quotient du second degré à l\'aide de son discriminant ou de la somme et du produit des racines.',
       `$P(${r1}) = 0$ et la division de $P$ par $${this._L1fac(r1)}$ donne $P(X) = ${this._L1fac(r1)}(${quo})$. Le quotient a pour racines $${r2}$ et $${r3}$ (somme $${r2 + r3}$, produit $${r2 * r3}$), d'où $P(X) = ${F(r1, r2, r3).slice(1, -1)}$.`
@@ -1477,7 +1494,13 @@ window.MathsAdvancedGenerators = {
       'Effectuer la division euclidienne de polynômes et calculer un pgcd',
       `Soient $P(X) = ${prod3(a, b, c)}$ et $Q(X) = ${prod3(a, b, d)}$. Sachant que $${a}$ et $${b}$ sont racines communes, déterminer le pgcd unitaire de $P$ et $Q$.`,
       G(a, b),
-      [G(-a, -b), G(a, c), `$\\text{pgcd}(P, Q) = ${this._L1fac(a)}$`, `$\\text{pgcd}(P, Q) = 1$`, G(c, d)],
+      [
+        [G(-a, -b), `Ce trinôme a pour racines $${-a}$ et $${-b}$ : les signes sont inversés. Quel facteur du premier degré s'annule en $${a}$ ?`],
+        [G(a, c), `Ce trinôme s'annule en $${c}$, qui est bien racine de $P$. Est-ce aussi une racine de $Q$ ?`],
+        [`$\\text{pgcd}(P, Q) = ${this._L1fac(a)}$`, 'Ce polynôme divise bien $P$ et $Q$, mais on cherche le diviseur commun de plus haut degré. Combien de racines communes l\'énoncé donne-t-il ?'],
+        [`$\\text{pgcd}(P, Q) = 1$`, 'Un pgcd égal à $1$ signifie que $P$ et $Q$ n\'ont aucune racine commune. Relire l\'énoncé.'],
+        [G(c, d), `Ce trinôme s'annule en $${c}$ et en $${d}$ : l'un n'est racine que de $P$, l'autre que de $Q$. Le pgcd ne garde que les facteurs communs.`]
+      ],
       'Le pgcd unitaire de deux polynômes scindés est le produit des facteurs $(X - r)$ communs (avec la plus petite multiplicité).',
       `Factorise $P$ et $Q$ : chacun a une troisième racine, différente pour les deux polynômes (utilise la somme des racines).`,
       `Somme des racines : $P$ a pour racines $${a}$, $${b}$ et $${c}$ ; $Q$ a pour racines $${a}$, $${b}$ et $${d}$. Donc $P = ${this._L1fac(a)}${this._L1fac(b)}${this._L1fac(c)}$, $Q = ${this._L1fac(a)}${this._L1fac(b)}${this._L1fac(d)}$ et $\\text{pgcd}(P, Q) = ${this._L1fac(a)}${this._L1fac(b)} = ${this.polyX([1, -(a + b), a * b], 'X')}$ (on peut aussi l'obtenir par l'algorithme d'Euclide).`
@@ -1672,9 +1695,9 @@ window.MathsAdvancedGenerators = {
           `Quelle est la factorisation complète dans $\\mathbb{R}[X]$ du polynôme $P(X) = X^2 ${signB}X + ${c}$, et quelle est la multiplicité de sa racine ?`,
           `$${factor}$ ; $${a}$ est une racine double (multiplicité 2)`,
           [
-            `$${wrongFactor}$ ; deux racines simples distinctes`,
-            `$${factor}$ ; $${a}$ est une racine simple`,
-            "Irréductible dans $\\mathbb{R}[X]$"
+            [`$${wrongFactor}$ ; deux racines simples distinctes`, "Développe ce produit : les termes en $X$ se compensent. Or $P$ possède un terme en $X$."],
+            [`$${factor}$ ; $${a}$ est une racine simple`, "Regarde l'exposant du facteur dans cette factorisation : que dit-il de la multiplicité de la racine ?"],
+            ["Irréductible dans $\\mathbb{R}[X]$", "Un trinôme est irréductible dans $\\mathbb{R}[X]$ quand son discriminant est strictement négatif. Calcule celui de $P$."]
           ],
           "Calcule le discriminant $\\Delta = b^2 - 4ac$ du trinôme.",
           "Si $\\Delta = 0$, le polynôme admet une unique racine réelle de multiplicité 2.",
@@ -1689,9 +1712,9 @@ window.MathsAdvancedGenerators = {
           "Soit $P \\in \\mathbb{K}[X]$ et $a \\in \\mathbb{K}$. Quelle condition nécessaire et suffisante caractérise le fait que $a$ soit une racine de multiplicité exactement 2 (racine double) de $P$ ?",
           "$P(a) = 0$, $P'(a) = 0$ et $P''(a) \\neq 0$",
           [
-            "$P(a) = 0$ et $P'(a) = 0$ seulement",
-            "$P(a) = 0$ et $P''(a) = 0$",
-            "$P'(a) = 0$ et $P''(a) \\neq 0$"
+            ["$P(a) = 0$ et $P'(a) = 0$ seulement", "Ces conditions donnent une multiplicité au moins égale à $2$. Teste avec $P = X^3$ et $a = 0$ : elles sont vraies, mais quelle est la multiplicité de $0$ ?"],
+            ["$P(a) = 0$ et $P''(a) = 0$", "Teste avec $P = X$ et $a = 0$ : ces deux conditions sont vraies. Quelle est la multiplicité de $0$ ?"],
+            ["$P'(a) = 0$ et $P''(a) \\neq 0$", "Rien n'assure ici que $a$ soit racine de $P$. Teste avec $P = X^2 + 1$ et $a = 0$."]
           ],
           "Pense au développement de Taylor du polynôme $P$ en $a$ : $P(X) = \\sum_{k=0}^n \\frac{P^{(k)}(a)}{k!} (X - a)^k$.",
           "Pour que $(X - a)^2$ divise $P$ sans que $(X - a)^3$ ne le divise, les deux premiers termes doivent s'annuler mais pas le troisième.",
@@ -1710,9 +1733,9 @@ window.MathsAdvancedGenerators = {
           `Factoriser complètement dans $\\mathbb{R}[X]$ le polynôme $P(X) = ${polyStr}$, sachant que $${r1}$ est une racine évidente.`,
           `$(X - ${r1})(X - ${r2})(X + ${Math.abs(r3)})$`,
           [
-            `$(X - ${r1})^2 (X - ${r2})$`,
-            `$(X - ${r1})(X^2 + ${p})$`,
-            `$(X + ${r1})(X + ${r2})(X - ${Math.abs(r3)})$`
+            [`$(X - ${r1})^2 (X - ${r2})$`, `Cela suppose que $${r1}$ est racine double, donc que $P'(${r1}) = 0$. Est-ce le cas ?`],
+            [`$(X - ${r1})(X^2 + ${p})$`, "Développe ce produit : il contient un terme en $X^2$, que $P$ n'a pas."],
+            [`$(X + ${r1})(X + ${r2})(X - ${Math.abs(r3)})$`, `Remplace $X$ par $${r1}$ dans ce produit : il devrait s'annuler, puisque $${r1}$ est racine de $P$.`]
           ],
           `Effectue la division euclidienne de $P(X)$ par $X - ${r1}$.`,
           "Puis factorise le quotient du second degré obtenu à l'aide de son discriminant.",
@@ -1727,9 +1750,9 @@ window.MathsAdvancedGenerators = {
           `Quelle est la décomposition en facteurs irréductibles de $P(X) = X^2 + ${a}$ dans $\\mathbb{C}[X]$ ?`,
           `$(X - ${sqrtA === 1 ? '' : sqrtA}i)(X + ${sqrtA === 1 ? '' : sqrtA}i)$`,
           [
-            `$(X - ${sqrtA})(X + ${sqrtA})$`,
-            `$(X + ${sqrtA === 1 ? '' : sqrtA}i)^2$`,
-            "Irréductible dans $\\mathbb{C}[X]$"
+            [`$(X - ${sqrtA})(X + ${sqrtA})$`, `Développe : tu obtiens $X^2 - ${a}$, et non $X^2 + ${a}$. Quels nombres complexes ont pour carré $-${a}$ ?`],
+            [`$(X + ${sqrtA === 1 ? '' : sqrtA}i)^2$`, "En développant ce carré, tu obtiens un terme en $X$, que $P$ n'a pas. Les deux racines sont-elles vraiment égales ?"],
+            ["Irréductible dans $\\mathbb{C}[X]$", "C'est vrai dans $\\mathbb{R}[X]$. Mais dans $\\mathbb{C}[X]$, quel est le degré d'un polynôme irréductible ?"]
           ],
           "Dans $\\mathbb{C}$, tout polynôme est scindé (théorème de d'Alembert-Gauss).",
           `$X^2 + ${a} = X^2 - (${sqrtA === 1 ? '' : sqrtA}i)^2$.`,
@@ -1802,7 +1825,12 @@ window.MathsAdvancedGenerators = {
           "Comparer la factorisation en irréductibles dans $\\mathbb{R}[X]$ et $\\mathbb{C}[X]$",
           `Quelle est la décomposition en facteurs irréductibles de $P(X) = ${c.poly}$ dans $\\mathbb{R}[X]$ et dans $\\mathbb{C}[X]$ ?`,
           `Dans $\\mathbb{R}[X]$ : $${realSol}$ ; Dans $\\mathbb{C}[X]$ : $${cplxSol}$`,
-          c.distractors,
+          c.distractors.map((x, i) => [x, [
+            `Regarde l'écriture réelle : elle vaut $(X^2 - ${c.sqRoot})^2$ et contient donc un terme en $X^2$, que $P$ n'a pas.`,
+            `Le carré $(X^2 - ${c.sqRoot})^2$ contient un terme en $X^2$, que $P$ n'a pas. Et dans $\\mathbb{C}[X]$, le facteur $X^2 + ${c.sqRoot}$ se factorise encore.`,
+            c.root === 1 ? "Développe l'écriture réelle : elle vaut $(X^2 - 1)^2$ et contient donc un terme en $X^2$, que $P$ n'a pas."
+              : `Développe $(X - ${c.sqRoot})(X + ${c.sqRoot})$ : est-ce $X^2 - ${c.sqRoot}$ ? N'oublie pas la racine carrée.`
+          ][i]]),
           `Remarque que $${c.poly} = (X^2)^2 - ${c.sqRoot}^2$, puis applique la différence de deux carrés : $(X^2 - ${c.sqRoot})(X^2 + ${c.sqRoot})$.`,
           `Dans $\\mathbb{R}[X]$, factorise $X^2 - ${c.sqRoot} = (X - ${c.root})(X + ${c.root})$ et conserve $X^2 + ${c.sqRoot}$ qui est irréductible ($\\Delta < 0$). Dans $\\mathbb{C}[X]$, factorise $X^2 + ${c.sqRoot} = (X - ${c.root === 1 ? '' : c.root}i)(X + ${c.root === 1 ? '' : c.root}i)$.`,
           `$${c.poly} = (X^2 - ${c.sqRoot})(X^2 + ${c.sqRoot}) = ${realSol}$. Le facteur $X^2 + ${c.sqRoot}$ n'a aucune racine réelle ($\\Delta = -4(${c.sqRoot}) < 0$), donc il est irréductible dans $\\mathbb{R}[X]$. Dans $\\mathbb{C}[X]$, il se factorise en $(X - ${c.root === 1 ? '' : c.root}i)(X + ${c.root === 1 ? '' : c.root}i)$.`
@@ -1866,7 +1894,11 @@ window.MathsAdvancedGenerators = {
           "Identifier des racines doubles dans un polynôme de degré 4",
           `Factoriser complètement le polynôme $P(X) = ${c.poly}$ dans $\\mathbb{R}[X]$ et préciser la multiplicité de ses racines :`,
           `$${c.factor}$ (deux racines doubles : $${c.root}$ et $-${c.root}$)`,
-          c.distractors,
+          c.distractors.map((x, i) => [x, [
+            `Cette égalité est vraie, mais $X^2 - ${c.root ** 2}$ se factorise encore. Combien de fois chaque facteur du premier degré apparaît-il alors ?`,
+            `Développe le début de $(X - ${c.root})^4$ : il y a un terme en $X^3$, que $P$ n'a pas.`,
+            `Ce produit vaut $X^4 - ${c.root ** 4}$ : compare avec $P$, qui a un terme en $X^2$.`
+          ][i]]),
           "Reconnais une identité remarquable de la forme $(X^2 - a^2)^2$.",
           "Factorise ensuite la différence de carrés à l'intérieur de la puissance.",
           `On reconnaît $${c.poly} = (X^2 - ${c.root * c.root})^2 = [(X - ${c.root})(X + ${c.root})]^2 = ${c.factor}$. Les racines $${c.root}$ et $-${c.root}$ sont donc toutes les deux des racines de multiplicité 2 (racines doubles).`
@@ -1997,7 +2029,10 @@ window.MathsAdvancedGenerators = {
           "Factoriser par la méthode de complétion du carré",
           `Quelle est la factorisation en produit de polynômes irréductibles dans $\\mathbb{R}[X]$ du polynôme $Q(X) = ${c.poly}$ ?`,
           c.ans,
-          c.distractors,
+          c.distractors.map((x) => [x, /^Irr/.test(x) ? "Dans $\\mathbb{R}[X]$, un polynôme irréductible est de degré $1$, ou de degré $2$ sans racine réelle. Quel est le degré de $Q$ ?"
+            : /\^2\$$/.test(x) ? "Développe ce carré : son terme en $X^2$ est-il celui de $Q$ ? Que faut-il ajouter ou retrancher pour retrouver $Q$ ?"
+              : /^\$\(X\^2 - \d+\)\(/.test(x) ? "Développe ce produit : quel est le signe du terme constant ? Compare avec $Q$."
+                : "Chacun de ces deux trinômes a un discriminant positif, donc des racines réelles. Or $Q$ n'a aucune racine réelle."]),
           c.hint1,
           c.hint2,
           c.sol
@@ -2076,7 +2111,12 @@ window.MathsAdvancedGenerators = {
           "Factoriser un polynôme réductible de degré 6 par changement de variable",
           `Quelle est la factorisation en produit de polynômes irréductibles dans $\\mathbb{R}[X]$ du polynôme $P(X) = ${c.poly}$ ?`,
           c.ans,
-          c.distractors,
+          c.distractors.map((x, i) => [x, [
+            "Cette égalité est vraie, mais un polynôme réel de degré $3$ a toujours une racine réelle : ces facteurs ne sont pas irréductibles.",
+            "Un polynôme de la forme $X^3 - a^3$ n'est pas égal à $(X - a)^3$. Développe un de ces cubes pour comparer.",
+            c.poly === 'X^6 - 7X^3 - 8' ? "Ce produit vaut $(X^3 - 1)(X^3 + 8)$ : compare son terme en $X^3$ avec celui de $P$."
+              : "Ce produit a des racines négatives. Or, pour $x < 0$, tous les termes de $P(x)$ sont positifs : $P$ peut-il s'y annuler ?"
+          ][i]]),
           c.hint1,
           c.hint2,
           c.sol
@@ -2145,7 +2185,11 @@ window.MathsAdvancedGenerators = {
           "Identifier la forme de la DES pour un dénominateur à racine multiple",
           `Quelle est la forme générale théorique de la décomposition en éléments simples dans $\\mathbb{R}(X)$ de $F(X) = ${c.fraction}$ ?`,
           c.ans,
-          c.distractors,
+          c.distractors.map((x, i) => [x, [
+            "Le pôle double n'a ici qu'un seul terme. Combien de termes un pôle de multiplicité $2$ fournit-il ?",
+            "Un numérateur de degré $1$ se place au-dessus d'un facteur irréductible de degré $2$. Ici, le facteur répété est de degré $1$.",
+            "Réduis cette somme au même dénominateur : le facteur du pôle double n'y apparaît qu'à la puissance $1$."
+          ][i]]),
           `Le pôle $${c.poleDouble}$ est de multiplicité 2 (pôle double).`,
           "Chaque pôle multiple de multiplicité $m$ génère une somme de fractions $\\sum_{k=1}^m \\frac{\\alpha_k}{(X - a)^k}$.",
           `Le dénominateur admet le pôle simple $${c.poleSimple}$ et le pôle double $${c.poleDouble}$. D'après le théorème fondamental de décomposition en éléments simples, le pôle double contribue par deux termes successifs. D'où la forme $${c.ans.replace(/\$/g, '')}$.`
@@ -2211,9 +2255,9 @@ window.MathsAdvancedGenerators = {
           nStr = 'n';
           correctAns = "$nX - (n - 1)$";
           distractors = [
-            "$nX + (n - 1)$",
-            "$nX + 1$",
-            "$n(X - 1)^2$"
+            ["$nX + (n - 1)$", "Évalue en $X = 1$ : le diviseur s'y annule, donc le reste doit y prendre la même valeur que $X^n$. Est-ce le cas ?"],
+            ["$nX + 1$", "Le coefficient de $X$ vient bien de la dérivée. Pour le terme constant, évalue en $X = 1$ : le reste doit y valoir $1$."],
+            ["$n(X - 1)^2$", "Ce polynôme est de degré $2$. Quel est le degré maximal du reste quand on divise par $(X - 1)^2$ ?"]
           ];
           solDetail = "Comme $\\deg((X - 1)^2) = 2$, le reste est de la forme $R(X) = aX + b$. On a $X^n = Q(X)(X - 1)^2 + aX + b$. En évaluant en $X = 1$ : $1 = a + b$. En dérivant : $n X^{n-1} = Q'(X)(X - 1)^2 + 2Q(X)(X - 1) + a$, d'où en $X = 1$ : $a = n$. On en déduit $b = 1 - n = -(n - 1)$, soit $R(X) = nX - (n - 1)$.";
         } else {
@@ -2222,9 +2266,9 @@ window.MathsAdvancedGenerators = {
           const c = numN - 1;
           correctAns = `$${numN}X - ${c}$`;
           distractors = [
-            `$${numN}X + ${c}$`,
-            `$${numN}X + 1$`,
-            `$${c}X - ${numN}$`
+            [`$${numN}X + ${c}$`, `Évalue en $X = 1$ : le diviseur s'y annule, donc le reste doit y prendre la même valeur que $X^{${numN}}$. Est-ce le cas ?`],
+            [`$${numN}X + 1$`, "Le coefficient de $X$ vient bien de la dérivée. Pour le terme constant, évalue en $X = 1$ : le reste doit y valoir $1$."],
+            [`$${c}X - ${numN}$`, "En $X = 1$, ce polynôme vaut $-1$. Or le diviseur s'y annule : quelle valeur le reste doit-il y prendre ?"]
           ];
           solDetail = `Comme $\\deg((X - 1)^2) = 2$, le reste est de la forme $R(X) = aX + b$. On a $X^{${numN}} = Q(X)(X - 1)^2 + aX + b$. En évaluant en $X = 1$ : $1 = a + b$. En dérivant : $${numN} X^{${numN - 1}} = Q'(X)(X - 1)^2 + 2Q(X)(X - 1) + a$, d'où en $X = 1$ : $a = ${numN}$. On en déduit $b = 1 - ${numN} = -${c}$, soit $R(X) = ${numN}X - ${c}$.`;
         }
@@ -2419,7 +2463,13 @@ window.MathsAdvancedGenerators = {
           "Lever une forme indéterminée en factorisant par le terme dominant",
           `Déterminer la limite $\\ell$ de la suite définie pour $n \\ge 1$ par $u_n = \\dfrac{${num}}{${den}}$.`,
           ans,
-          [E(0), INF, MINF, E(this.frac(a, d)), E(this.frac(c, e)), E(a)],
+          [
+            [E(0), "La limite n'est $0$ que si le dénominateur est de degré strictement supérieur. Compare les deux degrés."],
+            ...[INF, MINF].map((x) => [x, p > q ? "Les degrés donnent bien une limite infinie. Vérifie maintenant son signe avec celui des coefficients dominants." : "Une limite infinie demande un numérateur de degré strictement supérieur. Compare les deux degrés."]),
+            [E(this.frac(a, d)), "C'est le quotient des coefficients dominants : il ne donne la limite que si les deux degrés sont égaux."],
+            [E(this.frac(c, e)), "C'est le quotient des termes constants, donc la valeur pour $n = 0$. Quels termes l'emportent quand $n$ devient très grand ?"],
+            [E(a), "Tu as gardé le coefficient dominant du numérateur, sans tenir compte du dénominateur."]
+          ],
           "Factorise le numérateur et le dénominateur par leur terme de plus haut degré.",
           "Compare les degrés : seul le quotient des termes dominants compte.",
           `On factorise par les termes dominants : $u_n = \\dfrac{${p === 2 ? this.coefStr(a, 'n^2') : this.coefStr(a, 'n')}(1 + o(1))}{${q === 2 ? this.coefStr(d, 'n^2') : this.coefStr(d, 'n')}(1 + o(1))}$. Ici ${why}.`
@@ -2470,7 +2520,12 @@ window.MathsAdvancedGenerators = {
           "Déterminer un rang explicite à partir duquel $|u_n - \\ell| < \\varepsilon$",
           `Soit $u_n = ${un}$ pour $n \\ge 1$, qui converge vers $\\ell = ${L}$. Pour $\\varepsilon = ${eps}$, quel est le plus petit entier $N$ tel que pour tout $n \\ge N$, $|u_n - \\ell| < \\varepsilon$ ?`,
           `$N = ${N}$`,
-          [`$N = ${N - 1}$`, `$N = ${N + 1}$`, `$N = ${10 ** k}$`, `$N = ${b * 10 ** (k + 1)}$`],
+          [
+            [`$N = ${N - 1}$`, `Calcule $\\frac{${b}}{n}$ pour ce rang : tu trouves exactement $\\varepsilon$. L'inégalité demandée est-elle large ou stricte ?`],
+            [`$N = ${N + 1}$`, "Ce rang convient, mais on demande le plus petit. Teste des entiers plus petits."],
+            [`$N = ${10 ** k}$`, `C'est la solution de $\\frac{1}{n} = \\varepsilon$. Ici, l'écart à la limite est $\\frac{${b}}{n}$.`],
+            [`$N = ${b * 10 ** (k + 1)}$`, "Ce rang convient, mais il est beaucoup trop grand. Recompte les zéros de $\\frac{1}{\\varepsilon}$."]
+          ],
           `$|u_n - \\ell| = \\frac{${b}}{n}$ : résous l'inégalité $\\frac{${b}}{n} < ${eps}$.`,
           "Attention à l'inégalité stricte : le cas d'égalité est exclu.",
           `$|u_n ${L >= 0 ? '- ' + L : '+ ' + (-L)}| = \\frac{${b}}{n} < ${eps} \\iff n > \\frac{${b}}{${eps}} = ${N - 1}$. Le plus petit entier convenable est donc $N = ${N}$ (pour $n = ${N - 1}$ on a égalité, ce qui ne convient pas).`
@@ -2488,7 +2543,12 @@ window.MathsAdvancedGenerators = {
           "Majorer $|u_n - \\ell|$ et en déduire un rang",
           `Soit $u_n = \\dfrac{${this.poly([[a, 'n'], [b, '']])}}{n + 1}$ pour $n \\in \\mathbb{N}$. Elle converge vers $\\ell = ${a}$. Quel est le plus petit entier $N$ tel que pour tout $n \\ge N$, $|u_n - \\ell| < \\frac{1}{${m}}$ ?`,
           `$N = ${K}$`,
-          [`$N = ${K + 1}$`, `$N = ${K - 1}$`, `$N = ${m}$`, `$N = ${Math.abs(b) * m}$`],
+          [
+            [`$N = ${K + 1}$`, "Ce rang convient, mais ce n'est pas le plus petit. L'inégalité obtenue porte sur $n + 1$, pas sur $n$."],
+            [`$N = ${K - 1}$`, `Pour ce rang, l'écart à la limite est exactement $\\frac{1}{${m}}$. L'inégalité demandée est-elle large ou stricte ?`],
+            [`$N = ${m}$`, `Cela suppose que l'écart à la limite est de la forme $\\frac{1}{n}$ ou $\\frac{1}{n + 1}$. Réduis $u_n - ${a}$ au même dénominateur.`],
+            [`$N = ${Math.abs(b) * m}$`, `Le terme constant du numérateur change quand on calcule $u_n - ${a}$. Réduis au même dénominateur.`]
+          ],
           `Écris $u_n - ${a}$ sous la forme d'une seule fraction.`,
           `$u_n - ${a} = \\frac{${b - a}}{n + 1}$.`,
           `$|u_n - ${a}| = \\frac{${Math.abs(b - a)}}{n + 1} < \\frac{1}{${m}} \\iff n + 1 > ${K} \\iff n \\ge ${K}$. Donc $N = ${K}$.`
@@ -2524,7 +2584,13 @@ window.MathsAdvancedGenerators = {
           "Déterminer le point fixe et étudier la convergence",
           `Soit $(u_n)$ définie par $u_0 = ${u0}$ et $u_{n+1} = ${rec}$. Vers quelle limite $\\ell$ converge-t-elle ?`,
           E(R.s(L)),
-          [E(b), E(R.s(R.mul(R.Q(b), R.Q(aq[1], aq[1] + aq[0])))), E(u0), E(R.s(R.neg(L))), E(0)],
+          [
+            [E(b), "Cela revient à oublier le terme en $u_n$. Si $u_n$ tend vers $\\ell$, vers quoi tend $u_{n+1}$ ?"],
+            [E(R.s(R.mul(R.Q(b), R.Q(aq[1], aq[1] + aq[0])))), `Reprends l'équation du point fixe : en faisant passer $${as}\\ell$ dans l'autre membre, as-tu changé son signe ?`],
+            [E(u0), "C'est le premier terme $u_0$. Une limite doit vérifier la relation de récurrence : remplace $u_n$ et $u_{n+1}$ par $\\ell$."],
+            [E(R.s(R.neg(L))), "Remplace $u_n$ par cette valeur dans la relation : $u_{n+1}$ garde-t-il la même valeur ? Vérifie les signes."],
+            [E(0), "Remplace $u_n$ par $0$ dans la relation : obtiens-tu $u_{n+1} = 0$ ? La limite doit être un point fixe."]
+          ],
           "Cherche le réel $\\ell$ tel que $\\ell = a\\ell + b$ (point fixe).",
           "Montre que $v_n = u_n - \\ell$ est géométrique de raison $a$ avec $|a| < 1$.",
           `Le point fixe vérifie $\\ell = ${as}\\ell ${b > 0 ? '+' : '-'} ${Math.abs(b)}$, soit $\\ell = ${R.s(L)}$. Alors $v_n = u_n - \\ell$ vérifie $v_{n+1} = ${as} v_n$ : elle est géométrique de raison $${as}$, avec $|${as}| < 1$, donc $v_n \\to 0$ et $u_n \\to ${R.s(L)}$ (quel que soit $u_0$).`
@@ -2559,8 +2625,14 @@ window.MathsAdvancedGenerators = {
       const vals = { 2: ['1', '-1'], 3: ['1', '-\\frac{1}{2}', '-\\frac{1}{2}'], 4: ['1', '0', '-1', '0'], 6: ['1', '\\frac{1}{2}', '-\\frac{1}{2}', '-1', '-\\frac{1}{2}', '\\frac{1}{2}'] }[p];
       const rs = vals.map((_, r) => r).join(', ');
       const table = vals.map((v, r) => `$u_{${p}n${r ? ` + ${r}` : ''}} = ${v}$`).join(', ');
-      const dis = [`$\\{${sets[p][1]}\\}$`, '$[-1 ; 1]$', '$\\{0\\}$', "$\\emptyset$ (la suite n'a pas de limite)"];
-      if (p !== 2) dis.push('$\\{1\\}$');
+      const dis = [
+        [`$\\{${sets[p][1]}\\}$`, { 2: "C'est la limite de la sous-suite des indices pairs. Que font les termes d'indice impair ?", 3: "Calcule $u_0$, $u_1$ et $u_2$ : la suite prend-elle la valeur $-1$ ?" }[p]
+          || `Calcule les ${p === 4 ? 'quatre' : 'six'} premiers termes : au moins une valeur, prise une infinité de fois, a été oubliée.`],
+        ['$[-1 ; 1]$', "C'est l'ensemble des valeurs de la fonction cosinus. Cette suite périodique prend-elle toutes ces valeurs ?"],
+        ['$\\{0\\}$', "Calcule les premiers termes de la suite : quelles valeurs reviennent une infinité de fois ?"],
+        ["$\\emptyset$ (la suite n'a pas de limite)", "Une suite sans limite peut avoir des valeurs d'adhérence : ce sont les limites de ses sous-suites. Cette suite est bornée : que dit le théorème de Bolzano-Weierstrass ?"]
+      ];
+      if (p !== 2) dis.push(['$\\{1\\}$', `C'est la valeur des termes dont l'indice est un multiple de $${p}$. Étudie aussi les autres sous-suites.`]);
       return this.makeMcq(
         'L1-SUI', 4, "Valeurs d'adhérence d'une suite périodique",
         "Déterminer l'ensemble des valeurs d'adhérence à l'aide de sous-suites",
@@ -2585,7 +2657,12 @@ window.MathsAdvancedGenerators = {
         "Utiliser les sous-suites $(u_{2n})$ et $(u_{2n+1})$",
         `${stmtBase} Quel est l'ensemble de ses valeurs d'adhérence ?`,
         `$\\{-${a}, ${a}\\}$`,
-        [`$\\{${a}\\}$`, '$\\{0\\}$', `$[-${a} ; ${a}]$`, `$\\{${this.frac(-b, c)}, ${this.frac(b, c)}\\}$`],
+        [
+          [`$\\{${a}\\}$`, "C'est la limite des termes d'indice pair. Que devient $(u_{2n+1})$ ?"],
+          ['$\\{0\\}$', "Le facteur $(-1)^n$ ne fait pas tendre la suite vers $0$. Quelle est la limite de $|u_n|$ ?"],
+          [`$[-${a} ; ${a}]$`, "Une valeur d'adhérence est la limite d'une sous-suite. Les termes s'approchent-ils vraiment de tous les réels de cet intervalle ?"],
+          [`$\\{${this.frac(-b, c)}, ${this.frac(b, c)}\\}$`, "Tu as gardé le quotient des termes constants. Quels termes l'emportent quand $n$ devient très grand ?"]
+        ],
         "Étudie séparément $(u_{2n})$ et $(u_{2n+1})$.",
         `$\\frac{${num}}{n + ${c}} \\to ${a}$.`,
         `$u_{2n} \\to ${a}$ et $u_{2n+1} \\to -${a}$. Toute sous-suite convergente a une infinité d'indices pairs ou impairs, donc les valeurs d'adhérence sont exactement $-${a}$ et $${a}$ : la suite diverge.`
@@ -2632,7 +2709,13 @@ window.MathsAdvancedGenerators = {
           'Vérifier les hypothèses de Rolle et déterminer le point $c$',
           `Soit $f(x) = ${f}$ sur $[${lo} ; ${hi}]$. On a $f(${lo}) = f(${hi})$. Quel réel $c \\in ]${lo} ; ${hi}[$ fourni par le théorème de Rolle vérifie $f'(c) = 0$ ?`,
           C(m),
-          [C(this.frac(r + h, 2)), C(this.frac(-r, 2)), C(this.frac(r - 2 * h, 4)), C(this.frac(r + 1, 2)), C(lo)],
+          [
+            [C(this.frac(r + h, 2)), "Calcule $f'(x)$, puis remplace $x$ par cette valeur : trouves-tu $0$ ?"],
+            [C(this.frac(-r, 2)), "Vérifie les signes : remplace $x$ par cette valeur dans $f'(x)$. Trouves-tu $0$ ?"],
+            [C(this.frac(r - 2 * h, 4)), "Deux points de même image sont symétriques par rapport au sommet de la parabole. Cette valeur est-elle à égale distance des deux bornes ?"],
+            [C(r), "Reprends la dérivée du terme en $x^2$ : il y a un facteur $2$ à ne pas oublier."],
+            [C(lo), "C'est une borne de l'intervalle. Le théorème de Rolle donne un point de l'intervalle ouvert où la dérivée s'annule."]
+          ],
           '$f$ est polynomiale, donc continue sur le segment et dérivable sur l\'intervalle ouvert.',
           `Résous $f'(x) = ${this.poly([[2 * a, 'x'], [b, '']])} = 0$.`,
           `$f$ est continue sur $[${lo} ; ${hi}]$, dérivable sur $]${lo} ; ${hi}[$ et $f(${lo}) = f(${hi})$ : Rolle s'applique. $f'(x) = ${this.poly([[2 * a, 'x'], [b, '']])}$ s'annule en $c = ${m}$, qui appartient bien à $]${lo} ; ${hi}[$.`
@@ -2647,10 +2730,10 @@ window.MathsAdvancedGenerators = {
         `Soit $f(x) = |${g}|$ sur $[${mm - h} ; ${mm + h}]$. On a $f(${mm - h}) = f(${mm + h}) = ${h}$. Que peut-on dire ?`,
         `Rolle ne s'applique pas : $f$ n'est pas dérivable en $${mm}$, et $f'$ ne s'annule jamais`,
         [
-          `Rolle s'applique : $f'(${mm}) = 0$`,
-          `Rolle s'applique avec $c = ${mm + h}$`,
-          "Rolle ne s'applique pas car $f$ n'est pas continue",
-          `Rolle s'applique : il existe $c$ tel que $f(c) = 0$`
+          [`Rolle s'applique : $f'(${mm}) = 0$`, `En $${mm}$, la courbe a une pointe. Compare les pentes juste à gauche et juste à droite.`],
+          [`Rolle s'applique avec $c = ${mm + h}$`, "C'est une borne de l'intervalle, alors que Rolle parle de l'intervalle ouvert. Vérifie d'abord les hypothèses, une par une."],
+          ["Rolle ne s'applique pas car $f$ n'est pas continue", "La valeur absolue d'une fonction affine est continue sur $\\mathbb{R}$. Quelle autre hypothèse du théorème faut-il vérifier ?"],
+          [`Rolle s'applique : il existe $c$ tel que $f(c) = 0$`, "Le théorème de Rolle parle de $f'(c) = 0$, et non de $f(c) = 0$. Vérifie aussi toutes ses hypothèses."]
         ],
         `Étudie la dérivabilité de $f$ en $${mm}$.`,
         `Calcule $f'(x)$ pour $x < ${mm}$ et pour $x > ${mm}$.`,
@@ -2689,7 +2772,12 @@ window.MathsAdvancedGenerators = {
           'Résoudre $f\'(c) = $ taux d\'accroissement',
           `Soit $f(x) = x^3$ sur $[0 ; ${k}]$. Quel est le réel $c \\in ]0 ; ${k}[$ donné par le théorème des accroissements finis ?`,
           C(cs),
-          [C(this.frac(k, 2)), C(this.frac(k, 3)), C(k === 1 || k === 4 ? this.frac(2 * k, 3) : `\\sqrt{${k}}`), C(k === 1 ? '\\frac{3}{4}' : this.frac(k * k, 3))],
+          [
+            [C(this.frac(k, 2)), "C'est le milieu de l'intervalle : ce résultat est vrai pour un trinôme du second degré, pas pour $x^3$."],
+            [C(this.frac(k, 3)), "Calcule $f'(c)$ pour cette valeur, avec $f'(x) = 3x^2$ : est-ce le taux d'accroissement ? N'oublie pas le carré."],
+            [C(k === 1 || k === 4 ? this.frac(2 * k, 3) : `\\sqrt{${k}}`), "Calcule $3c^2$ pour cette valeur, puis compare avec le taux d'accroissement de $f$ sur l'intervalle."],
+            [C(k === 1 ? '\\frac{3}{4}' : this.frac(k * k, 3)), k === 1 ? "Calcule $3c^2$ pour cette valeur, puis compare avec le taux d'accroissement de $f$ sur l'intervalle." : "C'est la valeur de $c^2$. Il reste une étape pour trouver $c$."]
+          ],
           `Le taux d'accroissement vaut $\\frac{${k}^3 - 0}{${k}} = ${k * k}$.`,
           'Résous $3c^2 = ' + (k * k) + '$ avec $c > 0$.',
           `$3c^2 = ${k * k} \\iff c^2 = ${this.frac(k * k, 3)}$, et $c > 0$ donne $c = ${cs}$, qui est bien dans $]0 ; ${k}[$.`
@@ -2703,7 +2791,12 @@ window.MathsAdvancedGenerators = {
         'Résoudre $f\'(c) = $ taux d\'accroissement',
         `Soit $f(x) = \\frac{1}{x}$ sur $[${a} ; ${b}]$. Quel est le réel $c \\in ]${a} ; ${b}[$ donné par le théorème des accroissements finis ?`,
         C(c),
-        [C(this.frac(a + b, 2)), C(this.frac(b - a, 2)), C(a * b), C(this.frac(2 * a * b, a + b))],
+        [
+          [C(this.frac(a + b, 2)), "C'est le milieu de l'intervalle : ce résultat est vrai pour un trinôme du second degré, pas pour $\\frac{1}{x}$."],
+          [C(this.frac(b - a, 2)), "C'est la moitié de la longueur de l'intervalle. Écris plutôt que $f'(c)$ est égal au taux d'accroissement."],
+          [C(a * b), "C'est la valeur de $c^2$, et elle sort de l'intervalle ou en touche une borne. Il reste une étape pour trouver $c$."],
+          [C(this.frac(2 * a * b, a + b)), "C'est l'inverse de la moyenne de $\\frac{1}{a}$ et $\\frac{1}{b}$, où $a$ et $b$ sont les bornes. Écris plutôt que $f'(c)$ est égal au taux d'accroissement."]
+        ],
         `Le taux d'accroissement vaut $\\frac{\\frac{1}{${b}} - ${this.frac(1, a)}}{${b} - ${a}} = -\\frac{1}{${a * b}}$.`,
         'Résous $-\\frac{1}{c^2} = -\\frac{1}{' + (a * b) + '}$.',
         `$f'(c) = -\\frac{1}{c^2} = -\\frac{1}{${a * b}}$, donc $c^2 = ${a * b}$ et $c = ${c}$ (moyenne géométrique de $${a}$ et $${b}$).`
@@ -2772,9 +2865,9 @@ window.MathsAdvancedGenerators = {
         "Soit $f : [a ; b] \\to \\mathbb{R}$ une fonction continue sur le segment $[a ; b]$. Que garantit le théorème des bornes atteintes sur l'ensemble image $f([a ; b])$ ?",
         "$f([a ; b])$ est borné et ses bornes sont atteintes : $\\sup f = \\max f$ et $\\inf f = \\min f$",
         [
-          "$f([a ; b])$ est borné, mais ses bornes ne sont jamais atteintes en $a$ ou en $b$",
-          "$f([a ; b])$ est un intervalle ouvert $]m ; M[$",
-          "La borne supérieure n'est atteinte que si $f$ est dérivable"
+          ["$f([a ; b])$ est borné, mais ses bornes ne sont jamais atteintes en $a$ ou en $b$", "Teste avec $f(x) = x$ sur $[0 ; 1]$ : en quels points le minimum et le maximum sont-ils atteints ?"],
+          ["$f([a ; b])$ est un intervalle ouvert $]m ; M[$", "Teste avec $f(x) = x$ sur $[0 ; 1]$ : l'ensemble image contient-il ses bornes ?"],
+          ["La borne supérieure n'est atteinte que si $f$ est dérivable", "Teste avec $f(x) = 1 - |x|$ sur $[-1 ; 1]$ : $f$ n'est pas dérivable en $0$. Son maximum est-il atteint ?"]
         ],
         "Pense à $x \\mapsto x$ sur $[0 ; 1]$ : son maximum et son minimum sont-ils atteints ? Où ?",
         "Dans la démonstration, on prend une suite $(x_n)$ de $[a ; b]$ telle que $f(x_n) \\to \\sup f$, puis on en extrait une suite convergente (Bolzano-Weierstrass).",
@@ -2832,6 +2925,32 @@ window.MathsAdvancedGenerators = {
   },
 
 
+  /** Ce qui est faux dans l'angle v (en multiples de π/12) quand la bonne réponse de f est l'angle k. */
+  _L1CNT_arcMsg(f, v, k) {
+    const nom = { arcsin: 'sinus', arccos: 'cosinus', arctan: 'tangente' }[f];
+    const itv = { arcsin: '\\left[-\\frac{\\pi}{2} ; \\frac{\\pi}{2}\\right]', arccos: '[0 ; \\pi]', arctan: '\\left]-\\frac{\\pi}{2} ; \\frac{\\pi}{2}\\right[' }[f];
+    const T = { arcsin: Math.sin, arccos: Math.cos, arctan: Math.tan }[f];
+    const co = { arcsin: Math.cos, arccos: Math.sin, arctan: (x) => 1 / Math.tan(x) }[f];
+    const x = v * Math.PI / 12; const y = T(k * Math.PI / 12);
+    const eq = (s, t) => Math.abs(s - t) < 1e-9;
+    if (f === 'arctan' && ((v % 12) + 12) % 12 === 6) return 'La tangente n\'est pas définie pour cet angle.';
+    const le = f === 'arctan' ? 'La tangente' : `Le ${nom}`;
+    if (eq(T(x), y) && (f === 'arcsin' ? Math.abs(k) === 6 : f === 'arccos' && (k === 0 || k === 12))) return `Le ${nom} de cet angle a la bonne valeur, mais cet angle est-il dans l'intervalle où $\\${f}$ prend ses valeurs ?`;
+    if (eq(T(x), y)) return `${le} de cet angle a la bonne valeur, mais $\\${f}$ ne prend ses valeurs que dans $${itv}$. Cet angle y est-il ?`;
+    if (eq(co(x), y)) return f === 'arctan' ? 'La tangente de cet angle est l\'inverse de celle qu\'il faut.' : `C'est le ${f === 'arcsin' ? 'cosinus' : 'sinus'} de cet angle qui a la bonne valeur, pas son ${nom}.`;
+    if (eq(T(x), -y)) return `${le} de cet angle est l'opposé de ${f === 'arctan' ? 'celle' : 'celui'} qu'il faut : vérifie les signes.`;
+    return `Calcule ${f === 'arctan' ? 'la tangente' : `le ${nom}`} de cet angle et compare avec la valeur entre parenthèses.`;
+  },
+
+  /** makeMcq, avec le message m pour les choix faux qui n'en ont pas (distracteurs complétés automatiquement) */
+  _mcqMots(m, ...args) {
+    const q = this.makeMcq(...args), dits = (q.fautes || []).map((f) => f.a);
+    const reste = q.options.filter((o, i) => i !== q.correctIndex && !dits.includes(o));
+    if (reste.length) q.fautes = [...(q.fautes || []), ...reste.map((a) => ({ a, m }))];
+    return q;
+  },
+
+
   /** Palier 2 : valeur exacte de arcsin, arccos ou arctan en un point remarquable (25 tirages). */
   _L1CNT_arcValue() {
     // Arguments remarquables et angle de arcsin (ou arctan) correspondant, en multiples de π/12.
@@ -2861,7 +2980,7 @@ window.MathsAdvancedGenerators = {
       sol = `$\\tan\\left(${this._L1piStr(k)}\\right) = ${y}$ et $${this._L1piStr(k)} \\in \\left]-\\frac{\\pi}{2} ; \\frac{\\pi}{2}\\right[$, donc $\\arctan\\left(${y}\\right) = ${this._L1piStr(k)}$.`;
     }
     // Pas de « 0 » comme distracteur (il passerait pour un distracteur synthétique) ; il en reste toujours au moins 3.
-    const d = [other, -k, k + 6, k - 6, k === 0 ? 3 : 2 * k, k + 12].filter((v) => v !== k && v !== 0).map(P);
+    const d = [other, -k, k + 6, k - 6, k === 0 ? 3 : 2 * k, k + 12].filter((v) => v !== k && v !== 0).map((v) => [P(v), this._L1CNT_arcMsg(f, v, k)]);
     return this.makeMcq(
       'L1-CNT', 2, 'Valeurs exactes des fonctions trigonométriques réciproques',
       `Calculer $\\${f}$ en un point remarquable`,
@@ -2904,7 +3023,7 @@ window.MathsAdvancedGenerators = {
     const trig = { arcsin: 'sin', arccos: 'cos', arctan: 'tan' }[f];
     const itv = { arcsin: '\\left[-\\frac{\\pi}{2} ; \\frac{\\pi}{2}\\right]', arccos: '[0 ; \\pi]', arctan: '\\left]-\\frac{\\pi}{2} ; \\frac{\\pi}{2}\\right[' }[f];
     const P = (v) => `$${this._L1piStr(v)}$`;
-    const d = [a, -k, r, 12 - k, k - 12, k + 6, k - 6, k + 3].filter((v) => v !== k && v !== 0).map(P);
+    const d = [a, -k, r, 12 - k, k - 12, k + 6, k - 6, k + 3].filter((v) => v !== k && v !== 0).map((v) => [P(v), this._L1CNT_arcMsg(f, v, k)]);
     return this.makeMcq(
       'L1-CNT', 3, 'Composée d\'une fonction trigonométrique et de sa réciproque',
       'Tenir compte de l\'intervalle image de la réciproque',
@@ -2938,10 +3057,11 @@ window.MathsAdvancedGenerators = {
       const last = idx[idx.length - 1];
       const first = idx[0];
       const mod = (f) => { const c2 = co.map((c) => c.slice()); f(c2); return `$${this._L1dl(c2, n)}$`; };
-      out.push(mod((c) => { c[last] = R.neg(c[last]); }));
-      if (first !== last) out.push(mod((c) => { c[first] = R.neg(c[first]); }));
-      out.push(mod((c) => { c[last] = R.mul(c[last], R.Q(2)); }));
-      out.push(mod((c) => { c[last] = R.mul(c[last], R.Q(1, 2)); }));
+      const xk = (k) => (k === 1 ? 'x' : `x^${k}`);
+      out.push([mod((c) => { c[last] = R.neg(c[last]); }), `Reprendre le terme en $${xk(last)}$ : son signe est-il bien celui que donne le calcul ?`]);
+      if (first !== last) out.push([mod((c) => { c[first] = R.neg(c[first]); }), `Reprendre le terme en $${xk(first)}$ : ${first === 1 ? 'son coefficient est $f\'(0)$. Quel est le signe de cette dérivée ?' : 'son signe est-il bien celui que donne le calcul ?'}`]);
+      out.push([mod((c) => { c[last] = R.mul(c[last], R.Q(2)); }), `Reprendre le coefficient de $${xk(last)}$ : ${last === 1 ? 'c\'est $f\'(0)$' : `c'est $\\frac{f^{(${last})}(0)}{${last}!}$`}. Une division a-t-elle été oubliée ?`]);
+      out.push([mod((c) => { c[last] = R.mul(c[last], R.Q(1, 2)); }), `Reprendre le coefficient de $${xk(last)}$ : ${last === 1 ? 'c\'est $f\'(0)$' : `c'est $\\frac{f^{(${last})}(0)}{${last}!}$`}. Une division a-t-elle été faite en trop ?`]);
       return out;
     };
     if (tier === 1 && Math.random() < 0.4) {
@@ -2999,7 +3119,13 @@ window.MathsAdvancedGenerators = {
         'L1-TAY', 3, 'Équivalent en 0 par développement limité',
         'Obtenir un équivalent à partir du premier terme non nul d\'un DL',
         `Soit $f(x) = ${expr}$. Déterminer un équivalent de $f$ en $0$ de la forme $c\\,x^p$, avec $c \\neq 0$.`,
-        right, [...new Set(wrong)].filter((w) => w !== right),
+        right, wrong.map((w, i) => [w, [
+          'Reprendre le signe du premier terme non nul : dans quel ordre la différence est-elle faite ?',
+          `Le développement de $f$ n'a pas de terme en $${p - 1 === 1 ? 'x' : `x^${p - 1}`}$ : il se compense ou n'apparaît pas. Chercher le premier coefficient non nul.`,
+          `Un terme de degré inférieur à $${p + 1}$ subsiste dans le développement, et c'est lui qui l'emporte en $0$.`,
+          `Reprendre le coefficient de $x^${p}$ dans chacun des deux développements, puis faire la différence. Une division a-t-elle été oubliée ?`,
+          `Reprendre le coefficient de $x^${p}$ dans chacun des deux développements, puis faire la différence. Une division a-t-elle été faite en trop ?`
+        ][i]]),
         'Développe chaque terme en $0$ à un ordre suffisant : les premiers termes se compensent, le premier terme non nul de la différence donne l\'équivalent.',
         `Commence par $${dl1}$, puis développe l'autre terme au même ordre.`,
         `${sol}. Les termes de plus bas degré se compensent : $f(x) = ${this.coefStr(R.s(c), `x^${p}`)} + o(x^${p})$, donc $f(x) \\underset{0}{\\sim} ${this.coefStr(R.s(c), `x^${p}`)}$.`
@@ -3041,7 +3167,7 @@ window.MathsAdvancedGenerators = {
           'Appliquer la formule du binôme généralisé',
           `Quel est le développement limité à l'ordre 2 en $0$ de $f(x) = ${f}$ ?`,
           `$${this._L1dl(co, 2)}$`,
-          [...variants(co, 2), `$${this._L1dl([R.Q(1), A, R.mul(R.mul(A, R.add(A, R.Q(1))), R.Q(1, 2))], 2)}$`],
+          [...variants(co, 2), [`$${this._L1dl([R.Q(1), A, R.mul(R.mul(A, R.add(A, R.Q(1))), R.Q(1, 2))], 2)}$`, 'Reprendre le coefficient de $x^2$ : dans la formule, $\\alpha$ est multiplié par $\\alpha - 1$, et non par $\\alpha + 1$.']],
           '$(1 + x)^\\alpha = 1 + \\alpha x + \\frac{\\alpha(\\alpha - 1)}{2} x^2 + o(x^2)$.',
           `Ici $\\alpha = ${R.s(A)}$ et $\\alpha - 1 = ${R.s(R.sub(A, R.Q(1)))}$.`,
           `$\\frac{\\alpha(\\alpha - 1)}{2} = \\frac{${this.paren(R.s(A))} \\times ${this.paren(R.s(R.sub(A, R.Q(1))))}}{2} = ${R.s(c2)}$, d'où $${f} = ${this._L1dl(co, 2)}$.`
@@ -3073,7 +3199,7 @@ window.MathsAdvancedGenerators = {
         'Multiplier des DL en tronquant à l\'ordre voulu',
         `Quel est le développement limité à l'ordre 2 en $0$ de $f(x) = ${f}$ ?`,
         `$${this._L1dl(co, 2)}$`,
-        [...variants(co, 2), `$${this._L1dl([R.Q(1), co[1], E[2]], 2)}$`],
+        [...variants(co, 2), [`$${this._L1dl([R.Q(1), co[1], E[2]], 2)}$`, 'Le terme en $x^2$ retenu est celui de l\'exponentielle seule. Quels autres produits de termes donnent aussi du $x^2$ ?']],
         `Écris le DL à l'ordre 2 de chaque facteur.`,
         'Développe le produit et ne conserve que les termes de degré au plus 2.',
         `${how}. On obtient $f(x) = ${this._L1dl(co, 2)}$.`
@@ -3086,37 +3212,67 @@ window.MathsAdvancedGenerators = {
       let expr; let val; let d; let sol;
       if (fam === 'exp2') {
         expr = `\\dfrac{e^{${arg(a)}} - 1 ${a > 0 ? '-' : '+'} ${this.coefStr(Math.abs(a), 'x')}}{x^2}`;
-        val = R.Q(a * a, 2); d = [R.Q(a * a), R.Q(a, 2), R.Q(-a * a, 2), R.Q(0)];
+        val = R.Q(a * a, 2); d = [
+          [R.Q(a * a), 'Dans le développement de $e^u$, par quel nombre le terme $u^2$ est-il divisé ?'],
+          [R.Q(a, 2), `Ici $u = ${arg(a)}$ : dans $u^2$, le carré porte aussi sur le coefficient de $x$.`],
+          [R.Q(-a * a, 2), 'Le premier terme non nul du numérateur vient de $\\frac{u^2}{2}$. Quel est son signe ?'],
+          [R.Q(0), 'Le numérateur tend vers $0$, mais le dénominateur aussi. Pousser le développement jusqu\'au terme en $x^2$.']
+        ];
         sol = `$e^{${arg(a)}} = ${this.poly([[1, ''], [a, 'x'], [R.s(R.Q(a * a, 2)), 'x^2']])} + o(x^2)$, donc le numérateur vaut $${this.coefStr(R.s(val), 'x^2')} + o(x^2)$`;
       } else if (fam === 'cos2') {
         expr = `\\dfrac{1 - \\cos(${arg(a)})}{x^2}`;
-        val = R.Q(a * a, 2); d = [R.Q(a * a), R.Q(-a * a, 2), R.Q(1, 2), R.Q(0)];
+        val = R.Q(a * a, 2); d = [
+          [R.Q(a * a), 'Dans le développement de $\\cos u$, par quel nombre le terme $u^2$ est-il divisé ?'],
+          [R.Q(-a * a, 2), 'Un cosinus ne dépasse jamais $1$ : quel est le signe du numérateur ?'],
+          [R.Q(1, 2), `C'est la limite obtenue avec $\\cos x$. Ici $u = ${arg(a)}$ : que vaut $u^2$ ?`],
+          [R.Q(0), 'Le numérateur tend vers $0$, mais le dénominateur aussi. Pousser le développement jusqu\'au terme en $x^2$.']
+        ];
         sol = `$\\cos(${arg(a)}) = 1 - \\frac{${this.coefStr(a * a, 'x^2')}}{2} + o(x^2)$, donc $1 - \\cos(${arg(a)}) = ${this.coefStr(R.s(val), 'x^2')} + o(x^2)$`;
       } else if (fam === 'sin3') {
         expr = `\\dfrac{${arg(a)} - \\sin(${arg(a)})}{x^3}`;
-        val = R.Q(a ** 3, 6); d = [R.Q(-(a ** 3), 6), R.Q(a ** 3), R.Q(a, 6), R.Q(0)];
+        val = R.Q(a ** 3, 6); d = [
+          [R.Q(-(a ** 3), 6), 'Le numérateur est $u - \\sin u$, et non $\\sin u - u$. Reprendre le signe du terme en $u^3$.'],
+          [R.Q(a ** 3), 'Dans le développement de $\\sin u$, par quel nombre le terme $u^3$ est-il divisé ?'],
+          [R.Q(a, 6), `Ici $u = ${arg(a)}$ : dans $u^3$, le cube porte aussi sur le coefficient de $x$.`],
+          [R.Q(0), 'Le numérateur tend vers $0$, mais le dénominateur aussi. Pousser le développement jusqu\'au terme en $x^3$.']
+        ];
         sol = `$\\sin(${arg(a)}) = ${arg(a)} - \\frac{(${arg(a)})^3}{6} + o(x^3)$, donc le numérateur vaut $${this.coefStr(R.s(val), 'x^3')} + o(x^3)$`;
       } else if (fam === 'ln2') {
         expr = `\\dfrac{\\ln(1 ${a > 0 ? '+' : '-'} ${this.coefStr(Math.abs(a), 'x')}) ${a > 0 ? '-' : '+'} ${this.coefStr(Math.abs(a), 'x')}}{x^2}`;
-        val = R.Q(-a * a, 2); d = [R.Q(a * a, 2), R.Q(-a * a), R.Q(a, 2), R.Q(0)];
+        val = R.Q(-a * a, 2); d = [
+          [R.Q(a * a, 2), 'Reprendre le développement de $\\ln(1 + u)$ : les signes de ses termes alternent.'],
+          [R.Q(-a * a), 'Dans le développement de $\\ln(1 + u)$, par quel nombre le terme $u^2$ est-il divisé ?'],
+          [R.Q(a, 2), `Ici $u = ${arg(a)}$ : dans $u^2$, le carré porte aussi sur le coefficient de $x$. Vérifier aussi le signe du terme en $u^2$.`],
+          [R.Q(0), 'Le numérateur tend vers $0$, mais le dénominateur aussi. Pousser le développement jusqu\'au terme en $x^2$.']
+        ];
         sol = `$\\ln(1 + u) = u - \\frac{u^2}{2} + o(u^2)$ avec $u = ${arg(a)}$, donc le numérateur vaut $${this.coefStr(R.s(val), 'x^2')} + o(x^2)$`;
       } else if (fam === 'expdiff') {
         let b = this.randChoice([-3, -2, -1, 1, 2, 3, 5]);
         if (b === a) b = a + 1;
         expr = `\\dfrac{e^{${arg(a)}} - e^{${arg(b)}}}{x}`;
-        val = R.Q(a - b); d = [R.Q(a + b), R.Q(a * b), R.Q(b - a), R.Q(1)];
+        val = R.Q(a - b); d = [
+          [R.Q(a + b), 'Les deux exponentielles sont retranchées : que deviennent leurs termes en $x$ ?'],
+          [R.Q(a * b), 'Le numérateur est une différence, pas un produit : que deviennent les termes en $x$ des deux développements ?'],
+          [R.Q(b - a), 'L\'ordre de la différence a été inversé : quelle exponentielle vient en premier ?'],
+          [R.Q(1), 'Chaque exponentielle tend vers $1$, donc le numérateur tend vers $0$. Comparer plutôt les termes en $x$.']
+        ];
         sol = `$e^{${arg(a)}} = ${this.poly([[1, ''], [a, 'x']])} + o(x)$ et $e^{${arg(b)}} = ${this.poly([[1, ''], [b, 'x']])} + o(x)$, donc le numérateur vaut $${this.coefStr(a - b, 'x')} + o(x)$`;
       } else {
         const b = this.randChoice([2, 3, 5, 7].filter((v) => v !== Math.abs(a)));
         expr = `\\dfrac{\\sin(${arg(a)})}{\\tan(${b}x)}`;
-        val = R.Q(a, b); d = [R.Q(b, a), R.Q(a * b), R.Q(1), R.Q(0)];
+        val = R.Q(a, b); d = [
+          [R.Q(b, a), 'Le quotient des coefficients est inversé : lequel vient du numérateur ?'],
+          [R.Q(a * b), 'Les coefficients ont été multipliés. Que fait-on des équivalents du numérateur et du dénominateur ?'],
+          [R.Q(1), `Cela suppose que $\\sin(${arg(a)})$ et $\\tan(${b}x)$ sont équivalents en $0$. Quel est l'équivalent de chacun ?`],
+          [R.Q(0), 'Le numérateur tend vers $0$, mais le dénominateur aussi. Comparer leurs équivalents en $0$.']
+        ];
         sol = `$\\sin(${arg(a)}) \\sim ${arg(a)}$ et $\\tan(${b}x) \\sim ${b}x$ en $0$, donc le quotient est équivalent à $\\frac{${arg(a)}}{${b}x}$`;
       }
       return this.makeMcq(
         'L1-TAY', 3, 'Calcul de limite par développement limité',
         'Utiliser un DL (ou un équivalent) pour lever une indétermination',
         `Déterminer $\\ell = \\lim\\limits_{x \\to 0} ${expr}$.`,
-        L(R.s(val)), d.map((v) => L(R.s(v))),
+        L(R.s(val)), d.map(([v, m]) => [L(R.s(v)), m]),
         'Développe le numérateur jusqu\'au premier terme non nul.',
         'Le premier terme non nul du DL donne un équivalent du numérateur.',
         `${sol}. Ainsi $\\ell = ${R.s(val)}$.`
@@ -3159,9 +3315,9 @@ window.MathsAdvancedGenerators = {
         `Soit $f(x) = ${f}$. Quelle est l'équation de la tangente à la courbe de $f$ en $0$ et la position locale de la courbe par rapport à cette tangente ?`,
         ans,
         [
-          `$y = ${tang}$, et la courbe est localement ${c2[0] > 0 ? 'en dessous' : 'au-dessus'} de sa tangente`,
-          `$y = ${this.poly([[R.s(R.neg(co[1])), 'x'], [R.s(co[0]), '']])}$, et la courbe est localement ${pos} de sa tangente`,
-          `$y = ${this.poly([[R.s(co[1]), 'x'], [R.s(co[0]), '']])}$, et la courbe traverse sa tangente (point d'inflexion)`
+          [`$y = ${tang}$, et la courbe est localement ${c2[0] > 0 ? 'en dessous' : 'au-dessus'} de sa tangente`, 'La tangente est juste. La position se lit sur le signe du coefficient de $x^2$ : reprendre son calcul.'],
+          [`$y = ${this.poly([[R.s(R.neg(co[1])), 'x'], [R.s(co[0]), '']])}$, et la courbe est localement ${pos} de sa tangente`, 'La pente de la tangente est $f\'(0)$, le coefficient de $x$ dans le développement. Reprendre son signe.'],
+          [`$y = ${this.poly([[R.s(co[1]), 'x'], [R.s(co[0]), '']])}$, et la courbe traverse sa tangente (point d'inflexion)`, 'Pour que la courbe traverse sa tangente, le coefficient de $x^2$ devrait être nul. Le calculer.']
         ],
         'Calcule le DL de $f$ à l\'ordre 2 en $0$ : $f(x) = a_0 + a_1 x + a_2 x^2 + o(x^2)$.',
         'La tangente est $y = a_0 + a_1 x$ ; le signe de $a_2 \\neq 0$ donne la position.',
@@ -3200,13 +3356,20 @@ window.MathsAdvancedGenerators = {
         const val = R.sub(F(q), F(p));
         const f = this.poly([[al, 'x^2'], [be, 'x'], [ga, '']]);
         const Fs = this.poly([[R.s(R.Q(al, 3)), 'x^3'], [R.s(R.Q(be, 2)), 'x^2'], [ga, 'x']]);
-        const wrong1 = R.add(R.sub(F(q), F(p)), R.Q(al * (q - p)));
+        const fx = (x) => al * x * x + be * x + ga;
         return this.makeMcq(
           'L1-INT', 1, "Intégrale d'un polynôme",
           'Calculer une intégrale à l\'aide d\'une primitive',
           `Calculer $I = \\displaystyle\\int_{${p}}^{${q}} (${f}) \\, dx$.`,
           I(R.s(val)),
-          [I(R.s(R.add(F(q), F(p)))), I(R.s(R.sub(F(p), F(q)))), I(R.s(wrong1)), I(R.s(R.add(val, R.Q(1)))), I(R.s(R.sub(val, R.Q(1)))), I(R.s(R.add(val, R.Q(be * (q - p), 2))))],
+          [
+            [I(R.s(R.add(F(q), F(p)))), `C'est $F(${q}) + F(${p})$, où $F$ est une primitive. Quelle opération relie ces deux valeurs dans une intégrale ?`],
+            [I(R.s(R.sub(F(p), F(q)))), "Les bornes ont été prises dans l'ordre inverse. Quelle valeur de la primitive vient en premier ?"],
+            [I(R.s(R.add(val, R.Q(2 * al * (q ** 3 - p ** 3), 3)))), "Vérifie la primitive du terme en $x^2$ : dérive-la pour retrouver l'intégrande. Une division manque."],
+            [I(R.s(R.Q(fx(q) - fx(p)))), `Tu as calculé $f(${q}) - f(${p})$ avec la fonction à intégrer. Il faut d'abord en chercher une primitive.`],
+            [I(R.s(R.add(val, R.Q(1)))), "La méthode est peut-être bonne : recalcule la primitive à chaque borne, en faisant attention aux signes et aux fractions."],
+            [I(R.s(R.add(val, R.Q(be * (q * q - p * p), 2)))), "Vérifie la primitive du terme en $x$ : dérive-la pour retrouver l'intégrande. Une division manque."]
+          ],
           'Détermine une primitive $F$ de l\'intégrande.',
           `Prends la primitive $F : x \\mapsto ${Fs}$, puis calcule $F(${q}) - F(${p})$.`,
           `$I = \\left[${Fs}\\right]_{${p}}^{${q}} = ${R.s(F(q))}${F(p)[0] === 0 ? '' : ` - ${this.paren(R.s(F(p)))} = ${R.s(val)}`}$.`
@@ -3223,7 +3386,12 @@ window.MathsAdvancedGenerators = {
           'Utiliser les primitives de $\\sin(kx)$ et $\\cos(kx)$',
           `Calculer $I = \\displaystyle\\int_0^{${up}} ${fn} \\, dx$.`,
           I(R.s(val)),
-          [I(R.s(R.mul(val, R.Q(k * k)))), I(R.s(R.neg(val))), I('0'), I(R.s(R.mul(val, R.Q(1, 2))))],
+          [
+            [I(R.s(R.mul(val, R.Q(k * k)))), `Dérive ta primitive : le facteur $${k}$ de $${arg(k)}$ doit se simplifier, et non s'ajouter.`],
+            [I(R.s(R.neg(val))), "La fonction est positive sur cet intervalle : quel est le signe de son intégrale ?"],
+            [I('0'), "La fonction est positive sur cet intervalle et n'y est pas toujours nulle : son intégrale peut-elle être nulle ?"],
+            [I(R.s(R.mul(val, R.Q(1, 2)))), isSin ? "Une seule borne semble comptée : que vaut la primitive en $0$ ?" : `Le facteur de la primitive vient de $${arg(k)}$, pas de la borne $${up}$.`]
+          ],
           isSin ? `Une primitive de $${fn}$ est $-\\frac{1}{${k}}\\cos(${arg(k)})$.`.replace('\\frac{1}{1}', '') : `Une primitive de $${fn}$ est $\\frac{1}{${k}}\\sin(${arg(k)})$.`.replace('\\frac{1}{1}', ''),
           'Évalue la primitive aux deux bornes.',
           isSin
@@ -3240,8 +3408,13 @@ window.MathsAdvancedGenerators = {
         `Calculer $I = \\displaystyle\\int_1^{${N}} \\frac{${a}}{x} \\, dx$.`,
         I(this.coefStr(a, lnN)),
         // Comparaison des valeurs, pas des écritures : ln(aN) = a ln(N) pour a = 1 ou (a, N) = (2, 2) (ln(4) = 2ln(2))
-        [[I(`${this.frac(a, N)}`), a / N], [I(this.coefStr(a + 1, lnN)), (a + 1) * Math.log(N)], [I(`${a * (N - 1)}`), a * (N - 1)], [I(`\\ln(${a * N})`), Math.log(a * N)]]
-          .filter(([, v]) => Math.abs(v - a * Math.log(N)) > 1e-9).map(([x]) => x),
+        [
+          [I(`${this.frac(a, N)}`), a / N, `C'est la valeur de la fonction en $${N}$, pas une intégrale. Quelle est une primitive de $\\frac{1}{x}$ ?`],
+          [I(this.coefStr(a + 1, lnN)), (a + 1) * Math.log(N), `Le numérateur $${a}$ sort de l'intégrale sans changer. D'où viendrait un autre facteur ?`],
+          [I(`${a * (N - 1)}`), a * (N - 1), `C'est l'intégrale de la constante $${a}$ : le dénominateur $x$ a disparu.`],
+          [I(`\\ln(${a * N})`), Math.log(a * N), 'Un facteur placé devant une intégrale multiplie le résultat. Peut-il entrer tel quel dans le logarithme ?']
+        ]
+          .filter(([, v]) => Math.abs(v - a * Math.log(N)) > 1e-9).map(([x, , m]) => [x, m]),
         'Une primitive de $\\frac{1}{x}$ sur $]0 ; +\\infty[$ est $\\ln x$.',
         'Pense à $\\ln 1 = 0$.',
         `$I = ${a === 1 ? '' : a}\\left[\\ln x\\right]_1^{${N}} = ${a === 1 ? '' : a}(\\ln ${N} - \\ln 1) = ${this.coefStr(a, lnN)}$.`
@@ -3261,10 +3434,10 @@ window.MathsAdvancedGenerators = {
           `Déterminer une primitive sur $]0 ; +\\infty[$ de $f(x) = ${xn}\\ln x$.`,
           ans,
           [
-            `$${this.poly([[this.frac(1, m), `x^{${m}}\\ln x`], [this.frac(1, m * m), `x^{${m}}`]]).replace(/\^\{(\d)\}/g, '^$1')}${C}$`,
-            `$${this.poly([[this.frac(1, m), `x^{${m}}\\ln x`], [this.frac(-1, m), `x^{${m}}`]]).replace(/\^\{(\d)\}/g, '^$1')}${C}$`,
-            `$${this.poly([[n, `${n === 1 ? '' : n === 2 ? 'x' : `x^${n - 1}`}\\ln x`], [1, n === 1 ? '' : n === 2 ? 'x' : `x^${n - 1}`]])}${C}$`,
-            `$${this.poly([[this.frac(1, m), `x^{${m}}`], [-1, 'x']]).replace(/\^\{(\d)\}/g, '^$1')}${C}$`
+            [`$${this.poly([[this.frac(1, m), `x^{${m}}\\ln x`], [this.frac(1, m * m), `x^{${m}}`]]).replace(/\^\{(\d)\}/g, '^$1')}${C}$`, "Dérive cette expression : les termes sans logarithme se compensent-ils ? Reprends la formule $\\int uv' = uv - \\int u'v$."],
+            [`$${this.poly([[this.frac(1, m), `x^{${m}}\\ln x`], [this.frac(-1, m), `x^{${m}}`]]).replace(/\^\{(\d)\}/g, '^$1')}${C}$`, "Le terme avec le logarithme est juste. Pour l'autre, il reste une puissance de $x$ à intégrer : une division manque."],
+            [`$${this.poly([[n, `${n === 1 ? '' : n === 2 ? 'x' : `x^${n - 1}`}\\ln x`], [1, n === 1 ? '' : n === 2 ? 'x' : `x^${n - 1}`]])}${C}$`, "Tu as dérivé $f$. On cherche au contraire une fonction dont la dérivée est $f$."],
+            [`$${this.poly([[this.frac(1, m), `x^{${m}}`], [-1, 'x']]).replace(/\^\{(\d)\}/g, '^$1')}${C}$`, "Dérive cette expression : le logarithme de $f$ n'apparaît pas. Choisis $u(x) = \\ln x$ dans l'intégration par parties."]
           ],
           `Pose $u(x) = \\ln x$ et $v'(x) = ${xn}$, donc $u'(x) = \\frac{1}{x}$ et $v(x) = \\frac{x^${m}}{${m}}$.`,
           '$\\int u v\' = uv - \\int u\' v$.',
@@ -3286,19 +3459,43 @@ window.MathsAdvancedGenerators = {
         const P = (c1, c0) => { const inn = this.poly([[c1, 'x'], [c0, '']]); return `${/ /.test(inn) ? `\\left(${inn}\\right)` : inn}${e}${C}`; };
         const xb = this.poly([[1, 'x'], [b, '']]);
         ans = `$${P(ia, this.frac(a * b - 1, a * a))}$`;
-        d = [`$${P(ia, this.frac(a * b + 1, a * a))}$`, `$${P(ia, this.frac(b - 1, a))}$`, `$${P(a, a * b - 1)}$`, `$${P(1, this.frac(a * b - 1, a))}$`, `$${P(ia, this.frac(-1, a * a))}$`, `$${P(1, b)}$`, `$${P(ia, this.frac(b, a))}$`];
+        d = [
+          [`$${P(ia, this.frac(a * b + 1, a * a))}$`, "Reprends la formule : $\\int u'v$ se retranche de $uv$. Dérive ta réponse pour vérifier."],
+          [`$${P(ia, this.frac(b - 1, a))}$`, `L'exponentielle est intégrée deux fois : une fois pour $v$, une autre dans $\\int u'v$. Le facteur dû à $${arg(a)}$ manque la seconde fois.`],
+          [`$${P(a, a * b - 1)}$`, `Tu as pris pour $v$ la dérivée de $${e}$. Il en faut une primitive.`],
+          [`$${P(1, this.frac(a * b - 1, a))}$`, "Dérive ta réponse : tu retrouves $f$ à un facteur près. D'où vient-il ?"],
+          [`$${P(ia, this.frac(-1, a * a))}$`, `Le terme constant de $u(x) = ${xb}$ s'est perdu en route. Développe $uv$ en entier.`],
+          [`$${P(1, b)}$`, "C'est la fonction $f$ elle-même, à une constante près. Sa dérivée est-elle $f$ ?"],
+          [`$${P(ia, this.frac(b, a))}$`, "C'est seulement le produit $uv$. Il reste à retrancher $\\int u'v$."]
+        ];
         uv = `$u(x) = ${xb}$ et $v'(x) = ${e}$, donc $u'(x) = 1$ et $v(x) = ${this.coefStr(ia, e)}$`;
         sol = `$\\int (${xb})${e} \\, dx = ${this.coefStr(ia, `(${xb})` + e)} - \\int ${this.coefStr(ia, e)} \\, dx = ${ans.slice(1, -1)}$`;
       } else if (fam === 'xcos') {
         const s = `\\sin(${arg(a)})`; const c = `\\cos(${arg(a)})`;
         ans = `$${this.poly([[ik, 'x' + s], [ik2, c]])}${C}$`;
-        d = [`$${this.poly([[nik, 'x' + s], [ik2, c]])}${C}$`, `$${this.poly([[ik2, 'x' + c], [nik, s]])}${C}$`, `$${this.poly([[ik, 'x' + c], [ik2, s]])}${C}$`, `$${this.poly([[ik2, 'x' + s], [ik, c]])}${C}$`, `$${this.poly([[ik, 'x' + s], [nik2, c]])}${C}$`, `$${this.poly([[ik, 'x' + s], [ik, c]])}${C}$`, `$${this.poly([[kk * a, 'x' + s], [kk, c]])}${C}$`];
+        const xs = "Dérive le terme en $x\\cos$ de ta réponse : tu obtiens un terme en $x\\sin$, alors que $f$ contient $x\\cos$.";
+        d = [
+          [`$${this.poly([[nik, 'x' + s], [ik2, c]])}${C}$`, `Vérifie le signe de $v$ : quelle fonction a pour dérivée $${c}$ ?`],
+          [`$${this.poly([[ik2, 'x' + c], [nik, s]])}${C}$`, xs],
+          [`$${this.poly([[ik, 'x' + c], [ik2, s]])}${C}$`, xs],
+          [`$${this.poly([[ik2, 'x' + s], [ik, c]])}${C}$`, "Les deux coefficients sont échangés : lequel des deux termes demande deux intégrations successives ?"],
+          [`$${this.poly([[ik, 'x' + s], [nik2, c]])}${C}$`, "Vérifie le signe du second terme : on retranche $\\int u'v$, et une primitive de $\\sin$ est $-\\cos$."],
+          [`$${this.poly([[ik, 'x' + s], [ik, c]])}${C}$`, "Le second terme demande une intégration de plus, donc une division de plus. Dérive ta réponse pour le voir."],
+          [`$${this.poly([[kk * a, 'x' + s], [kk, c]])}${C}$`, `Dérive ta réponse : le facteur $${a}$ de $${arg(a)}$ doit se simplifier, et non s'ajouter.`]
+        ];
         uv = `$u(x) = ${kx}$ et $v'(x) = ${c}$, donc $u'(x) = ${kk}$ et $v(x) = ${this.coefStr(ia, s)}$`;
         sol = `$\\int ${kx}${c} \\, dx = ${this.coefStr(ik, 'x' + s)} - \\int ${this.coefStr(ik, s)} \\, dx = ${ans.slice(1, -1)}$`;
       } else {
         const s = `\\sin(${arg(a)})`; const c = `\\cos(${arg(a)})`;
         ans = `$${this.poly([[nik, 'x' + c], [ik2, s]])}${C}$`;
-        d = [`$${this.poly([[nik, 'x' + s], [ik2, c]])}${C}$`, `$${this.poly([[ik2, 'x' + c], [nik, s]])}${C}$`, `$${this.poly([[ik, 'x' + c], [ik2, s]])}${C}$`, `$${this.poly([[nik, 'x' + c], [nik2, s]])}${C}$`, `$${this.poly([[nik, 'x' + c], [ik, s]])}${C}$`, `$${this.poly([[-kk * a, 'x' + c], [kk, s]])}${C}$`];
+        d = [
+          [`$${this.poly([[nik, 'x' + s], [ik2, c]])}${C}$`, "Dérive le terme en $x\\sin$ de ta réponse : tu obtiens un terme en $x\\cos$, alors que $f$ contient $x\\sin$."],
+          [`$${this.poly([[ik2, 'x' + c], [nik, s]])}${C}$`, "Dérive le terme en $x\\cos$ de ta réponse : retrouves-tu $f$, avec son signe et son coefficient ?"],
+          [`$${this.poly([[ik, 'x' + c], [ik2, s]])}${C}$`, `Vérifie le signe de $v$ : quelle fonction a pour dérivée $${s}$ ?`],
+          [`$${this.poly([[nik, 'x' + c], [nik2, s]])}${C}$`, "Vérifie le signe du second terme : on retranche $\\int u'v$, et $v$ porte déjà un signe moins."],
+          [`$${this.poly([[nik, 'x' + c], [ik, s]])}${C}$`, "Le second terme demande une intégration de plus, donc une division de plus. Dérive ta réponse pour le voir."],
+          [`$${this.poly([[-kk * a, 'x' + c], [kk, s]])}${C}$`, `Dérive ta réponse : le facteur $${a}$ de $${arg(a)}$ doit se simplifier, et non s'ajouter.`]
+        ];
         uv = `$u(x) = ${kx}$ et $v'(x) = ${s}$, donc $u'(x) = ${kk}$ et $v(x) = ${this.coefStr(this.frac(-1, a), c)}$`;
         sol = `$\\int ${kx}${s} \\, dx = ${this.coefStr(nik, 'x' + c)} + \\int ${this.coefStr(ik, c)} \\, dx = ${ans.slice(1, -1)}$`;
       }
@@ -3337,7 +3534,12 @@ window.MathsAdvancedGenerators = {
           'Décomposer une fraction rationnelle pour l\'intégrer',
           `Déterminer les réels $a$ et $b$ tels que, pour tout $x \\notin \\{${p}, ${q}\\}$ : $\\dfrac{${num}}{${den}} = \\dfrac{a}{${this.poly([[1, 'x'], [-p, '']])}} + \\dfrac{b}{${this.poly([[1, 'x'], [-q, '']])}}$.`,
           AB(A, B),
-          [AB(B, A), AB(R.neg(A), R.neg(B)), AB(R.Q(al * p + be), R.Q(al * q + be)), AB(A, R.neg(B))],
+          [
+            [AB(B, A), `Les deux valeurs sont échangées : $a$ est au-dessus de $${this.poly([[1, 'x'], [-p, '']])}$, il se calcule donc avec la valeur de $x$ qui annule ce facteur.`],
+            [AB(R.neg(A), R.neg(B)), q === 0 ? `Vérifie le signe du quotient : le numérateur et l'autre facteur sont pris tous les deux en $x = ${p}$.` : `Vérifie le signe de l'autre facteur : que vaut $${this.poly([[1, 'x'], [-q, '']])}$ pour $x = ${p}$ ?`],
+            [AB(R.Q(al * p + be), R.Q(al * q + be)), "Ce sont les valeurs du numérateur. Il faut encore les diviser par la valeur de l'autre facteur."],
+            [AB(A, R.neg(B)), p === 0 ? `La valeur de $a$ est juste. Pour $b$, vérifie le signe du quotient : le numérateur et l'autre facteur sont pris tous les deux en $x = ${q}$.` : `La valeur de $a$ est juste. Pour $b$, que vaut $${this.poly([[1, 'x'], [-p, '']])}$ quand $x = ${q}$ ? Attention au signe.`]
+          ],
           `Multiplie par $${this._L1fac(p, 'x')}$ puis évalue en $x = ${p}$ pour obtenir $a$.`,
           `De même, multiplie par $${this._L1fac(q, 'x')}$ et évalue en $x = ${q}$.`,
           `$a = \\left.\\dfrac{${num}}{${this.poly([[1, 'x'], [-q, '']])}}\\right|_{x = ${p}} = \\dfrac{${al * p + be}}{${p} - ${this.paren(q)}} = ${R.s(A)}$ et $b = \\left.\\dfrac{${num}}{${this.poly([[1, 'x'], [-p, '']])}}\\right|_{x = ${q}} = \\dfrac{${al * q + be}}{${q} - ${this.paren(p)}} = ${R.s(B)}$. On en déduit une primitive $${this.coefStr(R.s(A), `\\ln|${this.poly([[1, 'x'], [-p, '']])}|`)} ${B[0] < 0 ? '-' : '+'} ${this.coefStr(R.s([Math.abs(B[0]), B[1]]), `\\ln|${this.poly([[1, 'x'], [-q, '']])}|`)}$.`
@@ -3358,10 +3560,16 @@ window.MathsAdvancedGenerators = {
           'Reconnaître une forme $\\frac{u\'}{u}$',
           `Calculer $I = \\displaystyle\\int_0^{${k}} \\frac{${m === 1 ? '' : m}x}{x^2 + ${c}} \\, dx$.`,
           ans,
-          [[m, top / c, I(this.coefStr(m, lnr))], [m / 2, top, I(this.coefStr(coef, `\\ln(${top})`))], [m / 2, k * k, I(this.coefStr(coef, `\\ln(${k * k})`))], [m / 4, top / c, I(this.coefStr(this.frac(m, 4), lnr))], [m / 2, c / top, I(`-${this.coefStr(coef, lnr)}`)]]
-            .map(([q, x, s]) => [q * Math.log(x), s])
+          [
+            [m, top / c, I(this.coefStr(m, lnr)), "Avec $du = 2x \\, dx$, que devient $x \\, dx$ ? Un facteur a été oublié."],
+            [m / 2, top, I(this.coefStr(coef, `\\ln(${top})`)), `La borne $x = 0$ compte aussi : que vaut $\\ln(x^2 + ${c})$ en $0$ ?`],
+            [m / 2, k * k, I(this.coefStr(coef, `\\ln(${k * k})`)), `La constante $${c}$ a disparu : c'est $x^2 + ${c}$ qui se trouve dans le logarithme, aux deux bornes.`],
+            [m / 4, top / c, I(this.coefStr(this.frac(m, 4), lnr)), "Le facteur $\\frac{1}{2}$ qui vient de $du = 2x \\, dx$ ne doit intervenir qu'une fois."],
+            [m / 2, c / top, I(`-${this.coefStr(coef, lnr)}`), "La fonction à intégrer est positive sur cet intervalle : quel est le signe de l'intégrale ?"]
+          ]
+            .map(([q, x, s, msg]) => [q * Math.log(x), s, msg])
             .filter(([v], i, l) => Math.abs(v - m / 2 * Math.log(top / c)) > 1e-9 && l.findIndex(([w]) => Math.abs(w - v) < 1e-9) === i) // deux écritures d'un même nombre
-            .map(([, s]) => s),
+            .map(([, s, msg]) => [s, msg]),
           `Pose $u = x^2 + ${c}$, donc $du = 2x \\, dx$.`,
           `$\\frac{${m === 1 ? '' : m}x}{x^2 + ${c}} = ${coef === '1' ? '' : coef} \\cdot \\frac{2x}{x^2 + ${c}}$.`,
           `Avec $u = x^2 + ${c}$ ($du = 2x \\, dx$), l'intégrande est $${coef === '1' ? '' : coef} \\cdot \\frac{u'}{u}$ : $I = ${coef === '1' ? '' : coef}\\left[\\ln(x^2 + ${c})\\right]_0^{${k}} = ${coef === '1' ? '' : coef}\\left(\\ln ${top} - \\ln ${c}\\right) = ${this.coefStr(coef, lnr)}$.`
@@ -3408,7 +3616,13 @@ window.MathsAdvancedGenerators = {
         'Reconnaître une somme de Riemann sur $[0 ; a]$',
         `Déterminer $\\ell = \\lim\\limits_{n \\to +\\infty} \\displaystyle\\sum_{k=1}^{${a === 1 ? 'n' : a + 'n'}} \\frac{1}{n + k}$.`,
         L(`\\ln(${a + 1})`),
-        [L(a === 1 ? '\\frac{1}{2}' : `\\ln(${a})`), L(`${a}`), L('0'), L(`\\ln(${a + 2})`), L('+\\infty')],
+        [
+          a === 1 ? [L('\\frac{1}{2}'), "C'est $n$ fois le plus petit terme de la somme : une valeur qu'elle dépasse dès que $n \\geq 2$, pas sa limite."] : [L(`\\ln(${a})`), "Évalue la primitive de $\\frac{1}{1 + x}$ à la borne supérieure, sans oublier le $1$."],
+          [L(`${a}`), `C'est la longueur de l'intervalle $[0 ; ${a}]$. Cela suppose que la fonction $\\frac{1}{1 + x}$ reste égale à $1$.`],
+          [L('0'), "Chaque terme tend vers $0$, mais il y en a de plus en plus. Cherche une somme de Riemann."],
+          [L(`\\ln(${a + 2})`), "Vérifie la borne supérieure : que vaut $\\frac{k}{n}$ pour la dernière valeur de $k$ ?"],
+          [L('+\\infty'), `Chaque terme est inférieur à $\\frac{1}{n}$, et il y en a ${a === 1 ? '$n$' : `$${a}n$`} : la somme peut-elle dépasser $${a}$ ?`]
+        ],
         'Factorise par $n$ au dénominateur : $\\frac{1}{n + k} = \\frac{1}{n} \\cdot \\frac{1}{1 + k/n}$.',
         `C'est une somme de Riemann de $x \\mapsto \\frac{1}{1 + x}$ sur $[0 ; ${a}]$, de pas $\\frac{1}{n}$.`,
         `$\\sum_{k=1}^{${a === 1 ? 'n' : a + 'n'}} \\frac{1}{n} \\cdot \\frac{1}{1 + \\frac{k}{n}} \\to \\int_0^{${a}} \\frac{dx}{1 + x} = \\ln(${a + 1})$.`
@@ -3422,7 +3636,12 @@ window.MathsAdvancedGenerators = {
         'Identifier la fonction intégrée dans une somme de Riemann',
         `Déterminer $\\ell = \\lim\\limits_{n \\to +\\infty} \\displaystyle\\sum_{k=1}^{n} \\frac{n}{n^2 + ${a === 1 ? '' : a * a}k^2}$.`,
         L(ans),
-        [L(a === 1 ? '\\frac{\\pi}{2}' : `\\arctan(${a})`), L(a === 1 ? '\\ln(2)' : `\\frac{\\pi}{${4 * a}}`), L('1'), L(`\\frac{1}{${a * a + 1}}`)],
+        [
+          a === 1 ? [L('\\frac{\\pi}{2}'), "C'est la limite de $\\arctan$ en $+\\infty$. Ici, $\\frac{k}{n}$ reste entre $0$ et $1$."] : [L(`\\arctan(${a})`), `Dérive $\\arctan(${arg(a)})$ : retrouves-tu exactement la fonction à intégrer ? Un facteur manque.`],
+          a === 1 ? [L('\\ln(2)'), "C'est l'intégrale de $\\frac{1}{1 + x}$ sur $[0 ; 1]$. Regarde la puissance de $\\frac{k}{n}$ au dénominateur."] : [L(`\\frac{\\pi}{${4 * a}}`), `Le facteur est juste, mais $\\frac{\\pi}{4}$ est la valeur de $\\arctan(1)$. Que vaut $${arg(a)}$ à la borne $x = 1$ ?`],
+          [L('1'), "Cela suppose que chaque terme vaut $\\frac{1}{n}$. Or les termes diminuent quand $k$ augmente."],
+          [L(`\\frac{1}{${a * a + 1}}`), "C'est $n$ fois le dernier terme, le plus petit : une valeur que la somme dépasse dès que $n \\geq 2$, pas sa limite."]
+        ],
         'Écris $\\frac{n}{n^2 + c k^2} = \\frac{1}{n} \\cdot \\frac{1}{1 + c(k/n)^2}$.',
         `Primitive : $\\int \\frac{dx}{1 + ${a === 1 ? '' : a * a}x^2} = ${a === 1 ? '' : `\\frac{1}{${a}}`}\\arctan(${arg(a)})$.`,
         `$\\sum_{k=1}^{n} \\frac{1}{n} \\cdot \\frac{1}{1 + ${a === 1 ? '' : a * a}\\left(\\frac{k}{n}\\right)^2} \\to \\int_0^1 \\frac{dx}{1 + ${a === 1 ? '' : a * a}x^2} = ${ans}$.`
@@ -3431,7 +3650,15 @@ window.MathsAdvancedGenerators = {
     const a = this.randChoice([-6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6]);
     const ea = a === 1 ? 'e' : `e^{${a}}`;
     const good = a === 1 ? 'e - 1' : a === -1 ? '1 - e^{-1}' : a > 0 ? `\\frac{e^{${a}} - 1}{${a}}` : `\\frac{1 - e^{${a}}}{${-a}}`;
-    const dists = [L(ea), L('1'), L(`${ea} + 1`), L(a === 1 ? '\\frac{e}{2}' : a > 0 ? `\\frac{${ea} + 1}{${a}}` : a === -1 ? 'e - 1' : `\\frac{e^{${-a}} - 1}{${-a}}`), L(a === 1 ? 'e' : `${ea} - 1`)];
+    const dists = [
+      [L(ea), `C'est la valeur de $e^{${arg(a)}}$ en $x = 1$. Il faut l'intégrale de cette fonction sur $[0 ; 1]$, donc une primitive prise aux deux bornes.`],
+      [L('1'), `C'est la valeur de $e^{${arg(a)}}$ en $x = 0$. Or la fonction varie sur $[0 ; 1]$ : la limite est son intégrale.`],
+      [L(`${ea} + 1`), "Dans une intégrale, on retranche la valeur de la primitive en $0$, on ne l'ajoute pas." + (a === 1 ? '' : ' Vérifie aussi la primitive.')],
+      a === 1 ? [L('\\frac{e}{2}'), "Une primitive de $e^x$ est $e^x$ : d'où viendrait un facteur $\\frac{1}{2}$ ? N'oublie pas la borne $0$."]
+        : a > 0 ? [L(`\\frac{${ea} + 1}{${a}}`), "La primitive est juste, mais on retranche sa valeur en $0$, on ne l'ajoute pas."]
+          : [L(a === -1 ? 'e - 1' : `\\frac{e^{${-a}} - 1}{${-a}}`), `C'est le résultat obtenu avec $e^{${arg(-a)}}$. Vérifie le signe de l'exposant.`],
+      [L(a === 1 ? 'e' : `${ea} - 1`), `Dérive $e^{${arg(a)}}$ : ce n'est pas encore une primitive de la fonction à intégrer. Quel facteur manque ?`]
+    ];
     return this.makeMcq(
       'L1-INT', 4, 'Somme de Riemann et exponentielle',
       'Calculer la limite d\'une somme de Riemann',
@@ -3472,7 +3699,12 @@ window.MathsAdvancedGenerators = {
         'Calculer les coordonnées d\'un barycentre',
         `Dans un repère, on considère $A${pt(xA, yA)}$, $B${pt(xB, yB)}$ et $C${pt(xC, yC)}$. Quelles sont les coordonnées du barycentre $G$ de $(A, ${a})$, $(B, ${b})$ et $(C, ${c})$ ?`,
         G(X, Y),
-        [G(R.Q(a * xA + b * xB + c * xC), R.Q(a * yA + b * yB + c * yC)), G(R.Q(xA + xB + xC, 3), R.Q(yA + yB + yC, 3)), G(R.Q(a * xA + b * xB + c * xC, 3), R.Q(a * yA + b * yB + c * yC, 3)), G(R.Q(c * xA + b * xB + a * xC, S), R.Q(c * yA + b * yB + a * yC, S))],
+        [
+          [G(R.Q(a * xA + b * xB + c * xC), R.Q(a * yA + b * yB + c * yC)), 'Ces sommes pondérées sont justes, mais il reste une division à faire. Par quel nombre ?'],
+          [G(R.Q(xA + xB + xC, 3), R.Q(yA + yB + yC, 3)), 'C\'est l\'isobarycentre, obtenu avec trois coefficients égaux. Ici, chaque point a son propre coefficient.'],
+          [G(R.Q(a * xA + b * xB + c * xC, 3), R.Q(a * yA + b * yB + c * yC, 3)), 'La division est faite par le nombre de points. Par quoi faut-il diviser quand les points ont des coefficients ?'],
+          [G(R.Q(c * xA + b * xB + a * xC, S), R.Q(c * yA + b * yB + a * yC, S)), 'Les coefficients de $A$ et de $C$ ont été échangés. Relire l\'énoncé.']
+        ],
         'On a $x_G = \\dfrac{a x_A + b x_B + c x_C}{a + b + c}$, de même pour $y_G$.',
         `Ici la somme des coefficients vaut $${S}$ : calcule d'abord le numérateur de $x_G$.`,
         `La somme des coefficients vaut $${S} \\neq 0$. $x_G = \\dfrac{${a} \\times ${this.paren(xA)} + ${this.paren(b)} \\times ${this.paren(xB)} + ${this.paren(c)} \\times ${this.paren(xC)}}{${S}} = ${R.s(X)}$ et $y_G = \\dfrac{${a} \\times ${this.paren(yA)} + ${this.paren(b)} \\times ${this.paren(yB)} + ${this.paren(c)} \\times ${this.paren(yC)}}{${S}} = ${R.s(Y)}$.`.replace(/\+ -/g, '- ')
@@ -3534,7 +3766,12 @@ window.MathsAdvancedGenerators = {
           'Appliquer la formule $d = \\frac{|ax_0 + by_0 + c|}{\\sqrt{a^2 + b^2}}$',
           `Dans un repère orthonormé, calculer la distance du point $M${pt(x0, y0)}$ à la droite $\\mathcal{D} : ${line}$.`,
           D(this.frac(Math.abs(v), n)),
-          [D(Math.abs(v)), D(this.frac(Math.abs(v), n * n)), D(this.frac(Math.abs(v - c) || 1, n)), D(this.frac(Math.abs(v) + n, n))],
+          [
+            [D(Math.abs(v)), "C'est seulement $|ax_0 + by_0 + c|$. Il faut encore diviser par la norme du vecteur normal."],
+            [D(this.frac(Math.abs(v), n * n)), "Tu as divisé par $a^2 + b^2$ : il manque la racine carrée."],
+            [D(this.frac(Math.abs(v - c) || 1, n)), v === c ? "Recalcule $|ax_0 + by_0 + c|$ avec les coordonnées de $M$, terme par terme." : `La constante $${c}$ de l'équation a été oubliée dans le calcul de $|ax_0 + by_0 + c|$.`],
+            [D(this.frac(Math.abs(v) + n, n)), "Recalcule $|ax_0 + by_0 + c|$, puis $\\sqrt{a^2 + b^2}$, en faisant attention aux signes."]
+          ],
           'La distance de $M(x_0 ; y_0)$ à la droite $ax + by + c = 0$ vaut $\\frac{|ax_0 + by_0 + c|}{\\sqrt{a^2 + b^2}}$.',
           `Ici $a = ${a}$ et $b = ${b}$ : calcule d'abord $\\sqrt{a^2 + b^2}$, puis $|ax_0 + by_0 + c|$.`,
           `$\\sqrt{a^2 + b^2} = \\sqrt{${a * a} + ${b * b}} = \\sqrt{${a * a + b * b}} = ${n}$ et $|${a} \\times ${this.paren(x0)} + ${this.paren(b)} \\times ${this.paren(y0)} + ${this.paren(c)}| = ${Math.abs(v)}$, donc $d = ${this.frac(Math.abs(v), n)}$.`
@@ -3567,12 +3804,18 @@ window.MathsAdvancedGenerators = {
         const A = (x, y, rr) => `Centre $\\Omega${pt(x, y)}$, rayon $${rr}$`;
         const sqx = h === 0 ? 'x^2' : `(${this.poly([[1, 'x'], [-h, '']])})^2 - ${h * h}`;
         const sqy = k === 0 ? 'y^2' : `(${this.poly([[1, 'y'], [-k, '']])})^2 - ${k * k}`;
-        return this._L1x(this.makeMcq(
-          'L1-GEO', 2, "Cercle donné par une équation cartésienne",
+        return this._L1x(this._mcqMots(
+          'Complète les carrés en $x$ et en $y$, puis compare avec l\'équation du cercle proposé.', 'L1-GEO', 2, "Cercle donné par une équation cartésienne",
           'Compléter les carrés pour obtenir centre et rayon',
           `Dans un repère orthonormé, l'ensemble d'équation $${eq}$ est un cercle. Quels sont son centre et son rayon ?`,
           A(h, k, r),
-          [A(-h, -k, r), A(h, k, r * r), A(-2 * h, -2 * k, r), A(k, h, r), A(h, k, r + 1)],
+          [
+            [A(-h, -k, r), "Vérifie les signes : $(x - x_0)^2$ s'annule en $x_0$, et $(x + x_0)^2$ en $-x_0$."],
+            [A(h, k, r * r), "Une fois les carrés complétés, le second membre est le carré du rayon."],
+            [A(-2 * h, -2 * k, r), "Ce sont les coefficients de $x$ et de $y$ dans l'équation. Complète les carrés pour trouver le centre."],
+            [A(k, h, r), "L'abscisse et l'ordonnée du centre ont été échangées. Regarde quel carré contient $x$."],
+            [A(h, k, r + 1), "Le centre est juste. Reprends la constante, une fois les deux carrés complétés, pour trouver le rayon."]
+          ],
           'Regroupe les termes en $x$ et en $y$ et complète les carrés.',
           h !== 0 ? `Écris $${this.poly([[1, 'x^2'], [-2 * h, 'x']])} = (${this.poly([[1, 'x'], [-h, '']])})^2 - ${h * h}$, puis fais de même en $y$.` : k !== 0 ? `Écris $${this.poly([[1, 'y^2'], [-2 * k, 'y']])} = (${this.poly([[1, 'y'], [-k, '']])})^2 - ${k * k}$ ; il n'y a pas de terme en $x$ seul.` : "L'équation est déjà de la forme $x^2 + y^2 = r^2$.",
           `${[h !== 0 ? `$${this.poly([[1, 'x^2'], [-2 * h, 'x']])} = ${sqx}$` : '', k !== 0 ? `$${this.poly([[1, 'y^2'], [-2 * k, 'y']])} = ${sqy}$` : ''].filter(Boolean).join(' et ') || 'Aucun carré à compléter'}, donc l'équation équivaut à $${h === 0 ? 'x^2' : `(${this.poly([[1, 'x'], [-h, '']])})^2`} + ${k === 0 ? 'y^2' : `(${this.poly([[1, 'y'], [-k, '']])})^2`} = ${h * h + k * k === r * r ? '' : `${h * h + k * k} ${h * h + k * k - r * r < 0 ? '+' : '-'} ${Math.abs(h * h + k * k - r * r)} = `}${r * r}$. C'est le cercle de centre $\\Omega${pt(h, k)}$ et de rayon $\\sqrt{${r * r}} = ${r}$.`
@@ -3720,7 +3963,14 @@ window.MathsAdvancedGenerators = {
       'Compléter les carrés pour identifier nature, centre et excentricité',
       `Dans un repère orthonormé, on considère la courbe d'équation $${eq}$. Quelle est sa nature ?`,
       S(nat, h, k, e),
-      [S(nat, -h, -k, e), S(other, h, k, e), S(nat, h, k, this.frac(B, A)), S(nat, k, h, e), S(nat, h, k, this.frac(c, B)), S(other, -h, -k, e)],
+      [
+        [S(nat, -h, -k, e), "Vérifie les signes du centre : $(x - x_0)^2$ s'annule en $x_0$, et $(x + x_0)^2$ en $-x_0$."],
+        [S(other, h, k, e), "La nature se lit sur les coefficients de $x^2$ et de $y^2$ : sont-ils de même signe ou de signes contraires ?"],
+        [S(nat, h, k, this.frac(B, A)), "Tu as calculé $\\frac{b}{a}$. L'excentricité utilise $c$, la distance du centre à un foyer."],
+        [S(nat, k, h, e), "L'abscisse et l'ordonnée du centre ont été échangées. Regarde quel carré contient $x$."],
+        [S(nat, h, k, this.frac(c, B)), "Tu as calculé $\\frac{c}{b}$. Par lequel des deux demi-axes faut-il diviser $c$ ?"],
+        [S(other, -h, -k, e), "Regarde les signes des coefficients de $x^2$ et de $y^2$ pour la nature, puis ceux des carrés complétés pour le centre."]
+      ],
       'Factorise les termes en $x$ et en $y$ puis complète les carrés.',
       `Tu dois obtenir une équation réduite $\\frac{(x - x_0)^2}{a^2} ${isEll ? '+' : '-'} \\frac{(y - y_0)^2}{b^2} = 1$ ; le signe entre les deux carrés donne la nature.`,
       `$${al}${sqx} ${isEll ? '+' : '-'} ${A * A}${sqy} = ${A * A * B * B}$, soit $\\frac{${sqx}}{${A * A}} ${isEll ? '+' : '-'} \\frac{${sqy}}{${B * B}} = 1$ : ${isEll ? 'ellipse' : 'hyperbole'} de centre $\\Omega(${h} ; ${k})$ avec $a = ${A}$, $b = ${B}$, $c = \\sqrt{${A * A} ${isEll ? '-' : '+'} ${B * B}} = ${c}$ et $e = \\frac{c}{a} = ${e}$.`
@@ -3746,7 +3996,12 @@ window.MathsAdvancedGenerators = {
         'Écrire l\'équation polaire d\'une conique et en lire l\'excentricité',
         `Dans un repère orthonormé d'origine $O$, une conique de foyer $O$ a pour équation polaire $r = \\dfrac{${N}}{${den}}$. Déterminer son excentricité $e$ et son paramètre $p$ (forme $r = \\frac{p}{1 + e\\cos(\\theta - \\theta_0)}$).`,
         opt(e, p),
-        [opt(R.Q(D, Math.abs(E)), p), opt(e, R.Q(N)), opt(R.Q(Math.abs(E)), R.Q(N)), opt(p, e)],
+        [
+          [opt(R.Q(D, Math.abs(E)), p), "Le quotient qui donne $e$ est inversé : par quel nombre divises-tu pour obtenir $1$ au dénominateur ?"],
+          [opt(e, R.Q(N)), `Le numérateur aussi doit être divisé par $${D}$ quand tu fais apparaître $1$ au dénominateur.`],
+          [opt(R.Q(Math.abs(E)), R.Q(N)), `Le dénominateur doit commencer par $1$, et non par $${D}$, avant de lire $e$ et $p$.`],
+          [opt(p, e), "Les deux valeurs sont échangées : laquelle multiplie $\\cos\\theta$ ?"]
+        ],
         'Divise le numérateur et le dénominateur par le terme constant du dénominateur.',
         `On obtient $r = \\dfrac{p}{1 ${E < 0 ? '-' : '+'} e\\cos\\theta}$ ; un signe $-$ correspond à $\\theta_0 = \\pi$ (et $e > 0$).`,
         `En divisant par $${D}$ : $r = \\dfrac{${R.s(p)}}{1 ${E < 0 ? '-' : '+'} ${this.coefStr(R.s(e), '\\cos\\theta')}}$ ${E < 0 ? '$= \\dfrac{p}{1 + e\\cos(\\theta - \\pi)}$ ' : ''}donc $e = ${R.s(e)}$ et $p = ${R.s(p)}$. Comme $e ${e[0] < e[1] ? '< 1' : e[0] === e[1] ? '= 1' : '> 1'}$, la conique est ${nat(e)}.`
@@ -3762,7 +4017,12 @@ window.MathsAdvancedGenerators = {
       'Écrire l\'équation polaire d\'une conique connaissant son excentricité',
       `Dans un repère orthonormé d'origine $O$, on considère la conique de foyer $O$, de directrice $\\mathcal{D} : x = ${d}$ et d'excentricité $e = ${R.s(e)}$. Déterminer son équation polaire.`,
       eq(p, e, '+'),
-      [eq(p, e, '-'), eq(R.Q(d), e, '+'), eq(R.mul(R.Q(d), R.Q(e[1], e[0])), e, '+'), eq(e, R.Q(d), '+')],
+      [
+        [eq(p, e, '-'), `Ce signe correspond à la directrice $x = -${d}$. Écris la distance de $M$ à $\\mathcal{D}$ quand $M$ est du même côté que le foyer.`],
+        [eq(R.Q(d), e, '+'), `Le numérateur n'est pas la distance $${d}$ du foyer à la directrice : l'excentricité y intervient aussi.`],
+        [eq(R.mul(R.Q(d), R.Q(e[1], e[0])), e, '+'), "Tu as divisé par $e$ au lieu de multiplier. Repars de $OM = e \\times d(M, \\mathcal{D})$."],
+        [eq(e, R.Q(d), '+'), `Les rôles de $e$ et de $${d}$ sont échangés : quel nombre multiplie $\\cos\\theta$ ?`]
+      ],
       'Pour $M(r\\cos\\theta ; r\\sin\\theta)$, écris $OM = e \\times d(M, \\mathcal{D})$.',
       `Ici $d(M, \\mathcal{D}) = ${d} - r\\cos\\theta$ (on se place du côté de $\\mathcal{D}$ où se trouve le foyer) ; isole $r$.`,
       `$r = e(${d} - r\\cos\\theta) \\iff r(1 + e\\cos\\theta) = ${d === 1 ? '' : d}e$, d'où $r = \\dfrac{p}{1 + e\\cos\\theta}$ avec $p = ${d === 1 ? 'e' : `${d}e`} = ${R.s(p)}$. Comme $e ${e[0] < e[1] ? '< 1' : e[0] === e[1] ? '= 1' : '> 1'}$, c'est ${nat(e)}.`
@@ -3793,9 +4053,14 @@ window.MathsAdvancedGenerators = {
       const det = l1 * l2;
       const chi = this.polyX([1, -tr, det], 'X');
       const fact = `${this._L2_fx(Math.min(l1, l2))}${this._L2_fx(Math.max(l1, l2))}`;
-      const distr = [vp(-l1, -l2), vp(l1 + 1, l2 - 1), 'Aucune valeur propre réelle', vp(tr, det)];
+      const distr = [
+        [vp(-l1, -l2), 'La somme des valeurs propres est égale à la trace. Est-ce le cas ici ? Vérifier les signes.'],
+        [vp(l1 + 1, l2 - 1), 'La somme de ces deux nombres est bien égale à la trace. Comparer maintenant leur produit avec le déterminant.'],
+        ['Aucune valeur propre réelle', 'Cela suppose un discriminant strictement négatif. Calculer $\\mathrm{Tr}(A)^2 - 4\\det(A)$.'],
+        [vp(tr, det), 'Ces deux nombres sont la trace et le déterminant : ils donnent les coefficients de $\\chi_A$. Il reste à chercher ses racines.']
+      ];
       if (tier === 1) {
-        return this.makeMcq('L2-RED1', 1, 'Valeurs propres et polynôme caractéristique 2x2',
+        return this._mcqMots("Comparer la somme de ces deux nombres avec la trace, puis leur produit avec le déterminant.", 'L2-RED1', 1, 'Valeurs propres et polynôme caractéristique 2x2',
           "Déterminer les valeurs propres d'une matrice à partir de sa trace et de son déterminant",
           `Soit une matrice $A \\in \\mathcal{M}_2(\\mathbb{R})$ de trace $\\mathrm{Tr}(A) = ${tr}$ et de déterminant $\\det(A) = ${det}$. Quelles sont ses valeurs propres ?`,
           vp(l1, l2), distr,
@@ -3806,10 +4071,10 @@ window.MathsAdvancedGenerators = {
       }
       let A;
       do { A = this._L2_conj(this._L2_unimod(2), [[l1, 0], [0, l2]]); } while (A.flat().some((x) => Math.abs(x) > 30));
-      return this.makeMcq('L2-RED1', 2, "Valeurs propres d'une matrice 2x2",
+      return this._mcqMots("Comparer la somme de ces deux nombres avec la trace, puis leur produit avec le déterminant.", 'L2-RED1', 2, "Valeurs propres d'une matrice 2x2",
         'Calculer le polynôme caractéristique et ses racines',
         `Déterminer les valeurs propres de la matrice $A = ${this._L2_pm(A)}$.`,
-        vp(l1, l2), [...distr, vp(A[0][0], A[1][1])],
+        vp(l1, l2), [...distr, [vp(A[0][0], A[1][1]), 'Ce sont les coefficients diagonaux. On lit les valeurs propres sur la diagonale seulement si la matrice est triangulaire.']],
         '$\\chi_A(X) = \\det(XI_2 - A) = X^2 - \\mathrm{Tr}(A)X + \\det(A)$.',
         `Ici $\\mathrm{Tr}(A) = ${tr}$ et $\\det(A) = ${det}$.`,
         `$\\mathrm{Tr}(A) = ${A[0][0] !== 0 && A[1][1] !== 0 ? `${A[0][0]} ${this.formatSign(A[1][1])} = ` : ''}${tr}$ et $\\det(A) = ${det}$, donc $\\chi_A(X) = ${chi} = ${fact}$. Valeurs propres : $${Math.min(l1, l2)}$ et $${Math.max(l1, l2)}$.`
@@ -3828,7 +4093,9 @@ window.MathsAdvancedGenerators = {
       return this.makeMcq('L2-RED1', 3, 'Vecteur propre associé à une valeur propre',
         'Vérifier $Av = \\lambda v$ pour identifier un vecteur propre',
         `Soit $A = ${this._L2_pm(A)}$, qui admet $\\lambda = ${l1}$ pour valeur propre. Lequel de ces vecteurs est un vecteur propre de $A$ associé à $\\lambda = ${l1}$ ?`,
-        f(v), cands.map(f),
+        f(v), cands.map((c) => [f(c), isEig(c, l2) ? 'C\'est bien un vecteur propre de $A$, mais associé à l\'autre valeur propre.'
+          : Math.abs((A[0][0] * c[0] + A[0][1] * c[1]) * v[1]) === Math.abs((A[1][0] * c[0] + A[1][1] * c[1]) * v[0]) ? `Calculer $Av$ pour ce vecteur : est-ce $${l1}$ fois $v$ ?`
+            : `Pour ce vecteur, $Av = ${this._L2_tuple([A[0][0] * c[0] + A[0][1] * c[1], A[1][0] * c[0] + A[1][1] * c[1]])}$. Est-ce $${l1}$ fois $v$ ?`]),
         '$v$ est vecteur propre associé à $\\lambda$ si $v \\neq 0$ et $Av = \\lambda v$.',
         `Calcule $Av$ pour chaque proposition et compare avec $${this.coefStr(l1, 'v')}$.`,
         `Pour $v = ${this._L2_tuple(v)}$ : $Av = ${this._L2_tuple([A[0][0] * v[0] + A[0][1] * v[1], A[1][0] * v[0] + A[1][1] * v[1]])} = ${l1} \\cdot ${this._L2_tuple(v)}$. C'est donc un vecteur propre associé à $${l1}$ (il engendre $E_{${l1}}(A) = \\ker(${this.poly([[1, 'A'], [-l1, 'I_2']])})$).`
@@ -3868,7 +4135,12 @@ window.MathsAdvancedGenerators = {
     return this.makeMcq('L2-RED1', 4, 'Critère de diagonalisabilité',
       'Décider si une matrice $2 \\times 2$ est diagonalisable dans $\\mathbb{R}$',
       `La matrice $A = ${this._L2_pm(A)}$ est-elle diagonalisable dans $\\mathbb{R}$ ?`,
-      S[kind], Object.keys(S).filter((k) => k !== kind).map((k) => S[k]),
+      S[kind], Object.keys(S).filter((k) => k !== kind).map((k) => [S[k], {
+        dist: 'Cela suppose un discriminant strictement positif. Calculer $\\mathrm{Tr}(A)^2 - 4\\det(A)$.',
+        double: 'Cela suppose un discriminant nul. Calculer $\\mathrm{Tr}(A)^2 - 4\\det(A)$.',
+        cplx: 'Cela suppose un discriminant strictement négatif. Calculer $\\mathrm{Tr}(A)^2 - 4\\det(A)$.',
+        bad: 'La matrice $\\begin{pmatrix} 0 & 1 \\\\ 0 & 0 \\end{pmatrix}$ est un contre-exemple : sa seule valeur propre est $0$ et elle n\'est pas nulle. Étudier les racines de $\\chi_A$.'
+      }[k]]),
       'Commence par calculer $\\chi_A(X) = X^2 - \\mathrm{Tr}(A)X + \\det(A)$.',
       'Racines réelles distinctes : diagonalisable. Racine double : diagonalisable seulement si $A$ est scalaire.',
       sol
@@ -3894,7 +4166,12 @@ window.MathsAdvancedGenerators = {
         'Calculer la norme associée au produit scalaire canonique',
         `Dans $\\mathbb{R}^3$ muni du produit scalaire canonique, calculer la norme de $u = ${this._L2_tuple(u)}$.`,
         `$\\|u\\| = ${N}$`,
-        [`$\\|u\\| = ${N * N}$`, `$\\|u\\| = ${abs}$`, `$\\|u\\| = \\sqrt{${abs}}$`, `$\\|u\\| = ${N + 1}$`],
+        [
+          [`$\\|u\\| = ${N * N}$`, 'C\'est la somme des carrés des coordonnées, c\'est-à-dire $\\langle u, u \\rangle$. Il reste une étape pour obtenir la norme.'],
+          [`$\\|u\\| = ${abs}$`, 'Les valeurs absolues des coordonnées ont été additionnées : c\'est une autre norme que la norme euclidienne.'],
+          [`$\\|u\\| = \\sqrt{${abs}}$`, 'Sous la racine, il faut la somme des carrés des coordonnées, et non celle de leurs valeurs absolues.'],
+          [`$\\|u\\| = ${N + 1}$`, 'Élève ce nombre au carré : retrouves-tu la somme des carrés des coordonnées ?']
+        ],
         '$\\|u\\| = \\sqrt{\\langle u, u \\rangle}$.',
         '$\\langle u, u \\rangle = x^2 + y^2 + z^2$.',
         `$\\|u\\|^2 = ${u.map((x) => this.paren(x) + '^2').join(' + ')} = ${N * N}$, donc $\\|u\\| = ${N}$.`
@@ -3925,7 +4202,12 @@ window.MathsAdvancedGenerators = {
         'Orthogonaliser une famille libre de deux vecteurs',
         `Dans $\\mathbb{R}^3$ euclidien canonique, on applique le procédé de Gram-Schmidt (sans normaliser) à $(u_1, u_2)$ avec $u_1 = ${this._L2_tuple(u)}$ et $u_2 = ${this._L2_tuple(v)}$ : $w_1 = u_1$. Que vaut $w_2$ ?`,
         ans,
-        [`$w_2 = ${this._L2_fracVec(v.map((x, i) => x * n2 + proj[i]), n2)}$`, `$w_2 = ${this._L2_fracVec(proj, n2)}$`, `$w_2 = ${this._L2_fracVec(v.map((x, i) => x - s * u[i]), 1)}$`, `$w_2 = ${this._L2_fracVec(w.map((x) => -x), n2)}$`],
+        [
+          [`$w_2 = ${this._L2_fracVec(v.map((x, i) => x * n2 + proj[i]), n2)}$`, "Le projeté de $u_2$ sur $w_1$ a été ajouté. Calcule $\\langle w_2, w_1 \\rangle$ : obtiens-tu $0$ ?"],
+          [`$w_2 = ${this._L2_fracVec(proj, n2)}$`, "C'est le projeté orthogonal de $u_2$ sur la droite dirigée par $w_1$ : il est colinéaire à $w_1$, pas orthogonal."],
+          [`$w_2 = ${this._L2_fracVec(v.map((x, i) => x - s * u[i]), 1)}$`, "Le coefficient de $w_1$ n'a pas été divisé par $\\|w_1\\|^2$. Calcule $\\langle w_2, w_1 \\rangle$ : obtiens-tu $0$ ?"],
+          [`$w_2 = ${this._L2_fracVec(w.map((x) => -x), n2)}$`, "Ce vecteur est bien orthogonal à $w_1$, mais la différence a été faite dans l'autre sens : le procédé part de $u_2$."]
+        ],
         '$w_2 = u_2 - \\frac{\\langle u_2, w_1 \\rangle}{\\|w_1\\|^2} w_1$.',
         `$\\langle u_2, u_1 \\rangle = ${s}$ et $\\|u_1\\|^2 = ${n2}$.`,
         `$w_2 = ${this._L2_tuple(v)} ${s > 0 ? '-' : '+'} ${this.frac(Math.abs(s), n2)} \\cdot ${this._L2_tuple(u)} = ${this._L2_fracVec(w, n2)}$. On vérifie $\\langle w_2, w_1 \\rangle = 0$.`
@@ -3974,7 +4256,13 @@ window.MathsAdvancedGenerators = {
         'Calculer $\\sum_{n \\geq k} q^n$ pour $|q| < 1$',
         `Calculer $S = \\sum_{n=${k}}^{+\\infty} ${qs(p, r)}^n$.`,
         `$S = ${this.frac(num, den)}$`,
-        [this.frac(r, r - p), this.frac(r, r + p), this.frac(p, r - p), this.frac(p ** (k + 1) * r, r ** (k + 1) * (r - p)), this.frac(-num, den)].map((x) => `$S = ${x}$`),
+        [
+          [this.frac(r, r - p), `C'est la somme prise à partir de $n = 0$. Ici, le premier indice est $${k}$.`],
+          [this.frac(r, r + p), "C'est la valeur de $\\frac{1}{1 + q}$. Vérifie le signe au dénominateur, et le premier terme de la somme."],
+          [this.frac(p, r - p), `C'est la somme prise à partir de $n = 1$. Ici, le premier indice est $${k}$.`],
+          [this.frac(p ** (k + 1) * r, r ** (k + 1) * (r - p)), `Le premier terme de cette somme serait $q^{${k + 1}}$. Quel est le premier terme de $S$ ?`],
+          [this.frac(-num, den), "Vérifie le signe de $1 - q$ : avec $|q| < 1$, il est toujours positif."]
+        ].map(([x, m]) => [`$S = ${x}$`, m]),
         'La raison $q$ de cette série géométrique vérifie $|q| < 1$ : elle converge.',
         '$\\sum_{n=k}^{+\\infty} q^n = \\frac{q^k}{1 - q}$.',
         `$S = \\frac{${k === 0 ? '1' : k === 1 ? qs(p, r) : `${qs(p, r)}^{${k}}`}}{1 - ${qs(p, r)}} = \\frac{${this.frac(p ** k, r ** k)}}{${this.frac(r - p, r)}} = ${this.frac(num, den)}$.`
@@ -3989,7 +4277,8 @@ window.MathsAdvancedGenerators = {
       const eq = d === 0 ? '1' : `\\frac{1}{${this.pow('n', d)}}`;
       const S = {
         conv: `Converge : $u_n \\sim ${eq}$, série de Riemann d'exposant $> 1$`,
-        div: `Diverge : $u_n \\sim ${eq}$, série de Riemann d'exposant $\\leq 1$`,
+        // d = 0 : « équivalent à 1, exposant 0 » serait un argument juste, d'où un autre choix faux
+        div: d === 0 ? 'Converge car la suite $(u_n)$ a une limite finie' : `Diverge : $u_n \\sim ${eq}$, série de Riemann d'exposant $\\leq 1$`,
         gross: 'Diverge grossièrement : $u_n$ ne tend pas vers $0$',
         fake: 'Converge car $u_n \\to 0$'
       };
@@ -3997,7 +4286,12 @@ window.MathsAdvancedGenerators = {
       return this.makeMcq('L2-SER', 2, 'Nature d\'une série à termes positifs',
         'Comparer à une série de Riemann par équivalent',
         `Quelle est la nature de la série $\\sum_{n \\geq 1} u_n$ avec $u_n = \\frac{${numer}}{${this.pow('n', b)} + ${c}}$ ?`,
-        S[kind], Object.keys(S).filter((k) => k !== kind).map((k) => S[k]),
+        S[kind], Object.keys(S).filter((k) => k !== kind).map((k) => [S[k], {
+          conv: d === 0 ? 'Avec cet équivalent, le terme général ne tend pas vers $0$ : la série peut-elle converger ?' : 'L\'équivalent est juste. Quel est l\'exposant de $n$ ? Le comparer avec $1$.',
+          div: d === 0 ? 'Une limite finie de $(u_n)$ ne suffit pas pour la série : combien doit valoir cette limite ?' : 'L\'équivalent est juste. Quel est l\'exposant de $n$ ? Le comparer avec $1$.',
+          gross: 'Le degré du dénominateur dépasse celui du numérateur : quelle est la limite de $u_n$ ?',
+          fake: d === 0 ? 'Calculer la limite de $u_n$ : est-ce bien $0$ ? Et même un terme général qui tend vers $0$ ne suffirait pas.' : 'Un terme général qui tend vers $0$ ne suffit pas : la série de terme général $\\frac{1}{n}$ diverge.'
+        }[k]]),
         'Cherche un équivalent simple de $u_n$ quand $n \\to +\\infty$.',
         '$\\sum \\frac{1}{n^{\\alpha}}$ converge si et seulement si $\\alpha > 1$ (et les séries à termes positifs équivalents ont même nature).',
         d === 0
@@ -4063,11 +4357,17 @@ window.MathsAdvancedGenerators = {
       const x0 = this.randInt(-2, 2), y0 = this.randInt(-2, 2);
       const [gx, gy] = f.g(x0, y0);
       const A = (u, v) => `$\\nabla f(${x0}, ${y0}) = (${u}, ${v})$`;
-      return this.makeMcq('L2-CAL', 1, 'Gradient d\'une fonction de deux variables',
+      return this._mcqMots('Reprends les deux dérivées partielles une par une, l\'autre variable restant constante, puis remplace.', 'L2-CAL', 1, 'Gradient d\'une fonction de deux variables',
         'Calculer les dérivées partielles',
         `Soit $f(x, y) = ${f.str}$. Calculer $\\nabla f(${x0}, ${y0})$.`,
         A(gx, gy),
-        [A(gy, gx), A(-gx, gy), A(gx + 1, gy - 1), A(gx, -gy), A(gx + 2, gy)],
+        [
+          [A(gy, gx), "Les deux dérivées partielles ont été échangées : la première coordonnée du gradient est la dérivée par rapport à $x$."],
+          [A(-gx, gy), "Reprends la dérivée par rapport à $x$, en faisant attention aux signes au moment de remplacer."],
+          [A(gx + 1, gy - 1), "Reprends les deux dérivées partielles une par une, l'autre variable restant constante, puis remplace."],
+          [A(gx, -gy), "Reprends la dérivée par rapport à $y$, en faisant attention aux signes au moment de remplacer."],
+          [A(gx + 2, gy), "Reprends la dérivée par rapport à $x$ terme par terme : $y$ y est traité comme une constante."]
+        ],
         '$\\nabla f = \\left(\\frac{\\partial f}{\\partial x}, \\frac{\\partial f}{\\partial y}\\right)$.',
         'Dérive par rapport à une variable en traitant l\'autre comme une constante.',
         `$\\nabla f(x, y) = ${f.gs}$, donc ${A(gx, gy)}.`
@@ -4087,7 +4387,13 @@ window.MathsAdvancedGenerators = {
         'Résoudre $\\nabla f = 0$',
         `Déterminer l'unique point critique de $f(x, y) = ${Q.str}$.`,
         P(Q.x0, Q.y0),
-        [P(-Q.x0, -Q.y0), P(Q.y0, Q.x0), P(Q.x0, -Q.y0), P(-Q.x0, Q.y0), P(Q.x0 + 1, Q.y0)].filter((x) => x !== P(Q.x0, Q.y0)),
+        [
+          [P(-Q.x0, -Q.y0), 'Vérifier les signes : en ce point, les deux dérivées partielles s\'annulent-elles ?'],
+          [P(Q.y0, Q.x0), 'Les deux coordonnées ont été échangées. Remplacer dans les deux dérivées partielles pour s\'en assurer.'],
+          [P(Q.x0, -Q.y0), 'Reprendre le calcul de $y$ : en ce point, les deux dérivées partielles ne sont pas nulles toutes les deux.'],
+          [P(-Q.x0, Q.y0), 'Reprendre le calcul de $x$ : en ce point, les deux dérivées partielles ne sont pas nulles toutes les deux.'],
+          ...(Q.x0 || Q.y0 ? [[1, 0]] : [[1, 0], [0, 1], [1, 1]]).map(([i, j]) => [P(Q.x0 + i, Q.y0 + j), 'Remplacer $x$ et $y$ par ces valeurs dans les deux dérivées partielles : s\'annulent-elles toutes les deux ?'])
+        ].filter(([x]) => x !== P(Q.x0, Q.y0)),
         'Un point critique annule les deux dérivées partielles.',
         `$\\frac{\\partial f}{\\partial x} = ${this.poly([[2 * Q.a, 'x'], [Q.b, 'y'], [Q.d, '']])}$ et $\\frac{\\partial f}{\\partial y} = ${this.poly([[Q.b, 'x'], [2 * Q.c, 'y'], [Q.e, '']])}$.`,
         `Le système $${this.poly([[2 * Q.a, 'x'], [Q.b, 'y'], [Q.d, '']])} = 0$, $${this.poly([[Q.b, 'x'], [2 * Q.c, 'y'], [Q.e, '']])} = 0$ a pour déterminant $${4 * Q.a * Q.c - Q.b * Q.b} \\neq 0$ et pour unique solution ${P(Q.x0, Q.y0)}.`
@@ -4171,7 +4477,12 @@ window.MathsAdvancedGenerators = {
         "Développer un déterminant d'ordre 3 selon une ligne",
         `Calculer le déterminant de la matrice $A = ${this._L2_pm(M)}$.`,
         `$\\det(A) = ${det}$`,
-        [`$\\det(A) = ${a * m1 + b * m2 + c * m3}$`, `$\\det(A) = ${-det}$`, `$\\det(A) = ${pos}$`, `$\\det(A) = ${det + 1}$`, `$\\det(A) = ${det - 2}$`],
+        [
+          [`$\\det(A) = ${a * m1 + b * m2 + c * m3}$`, 'Les trois produits ont été ajoutés. Dans le développement selon la première ligne, les signes alternent.'],
+          [`$\\det(A) = ${-det}$`, 'Reprendre l\'alternance des signes : par quel signe commence le développement selon la première ligne ?'],
+          [`$\\det(A) = ${pos}$`, 'Ce sont les trois produits comptés positivement dans la règle de Sarrus. Il en reste trois autres à prendre en compte.'],
+          ...[det + 1, det - 2].map((x) => [`$\\det(A) = ${x}$`, 'Recalculer séparément les trois déterminants $2 \\times 2$, puis leur somme avec les signes alternés.'])
+        ],
         'Développe selon la première ligne en alternant les signes $+, -, +$.',
         'Chaque coefficient de la ligne est multiplié par le déterminant $2 \\times 2$ obtenu en supprimant sa ligne et sa colonne (règle de Sarrus possible aussi).',
         `En développant selon la première ligne : $\\det(A) = ${[[a, m1, '+'], [b, m2, '-'], [c, m3, '+']].filter(([x]) => x !== 0).map(([x, m, sg], j) => { const cx = sg === '-' ? -x : x; return `${j === 0 ? (cx < 0 ? '-' : '') : (cx < 0 ? '- ' : '+ ')}${Math.abs(x)} \\times ${P(m)}`; }).join(' ') || '0'} = ${det}$.`
@@ -4244,7 +4555,14 @@ window.MathsAdvancedGenerators = {
           'Exprimer $A^2$ comme combinaison de $A$ et $I_2$',
           `Soit $A = ${this._L2_pm(A)}$. D'après le théorème de Cayley-Hamilton, $A^2$ s'écrit :`,
           ans,
-          [`$A^2 = ${this.poly([[t, 'A'], [d, 'I_2']])}$`, `$A^2 = ${this.poly([[-t, 'A'], [d, 'I_2']])}$`, `$A^2 = ${this.poly([[d, 'A'], [-t, 'I_2']])}$`, `$A^2 = ${this.poly([[-t, 'A'], [-d, 'I_2']])}$`, `$A^2 = ${this.poly([[t + 1, 'A'], [-d, 'I_2']])}$`, `$A^2 = ${this.poly([[t, 'A'], [-d - 1, 'I_2']])}$`],
+          [
+            [`$A^2 = ${this.poly([[t, 'A'], [d, 'I_2']])}$`, "Pars de $\\chi_A(A) = 0$ : quand tu isoles $A^2$, que devient le signe du terme en $I_2$ ?"],
+            [`$A^2 = ${this.poly([[-t, 'A'], [d, 'I_2']])}$`, "Pars de $\\chi_A(A) = 0$ : quand tu isoles $A^2$, les autres termes changent de membre. Que deviennent leurs signes ?"],
+            [`$A^2 = ${this.poly([[d, 'A'], [-t, 'I_2']])}$`, "La trace et le déterminant ont été échangés. Dans $\\chi_A$, lequel est le coefficient de $X$ ?"],
+            [`$A^2 = ${this.poly([[-t, 'A'], [-d, 'I_2']])}$`, "Reprends le signe du terme en $A$ : dans $\\chi_A(X)$, la trace est précédée d'un signe moins, puis ce terme change de membre."],
+            [`$A^2 = ${this.poly([[t + 1, 'A'], [-d, 'I_2']])}$`, "Recalcule la trace : c'est la somme des deux coefficients diagonaux de $A$."],
+            [`$A^2 = ${this.poly([[t, 'A'], [-d - 1, 'I_2']])}$`, "Recalcule le déterminant $ad - bc$, en faisant attention aux signes."]
+          ],
           'Cayley-Hamilton : $\\chi_A(A) = 0$.',
           `Ici $\\chi_A(X) = X^2 - \\mathrm{Tr}(A)X + \\det(A)$ avec $\\mathrm{Tr}(A) = ${t}$ et $\\det(A) = ${d}$.`,
           `$\\chi_A(X) = ${chi}$, donc $\\chi_A(A) = 0$ donne ${ans}.`
@@ -4255,9 +4573,16 @@ window.MathsAdvancedGenerators = {
         "Déduire l'inverse d'une matrice de son polynôme caractéristique",
         `Soit $A = ${this._L2_pm(A)}$. À l'aide du théorème de Cayley-Hamilton, exprimer $A^{-1}$ en fonction de $A$ et $I_2$.`,
         ans,
-        [[-t, d, 1, d], [t, 1, -1, 1], [d, t, -1, t], [-1, d, t, d], [t, d, 1, d], [-t, d, -1, d]]
+        [
+          [-t, d, 1, d, "Tous les signes sont inversés. Multiplier cette expression par $A$ : le résultat est-il $I_2$ ?"],
+          [t, 1, -1, 1, "Multiplier cette expression par $A$ : le résultat est un multiple de $I_2$. Quelle division reste-t-il à faire ?"],
+          [d, t, -1, t, "La division est faite par la trace. Dans $\\chi_A(A) = 0$, quel nombre multiplie $I_2$ ?"],
+          [-1, d, t, d, "Les coefficients de $I_2$ et de $A$ ont été échangés. Pour les retrouver, mettre $A$ en facteur dans $\\chi_A(A) = 0$."],
+          [t, d, 1, d, "Vérifier le signe devant $A$ : isoler le terme en $I_2$ dans $\\chi_A(A) = 0$, puis mettre $A$ en facteur."],
+          [-t, d, -1, d, "Vérifier le signe devant $I_2$ : isoler le terme en $I_2$ dans $\\chi_A(A) = 0$, puis mettre $A$ en facteur."]
+        ]
           .filter(([an, ad, bn, bd]) => an * d !== t * ad || bn * d !== -bd) // (coef de I_2, coef de A) ≠ (t/d, -1/d)
-          .map(([an, ad, bn, bd]) => `$A^{-1} = ${this.poly([[this.frac(an, ad), 'I_2'], [this.frac(bn, bd), 'A']])}$`),
+          .map(([an, ad, bn, bd, m]) => [`$A^{-1} = ${this.poly([[this.frac(an, ad), 'I_2'], [this.frac(bn, bd), 'A']])}$`, m]),
         `$\\chi_A(X) = ${chi}$ et $\\chi_A(A) = 0$.`,
         `Écris $A(${this.poly([[t, 'I_2'], [-1, 'A']])}) = ${this.coefStr(d, 'I_2')}$ puis divise par $${d}$.`,
         `$${this.poly([[1, 'A^2'], [-t, 'A'], [d, 'I_2']])} = 0$ donc $A(${this.poly([[t, 'I_2'], [-1, 'A']])}) = ${this.coefStr(d, 'I_2')}$, d'où ${ans}.`
@@ -4283,13 +4608,13 @@ window.MathsAdvancedGenerators = {
       const ans = `$\\chi_T(X) = ${fmt(diag)}$`;
       const offd = [T[0][1], T[0][2], T[1][2]];
       const distr = [
-        `$\\chi_T(X) = ${fmt(diag.map((x) => -x))}$`,
-        `$\\chi_T(X) = ${fmt([diag[0], diag[0], diag[0]])}$`,
-        `$\\chi_T(X) = ${fmt([diag[2], diag[2], diag[1]])}$`,
-        `$\\chi_T(X) = ${fmt(offd)}$`,
-        `$\\chi_T(X) = ${fmt([diag[0] + 1, diag[1], diag[2]])}$`
+        [`$\\chi_T(X) = ${fmt(diag.map((x) => -x))}$`, 'Les racines sont ici les opposés des coefficients diagonaux. En quelle valeur de $X$ le facteur $X - a$ s\'annule-t-il ?'],
+        [`$\\chi_T(X) = ${fmt([diag[0], diag[0], diag[0]])}$`, `Cela suppose que $${diag[0]}$ est la seule valeur propre. Relire les trois coefficients diagonaux.`],
+        [`$\\chi_T(X) = ${fmt([diag[2], diag[2], diag[1]])}$`, 'Vérifier les multiplicités : combien de fois chaque nombre apparaît-il sur la diagonale ?'],
+        [`$\\chi_T(X) = ${fmt(offd)}$`, 'Ces racines sont les coefficients situés au-dessus de la diagonale. Interviennent-ils dans le déterminant d\'une matrice triangulaire ?'],
+        [`$\\chi_T(X) = ${fmt([diag[0] + 1, diag[1], diag[2]])}$`, 'Comparer une par une les racines de ce polynôme, avec leurs multiplicités, et les coefficients diagonaux de $T$.']
       ];
-      return this.makeMcq('L2-RED2', 3, "Polynôme caractéristique d'une matrice triangulaire",
+      return this._mcqMots('Comparer le degré de ce polynôme avec l\'ordre de la matrice, puis ses racines avec les coefficients diagonaux.', 'L2-RED2', 3, "Polynôme caractéristique d'une matrice triangulaire",
         'Lire les valeurs propres (avec multiplicité) sur la diagonale',
         `Soit $T = ${this._L2_pm(T)}$. Quel est son polynôme caractéristique $\\chi_T(X) = \\det(XI_3 - T)$ ?`,
         ans, distr,
@@ -4331,11 +4656,16 @@ window.MathsAdvancedGenerators = {
       const u = [this.randInt(-3, 4), this.randInt(-3, 4), this.randInt(-3, 4)];
       const val = c[0] * u[0] + c[1] * u[1] + c[2] * u[2];
       const phi = this.poly([[c[0], 'e_1^*'], [c[1], 'e_2^*'], [c[2], 'e_3^*']]);
-      return this.makeMcq('L2-DUA', 1, "Évaluation d'une forme linéaire",
+      return this._mcqMots("Recalcule un par un les produits d'un coefficient de $\\varphi$ par la coordonnée correspondante de $u$.", 'L2-DUA', 1, "Évaluation d'une forme linéaire",
         'Utiliser les formes coordonnées de la base duale',
         `Dans $\\mathbb{R}^3$ muni de la base canonique $(e_1, e_2, e_3)$ et de sa base duale $(e_1^*, e_2^*, e_3^*)$, on pose $\\varphi = ${phi}$. Calculer $\\varphi(u)$ pour $u = ${this._L2_tuple(u)}$.`,
         `$\\varphi(u) = ${val}$`,
-        [`$\\varphi(u) = ${-val}$`, `$\\varphi(u) = ${c[0] + c[1] + c[2] + u[0] + u[1] + u[2]}$`, `$\\varphi(u) = ${c[0] * u[2] + c[1] * u[1] + c[2] * u[0]}$`, `$\\varphi(u) = ${val + 1}$`],
+        [
+          [`$\\varphi(u) = ${-val}$`, "Reprends les signes de chaque produit, coefficient de $\\varphi$ par coordonnée de $u$, avant d'additionner."],
+          [`$\\varphi(u) = ${c[0] + c[1] + c[2] + u[0] + u[1] + u[2]}$`, "Tu as additionné les coefficients de $\\varphi$ et les coordonnées de $u$. Que fait $e_1^*(u)$ : quel nombre donne-t-il, et par quoi est-il multiplié ?"],
+          [`$\\varphi(u) = ${c[0] * u[2] + c[1] * u[1] + c[2] * u[0]}$`, "Les coordonnées de $u$ ont été prises dans l'ordre inverse. Quelle coordonnée donne $e_1^*(u)$ ?"],
+          [`$\\varphi(u) = ${val + 1}$`, "Recalcule un par un les produits d'un coefficient de $\\varphi$ par la coordonnée correspondante de $u$."]
+        ],
         '$e_i^*(u)$ est la $i$-ème coordonnée de $u$.',
         '$\\varphi(x, y, z) = ' + this.poly([[c[0], 'x'], [c[1], 'y'], [c[2], 'z']]) + '$.',
         `$\\varphi(u) = ${c.map((x, i) => [x, i]).filter(([x]) => x !== 0).map(([x, i], j) => `${j === 0 ? x : this.formatSign(x)} \\times ${this.paren(u[i])}`).join(' ')} = ${val}$.`
@@ -4353,12 +4683,18 @@ window.MathsAdvancedGenerators = {
       const target = which === 1 ? row1 : row2;
       const other = which === 1 ? row2 : row1;
       const ans = `$e_${which}^*(x, y) = ${f(target)}$`;
-      const bad = [other, which === 1 ? e1 : e2, [-target[0], -target[1]], [target[1], target[0]], [P[0][0], P[0][1]]];
+      const bad = [
+        [other, "C'est l'autre forme de la base duale. Calculer ses valeurs en $e_1$ et en $e_2$."],
+        [which === 1 ? e1 : e2, `Ce sont les coordonnées de $e_${which}$. Cette forme vaut-elle $1$ en $e_${which}$ et $0$ sur l'autre vecteur ?`],
+        [[-target[0], -target[1]], `Calculer la valeur de cette forme en $e_${which}$ : est-ce $1$ ? Vérifier le déterminant.`],
+        [[target[1], target[0]], "Les coefficients de $x$ et de $y$ ont été échangés. Calculer les valeurs de cette forme en $e_1$ et en $e_2$."],
+        [[P[0][0], P[0][1]], "C'est une ligne de la matrice $P$ dont les colonnes sont $e_1$ et $e_2$. Quelle matrice faut-il utiliser à la place de $P$ ?"]
+      ];
       const isDual = (r) => (r[0] * e1[0] + r[1] * e1[1]) === (which === 1 ? 1 : 0) && (r[0] * e2[0] + r[1] * e2[1]) === (which === 2 ? 1 : 0);
       return this._L23_mcq('L2-DUA', 2, 'Calcul d\'une base duale',
         'Déterminer les formes coordonnées dans une base de $\\mathbb{R}^2$',
         `Dans $\\mathbb{R}^2$, on considère la base $\\mathcal{B} = (e_1, e_2)$ avec $e_1 = ${this._L2_tuple(e1)}$ et $e_2 = ${this._L2_tuple(e2)}$. Déterminer la forme linéaire $e_${which}^*$ de la base duale.`,
-        ans, bad.filter((r) => !isDual(r) && (r[0] !== 0 || r[1] !== 0)).map((r) => `$e_${which}^*(x, y) = ${f(r)}$`),
+        ans, bad.filter(([r]) => !isDual(r) && (r[0] !== 0 || r[1] !== 0)).map(([r, m]) => [`$e_${which}^*(x, y) = ${f(r)}$`, m]),
         '$e_i^*(e_j) = \\delta_{ij}$ (1 si $i = j$, 0 sinon).',
         'Les formes duales sont les lignes de $P^{-1}$, où $P$ a pour colonnes $e_1$ et $e_2$.',
         `$P = ${this._L2_pm(P)}$, $\\det(P) = ${d}$, $P^{-1} = ${this._L2_pm([row1, row2])}$. La ligne ${which} donne ${ans} ; on vérifie $e_${which}^*(e_1) = ${which === 1 ? 1 : 0}$ et $e_${which}^*(e_2) = ${which === 2 ? 1 : 0}$.`,
@@ -4401,7 +4737,8 @@ window.MathsAdvancedGenerators = {
     return this.makeMcq('L2-DUA', 4, "Hyperplan comme noyau d'une forme linéaire",
       'Déterminer une forme linéaire de noyau donné',
       `Dans $\\mathbb{R}^3$, soit $H = \\mathrm{Vect}(u, v)$ avec $u = ${this._L2_tuple(u)}$ et $v = ${this._L2_tuple(v)}$. Laquelle de ces formes linéaires vérifie $\\ker \\varphi = H$ ?`,
-      F(nrm), bad.map(F),
+      F(nrm), bad.map((c) => [F(c), c === u || c === v ? `Les coefficients de cette forme sont les coordonnées de $${c === u ? 'u' : 'v'}$, un vecteur de $H$. Il faut au contraire un vecteur orthogonal à $H$.`
+        : `Pour cette forme, $\\varphi(${dot(c, u) ? 'u' : 'v'}) = ${dot(c, u) || dot(c, v)}$. Or $${dot(c, u) ? 'u' : 'v'}$ appartient à $H$ : combien cela devrait-il valoir ?`]),
       'Une forme non nulle $\\varphi(x, y, z) = ax + by + cz$ a pour noyau $H$ si et seulement si $\\varphi(u) = \\varphi(v) = 0$.',
       'Le vecteur $(a, b, c)$ est orthogonal à $u$ et à $v$ : pense au produit vectoriel $u \\wedge v = (u_2 v_3 - u_3 v_2, u_3 v_1 - u_1 v_3, u_1 v_2 - u_2 v_1)$.',
       `$u \\wedge v = ${this._L2_tuple(nrm.map((x) => x * g * (fnz < 0 ? -1 : 1)))}$, proportionnel à $${this._L2_tuple(nrm)}$. La forme ${F(nrm)} vérifie $\\varphi(u) = 0$ et $\\varphi(v) = 0$ ; comme $\\dim \\ker \\varphi = 2 = \\dim H$, on a $\\ker \\varphi = H$.`
@@ -4433,7 +4770,10 @@ window.MathsAdvancedGenerators = {
       return this.makeMcq('L2-SYM', 1, 'Matrice orthogonale 2x2',
         'Reconnaître une matrice orthogonale et sa nature (rotation ou réflexion)',
         `Soit $A = \\frac{1}{${r}}${this._L2_pm(M)}$. Que peut-on dire de $A$ ?`,
-        S[kind], Object.keys(S).filter((k) => k !== kind).map((k) => S[k]),
+        S[kind], Object.keys(S).filter((k) => k !== kind).map((k) => [S[k], k === 'bad' ? 'L\'égalité ${}^{t}A\\,A = I_2$ donne $\\det(A)^2 = 1$ : une matrice orthogonale peut-elle avoir un déterminant nul ?'
+          : k === 'non' ? `Calcule le produit scalaire des deux colonnes, puis leurs normes, sans oublier le facteur $\\frac{1}{${r}}$.`
+            : kind === 'non' ? "Calcule le produit scalaire des deux colonnes de $A$ : sont-elles orthogonales ?"
+              : "La matrice est bien orthogonale. Recalcule son déterminant : une rotation et une réflexion n'ont pas le même."]),
         '$A$ est orthogonale si et seulement si ses colonnes forment une base orthonormée (${}^{t}A\\,A = I_2$).',
         'Une matrice orthogonale a un déterminant égal à $1$ (rotation) ou $-1$ (réflexion).',
         kind === 'non'
@@ -4454,7 +4794,12 @@ window.MathsAdvancedGenerators = {
         'Appliquer le théorème spectral en dimension 2',
         `Déterminer les valeurs propres de la matrice symétrique $S = ${this._L2_pm([[a, b], [b, c]])}$.`,
         vp(l1, l2),
-        [vp(a, c), vp(-l1, -l2), vp(l1 + 1, l2 + 1), 'Aucune valeur propre réelle'],
+        [
+          [vp(a, c), 'Ce sont les coefficients diagonaux. On lit les valeurs propres sur la diagonale seulement si la matrice est triangulaire.'],
+          [vp(-l1, -l2), 'La somme des valeurs propres est égale à la trace. Est-ce le cas ici ? Vérifier les signes.'],
+          [vp(l1 + 1, l2 + 1), 'Comparer la somme de ces deux nombres avec la trace de $S$, puis leur produit avec son déterminant.'],
+          ['Aucune valeur propre réelle', 'La matrice $S$ est symétrique réelle : que dit le théorème spectral sur ses valeurs propres ?']
+        ],
         'Le théorème spectral garantit des valeurs propres réelles.',
         '$\\chi_S(X) = X^2 - \\mathrm{Tr}(S)X + \\det(S)$.',
         `$\\mathrm{Tr}(S) = ${a + c}$, $\\det(S) = ${a * c - b * b}$, donc $\\chi_S(X) = ${this.polyX([1, -(a + c), a * c - b * b], 'X')} = ${this._L2_fx(Math.min(l1, l2))}${this._L2_fx(Math.max(l1, l2))}$. Valeurs propres : $${Math.min(l1, l2)}$ et $${Math.max(l1, l2)}$.`
@@ -4509,7 +4854,12 @@ window.MathsAdvancedGenerators = {
     return this.makeMcq('L2-SYM', 4, 'Nature d\'une forme quadratique (critère de Sylvester)',
       'Utiliser les mineurs principaux dominants',
       `Soit $q$ la forme quadratique sur $\\mathbb{R}^3$ de matrice $S = ${this._L2_pm(S)}$ dans la base canonique. Quelle est sa nature ?`,
-      L[kind], Object.keys(L).filter((k) => k !== kind).map((k) => L[k]),
+      L[kind], Object.keys(L).filter((k) => k !== kind).map((k) => [L[k], {
+        pos: 'Cela demande trois mineurs principaux dominants strictement positifs. Calculer $\\Delta_1$, $\\Delta_2$ et $\\Delta_3$.',
+        neg: 'Cela demande des mineurs principaux dominants de signes $-$, $+$, $-$. Calculer $\\Delta_1$, $\\Delta_2$ et $\\Delta_3$.',
+        ind: 'Les signes des trois mineurs principaux dominants correspondent-ils à l\'un des deux cas du critère de Sylvester ? Les calculer.',
+        semi: 'Une forme positive mais non définie est dégénérée : sa matrice a un déterminant nul. Calculer $\\det(S)$.'
+      }[k]]),
       'Calcule les mineurs principaux dominants $\\Delta_1$, $\\Delta_2$, $\\Delta_3$.',
       'Définie positive : $\\Delta_1, \\Delta_2, \\Delta_3$ tous $> 0$. Définie négative : signes alternés $-, +, -$. Si $\\det(S) \\neq 0$ et qu\'on n\'est dans aucun de ces deux cas, la forme, non dégénérée, n\'est ni positive ni négative.',
       `$\\Delta_1 = ${d1}$, $\\Delta_2 = ${d2}$, $\\Delta_3 = \\det(S) = ${d3}$. ${kind === 'pos' ? 'Tous strictement positifs : $q$ est définie positive.' : kind === 'neg' ? 'Signes $-, +, -$ : $q$ est définie négative.' : 'Ni tous positifs, ni alternés $-, +, -$, et $\\det(S) \\neq 0$ : $q$ est non dégénérée sans être définie, donc ni positive ni négative.'}`
@@ -4530,11 +4880,17 @@ window.MathsAdvancedGenerators = {
       const num = 2 * p * (be ** 3 - al ** 3) + 3 * q * (be ** 2 - al ** 2) + 6 * r * (be - al);
       const f = this.polyX([p, q, r]);
       const F = this.poly([[this.frac(p, 3), 'x^3'], [this.frac(q, 2), 'x^2'], [r, 'x']]);
-      return this.makeMcq('L2-RIE', 1, 'Intégrale d\'un polynôme',
+      return this._mcqMots("Recalcule la primitive à chaque borne, en faisant attention aux signes et aux fractions.", 'L2-RIE', 1, 'Intégrale d\'un polynôme',
         'Utiliser le théorème fondamental de l\'analyse',
         `Calculer $I = \\int_{${al}}^{${be}} \\left(${f}\\right) dx$.`,
         `$I = ${this.frac(num, 6)}$`,
-        [this.frac(-num, 6), this.frac(num, 3), this.frac(2 * p * (be ** 3 - al ** 3) + 6 * q * (be ** 2 - al ** 2) + 6 * r * (be - al), 6), this.frac(6 * p * (be ** 2 - al ** 2) + 6 * q * (be - al), 6), this.frac(num + 6, 6)].map((x) => `$I = ${x}$`),
+        [
+          [this.frac(-num, 6), "Les bornes ont été prises dans l'ordre inverse. Quelle valeur de la primitive vient en premier ?"],
+          [this.frac(num + 4 * p * (be ** 3 - al ** 3), 6), "Vérifie la primitive du terme en $x^2$ : dérive-la pour retrouver l'intégrande. Une division manque."],
+          [this.frac(2 * p * (be ** 3 - al ** 3) + 6 * q * (be ** 2 - al ** 2) + 6 * r * (be - al), 6), "Vérifie la primitive du terme en $x$ : dérive-la pour retrouver l'intégrande. Une division manque."],
+          [this.frac(6 * p * (be ** 2 - al ** 2) + 6 * q * (be - al), 6), `C'est $f(${be}) - f(${al})$, avec la fonction à intégrer. Il faut d'abord en chercher une primitive.`],
+          [this.frac(num + 6, 6), "La méthode est peut-être bonne : recalcule la primitive à chaque borne, en faisant attention aux signes et aux fractions."]
+        ].map(([x, m]) => [`$I = ${x}$`, m]),
         'Cherche une primitive $F$ de l\'intégrande.',
         'Intègre terme à terme : $x^k$ a pour primitive $\\frac{x^{k+1}}{k + 1}$.',
         `$I = F(${be}) - F(${al}) = ${this.frac(num, 6)}$ avec $F(x) = ${F}$.`
@@ -4563,7 +4919,13 @@ window.MathsAdvancedGenerators = {
         'Calculer l\'intégrale d\'une fonction en escalier',
         `Soit $f$ définie sur $[0 ; ${m}]$ par $f(x) = \\begin{cases} ${c[0]} & \\text{si } 0 \\leq x < ${a} \\\\ ${c[1]} & \\text{si } ${a} \\leq x < ${b} \\\\ ${c[2]} & \\text{si } ${b} \\leq x \\leq ${m} \\end{cases}$. Calculer $\\int_0^{${m}} f(x) \\, dx$.`,
         `$\\int_0^{${m}} f(x) \\, dx = ${val}$`,
-        [c[0] + c[1] + c[2], c[0] * a + c[1] * b + c[2] * m, -val, val + c[1], m * (c[0] + c[1] + c[2])].map((x) => `$\\int_0^{${m}} f(x) \\, dx = ${x}$`),
+        [
+          [c[0] + c[1] + c[2], "Tu as additionné les trois valeurs de $f$. Il manque la longueur de chaque palier."],
+          [c[0] * a + c[1] * b + c[2] * m, "Chaque valeur est multipliée par la borne droite de son palier. Quelle est la longueur de chaque palier ?"],
+          [-val, "Vérifie les signes : un palier au-dessus de l'axe des abscisses compte positivement, un palier en dessous négativement."],
+          [val + c[1], "Recalcule la longueur du palier du milieu : borne droite moins borne gauche."],
+          [m * (c[0] + c[1] + c[2]), `Chaque valeur est multipliée par $${m}$, la longueur de tout l'intervalle. Quelle est la longueur de chaque palier ?`]
+        ].map(([x, msg]) => [`$\\int_0^{${m}} f(x) \\, dx = ${x}$`, msg]),
         'L\'intégrale d\'une fonction en escalier est la somme des (valeur × longueur) sur chaque palier.',
         `Les longueurs des paliers sont $${a}$, $${b - a}$ et $${m - b}$.`,
         `$\\int_0^{${m}} f = ${this.paren(c[0])} \\times ${a} + ${this.paren(c[1])} \\times ${b - a} + ${this.paren(c[2])} \\times ${m - b} = ${val}$.`
@@ -4580,7 +4942,7 @@ window.MathsAdvancedGenerators = {
         return { s: `${c === 1 ? '' : `\\frac{1}{${c}}`}${lnPart}`, v: Math.log(u / v) / c };
       };
       const good = lnq(b, a + b, a);
-      const cands = [lnq(1, a + b, a), lnq(a, a + b, a), lnq(b, a + b, b), { s: this.frac(1, a + b), v: 1 / (a + b) }, { s: `-${lnq(b, a + b, a).s}`, v: -good.v }];
+      const cands = [{ ...lnq(1, a + b, a), m: `La dérivée de $x \\mapsto \\ln(${this.poly([[a, ''], [b, 'x']])})$ contient le coefficient de $x$ : un facteur manque pour que ce soit une primitive de $f$.` }, { ...lnq(a, a + b, a), m: `Le coefficient placé devant le logarithme se contrôle en dérivant : c'est le coefficient de $x$ dans $${this.poly([[a, ''], [b, 'x']])}$ qui intervient, pas le terme constant.` }, { ...lnq(b, a + b, b), m: `L'erreur est à la borne inférieure : que vaut $${this.poly([[a, ''], [b, 'x']])}$ en $x = 0$ ?` }, { s: this.frac(1, a + b), v: 1 / (a + b), m: `C'est la valeur de la fonction $f$ en $1$, comme si tous les termes étaient égaux au dernier. La somme tend vers l'intégrale de $f$ sur $[0 ; 1]$.` }, { s: `-${lnq(b, a + b, a).s}`, v: -good.v, m: `Tous les termes de la somme sont positifs : la limite peut-elle être négative ? Revoir l'ordre des bornes de l'intégrale.` }];
       const distr = [];
       for (const c of cands) if (Math.abs(c.v - good.v) > 1e-9 && !distr.some((d) => Math.abs(d.v - c.v) < 1e-9)) distr.push(c);
       const den = this.poly([[a, 'n'], [b, 'k']]);
@@ -4589,7 +4951,7 @@ window.MathsAdvancedGenerators = {
         'Factoriser pour reconnaître une somme de Riemann',
         `Calculer $L = \\lim_{n \\to +\\infty} \\sum_{k=1}^{n} \\frac{1}{${den}}$.`,
         `$L = ${good.s}$`,
-        distr.map((d) => `$L = ${d.s}$`),
+        distr.map((d) => [`$L = ${d.s}$`, d.m]),
         'Factorise $n$ au dénominateur pour faire apparaître une somme de la forme $\\frac{1}{n} \\sum_{k=1}^{n} f\\left(\\frac{k}{n}\\right)$.',
         `Ici $\\frac{1}{${den}} = \\frac{1}{n} \\times \\frac{1}{${this.poly([[a, ''], [b, '\\frac{k}{n}']])}}$ : identifie la fonction $f$ et vérifie qu'elle est continue sur $[0 ; 1]$.`,
         `$\\sum_{k=1}^{n} \\frac{1}{${den}} = \\frac{1}{n} \\sum_{k=1}^{n} f\\left(\\frac{k}{n}\\right)$ avec $f(x) = \\frac{1}{${fx}}$, continue sur $[0 ; 1]$. Cette somme de Riemann tend vers $L = \\int_0^1 \\frac{dx}{${fx}} = \\left[${b === 1 ? '' : `\\frac{1}{${b}}`}\\ln(${fx})\\right]_0^1 = ${good.s}$.`
@@ -4604,10 +4966,10 @@ window.MathsAdvancedGenerators = {
       `Soit $F(x) = \\int_{${c0}}^{x^${k}} \\left(${g}\\right) dt$. Calculer $F'(x)$.`,
       ans,
       [
-        `$F'(x) = ${this.poly([[1, this.pow('x', k * m)], [s, '']])}$`,
-        `$F'(x) = ${this.poly([[k, this.pow('x', k * m)], [k * s, '']])}$`,
-        `$F'(x) = ${this.poly([[1, this.pow('x', k * m + k - 1)], [s, this.pow('x', k - 1)]])}$`,
-        `$F'(x) = ${this.poly([[k, this.pow('x', k * m + k - 1)], [s, this.pow('x', k - 1)]])}$`
+        [`$F'(x) = ${this.poly([[1, this.pow('x', k * m)], [s, '']])}$`, `C'est la fonction intégrée, prise en $x^${k}$. La borne $x^${k}$ dépend elle-même de $x$ : sa dérivée doit intervenir aussi.`],
+        [`$F'(x) = ${this.poly([[k, this.pow('x', k * m)], [k * s, '']])}$`, `Le facteur dû à la borne est la dérivée de $x^${k}$ : ce n'est pas la constante $${k}$.`],
+        [`$F'(x) = ${this.poly([[1, this.pow('x', k * m + k - 1)], [s, this.pow('x', k - 1)]])}$`, `L'idée de la dérivée composée est là, mais la dérivée de $x^${k}$ est incomplète : l'exposant doit passer en facteur.`],
+        [`$F'(x) = ${this.poly([[k, this.pow('x', k * m + k - 1)], [s, this.pow('x', k - 1)]])}$`, `La dérivée de la borne multiplie toute la fonction intégrée : ici, le facteur $${k}$ n'a pas été distribué sur le second terme.`]
       ],
       'Si $G$ est une primitive de $g$, alors $F(x) = G(x^' + k + ') - G(' + c0 + ')$.',
       `$F'(x) = ${this.coefStr(k, this.pow('x', k - 1))} \\, g(x^${k})$ où $g(t) = ${g}$.`,
@@ -4656,7 +5018,7 @@ window.MathsAdvancedGenerators = {
         'Calculer $\\int_0^{+\\infty} x^n e^{-ax} \\, dx$ par intégrations par parties',
         `Calculer $I = \\int_0^{+\\infty} ${integrand} \\, dx$.`,
         `$I = ${ans}$`,
-        [this.frac(fact, a ** n), this.frac(1, a ** (n + 1)), this.frac(fact * a, 1), this.frac(n + 1, a ** (n + 1)), this.frac(fact, a ** (n + 2))].map((x) => `$I = ${x}$`),
+        [[this.frac(fact, a ** n), `Il manque un facteur $\\frac{1}{${a}}$ : chaque intégration de l'exponentielle en fournit un, y compris la toute dernière.`], [this.frac(1, a ** (n + 1)), `La puissance de $${a}$ est bonne, mais dériver $x^${n}$ à chaque intégration par parties fait sortir des facteurs qui ont disparu ici.`], [this.frac(fact * a, 1), `Plus le coefficient de $-x$ dans l'exponentielle est grand, plus l'intégrale est petite : ce nombre doit donc diviser, pas multiplier.`], [this.frac(n + 1, a ** (n + 1)), n === 1 ? 'Dériver $x$ une seule fois donne le facteur $1$ : d\'où viendrait le nombre $2$ ?' : `Les dérivations successives de $x^{${n}}$ font sortir les facteurs $${n}$, puis $${n - 1}$, etc. Le nombre $${n + 1}$, utilisé ici, n'en fait pas partie.`], [this.frac(fact, a ** (n + 2)), `Il y a un facteur $\\frac{1}{${a}}$ de trop. Contrôle sur un cas simple : que vaut l'intégrale de l'exponentielle seule ?`], ...(a === 1 ? [['+\\infty', `Un intervalle infini ne donne pas toujours une intégrale infinie : comment l'exponentielle se comporte-t-elle en $+\\infty$ face aux puissances de $x$ ?`], ['0', `La fonction intégrée est strictement positive sur $]0 ; +\\infty[$ : son intégrale peut-elle être nulle ?`], [`-${ans}`, `La fonction intégrée est positive, donc son intégrale aussi. Revoir le signe de la primitive de l'exponentielle.`]] : [])].map(([x, m]) => [`$I = ${x}$`, m]),
         n === 0 ? `Une primitive de $${ex}$ est $${a === 1 ? '-' : this.frac(-1, a)}${ex}$.` : 'Intègre par parties en dérivant la puissance de $x$ (les termes de bord sont nuls).',
         '$\\int_0^{+\\infty} x^n e^{-ax} \\, dx = \\frac{n!}{a^{n+1}}$ (récurrence sur $n$).',
         `Par ${n === 0 ? 'calcul direct' : `$${n}$ intégration${n > 1 ? 's' : ''} par parties`}, $I = \\frac{${n}!}{${a}^{${n + 1}}} = ${ans}$.`.replace(`^{1}`, '')
@@ -4678,7 +5040,7 @@ window.MathsAdvancedGenerators = {
       return this.makeMcq('L2-ING', 3, 'Nature d\'une intégrale généralisée',
         'Utiliser le critère d\'équivalence pour les fonctions positives',
         `Quelle est la nature de $\\int_1^{+\\infty} f(x) \\, dx$ avec $f(x) = \\frac{${numer}}{${this.pow('x', q)} + ${c}}$ ?`,
-        S[kind], Object.keys(S).filter((k) => k !== kind && !(kind === 'div' && d === 0 && k === 'fake')).map((k) => S[k]),
+        S[kind], Object.keys(S).filter((k) => k !== kind && !(kind === 'div' && d === 0 && k === 'fake')).map((k) => [S[k], { conv: 'L\'équivalent est juste. Reste à lire l\'exposant de $x$ au dénominateur ($0$ pour une constante) : dépasse-t-il strictement $1$ ?', div: 'L\'équivalent est juste. Reste à lire l\'exposant de $x$ au dénominateur et à le comparer à $1$ : de quel côté est-il ?', fake: 'Tendre vers $0$ ne suffit pas : $\\frac{1}{\\sqrt{x}}$ tend vers $0$ et son intégrale sur $[1 ; +\\infty[$ diverge. C\'est la vitesse de décroissance qui compte.', cont: 'La continuité garantit l\'intégrale sur chaque segment $[1 ; A]$, pas une limite finie quand $A \\to +\\infty$ : penser à une fonction constante.', nc: 'Aucune primitive n\'est nécessaire : pour une fonction positive, un équivalent simple en $+\\infty$ suffit à conclure.' }[k]]),
         '$f$ est continue et positive sur $[1 ; +\\infty[$ : cherche un équivalent en $+\\infty$.',
         '$\\int_1^{+\\infty} \\frac{dx}{x^{\\alpha}}$ converge si et seulement si $\\alpha > 1$.',
         `$f(x) \\sim ${eq}$ en $+\\infty$. ${d >= 2 ? `Exposant $${d} > 1$ : l'intégrale converge` : `Exposant $${d} \\leq 1$ : l'intégrale diverge`} (critère d'équivalence pour les fonctions positives).`
@@ -4736,7 +5098,7 @@ window.MathsAdvancedGenerators = {
         'Résoudre $y\' = ay$ avec condition initiale',
         `Résoudre le problème de Cauchy $y' = ${this.coefStr(a, 'y')}$, $y(0) = ${y0}$.`,
         sol(y0, a),
-        [sol(y0, -a), sol(a, y0), sol(y0 * a, a), `$y(t) = ${this.poly([[1, E(a)], [y0 - 1, '']])}$`, sol(-y0, a), sol(y0, a + 1), sol(y0 + 1, a)],
+        [[sol(y0, -a), `Cette fonction vérifie $y' = ${this.coefStr(-a, 'y')}$ : comparer avec l'équation donnée.`], [sol(a, y0), `Les rôles de $${a}$ et de $${y0}$ sont échangés : que vaut cette fonction en $t = 0$ ?`], [sol(y0 * a, a), `En $t = 0$, cette fonction vaut $${y0 * a}$ : c'est la valeur de $y'(0)$, pas celle de $y(0)$.`], [`$y(t) = ${this.poly([[1, E(a)], [y0 - 1, '']])}$`, `La condition initiale est vérifiée, mais pas l'équation : la constante multiplie l'exponentielle, elle ne s'ajoute pas.`], [sol(-y0, a), `L'exponentielle convient, mais quelle est la valeur de cette fonction en $t = 0$ ? Regarder le signe.`], [sol(y0, a + 1), `La condition initiale est vérifiée, mais dériver cette fonction ne la multiplie pas par $${a}$ : l'exposant est à revoir.`], [sol(y0 + 1, a), `L'exponentielle convient, mais cette fonction vaut $${y0 + 1}$ en $t = 0$ : comparer avec la condition initiale.`]],
         `Les solutions de $y' = ay$ sont $t \\mapsto Ce^{at}$.`,
         'La condition initiale fixe la constante $C = y(0)$.',
         `Les solutions sont $y(t) = C${E(a)}$ ; $y(0) = C = ${y0}$, donc ${sol(y0, a)}.`
@@ -4753,7 +5115,7 @@ window.MathsAdvancedGenerators = {
         'Solution générale = solution homogène + solution particulière',
         `Déterminer la solution générale sur $\\mathbb{R}$ de l'équation $${lhs} = ${b}$.`,
         ans(-a, cstr),
-        [ans(a, cstr), ans(-a, neg), ans(-a, this.frac(a, b)), ans(a, neg), ans(-a, b)],
+        [[ans(a, cstr), `La solution constante est juste. L'équation homogène s'écrit $y' = ${this.coefStr(-a, 'y')}$ : quel est alors le signe de l'exposant ?`], [ans(-a, neg), `La partie exponentielle est juste. Reporter la constante dans l'équation : le premier membre donne $${-b}$, et non $${b}$.`], [ans(-a, this.frac(a, b)), `Le quotient est inversé : une solution constante vérifie $${this.coefStr(a, 'y')} = ${b}$, puisque sa dérivée est nulle.`], [ans(a, neg), `Deux signes sont à revoir : celui de l'exposant (équation homogène $y' = ${this.coefStr(-a, 'y')}$) et celui de la solution constante.`], [ans(-a, b), `La constante $${b}$ n'est pas solution : en la reportant, le premier membre vaut $${a * b}$.`]],
         `L'équation homogène $${lhs} = 0$ a pour solutions $Ce^{${this.coefStr(-a, 't')}}$.`,
         'Cherche une solution particulière constante.',
         `Solution particulière constante $y_p = ${cstr}$ (car $${this.coefStr(a, 'y_p')} = ${b}$). Solution générale : ${ans(-a, cstr)}, $C \\in \\mathbb{R}$.`
@@ -4775,19 +5137,19 @@ window.MathsAdvancedGenerators = {
         do { r1 = this.randInt(-4, 4); r2 = this.randInt(-4, 4); } while (r1 >= r2);
         p = -(r1 + r2); q = r1 * r2;
         ans = two(r1, r2);
-        distr.push(two(-r2, -r1), dbl(r1), two(r1, -r2), two(r1 + 1, r2 + 1), two(r1 - 1, r2), two(r1, r2 + 1), dbl(r2));
+        distr.push([two(-r2, -r1), `Les signes sont inversés : dans $r^2 + pr + q = 0$, la somme des racines vaut $-p$. La comparer à la somme de ces deux exposants.`], [dbl(r1), 'Le facteur $C_1 + C_2 t$ n\'apparaît que pour une racine double. Combien de racines distinctes l\'équation caractéristique a-t-elle ici ?'], [two(r1, -r2), `Contrôle : les racines de l'équation caractéristique ont pour somme $${-p}$ et pour produit $${q}$. Est-ce le cas de ces deux exposants ?`], [two(r1 + 1, r2 + 1), `Reporter $r = ${r2 + 1}$ dans $${this.polyX([1, p, q], 'r')}$ : le résultat est-il nul ?`], [two(r1 - 1, r2), `Reporter $r = ${r1 - 1}$ dans $${this.polyX([1, p, q], 'r')}$ : le résultat est-il nul ?`], [two(r1, r2 + 1), `Reporter $r = ${r2 + 1}$ dans $${this.polyX([1, p, q], 'r')}$ : le résultat est-il nul ?`], [dbl(r2), 'Le facteur $C_1 + C_2 t$ n\'apparaît que pour une racine double. Combien de racines distinctes l\'équation caractéristique a-t-elle ici ?']);
         sol = `Équation caractéristique $${this.polyX([1, p, q], 'r')} = 0$, de racines $${r1}$ et $${r2}$ : ${ans}.`;
       } else if (kind === 'double') {
         const r = this.randNonZero(-4, 4);
         p = -2 * r; q = r * r;
         ans = dbl(r);
-        distr.push(dbl(-r), two(r, -r), `$y(t) = C_1${E(r)} + C_2${E(r)}$`, trig(r, 1));
+        distr.push([dbl(-r), `La forme est la bonne, mais la racine double de $r^2 + pr + q$ est $-\\frac{p}{2}$ : contrôler le signe de l'exposant.`], [two(r, -r), `Ces fonctions sont les solutions de $y'' ${this.poly([[-q, 'y']]).replace('-', '- ')} = 0$, une autre équation. Ici, quel est le signe du coefficient de $y$, et que vaut le discriminant ?`], [`$y(t) = C_1${E(r)} + C_2${E(r)}$`, 'Les deux termes sont proportionnels : il ne reste en fait qu\'une constante. Il faut une seconde solution, indépendante de la première.'], [trig(r, 1), 'Le cosinus et le sinus correspondent à des racines complexes non réelles. Que vaut le discriminant ici ?']);
         sol = `Équation caractéristique $${this.polyX([1, p, q], 'r')} = ${this._L2_fx(r, 'r')}^2 = 0$ : racine double $${r}$, donc ${ans}.`;
       } else {
         const al = this.randInt(-2, 2), be = this.randInt(1, 3);
         p = -2 * al; q = al * al + be * be;
         ans = trig(al, be);
-        distr.push(trig(-al, be), trig(be, al === 0 ? 1 : Math.abs(al)), two(al - be, al + be), trig(al, be + 1));
+        distr.push([trig(-al, be), 'L\'exponentielle contient la partie réelle des racines, égale à $-\\frac{p}{2}$ pour $r^2 + pr + q$ : contrôler son signe.'], [trig(be, al === 0 ? 1 : Math.abs(al)), 'La partie réelle des racines va dans l\'exponentielle, la partie imaginaire dans le cosinus et le sinus : identifier chacune.'], [two(al - be, al + be), 'Deux exponentielles réelles supposent un discriminant strictement positif. Quel est son signe ici ?'], [trig(al, be + 1), 'Le nombre qui multiplie $t$ dans le cosinus est la partie imaginaire des racines, $\\frac{\\sqrt{-\\Delta}}{2}$ : recalculer le discriminant.']);
         sol = `Équation caractéristique $${this.polyX([1, p, q], 'r')} = 0$, de discriminant $${p * p - 4 * q} < 0$ : racines $${this.poly([[al, ''], [1, `${be === 1 ? '' : be}i`]]).replace(/^0 \+ /, '')}$ et sa conjuguée. Donc ${ans}.`;
       }
       return this.makeMcq('L2-EDO', 3, 'Équation linéaire d\'ordre 2 à coefficients constants',
@@ -4810,10 +5172,10 @@ window.MathsAdvancedGenerators = {
     const isEig = (v, l) => A[0][0] * v[0] + A[0][1] * v[1] === l * v[0] && A[1][0] * v[0] + A[1][1] * v[1] === l * v[1];
     const form = (x1, k1, x2, k2) => `$X(t) = C_1 ${E(k1)}${this._L2_col(x1)} + C_2 ${E(k2)}${this._L2_col(x2)}$`;
     const ans = form(v1, l1, v2, l2);
-    const cands = [[v2, l1, v1, l2], [[P[0][0], P[0][1]], l1, [P[1][0], P[1][1]], l2], [v1, -l1, v2, -l2], [v1, l2, v2, l1].map((x) => x)]
+    const cands = [[v2, l1, v1, l2, 'Les vecteurs et les exponentielles sont mal associés : calculer $AV$ pour chaque vecteur $V$ et lire par quel nombre il est multiplié.'], [[P[0][0], P[0][1]], l1, [P[1][0], P[1][1]], l2, 'Dans une matrice de passage, les vecteurs propres se lisent en colonnes, pas en lignes. Contrôle : calculer $AV$ pour chacun de ces vecteurs $V$.'], [v1, -l1, v2, -l2, 'Les exposants sont les opposés des valeurs propres. Si $AV = \\lambda V$, dériver $e^{-\\lambda t}V$ donne le facteur $-\\lambda$, qui ne convient pas.'], [v1, l2, v2, l1, 'Les vecteurs et les exponentielles sont mal associés : calculer $AV$ pour chaque vecteur $V$ et lire par quel nombre il est multiplié.']]
       .filter(([x1, k1, x2, k2]) => !(isEig(x1, k1) && isEig(x2, k2)))
-      .map(([x1, k1, x2, k2]) => form(x1, k1, x2, k2));
-    cands.push(`$X(t) = ${E(l1 + l2)}\\begin{pmatrix} C_1 \\\\ C_2 \\end{pmatrix}$`);
+      .map(([x1, k1, x2, k2, m]) => [form(x1, k1, x2, k2), m]);
+    cands.push([`$X(t) = ${E(l1 + l2)}\\begin{pmatrix} C_1 \\\\ C_2 \\end{pmatrix}$`, 'Chaque valeur propre donne sa propre exponentielle, portée par un vecteur propre. Ici, les deux valeurs propres ont été additionnées et les vecteurs propres ont disparu.']);
     const sc = (l, v) => (l === 0 ? '0' : `${l === 1 ? '' : l === -1 ? '-' : l}${this._L2_col(v)}`);
     return this.makeMcq('L2-EDO', 4, 'Système différentiel linéaire',
       'Résoudre $X\' = AX$ par diagonalisation',
@@ -4841,7 +5203,7 @@ window.MathsAdvancedGenerators = {
         'Appliquer le théorème de dérivation d\'une intégrale à paramètre',
         `Soit $F(x) = \\int_0^1 (${at} + x)^${n} \\, dt$. Calculer $F'(${x0})$ en dérivant sous le signe intégrale.`,
         `$F'(${x0}) = ${ans}$`,
-        [this.frac(num, 1), this.frac(n * num, a), this.frac((a + x0) ** n, a), this.frac(-num, a), this.frac(n * (a + x0) ** (n - 1), 1)].map((x) => `$F'(${x0}) = ${x}$`),
+        [[this.frac(num, 1), `Une primitive en $t$ de $${this.pow(`(${at} + x)`, n - 1)}$ demande de diviser par le coefficient de $t$ : c'est cette division qui manque.`], [this.frac(n * num, a), `Le facteur $${n}$ venu de la dérivation se simplifie avec celui de la primitive en $t$ : ici, il est resté.`], ...(x0 === 0 ? [[this.frac(num, n * a), `Le facteur $${n}$ venu de la dérivation par rapport à $x$ a été oublié.`]] : []), [this.frac((a + x0) ** n, a), `Seule la borne $t = 1$ a été prise en compte. Que vaut la primitive en $t = 0$ ?`], [this.frac(-num, a), `Le signe est inversé : c'est la valeur de la primitive en $t = 1$ moins sa valeur en $t = 0$.`], [this.frac(n * (a + x0) ** (n - 1), 1), `C'est la dérivée de la fonction intégrée, prise en $t = 1$ : il reste à l'intégrer par rapport à $t$ sur $[0 ; 1]$.`], ...(num === 0 ? [[this.frac((a + x0) ** n + x0 ** n, a), `Les valeurs de la primitive aux deux bornes ont été ajoutées : il faut les soustraire.`]] : [])].map(([x, m]) => [`$F'(${x0}) = ${x}$`, m]),
         `L'intégrande est de classe $\\mathcal{C}^1$ sur $[0 ; 1] \\times \\mathbb{R}$ : $F'(x) = \\int_0^1 ${n}${this.pow(`(${at} + x)`, n - 1)} \\, dt$.`,
         `Une primitive en $t$ de $${this.pow(`(${at} + x)`, n - 1)}$ est $\\frac{(${at} + x)^${n}}{${n * a}}$.`,
         `$F'(x) = ${a === 1 ? `\\left[(t + x)^${n}\\right]_0^1 = (1 + x)^${n} - x^${n}` : `\\left[\\frac{(${at} + x)^${n}}{${a}}\\right]_0^1 = \\frac{(${a} + x)^${n} - x^${n}}{${a}}`}$, donc $F'(${x0}) = ${ans}$.`
@@ -4872,7 +5234,7 @@ window.MathsAdvancedGenerators = {
         'Passer à la limite sous l\'intégrale',
         `Calculer $L = \\lim_{n \\to +\\infty} \\int_0^1 \\frac{${numer}}{1 + x^n} \\, dx$.`,
         `$L = ${ans}$`,
-        [this.frac(a, 2 * (p + 1)), this.frac(a, p + 2), '0', p === 0 ? this.frac(a, 3) : this.frac(a, p), String(a + 1)].map((x) => `$L = ${x}$`),
+        [[this.frac(a, 2 * (p + 1)), `Le facteur $\\frac{1}{2}$ est la limite de $\\frac{1}{1 + x^n}$ au seul point $x = 1$. Et pour $0 \\le x < 1$ ?`], [this.frac(a, p + 2), `Contrôler la primitive de $${this.pow('x', p)}$ en la dérivant : de combien l'exposant doit-il augmenter ?`], ['0', `$x^n$ tend bien vers $0$ sur $[0 ; 1[$, mais il est ajouté à $1$ au dénominateur : la fonction intégrée ne tend donc pas vers $0$.`], p === 0 ? [this.coefStr(a, '\\ln 2'), `C'est la valeur de l'intégrale pour $n = 1$. Vers quoi tend $x^n$ quand $n \\to +\\infty$, pour $0 \\le x < 1$ ?`] : [this.frac(a, p), `Pour une primitive de $${this.pow('x', p)}$, on divise par le nouvel exposant, pas par l'ancien.`], [String(a + 1), `Sur $[0 ; 1]$, la fonction intégrée reste comprise entre $0$ et $${a}$ : son intégrale peut-elle valoir $${a + 1}$ ?`]].map(([x, m]) => [`$L = ${x}$`, m]),
         'Pour $x \\in [0 ; 1[$, $x^n \\to 0$ : étudie la limite simple de l\'intégrande.',
         `Domination : $\\left|\\frac{${numer}}{1 + x^n}\\right| \\leq ${numer}$, intégrable sur $[0 ; 1]$.`,
         `L'intégrande tend vers $${numer}$ pour $x \\in [0 ; 1[$ et vers $${this.frac(a, 2)}$ en $x = 1$ : il converge simplement vers une fonction continue par morceaux. Il est dominé par $${numer}$, intégrable et indépendant de $n$. La valeur au seul point $1$ ne change pas l'intégrale : par convergence dominée, $L = \\int_0^1 ${numer} \\, dx = ${ans}$.`
@@ -4904,7 +5266,7 @@ window.MathsAdvancedGenerators = {
         'Utiliser $\\Gamma(x + 1) = x\\Gamma(x)$ et $\\Gamma\\left(\\frac{1}{2}\\right) = \\sqrt{\\pi}$',
         `Sachant que $\\Gamma\\left(\\frac{1}{2}\\right) = \\sqrt{\\pi}$, calculer $\\Gamma\\left(\\frac{${2 * k + 1}}{2}\\right)$.`,
         `$\\Gamma\\left(\\frac{${2 * k + 1}}{2}\\right) = ${ans}$`,
-        [`${coef(num, den * 2)}\\sqrt{\\pi}`, `${coef(num * (2 * k + 1), den * 2)}\\sqrt{\\pi}`, `${coef(num, 1)}\\sqrt{\\pi}`, `${coef(num, den)}\\pi`].map((x) => `$\\Gamma\\left(\\frac{${2 * k + 1}}{2}\\right) = ${x}$`),
+        [[`${coef(num, den * 2)}\\sqrt{\\pi}`, `Un facteur $\\frac{1}{2}$ de trop : combien de fois faut-il appliquer $\\Gamma(x + 1) = x\\Gamma(x)$ pour descendre jusqu'à $\\frac{1}{2}$ ?`], [`${coef(num * (2 * k + 1), den * 2)}\\sqrt{\\pi}`, `C'est la valeur de $\\Gamma\\left(\\frac{${2 * k + 3}}{2}\\right)$. Dans $\\Gamma(x + 1) = x\\Gamma(x)$, le facteur est $x$, pas $x + 1$.`], [`${coef(num, 1)}\\sqrt{\\pi}`, `Les facteurs successifs sont des demi-entiers, pas des entiers : leurs dénominateurs ont été oubliés.`], [`${coef(num, den)}\\pi`, `Les facteurs sont justes, mais relire la valeur donnée de $\\Gamma\\left(\\frac{1}{2}\\right)$.`]].map(([x, m]) => [`$\\Gamma\\left(\\frac{${2 * k + 1}}{2}\\right) = ${x}$`, m]),
         '$\\Gamma(x + 1) = x\\Gamma(x)$ pour $x > 0$.',
         `Descends jusqu'à $\\Gamma\\left(\\frac{1}{2}\\right)$ : $\\Gamma\\left(\\frac{${2 * k + 1}}{2}\\right) = ${Array.from({ length: k }, (_, j) => `\\frac{${2 * (k - j) - 1}}{2}`).join(' \\times ')} \\times \\Gamma\\left(\\frac{1}{2}\\right)$.`,
         `$\\Gamma\\left(\\frac{${2 * k + 1}}{2}\\right) = ${Array.from({ length: k }, (_, j) => `\\frac{${2 * (k - j) - 1}}{2}`).join(' \\times ')} \\sqrt{\\pi}${k === 1 ? '' : ` = ${ans}`}$.`
@@ -4942,7 +5304,7 @@ window.MathsAdvancedGenerators = {
         'Séparer les variables dans une intégrale double',
         `Calculer $I = \\iint_{[0 ; ${a}] \\times [0 ; ${b}]} ${integ} \\, dx \\, dy$.`,
         `$I = ${ans}$`,
-        [this.frac(num, (p + 2) * (q + 2)), this.frac(a ** p * b ** q, 1), this.frac(num, p + q + 2), this.frac(a ** (p + 1) * b ** (q + 1), 1), this.frac(num, 2 * den)].map((x) => `$I = ${x}$`),
+        [[this.frac(num, (p + 2) * (q + 2)), 'Les primitives sont à revoir : en intégrant $t^k$, l\'exposant augmente de $1$, et c\'est ce nouvel exposant qui divise.'], [this.frac(a ** p * b ** q, 1), `C'est la valeur de la fonction au coin $(${a}, ${b})$ du rectangle : elle n'a pas été intégrée.`], [this.frac(num, p + q + 2), 'L\'intégrale double est ici un produit de deux intégrales simples : leurs dénominateurs se multiplient, ils ne s\'ajoutent pas.'], [this.frac(a ** (p + 1) * b ** (q + 1), 1), 'Les puissances sont justes, mais les dénominateurs des deux primitives ont été oubliés.'], [this.frac(num, 2 * den), 'D\'où vient le facteur $\\frac{1}{2}$ ? Le domaine est le rectangle entier, pas un triangle.']].map(([x, m]) => [`$I = ${x}$`, m]),
         'Fubini : l\'intégrande est un produit $f(x)g(y)$, l\'intégrale double est le produit des intégrales simples.',
         '$\\int_0^{c} t^k \\, dt = \\frac{c^{k+1}}{k + 1}$.',
         `$I = \\left(\\int_0^{${a}} ${p ? this.pow('x', p) : '1'} \\, dx\\right)\\left(\\int_0^{${b}} ${q ? this.pow('y', q) : '1'} \\, dy\\right) = ${this.frac(a ** (p + 1), p + 1)} \\times ${this.frac(b ** (q + 1), q + 1)} = ${ans}$.`
@@ -4977,7 +5339,7 @@ window.MathsAdvancedGenerators = {
         'Utiliser $dx \\, dy = r \\, dr \\, d\\theta$',
         `Calculer $I = \\iint_{D} ${integ} \\, dx \\, dy$ où $${dom}$.`,
         `$I = ${ans}$`,
-        [this._L2_piCoef(2 * (R2 ** (e - 1) - R1 ** (e - 1)), e - 1), this._L2_piCoef(2 * num, k + 1), this._L2_piCoef(num, 2 * (k + 1)), this._L2_piCoef(num + 1, k + 1), this._L2_piCoef(4 * num, k + 1), this.frac(num, k + 1)].map((x) => `$I = ${x}$`),
+        [[this._L2_piCoef(2 * (R2 ** (e - 1) - R1 ** (e - 1)), e - 1), 'Le facteur $r$ de $dx \\, dy = r \\, dr \\, d\\theta$ a été oublié.'], [this._L2_piCoef(2 * num, k + 1), k === 0 ? 'La primitive de $r$ n\'a pas été divisée par le nouvel exposant.' : `La primitive de $${this.pow('r', e - 1)}$ est à revoir : ici, elle a été divisée par $${k + 1}$, et non par le nouvel exposant.`], [this._L2_piCoef(num, 2 * (k + 1)), 'L\'angle n\'a parcouru qu\'un demi-tour : entre quelles valeurs $\\theta$ varie-t-il pour décrire tout le domaine ?'], ann ? [this._L2_piCoef(R2 ** e, k + 1), 'C\'est l\'intégrale sur le disque entier : à partir de quelle valeur de $r$ est-on dans le domaine ?'] : [this._L2_piCoef(R2 ** (2 * e), k + 1), `La condition porte sur $r^2$ : $r^2 \\leq ${R2 * R2}$. Ici, $${R2 * R2}$ a été pris pour le rayon.`], [this._L2_piCoef(2 * num, 1), `La primitive de $${this.pow('r', e - 1)}$ n'a pas été divisée par le nouvel exposant.`], [this.frac(num, k + 1), 'Le nombre $\\pi$ a disparu : sur quelle longueur l\'angle $\\theta$ varie-t-il ?']].map(([x, m]) => [`$I = ${x}$`, m]),
         'En polaires : $x^2 + y^2 = r^2$ et $dx \\, dy = r \\, dr \\, d\\theta$.',
         `$I = \\int_0^{2\\pi} \\int_{${R1}}^{${R2}} r^{${2 * k}} \\cdot r \\, dr \\, d\\theta$.`.replace('r^{0} \\cdot ', '').replace('r^{2} \\cdot r', 'r^2 \\cdot r'),
         `$I = 2\\pi \\int_{${R1}}^{${R2}} ${this.pow('r', 2 * k + 1)} \\, dr = 2\\pi \\left[\\frac{r^{${e}}}{${e}}\\right]_{${R1}}^{${R2}} = ${ans}$.`.replace('r^{2}}', 'r^2}')
@@ -5036,7 +5398,7 @@ window.MathsAdvancedGenerators = {
         'Calculer $L = \\int \\|\\gamma\'(t)\\| \\, dt$',
         `Calculer la longueur de l'hélice $\\gamma(t) = (${a}\\cos t, ${a}\\sin t, ${b}t)$ pour $t \\in [0 ; ${end}]$.`,
         `$L = ${L}\\pi$`,
-        [`$L = ${2 * k * (a + b)}\\pi$`, `$L = ${k * c}\\pi$`, `$L = ${2 * k * c * c}\\pi$`, `$L = ${2 * k * a}\\pi$`],
+        [[`$L = ${2 * k * (a + b)}\\pi$`, `La norme du vecteur vitesse n'est pas la somme $${a} + ${b}$ : elle se calcule avec une racine carrée.`], [`$L = ${k * c}\\pi$`, `La vitesse est juste, mais la longueur de l'intervalle $[0 ; ${end}]$ a été divisée par $2$.`], [`$L = ${2 * k * c * c}\\pi$`, 'C\'est l\'intégrale de $\\|\\gamma\'(t)\\|^2$ : la racine carrée a été oubliée.'], [`$L = ${2 * k * a}\\pi$`, `C'est la longueur du cercle de rayon $${a}$ parcouru dans le plan horizontal : la montée, de vitesse $${b}$, n'est pas comptée.`]],
         '$L = \\int_a^b \\|\\gamma\'(t)\\| \\, dt$.',
         `$\\gamma'(t) = (-${a}\\sin t, ${a}\\cos t, ${b})$.`,
         `$\\|\\gamma'(t)\\| = \\sqrt{${a * a}\\sin^2 t + ${a * a}\\cos^2 t + ${b * b}} = \\sqrt{${a * a + b * b}} = ${c}$, constante. Donc $L = ${c} \\times ${end} = ${L}\\pi$.`
@@ -5119,7 +5481,7 @@ window.MathsAdvancedGenerators = {
         'Calculer $E(X) = \\sum x_i P(X = x_i)$',
         `Une variable aléatoire $X$ suit la loi : $\\begin{array}{c|c:c:c} x_i & ${xs.join(' & ')} \\\\ \\hline P(X = x_i) & ${ps.map((p) => this.dec(p / 10)).join(' & ')} \\end{array}$. Calculer $E(X)$.`,
         `$E(X) = ${ans}$`,
-        [this.dec((xs[0] + xs[1] + xs[2]) / 3, 2), this.dec(e10), this.dec(-e10 / 10), this.dec((xs[0] * p3 + xs[1] * p2 + xs[2] * p1) / 10), this.dec(e10 / 10 + 1)].map((x) => `$E(X) = ${x}$`),
+        [[this.dec((xs[0] + xs[1] + xs[2]) / 3, 2), 'C\'est la moyenne simple des trois valeurs, comme si elles étaient équiprobables : chacune compte selon sa probabilité.'], [this.dec(e10), 'Les probabilités ont été comptées en dixièmes, $3$ au lieu de $0{,}3$ par exemple : il reste à diviser.'], [this.dec(-e10 / 10), 'Le signe du résultat est à revoir : reprendre la somme des produits en gardant le signe de chaque valeur.'], [this.dec((xs[0] * p3 + xs[1] * p2 + xs[2] * p1) / 10), 'Les probabilités ont été associées aux valeurs dans l\'ordre inverse : relire le tableau colonne par colonne.'], [this.dec((e10 - (xs[0] ? xs[0] * p1 : xs[2] * p3)) / 10), `Il manque un terme dans la somme : le produit de $${xs[0] || xs[2]}$ par sa probabilité.`]].map(([x, m]) => [`$E(X) = ${x}$`, m]),
         '$E(X) = \\sum_i x_i \\, P(X = x_i)$.',
         'Vérifie d\'abord que les probabilités somment à $1$.',
         `$E(X) = ${xs.map((x, i) => `${this.paren(x)} \\times ${this.dec(ps[i] / 10)}`).join(' + ')} = ${ans}$.`
@@ -5167,7 +5529,7 @@ window.MathsAdvancedGenerators = {
           'Transférer espérance et variance par une transformation affine',
           `${ctx} On note $Y = X - 1$ le nombre d'échecs avant le premier succès. Calculer $E(Y)$ et $V(Y)$.`,
           ans,
-          [T(this.frac(b, a), vY), T(eY, this.frac(b - a, a * a)), T(eY, this.frac((b - a) * (b - a), a * a)), T(this.frac(b - a, b), vY), T(this.frac(b, a), this.frac(b - a, a * a))].filter((x) => x !== ans),
+          [[T(this.frac(b, a), vY), 'La variance est juste, mais cette espérance est celle de $X$ : que devient-elle quand on retranche $1$ à la variable ?'], [T(eY, this.frac(b - a, a * a)), `L'espérance est juste. Pour la variance, reprendre le quotient $\\frac{1 - p}{p^2}$ avec $p = ${pS}$ : une simplification est fausse.`], [T(eY, this.frac((b - a) * (b - a), a * a)), 'L\'espérance est juste, mais son carré n\'est pas la variance : comparer plutôt $V(X - 1)$ et $V(X)$.'], [T(this.frac(b - a, b), vY), 'La variance est juste, mais $1 - p$ est la probabilité d\'un échec, pas le nombre moyen d\'échecs.'], [T(this.frac(b, a), this.frac(b - a, a * a)), `Cette espérance est celle de $X$, pas de $Y$. Et le quotient $\\frac{1 - p}{p^2}$, avec $p = ${pS}$, est mal simplifié.`]].filter(([x]) => x !== ans),
           'Pour des réels $\\alpha$ et $\\beta$ : $E(\\alpha X + \\beta) = \\alpha E(X) + \\beta$ et $V(\\alpha X + \\beta) = \\alpha^2 V(X)$.',
           '$E(X) = \\frac{1}{p}$ et $V(X) = \\frac{1 - p}{p^2}$ ; une translation ne change pas la variance.',
           `$E(Y) = E(X) - 1 = \\frac{1}{p} - 1 = \\frac{1 - p}{p} = ${eY}$ et $V(Y) = V(X) = \\frac{1 - p}{p^2} = ${vY}$.`
@@ -5181,7 +5543,7 @@ window.MathsAdvancedGenerators = {
         'Calculer $P(X > n)$ et utiliser l\'absence de mémoire',
         `${ctx} Calculer $${lab}$.`,
         `$${lab} = ${ans}$`,
-        [pw(m + k), pw(m), this.frac((b - a) ** (k - 1) * a, b ** k), this.frac(b ** k - (b - a) ** k, b ** k), this.frac(a ** k, b ** k)].filter((x) => x !== ans).map((x) => `$${lab} = ${x}$`),
+        [[pw(m + k), `C'est $P(X > ${m + k})$ : la condition $X > ${m}$ n'a pas été prise en compte.`], [pw(m), `C'est $P(X > ${m})$, la probabilité de la condition : ce n'est pas elle qui est demandée.`], [this.frac((b - a) ** (k - 1) * a, b ** k), `C'est la probabilité que le premier succès arrive exactement à la $${k}$-ième épreuve supplémentaire, et non après.`], [this.frac(b ** k - (b - a) ** k, b ** k), `C'est la probabilité de l'événement contraire : au moins un succès au cours des $${k}$ épreuves supplémentaires.`], [this.frac(a ** k, b ** k), `C'est la probabilité de $${k}$ succès de suite : l'événement étudié impose-t-il des succès ou des échecs ?`], ...(2 * a === b && m === k ? [[pw(1), `Une seule épreuve supplémentaire a été comptée : combien y en a-t-il entre la $${m}$-ième et la $${m + k}$-ième ?`]] : [])].filter(([x]) => x !== ans).map(([x, m]) => [`$${lab} = ${x}$`, m]),
         `L'événement $X > n$ signifie que les $n$ premières épreuves sont des échecs : $P(X > n) = (1 - p)^n$.`,
         `$P(X > ${m + k} \\mid X > ${m}) = \\frac{P(X > ${m + k})}{P(X > ${m})}$, car l'événement $X > ${m + k}$ est inclus dans $X > ${m}$.`,
         `Comme $\\{X > ${m + k}\\} \\subset \\{X > ${m}\\}$ : $${lab} = \\frac{(1 - p)^{${m + k}}}{(1 - p)^{${m}}} = (1 - p)^{${k}} = \\left(${qS}\\right)^{${k}} = ${ans}$. C'est $P(X > ${k})$ : la loi géométrique est sans mémoire.`
@@ -5197,7 +5559,7 @@ window.MathsAdvancedGenerators = {
       'Utiliser la stabilité de la loi de Poisson par somme indépendante',
       `$X$ et $Y$ sont indépendantes, $X \\sim \\mathcal{P}(${l1})$ et $Y \\sim \\mathcal{P}(${l2})$. Calculer $P(X + Y = ${k})$.`,
       ans,
-      [f((l1 * l2) ** k, fact, l1 * l2), f(lam ** k, fact, l1 * l2), f(lam ** k, 1, lam), f(l1 ** k * l2 ** k, fact * fact, lam), f(lam ** (k + 1), fact * (k + 1), lam)].map((x) => `$P(X + Y = ${k}) = ${x}$`),
+      [[f((l1 * l2) ** k, fact, l1 * l2), 'Les deux paramètres ont été multipliés : comment se combinent les espérances de $X$ et de $Y$ dans celle de $X + Y$ ?'], [f(lam ** k, fact, l1 * l2), 'Le même paramètre doit figurer dans la puissance et dans l\'exponentielle : ici, ce sont deux nombres différents.'], [f(lam ** k, 1, lam), `Le paramètre est juste, mais la division par $${k}!$ a été oubliée.`], [f(l1 ** k * l2 ** k, fact * fact, lam), `C'est $P(X = ${k})\\,P(Y = ${k})$ : la somme $X + Y$ vaudrait alors $${2 * k}$, et non $${k}$.`], [f(lam ** (k + 1), fact * (k + 1), lam), `C'est la probabilité que $X + Y$ soit égale à $${k + 1}$ : relire l'événement demandé.`], ...(k === 0 ? [[`1 - e^{-${lam}}`, 'C\'est la probabilité de l\'événement contraire : au moins une des deux variables n\'est pas nulle.'], [`e^{-${l1}}`, 'C\'est $P(X = 0)$ : la variable $Y$ doit être nulle elle aussi.']] : (k === 1 || k === 3) && l1 * l2 === lam ? [[f(l1 ** k, fact, l1), `C'est $P(X = ${k})$ : la variable $Y$ n'a pas été prise en compte.`], [f(2 * l1 ** k, fact, l1), `Les probabilités $P(X = ${k})$ et $P(Y = ${k})$ ont été ajoutées : si une variable vaut $${k}$, combien doit valoir l'autre ?`]] : [])].map(([x, m]) => [`$P(X + Y = ${k}) = ${x}$`, m]),
       '$X + Y \\sim \\mathcal{P}(\\lambda_1 + \\lambda_2)$ (fonctions génératrices ou produit de convolution).',
       '$P(Z = k) = e^{-\\lambda}\\frac{\\lambda^k}{k!}$.',
       `$X + Y \\sim \\mathcal{P}(${lam})$, donc $P(X + Y = ${k}) = e^{-${lam}} \\frac{${lam}^{${k}}}{${k}!} = ${f(lam ** k, fact, lam)}$.`
@@ -5221,11 +5583,17 @@ window.MathsAdvancedGenerators = {
       const k = this.randInt(2, n - 1);
       const g = this.gcd(k, n);
       const ord = n / g;
-      return this.makeMcq(C, 1, "Ordre d'un élément de $\\mathbb{Z}/n\\mathbb{Z}$",
+      return this._mcqMots(`Multiplie $\\bar{${k}}$ par cet entier : obtiens-tu $\\bar{0}$ ? Est-ce le plus petit entier strictement positif qui convient ?`, C, 1, "Ordre d'un élément de $\\mathbb{Z}/n\\mathbb{Z}$",
         "Calculer l'ordre d'une classe dans un groupe cyclique",
         `Dans le groupe additif $(\\mathbb{Z}/${n}\\mathbb{Z}, +)$, quel est l'ordre de la classe $\\bar{${k}}$ ?`,
         `$${ord}$`,
-        [`$${g}$`, `$${n}$`, `$${k}$`, `$${n - k}$`, `$${2 * ord}$`],
+        [
+          [`$${g}$`, `C'est $k \\wedge n$, avec $k = ${k}$. Quel est le plus petit entier $m \\geq 1$ tel que $m\\,\\bar{${k}} = \\bar{0}$ ?`],
+          [`$${n}$`, `On a bien $${n}\\,\\bar{${k}} = \\bar{0}$, mais un entier strictement positif plus petit convient déjà.`],
+          [`$${k}$`, `C'est le représentant de la classe, pas son ordre. Quel est le plus petit entier $m \\geq 1$ tel que $m\\,\\bar{${k}} = \\bar{0}$ ?`],
+          [`$${n - k}$`, `C'est un représentant de l'opposé de $\\bar{${k}}$, pas son ordre.`],
+          [`$${2 * ord}$`, `Multiplier $\\bar{${k}}$ par cet entier donne bien $\\bar{0}$, mais un entier strictement positif plus petit convient déjà.`]
+        ],
         "L'ordre de $\\bar{k}$ est le plus petit entier $m \\geq 1$ tel que $n$ divise $mk$.",
         `Calcule $${k} \\wedge ${n}$.`,
         `L'ordre de $\\bar{k}$ dans $\\mathbb{Z}/n\\mathbb{Z}$ vaut $\\dfrac{n}{k \\wedge n}$. Ici $${k} \\wedge ${n} = ${g}$, donc l'ordre de $\\bar{${k}}$ est $${n} / ${g} = ${ord}$.`);
@@ -5238,7 +5606,7 @@ window.MathsAdvancedGenerators = {
           "Dénombrer les générateurs de $\\mathbb{Z}/n\\mathbb{Z}$ avec l'indicatrice d'Euler",
           `Combien le groupe cyclique $(\\mathbb{Z}/${n}\\mathbb{Z}, +)$ possède-t-il de générateurs ?`,
           `$${phi}$`,
-          [`$${n - 1}$`, `$${n - phi}$`, `$${this._L3divisors(n).length}$`, `$${Math.floor(n / 2)}$`, `$${phi / 2}$`],
+          [[`$${n - 1}$`, `Tous les éléments non nuls ont été comptés : un diviseur de $${n}$ autre que $1$ engendre-t-il le groupe entier ?`], [`$${n - phi}$`, 'C\'est le nombre d\'éléments qui n\'engendrent pas le groupe : il reste à passer au complémentaire.'], [`$${this._L3divisors(n).length}$`, 'C\'est le nombre de diviseurs, donc de sous-groupes du groupe cyclique, et non de générateurs.'], [`$${Math.floor(n / 2)}$`, n % 2 ? `Un élément sur deux : d'où viendrait cette proportion, alors que $${n}$ est impair ? Écarter plutôt les multiples de ses facteurs premiers.` : `Seules les classes paires ont été écartées : les autres facteurs premiers de $${n}$ comptent aussi.`], [`$${phi / 2}$`, 'Un générateur et son opposé ont été comptés une seule fois : ils engendrent le même groupe, mais ce sont deux éléments différents.']],
           "La classe $\\bar{k}$ engendre $\\mathbb{Z}/n\\mathbb{Z}$ si et seulement si $k \\wedge n = 1$.",
           `Décompose $${n}$ en facteurs premiers et utilise $\\varphi(n) = n \\prod_{p \\mid n} \\left(1 - \\frac{1}{p}\\right)$.`,
           `Les générateurs sont les $\\bar{k}$ avec $k \\wedge ${n} = 1$. Leur nombre est $\\varphi(${n})$ ; comme ${this._L3factorTex(n) === String(n) ? `$${n}$ est premier` : `$${n} = ${this._L3factorTex(n)}$`}, on obtient $\\varphi(${n}) = ${phi}$.`);
@@ -5251,7 +5619,7 @@ window.MathsAdvancedGenerators = {
         "Utiliser Lagrange et la structure des sous-groupes de $\\mathbb{Z}/n\\mathbb{Z}$",
         `Soit $G$ un groupe cyclique d'ordre $${N}$. Lequel des entiers suivants est l'ordre d'un sous-groupe de $G$ ?`,
         `$${d}$`,
-        non.map((x) => `$${x}$`),
+        non.map((x) => [`$${x}$`, `D'après le théorème de Lagrange, l'ordre d'un sous-groupe divise $${N}$ : la division de $${N}$ par $${x}$ tombe-t-elle juste ?`]),
         "D'après le théorème de Lagrange, l'ordre d'un sous-groupe divise l'ordre du groupe.",
         "Dans un groupe cyclique d'ordre $n$, il existe exactement un sous-groupe d'ordre $d$ pour chaque diviseur $d$ de $n$.",
         `Par Lagrange, l'ordre d'un sous-groupe divise $${N}$ : seul $${d}$ convient parmi les propositions. Réciproquement, $G$ étant cyclique, il possède un (unique) sous-groupe d'ordre $${d}$.`);
@@ -5282,7 +5650,7 @@ window.MathsAdvancedGenerators = {
         'Décomposer en cycles disjoints et utiliser le PPCM des longueurs',
         `Dans le groupe symétrique $\\mathfrak{S}_{${n}}$, on considère $\\sigma = ${sigmaTex}$ (produit de cycles à supports disjoints). Quel est l'ordre de $\\sigma$ ?`,
         `$${lcmAll}$`,
-        [`$${sum}$`, `$${prod}$`, `$${Math.max(...lens)}$`, `$${n}$`, `$${this._L3fact(n)}$`],
+        [[`$${sum}$`, 'Les longueurs des cycles ne s\'ajoutent pas : l\'ordre est le plus petit $k \\geq 1$ pour lequel chaque cycle, élevé à la puissance $k$, donne l\'identité.'], [`$${prod}$`, 'Cette puissance de $\\sigma$ est bien l\'identité, mais une plus petite convient déjà : les longueurs ont un facteur commun.'], [`$${Math.max(...lens)}$`, 'Cette puissance ramène le plus long cycle à l\'identité, mais pas tous les autres : vérifier avec un cycle plus court.'], [`$${n}$`, `C'est le nombre d'éléments sur lesquels $\\sigma$ agit, pas son ordre : regarder la longueur de chaque cycle.`], [`$${this._L3fact(n)}$`, `C'est l'ordre du groupe $\\mathfrak{S}_{${n}}$ tout entier, et non celui de l'élément $\\sigma$.`]],
         "Des cycles à supports disjoints commutent.",
         "L'ordre d'un $\\ell$-cycle est $\\ell$ ; l'ordre d'un produit de cycles disjoints est le PPCM des longueurs.",
         `Les longueurs des cycles sont $${lens.join(', ')}$. L'ordre de $\\sigma$ est donc $\\operatorname{ppcm}(${lens.join(', ')}) = ${lcmAll}$. (Au passage, sa signature vaut $\\varepsilon(\\sigma) = ${sig}$.)`);
@@ -5346,7 +5714,13 @@ window.MathsAdvancedGenerators = {
         'Calculer les distances associées aux normes $N_1$, $N_2$, $N_\\infty$',
         `Dans $\\mathbb{R}^2$, on considère $A = (${ax}, ${ay})$ et $B = (${bx}, ${by})$. Calculer $d_{${which}}(A, B)$, distance associée à la norme $N_{${which}}$.`,
         ans,
-        [d1, d2, dinf, `${pre}${dx * dx + dy * dy}$`, `${pre}${Math.min(dx, dy)}$`],
+        [
+          [d1, "C'est la somme des écarts entre les coordonnées : elle est associée à $N_1$."],
+          [d2, "C'est la racine carrée de la somme des carrés des écarts : elle est associée à $N_2$."],
+          [dinf, "C'est le plus grand des deux écarts entre les coordonnées : il est associé à $N_\\infty$."],
+          [`${pre}${dx * dx + dy * dy}$`, "C'est la somme des carrés des écarts, donc le carré de la distance euclidienne."],
+          [`${pre}${Math.min(dx, dy)}$`, "C'est le plus petit des deux écarts entre les coordonnées : aucune des trois normes ne le donne."]
+        ],
         '$N_1(x, y) = |x| + |y|$, $N_2(x, y) = \\sqrt{x^2 + y^2}$, $N_\\infty(x, y) = \\max(|x|, |y|)$.',
         `Calcule d'abord $B - A = (${bx - ax}, ${by - ay})$.`,
         `On a $B - A = (${bx - ax}, ${by - ay})$. Donc $d_1(A, B) = ${dx} + ${dy} = ${dx + dy}$, $d_2(A, B) = \\sqrt{${dx * dx} + ${dy * dy}} = ${this._L3sqrt(dx * dx + dy * dy)}$ et $d_\\infty(A, B) = \\max(${dx}, ${dy}) = ${Math.max(dx, dy)}$.`);
@@ -5374,7 +5748,7 @@ window.MathsAdvancedGenerators = {
         'Comparer $N_1$, $N_2$ et $N_\\infty$ sur un exemple',
         `Dans $\\mathbb{R}^2$, pour quelle(s) norme(s) le vecteur $u = (${a}, ${b})$ appartient-il à la boule fermée $\\overline{B}(0, ${r})$ ?`,
         opts[kase],
-        opts.filter((o, i) => i !== kase),
+        opts.map((o, i) => [o, `Le vecteur est dans la boule quand sa norme est inférieure ou égale à $${r}$. Vérifier en particulier ${[`$N_1(u) = |${a}| + |${b}|$`, `$N_2(u) = \\sqrt{${a * a} + ${b * b}}$`, `$N_\\infty(u) = \\max(|${a}|, |${b}|)$`][[0, kase ? 1 : 0, kase === 3 ? 2 : 1, 2][i]]}.`]).filter((o, i) => i !== kase),
         'Calcule $N_1(u)$, $N_2(u)$ et $N_\\infty(u)$ puis compare-les au rayon.',
         'On a toujours $N_\\infty \\le N_2 \\le N_1$.',
         `$N_1(u) = ${Math.abs(a) + Math.abs(b)}$, $N_2(u) = ${n2s}$ et $N_\\infty(u) = ${Math.max(Math.abs(a), Math.abs(b))}$. Le vecteur est dans $\\overline{B}(0, ${r})$ pour une norme $N$ si et seulement si $N(u) \\le ${r}$ : ${['les trois normes conviennent', 'seules $N_2$ et $N_\\infty$ conviennent', 'seule $N_\\infty$ convient', 'aucune ne convient'][kase]}.`);
@@ -5392,7 +5766,7 @@ window.MathsAdvancedGenerators = {
         'Déterminer la meilleure constante entre deux normes usuelles de $\\mathbb{R}^n$',
         `Dans $\\mathbb{R}^{${n}}$, quelle est la plus petite constante $c > 0$ telle que pour tout $x$, $${P[0]}(x) \\le c\\, ${P[1]}(x)$ ?`,
         `$c = ${P[2]}$`,
-        [n, this._L3sqrt(n), '1', n * n, this._L3fs(1, n), 2 * n].map((v) => `$c = ${v}$`),
+        [[n, n], [this._L3sqrt(n), Math.sqrt(n)], ['1', 1], [n * n, n * n], [this._L3fs(1, n), 1 / n], [2 * n, 2 * n]].map(([v, x]) => [`$c = ${v}$`, x < [n, Math.sqrt(n), Math.sqrt(n), 1][fam] ? `Cette constante est trop petite : comparer $${P[0]}(x)$ et $${P[1]}(x)$ pour le vecteur ${fam === 3 ? '$x = (1, 0, \\dots, 0)$' : '$x = (1, \\dots, 1)$'}.` : 'L\'inégalité est vraie avec cette constante, mais une plus petite convient encore : chercher un vecteur pour lequel il y a égalité.']),
         'Majore chaque $|x_i|$ par $N_\\infty(x)$, ou utilise l\'inégalité de Cauchy-Schwarz.',
         'Cherche un vecteur pour lequel l\'inégalité est une égalité.',
         `On a $${P[0]}(x) \\le ${P[2] === '1' ? '' : P[2] + '\\, '}${P[1]}(x)$ pour tout $x \\in \\mathbb{R}^{${n}}$, et la constante est optimale (${P[3]}). Donc $c = ${P[2]}$.`);
@@ -5416,7 +5790,14 @@ window.MathsAdvancedGenerators = {
       'Déterminer la topologie d\'une partie de $\\mathbb{R}$ (densité de $\\mathbb{Q}$, points isolés)',
       `Dans $\\mathbb{R}$ muni de la distance usuelle, on pose $A = ${A}$. Déterminer ${nm}.`,
       `$${ans}$`,
-      dist.map((s) => `$${s}$`),
+      dist.map((s, i) => [`$${s}$`, [
+        [`Le point $${b}$ n'est pas dans $A$, mais existe-t-il une suite de points de $A$ qui tend vers lui ?`, `Le point $${c}$ appartient à $A$. Une partie est-elle contenue dans son adhérence ?`,
+          `Entre $${d}$ et $${e}$, un irrationnel est-il limite d'une suite de rationnels ? Pense à la densité de $\\mathbb{Q}$.`, `Un réel strictement compris entre $${b}$ et $${c}$ est-il limite d'une suite de points de $A$ ?`],
+        [`Un intervalle ouvert contenu dans $]${d} ; ${e}[$ contient des irrationnels, qui ne sont pas dans $A$. Ces points sont-ils intérieurs ?`, `Existe-t-il un intervalle ouvert contenant $${c}$ et inclus dans $A$ ?`,
+          `Existe-t-il un intervalle ouvert contenant $${a}$ et inclus dans $A$ ? Regarde à gauche de $${a}$.`, `Prends un réel strictement compris entre $${a}$ et $${b}$ : existe-t-il un intervalle ouvert qui le contient et qui est inclus dans $A$ ?`],
+        [`Un réel strictement compris entre $${d}$ et $${e}$ est-il adhérent à $A$ ? Est-il intérieur à $A$ ?`, `As-tu étudié le point isolé $${c}$ et les rationnels compris entre $${d}$ et $${e}$ ? Sont-ils intérieurs à $A$ ?`,
+          `Un réel compris entre $${d}$ et $${e}$ est-il adhérent à $A$ ? Est-il intérieur à $A$ ?`, `Le point $${c}$ est dans $A$. Est-il intérieur à $A$ ?`]
+      ][kind][i]]),
       '$\\mathbb{Q}$ et $\\mathbb{R} \\setminus \\mathbb{Q}$ sont denses dans $\\mathbb{R}$.',
       `Le point $${c}$ est isolé ; aucun intervalle ouvert n'est inclus dans $]${d} ; ${e}[ \\cap \\mathbb{Q}$.`,
       `Par densité de $\\mathbb{Q}$, $\\overline{]${d} ; ${e}[ \\cap \\mathbb{Q}} = [${d} ; ${e}]$ et cette partie est d'intérieur vide (densité des irrationnels). Le point $${c}$ est isolé : il est adhérent mais non intérieur. Ainsi $\\overline{A} = [${a} ; ${b}] \\cup \\{${c}\\} \\cup [${d} ; ${e}]$, $\\mathring{A} = ]${a} ; ${b}[$ et $\\partial A = \\{${a}, ${b}, ${c}\\} \\cup [${d} ; ${e}]$.`);
@@ -5474,7 +5855,7 @@ window.MathsAdvancedGenerators = {
         'Appliquer le théorème de Heine-Borel (fermé borné)',
         `On considère les parties suivantes de $\\mathbb{R}^2$ :\n${parts.map((p, i) => `- $${names[i]} = ${p.tex}$${i < parts.length - 1 ? ' ;' : '.'}`).join('\n')}\nLaquelle de ces parties ${askNon ? 'n\'est pas compacte' : 'est compacte'} ?`,
         `$${goodName}$`,
-        names.filter((n) => n !== goodName).map((n) => `$${n}$`),
+        names.filter((n) => n !== goodName).map((n) => [`$${n}$`, `La partie $${n}$ ${parts[names.indexOf(n)].why}.`]),
         'Dans $\\mathbb{R}^2$, une partie est compacte si et seulement si elle est fermée et bornée (théorème de Heine-Borel).',
         'Une partie définie par des égalités ou des inégalités larges sur des fonctions continues est fermée. Cherche ensuite si elle contient des points arbitrairement loin de l\'origine, ou s\'il lui manque un point adhérent.',
         `En dimension finie, compact équivaut à fermé et borné (théorème de Heine-Borel). ${parts.map((p, i) => `$${names[i]} = ${p.tex}$ ${p.why}.`).join(' ')} La réponse est donc $${goodName}$.`);
@@ -5493,7 +5874,7 @@ window.MathsAdvancedGenerators = {
           'Utiliser la compacité de la sphère unité en dimension finie',
           `Sur $\\mathbb{R}^2$, on pose $N(x, y) = ${N}$ et $\\|(x, y)\\|_\\infty = \\max(|x|, |y|)$. Déterminer le plus grand réel $\\alpha$ et le plus petit réel $\\beta$ tels que $\\alpha \\|v\\|_\\infty \\le N(v) \\le \\beta \\|v\\|_\\infty$ pour tout $v \\in \\mathbb{R}^2$.`,
           T(al, be),
-          [T(Math.max(a, b), be), T(al, Math.max(a, b)), T(a, b), T(b, a), T(al, a * b)].filter((x) => x !== T(al, be)),
+          [[T(Math.max(a, b), be), 'La valeur de $\\beta$ est juste. Pour $\\alpha$, comparer $N(1, 0)$ et $N(0, 1)$ : l\'inégalité doit être vraie pour les deux vecteurs.'], [T(al, Math.max(a, b)), 'La valeur de $\\alpha$ est juste. Pour $\\beta$, tester le vecteur $(1, 1)$ : l\'inégalité est-elle vérifiée ?'], [T(a, b), 'Ici $\\alpha > \\beta$ : la double inégalité est alors impossible. Calculer $N(1, 0)$, $N(0, 1)$ et $N(1, 1)$.'], [T(b, a), 'Ici $\\alpha > \\beta$ : la double inégalité est alors impossible. Calculer $N(1, 0)$, $N(0, 1)$ et $N(1, 1)$.'], [T(al, a * b), 'La valeur de $\\alpha$ est juste. Pour $\\beta$, les deux coefficients n\'ont pas à être multipliés : calculer $N(1, 1)$.']].filter(([x]) => x !== T(al, be)),
           'La sphère unité de $\\|\\cdot\\|_\\infty$ est compacte et $N$ y est continue : $\\alpha$ et $\\beta$ sont le minimum et le maximum de $N$ sur cette sphère.',
           'Sur cette sphère, $\\max(|x|, |y|) = 1$ : traite séparément le cas $|x| = 1$, $|y| \\le 1$ et le cas $|y| = 1$, $|x| \\le 1$.',
           `Sur la sphère unité de $\\|\\cdot\\|_\\infty$, qui est compacte, $N$ continue atteint ses bornes. Si $|x| = 1$ et $|y| \\le 1$, $N = ${this.poly([[a, ''], [b, '|y|']])}$ décrit $[${a} ; ${a + b}]$ ; si $|y| = 1$ et $|x| \\le 1$, $N = ${this.poly([[b, ''], [a, '|x|']])}$ décrit $[${b} ; ${a + b}]$. Par homogénéité, les meilleures constantes sont $\\alpha = \\min(${a}, ${b}) = ${al}$ et $\\beta = ${be}$.`,
@@ -5511,7 +5892,7 @@ window.MathsAdvancedGenerators = {
           'Utiliser qu\'une fonction continue sur un compact atteint ses bornes',
           `Dans $\\mathbb{R}^2$ euclidien, soit $K$ le disque fermé de centre $C(${cx}, ${cy})$ et de rayon $${r}$, et $P(${ex}, ${ey})$. La distance $d(P, K) = \\min_{x \\in K} \\|P - x\\|_2$ est atteinte car $K$ est compact. Que vaut-elle ?`,
           `$${d}$`,
-          [h, h + r, r, Math.abs(h - r), d + 1, d + 2].filter((v) => v !== d).map((v) => `$${v}$`),
+          [[h, 'C\'est la distance de $P$ au centre $C$ : le point du disque le plus proche de $P$ n\'est pas le centre.'], [h + r, 'C\'est la distance de $P$ au point du disque le plus éloigné : on cherche ici un minimum.'], [r, 'C\'est le rayon du disque : la position du point $P$ n\'a pas été prise en compte.'], [Math.abs(h - r), 'C\'est la distance de $P$ au cercle qui borde $K$. Mais $P$ est-il à l\'extérieur ou à l\'intérieur du disque ?'], [p + q, 'Les écarts des coordonnées ont été ajoutés : ce n\'est pas la norme euclidienne, et le rayon n\'intervient pas.'], [Math.max(p, q), 'C\'est le plus grand écart entre les coordonnées de $P$ et de $C$ : ce n\'est pas la norme euclidienne, et le rayon n\'intervient pas.']].filter(([v]) => v !== d).map(([v, m]) => [`$${v}$`, m]),
           'Pour $x \\in K$, l\'inégalité triangulaire donne $\\|P - x\\|_2 \\ge \\|P - C\\|_2 - \\|C - x\\|_2$.',
           `Calcule $\\|P - C\\|_2$, puis compare ce nombre au rayon $${r}$ : le point $P$ est-il dans $K$ ?`,
           h > r
@@ -5549,7 +5930,12 @@ window.MathsAdvancedGenerators = {
         'Expliciter le module de continuité uniforme (théorème de Heine)',
         `Soit $f(x) = ${fx}$ sur $I = ${I}$ et $\\varepsilon = ${eps}$. En utilisant la meilleure constante $L$ telle que $|f(x) - f(y)| \\le L|x - y|$ sur $I$, quel $\\delta = \\frac{\\varepsilon}{L}$ obtient-on pour que $|x - y| \\le \\delta \\Rightarrow |f(x) - f(y)| \\le \\varepsilon$ ?`,
         `$\\delta = ${ans}$`,
-        [`$\\delta = ${this.frac(L[0], m * L[1])}$`, `$\\delta = ${this.frac(L[1], m * L[0] * 2)}$`, `$\\delta = ${eps}$`, `$\\delta = ${this.frac(L[1] * L[1], m * L[0] * L[0])}$`],
+        [
+          [`$\\delta = ${this.frac(L[0], m * L[1])}$`, 'C\'est le produit $\\varepsilon L$. Pour que $L|x - y| \\le \\varepsilon$, que doit vérifier $|x - y|$ ?'],
+          [`$\\delta = ${this.frac(L[1], m * L[0] * 2)}$`, 'Ce $\\delta$ conviendrait, mais il est plus petit que nécessaire : la constante $L$ utilisée n\'est pas la meilleure.'],
+          [`$\\delta = ${eps}$`, 'Prendre $\\delta = \\varepsilon$ revient à supposer $L = 1$. Quelle est la plus grande valeur de $|f\'|$ sur $I$ ?'],
+          [`$\\delta = ${this.frac(L[1] * L[1], m * L[0] * L[0])}$`, 'La constante $L$ a été utilisée deux fois : c\'est $\\frac{\\varepsilon}{L^2}$.']
+        ],
         'Une fonction lipschitzienne est uniformément continue.',
         `Majore $|f(x) - f(y)|$ en fonction de $|x - y|$ sur $${I}$.`,
         `On a $${Ltex}$, donc $L = ${this.frac(L[0], L[1])}$ et $\\delta = \\frac{\\varepsilon}{L} = ${ans}$ convient, uniformément en $x$ et $y$.`);
@@ -5653,7 +6039,7 @@ window.MathsAdvancedGenerators = {
         'Utiliser la mesure des intervalles et la nullité des parties dénombrables',
         `Calculer la mesure de Lebesgue de $A = ${brk()}${s1} ; ${e1}${brk2()} \\cup ${brk()}${s2} ; ${e2}${brk2()} \\cup ${extra}$.`,
         `$\\lambda(A) = ${ans}$`,
-        [(e1 - s1) + (e2 - s2), ans + 5, ans + 1, inter > 0 ? ans - 1 : e2 - s1, '+\\infty'].map((v) => `$\\lambda(A) = ${v}$`),
+        [[(e1 - s1) + (e2 - s2), 'Les deux longueurs ont été ajoutées, mais les intervalles se recouvrent : la partie commune est comptée deux fois.'], extra.includes('Q') ? [ans + 5, 'Les rationnels d\'un segment n\'ont pas la mesure du segment : ils forment une partie dénombrable.'] : [ans + 1, 'La troisième partie a été comptée pour une longueur $1$ : quelle est la mesure d\'une partie finie ou dénombrable ?'], inter > 0 ? [ans - inter, 'La partie commune aux deux intervalles a été retirée deux fois : elle doit être comptée une fois.'] : [e2 - s1, `C'est la longueur de $[${s1} ; ${e2}]$ : l'espace entre les deux intervalles ne fait pas partie de $A$.`], ['+\\infty', extra === '\\mathbb{N}' ? '$\\mathbb{N}$ est infini, mais dénombrable : quelle est la mesure d\'une réunion dénombrable de points ?' : '$A$ est une partie bornée de $\\mathbb{R}$ : sa mesure est donc finie.'], [e1 - s1, 'Seul le premier intervalle a été compté : le second apporte-t-il des points nouveaux ?']].map(([v, m]) => [`$\\lambda(A) = ${v}$`, m]),
         'Une partie dénombrable est de mesure nulle ; les bornes d\'un intervalle ne comptent pas.',
         inter > 0
           ? `Les deux intervalles se recouvrent entre $${lo}$ et $${hi}$ : utilise $\\lambda(I \\cup J) = \\lambda(I) + \\lambda(J) - \\lambda(I \\cap J)$.`
@@ -5738,10 +6124,10 @@ window.MathsAdvancedGenerators = {
       const M = this.randInt(1, 3), Lg = M + this.randInt(1, 4);
       const left = al * M, right = Math.min(al * Lg, be * M);
       const T = (x, y) => `$\\int \\liminf f_n \\, d\\lambda = ${x}$ et $\\liminf \\int f_n \\, d\\lambda = ${y}$`;
-      const cand = [[right, left], [left, left], [right, right], [0, right], [left, Math.max(al * Lg, be * M)], [al * Lg, be * M]]
+      const cand = [[right, left, 'Les deux valeurs sont interverties : le lemme de Fatou donne $\\int \\liminf f_n \\le \\liminf \\int f_n$.'], [left, left, 'La première valeur est juste. Pour la seconde, calculer $\\int f_n$ pour $n$ pair, puis pour $n$ impair : l\'inégalité de Fatou peut être stricte.'], [right, right, `La seconde valeur est juste. Pour la première, regarder les points de $]${M} ; ${Lg}]$ : $f_n$ y est nulle une fois sur deux.`], [0, right, `La seconde valeur est juste, mais $\\liminf f_n$ n'est pas nulle : sur $[0 ; ${M}]$, $f_n$ alterne entre deux valeurs strictement positives.`], [left, Math.max(al * Lg, be * M), 'La première valeur est juste. La limite inférieure est la plus petite des valeurs prises une infinité de fois, pas la plus grande.'], [al * Lg, be * M, 'Ce sont les intégrales de $f_n$ pour $n$ pair et pour $n$ impair : aucune limite inférieure n\'a encore été prise.']]
         .filter(([x, y]) => !(x === left && y === right));
       const seen = new Set();
-      const dist = cand.filter(([x, y]) => { const key = `${x}|${y}`; if (seen.has(key)) return false; seen.add(key); return true; }).map(([x, y]) => T(x, y));
+      const dist = cand.filter(([x, y]) => { const key = `${x}|${y}`; if (seen.has(key)) return false; seen.add(key); return true; }).map(([x, y, msg]) => [T(x, y), msg]);
       return this.makeMcq(C, 4, 'Lemme de Fatou',
         'Comparer l\'intégrale de la limite inférieure et la limite inférieure des intégrales',
         `On pose $f_n = ${al === 1 ? '' : `${al}\\,`}\\mathbf{1}_{[0 ; ${Lg}]}$ si $n$ est pair et $f_n = ${be}\\,\\mathbf{1}_{[0 ; ${M}]}$ si $n$ est impair. Calculer $\\int_{\\mathbb{R}} \\liminf f_n \\, d\\lambda$ et $\\liminf \\int_{\\mathbb{R}} f_n \\, d\\lambda$.`,
@@ -5758,19 +6144,19 @@ window.MathsAdvancedGenerators = {
     let h2;
     if (fam === 0) {
       I = `\\int_0^{+\\infty} n \\sin\\left(\\frac{x}{n}\\right) ${ea} \\, dx`;
-      ans = this.frac(1, a * a); wrong = [this.frac(1, a), '0', this.frac(2, a ** 3), '+\\infty', '1'];
+      ans = this.frac(1, a * a); wrong = [[this.frac(1, a), `C'est l'intégrale de $${ea}$ seule : la limite de $n \\sin\\left(\\frac{x}{n}\\right)$ quand $n \\to +\\infty$, à $x$ fixé, a été oubliée.`], ['0', '$\\sin\\left(\\frac{x}{n}\\right)$ tend bien vers $0$, mais il est multiplié par $n$ : penser à $\\sin u \\sim u$ en $0$.'], [this.frac(2, a ** 3), `C'est l'intégrale de $x^2${ea}$ : revoir la limite de $n \\sin\\left(\\frac{x}{n}\\right)$ à $x$ fixé.`], ['+\\infty', '$n$ tend vers $+\\infty$, mais $\\sin\\left(\\frac{x}{n}\\right)$ tend vers $0$ : le produit reste majoré par $x$.'], ['1', `Le coefficient $${a}$ de l'exponentielle doit intervenir : ici, il a disparu du résultat.`]];
       h2 = `Utilise $|\\sin u| \\le |u|$ : $\\left|n \\sin\\left(\\frac{x}{n}\\right) ${ea}\\right| \\le x${ea}$, fonction intégrable sur $[0 ; +\\infty[$.`;
       sol = `Pour tout $x \\geq 0$, $n\\sin\\left(\\frac{x}{n}\\right) \\to x$ et $|n\\sin(x/n)\\, ${ea}| \\le x${ea}$, intégrable. Par convergence dominée, la limite vaut $\\int_0^{+\\infty} x${ea}\\,dx = ${ans}$.`;
     } else if (fam === 1) {
       const k = this.randInt(1, 3);
       const xk = k === 1 ? 'x' : `x^${k}`;
       I = `\\int_0^{+\\infty} \\frac{n ${xk}}{n + x} ${ea} \\, dx`;
-      ans = this.frac(this._L3fact(k), a ** (k + 1)); wrong = [this.frac(this._L3fact(k), a ** k), this.frac(1, a ** (k + 1)), '0', this.frac(k, a ** (k + 1)) === ans ? this.frac(this._L3fact(k + 1), a ** (k + 1)) : this.frac(k, a ** (k + 1)), this.frac(1, a), '+\\infty', this.frac(this._L3fact(k), a ** (k + 2))];
+      ans = this.frac(this._L3fact(k), a ** (k + 1)); wrong = [[this.frac(this._L3fact(k), a ** k), `Il manque un facteur $\\frac{1}{${a}}$ : chaque intégration de l'exponentielle en fournit un, y compris la toute dernière.`], [this.frac(1, a ** (k + 1)), `Les intégrations par parties dérivent $${xk}$ : les facteurs qui en sortent ont été oubliés.`], ['0', '$\\frac{n}{n + x}$ ne tend pas vers $0$ : $x$ est fixé, et c\'est $n$ qui tend vers $+\\infty$, au numérateur comme au dénominateur.'], this.frac(k, a ** (k + 1)) === ans ? [this.frac(this._L3fact(k + 1), a ** (k + 1)), `Dériver $${xk}$ jusqu'à une constante ne donne que $${k}$ facteur${k > 1 ? 's' : ''} : ici, il y en a un de trop.`] : [this.frac(k, a ** (k + 1)), `Dériver $${xk}$ jusqu'à une constante fait sortir un facteur à chaque étape, pas seulement $${k}$.`], [this.frac(1, a), `C'est l'intégrale de $${ea}$ seule : le facteur $${xk}$ a disparu.`], ['+\\infty', `$${xk}$ tend vers $+\\infty$, mais l'exponentielle l'emporte : la fonction limite est intégrable sur $[0 ; +\\infty[$.`], [this.frac(this._L3fact(k), a ** (k + 2)), `Il y a un facteur $\\frac{1}{${a}}$ de trop : compter les intégrations successives de l'exponentielle.`]];
       h2 = `Pour $x \\geq 0$, $0 \\le \\frac{n}{n + x} \\le 1$ : l'intégrande est dominé par $${xk}${ea}$, intégrable sur $[0 ; +\\infty[$.`;
       sol = `$\\frac{n}{n + x} \\to 1$ en croissant, avec $0 \\le \\frac{n}{n + x} \\le 1$ ; domination par $${xk}${ea}$, intégrable. La limite vaut $\\int_0^{+\\infty} ${xk}${ea}\\,dx = \\frac{${k}!}{${a}^{${k + 1}}} = ${ans}$.`;
     } else {
       I = `\\int_0^{+\\infty} \\frac{${ea}}{1 + \\frac{x^2}{n}} \\, dx`;
-      ans = this.frac(1, a); wrong = [this.frac(1, a * a), '0', String(a), '+\\infty', this.frac(2, a)];
+      ans = this.frac(1, a); wrong = [[this.frac(1, a * a), `C'est l'intégrale de $x${ea}$ : à $x$ fixé, vers quoi tend $1 + \\frac{x^2}{n}$ ?`], ['0', 'Le dénominateur ne tend pas vers $+\\infty$ : à $x$ fixé, que devient $\\frac{x^2}{n}$ quand $n \\to +\\infty$ ?'], [String(a), `Une primitive de $${ea}$ s'obtient en divisant par $-${a}$, pas en multipliant.`], ['+\\infty', `La fonction intégrée est majorée par $${ea}$, qui est intégrable sur $[0 ; +\\infty[$ : la limite est donc finie.`], [this.frac(2, a), 'D\'où viendrait le facteur $2$ ? À $x$ fixé, vers quoi tend $1 + \\frac{x^2}{n}$ ?']];
       h2 = `Comme $1 + \\frac{x^2}{n} \\geq 1$, l'intégrande est dominé par $${ea}$, intégrable sur $[0 ; +\\infty[$.`;
       sol = `L'intégrande tend vers $${ea}$ et est dominé par $${ea}$, intégrable. Par convergence dominée, la limite vaut $\\int_0^{+\\infty} ${ea}\\,dx = ${ans}$.`;
     }
@@ -5778,7 +6164,7 @@ window.MathsAdvancedGenerators = {
       'Calculer une limite d\'intégrales par convergence dominée',
       `Calculer $L = \\lim\\limits_{n \\to +\\infty} ${I}$.`,
       `$L = ${ans}$`,
-      wrong.map((w) => `$L = ${w}$`),
+      wrong.map(([w, m]) => [`$L = ${w}$`, m]),
       'Cherche la limite simple de l\'intégrande, puis une domination indépendante de $n$.',
       h2,
       sol);
@@ -5843,8 +6229,8 @@ window.MathsAdvancedGenerators = {
       const dm = this._L3divisors(m);
       const ans = dm.filter((d) => d % p === 1 % p);
       const fmt = (s) => `$n_{${p}} \\in \\{${[...new Set(s)].sort((x, y) => x - y).join(', ')}\\}$`;
-      const cands = [fmt(dm), fmt([1]), fmt([...ans, p]), fmt([1, p + 1]), fmt([1, m]), fmt(this._L3divisors(N).filter((d) => d % p === 0 || d === 1))];
-      if (ans.length > 1) cands.push(fmt(ans.slice(0, -1)));
+      const cands = [[fmt(dm), `Ce sont tous les diviseurs de $${m}$ : la condition de congruence modulo $${p}$ n'a pas été utilisée.`], [fmt([1]), `La valeur $1$ est toujours possible, mais elle n'est pas la seule ici : tester chaque diviseur de $${m}$ modulo $${p}$.`], [fmt([...ans, p]), `$n_{${p}}$ doit être congru à $1$ modulo $${p}$ : est-ce le cas de $${p}$ ?`], [fmt([1, p + 1]), m % (p + 1) ? `$${p + 1}$ est bien congru à $1$ modulo $${p}$, mais est-ce un diviseur de $${m}$ ?` : `Ces deux valeurs conviennent, mais la liste est incomplète : tester tous les diviseurs de $${m}$.`], [fmt([1, m]), m % p === 1 ? `Ces deux valeurs conviennent, mais la liste est incomplète : tester tous les diviseurs de $${m}$.` : `$${m}$ se divise bien lui-même, mais est-il congru à $1$ modulo $${p}$ ?`], [fmt(this._L3divisors(N).filter((d) => d % p === 0 || d === 1)), `Des multiples de $${p}$ figurent dans cette liste : peuvent-ils être congrus à $1$ modulo $${p}$ ?`]];
+      if (ans.length > 1) cands.push([fmt(ans.slice(0, -1)), `Ces valeurs conviennent, mais la liste est incomplète : tester tous les diviseurs de $${m}$, jusqu'au plus grand.`]);
       return this.makeMcq(C, 3, 'Théorèmes de Sylow : nombre de $p$-Sylow',
         'Appliquer les congruences et divisibilités de Sylow',
         `Soit $G$ un groupe d'ordre $${N} = ${this._L3factorTex(N)}$. D'après les théorèmes de Sylow, quelles sont les valeurs possibles du nombre $n_{${p}}$ de ${p}-sous-groupes de Sylow de $G$ ?`,
@@ -5892,7 +6278,7 @@ window.MathsAdvancedGenerators = {
       const q4 = this.makeMcq(C, 4, 'Sylow : groupes d\'ordre $pq$',
         'Exploiter les conditions de Sylow et la structure du groupe',
         `Soit $G$ un groupe d'ordre $${a * b} = ${a} \\times ${b}$${cas === 'non' ? ', **non commutatif**' : cas === 'commutatif' ? ', **commutatif**' : ''}. On note $n_{${s}}$ le nombre de sous-groupes d'ordre $${s}$ de $G$. Que peut-on affirmer ?`,
-        juste, [un, tous, deux, `$n_{${s}} = ${s + 1}$`].filter((x) => x !== juste),
+        juste, [[un, cas === 'non' ? `Si ce nombre valait $1$, $G$ serait produit direct de ses deux sous-groupes de Sylow, tous deux cycliques : que dit l'énoncé ?` : `$1$ est possible, mais une autre valeur vérifie aussi les conditions de Sylow : calculer $${m}$ modulo $${s}$.`], [tous, cas === 'libre' ? `Cette valeur est possible, mais rien ne l'impose : penser au groupe $\\mathbb{Z}/${a * b}\\mathbb{Z}$.` : cas === 'commutatif' ? `Cette valeur vérifie les conditions de Sylow, mais les Sylow sont conjugués : que devient un conjugué dans un groupe commutatif ?` : `$${m}$ se divise bien lui-même, mais est-il congru à $1$ modulo $${s}$ ?`], [deux, cas === 'non' || cas === 'commutatif' ? `Les conditions de Sylow autorisent ces deux valeurs, mais l'énoncé en dit plus sur $G$ : l'une des deux devient impossible.` : `Pour que les deux valeurs soient possibles, il faudrait $${m}$ congru à $1$ modulo $${s}$ : est-ce le cas ?`], [`$n_{${s}} = ${s + 1}$`, `$${s + 1}$ est bien congru à $1$ modulo $${s}$, mais $n_{${s}}$ doit aussi diviser $${m}$.`]].filter(([x]) => x !== juste),
         `$n_{${s}}$ divise $${m}$ et $n_{${s}} \\equiv 1 \\pmod{${s}}$.`,
         `Cherche toutes les valeurs que ces deux conditions autorisent. S'il en reste plusieurs : regarde ce que l'énoncé dit de $G$. Cherche un exemple pour chaque valeur.`,
         cong + raison);
@@ -5903,7 +6289,7 @@ window.MathsAdvancedGenerators = {
       'Conclure à la cyclicité par les théorèmes de Sylow',
       `Soit $G$ un groupe d'ordre $${p * q} = ${p} \\times ${q}$. À quel groupe $G$ est-il nécessairement isomorphe ?`,
       `$\\mathbb{Z}/${p * q}\\mathbb{Z}$`,
-      [`$\\mathbb{Z}/${p}\\mathbb{Z} \\times \\mathbb{Z}/${p}\\mathbb{Z}$`, `$D_{${(p * q) / 2 === Math.floor((p * q) / 2) ? (p * q) / 2 : q}}$`, `$\\mathfrak{S}_{${p}}$`, `$\\mathbb{Z}/${q}\\mathbb{Z}$`],
+      [[`$\\mathbb{Z}/${p}\\mathbb{Z} \\times \\mathbb{Z}/${p}\\mathbb{Z}$`, `Ce groupe est d'ordre $${p}^2$ : comparer avec l'ordre de $G$.`], [`$D_{${(p * q) / 2 === Math.floor((p * q) / 2) ? (p * q) / 2 : q}}$`, `Le groupe des isométries d'un polygone régulier est d'ordre pair (il contient des réflexions) : est-ce le cas de $G$ ?`], [`$\\mathfrak{S}_{${p}}$`, `$\\mathfrak{S}_{${p}}$ est d'ordre $${p}!$, un nombre pair : comparer avec l'ordre de $G$.`], [`$\\mathbb{Z}/${q}\\mathbb{Z}$`, `Ce groupe est d'ordre $${q}$ : c'est l'ordre d'un sous-groupe de Sylow de $G$, pas celui de $G$.`]],
       `Compte les ${p}-Sylow et les ${q}-Sylow.`,
       'Deux sous-groupes distingués d\'intersection triviale dont le produit des ordres vaut $|G|$ donnent un produit direct.',
       `On a $n_{${q}} \\mid ${p}$ et $n_{${q}} \\equiv 1 \\pmod{${q}}$, donc $n_{${q}} = 1$ ; et $n_{${p}} \\mid ${q}$ avec $n_{${p}} \\equiv 1 \\pmod{${p}}$ et $${q} \\not\\equiv 1 \\pmod{${p}}$, donc $n_{${p}} = 1$. Les deux Sylow $P$ et $Q$ sont distingués, $P \\cap Q = \\{e\\}$, donc $G \\simeq P \\times Q \\simeq \\mathbb{Z}/${p}\\mathbb{Z} \\times \\mathbb{Z}/${q}\\mathbb{Z} \\simeq \\mathbb{Z}/${p * q}\\mathbb{Z}$ (lemme chinois).`);
@@ -5943,7 +6329,12 @@ window.MathsAdvancedGenerators = {
           'Distinguer inversibles et diviseurs de zéro dans un anneau fini',
           `Combien l'anneau $\\mathbb{Z}/${n}\\mathbb{Z}$ possède-t-il de diviseurs de zéro non nuls ?`,
           `$${ans}$`,
-          [`$${phi}$`, `$${n - phi}$`, `$${n - 1}$`, `$${this._L3divisors(n).length - 2}$`, `$${ans + 1}$`],
+          [
+            [`$${phi}$`, `C'est $\\varphi(${n})$, le nombre d'éléments inversibles. Un élément inversible peut-il être un diviseur de zéro ?`],
+            [`$${n - phi}$`, "C'est le nombre d'éléments non inversibles, classe de $0$ comprise. Relire la question."],
+            [`$${n - 1}$`, "C'est le nombre de tous les éléments non nuls. Certains d'entre eux sont inversibles."],
+            [`$${this._L3divisors(n).length - 2}$`, `Ce sont les diviseurs de $${n}$ autres que $1$ et $${n}$ qui ont été comptés. D'autres classes, non premières avec $${n}$, conviennent aussi.`]
+          ],
           'Dans un anneau fini, un élément non nul est soit inversible, soit diviseur de zéro.',
           `Les inversibles de $\\mathbb{Z}/${n}\\mathbb{Z}$ sont au nombre de $\\varphi(${n})$.`,
           `Dans $\\mathbb{Z}/${n}\\mathbb{Z}$, $\\bar{k} \\neq \\bar{0}$ est inversible si $k \\wedge ${n} = 1$ et diviseur de zéro sinon. Avec $${n} = ${this._L3factorTex(n)}$, on a $\\varphi(${n}) = ${phi}$, d'où $${n} - 1 - ${phi} = ${ans}$ diviseurs de zéro non nuls.`);
@@ -5978,7 +6369,13 @@ window.MathsAdvancedGenerators = {
         'Calculer un PGCD dans $\\mathbb{Q}[X]$ (Euclide ou racines communes)',
         `Dans $\\mathbb{Q}[X]$, déterminer le PGCD unitaire de $P = ${P}$ et $Q = ${Q}$.`,
         `$P \\wedge Q = ${g}$`,
-        cands.map((x) => x.replace(/^\$/, '$P \\wedge Q = ')),
+        cands.map((x, i) => [x.replace(/^\$/, '$P \\wedge Q = '), [
+          'Vérifier les signes : une racine commune $r$ donne le facteur $X - r$, et non $X + r$.',
+          `C'est $P$ tout entier. Il s'annule en $${pr}$ : est-ce aussi le cas de $Q$ ?`,
+          `Ce polynôme s'annule en $${qr[0]}$, qui est racine de $Q$. Est-ce aussi une racine de $P$ ?`,
+          'Un PGCD égal à $1$ signifie que $P$ et $Q$ n\'ont aucune racine commune. Chercher les racines entières de $P$, puis les tester dans $Q$.',
+          `Ce facteur divise $P$, mais le nombre $${pr}$ est-il racine de $Q$ ?`
+        ][i]]),
         'Cherche les racines rationnelles de $P$ parmi les diviseurs de son terme constant.',
         'Le PGCD unitaire est le produit des $(X - r)$ pour les racines communes (simples ici).',
         `On factorise : $P = ${[...common, pr].map((r) => `(${this.polyX([1, -r], 'X')})`).join('')}$ et $Q = ${[...common, ...qr].map((r) => `(${this.polyX([1, -r], 'X')})`).join('')}$. Les racines communes sont $${common.join(', ')}$, donc $P \\wedge Q = ${g}$.`);
@@ -6049,7 +6446,7 @@ window.MathsAdvancedGenerators = {
         'Majorer la dérivée sur un segment',
         `Quelle est la plus petite constante $k$ telle que $f : x \\mapsto \\frac{x^2}{${a}}$ soit $k$-lipschitzienne sur $[0 ; ${m}]$ ?`,
         `$k = ${this.frac(2 * m, a)}$`,
-        [`$k = ${this.frac(m, a)}$`, `$k = ${this.frac(m * m, a)}$`, `$k = ${this.frac(2, a)}$`, `$k = ${2 * m}$`, `$k = ${this.frac(m * m, 2 * a)}$`, `$k = ${this.frac(2 * m, a * a)}$`, `$k = ${this.frac(4 * m, a)}$`],
+        [[this.frac(m, a), 'Le facteur $2$ de la dérivée de $x^2$ a été oublié.'], [this.frac(m * m, a), `C'est la valeur de $f$ en $${m}$ : la constante dépend des valeurs de la dérivée, pas de celles de $f$.`], [this.frac(2, a), `C'est la valeur de la dérivée en $x = 1$ : est-elle maximale en ce point sur $[0 ; ${m}]$ ?`], [String(2 * m), `La dérivée de $x^2$ est bien utilisée, mais le coefficient $\\frac{1}{${a}}$ a disparu.`], [this.frac(m * m, 2 * a), 'La dérivée de $x^2$ est à revoir : ce choix utilise $\\frac{x^2}{2}$.'], [this.frac(2 * m, a * a), `Le coefficient $\\frac{1}{${a}}$ a été compté deux fois : il reste simplement en facteur quand on dérive.`], [this.frac(4 * m, a), 'L\'inégalité est vraie avec cette constante, mais le facteur $2$ de la dérivée est compté deux fois : une constante plus petite convient.']].map(([v, msg]) => [`$k = ${v}$`, msg]),
         `La meilleure constante est $\\sup_{[0 ; ${m}]} |f'|$.`,
         `$f'(x) = \\frac{2x}{${a}}$ est croissante sur $[0 ; ${m}]$.`,
         `$\\sup_{[0 ; ${m}]} |f'| = f'(${m}) = ${this.frac(2 * m, a)}$, d'où $k = ${this.frac(2 * m, a)}$ ; $f$ ${2 * m < a ? 'est' : 'n\'est pas'} contractante sur ce segment.`);
@@ -6062,15 +6459,15 @@ window.MathsAdvancedGenerators = {
       let num;
       let den;
       let wrong;
-      if (fam === 0) { f = `\\frac{x}{${a}} ${this.formatSign(b)}`; num = a * b; den = a - 1; wrong = [this.frac(a * b, a + 1), String(b), this.frac(b, a - 1), String(a * b)]; }
-      else if (fam === 1) { f = `-\\frac{x}{${a}} ${this.formatSign(b)}`; num = a * b; den = a + 1; wrong = [this.frac(a * b, a - 1), String(b), this.frac(-a * b, a + 1), this.frac(b, a + 1)]; }
-      else { f = `\\frac{x ${this.formatSign(b)}}{${a}}`; num = b; den = a - 1; wrong = [this.frac(b, a), this.frac(b, a + 1), String(b), this.frac(-b, a - 1)]; }
+      if (fam === 0) { f = `\\frac{x}{${a}} ${this.formatSign(b)}`; num = a * b; den = a - 1; wrong = [[this.frac(a * b, a + 1), 'Une erreur de signe en regroupant les termes en $x$ : passer $\\frac{x}{' + a + '}$ dans l\'autre membre donne une soustraction.'], [String(b), 'C\'est $f(0)$, pas un point fixe : que vaut $f$ en ce nombre ?'], [this.frac(b, a - 1), `En multipliant l'équation par $${a}$, tous les termes sont concernés, y compris $${b}$.`], [String(a * b), 'Après réduction, il reste un coefficient devant $x$ : la dernière division a été oubliée.']]; }
+      else if (fam === 1) { f = `-\\frac{x}{${a}} ${this.formatSign(b)}`; num = a * b; den = a + 1; wrong = [[this.frac(a * b, a - 1), 'Une erreur de signe en regroupant les termes en $x$ : passer $-\\frac{x}{' + a + '}$ dans l\'autre membre donne une addition.'], [String(b), 'C\'est $f(0)$, pas un point fixe : que vaut $f$ en ce nombre ?'], [this.frac(-a * b, a + 1), 'La valeur est bonne au signe près : reprendre l\'équation $f(x) = x$ en suivant le signe du terme constant.'], [this.frac(b, a + 1), `En multipliant l'équation par $${a}$, tous les termes sont concernés, y compris $${b}$.`]]; }
+      else { f = `\\frac{x ${this.formatSign(b)}}{${a}}`; num = b; den = a - 1; wrong = [[this.frac(b, a), 'C\'est $f(0)$, pas un point fixe : que vaut $f$ en ce nombre ?'], [this.frac(b, a + 1), `Une erreur de signe en regroupant les termes en $x$ : partir de $${a}x = x ${this.formatSign(b)}$.`], [String(b), 'Après réduction, il reste un coefficient devant $x$ : la dernière division a été oubliée.'], [this.frac(-b, a - 1), 'La valeur est bonne au signe près : reprendre l\'équation $f(x) = x$ en suivant le signe du terme constant.']]; }
       const ans = this.frac(num, den);
       return this.makeMcq(C, 2, 'Point fixe d\'une contraction affine',
         'Appliquer le théorème de Picard et calculer le point fixe',
         `L'application $f : x \\mapsto ${f}$ est contractante sur $\\mathbb{R}$ complet. Quelle est la limite de toute suite définie par $x_{n+1} = f(x_n)$ ?`,
         `$x^* = ${ans}$`,
-        [...wrong, this.frac(num + den, den), this.frac(num, den + 1), this.frac(-num, den)].map((w) => `$x^* = ${w}$`),
+        [...wrong, [this.frac(num + den, den), 'Contrôle : remplacer $x$ par cette valeur dans $f(x)$. Retrouve-t-on la même valeur ?'], [this.frac(num, den + 1), 'Contrôle : remplacer $x$ par cette valeur dans $f(x)$. Retrouve-t-on la même valeur ?'], [this.frac(-num, den), 'La valeur est bonne au signe près : reprendre l\'équation $f(x) = x$ en suivant le signe du terme constant.']].map(([w, msg]) => [`$x^* = ${w}$`, msg]),
         'D\'après le théorème de Picard, la suite converge vers l\'unique point fixe de $f$.',
         'Résous l\'équation $f(x) = x$.',
         `$f$ est $${this.frac(1, a)}$-lipschitzienne avec $${this.frac(1, a)} < 1$, et $\\mathbb{R}$ est complet : la suite converge vers l'unique point fixe. L'équation $f(x) = x$ donne $x = ${ans}$.`);
@@ -6103,7 +6500,7 @@ window.MathsAdvancedGenerators = {
       'Calculer les itérées $y_{k+1}(t) = y_0 + \\int_0^t F(s, y_k(s))\\,ds$',
       `On considère le problème de Cauchy $y' = ${this.coefStr(a, 'y')}$, $y(0) = ${b}$. Les itérées de Picard sont $y_0(t) = ${b}$ et $y_{k+1}(t) = ${b} + \\int_0^t ${a === 1 ? '' : a === -1 ? '-' : a + '\\,'}y_k(s)\\,ds$. Que vaut $y_{${k}}(t)$ ?`,
       `$y_{${k}}(t) = ${ans}$`,
-      [`$y_{${k}}(t) = ${it(k, a, false)}$`, `$y_{${k}}(t) = ${it(k - 1, a, true)}$`, `$y_{${k}}(t) = ${it(k + 1, a, true)}$`, `$y_{${k}}(t) = ${it(k, -a, true)}$`],
+      [[`$y_{${k}}(t) = ${it(k, a, false)}$`, 'Les puissances de $t$ sont justes, mais intégrer $s^j$ donne $\\frac{t^{j+1}}{j+1}$ : ces dénominateurs ont été oubliés.'], [`$y_{${k}}(t) = ${it(k - 1, a, true)}$`, `C'est $y_{${k - 1}}(t)$ : il reste une intégration à effectuer.`], [`$y_{${k}}(t) = ${it(k + 1, a, true)}$`, `C'est $y_{${k + 1}}(t)$ : une itération de trop. Le degré en $t$ augmente de $1$ à chaque étape, à partir de $y_0$ constante.`], [`$y_{${k}}(t) = ${it(k, -a, true)}$`, `Cette itérée correspond à l'équation $y' = ${this.coefStr(-a, 'y')}$ : contrôler le signe devant l'intégrale.`]],
       'Intègre terme à terme : $\\int_0^t s^j\\,ds = \\frac{t^{j+1}}{j+1}$.',
       `Les itérées sont les sommes partielles du développement de la solution $${b === 1 ? '' : b === -1 ? '-' : b}e^{${this.coefStr(a, 't')}}$.`,
       `$y_1(t) = ${it(1, a, true)}$${k >= 2 ? `, $y_2(t) = ${it(2, a, true)}$` : ''}${k >= 3 ? `, $y_3(t) = ${it(3, a, true)}$` : ''}. En général $y_k(t) = ${b === 1 ? '' : b === -1 ? '-' : b}\\sum_{j=0}^{k} \\frac{(${this.coefStr(a, 't')})^j}{j!}$, qui converge vers la solution $y(t) = ${b === 1 ? '' : b === -1 ? '-' : b}e^{${this.coefStr(a, 't')}}$.`);
@@ -6157,24 +6554,24 @@ window.MathsAdvancedGenerators = {
       if (fam === 0) {
         f = `${ax}e^{-nx}`;
         ans = `\\frac{${a}}{ne}`;
-        wrong = [`\\frac{${a}}{n}`, `\\frac{${a}}{e}`, `\\frac{${a === 1 ? '' : a}e}{n}`, `\\frac{${a}}{2n}`];
+        wrong = [[`\\frac{${a}}{n}`, 'Le maximum est bien cherché en $x = \\frac{1}{n}$, mais que vaut $e^{-nx}$ en ce point ?'], [`\\frac{${a}}{e}`, `L'exponentielle est juste, mais le facteur $${ax}$ dépend aussi du point où le maximum est atteint, donc de $n$.`], [`\\frac{${a === 1 ? '' : a}e}{n}`, 'Au point où le maximum est atteint, l\'exposant de $e$ est négatif : relire $e^{-nx}$.'], [`\\frac{${a}}{2n}`, 'D\'où vient le facteur $\\frac{1}{2}$ ? Calculer $e^{-nx}$ au point où la dérivée s\'annule.']];
         sol = `$f_n'(x) = ${a === 1 ? '' : a}(1 - nx)e^{-nx}$ s'annule en $x = \\frac{1}{n}$ (maximum). Donc $\\|f_n\\|_\\infty = f_n\\left(\\frac{1}{n}\\right) = \\frac{${a}}{ne} \\to 0$ : convergence uniforme vers $0$ sur $[0 ; +\\infty[$.`;
       } else if (fam === 1) {
         f = `\\frac{${ax}}{1 + n^2x^2}`;
         ans = a % 2 === 0 ? (a === 2 ? '\\frac{1}{n}' : `\\frac{${a / 2}}{n}`) : `\\frac{${a}}{2n}`;
-        wrong = [a === 1 ? '\\frac{1}{n}' : `\\frac{${a}}{n}`, `\\frac{${a}}{n^2}`, this.frac(a, 2), a % 2 === 0 ? `\\frac{${a / 2}}{n^2}` : `\\frac{${a}}{2n^2}`];
+        wrong = [[a === 1 ? '\\frac{1}{n}' : `\\frac{${a}}{n}`, 'Le numérateur est juste au point où le maximum est atteint, mais le dénominateur $1 + n^2x^2$ n\'y vaut pas $1$.'], [`\\frac{${a}}{n^2}`, 'La dérivée s\'annule quand $n^2x^2 = 1$ : en tirer $x$, puis le reporter au numérateur et au dénominateur.'], [this.frac(a, 2), `Le dénominateur est juste au point où le maximum est atteint, mais le numérateur $${ax}$ y dépend encore de $n$.`], [a % 2 === 0 ? `\\frac{${a / 2}}{n^2}` : `\\frac{${a}}{2n^2}`, 'Le dénominateur est juste, mais la dérivée s\'annule quand $n^2x^2 = 1$ : que vaut alors $x$, et non $x^2$ ?']];
         sol = `$f_n$ est maximale en $x = \\frac{1}{n}$ (car $1 + n^2x^2 \\ge 2nx$, égalité en $x = \\frac{1}{n}$). Donc $\\|f_n\\|_\\infty = f_n\\left(\\frac{1}{n}\\right) = ${ans} \\to 0$ : convergence uniforme vers $0$.`;
       } else {
         f = `\\frac{${a === 1 ? '' : a}nx}{1 + n^2x^2}`;
         ans = this.frac(a, 2);
-        wrong = [`\\frac{${a}}{2n}`, String(a), '0', `\\frac{${a}}{n}`];
+        wrong = [[`\\frac{${a}}{2n}`, `Au point où le maximum est atteint, on a $nx = 1$ : le numérateur $${a === 1 ? '' : a}nx$ dépend-il encore de $n$ ?`], [String(a), 'Le numérateur est juste au point où le maximum est atteint, mais le dénominateur $1 + n^2x^2$ n\'y vaut pas $1$.'], ['0', 'C\'est la limite de $f_n(x)$ à $x$ fixé. Ici $n$ est fixé, et c\'est $x$ qui varie : $f_n$ n\'est pas nulle.'], [`\\frac{${a}}{n}`, `Au point où le maximum est atteint, on a $nx = 1$ : reporter cette égalité au numérateur et au dénominateur.`]];
         sol = `Le maximum est atteint en $x = \\frac{1}{n}$ et vaut $${ans}$, indépendant de $n$. La suite converge simplement vers $0$ mais pas uniformément sur $[0 ; +\\infty[$.`;
       }
       return this.makeMcq(C, 2, 'Norme uniforme et convergence uniforme',
         'Calculer $\\|f_n\\|_\\infty$ par étude de fonction',
         `On pose $f_n(x) = ${f}$ pour $x \\in [0 ; +\\infty[$. Que vaut $\\|f_n\\|_\\infty = \\sup_{x \\geq 0} |f_n(x)|$ ?`,
         `$\\|f_n\\|_\\infty = ${ans}$`,
-        wrong.map((w) => `$\\|f_n\\|_\\infty = ${w}$`),
+        wrong.map(([w, m]) => [`$\\|f_n\\|_\\infty = ${w}$`, m]),
         'Étudie les variations de $f_n$ sur $[0 ; +\\infty[$.',
         'Le maximum est atteint en un point qui dépend de $n$.',
         sol);
@@ -6194,7 +6591,7 @@ window.MathsAdvancedGenerators = {
         'Calculer $\\|f_n\\|_\\infty$ et comparer à une série de Riemann',
         `On considère la série de fonctions $\\sum_{n \\geq 1} f_n$ avec $f_n(x) = ${f}$ sur $\\mathbb{R}$ (ici $\\alpha = ${atex}$). Quelle affirmation est exacte ?`,
         `$\\|f_n\\|_\\infty = ${sup}$ et ${ok ? yes : no}`,
-        [`$\\|f_n\\|_\\infty = ${sup}$ et ${ok ? no : yes}`, `$\\|f_n\\|_\\infty = ${wsup}$ et ${ok ? no : yes}`, `$\\|f_n\\|_\\infty = ${wsup}$ et ${ok ? yes : no}`],
+        [[`$\\|f_n\\|_\\infty = ${sup}$ et ${ok ? no : yes}`, 'La norme est juste. Reste à comparer l\'exposant de $n$ à $1$ : la série de Riemann obtenue converge-t-elle ?'], [`$\\|f_n\\|_\\infty = ${wsup}$ et ${ok ? no : yes}`, `La norme et la conclusion sont à revoir : ${['que vaut $\\cos(nx)$ en $x = 0$', 'pour quel $x$ le dénominateur est-il le plus petit', 'quel est le maximum de $\\frac{x}{1 + x^2}$'][fam]} ? Comparer ensuite l'exposant de $n$ à $1$.`], [`$\\|f_n\\|_\\infty = ${wsup}$ et ${ok ? yes : no}`, `La conclusion est juste, car un facteur constant ne change pas la nature de la série. Pour la norme : ${['que vaut $\\cos(nx)$ en $x = 0$', 'pour quel $x$ le dénominateur est-il le plus petit', 'quel est le maximum de $\\frac{x}{1 + x^2}$'][fam]} ?`]],
         'La convergence normale signifie que $\\sum \\|f_n\\|_\\infty$ converge.',
         '$\\sum \\frac{1}{n^\\alpha}$ converge si et seulement si $\\alpha > 1$ (Riemann).',
         `${['$|\\cos(nx)| \\le 1$ avec égalité en $x = 0$', '$n^\\alpha + x^2 \\ge n^\\alpha$ avec égalité en $x = 0$', '$\\frac{|x|}{1 + x^2} \\le \\frac{1}{2}$ avec égalité en $x = 1$'][fam]}, donc $\\|f_n\\|_\\infty = ${sup}$. Avec $\\alpha = ${atex}$, la série de Riemann $\\sum \\|f_n\\|_\\infty$ ${ok ? 'converge' : 'diverge'} : ${ok ? yes : no}.`);
@@ -6212,14 +6609,14 @@ window.MathsAdvancedGenerators = {
     const divc = (u) => (c === 1 ? u : `\\frac{${u}}{${c}}`), mulc = (u) => (c === 1 ? u : `${c}(${u})`);
     const ans = plus ? divc(`${E} - 1`) : divc(`1 - ${E}`);
     const wrong = (plus
-      ? [`${Eabs} - 1`, divc(Eabs), Eabs, '+\\infty', String(b), mulc(`${Eabs} - 1`)]
-      : [`1 - ${E}`, divc(E), '0', String(b), mulc(`1 - ${E}`), divc(`${Eabs} - 1`)])
-      .filter((w, i, arr) => w !== ans && arr.indexOf(w) === i);
+      ? [[`${Eabs} - 1`, `Une primitive de $e^{${cx}}$ s'obtient en divisant par le coefficient de $x$ : cette division manque.`], [divc(Eabs), 'La primitive doit être prise aux deux bornes : que vaut-elle en $x = 0$ ?'], [Eabs, `C'est la valeur de la fonction limite en $x = ${b}$ : elle n'a pas été intégrée.`], ['+\\infty', `À $x$ fixé, $1 + \\frac{${cx}}{n}$ tend vers $1$ quand $n \\to +\\infty$ : la puissance $n$-ième a une limite finie, à calculer avec le logarithme.`], [String(b), `Ici, la fonction limite a été prise égale à $1$. Mais $1^{\\infty}$ est une forme indéterminée : passer par le logarithme.`], [mulc(`${Eabs} - 1`), `Pour une primitive de $e^{${cx}}$, on divise par le coefficient de $x$, on ne multiplie pas.`]]
+      : [[`1 - ${E}`, `Une primitive de $e^{-${cx}}$ s'obtient en divisant par le coefficient de $x$ : cette division manque.`], [divc(E), 'La primitive doit être prise aux deux bornes, avec son signe : que vaut-elle en $x = 0$ ?'], ['0', `À $x$ fixé, $1 - \\frac{${cx}}{n}$ tend vers $1$ : sa puissance $n$-ième ne tend pas vers $0$. Passer par le logarithme.`], [String(b), `Ici, la fonction limite a été prise égale à $1$. Mais $1^{\\infty}$ est une forme indéterminée : passer par le logarithme.`], [mulc(`1 - ${E}`), `Pour une primitive de $e^{-${cx}}$, on divise par le coefficient de $x$, on ne multiplie pas.`], [divc(`${Eabs} - 1`), `C'est l'intégrale de $e^{${cx}}$ : contrôler le signe de l'exposant dans la fonction limite.`]])
+      .filter(([w], i, arr) => w !== ans && arr.findIndex(([u]) => u === w) === i);
     return this.makeMcq(C, 4, 'Interversion limite-intégrale par convergence uniforme',
       'Justifier la convergence uniforme sur un segment puis intervertir',
       `Calculer $L = \\lim\\limits_{n \\to +\\infty} \\int_0^{${b}} ${integrand} \\, dx$.`,
       `$L = ${ans}$`,
-      wrong.map((w) => `$L = ${w}$`),
+      wrong.map(([w, m]) => [`$L = ${w}$`, m]),
       `Pour $x$ fixé, $${integrand} \\to e^{${plus ? '' : '-'}${cx}}$.`,
       `La convergence est uniforme sur le segment $[0 ; ${b}]$, ce qui permet d'intervertir limite et intégrale.`,
       `Sur $[0 ; ${b}]$, $${integrand}$ converge uniformément vers $e^{${plus ? '' : '-'}${cx}}$ (développement de $n\\ln(1 ${plus ? '+' : '-'} u/n)$ uniforme pour $u$ borné). Donc la limite vaut $\\int_0^{${b}} e^{${plus ? '' : '-'}${cx}}\\,dx = ${ans}$.`);
@@ -6255,7 +6652,7 @@ window.MathsAdvancedGenerators = {
         'Calculer un rayon de convergence',
         `Quel est le rayon de convergence $R$ de la série entière $\\sum_{n \\geq 1} ${coef}\\, z^n$ ?`,
         `$R = ${R}$`,
-        [ell && ell !== R ? `$R = ${ell}$` : `$R = ${a}$`, `$R = ${this.frac(1, a)}$`, '$R = 1$', '$R = +\\infty$', '$R = 0$', `$R = ${a * a}$`],
+        [[ell && ell !== R ? ell : String(a), ell && 'C\'est la limite $\\ell$ du rapport $\\left|\\frac{a_{n+1}}{a_n}\\right|$ : le rayon de convergence en est l\'inverse.'], [this.frac(1, a), ell && `Le facteur $${a}^n$ est pris en compte, mais pas l'autre puissance $n$-ième du coefficient.`], ['1', 'Ce serait le rayon si les coefficients ne contenaient que des puissances de $n$ : ici, un autre facteur l\'emporte.'], ['+\\infty', 'Un rayon infini suppose que le rapport $\\left|\\frac{a_{n+1}}{a_n}\\right|$ tende vers $0$ : calculer sa limite.'], ['0', 'Un rayon nul suppose que le rapport $\\left|\\frac{a_{n+1}}{a_n}\\right|$ tende vers $+\\infty$ : calculer sa limite.'], [String(a * a), ell && `D'un coefficient au suivant, $${a}$ n'apparaît qu'une fois de plus : d'où viendrait son carré ?`]].map(([v, m]) => [`$R = ${v}$`, m || 'Une factorielle figure dans le coefficient : le rapport $\\left|\\frac{a_{n+1}}{a_n}\\right|$ a-t-il alors une limite finie et non nulle ?']),
         'Règle de d\'Alembert : si $\\left|\\frac{a_{n+1}}{a_n}\\right| \\to \\ell$, alors $R = \\frac{1}{\\ell}$ (rayon infini si le rapport tend vers $0$, nul s\'il tend vers l\'infini).',
         'Les facteurs polynomiaux en $n$ ne modifient pas le rayon. Compare ce qui reste : puissances $n$-ièmes et factorielle.',
         `${fam === 2 ? 'Le rapport $\\left|\\frac{a_{n+1}}{a_n}\\right|$ tend vers $0$ (la factorielle du dénominateur l\'emporte)' : fam === 5 ? 'Le rapport $\\left|\\frac{a_{n+1}}{a_n}\\right|$ tend vers $+\\infty$ (la factorielle du numérateur l\'emporte)' : `Le rapport $\\left|\\frac{a_{n+1}}{a_n}\\right|$ tend vers $${ell}$`}, donc $R = ${R}$.`);
@@ -6272,7 +6669,7 @@ window.MathsAdvancedGenerators = {
         'Se ramener à une série géométrique en $z^k$',
         `Quel est le rayon de convergence de la série entière $\\sum_{n \\geq 0} ${coef}$ ?`,
         `$R = ${R}$`,
-        [`$R = ${A}$`, `$R = ${this.frac(1, A)}$`, `$R = ${inv ? this.frac(1, m) : m}$`, '$R = 1$', `$R = ${this.frac(1, k)}$`],
+        [[A, inv ? `C'est la condition sur $w = z^{${k}}$ : il reste à revenir à $|z|$.` : `Tester $z = 1$ : la série $\\sum ${A}^n$ converge-t-elle ? Le rayon peut-il alors dépasser $1$ ?`], [this.frac(1, A), inv ? `Tester $z = 1$ : la série $\\sum \\frac{1}{${A}^n}$ converge, donc le rayon est au moins égal à $1$.` : `C'est la condition sur $w = z^{${k}}$ : il reste à revenir à $|z|$.`], [inv ? this.frac(1, m) : m, inv ? `Le rayon est inversé. Tester $z = 1$ : la série $\\sum \\frac{1}{${A}^n}$ converge, donc le rayon est au moins égal à $1$.` : `Le rayon est inversé. Tester $z = 1$ : la série $\\sum ${A}^n$ diverge, donc le rayon est au plus égal à $1$.`], ['1', `Ce serait le rayon de $\\sum z^{${k}n}$ : le facteur ${inv ? `$\\frac{1}{${A}^n}$` : `$${A}^n$`} change la condition de convergence.`], [this.frac(1, k), `L'exposant $${k}$ de $z^{${k}n}$ se traduit par une racine ${k === 2 ? 'carrée' : 'cubique'}, pas par une division par $${k}$.`]].map(([v, msg]) => [`$R = ${v}$`, msg]),
         `Pose $w = z^{${k}}$ : la série devient géométrique en $w$.`,
         `Elle converge si et seulement si $|${inv ? `\\frac{z^{${k}}}{${A}}` : `${A}z^{${k}}`}| < 1$.`,
         `La série converge si et seulement si $${inv ? `|z|^{${k}} < ${A}` : `|z|^{${k}} < ${this.frac(1, A)}`}$, c'est-à-dire $|z| < ${R}$ (car $${A} = ${m}^{${k}}$). Donc $R = ${R}$.`);
@@ -6286,29 +6683,29 @@ window.MathsAdvancedGenerators = {
       let sol;
       if (fam === 0) {
         S = `\\sum_{n \\geq 0} \\frac{n + 1}{${a}^n}`; ans = this.frac(a * a, (a - 1) ** 2);
-        wrong = [this.frac(a, (a - 1) ** 2), this.frac(a, a - 1), this.frac(1, (a - 1) ** 2), this.frac(a * a, a - 1), this.frac(a + 1, a - 1), this.frac(1, a - 1), this.frac(a * a, (a + 1) ** 2)];
+        wrong = [[this.frac(a, (a - 1) ** 2), `C'est la somme $\\sum \\frac{n}{${a}^n}$ : le numérateur donné est $n + 1$.`], [this.frac(a, a - 1), `C'est la somme géométrique $\\sum \\frac{1}{${a}^n}$ : le facteur $n + 1$ a été oublié.`], [this.frac(1, (a - 1) ** 2), `Dans $\\frac{1}{(1 - x)^2}$, on a $1 - x = ${this.frac(a - 1, a)}$ : son dénominateur doit être élevé au carré lui aussi.`], [this.frac(a * a, a - 1), 'Dériver $\\frac{1}{1 - x}$ donne un carré au dénominateur : ici, il porte seulement sur le numérateur.'], [a === 2 ? '2\\ln 2' : `${a}\\ln\\left(${this.frac(a, a - 1)}\\right)`, 'C\'est la somme obtenue en divisant par $n + 1$ : pour multiplier par $n + 1$, il faut dériver la série géométrique, pas l\'intégrer.'], [this.frac(1, a - 1), `C'est la somme $\\sum_{n \\geq 1} \\frac{1}{${a}^n}$ : il manque le premier terme et le facteur $n + 1$.`], [this.frac(a * a, (a + 1) ** 2), `C'est la valeur de $\\frac{1}{(1 + x)^2}$, donc d'une somme à signes alternés : ici, tous les termes sont positifs.`]];
         sol = `On dérive $\\sum x^n = \\frac{1}{1 - x}$ : $\\sum_{n \\geq 0} (n + 1)x^n = \\frac{1}{(1 - x)^2}$ pour $|x| < 1$. En $x = ${this.frac(1, a)}$ : $\\frac{1}{(1 - ${this.frac(1, a)})^2} = ${ans}$.`;
       } else if (fam === 1) {
         S = `\\sum_{n \\geq 1} \\frac{n}{${a}^n}`; ans = this.frac(a, (a - 1) ** 2);
-        wrong = [this.frac(a * a, (a - 1) ** 2), this.frac(1, a - 1), this.frac(a, a - 1), this.frac(1, (a - 1) ** 2), this.frac(a + 1, (a - 1) ** 2), this.frac(a, (a + 1) ** 2), this.frac(2 * a, (a - 1) ** 2)];
+        wrong = [[this.frac(a * a, (a - 1) ** 2), `C'est la somme $\\sum_{n \\geq 0} \\frac{n + 1}{${a}^n}$ : le numérateur donné est $n$.`], [this.frac(1, a - 1), `C'est la somme géométrique $\\sum_{n \\geq 1} \\frac{1}{${a}^n}$ : le facteur $n$ a été oublié.`], [this.frac(a, a - 1), `C'est la somme géométrique $\\sum_{n \\geq 0} \\frac{1}{${a}^n}$ : le facteur $n$ a été oublié.`], [this.frac(1, (a - 1) ** 2), `Avec $x = \\frac{1}{${a}}$, reprendre la simplification de $\\frac{x}{(1 - x)^2}$ : une puissance de $${a}$ a disparu.`], [a === 2 ? '\\ln 2' : `\\ln\\left(${this.frac(a, a - 1)}\\right)`, 'C\'est la somme obtenue en divisant par $n$ : pour multiplier par $n$, il faut dériver la série géométrique, pas l\'intégrer.'], [this.frac(a, (a + 1) ** 2), 'C\'est la valeur de $\\frac{x}{(1 + x)^2}$, donc d\'une somme à signes alternés : ici, tous les termes sont positifs.'], [this.frac(a * (a + 1), (a - 1) ** 3), `C'est la somme $\\sum \\frac{n^2}{${a}^n}$ : une dérivation de trop.`]];
         sol = `On a $\\sum_{n \\geq 1} nx^n = \\frac{x}{(1 - x)^2}$ pour $|x| < 1$. En $x = ${this.frac(1, a)}$ : $${ans}$.`;
       } else if (fam === 2) {
         S = `\\sum_{n \\geq 1} \\frac{1}{n\\, ${a}^n}`; ans = `\\ln\\left(${this.frac(a, a - 1)}\\right)`;
-        wrong = [`\\ln(${a})`, `\\ln\\left(${this.frac(a - 1, a)}\\right)`, this.frac(1, a - 1), `e^{${this.frac(1, a)}}`];
+        wrong = [...(a === 2 ? [] : [[`\\ln(${a})`, `Dans $-\\ln(1 - x)$ avec $x = \\frac{1}{${a}}$, le nombre $1 - x$ a été remplacé par $x$.`]]), [`\\ln\\left(${this.frac(a - 1, a)}\\right)`, 'Ce logarithme est négatif, alors que tous les termes de la somme sont positifs : un signe a été perdu.'], [this.frac(1, a - 1), `C'est la somme géométrique $\\sum_{n \\geq 1} \\frac{1}{${a}^n}$ : le facteur $\\frac{1}{n}$ a été oublié.`], [`e^{${this.frac(1, a)}}`, 'L\'exponentielle correspond à des coefficients $\\frac{1}{n!}$ : ici, ce sont des $\\frac{1}{n}$.']];
         sol = `On a $\\sum_{n \\geq 1} \\frac{x^n}{n} = -\\ln(1 - x)$ pour $|x| < 1$. En $x = ${this.frac(1, a)}$ : $-\\ln\\left(${this.frac(a - 1, a)}\\right) = ${ans}$.`;
       } else {
         const c = this.randInt(2, 6);
         const alt = Math.random() < 0.5;
         S = alt ? `\\sum_{n \\geq 0} \\frac{(-${c})^n}{n!}` : `\\sum_{n \\geq 0} \\frac{${c}^n}{n!}`;
         ans = `e^{${alt ? '-' : ''}${c}}`;
-        wrong = [`e^{${alt ? '' : '-'}${c}}`, `${c}e`, `e^{${c * c}}`, `\\frac{1}{1 ${alt ? '+' : '-'} ${c}}`];
+        wrong = [[`e^{${alt ? '' : '-'}${c}}`, alt ? `La série de l'exponentielle est reconnue, mais en quel nombre ? Le signe est à l'intérieur de la puissance $(-${c})^n$.` : 'La série de l\'exponentielle est reconnue, mais tous les termes sont positifs : la somme dépasse son premier terme, $1$.'], [`${c}e`, `C'est la somme $\\sum \\frac{${c}}{n!}$ : ici, le nombre est élevé à la puissance $n$, il ne sort pas en facteur.`], [`e^{${c * c}}`, `La série de l'exponentielle est reconnue, mais $${c * c}$ n'est pas le nombre élevé à la puissance $n$.`], [`\\frac{1}{1 ${alt ? '+' : '-'} ${c}}`, 'C\'est la formule de la série géométrique, qui diverge ici : la factorielle du dénominateur a été oubliée.']];
         sol = `C'est la série exponentielle $\\sum \\frac{x^n}{n!} = e^x$ (rayon infini) évaluée en $x = ${alt ? '-' : ''}${c}$ : la somme vaut $${ans}$.`;
       }
       return this.makeMcq(C, 3, 'Calcul de la somme d\'une série par les séries entières',
         'Dériver ou intégrer terme à terme une série entière usuelle',
         `Calculer la somme $S = ${S}$.`,
         `$S = ${ans}$`,
-        wrong.map((w) => `$S = ${w}$`),
+        wrong.map(([w, m]) => [`$S = ${w}$`, m]),
         'Reconnais une série entière usuelle évaluée en un point de son disque de convergence.',
         'On peut dériver ou intégrer terme à terme à l\'intérieur du disque de convergence.',
         sol);
@@ -6386,7 +6783,7 @@ window.MathsAdvancedGenerators = {
         'Calculer une moyenne quadratique par Parseval',
         `Soit $f(x) = ${T.f}$. Calculer $M = \\frac{1}{2\\pi} \\int_{-\\pi}^{\\pi} f(x)^2 \\, dx$.`,
         `$M = ${ans}$`,
-        [this.frac(T.al * T.al + T.be * T.be + T.ga * T.ga, 1), this.frac(T.al * T.al + T.be * T.be + T.ga * T.ga, 2), this.frac(2 * T.al * T.al + T.be * T.be + T.ga * T.ga, 1), this.frac((T.al + T.be + T.ga) ** 2, 1), this.frac(4 * T.al * T.al + T.be * T.be + T.ga * T.ga, 2), this.frac(T.be * T.be + T.ga * T.ga, 2), this.frac(2 * T.al * T.al + T.be * T.be + T.ga * T.ga, 4)].map((v) => `$M = ${v}$`),
+        [[this.frac(T.al * T.al + T.be * T.be + T.ga * T.ga, 1), 'Les carrés ont été ajoutés sans coefficient : quelle est la valeur moyenne de $\\cos^2$ et de $\\sin^2$ sur une période ?'], [this.frac(T.al * T.al + T.be * T.be + T.ga * T.ga, 2), 'Le facteur $\\frac{1}{2}$ vient de la moyenne de $\\cos^2$ et de $\\sin^2$ : s\'applique-t-il aussi au terme constant ?'], [this.frac(2 * T.al * T.al + T.be * T.be + T.ga * T.ga, 1), 'C\'est $\\frac{1}{\\pi}\\int_{-\\pi}^{\\pi} f^2$ : relire le coefficient placé devant l\'intégrale.'], [this.frac((T.al + T.be + T.ga) ** 2, 1), 'Les coefficients ont été ajoutés avant d\'être élevés au carré : les produits croisés ont une intégrale nulle.'], [this.frac(4 * T.al * T.al + T.be * T.be + T.ga * T.ga, 2), 'Les termes en cosinus et en sinus sont justes, mais le carré moyen d\'une constante est simplement son carré.'], [this.frac(T.be * T.be + T.ga * T.ga, 2), 'Les termes en cosinus et en sinus sont justes, mais le terme constant de $f$ a été oublié.'], [this.frac(2 * T.al * T.al + T.be * T.be + T.ga * T.ga, 4), 'Une division par $2$ de trop : reprendre le carré moyen de chaque terme séparément.']].map(([v, m]) => [`$M = ${v}$`, m]),
         'Parseval, avec $a_0$ égal à la moyenne de $f$ : $\\frac{1}{2\\pi} \\int_{-\\pi}^{\\pi} f^2 = a_0^2 + \\frac{1}{2} \\sum_{n \\geq 1} (a_n^2 + b_n^2)$.',
         'La moyenne $a_0$ est le terme constant de $f$ ; les autres coefficients se lisent devant le cosinus et le sinus.',
         `Les fonctions $1$, $${T.ck}$, $${T.sm}$ sont orthogonales, de carrés moyens $1$, $\\frac{1}{2}$, $\\frac{1}{2}$. Donc $M = ${T.al * T.al ? `${T.al * T.al} + ` : ''}\\frac{${T.be * T.be} + ${T.ga * T.ga}}{2} = ${ans}$.`);
@@ -6403,24 +6800,24 @@ window.MathsAdvancedGenerators = {
       if (fam === 0) {
         fx = this.coefStr(a, 'x'); name = `b_{${n}}`;
         ans = this.frac(2 * a * (n % 2 ? 1 : -1), n);
-        wrong = [this.frac(-2 * a * (n % 2 ? 1 : -1), n), this.frac(a * (n % 2 ? 1 : -1), n), this.frac(2 * a, n * n), '0'];
+        wrong = [[this.frac(-2 * a * (n % 2 ? 1 : -1), n), 'La valeur est bonne au signe près : l\'intégration par parties fait apparaître $-\\cos(n\\pi)$, avec $\\cos(n\\pi) = (-1)^n$.'], [this.frac(a * (n % 2 ? 1 : -1), n), 'Il manque un facteur $2$ : la fonction $f(x)\\sin(nx)$ est paire, l\'intégrale sur $[-\\pi ; \\pi]$ est le double de celle sur $[0 ; \\pi]$.'], [this.frac(2 * a, n * n), 'Une seule intégration par parties suffit ici : elle ne fait apparaître $n$ qu\'une fois au dénominateur du terme restant.'], ['0', 'La fonction est impaire : ce sont les coefficients devant les cosinus qui sont nuls, pas ceux devant les sinus.']];
         sol = `$f$ est impaire donc $a_n = 0$, et une intégration par parties donne $b_n = \\frac{2}{\\pi}\\int_0^{\\pi} ${fx}\\sin(nx)\\,dx = \\frac{${2 * a}(-1)^{n+1}}{n}$. Pour $n = ${n}$ : $b_{${n}} = ${ans}$.`;
       } else if (fam === 1) {
         fx = a === 1 ? '|x|' : `${a}|x|`; name = `a_{${n}}`;
         ans = n % 2 ? this._L3fs(-4 * a, n * n, '', '\\pi') : '0';
-        wrong = [this._L3fs(4 * a, n * n, '', '\\pi'), this._L3fs(-2 * a, n * n, '', '\\pi'), this._L3fs(-4 * a, n, '', '\\pi'), n % 2 ? '0' : this._L3fs(-4 * a, n * n, '', '\\pi'), this._L3fs(-4 * a, n * n)];
+        wrong = [[this._L3fs(4 * a, n * n, '', '\\pi'), n % 2 && 'La valeur est bonne au signe près : l\'intégration par parties fait apparaître $\\cos(n\\pi) - \\cos(0)$.'], [this._L3fs(-2 * a, n * n, '', '\\pi'), n % 2 && 'Il manque un facteur $2$ : que vaut $\\cos(n\\pi) - \\cos(0)$ quand $n$ est impair ?'], [this._L3fs(-4 * a, n, '', '\\pi'), n % 2 && 'Deux primitives successives, celles de $\\cos(nx)$ puis de $\\sin(nx)$, apportent chacune un facteur $\\frac{1}{n}$.'], n % 2 ? ['0', 'La fonction est paire : ce sont les coefficients devant les sinus qui sont tous nuls. Et $\\cos(n\\pi) - \\cos(0)$ est-il nul pour $n$ impair ?'] : [this._L3fs(-4 * a, n * n, '', '\\pi'), 0], [this._L3fs(-4 * a, n * n), n % 2 && 'Le facteur $\\frac{1}{\\pi}$ placé devant l\'intégrale a disparu.']].map(([w, m]) => [w, m || 'Ici $n$ est pair : que vaut alors $\\cos(n\\pi) - \\cos(0)$, qui apparaît en facteur après l\'intégration par parties ?']);
         sol = `$f$ est paire donc $b_n = 0$ et $a_n = \\frac{2}{\\pi}\\int_0^{\\pi} ${a === 1 ? '' : a}x\\cos(nx)\\,dx = \\frac{${2 * a}((-1)^n - 1)}{\\pi n^2}$, qui vaut $0$ pour $n$ pair et $-\\frac{${4 * a}}{\\pi n^2}$ pour $n$ impair. Pour $n = ${n}$ : $a_{${n}} = ${ans}$.`;
       } else {
         fx = this.coefStr(a, 'x^2'); name = `a_{${n}}`;
         ans = this.frac(4 * a * (n % 2 ? -1 : 1), n * n);
-        wrong = [this.frac(-4 * a * (n % 2 ? -1 : 1), n * n), this.frac(2 * a * (n % 2 ? -1 : 1), n * n), this.frac(4 * a * (n % 2 ? -1 : 1), n), '0'];
+        wrong = [[this.frac(-4 * a * (n % 2 ? -1 : 1), n * n), 'La valeur est bonne au signe près : elle est du signe de $\\cos(n\\pi) = (-1)^n$.'], [this.frac(2 * a * (n % 2 ? -1 : 1), n * n), 'Il manque un facteur $2$ : la dérivée de $x^2$ en apporte un, le doublement de l\'intégrale sur $[0 ; \\pi]$ en apporte un autre.'], [this.frac(4 * a * (n % 2 ? -1 : 1), n), 'Il faut deux intégrations par parties : chacune apporte un facteur $\\frac{1}{n}$.'], ['0', 'La fonction est paire : ce sont les coefficients devant les sinus qui sont nuls, pas ceux devant les cosinus.']];
         sol = `$f$ est paire donc $b_n = 0$, et deux intégrations par parties donnent $a_n = \\frac{2}{\\pi}\\int_0^{\\pi} ${fx}\\cos(nx)\\,dx = \\frac{${4 * a}(-1)^n}{n^2}$. Pour $n = ${n}$ : $a_{${n}} = ${ans}$.`;
       }
       return this.makeMcq(C, 3, 'Coefficients de Fourier d\'une fonction usuelle',
         'Calculer des coefficients de Fourier par parité et intégration par parties',
         `Soit $f$ la fonction $2\\pi$-périodique définie par $f(x) = ${fx}$ sur $]-\\pi ; \\pi]$. ${conv} Que vaut $${name}$ ?`,
         `$${name} = ${ans}$`,
-        wrong.map((w) => `$${name} = ${w}$`),
+        wrong.map(([w, m]) => [`$${name} = ${w}$`, m]),
         'Exploite la parité de $f$ pour savoir quels coefficients sont nuls.',
         'Intègre par parties sur $[0 ; \\pi]$.',
         sol);
@@ -6544,7 +6941,7 @@ window.MathsAdvancedGenerators = {
         'Utiliser $\\overrightarrow{\\Omega M\'} = k\\,\\overrightarrow{\\Omega M}$',
         `Dans le plan rapporté à un repère, on considère l'homothétie $h$ de centre $\\Omega${pt(ox, oy)}$ et de rapport $k = ${ktex}$. Quelles sont les coordonnées de l'image $M'$ du point $M${pt(mx, my)}$ ?`,
         `$M'${img(k)}$`,
-        [`$M'${pt(k * mx, k * my)}$`, `$M'${img(-k)}$`, `$M'${pt(mx + k * (mx - ox), my + k * (my - oy))}$`, `$M'${pt(ox + k * mx, oy + k * my)}$`, `$M'${img(k + 1)}$`],
+        [[pt(k * mx, k * my), 'Les coordonnées de $M$ ont été multipliées par le rapport, comme si le centre était l\'origine du repère.'], [img(-k), 'Ce point correspond au rapport opposé : il est de l\'autre côté du centre. Contrôler le signe de $k$.'], [pt(mx + k * (mx - ox), my + k * (my - oy)), 'Le vecteur $k\\,\\overrightarrow{\\Omega M}$ a été reporté à partir de $M$ : de quel point faut-il partir ?'], [pt(ox + k * mx, oy + k * my), 'Ce sont les coordonnées de $M$ qui ont été multipliées par $k$, et non celles du vecteur $\\overrightarrow{\\Omega M}$.'], ...(ox === 0 && oy === 0 ? [[pt(mx + k, my + k), 'Le rapport a été ajouté aux coordonnées de $M$ : il doit multiplier le vecteur $\\overrightarrow{\\Omega M}$.'], [pt(k * mx, my), 'Seule l\'abscisse a été multipliée par le rapport : l\'homothétie agit sur les deux coordonnées.'], [pt(mx, k * my), 'Seule l\'ordonnée a été multipliée par le rapport : l\'homothétie agit sur les deux coordonnées.']] : [])].map(([w, m]) => [`$M'${w}$`, m]),
         "Par définition, $\\overrightarrow{\\Omega M'} = k\\,\\overrightarrow{\\Omega M}$.",
         `Calcule $\\overrightarrow{\\Omega M} = ${pt(mx - ox, my - oy)}$.`,
         `$\\overrightarrow{\\Omega M} = ${pt(mx - ox, my - oy)}$ donc $\\overrightarrow{\\Omega M'} = ${pt(k * (mx - ox), k * (my - oy))}$ et $M'${img(k)}$.`);
@@ -6562,7 +6959,13 @@ window.MathsAdvancedGenerators = {
         'Calculer les coordonnées d\'un barycentre',
         `On considère $A${pt(...P[0])}$, $B${pt(...P[1])}$ et $C${pt(...P[2])}$. Quelles sont les coordonnées du barycentre $G$ de $(A, ${w[0]})$, $(B, ${w[1]})$, $(C, ${w[2]})$ ?`,
         ans,
-        [`$G${pt(sx, sy)}$`, `$G${pt(this.frac(P[0][0] + P[1][0] + P[2][0], 3), this.frac(P[0][1] + P[1][1] + P[2][1], 3))}$`, `$G${pt(this.frac(sx, 3), this.frac(sy, 3))}$`, `$G${pt(this.frac(sy, s), this.frac(sx, s))}$`, `$G${pt(this.frac(-sx, s), this.frac(-sy, s))}$`],
+        [
+          [`$G${pt(sx, sy)}$`, 'Ces sommes pondérées sont justes, mais il reste une division à faire. Par quel nombre ?'],
+          [`$G${pt(this.frac(P[0][0] + P[1][0] + P[2][0], 3), this.frac(P[0][1] + P[1][1] + P[2][1], 3))}$`, 'C\'est l\'isobarycentre, obtenu avec trois poids égaux. Ici, chaque point a son propre poids.'],
+          [`$G${pt(this.frac(sx, 3), this.frac(sy, 3))}$`, 'La division est faite par le nombre de points. Par quoi faut-il diviser quand les points ont des poids ?'],
+          [`$G${pt(this.frac(sy, s), this.frac(sx, s))}$`, 'L\'abscisse et l\'ordonnée de $G$ ont été échangées.'],
+          [`$G${pt(this.frac(-sx, s), this.frac(-sy, s))}$`, 'Vérifier les signes, en particulier celui de la somme des poids au dénominateur.']
+        ],
         `La somme des poids vaut $${s} \\neq 0$, donc le barycentre existe.`,
         '$x_G = \\frac{\\alpha x_A + \\beta x_B + \\gamma x_C}{\\alpha + \\beta + \\gamma}$, de même pour $y_G$.',
         `$x_G = \\frac{${names.map((n, i) => `${this.paren(w[i])} \\times ${this.paren(P[i][0])}`).join(' + ')}}{${s}} = ${this.frac(sx, s)}$ et $y_G = \\frac{${names.map((n, i) => `${this.paren(w[i])} \\times ${this.paren(P[i][1])}`).join(' + ')}}{${s}} = ${this.frac(sy, s)}$.`);
@@ -6638,24 +7041,24 @@ window.MathsAdvancedGenerators = {
       if (fam === 0) {
         pre = 'K';
         st = `Quelle est la courbure de Gauss $K$ d'une sphère de rayon $R = ${R}$ ?`;
-        ans = this.frac(q * q, p * p); wrong = [this.frac(q, p), this.frac(2 * q, p), this.frac(p * p, q * q), '0'];
+        ans = this.frac(q * q, p * p); wrong = [[this.frac(q, p), 'C\'est la valeur de chacune des deux courbures principales : comment se combinent-elles dans $K$ ?'], [this.frac(2 * q, p), 'C\'est la somme des deux courbures principales : la courbure de Gauss est leur produit.'], [this.frac(p * p, q * q), 'C\'est $R^2$ : plus une sphère est grande, plus sa courbure est faible.'], ['0', 'Une courbure de Gauss nulle est celle d\'un plan ou d\'un cylindre : sur une sphère, aucune courbure principale ne s\'annule.'], [this.frac(q * q, 2 * p * p), 'Le facteur $\\frac{1}{2}$ vient de la définition de la courbure moyenne : il n\'intervient pas dans $K$.'], [this.frac(4 * q * q, p * p), 'Ce serait la courbure d\'une sphère de diamètre $R$ : ici, $R$ est le rayon.']];
         sol = `Les deux courbures principales valent $\\frac{1}{R}$ (au signe près), donc $K = \\frac{1}{R^2} = ${ans}$.`;
       } else if (fam === 1) {
         pre = '|H|';
         st = `Quelle est la valeur absolue de la courbure moyenne $H = \\frac{k_1 + k_2}{2}$ d'une sphère de rayon $R = ${R}$ ?`;
-        ans = this.frac(q, p); wrong = [this.frac(q * q, p * p), this.frac(2 * q, p), this.frac(q, 2 * p), '0'];
+        ans = this.frac(q, p); wrong = [[this.frac(q * q, p * p), 'C\'est la courbure de Gauss, produit des courbures principales : ici, il faut leur moyenne.'], [this.frac(2 * q, p), 'C\'est la somme des deux courbures principales : il reste à la diviser par $2$.'], [this.frac(q, 2 * p), 'Une seule courbure principale a été comptée, comme pour un cylindre : combien valent-elles l\'une et l\'autre sur une sphère ?'], ['0', 'Les deux courbures principales d\'une sphère sont de même signe : elles ne se compensent pas.'], [this.frac(q * q, 2 * p * p), 'La courbure moyenne est une moyenne de courbures, chacune inverse d\'un rayon : le carré de $R$ n\'intervient pas.'], [this.frac(4 * q, p), 'Contrôle : une moyenne est comprise entre les deux nombres dont elle est la moyenne. Que valent les deux courbures principales ?']];
         sol = `Les deux courbures principales valent $\\frac{1}{R}$ en valeur absolue (même signe), donc $|H| = \\frac{1}{R} = ${ans}$.`;
       } else {
         pre = '|H|';
         st = `Quelle est la valeur absolue de la courbure moyenne $H = \\frac{k_1 + k_2}{2}$ d'un cylindre de révolution de rayon $R = ${R}$ ?`;
-        ans = this.frac(q, 2 * p); wrong = [this.frac(q, p), this.frac(q * q, p * p), '0', this.frac(2 * q, p)];
+        ans = this.frac(q, 2 * p); wrong = [[this.frac(q, p), 'C\'est la courbure le long d\'un cercle : il reste à faire la moyenne avec celle le long d\'une génératrice, qui est une droite.'], [this.frac(q * q, p * p), 'C\'est la courbure de Gauss d\'une sphère de rayon $R$ : ici, la surface est un cylindre et il faut une moyenne.'], ['0', 'C\'est la courbure de Gauss du cylindre, produit des courbures principales : la courbure moyenne est leur moyenne.'], [this.frac(2 * q, p), 'Les deux courbures principales ne valent pas toutes deux $\\frac{1}{R}$ : les génératrices sont des droites. Et une moyenne se divise par $2$.'], [this.frac(q * q, 2 * p * p), 'La courbure moyenne est une moyenne de courbures, chacune inverse d\'un rayon : le carré de $R$ n\'intervient pas.'], [this.frac(4 * q, p), 'Contrôle : une moyenne est comprise entre les deux nombres dont elle est la moyenne. Que valent les deux courbures principales ?']];
         sol = `Les courbures principales sont $\\frac{1}{R}$ (le long d'un cercle) et $0$ (le long d'une génératrice), donc $|H| = \\frac{1}{2R} = ${ans}$ et $K = 0$.`;
       }
       return this.makeMcq(C, 1, 'Courbures de surfaces usuelles',
         'Relier courbures principales, courbure de Gauss et courbure moyenne',
         st,
         `$${pre} = ${ans}$`,
-        [...wrong, this.frac(q * q, 2 * p * p), this.frac(4 * q, p)].map((w) => `$${pre} = ${w}$`),
+        wrong.map(([w, m]) => [`$${pre} = ${w}$`, m]),
         '$K = k_1 k_2$ et $H = \\frac{k_1 + k_2}{2}$.',
         'Pour une sphère de rayon $R$, toutes les sections normales sont des grands cercles.',
         sol);
@@ -6705,7 +7108,7 @@ window.MathsAdvancedGenerators = {
         'Relier courbure totale et caractéristique d\'Euler',
         `Soit $S$ une surface compacte orientable sans bord de genre $g = ${g}$${g === 0 ? ' (difféomorphe à une sphère)' : g === 1 ? ' (difféomorphe à un tore)' : ''}. Que vaut la courbure totale $\\iint_S K \\, dA$ ?`,
         `$\\iint_S K \\, dA = ${ans}$`,
-        [this._L3fs(2 * (1 - g), 1, '\\pi'), this._L3fs(4 * g, 1, '\\pi'), this._L3fs(-4 * g, 1, '\\pi'), this._L3fs(2 * (2 - g), 1, '\\pi'), this._L3fs(4 * (g - 1), 1, '\\pi'), this._L3fs(8 * (1 - g) || 2, 1, '\\pi')].map((w) => `$\\iint_S K \\, dA = ${w}$`),
+        [[2 * (1 - g), 'Il manque un facteur $2$ : reprendre $2\\pi\\chi(S)$ en calculant d\'abord $\\chi(S)$.'], [4 * g, g ? 'Le genre est utilisé, mais la caractéristique d\'Euler n\'est pas $2g$ : la calculer d\'abord pour une sphère ($g = 0$).' : 'Une sphère ronde a une courbure strictement positive partout : son intégrale peut-elle être nulle ?'], [-4 * g, 'La caractéristique d\'Euler ne vaut pas $-2g$ : avec cette formule, la courbure totale d\'une sphère serait nulle.'], [2 * (2 - g), 'Chaque anse ajoutée fait baisser la caractéristique d\'Euler de $2$, et non de $1$.'], [4 * (g - 1), 'La valeur est bonne au signe près : pour une sphère, la courbure totale est positive.'], [8 * (1 - g) || 2, g === 1 ? 'Pour un tore, que donne la formule $\\chi(S) = 2 - 2g$ ?' : 'Un facteur $2$ de trop : dans $2\\pi\\chi(S)$, la caractéristique d\'Euler contient déjà le facteur $2$ de $2 - 2g$.']].map(([w, m]) => [`$\\iint_S K \\, dA = ${this._L3fs(w, 1, '\\pi')}$`, m]),
         'Gauss-Bonnet : $\\iint_S K\\,dA = 2\\pi\\chi(S)$.',
         'Pour une surface orientable de genre $g$, $\\chi(S) = 2 - 2g$.',
         `$\\chi(S) = 2 - 2 \\times ${g} = ${2 - 2 * g}$, donc $\\iint_S K\\,dA = 2\\pi \\times ${this.paren(2 - 2 * g)} = ${ans}$, indépendamment de la métrique.`);
@@ -6721,7 +7124,7 @@ window.MathsAdvancedGenerators = {
       'Appliquer Gauss-Bonnet local sur une sphère',
       `Sur une sphère de rayon $R = ${R}$, un triangle géodésique a pour angles $${ang[0]}$, $${ang[1]}$ et $${ang[2]}$. Quelle est son aire ?`,
       `$${ans}$`,
-      [this._L3fs(ex, 12, '\\pi'), this._L3fs(R * R * (k[0] + k[1] + k[2]), 12, '\\pi'), this._L3fs(R * ex, 12, '\\pi'), this._L3fs(R * R * ex, 6, '\\pi'), this._L3fs(R * R * ex, 24, '\\pi'), this._L3fs(R * R * (ex + 12), 12, '\\pi'), this._L3fs(4 * R * R * ex, 12, '\\pi')].map((w) => `$${w}$`),
+      [[ex, 12, `C'est l'excès angulaire, somme des angles moins $\\pi$ : ce serait l'aire sur une sphère de rayon $1$.`], [R * R * (k[0] + k[1] + k[2]), 12, 'La somme des angles a été utilisée telle quelle : sur une sphère, c\'est son excès par rapport à un triangle plan qui compte.'], [R * ex, 12, 'L\'excès angulaire est juste, mais une aire est proportionnelle au carré du rayon.'], [R * R * ex, 6, 'Un facteur $2$ de trop. Contrôle : un triangle à trois angles droits occupe un huitième de la sphère : quelle est alors son aire ?'], [R * R * ex, 24, 'Un facteur $\\frac{1}{2}$ de trop. Contrôle : un triangle à trois angles droits occupe un huitième de la sphère : quelle est alors son aire ?'], [4 * R * R * ex, 12, 'Le facteur $4$ vient de l\'aire de la sphère entière : il n\'a pas sa place ici. Contrôle : un triangle à trois angles droits occupe un huitième de la sphère.']].map(([u, v, m]) => [`$${this._L3fs(u, v, '\\pi')}$`, m]),
       'Gauss-Bonnet : $\\iint_T K\\,dA = \\alpha + \\beta + \\gamma - \\pi$ pour un triangle géodésique.',
       `Sur la sphère, $K = \\frac{1}{R^2} = ${this.frac(1, R * R)}$ est constante.`,
       `L'excès angulaire vaut $${ang.join(' + ')} - \\pi = ${this._L3fs(ex, 12, '\\pi')}$. Comme $K = \\frac{1}{R^2}$, l'aire vaut $R^2 \\times ${this._L3fs(ex, 12, '\\pi')} = ${ans}$.`);
@@ -6773,7 +7176,7 @@ window.MathsAdvancedGenerators = {
         'Calculer $L$ triangulaire inférieure à diagonale positive avec $A = L\\,{}^tL$',
         `La matrice symétrique définie positive $A = ${A}$ admet une factorisation de Cholesky $A = L\\,{}^tL$. Que vaut $L$ ?`,
         L([[p, 0], [q, r]]),
-        [L([[p, 0], [q, r * r]]), L([[p * p, 0], [p * q, r]]), L([[p, 0], [-q, r]]), L([[p, q], [0, r]]), L([[p, 0], [q, q * q + r * r]]), L([[p, 0], [q + 1, r]]), L([[p, 0], [2 * q + 1, r]]), L([[p + 1, 0], [q, r]])],
+        [[L([[p, 0], [q, r * r]]), 'La première colonne est juste. Le dernier coefficient de $L\\,{}^tL$ est $\\ell_{21}^2 + \\ell_{22}^2$ : une racine carrée a été oubliée.'], [L([[p * p, 0], [p * q, r]]), 'La première colonne de $A$ a été recopiée : dans $L\\,{}^tL$, le premier coefficient est $\\ell_{11}^2$.'], [L([[p, 0], [-q, r]]), `Contrôler le signe de $\\ell_{21}$ : le produit $\\ell_{11}\\ell_{21}$ doit redonner $a_{21} = ${p * q}$.`], [L([[p, q], [0, r]]), 'Cette matrice est triangulaire supérieure : c\'est ${}^tL$, alors que l\'on demande $L$.'], [L([[p, 0], [q, q * q + r * r]]), `La première colonne est juste, mais $${q * q + r * r}$ est le coefficient $a_{22}$ recopié, alors que $a_{22} = \\ell_{21}^2 + \\ell_{22}^2$.`], [L([[p, 0], [q + 1, r]]), `Contrôle : le produit $\\ell_{11}\\ell_{21}$ doit redonner $a_{21} = ${p * q}$. Est-ce le cas ?`], [L([[p, 0], [2 * q + 1, r]]), `Contrôle : le produit $\\ell_{11}\\ell_{21}$ doit redonner $a_{21} = ${p * q}$. Est-ce le cas ?`], [L([[p + 1, 0], [q, r]]), `Contrôle : le carré de $\\ell_{11}$ doit redonner $a_{11} = ${p * p}$. Est-ce le cas ?`]],
         '$\\ell_{11} = \\sqrt{a_{11}}$, $\\ell_{21} = \\frac{a_{21}}{\\ell_{11}}$, $\\ell_{22} = \\sqrt{a_{22} - \\ell_{21}^2}$.',
         `$\\ell_{11} = \\sqrt{${p * p}} = ${p}$.`,
         `$\\ell_{11} = ${p}$, $\\ell_{21} = ${p * q} / ${p} = ${q}$, $\\ell_{22} = \\sqrt{${q * q + r * r} - ${q * q}} = ${r}$. On vérifie $L\\,{}^tL = A$.`);
@@ -6859,7 +7262,7 @@ window.MathsAdvancedGenerators = {
         'Vérifier les contraintes d\'un problème d\'optimisation linéaire',
         `On considère les contraintes $x + y \\le ${c}$, $${this.poly([[a1, 'x'], [a2, 'y']])} \\le ${d}$, $x \\geq 0$, $y \\geq 0$. Lequel des points suivants est admissible ?`,
         `$${pt(...g)}$`,
-        bs.map((p) => `$${pt(...p)}$`),
+        bs.map((p) => [`$${pt(...p)}$`, p[0] < 0 || p[1] < 0 ? 'Une coordonnée est négative : relire les deux dernières contraintes, $x \\geq 0$ et $y \\geq 0$.' : p[0] + p[1] > c ? `La contrainte $x + y \\le ${c}$ est-elle vérifiée ? Ici, $x + y = ${p[0] + p[1]}$.` : `La première contrainte est vérifiée. Et la deuxième ? Ici, $${this.poly([[a1, 'x'], [a2, 'y']])} = ${a1 * p[0] + a2 * p[1]}$.`]),
         'Un point est admissible s\'il vérifie toutes les contraintes, y compris la positivité.',
         'Teste chaque contrainte une par une.',
         `Pour $${pt(...g)}$ : $${g[0] + g[1]} \\le ${c}$ et $${a1 * g[0] + a2 * g[1]} \\le ${d}$, avec des coordonnées positives : il est admissible. Chacun des autres points viole au moins une contrainte.`);
@@ -6895,7 +7298,7 @@ window.MathsAdvancedGenerators = {
         'Construire le dual d\'un programme linéaire sous forme canonique',
         `Quel est le problème dual du programme : maximiser $${this.poly([[c[0], 'x_1'], [c[1], 'x_2']])}$ sous $${this.poly([[A[0][0], 'x_1'], [A[0][1], 'x_2']])} \\le ${b[0]}$, $${this.poly([[A[1][0], 'x_1'], [A[1][1], 'x_2']])} \\le ${b[1]}$, $x_1, x_2 \\geq 0$ ?`,
         dual(b, AT, 'geq', c, 'min'),
-        [dual(b, A, 'geq', c, 'min'), dual(b, AT, 'leq', c, 'min'), dual(b, AT, 'geq', c, 'max'), dual(c, AT, 'geq', b, 'min')],
+        [[dual(b, A, 'geq', c, 'min'), 'Les contraintes reprennent les lignes de la matrice du primal : dans le dual, chaque contrainte vient d\'une variable $x_j$, donc d\'une colonne.'], [dual(b, AT, 'leq', c, 'min'), 'Le sens des inégalités est à revoir : avec $y \\geq 0$ et des coefficients positifs, ce minimum serait simplement atteint en $y = 0$.'], [dual(b, AT, 'geq', c, 'max'), 'Les contraintes sont justes, mais ce maximum serait infini : le dual doit fournir un majorant du primal, le meilleur possible.'], [dual(c, AT, 'geq', b, 'min'), 'Les seconds membres et les coefficients de l\'objectif sont restés à leur place : dans le dual, ils échangent leurs rôles.']],
         'Le dual de $\\max\\ {}^tc\\,x$ sous $Ax \\le b$, $x \\geq 0$ est $\\min\\ {}^tb\\,y$ sous $\\,{}^tA\\,y \\geq c$, $y \\geq 0$.',
         'Chaque contrainte du primal donne une variable duale ; chaque variable primale donne une contrainte duale.',
         `Avec $A = ${this._L3pm(A)}$, $b = (${b[0]}, ${b[1]})$ et $c = (${c[0]}, ${c[1]})$, le dual est : minimiser $${u(b[0], b[1])}$ sous $\\,{}^tA\\,y \\geq c$, soit $${u(AT[0][0], AT[0][1])} \\geq ${c[0]}$ et $${u(AT[1][0], AT[1][1])} \\geq ${c[1]}$, avec $y \\geq 0$.`);
@@ -6973,7 +7376,7 @@ window.MathsAdvancedGenerators = {
           'Utiliser la propriété d\'absence de mémoire',
           `Soit $X$ une variable aléatoire de loi exponentielle de paramètre $\\lambda = ${l}$. Calculer la probabilité conditionnelle $P(X > ${s + t} \\mid X > ${s})$.`,
           `$${ans}$`,
-          [`e^{-${l * (s + t)}}`, `e^{-${l * s}}`, `1 - e^{-${l * t}}`, `e^{-${l * s * t}}`, `e^{-${t}}`].filter((w) => w !== ans).map((w) => `$${w}$`),
+          [[`e^{-${l * (s + t)}}`, `C'est $P(X > ${s + t})$ : la condition $X > ${s}$ n'a pas été prise en compte.`], [`e^{-${l * s}}`, `C'est $P(X > ${s})$, la probabilité de la condition : ce n'est pas elle qui est demandée.`], [`1 - e^{-${l * t}}`, `C'est la probabilité de l'événement contraire, $X \\leq ${s + t}$, sachant la même condition.`], [`e^{-${l * s * t}}`, 'Les deux durées ont été multipliées : dans un quotient d\'exponentielles, les exposants se soustraient.'], [`e^{-${t}}`, `Le paramètre $\\lambda = ${l}$ a été oublié dans l'exposant.`], ...(l === 1 && s === t && s < 3 ? [[`1 - e^{-${s + t}}`, `C'est $P(X \\leq ${s + t})$ : ni l'événement demandé, ni la condition.`]] : [])].filter(([w]) => w !== ans).map(([w, m]) => [`$${w}$`, m]),
           `Écris la définition $P(A \\mid B) = \\frac{P(A \\cap B)}{P(B)}$ et remarque que $\\{X > ${s + t}\\} \\subset \\{X > ${s}\\}$ ; utilise $P(X > u) = e^{-\\lambda u}$.`,
           `$P(X > ${s + t} \\mid X > ${s}) = \\frac{P(X > ${s + t})}{P(X > ${s})} = \\frac{e^{-${l * (s + t)}}}{e^{-${l * s}}}$.`,
           `Comme $\\{X > ${s + t}\\} \\subset \\{X > ${s}\\}$, $P(X > ${s + t} \\mid X > ${s}) = \\frac{e^{-${l * (s + t)}}}{e^{-${l * s}}} = e^{-${l * t}} = P(X > ${t})$ : la loi exponentielle est sans mémoire.`);
@@ -7005,7 +7408,7 @@ window.MathsAdvancedGenerators = {
           'Déterminer la loi de $aX + b$ pour $X$ gaussienne',
           `Soit $X \\sim \\mathcal{N}(${mu}, ${s2})$ (moyenne $${mu}$, variance $${s2}$). Quelle est la loi de $Y = ${this.poly([[a, 'X'], [b, '']])}$ ?`,
           N(a * mu + b, a * a * s2),
-          [N(a * mu + b, Math.abs(a) * s2), N(a * mu, a * a * s2), N(a * mu + b, a * a * s2 + b * b), N(mu + b, a * a * s2), N(a * mu + b, s2), N(a * mu - b, a * a * s2), N(a * mu + b, a * a * s2 + 1), N(a * mu + b + 1, a * a * s2)],
+          [[N(a * mu + b, Math.abs(a) * s2), 'L\'espérance est juste. Pour la variance, l\'effet d\'un coefficient multiplicateur n\'est pas simplement proportionnel : il s\'élève au carré.'], [N(a * mu, a * a * s2), 'La variance est juste, mais l\'espérance ne tient pas compte du terme constant de $Y$.'], [N(a * mu + b, a * a * s2 + b * b), 'L\'espérance est juste. Ajouter une constante décale toutes les valeurs : la dispersion change-t-elle ?'], [N(mu + b, a * a * s2), 'La variance est juste, mais le coefficient de $X$ doit aussi multiplier l\'espérance.'], [N(a * mu + b, s2), 'L\'espérance est juste, mais la variance de $X$ a été recopiée : multiplier $X$ par un nombre change la dispersion.'], [N(a * mu - b, a * a * s2), 'La variance est juste. Pour l\'espérance, contrôler le signe du terme constant de $Y$.'], [N(a * mu + b, a * a * s2 + 1), 'L\'espérance est juste. Contrôler la variance : seul le coefficient de $X$ y intervient, rien ne s\'ajoute.'], [N(a * mu + b + 1, a * a * s2), `La variance est juste. Pour l'espérance, remplacer $X$ par sa moyenne $${mu}$ dans l'expression de $Y$.`]],
           'Une transformation affine d\'une gaussienne est gaussienne : il suffit de calculer son espérance avec $E(aX + b) = aE(X) + b$ et sa variance avec $\\text{Var}(aX + b) = a^2\\,\\text{Var}(X)$.',
           `$E(Y) = ${a} \\times ${this.paren(mu)}${b ? ' ' + this.formatSign(b) : ''} = ${a * mu + b}$ ; reste la variance, où le terme constant n'intervient pas.`,
           `$Y$ est gaussienne, d'espérance $${a} \\times ${this.paren(mu)}${b ? ' ' + this.formatSign(b) : ''} = ${a * mu + b}$ et de variance $${this.paren(a)}^2 \\times ${s2} = ${a * a * s2}$.`,
@@ -7067,7 +7470,7 @@ window.MathsAdvancedGenerators = {
       'Centrer et réduire une somme de variables i.i.d.',
       `Soient $X_1, \\dots, X_{${n}}$ des variables i.i.d. d'espérance $${mu}$ et d'écart-type $${sigma}$, et $S = X_1 + \\dots + X_{${n}}$. D'après le théorème central limite, $P(S \\le ${s})$ est approximativement égale à (où $\\Phi$ est la fonction de répartition de $\\mathcal{N}(0, 1)$) :`,
       Phi(z),
-      [Phi(-z), Phi(z * m), Phi(z * sigma), Phi((z * m) / 2), Phi(z * sigma * m)],
+      [[Phi(-z), `Contrôler le signe : $${s}$ est-il au-dessus ou au-dessous de l'espérance de $S$ ?`], [Phi(z * m), 'Le centrage est juste, mais l\'écart-type d\'une somme de $n$ variables n\'est pas celui d\'une seule : il manque un facteur qui dépend de $n$.'], [Phi(z * sigma), 'Le centrage et le facteur $\\sqrt{n}$ sont justes, mais l\'écart-type $\\sigma$ de chaque variable a été oublié.'], [Phi((z * m) / 2), `L'écart $${s} - n\\mu$ vaut $${this.dec(z * sigma * m)}$ : par quel écart-type, celui de $S$, faut-il le diviser ?`], [Phi(z * sigma * m), 'La somme a été centrée, mais pas réduite : il reste à diviser par son écart-type.']],
       '$\\frac{S - n\\mu}{\\sigma\\sqrt{n}}$ suit approximativement $\\mathcal{N}(0, 1)$.',
       `Ici $n\\mu = ${n * mu}$ et $\\sigma\\sqrt{n} = ${sigma * m}$.`,
       `$P(S \\le ${s}) = P\\left(\\frac{S - ${n * mu}}{${sigma * m}} \\le \\frac{${s} - ${n * mu}}{${sigma * m}}\\right) \\approx \\Phi(${this.dec(z)})$.`);
@@ -7250,9 +7653,9 @@ window.MathsAdvancedGenerators = {
           stmt: "$\\forall x \\in \\mathbb{R}, \\exists y \\in \\mathbb{R}, x + y > 0$",
           ans: "$\\exists x \\in \\mathbb{R}, \\forall y \\in \\mathbb{R}, x + y \\le 0$",
           dists: [
-            "$\\forall x \\in \\mathbb{R}, \\forall y \\in \\mathbb{R}, x + y \\le 0$",
-            "$\\exists x \\in \\mathbb{R}, \\exists y \\in \\mathbb{R}, x + y \\le 0$",
-            "$\\exists y \\in \\mathbb{R}, \\forall x \\in \\mathbb{R}, x + y \\le 0$"
+            ["$\\forall x \\in \\mathbb{R}, \\forall y \\in \\mathbb{R}, x + y \\le 0$", "L'inégalité est bien niée, mais le premier quantificateur a été gardé : « pour tout $x$ » est faux dès qu'un seul $x$ ne convient pas."],
+            ["$\\exists x \\in \\mathbb{R}, \\exists y \\in \\mathbb{R}, x + y \\le 0$", "L'inégalité est bien niée, mais le second quantificateur a été gardé : que signifie « il n'existe aucun $y$ qui convient » ?"],
+            ["$\\exists y \\in \\mathbb{R}, \\forall x \\in \\mathbb{R}, x + y \\le 0$", "L'ordre des variables a été modifié : la négation change chaque quantificateur, mais chacun garde sa variable et sa place."]
           ],
           exp: "La négation échange $\\forall$ et $\\exists$ et inverse l'inégalité stricte en inégalité large."
         },
@@ -7260,9 +7663,9 @@ window.MathsAdvancedGenerators = {
           stmt: "$\\exists x \\in \\mathbb{R}, \\forall y \\in \\mathbb{R}, x \\le y^2$",
           ans: "$\\forall x \\in \\mathbb{R}, \\exists y \\in \\mathbb{R}, x > y^2$",
           dists: [
-            "$\\exists x \\in \\mathbb{R}, \\exists y \\in \\mathbb{R}, x > y^2$",
-            "$\\forall x \\in \\mathbb{R}, \\forall y \\in \\mathbb{R}, x > y^2$",
-            "$\\forall y \\in \\mathbb{R}, \\exists x \\in \\mathbb{R}, x \\ge y^2$"
+            ["$\\exists x \\in \\mathbb{R}, \\exists y \\in \\mathbb{R}, x > y^2$", "Le premier quantificateur a été gardé : pour nier « il existe un $x$ tel que », il faut considérer chaque $x$."],
+            ["$\\forall x \\in \\mathbb{R}, \\forall y \\in \\mathbb{R}, x > y^2$", "Le second quantificateur a été gardé : pour nier « pour tout $y$ », un seul contre-exemple suffit."],
+            ["$\\forall y \\in \\mathbb{R}, \\exists x \\in \\mathbb{R}, x \\ge y^2$", "Les variables ont changé de place, et l'inégalité $\\le$ est mal niée : le cas d'égalité ne doit pas rester."]
           ],
           exp: "$\\neg(\\exists x, \\forall y, P(x, y)) \\iff \\forall x, \\exists y, \\neg P(x, y)$ avec $\\neg(x \\le y^2) \\iff x > y^2$."
         },
@@ -7270,9 +7673,9 @@ window.MathsAdvancedGenerators = {
           stmt: "$\\forall \\varepsilon > 0, \\exists \\eta > 0, |x - x_0| < \\eta \\implies |f(x) - f(x_0)| < \\varepsilon$",
           ans: "$\\exists \\varepsilon > 0, \\forall \\eta > 0, |x - x_0| < \\eta \\text{ et } |f(x) - f(x_0)| \\ge \\varepsilon$",
           dists: [
-            "$\\exists \\varepsilon > 0, \\exists \\eta > 0, |x - x_0| \\ge \\eta \\implies |f(x) - f(x_0)| \\ge \\varepsilon$",
-            "$\\forall \\varepsilon > 0, \\forall \\eta > 0, |x - x_0| < \\eta \\text{ et } |f(x) - f(x_0)| \\ge \\varepsilon$",
-            "$\\exists \\varepsilon > 0, \\forall \\eta > 0, |x - x_0| \\ge \\eta \\text{ ou } |f(x) - f(x_0)| < \\varepsilon$"
+            ["$\\exists \\varepsilon > 0, \\exists \\eta > 0, |x - x_0| \\ge \\eta \\implies |f(x) - f(x_0)| \\ge \\varepsilon$", "Nier une implication ne donne pas une implication : quand « $P \\implies Q$ » est-elle fausse ? Le quantificateur sur $\\eta$ est aussi à revoir."],
+            ["$\\forall \\varepsilon > 0, \\forall \\eta > 0, |x - x_0| < \\eta \\text{ et } |f(x) - f(x_0)| \\ge \\varepsilon$", "L'implication est bien niée, mais le quantificateur sur $\\varepsilon$ a été gardé : un seul $\\varepsilon$ qui ne convient pas suffit."],
+            ["$\\exists \\varepsilon > 0, \\forall \\eta > 0, |x - x_0| \\ge \\eta \\text{ ou } |f(x) - f(x_0)| < \\varepsilon$", "Les quantificateurs sont justes, mais « non $P$ ou $Q$ » est l'implication elle-même, écrite autrement : ce n'est pas sa négation."]
           ],
           exp: "La négation de $P \\implies Q$ est $P \\text{ et } \\neg Q$."
         },
@@ -7280,9 +7683,9 @@ window.MathsAdvancedGenerators = {
           stmt: "$\\forall n \\in \\mathbb{N}, \\exists p \\ge n, p \\text{ est premier}$",
           ans: "$\\exists n \\in \\mathbb{N}, \\forall p \\ge n, p \\text{ n'est pas premier}$",
           dists: [
-            "$\\exists n \\in \\mathbb{N}, \\exists p \\ge n, p \\text{ n'est pas premier}$",
-            "$\\forall n \\in \\mathbb{N}, \\forall p \\ge n, p \\text{ n'est pas premier}$",
-            "$\\exists p \\in \\mathbb{N}, \\forall n \\ge p, p \\text{ est premier}$"
+            ["$\\exists n \\in \\mathbb{N}, \\exists p \\ge n, p \\text{ n'est pas premier}$", "Le second quantificateur a été gardé : pour nier « il existe un $p$ premier », un seul $p$ non premier ne suffit pas."],
+            ["$\\forall n \\in \\mathbb{N}, \\forall p \\ge n, p \\text{ n'est pas premier}$", "Le premier quantificateur a été gardé : pour nier « pour tout $n$ », un seul entier $n$ suffit."],
+            ["$\\exists p \\in \\mathbb{N}, \\forall n \\ge p, p \\text{ est premier}$", "Les variables ont été échangées et la propriété « $p$ est premier » n'a pas été niée : la négation agit aussi sur la fin de la phrase."]
           ],
           exp: "Échange des quantificateurs et négation de la proposition finale."
         },
@@ -7290,9 +7693,9 @@ window.MathsAdvancedGenerators = {
           stmt: "$\\exists M > 0, \\forall x \\in E, \\|f(x)\\| \\le M \\|x\\|$",
           ans: "$\\forall M > 0, \\exists x \\in E, \\|f(x)\\| > M \\|x\\|$",
           dists: [
-            "$\\forall M > 0, \\forall x \\in E, \\|f(x)\\| > M \\|x\\|$",
-            "$\\exists M > 0, \\exists x \\in E, \\|f(x)\\| > M \\|x\\|$",
-            "$\\forall M \\le 0, \\exists x \\in E, \\|f(x)\\| > M \\|x\\|$"
+            ["$\\forall M > 0, \\forall x \\in E, \\|f(x)\\| > M \\|x\\|$", "Le second quantificateur a été gardé : pour nier « pour tout $x$ », un seul $x$ qui ne convient pas suffit."],
+            ["$\\exists M > 0, \\exists x \\in E, \\|f(x)\\| > M \\|x\\|$", "Le premier quantificateur a été gardé : pour nier « il existe un $M$ », aucun $M$ ne doit convenir."],
+            ["$\\forall M \\le 0, \\exists x \\in E, \\|f(x)\\| > M \\|x\\|$", "La condition $M > 0$ indique où $M$ est choisi : elle ne se nie pas. Seuls les quantificateurs et la propriété finale changent."]
           ],
           exp: "Négation standard d'une assertion bornée $\\exists M, \\forall x$."
         }
@@ -7406,9 +7809,9 @@ window.MathsAdvancedGenerators = {
           `Soit l'application $f : [0 ; +\\infty[ \\to \\mathbb{R}$ définie par $f(x) = x^2 + ${c}$. L'application $f$ est-elle injective ?`,
           `Oui, car sur $[0 ; +\\infty[$, $x^2 + ${c} = x'^2 + ${c} \\implies x^2 = x'^2 \\implies x = x'$`,
           [
-            `Non, car $f(-1) = f(1)$`,
-            `Non, car $f(x) \\ge ${c}$ pour tout $x$`,
-            `Non, car la dérivée s'annule en $x = 0$`
+            [`Non, car $f(-1) = f(1)$`, "Pour comparer deux images, les deux nombres doivent appartenir à l'ensemble de départ : est-ce le cas de $-1$ ?"],
+            [`Non, car $f(x) \\ge ${c}$ pour tout $x$`, "Cette inégalité est vraie, mais elle porte sur les valeurs atteintes : elle concerne la surjectivité, pas l'injectivité."],
+            [`Non, car la dérivée s'annule en $x = 0$`, "Une dérivée nulle en un seul point n'empêche pas l'injectivité : penser à la fonction $x \\mapsto x^3$ sur $\\mathbb{R}$."]
           ],
           "Attention à l'ensemble de départ : les antécédents doivent appartenir à $[0 ; +\\infty[$ !",
           "Sur $\\mathbb{R}_+$, deux réels qui ont le même carré sont nécessairement égaux.",
@@ -7474,9 +7877,9 @@ window.MathsAdvancedGenerators = {
           "Soit l'application $f : \\mathbb{R} \\to \\mathbb{R}$ définie par $f(x) = e^x$. L'application $f$ est-elle surjective ?",
           "Non, car aucun réel négatif ou nul (par exemple $-1$) n'a d'antécédent dans $\\mathbb{R}$",
           [
-            "Oui, car pour tout réel $y > 0$, $\\ln(y)$ est un antécédent",
-            "Oui, car la fonction exponentielle est strictement croissante",
-            "Non, car $f(0) = 1 \\neq 0$"
+            ["Oui, car pour tout réel $y > 0$, $\\ln(y)$ est un antécédent", "Le calcul est juste pour $y > 0$, mais la surjectivité concerne tous les réels de l'ensemble d'arrivée, qui est ici $\\mathbb{R}$."],
+            ["Oui, car la fonction exponentielle est strictement croissante", "La stricte croissance prouve l'injectivité. Pour la surjectivité, il faut chercher quelles valeurs sont atteintes."],
+            ["Non, car $f(0) = 1 \\neq 0$", "Cette justification ne prouve rien : $x \\mapsto x + 1$ vérifie aussi $f(0) = 1$, et elle est surjective de $\\mathbb{R}$ dans $\\mathbb{R}$."]
           ],
           "Vérifie si tous les éléments de l'ensemble d'arrivée $\\mathbb{R}$ peuvent être atteints par $e^x$.",
           "Quel est le signe de $e^x$ pour n'importe quel réel $x$ ?",
@@ -7491,9 +7894,9 @@ window.MathsAdvancedGenerators = {
           `Soit l'application $f : \\mathbb{R} \\setminus \\{1\\} \\to \\mathbb{R}$ définie par $f(x) = \\frac{${a}x + ${b}}{x - 1}$. L'application $f$ est-elle surjective ?`,
           `Non, car le réel $${a}$ n'admet aucun antécédent par $f$ dans $\\mathbb{R} \\setminus \\{1\\}$`,
           [
-            "Oui, car la fonction est injective",
-            "Oui, car le numérateur ne s'annule pas en $1$",
-            "Non, car $1$ n'appartient pas à l'ensemble de départ"
+            ["Oui, car la fonction est injective", "L'injectivité assure au plus un antécédent. La surjectivité en demande au moins un, pour chaque réel de l'ensemble d'arrivée."],
+            ["Oui, car le numérateur ne s'annule pas en $1$", "Cela montre que $f$ tend vers l'infini en $1$, pas que toutes les valeurs sont atteintes : résoudre l'équation $f(x) = y$."],
+            ["Non, car $1$ n'appartient pas à l'ensemble de départ", "La surjectivité porte sur l'ensemble d'arrivée : c'est là qu'il faut chercher un réel sans antécédent."]
           ],
           `Tente de résoudre l'équation $f(x) = ${a}$ pour trouver un antécédent éventuel.`,
           `Que devient l'égalité en multipliant par $(x - 1)$ ?`,
@@ -7619,19 +8022,19 @@ window.MathsAdvancedGenerators = {
         {
           q: "Que vaut l'image réciproque de l'intersection : $f^{-1}(A \\cap B)$ ?",
           ans: "$f^{-1}(A) \\cap f^{-1}(B)$",
-          dists: ["$f^{-1}(A) \\cup f^{-1}(B)$", "$f^{-1}(A) \\setminus f^{-1}(B)$", "$\\emptyset$"],
+          dists: [["$f^{-1}(A) \\cup f^{-1}(B)$", "Un élément $x$ de cette réunion vérifie $f(x) \\in A$ ou $f(x) \\in B$ : l'énoncé demande que $f(x)$ soit dans $A \\cap B$."], ["$f^{-1}(A) \\setminus f^{-1}(B)$", "Un élément $x$ de cet ensemble vérifie $f(x) \\in A$ et $f(x) \\notin B$ : peut-il avoir son image dans $A \\cap B$ ?"], ["$\\emptyset$", "Prendre $A = B = F$ : tous les éléments de $E$ ont leur image dans $A \\cap B$. L'image réciproque n'est donc pas toujours vide."]],
           exp: "$x \\in f^{-1}(A \\cap B) \\iff f(x) \\in A \\text{ et } f(x) \\in B \\iff x \\in f^{-1}(A) \\cap f^{-1}(B)$."
         },
         {
           q: "Que vaut l'image réciproque de la réunion : $f^{-1}(A \\cup B)$ ?",
           ans: "$f^{-1}(A) \\cup f^{-1}(B)$",
-          dists: ["$f^{-1}(A) \\cap f^{-1}(B)$", "$f(A) \\cup f(B)$", "$A \\cup B$"],
+          dists: [["$f^{-1}(A) \\cap f^{-1}(B)$", "Un élément $x$ de cette intersection a son image à la fois dans $A$ et dans $B$ : c'est plus que ce que demande $f(x) \\in A \\cup B$."], ["$f(A) \\cup f(B)$", "Les parties $A$ et $B$ sont dans l'ensemble d'arrivée $F$ : leurs images directes par $f$ n'ont pas de sens ici."], ["$A \\cup B$", "$A \\cup B$ est une partie de $F$, alors qu'une image réciproque est une partie de $E$, l'ensemble de départ."]],
           exp: "$x \\in f^{-1}(A \\cup B) \\iff f(x) \\in A \\text{ ou } f(x) \\in B \\iff x \\in f^{-1}(A) \\cup f^{-1}(B)$."
         },
         {
           q: "Que vaut l'image réciproque du complémentaire : $f^{-1}(F \\setminus B)$ pour $B \\subset F$ ?",
           ans: "$E \\setminus f^{-1}(B)$",
-          dists: ["$f^{-1}(F) \\setminus B$", "$E \\cap f(B)$", "$\\emptyset$"],
+          dists: [["$f^{-1}(F) \\setminus B$", "$f^{-1}(F)$ est une partie de $E$ et $B$ une partie de $F$ : retirer $B$ n'a pas de sens, il faut rester dans $E$."], ["$E \\cap f(B)$", "$B$ est une partie de l'ensemble d'arrivée $F$ : son image directe par $f$ n'a pas de sens ici."], ["$\\emptyset$", "Prendre $B = \\emptyset$ : on obtient $f^{-1}(F)$, qui contient tous les éléments de $E$. Ce n'est donc pas toujours l'ensemble vide."]],
           exp: "$x \\in f^{-1}(F \\setminus B) \\iff f(x) \\notin B \\iff x \\notin f^{-1}(B) \\iff x \\in E \\setminus f^{-1}(B)$."
         }
       ]);
@@ -8002,9 +8405,9 @@ window.MathsAdvancedGenerators = {
           "Quelle est la dimension et un vecteur directeur de la droite $D = \\{(x, y, z) \\in \\mathbb{R}^3 \\mid x + y - z = 0 \\text{ et } 2x - y + z = 0\\}$ ?",
           "$\\dim(D) = 1$, dirigée par le vecteur $(0, 1, 1)$",
           [
-            "$\\dim(D) = 2$, engendrée par deux plans",
-            "$\\dim(D) = 1$, dirigée par $(1, 1, 1)$",
-            "$\\dim(D) = 0$, réduite au singleton $\\{(0, 0, 0)\\}$"
+            ["$\\dim(D) = 2$, engendrée par deux plans", "Deux plans vectoriels distincts se coupent en un ensemble plus petit qu'un plan : que donne la somme des deux équations ?"],
+            ["$\\dim(D) = 1$, dirigée par $(1, 1, 1)$", "Contrôle : le vecteur $(1, 1, 1)$ ne vérifie pas la seconde équation, car $2 - 1 + 1 = 2$."],
+            ["$\\dim(D) = 0$, réduite au singleton $\\{(0, 0, 0)\\}$", "Avec deux équations seulement pour trois inconnues, un système homogène a toujours des solutions non nulles."]
           ],
           "Additionne les deux équations pour éliminer $y$ et $z$ : $(x+y-z) + (2x-y+z) = 3x = 0$.",
           "En déduire $x = 0$, puis $y = z$.",
@@ -8199,9 +8602,9 @@ window.MathsAdvancedGenerators = {
           `Soit $p : \\mathbb{R}^2 \\to \\mathbb{R}^2$ définie par $p(x, y) = (x, 0)$ (projection sur l'axe $(Ox)$ parallèlement à $(Oy)$). Que vaut $p(${x}, ${y})$ et quelle relation caractérise cette projection ?`,
           `$p(${x}, ${y}) = (${x}, 0)$ et $p \\circ p = p$`,
           [
-            `$p(${x}, ${y}) = (0, ${y})$ et $p \\circ p = 0$`,
-            `$p(${x}, ${y}) = (${x}, 0)$ et $p \\circ p = \\text{Id}$`,
-            `$p(${x}, ${y}) = (${x}, ${y})$ et $p$ est bijective`
+            [`$p(${x}, ${y}) = (0, ${y})$ et $p \\circ p = 0$`, "Cette image est la projection sur l'axe $(Oy)$. Et projeter une seconde fois ne donne pas toujours le vecteur nul."],
+            [`$p(${x}, ${y}) = (${x}, 0)$ et $p \\circ p = \\text{Id}$`, "L'image est juste, mais appliquer $p$ une seconde fois ne permet pas de retrouver la coordonnée $y$, qui a été perdue."],
+            [`$p(${x}, ${y}) = (${x}, ${y})$ et $p$ est bijective`, "Seuls les points de l'axe $(Ox)$ sont leur propre image. Et tous les points d'une même verticale ont la même image : $p$ est-elle injective ?"]
           ],
           "La projection sur l'axe des abscisses annule la coordonnée $y$ et conserve $x$.",
           "Calculer $p(p(x, y)) = p(x, 0) = (x, 0) = p(x, y)$ prouve l'idempotence $p^2 = p$.",
@@ -8214,9 +8617,9 @@ window.MathsAdvancedGenerators = {
           "Parmi les applications suivantes de $\\mathbb{R}^2$ dans $\\mathbb{R}$, laquelle n'est pas linéaire ?",
           "$f(x, y) = 2x - 3y + 1$",
           [
-            "$g(x, y) = 3x - 5y$",
-            "$h(x, y) = -x + 4y$",
-            "$k(x, y) = 7x$"
+            ["$g(x, y) = 3x - 5y$", "$g$ est une combinaison de $x$ et de $y$, sans constante ni produit : elle est linéaire. L'application cherchée ne l'est pas."],
+            ["$h(x, y) = -x + 4y$", "$h$ est une combinaison de $x$ et de $y$, sans constante ni produit : un coefficient négatif n'empêche pas la linéarité."],
+            ["$k(x, y) = 7x$", "L'absence de $y$ n'empêche pas la linéarité : son coefficient est simplement $0$. Que vaut $k$ en $(0, 0)$ ?"]
           ],
           "Pour toute application linéaire, l'image du vecteur nul est le vecteur nul ($f(0_E) = 0_F$).",
           "Calcule l'image de $(0, 0)$ par chacune de ces applications.",
@@ -8342,9 +8745,9 @@ window.MathsAdvancedGenerators = {
           `Dans l'espace $\\mathbb{R}_{${deg}}[X]$ muni de la base canonique $${baseCan}$, quelle est la taille et la nature de la matrice représentative de l'opérateur de dérivation $D : P \\mapsto P'$ ?`,
           `Taille $${dimPoly} \\times ${dimPoly}$, triangulaire supérieure stricte (nilpotente)`,
           [
-            `Taille $${deg} \\times ${deg}$, inversible`,
-            `Taille $${dimPoly} \\times ${dimPoly}$, diagonale`,
-            `Taille $${deg} \\times ${dimPoly}$, triangulaire inférieure`
+            [`Taille $${deg} \\times ${deg}$, inversible`, "Compte les vecteurs de la base canonique. Et comme $D(1) = 0$, cette matrice peut-elle être inversible ?"],
+            [`Taille $${dimPoly} \\times ${dimPoly}$, diagonale`, "Une matrice diagonale demanderait que $D(X)$ soit un multiple de $X$. Que vaut $D(X)$ ?"],
+            [`Taille $${deg} \\times ${dimPoly}$, triangulaire inférieure`, "$D$ est ici un endomorphisme : l'espace est le même au départ et à l'arrivée. Écris aussi les coordonnées de $D(X)$ en colonne."]
           ],
           `La dimension de $\\mathbb{R}_n[X]$ est $n + 1$.`,
           `Comme $\\deg(P') < \\deg(P)$, la dérivation abaisse le degré d'au moins 1, d'où la nilpotence.`,
@@ -8421,9 +8824,9 @@ window.MathsAdvancedGenerators = {
           "Soient $f, g \\in \\mathcal{L}(E)$ deux endomorphismes ayant pour matrices respectives $A$ et $B$ dans une base $\\mathcal{B}$. Quelle est la matrice de la composée $g \\circ f$ dans cette base ?",
           "$\\text{Mat}_{\\mathcal{B}}(g \\circ f) = B \\times A$",
           [
-            "$\\text{Mat}_{\\mathcal{B}}(g \\circ f) = A \\times B$",
-            "$\\text{Mat}_{\\mathcal{B}}(g \\circ f) = A + B$",
-            "$\\text{Mat}_{\\mathcal{B}}(g \\circ f) = {}^t A \\times B$"
+            ["$\\text{Mat}_{\\mathcal{B}}(g \\circ f) = A \\times B$", "Ce produit correspond à $f \\circ g$ : dans $g \\circ f$, quelle application agit en premier sur le vecteur colonne ?"],
+            ["$\\text{Mat}_{\\mathcal{B}}(g \\circ f) = A + B$", "La somme des matrices correspond à l'application $f + g$ : la composition se traduit par une autre opération."],
+            ["$\\text{Mat}_{\\mathcal{B}}(g \\circ f) = {}^t A \\times B$", "La transposition n'intervient pas dans une composition : elle sert, par exemple, pour les produits scalaires."]
           ],
           "Attention à l'ordre d'application : pour tout vecteur $x$, $(g \\circ f)(x) = g(f(x))$.",
           "En écriture matricielle : $Y = B(AX) = (BA)X$.",
@@ -8456,9 +8859,9 @@ window.MathsAdvancedGenerators = {
           "Soit $s \\in \\mathcal{L}(E)$. Quelle relation algébrique caractérise une symétrie vectorielle, et quelle est la décomposition associée de $E$ ?",
           "$s^2 = \\text{Id}_E$ et $E = \\text{Ker}(s - \\text{Id}) \\oplus \\text{Ker}(s + \\text{Id})$",
           [
-            "$s^2 = -\\text{Id}_E$ et $E = \\text{Ker}(s) \\oplus \\text{Im}(s)$",
-            "$s^2 = s$ et $E = \\text{Ker}(s) \\oplus \\text{Im}(s)$",
-            "$s = -s$ et $\\text{Ker}(s) = E$"
+            ["$s^2 = -\\text{Id}_E$ et $E = \\text{Ker}(s) \\oplus \\text{Im}(s)$", "Tester avec un vecteur $x \\neq 0$ laissé fixe par la symétrie : $s(s(x))$ vaut-il $-x$ ?"],
+            ["$s^2 = s$ et $E = \\text{Ker}(s) \\oplus \\text{Im}(s)$", "C'est la caractérisation d'un projecteur. Une symétrie est bijective : son noyau est réduit au vecteur nul."],
+            ["$s = -s$ et $\\text{Ker}(s) = E$", "L'égalité $s = -s$ donne $2s = 0$ : seule l'application nulle la vérifie."]
           ],
           "Une symétrie est une involution : $s \\circ s = \\text{Id}_E$.",
           "Décompose $x = \\frac{x + s(x)}{2} + \\frac{x - s(x)}{2}$.",
@@ -8471,9 +8874,9 @@ window.MathsAdvancedGenerators = {
           "Soit $E$ un espace vectoriel de dimension FINIE $n$, et $f \\in \\mathcal{L}(E)$ un endomorphisme. Laquelle des équivalences est TOUJOURS vraie ?",
           "$f \\text{ est injectif} \\iff f \\text{ est surjectif} \\iff f \\text{ est bijectif}$",
           [
-            "$f \\text{ injectif} \\implies f = \\text{Id}_E$",
-            "L'équivalence entre injectivité et surjectivité reste vraie même en dimension infinie",
-            "$f \\text{ surjectif} \\implies \\text{Ker}(f) = E$"
+            ["$f \\text{ injectif} \\implies f = \\text{Id}_E$", "Contre-exemple : si $E \\neq \\{0\\}$, l'application $x \\mapsto 2x$ est injective et n'est pas l'identité."],
+            ["L'équivalence entre injectivité et surjectivité reste vraie même en dimension infinie", "Contre-exemple : sur $\\mathbb{R}[X]$, la dérivation est surjective, mais tous les polynômes constants ont la même image."],
+            ["$f \\text{ surjectif} \\implies \\text{Ker}(f) = E$", "$\\text{Ker}(f) = E$ signifie que $f$ est l'application nulle : est-elle surjective quand $E \\neq \\{0\\}$ ?"]
           ],
           "Utilise le théorème du rang : $\\dim(E) = \\dim(\\text{Ker} f) + \\text{rg}(f)$.",
           "Si $\\text{Ker}(f) = \\{0\\}$, alors $\\text{rg}(f) = \\dim(E)$, donc $f$ est surjectif.",
@@ -9030,9 +9433,9 @@ window.MathsAdvancedGenerators = {
             setStr: "\\left\\{ \\frac{1}{n} - \\frac{1}{m} \\;\\middle|\\; n, m \\in \\mathbb{N}^* \\right\\}",
             ans: "$\\sup(A) = 1$ (pas de max) et $\\inf(A) = -1$ (pas de min)",
             distractors: [
-              "$\\sup(A) = 1$ et $\\max(A) = 1$, $\\inf(A) = -1$ et $\\min(A) = -1$",
-              "$\\sup(A) = 0$ et $\\inf(A) = 0$",
-              "$\\sup(A) = +\\infty$ et $\\inf(A) = -\\infty$"
+              ["$\\sup(A) = 1$ et $\\max(A) = 1$, $\\inf(A) = -1$ et $\\min(A) = -1$", "Les bornes sont justes. Sont-elles atteintes ? Il faudrait par exemple $\\frac{1}{n} - \\frac{1}{m} = 1$, avec $\\frac{1}{m} > 0$."],
+              ["$\\sup(A) = 0$ et $\\inf(A) = 0$", "$0$ est la valeur obtenue quand $n = m$. Mais $n = 1$ et $m = 2$ donnent $\\frac{1}{2}$ : $0$ n'est pas un majorant."],
+              ["$\\sup(A) = +\\infty$ et $\\inf(A) = -\\infty$", "$\\frac{1}{n}$ et $\\frac{1}{m}$ sont tous deux compris entre $0$ et $1$ : leur différence est donc bornée."]
             ],
             hint1: "Pour maximiser la différence, rends $1/n$ le plus grand possible et $1/m$ le plus petit possible.",
             hint2: "Prends $n=1$ et fais tendre $m \\to +\\infty$ : $1 - 1/m \\to 1$. Mais $1/m > 0$, donc $1 - 1/m < 1$.",
@@ -9042,9 +9445,9 @@ window.MathsAdvancedGenerators = {
             setStr: "\\left\\{ \\frac{n - m}{n + m} \\;\\middle|\\; n, m \\in \\mathbb{N}^* \\right\\}",
             ans: "$\\sup(A) = 1$ (pas de max) et $\\inf(A) = -1$ (pas de min)",
             distractors: [
-              "$\\sup(A) = 1 = \\max(A)$ et $\\inf(A) = -1 = \\min(A)$",
-              "$\\sup(A) = 0$ et $\\inf(A) = 0$",
-              "$\\sup(A) = +\\infty$ et $\\inf(A) = -\\infty$"
+              ["$\\sup(A) = 1 = \\max(A)$ et $\\inf(A) = -1 = \\min(A)$", "Les bornes sont justes. Sont-elles atteintes ? Il faudrait par exemple $n - m = n + m$, avec $m \\geq 1$."],
+              ["$\\sup(A) = 0$ et $\\inf(A) = 0$", "$0$ est la valeur obtenue quand $n = m$. Mais $n = 2$ et $m = 1$ donnent $\\frac{1}{3}$ : $0$ n'est pas un majorant."],
+              ["$\\sup(A) = +\\infty$ et $\\inf(A) = -\\infty$", "Le numérateur peut être grand, mais on a toujours $|n - m| < n + m$ : le quotient est donc borné."]
             ],
             hint1: "Écris $\\frac{n - m}{n + m} = \\frac{n + m - 2m}{n + m} = 1 - \\frac{2m}{n + m}$.",
             hint2: "Pour tout $n, m \\ge 1$, $-1 < \\frac{n-m}{n+m} < 1$. Prends $m=1$ et $n \\to +\\infty$.",
@@ -9054,9 +9457,9 @@ window.MathsAdvancedGenerators = {
             setStr: "\\left\\{ \\frac{1}{n} + \\frac{1}{m} \\;\\middle|\\; n, m \\in \\mathbb{N}^* \\right\\}",
             ans: "$\\sup(A) = 2 = \\max(A)$ et $\\inf(A) = 0$ (pas de min)",
             distractors: [
-              "$\\sup(A) = 2$ (pas de max) et $\\inf(A) = 0$ (pas de min)",
-              "$\\sup(A) = 1$ et $\\inf(A) = 0$",
-              "$\\sup(A) = +\\infty$ et $\\inf(A) = 0$"
+              ["$\\sup(A) = 2$ (pas de max) et $\\inf(A) = 0$ (pas de min)", "Les bornes sont justes. Pour savoir si $2$ est atteint, calculer la valeur obtenue pour $n = m = 1$."],
+              ["$\\sup(A) = 1$ et $\\inf(A) = 0$", "$1$ est la plus grande valeur de $\\frac{1}{n}$ seul. Quelle est la valeur de la somme pour $n = m = 1$ ?"],
+              ["$\\sup(A) = +\\infty$ et $\\inf(A) = 0$", "$\\frac{1}{n}$ et $\\frac{1}{m}$ sont tous deux inférieurs ou égaux à $1$ : leur somme est donc majorée."]
             ],
             hint1: "La somme $1/n + 1/m$ est maximale lorsque chaque terme est maximal.",
             hint2: "Pour $n=1$ et $m=1$, la valeur $1/1 + 1/1 = 2$ est atteinte.",
@@ -9231,7 +9634,7 @@ window.MathsAdvancedGenerators = {
     const row = (co) => [...co, co.reduce((s, c, k) => s + c * sol[k], 0)];
     const sys = (rows) => `\\begin{cases} ${rows.map(eq).join(' \\\\ ')} \\end{cases}`;
     const ans = (v) => `$(x ; y ; z) = (${v.join(' ; ')})$`;
-    const dist = [ans([sol[1], sol[0], sol[2]]), ans([sol[0], sol[1], -sol[2]]), ans([sol[0], -sol[1], sol[2]]), ans([sol[2], sol[1], sol[0]]), ans([sol[0] + 1, sol[1], sol[2]])];
+    const dist = (rows) => [[sol[1], sol[0], sol[2]], [sol[0], sol[1], -sol[2]], [sol[0], -sol[1], sol[2]], [sol[2], sol[1], sol[0]], [sol[0] + 1, sol[1], sol[2]]].map((v) => { const val = (r) => r[0] * v[0] + r[1] * v[1] + r[2] * v[2]; const i = rows.findIndex((r) => val(r) !== r[3]); return [ans(v), i < 0 ? '' : `Contrôle : en reportant ce triplet dans la ${['première', 'deuxième', 'troisième'][i]} équation, on trouve $${val(rows[i])}$ au premier membre, et non $${rows[i][3]}$.`]; });
     const inst = 'Saisir la solution (x ; y ; z), par exemple (2;-1;0).';
     if (tier === 2) {
       const a = this.randInt(-3, 3); const b = this.randNonZero(-3, 3);
@@ -9245,7 +9648,7 @@ window.MathsAdvancedGenerators = {
         'L1-MAT', 2, "Résolution d'un système échelonné (remontée)",
         'Résoudre un système linéaire triangulaire par remontée des pivots',
         `Résoudre dans $\\mathbb{R}^3$ le système échelonné : $${sys(rows)}$`,
-        ans(sol), dist,
+        ans(sol), dist(rows),
         'Le système est déjà échelonné : commence par la dernière équation, qui ne contient que $z$.',
         'Reporte la valeur de $z$ dans la deuxième équation pour obtenir $y$, puis $y$ et $z$ dans la première pour obtenir $x$.',
         `1. $${this.coefStr(p3, 'z')} = ${rows[2][3]}$ donne $z = ${z}$.\n2. ${p2 === 1 ? `$y = ${eqv(this.poly([[rows[1][3], ''], [-d * z, '']]), y)}$.` : `$${this.coefStr(p2, 'y')} = ${eqv(this.poly([[rows[1][3], ''], [-d * z, '']]), p2 * y)}$ donne $y = ${y}$.`}\n3. $x = ${eqv(this.poly([[rows[0][3], ''], [-a * y, ''], [-b * z, '']]), x)}$.\nLa solution est $(x ; y ; z) = (${sol.join(' ; ')})$ (on vérifie dans chaque équation).`
@@ -9274,7 +9677,7 @@ window.MathsAdvancedGenerators = {
       'L1-MAT', 3, 'Résolution d\'un système par le pivot de Gauss',
       'Résoudre un système linéaire par la méthode du pivot de Gauss',
       `Résoudre dans $\\mathbb{R}^3$, par la méthode du pivot de Gauss, le système : $${sys(rows)}$`,
-      ans(sol), dist,
+      ans(sol), dist(rows),
       'Utilise la première équation (coefficient $1$ devant $x$) pour éliminer $x$ des deux autres.',
       'Élimine ensuite $y$ de la troisième équation à l\'aide de la deuxième, puis remonte le système triangulaire obtenu.',
       `${ops1 || 'Les équations 2 et 3 ne contiennent pas $x$'}${swap} donnent $${sys([r2, r3])}$. Puis ${op2} : $${eq(r3b)}$. Le système est échelonné ; en remontant, $z = ${sol[2]}$, $y = ${sol[1]}$ et $x = ${sol[0]}$. La solution est $(x ; y ; z) = (${sol.join(' ; ')})$.`
@@ -9540,7 +9943,7 @@ window.MathsAdvancedGenerators = {
       'Calculer réunion, intersection et différence',
       `${setup} Déterminer $${op.t}$.`,
       S(op.v),
-      [UAB, IAB, minus(A, B), minus(B, A), CA, CB, E].map(S),
+      [[UAB, `C'est $A \\cup B$, les éléments qui sont dans $A$ ou dans $B$ : l'opération demandée, $${op.t}$, en garde moins.`], [IAB, `C'est $A \\cap B$, l'ensemble des éléments communs à $A$ et à $B$ : relire l'opération demandée, $${op.t}$.`], [minus(A, B), `C'est $A \\setminus B$, les éléments de $A$ qui ne sont pas dans $B$ : relire l'opération demandée, $${op.t}$.`], [minus(B, A), `C'est $B \\setminus A$, les éléments de $B$ qui ne sont pas dans $A$ : relire l'opération demandée, $${op.t}$.`], [CA, `C'est le complémentaire de $A$ dans $E$ : relire l'opération demandée, $${op.t}$, où $A$ et $B$ interviennent tous deux.`], [CB, `C'est le complémentaire de $B$ dans $E$ : relire l'opération demandée, $${op.t}$, où $A$ et $B$ interviennent tous deux.`], [E, `C'est $E$ tout entier : chacun de ses éléments vérifie-t-il la condition qui définit $${op.t}$ ?`]].map(([Z, m]) => [S(Z), m]),
       `Reviens à la définition de $${op.t}$ avec les connecteurs « et », « ou », « non ».`,
       `Passe en revue les éléments de $E$ : on cherche ${op.d}.`,
       `Par définition, $${op.t}$ est formé par ${op.d}, donc $${op.t} = ${tex(op.v)}$.`
@@ -9752,7 +10155,7 @@ window.MathsAdvancedGenerators = {
           'Distinguer plus grand élément et plus grand entier',
           `On munit $\\mathbb{N}^{\\ast}$ de la relation d'ordre « divise ». Quel est le plus grand élément de la partie $A = ${tex(A)}$ ?`,
           isG ? PG(M) : NONE,
-          isG ? [...A.filter((a) => a !== M).map(PG), NONE] : A.map(PG),
+          isG ? [...A.filter((a) => a !== M).map((a) => [PG(a), `Tous les éléments de $A$ devraient diviser $${a}$ : est-ce possible pour ceux qui sont plus grands que lui ?`]), [NONE, 'Un des éléments de $A$ est-il un multiple de tous les autres ? Tester le plus grand entier de $A$.']] : A.map((a) => [PG(a), a === M ? `C'est le plus grand entier de $A$ au sens usuel. Mais tous les éléments de $A$ divisent-ils $${a}$ ?` : `Tous les éléments de $A$ devraient diviser $${a}$ : est-ce possible pour ceux qui sont plus grands que lui ?`]),
           'Pour cet ordre, le plus grand élément de $A$ est un élément de $A$ multiple de tous les autres.',
           'Repère le plus grand entier de $A$ au sens usuel : c\'est le seul candidat possible. Tout élément de $A$ le divise-t-il ?',
           isG
@@ -9835,7 +10238,7 @@ window.MathsAdvancedGenerators = {
       "Identifier réunion et intersection comme bornes dans $(\\mathcal{P}(E), \\subset)$",
       `Dans $E = \\{1, \\dots, ${n}\\}$, on munit $\\mathcal{P}(E)$ de l'inclusion. Soient $X = ${S(X).slice(1, -1)}$ et $Y = ${S(Y).slice(1, -1)}$. Déterminer la borne ${isSup ? 'supérieure' : 'inférieure'} de $\\{X, Y\\}$.`,
       S(ans),
-      [isSup ? I : U, X, Y, E, []].map(S),
+      [isSup ? [I, 'C\'est $X \\cap Y$ : cette partie contient-elle tous les éléments de $X$ et tous ceux de $Y$ ?'] : [U, 'C\'est $X \\cup Y$ : cette partie est-elle contenue dans $X$ et dans $Y$ ?'], [X, isSup ? 'C\'est $X$, qui ne contient pas tous les éléments de $Y$ : ce n\'est donc pas un majorant de $\\{X, Y\\}$.' : 'C\'est $X$, qui n\'est pas contenu dans $Y$ : ce n\'est donc pas un minorant de $\\{X, Y\\}$.'], [Y, isSup ? 'C\'est $Y$, qui ne contient pas tous les éléments de $X$ : ce n\'est donc pas un majorant de $\\{X, Y\\}$.' : 'C\'est $Y$, qui n\'est pas contenu dans $X$ : ce n\'est donc pas un minorant de $\\{X, Y\\}$.'], [E, isSup ? '$E$ contient bien $X$ et $Y$, mais une partie plus petite convient aussi : la borne supérieure est le plus petit des majorants.' : '$E$ n\'est contenu ni dans $X$ ni dans $Y$ : ce n\'est donc pas un minorant de $\\{X, Y\\}$.'], [[], isSup ? 'L\'ensemble vide est contenu dans $X$ et dans $Y$ : c\'est un minorant, pas un majorant.' : 'L\'ensemble vide est bien un minorant, mais une partie plus grande convient aussi : la borne inférieure est le plus grand des minorants.']].map(([Z, m]) => [S(Z), m]),
       isSup ? 'Un majorant de $\\{X, Y\\}$ est une partie contenant $X$ et $Y$.' : 'Un minorant de $\\{X, Y\\}$ est une partie contenue dans $X$ et dans $Y$.',
       isSup ? 'Quelle est la plus petite partie contenant à la fois $X$ et $Y$ ?' : 'Quelle est la plus grande partie contenue à la fois dans $X$ et dans $Y$ ?',
       isSup
@@ -9857,7 +10260,7 @@ window.MathsAdvancedGenerators = {
       'Démontrer la bijectivité en résolvant $y = f(x)$ et expliciter la réciproque',
       `On admet que $f : ${dom(-d)} \\to ${dom(a)}$, $f(x) = ${f}$, est bijective. Déterminer sa bijection réciproque $f^{-1}$.`,
       inv(-d, b, -a),
-      [inv(d, -b, -a), inv(-d, b, a), inv(a, b, d), inv(-d, -b, -a), inv(1, -b, -a)],
+      [[inv(d, -b, -a), 'Le dénominateur est juste, mais tout le numérateur a le signe opposé : reprendre le regroupement des termes en $x$ dans un seul membre.'], [inv(-d, b, a), `Contrôler le dénominateur : il doit s'annuler pour la valeur que $f$ n'atteint pas, $${a}$.`], [inv(a, b, d), 'C\'est $f$ elle-même, avec $y$ à la place de $x$ : il faut résoudre $y = f(x)$ pour exprimer $x$ en fonction de $y$.'], [inv(-d, -b, -a), 'Le dénominateur et le terme en $y$ sont justes : contrôler le signe du terme constant du numérateur.'], [inv(1, -b, -a), 'Contrôler le numérateur : développer $y$ fois le dénominateur de $f$, regrouper les termes en $x$ dans un membre, puis relire ce qui reste dans l\'autre.']],
       `Pour $y \\neq ${a}$, résous l'équation $y = f(x)$ d'inconnue $x \\neq ${-d}$.`,
       `Multiplie par $${this.poly([[1, 'x'], [d, '']])}$ puis regroupe les termes en $x$ : $x(y ${a < 0 ? '+' : '-'} ${Math.abs(a)}) = \\dots$`,
       `Pour $y \\neq ${a}$ : $${d === 0 ? 'yx' : `y(${this.poly([[1, 'x'], [d, '']])})`} = ${this.poly([[a, 'x'], [b, '']])} \\iff x(${this.poly([[1, 'y'], [-a, '']])}) = ${this.poly([[-d, 'y'], [b, '']])} \\iff x = \\dfrac{${this.poly([[-d, 'y'], [b, '']])}}{${this.poly([[1, 'y'], [-a, '']])}}$. Cette solution est unique et différente de $${-d}$ (sinon on aurait $${a * d - b} = 0$) : tout $y$ de $${dom(a)}$ a exactement un antécédent, donc ${inv(-d, b, -a)}.`
@@ -10077,7 +10480,7 @@ window.MathsAdvancedGenerators = {
       'Utiliser qu\'un sous-espace vectoriel contient le vecteur nul',
       `Pour $m \\in \\mathbb{R}$, on pose $F_m = \\{(x, y, z) \\in \\mathbb{R}^3 \\mid ${lin} = ${rhs}\\}$. Pour quelle valeur de $m$ l'ensemble $F_m$ est-il un sous-espace vectoriel de $\\mathbb{R}^3$ ?`,
       M(ans),
-      [M(this.frac(e, k)), M(this.frac(-k, e)), M(String(-e)), M('0')],
+      [[M(this.frac(e, k)), `Contrôler le signe : pour cette valeur de $m$, le second membre $${rhs}$ est-il nul ?`], [M(this.frac(-k, e)), 'La fraction est inversée : reprendre la dernière division, par le coefficient de $m$.'], [M(String(-e)), `Il reste à diviser par $${k}$, le coefficient de $m$ dans le second membre.`], [M('0'), `Pour $m = 0$, le second membre vaut $${e}$ : le vecteur nul vérifie-t-il alors l'équation ?`]],
       'Un sous-espace vectoriel contient toujours le vecteur nul.',
       'Remplace $(x, y, z)$ par $(0, 0, 0)$ dans l\'équation.',
       `Si $F_m$ est un sous-espace, $(0, 0, 0) \\in F_m$, d'où $${rhs} = 0$, soit $m = ${ans}$. Réciproquement, pour cette valeur, $F_m$ est le noyau de la forme linéaire non nulle $(x, y, z) \\mapsto ${lin}$ : c'est bien un sous-espace (un plan vectoriel).`
@@ -10283,8 +10686,16 @@ window.MathsAdvancedGenerators = {
         'Résoudre $f(u) = 0$ et appliquer le théorème du rang',
         `Soit $f \\in \\mathcal{L}(\\mathbb{R}^2)$ définie par $${fstr}$. Que peut-on dire de $\\text{Ker}(f)$ et de $f$ ?`,
         ans,
-        sing ? [iso, K(wrongKer), K(norm([a, b])), `$\\text{Ker}(f) = \\text{Vect}(${vec(ker)})$ : $f$ est surjective mais pas injective`]
-          : [K(ker), K(norm([a, b])), '$\\text{Ker}(f) = \\{(0, 0)\\}$ : $f$ est injective mais pas surjective'],
+        sing ? [
+          [iso, "Un automorphisme a une matrice de déterminant non nul. Calcule ce déterminant."],
+          [K(wrongKer), "Calcule l'image par $f$ du vecteur proposé : obtiens-tu $(0, 0)$ ? Vérifie les signes."],
+          [K(norm([a, b])), "Ce vecteur reprend les coefficients d'une équation du noyau. Calcule son image par $f$ : obtiens-tu $(0, 0)$ ?"],
+          [`$\\text{Ker}(f) = \\text{Vect}(${vec(ker)})$ : $f$ est surjective mais pas injective`, "Le noyau est juste. D'après le théorème du rang, quelle est la dimension de l'image ?"]
+        ] : [
+          [K(ker), "Le vecteur proposé annule la première composante de $f$. Annule-t-il aussi la seconde ?"],
+          [K(norm([a, b])), "Ce vecteur reprend les coefficients de la première composante. Calcule son image par $f$ : obtiens-tu $(0, 0)$ ?"],
+          ['$\\text{Ker}(f) = \\{(0, 0)\\}$ : $f$ est injective mais pas surjective', "Le noyau est juste. D'après le théorème du rang, quelle est la dimension de l'image ?"]
+        ],
         `Calcule le déterminant de la matrice $\\begin{pmatrix} ${a} & ${b} \\\\ ${c} & ${d} \\end{pmatrix}$ de $f$ dans la base canonique.`,
         'En dimension finie, un endomorphisme injectif est bijectif (théorème du rang).',
         sing
@@ -10309,7 +10720,12 @@ window.MathsAdvancedGenerators = {
         'Résoudre le système homogène et en déduire le rang',
         `Soit $f : \\mathbb{R}^3 \\to \\mathbb{R}^2$ définie par $f(x, y, z) = (${comp(r1, V)}, \\, ${comp(r2, V)})$. Déterminer $\\text{Ker}(f)$ et la nature de $f$.`,
         K(ker, good),
-        [K(ker, "$f$ est injective mais pas surjective"), K(alt, good), '$\\text{Ker}(f) = \\{(0, 0, 0)\\}$ : $f$ est injective', K(alt, "$f$ n'est ni injective ni surjective (rang 1)")],
+        [
+          [K(ker, "$f$ est injective mais pas surjective"), "Le noyau est juste, mais il contient des vecteurs non nuls : $f$ peut-elle être injective ?"],
+          [K(alt, good), "Calcule l'image par $f$ du vecteur proposé : ses deux composantes sont-elles nulles ?"],
+          ['$\\text{Ker}(f) = \\{(0, 0, 0)\\}$ : $f$ est injective', "Le système a trois inconnues et seulement deux équations : la solution nulle peut-elle être la seule ?"],
+          [K(alt, "$f$ n'est ni injective ni surjective (rang 1)"), "Un rang égal à $1$ demanderait que les deux composantes de $f$ soient proportionnelles. Est-ce le cas ?"]
+        ],
         'Résous le système de deux équations à trois inconnues.',
         'Par le théorème du rang, $\\text{rg}(f) = 3 - \\dim \\text{Ker}(f)$.',
         `Les deux lignes ne sont pas proportionnelles : le système est de rang 2 et ses solutions forment une droite. On vérifie que $${vec(ker)}$ est solution : $${r1.map((c, i) => [c, ker[i]]).filter(([c, k]) => c && k).map(([c, k]) => `${this.paren(c)} \\times ${this.paren(k)}`).join(' + ') || '0'} = 0$ et $${r2.map((c, i) => [c, ker[i]]).filter(([c, k]) => c && k).map(([c, k]) => `${this.paren(c)} \\times ${this.paren(k)}`).join(' + ') || '0'} = 0$. Donc $\\text{Ker}(f) = \\text{Vect}(${vec(ker)})$, $f$ n'est pas injective, et $\\text{rg}(f) = 3 - 1 = 2 = \\dim \\mathbb{R}^2$ : $f$ est surjective.`
@@ -10407,10 +10823,10 @@ window.MathsAdvancedGenerators = {
       `Soit $f \\in \\mathcal{L}(\\mathbb{R}^{${n}}, \\mathbb{R}^{${m}})$ de rang $${r}$. ${askInj ? 'Que vaut la dimension du noyau, et' : 'Quelle est la dimension du noyau, et'} $f$ est-elle injective ou surjective ?`,
       A,
       [
-        `$\\dim \\text{Ker}(f) = ${m - r === n - r ? n - r + 1 : m - r}$ ; $f$ ${injective ? 'est injective' : "n'est pas injective"} et ${surjective ? 'est surjective' : "n'est pas surjective"}`,
-        `$\\dim \\text{Ker}(f) = ${n - r}$ ; $f$ ${injective ? "n'est pas injective" : 'est injective'} et ${surjective ? 'est surjective' : "n'est pas surjective"}`,
-        `$\\dim \\text{Ker}(f) = ${n - r}$ ; $f$ ${injective ? 'est injective' : "n'est pas injective"} et ${surjective ? "n'est pas surjective" : 'est surjective'}`,
-        `$\\dim \\text{Ker}(f) = ${r}$ ; $f$ est bijective`
+        [`$\\dim \\text{Ker}(f) = ${m - r === n - r ? n - r + 1 : m - r}$ ; $f$ ${injective ? 'est injective' : "n'est pas injective"} et ${surjective ? 'est surjective' : "n'est pas surjective"}`, m === n ? `Contrôler la première valeur : la dimension du noyau et le rang doivent avoir pour somme $${n}$.` : `Le rang a été retiré de $${m}$, la dimension de l'espace d'arrivée : le théorème du rang porte sur l'espace de départ.`],
+        [`$\\dim \\text{Ker}(f) = ${n - r}$ ; $f$ ${injective ? "n'est pas injective" : 'est injective'} et ${surjective ? 'est surjective' : "n'est pas surjective"}`, `La dimension du noyau est juste. Que dit-elle de l'injectivité ? Une application linéaire est injective quand son noyau est réduit au vecteur nul.`],
+        [`$\\dim \\text{Ker}(f) = ${n - r}$ ; $f$ ${injective ? 'est injective' : "n'est pas injective"} et ${surjective ? "n'est pas surjective" : 'est surjective'}`, `La dimension du noyau est juste. Pour la surjectivité, comparer le rang à la dimension de l'espace d'arrivée.`],
+        [`$\\dim \\text{Ker}(f) = ${r}$ ; $f$ est bijective`, `Ces deux affirmations se contredisent : une application bijective a un noyau réduit au vecteur nul, donc de dimension $0$. Et $${r}$ est le rang de $f$.`]
       ],
       '$\\dim \\mathbb{R}^{' + n + '} = \\dim \\text{Ker}(f) + \\text{rg}(f)$.',
       `$f$ est injective ssi $\\text{rg}(f) = ${n}$ ; surjective ssi $\\text{rg}(f) = ${m}$.`,
@@ -10448,7 +10864,7 @@ window.MathsAdvancedGenerators = {
       'Manipuler les quantificateurs universel et existentiel',
       `Quelle est la négation logique exacte de l'assertion : « ${stmt} » ?`,
       ans,
-      [S(sw(q1), sw(q2), op, false), S(q1, q2, neg[op], false), S(sw(q1), sw(q2), bad[op], false), ...(q1 !== q2 ? [S(sw(q2), sw(q1), neg[op], true)] : [S(q1, sw(q2), neg[op], false)])],
+      [[S(sw(q1), sw(q2), op, false), 'Les quantificateurs sont justes, mais la propriété finale n\'a pas été niée : l\'inégalité est la même que dans l\'énoncé.'], [S(q1, q2, neg[op], false), 'L\'inégalité est bien niée, mais les quantificateurs sont ceux de l\'énoncé : la négation agit aussi sur eux.'], [S(sw(q1), sw(q2), bad[op], false), 'Les quantificateurs sont justes. Pour l\'inégalité, examiner le cas d\'égalité : il doit figurer dans l\'énoncé ou dans sa négation, jamais dans les deux.'], ...(q1 !== q2 ? [[S(sw(q2), sw(q1), neg[op], true), 'L\'inégalité est bien niée, mais l\'ordre des variables a changé : chaque variable doit garder sa place, seul son quantificateur change.']] : [[S(q1, sw(q2), neg[op], false), 'L\'inégalité et le second quantificateur sont justes, mais le premier quantificateur est resté celui de l\'énoncé.']])],
       'La négation échange $\\forall$ et $\\exists$, sans changer l\'ordre des variables, puis nie la propriété finale.',
       `La négation de « $A ${op} B$ » est « $A ${neg[op]} B$ ».`,
       `On échange chaque quantificateur (dans le même ordre) et on nie l'inégalité : la négation est ${ans}. Attention : la négation d'une inégalité ${op === '<' || op === '>' ? 'stricte est une inégalité large' : 'large est une inégalité stricte'}.`
@@ -10504,7 +10920,7 @@ window.MathsAdvancedGenerators = {
         'Utiliser la caractérisation $f(x) = f(y)$ d\'une relation d\'équivalence',
         `Sur $\\mathbb{R}^2$, on pose $(x, y) \\mathcal{R} (x', y') \\iff x + y = x' + y'$. Lequel de ces points appartient à la classe de $(${a}, ${b})$ ?`,
         P(a + t, b - t),
-        [P(a + t, b + t), P(b + 1, a + 1), P(a - t, b - t), P(-a, -b === b ? b + 1 : -b)].filter((x) => { const m = x.match(/-?\d+/g).map(Number); return m[0] + m[1] !== s; }),
+        [[P(a + t, b + t), `Les deux coordonnées ont varié du même nombre, dans le même sens : la somme $x + y$ reste-t-elle la même ?`], [P(b + 1, a + 1), `Échanger les coordonnées ne change pas leur somme, mais ici $1$ a aussi été ajouté à chacune d'elles.`], [P(a - t, b - t), `Les deux coordonnées ont varié du même nombre, dans le même sens : la somme $x + y$ reste-t-elle la même ?`], [P(-a, -b === b ? b + 1 : -b), `La somme des coordonnées de ce point vaut $${-a + (-b === b ? b + 1 : -b)}$ : est-ce celle des coordonnées de $(${a}, ${b})$ ?`]].filter(([x]) => { const m = x.match(/-?\d+/g).map(Number); return m[0] + m[1] !== s; }),
         `La classe de $(${a}, ${b})$ est la droite d'équation $x + y = ${s}$.`,
         'Calcule $x + y$ pour chaque proposition.',
         `$${a + t} ${b - t < 0 ? '-' : '+'} ${Math.abs(b - t)} = ${s}$, la même somme que pour $(${a}, ${b})$ : ce point est dans la classe, qui est la droite $x + y = ${s}$.`
@@ -10520,7 +10936,7 @@ window.MathsAdvancedGenerators = {
       'Reconnaître les éléments d\'une même classe modulo $n$',
       `Dans $\\mathbb{Z}$, on considère $x \\mathcal{R} y \\iff ${n} \\mid (x - y)$. Lequel de ces entiers est dans la classe de $${a}$ ?`,
       I(good),
-      [I(good + 1), I(good - 1), I(a + k * (n + 1)), I(-a === a ? a + 2 : -a)].filter((x) => ((+x.slice(1, -1) - a) % n + n) % n !== 0),
+      [good + 1, good - 1, a + k * (n + 1), -a === a ? a + 2 : -a].map((v) => [I(v), v - a === good ? `Calculer la différence entre ce nombre et $${a}$ : est-ce un multiple de $${n}$ ?` : `La différence entre ce nombre et $${a}$ est $${v - a}$ : est-ce un multiple de $${n}$ ?`]).filter(([x]) => ((+x.slice(1, -1) - a) % n + n) % n !== 0).concat(Math.abs(k) === 1 && 2 * a % n === 0 ? [[I(good + 2), a === 2 ? `Calculer la différence entre ce nombre et $${a}$ : est-ce un multiple de $${n}$ ?` : `La différence entre ce nombre et $${a}$ est $${good + 2 - a}$ : est-ce un multiple de $${n}$ ?`]] : []),
       'Deux entiers sont équivalents si leur différence est un multiple de ' + n + '.',
       `Calcule $x - (${a})$ pour chaque proposition.`,
       `$${a === 0 ? '' : `${good} - ${this.paren(a)} = `}${k * n} = ${k} \\times ${n}$ est divisible par $${n}$ : $${good}$ est dans la classe de $${a}$.`
@@ -10573,7 +10989,7 @@ window.MathsAdvancedGenerators = {
       'Déterminer une image réciproque contenant des valeurs non atteintes',
       `Soit $f : \\mathbb{R} \\to \\mathbb{R}$, $f(x) = x^2$. Déterminer $f^{-1}([-${d} ; ${c * c}])$.`,
       I(ans),
-      [I(`[-${d} ; ${c}]`), I(`[0 ; ${c}]`), I(`[-${c * c} ; ${c * c}]`), '$\\emptyset$'],
+      [[I(`[-${d} ; ${c}]`), `La borne $-${d}$ a été recopiée : elle concerne les valeurs de $x^2$, alors que l'on cherche les valeurs de $x$.`], [I(`[0 ; ${c}]`), 'Seuls les antécédents positifs ou nuls sont donnés : un nombre et son opposé ont le même carré.'], [I(`[-${c * c} ; ${c * c}]`), `Contrôle : si $x = ${c * c}$, alors $x^2 = ${c ** 4}$. Il faut revenir de $x^2$ à $x$ par une racine carrée.`], ['$\\emptyset$', `Les valeurs négatives n'ont pas d'antécédent, mais $0$ appartient à l'intervalle : a-t-il un antécédent ?`], ...(c === 1 && d === 1 ? [[I('[0 ; +\\infty['), 'C\'est l\'ensemble des valeurs prises par $f$ : on cherche ici des valeurs de $x$.']] : [])],
       'Les valeurs négatives de $[-' + d + ' ; ' + c * c + ']$ n\'ont aucun antécédent.',
       `Résous $-${d} \\le x^2 \\le ${c * c}$.`,
       `$x^2 \\ge 0 > -${d}$ est toujours vrai, donc la condition se réduit à $x^2 \\le ${c * c} \\iff |x| \\le ${c}$ : $f^{-1}([-${d} ; ${c * c}]) = ${ans}$.`
@@ -10611,8 +11027,8 @@ window.MathsAdvancedGenerators = {
       }
       const good = dec ? O(u1, true, a, false) : O(a, false, u1, true);
       const dist = dec
-        ? [O(u1, true, a, true), O(u1, false, a, false), O(a, false, u1, true), O('+\\infty', false, a, false)]
-        : [O(a, true, u1, true), O(a, false, u1, false), O(u1, true, a, false), O(a, false, '-\\infty', false)];
+        ? [[O(u1, true, a, true), 'Les deux bornes sont justes. Mais la limite de la suite est-elle égale à l\'un de ses termes ?'], [O(u1, false, a, false), 'Les deux bornes sont justes. Mais l\'une d\'elles est un terme de la suite : lequel ?'], [O(a, false, u1, true), 'Les bornes sont échangées : comparer le premier terme et la limite pour voir si la suite croît ou décroît.'], [O('+\\infty', false, a, false), 'La suite a une limite finie, donc elle est bornée : sa borne supérieure est un nombre réel.']]
+        : [[O(a, true, u1, true), 'Les deux bornes sont justes. Mais la limite de la suite est-elle égale à l\'un de ses termes ?'], [O(a, false, u1, false), 'Les deux bornes sont justes. Mais l\'une d\'elles est un terme de la suite : lequel ?'], [O(u1, true, a, false), 'Les bornes sont échangées : comparer le premier terme et la limite pour voir si la suite croît ou décroît.'], [O(a, false, '-\\infty', false), 'La suite a une limite finie, donc elle est bornée : sa borne inférieure est un nombre réel.']];
       return this.makeMcq(
         'L1-REL', 1, 'Bornes d\'une partie définie par une suite',
         'Étudier la monotonie d\'une suite pour en déduire bornes et extrema',
@@ -10638,7 +11054,7 @@ window.MathsAdvancedGenerators = {
       'Distinguer borne et extremum à l\'aide des crochets',
       `Soit $A = ${A}$. Déterminer $${B}(A)$ et dire si $${E}(A)$ existe.`,
       S(X, att),
-      [S(X, !att), S(other, true), S(other, false), S(inf, false)],
+      [[S(X, !att), `La borne est juste. Reste à lire le crochet en $${X}$ : ce réel appartient-il à $A$ ?`], [S(other, true), `$${other}$ est une borne de l'autre intervalle : $A$ contient aussi des éléments plus ${askSup ? 'grands' : 'petits'}.`], [S(other, false), `$${other}$ est une borne de l'autre intervalle : $A$ contient aussi des éléments plus ${askSup ? 'grands' : 'petits'}.`], [S(inf, false), `$A$ est la réunion de deux intervalles bornés : ses bornes sont des nombres réels, pas l'infini.`]],
       `Repère, parmi les deux intervalles, celui qui contient les éléments ${askSup ? 'les plus grands' : 'les plus petits'} de $A$.`,
       `Regarde le crochet en $${X}$ : ce réel appartient-il à $A$ ?`,
       `Les éléments ${askSup ? 'les plus grands' : 'les plus petits'} de $A$ sont dans $${askSup ? `${m2}${a2} ; ${b2}${ro ? '[' : ']'}` : `${lo ? ']' : '['}${a1} ; ${b1}${m1}`}$, donc $${B}(A) = ${X}$. ${att ? `Comme $${X} \\in A$ (crochet fermé), $${E}(A) = ${X}$.` : `Comme $${X} \\notin A$ (crochet ouvert), $${E}(A)$ n'existe pas.`}`
@@ -10660,7 +11076,7 @@ window.MathsAdvancedGenerators = {
         'Utiliser $\\sup(A + B) = \\sup A + \\sup B$',
         `Soient $A = ${A}$ et $B = ${B}$. On note $A + B = \\{a + b \\mid a \\in A, \\, b \\in B\\}$. Que vaut $\\sup(A + B)$, et est-il atteint ?`,
         S(a2 + b2, false),
-        [S(a2 + b2, true), S(a2 * b2 === a2 + b2 ? a2 + b2 + 1 : a2 * b2, false), S(Math.max(a2, b2), true), S(a1 + b2, false)],
+        [[S(a2 + b2, true), `La valeur est juste. Pour l'atteindre, il faudrait $a = ${a2}$ et $b = ${b2}$ : ces deux nombres appartiennent-ils à $A$ et à $B$ ?`], [S(a2 * b2 === a2 + b2 ? a2 + b2 + 1 : a2 * b2, false), a2 * b2 === a2 + b2 ? 'Contrôle : quelle est la plus grande valeur dont $a$ peut s\'approcher ? Et $b$ ? Combiner ensuite ces deux nombres.' : 'Les bornes supérieures de $A$ et de $B$ ont été multipliées : les éléments de $A + B$ sont des sommes.'], [S(Math.max(a2, b2), true), 'C\'est la plus grande des deux bornes supérieures, celle de la réunion $A \\cup B$ : les éléments de $A + B$ sont des sommes.'], [S(a1 + b2, false), `$${a1}$ est la borne inférieure de $A$ : pour une borne supérieure, $a$ doit être le plus grand possible.`], ...(Math.max(a2, b2) === a2 + b2 && a2 * b2 === a1 + b2 ? [[S(a1 + b1, false), `C'est la somme des bornes inférieures : pour une borne supérieure, $a$ et $b$ doivent être les plus grands possible.`]] : [])],
         '$\\sup(A + B) = \\sup A + \\sup B$ pour des parties non vides majorées.',
         `$\\sup A = ${a2}$ est atteint, mais $\\sup B = ${b2}$ ne l'est pas.`,
         `$\\sup(A + B) = ${a2 && b2 ? `${this.poly([[a2, ''], [b2, '']])} = ` : ''}${a2 + b2}$. Ce n'est pas un maximum : si $a + b = ${a2 + b2}$ avec $a \\le ${a2}$ et $b < ${b2}$, on aurait $a + b < ${a2 + b2}$, contradiction.`
@@ -10673,7 +11089,7 @@ window.MathsAdvancedGenerators = {
         'Utiliser $\\inf(A + B) = \\inf A + \\inf B$',
         `Soient $A = ${A}$ et $B = ${B}$. Que vaut $\\inf(A + B)$, et est-il atteint ?`,
         S(a1 + b1, false),
-        [S(a1 + b1, true), S(a1 + b2, false), S(Math.min(a1, b1), true), S(a2 + b1, true)],
+        [[S(a1 + b1, true), `La valeur est juste. Pour l'atteindre, il faudrait $a = ${a1}$ et $b = ${b1}$ : ces deux nombres appartiennent-ils à $A$ et à $B$ ?`], [S(a1 + b2, false), `$${b2}$ est la borne supérieure de $B$ : pour une borne inférieure, $b$ doit être le plus petit possible.`], [S(Math.min(a1, b1), true), 'C\'est la plus petite des deux bornes inférieures, celle de la réunion $A \\cup B$ : les éléments de $A + B$ sont des sommes.'], [S(a2 + b1, true), `$${a2}$ est le maximum de $A$ : pour une borne inférieure, $a$ doit être le plus petit possible.`]],
         '$\\inf(A + B) = \\inf A + \\inf B$.',
         `$\\inf B = ${b1}$ est atteint, mais $\\inf A = ${a1}$ ne l'est pas.`,
         `$\\inf(A + B) = ${a1 && b1 ? `${this.poly([[a1, ''], [b1, '']])} = ` : ''}${a1 + b1}$, non atteint car $a > ${a1}$ pour tout $a \\in A$.`
@@ -10723,7 +11139,7 @@ window.MathsAdvancedGenerators = {
         'L1-REL', 3, 'Partie entière d\'un rationnel',
         'Utiliser la caractérisation $n \\le x < n + 1$',
         `Soit $x = ${x}$. Que vaut $${what}$ ?`,
-        E(val), [val + 1, val - 1, askNeg ? -f : Math.trunc(p / q) === val ? val + 2 : Math.trunc(p / q)].map(E),
+        E(val), [[val + 1, `Cet entier est plus grand que $${askNeg ? this.frac(-p, q) : x}$ : une partie entière ne dépasse jamais le nombre de départ.`], [val - 1, `Cet entier est bien inférieur à $${askNeg ? this.frac(-p, q) : x}$, mais l'entier suivant l'est aussi : il faut le plus grand possible.`], askNeg ? (f === 0 || f === -1 ? [val + 2, `Cet entier est plus grand que $${this.frac(-p, q)}$ : une partie entière ne dépasse jamais le nombre de départ.`] : [f, 'C\'est $\\lfloor x \\rfloor$ : calculer d\'abord $-x$, puis l\'encadrer par deux entiers consécutifs.']) : val >= 0 || val === -1 ? [val + 2, `Cet entier est plus grand que $${x}$ : une partie entière ne dépasse jamais le nombre de départ.`] : [-val - 1, 'C\'est la partie entière de $-x$ : le signe de $x$ a été perdu.']].map(([v, m]) => [E(v), m]),
         '$\\lfloor y \\rfloor$ est l\'unique entier $n$ tel que $n \\le y < n + 1$.',
         'Attention aux nombres négatifs : $\\lfloor -2{,}5 \\rfloor = -3$.',
         `${askNeg ? `$-x = ${this.frac(-p, q)}$ et ` : ''}$${val} \\le ${askNeg ? this.frac(-p, q) : x} < ${val + 1}$, donc $${what} = ${val}$.`
@@ -10842,26 +11258,26 @@ window.MathsAdvancedGenerators = {
     const xm = (c) => this.poly([[1, 'x'], [-c, '']]);
     if (fam === 'closedInter') {
       stmt = `\\bigcap_{n \\ge 1} \\left[${pm(a, -1)} ; ${pm(b, 1)}\\right]`;
-      ans = `[${a} ; ${b}]`; d = [`]${a} ; ${b}[`, '\\emptyset', `[${a - 1} ; ${b + 1}]`, `]${a} ; ${b}]`];
+      ans = `[${a} ; ${b}]`; d = [[`]${a} ; ${b}[`, `Les bornes sont à tester : $${a}$ et $${b}$ appartiennent-ils à tous les segments ?`], ['\\emptyset', `Tester un réel, par exemple $${a}$ : appartient-il à tous les segments ?`], [`[${a - 1} ; ${b + 1}]`, 'C\'est seulement le segment obtenu pour $n = 1$ : les suivants sont de plus en plus petits.'], [`]${a} ; ${b}]`, `La borne $${a}$ est à tester : est-elle dans tous les segments ?`]];
       sol = `Si $x \\in [${a} ; ${b}]$, $x$ est dans tous les segments. Si $x > ${b}$, pour $n > \\frac{1}{${xm(b)}}$ on a $x > ${pm(b, 1)}$ (Archimède) ; de même si $x < ${a}$.`;
     } else if (fam === 'openInter') {
       stmt = `\\bigcap_{n \\ge 1} \\left]${pm(a, -1)} ; ${pm(b, 1)}\\right[`;
-      ans = `[${a} ; ${b}]`; d = [`]${a} ; ${b}[`, '\\emptyset', `]${a - 1} ; ${b + 1}[`, `[${a} ; ${b}[`];
+      ans = `[${a} ; ${b}]`; d = [[`]${a} ; ${b}[`, `Les bornes sont à tester : $${a}$ et $${b}$ appartiennent-ils à tous les intervalles ?`], ['\\emptyset', `Tester un réel, par exemple $${a}$ : appartient-il à tous les intervalles ?`], [`]${a - 1} ; ${b + 1}[`, 'C\'est seulement l\'intervalle obtenu pour $n = 1$ : les suivants sont de plus en plus petits.'], [`[${a} ; ${b}[`, `La borne $${b}$ est à tester : est-elle dans tous les intervalles ?`]];
       sol = `$${a}$ et $${b}$ appartiennent à tous les intervalles (car $${pm(a, -1)} < ${a}$), et tout $x \\notin [${a} ; ${b}]$ est exclu pour $n$ assez grand (Archimède). Une intersection d'ouverts peut donc être fermée.`;
     } else if (fam === 'emptyInter') {
       stmt = `\\bigcap_{n \\ge 1} \\left]${a} ; ${pm(a, 1)}\\right[`;
-      ans = '\\emptyset'; d = [`\\{${a}\\}`, `]${a} ; ${a + 1}[`, `[${a} ; ${a + 1}]`, `\\{${a + 1}\\}`];
+      ans = '\\emptyset'; d = [[`\\{${a}\\}`, `Lire le premier crochet : $${a}$ appartient-il à ces intervalles ?`], [`]${a} ; ${a + 1}[`, 'C\'est seulement l\'intervalle obtenu pour $n = 1$ : les suivants sont de plus en plus petits.'], [`[${a} ; ${a + 1}]`, `Une intersection est contenue dans chacun des intervalles : pour $n = 1$, les bornes $${a}$ et $${a + 1}$ sont déjà exclues.`], [`\\{${a + 1}\\}`, `$${a + 1}$ n'est déjà pas dans l'intervalle obtenu pour $n = 1$, dont les bornes sont exclues.`]];
       sol = `$${a}$ n'appartient à aucun intervalle, et si $x > ${a}$, il existe $n$ tel que $\\frac{1}{n} < ${xm(a)}$ (Archimède), donc $x \\notin \\left]${a} ; ${pm(a, 1)}\\right[$. L'intersection est vide (les intervalles ne sont pas fermés).`;
     } else {
       stmt = `\\bigcup_{n \\ge 1} \\left[${pm(a, 1)} ; ${pm(b, -1)}\\right]`;
-      ans = `]${a} ; ${b}[`; d = [`[${a} ; ${b}]`, `[${a + 1} ; ${b - 1}]`, '\\emptyset', `]${a} ; ${b}]`];
+      ans = `]${a} ; ${b}[`; d = [[`[${a} ; ${b}]`, `Les bornes sont à tester : existe-t-il un segment de la famille qui contient $${a}$, ou $${b}$ ?`], b === a + 1 ? [`[${a} ; ${b}[`, `La borne $${a}$ est à tester : existe-t-il un segment de la famille qui la contient ?`] : [`[${a + 1} ; ${b - 1}]`, 'C\'est seulement ce que donne $n = 1$ : les segments suivants sont de plus en plus grands.'], ['\\emptyset', 'Une réunion contient chacun des segments de la famille : il suffit que l\'un d\'eux ne soit pas vide.'], [`]${a} ; ${b}]`, `La borne $${b}$ est à tester : existe-t-il un segment de la famille qui la contient ?`]];
       sol = `Les bornes $${a}$ et $${b}$ ne sont jamais atteintes, et tout $x \\in ]${a} ; ${b}[$ vérifie $${pm(a, 1)} \\le x \\le ${pm(b, -1)}$ dès que $n$ est assez grand (Archimède). Une réunion de fermés peut donc être ouverte.`;
     }
     return this.makeMcq(
       'L1-REL', 4, fam === 'union' ? 'Réunion d\'une famille de segments' : 'Intersection d\'une famille d\'intervalles emboîtés',
       'Utiliser la propriété d\'Archimède pour décrire une intersection ou une réunion infinie',
       `Déterminer l'ensemble $${stmt}$.`,
-      I(ans), d.map(I),
+      I(ans), d.map(([u, m]) => [I(u), m]),
       fam === 'union'
         ? 'Un réel est dans la réunion s\'il appartient à au moins un segment : teste les points intérieurs, puis les bornes.'
         : 'Un réel est dans l\'intersection s\'il appartient à tous les intervalles : teste les bornes, puis les points extérieurs.',
@@ -13780,7 +14196,7 @@ window.MathsAdvancedGenerators = {
       'Utiliser le critère $\\det(A) = 0$',
       `Pour quelle valeur du réel $x$ la matrice $A = ${M}$ n'est-elle pas inversible ?`,
       `$x = ${x}$`,
-      [`$x = ${-x}$`, `$x = ${this.frac(c * k, a)}$`, `$x = ${a * c * k}$`, `$x = ${this.frac(a * c, c * k)}$`, `$x = ${k}$`],
+      [[-x, 'Erreur de signe : le déterminant est le produit des coefficients diagonaux moins le produit des deux autres.'], [this.frac(c * k, a), 'Cette valeur est le quotient des deux coefficients diagonaux. Dans $\\det(A)$, ils sont multipliés entre eux.'], [a * c * k, 'C\'est le produit des coefficients diagonaux. L\'autre produit du déterminant doit lui être égal, et il contient $x$ avec un coefficient.'], [this.frac(a * c, c * k), 'Les deux coefficients de la première colonne ont été multipliés entre eux. Dans $\\det(A)$, chaque produit prend un coefficient dans chaque ligne et dans chaque colonne.'], [k, 'C\'est le rapport des deux coefficients de la seconde ligne. Pour des lignes proportionnelles, il reste à appliquer ce rapport à la première.']].map(([v, m]) => [`$x = ${v}$`, m]),
       '$A$ est inversible si et seulement si $\\det(A) \\neq 0$.',
       `$\\det(A) = ${this.paren(a)} \\times ${this.paren(c * k)} - ${this.paren(c)} \\cdot x$ : résous $\\det(A) = 0$.`,
       `$\\det(A) = ${a * c * k} ${c > 0 ? '-' : '+'} ${Math.abs(c) === 1 ? '' : Math.abs(c)}x$, qui s'annule pour $x = ${x}$. Pour cette valeur, les colonnes de $A$ sont proportionnelles et $A$ n'est pas inversible.`
@@ -13817,7 +14233,7 @@ window.MathsAdvancedGenerators = {
       'Résoudre un système de Cramer à l\'aide des déterminants',
       `Résoudre le système $\\begin{cases} ${this._L23_lin([a, b])} = ${e} \\\\ ${this._L23_lin([c, d])} = ${f} \\end{cases}$ par les formules de Cramer.`,
       T(x, y),
-      [T(y, x), T(-x, -y), T(x, -y), T(this.frac(Dx, -D), this.frac(Dy, -D))],
+      [[T(y, x), 'Les deux inconnues sont échangées : pour $x$, le second membre remplace la première colonne, celle des coefficients de $x$.'], [T(-x, -y), 'Erreur de signe sur le déterminant du système : il vaut $ad - bc$, et non $bc - ad$.'], [T(x, -y), 'Le signe de $y$ est à revoir : dans $\\det(A_y)$, le second membre remplace la deuxième colonne, sans changer l\'ordre des colonnes.'], [T(Dx, Dy), 'Ce sont les déterminants $\\det(A_x)$ et $\\det(A_y)$ : il reste à les diviser par le déterminant du système.']],
       `Le déterminant du système vaut $${this.paren(a)} \\times ${this.paren(d)} - ${this.paren(b)} \\times ${this.paren(c)}$ : s'il est non nul, le système est de Cramer.`,
       '$x = \\frac{\\det(A_x)}{\\det(A)}$ où $A_x$ s\'obtient en remplaçant la première colonne par le second membre ; de même pour $y$ avec la deuxième colonne.',
       `$\\det(A) = ${D} \\neq 0$, $\\det(A_x) = \\begin{vmatrix} ${e} & ${b} \\\\ ${f} & ${d} \\end{vmatrix} = ${Dx}$ et $\\det(A_y) = \\begin{vmatrix} ${a} & ${e} \\\\ ${c} & ${f} \\end{vmatrix} = ${Dy}$. Donc $x = \\frac{\\det(A_x)}{\\det(A)} = ${x}$ et $y = \\frac{\\det(A_y)}{\\det(A)} = ${y}$.`,
@@ -13837,7 +14253,7 @@ window.MathsAdvancedGenerators = {
       'Calculer un coefficient de $A^{-1} = \\frac{1}{\\det A} {}^{t}\\mathrm{com}(A)$',
       `Soit $A = ${this._L2_pm(M)}$, de déterminant $${D}$. Calculer le coefficient $${lab}$ (ligne $${i}$, colonne $${j}$) de $A^{-1}$.`,
       `$${lab} = ${this.frac(C, D)}$`,
-      [this.frac(cof(i, j), D), this.frac(-C, D), this.frac(minor(j, i) * ((i + j) % 2 ? 1 : -1), D), String(C), this.frac(D, C || 1)].map((x) => `$${lab} = ${x}$`),
+      [[this.frac(cof(i, j), D), 'La transposition est oubliée : ce cofacteur est celui de la même position dans $A$. Quelle ligne et quelle colonne de $A$ faut-il supprimer ?'], [this.frac(-C, D), 'Erreur sur le signe $(-1)^{i+j}$ du cofacteur : les signes alternent comme les cases d\'un damier, avec $+$ en haut à gauche.'], [String(C), 'C\'est le cofacteur seul : il reste à le diviser par $\\det(A)$.'], [this.frac(C * D, 1), 'Le cofacteur a été multiplié par $\\det(A)$, alors que l\'inverse demande de le diviser.'], C ? [this.frac(D, C), 'Le quotient est renversé : c\'est le cofacteur que l\'on divise par le déterminant.'] : [String(D), 'C\'est le déterminant de $A$, pas un coefficient de $A^{-1}$ : que vaut le cofacteur correspondant ?'], [C ? null : this.frac(1, D), 'Le facteur $\\frac{1}{\\det(A)}$ multiplie un cofacteur de $A$ : que vaut ce cofacteur ici ?'], [C ? null : this.frac(-1, D), 'Le facteur $\\frac{1}{\\det(A)}$ multiplie un cofacteur de $A$, signe compris : que vaut ce cofacteur ici ?']].filter(([v]) => v !== null).map(([v, m]) => [`$${lab} = ${v}$`, m]),
       '$A^{-1} = \\frac{1}{\\det(A)} {}^{t}\\mathrm{com}(A)$ : attention à la transposition.',
       `Le coefficient $(${i}, ${j})$ de $A^{-1}$ est le cofacteur $C_{${j}${i}}$ divisé par $\\det(A)$ ; on supprime la ligne $${j}$ et la colonne $${i}$ de $A$.`,
       `Le mineur $\\Delta_{${j}${i}}$ (ligne $${j}$ et colonne $${i}$ supprimées) vaut $${minor(j, i)}$, d'où $C_{${j}${i}} = (-1)^{${i + j}} \\times ${this.paren(minor(j, i))} = ${C}$ et $${lab} = \\frac{C_{${j}${i}}}{\\det(A)} = ${this.frac(C, D)}$.`
@@ -13874,7 +14290,7 @@ window.MathsAdvancedGenerators = {
       'Calculer un déterminant $n \\times n$ par opérations élémentaires',
       `Calculer le déterminant de la matrice de taille $${n}$ : $A = ${this._L2_pm(M)}$.`,
       `$\\det(A) = ${det}$`,
-      [(a - b) ** n, (a - b) ** (n - 1) * (a + n * b), a ** n - b ** n, (a - b) * (a + (n - 1) * b) ** (n - 1), -det].map((x) => `$\\det(A) = ${x}$`),
+      [[(a - b) ** n, 'C\'est $(a - b)^n$, avec $a$ sur la diagonale et $b$ ailleurs. L\'un des facteurs est différent : que vaut la somme des coefficients d\'une ligne ?'], [(a - b) ** (n - 1) * (a + n * b), 'La somme d\'une ligne est mal comptée : elle contient une fois le coefficient diagonal, mais combien de fois l\'autre coefficient ?'], [a ** n - b ** n, 'C\'est $a^n - b^n$, avec $a$ sur la diagonale et $b$ ailleurs : au-delà de la taille $2$, un déterminant ne se réduit pas à deux produits.'], [(a - b) * (a + (n - 1) * b) ** (n - 1), 'Les exposants sont échangés : la somme d\'une ligne se met en facteur dans une seule colonne, donc une seule fois.'], [-det, 'Erreur de signe : ajouter une colonne à une autre ou retrancher une ligne d\'une autre ne change pas le signe du déterminant.']].map(([v, m]) => [`$\\det(A) = ${v}$`, m]),
       'Ajoute toutes les colonnes à la première : elle devient constante, et l\'on peut factoriser.',
       `Après factorisation par la somme d'une ligne, soustrais la première ligne aux autres : la matrice devient triangulaire.`,
       `La somme de chaque ligne vaut $${a} ${this.formatSign((n - 1) * b)} = ${a + (n - 1) * b}$. En remplaçant $C_1$ par $C_1 + \\dots + C_${n}$ puis en factorisant, et en retranchant la première ligne aux autres, on obtient une matrice triangulaire de diagonale $(1, ${Array(n - 1).fill(a - b).join(', ')})$. Donc $\\det(A) = ${this.paren(a + (n - 1) * b)} \\times ${this.paren(a - b)}^{${n - 1}} = ${det}$.`
@@ -13972,7 +14388,7 @@ window.MathsAdvancedGenerators = {
       'Calculer $\\chi_A(X) = \\det(XI_2 - A)$',
       `Soit $A = ${this._L2_pm(M)}$. On écrit $\\chi_A(X) = \\det(XI_2 - A) = X^2 + bX + c$. Donner $(b ; c)$.`,
       T(-t, d),
-      [T(t, d), T(-t, -d), T(t, -d), T(-t, M[0][0] * M[1][1] + M[0][1] * M[1][0])],
+      [[T(t, d), 'Le signe de $b$ est à revoir : dans $\\det(XI_2 - A)$, les coefficients diagonaux de $A$ sont retranchés de $X$.'], [T(-t, -d), 'Le signe de $c$ est à revoir : $c = \\chi_A(0) = \\det(-A)$, et la matrice est de taille $2$.'], [T(t, -d), 'Les deux signes sont à revoir : développer $\\det(XI_2 - A)$, où les coefficients diagonaux deviennent $X - a_{11}$ et $X - a_{22}$.'], [T(-t, M[0][0] * M[1][1] + M[0][1] * M[1][0]), 'Le terme constant est calculé avec une addition : un déterminant $2 \\times 2$ est la différence de deux produits.']],
       'En dimension $2$, $\\chi_A(X) = X^2 - \\mathrm{Tr}(A) X + \\det(A)$.',
       'Calcule la trace (somme des coefficients diagonaux) et le déterminant $ad - bc$ de $A$.',
       `$\\mathrm{Tr}(A) = ${t}$ et $\\det(A) = ${d}$, donc $\\chi_A(X) = ${this.polyX([1, -t, d], 'X')}$ : $(b ; c) = ${this._L23_tup([-t, d])}$.`,
@@ -13991,7 +14407,7 @@ window.MathsAdvancedGenerators = {
       'Identifier la valeur propre $\\lambda$ telle que $Av = \\lambda v$',
       `Soit $A = ${this._L2_pm(A)}$ et $v = ${this._L2_col(v)}$. Sachant que $v$ est un vecteur propre de $A$, déterminer la valeur propre $\\lambda$ associée.`,
       `$\\lambda = ${l}$`,
-      [other, -l, Av[0] === l ? Av[1] : Av[0], A[0][0] + A[1][1]].map((x) => `$\\lambda = ${x}$`),
+      [[other, 'C\'est bien une valeur propre de $A$, mais elle n\'est pas associée à la direction de $v$. Que donne le produit $Av$ ?'], [-l, 'Erreur de signe : comparer les composantes de $Av$ à celles de $v$, signes compris.'], [Av[0] === l ? Av[1] : Av[0], 'C\'est une composante de $Av$. La valeur propre est le nombre par lequel il faut multiplier $v$ pour obtenir $Av$.'], [A[0][0] + A[1][1], 'C\'est la trace de $A$, c\'est-à-dire la somme de ses deux valeurs propres.'], [l + 1, 'Multiplier $v$ par ce nombre ne redonne pas $Av$ : comparer les deux vecteurs composante par composante.']].map(([v, m]) => [`$\\lambda = ${v}$`, m]),
       'Calcule le produit $Av$ et compare-le à $v$.',
       'Si $Av = \\lambda v$, le rapport des composantes non nulles de $Av$ et de $v$ donne $\\lambda$.',
       `$Av = ${this._L2_col(Av)} = ${l} \\cdot ${this._L2_col(v)}$, donc $\\lambda = ${l}$.`
@@ -14033,12 +14449,12 @@ window.MathsAdvancedGenerators = {
     v = v.map((x) => x * k);
     const y = v[1];
     const A = D.A;
-    const wrong = A[0][1] !== 0 ? this.frac(l * v[0] - A[0][0] * v[0], -A[0][1]) : null;
+    const wrong = A[0][1] !== 0 ? this.frac(-A[0][0] * v[0], A[0][1]) : null;
     return this._L23_mcq('L2-RED1', 3, "Composante d'un vecteur propre",
       'Résoudre $(A - \\lambda I_2)v = 0$',
       `Soit $A = ${this._L2_pm(A)}$, qui admet $\\lambda = ${l}$ pour valeur propre. Déterminer le réel $y$ tel que $v = ${this._L2_col([v[0], 'y'])}$ soit un vecteur propre de $A$ associé à $\\lambda = ${l}$.`,
       `$y = ${y}$`,
-      [-y, wrong, y + 1, this.frac(v[0] * (A[0][0] - l), A[0][1] || 1)].filter((x) => x !== null).map((x) => `$y = ${x}$`),
+      [[-y, 'Erreur de signe : en isolant $y$ dans une ligne de $(A - \\lambda I_2)v = 0$, l\'autre terme change de membre, donc de signe.'], [this.frac(v[0] * v[0], y), 'Le quotient est renversé : c\'est le coefficient de $y$ dans la ligne utilisée qui passe au dénominateur.'], [wrong, 'Cette valeur annule la première composante de $Av$ : elle vient de $Av = 0$, alors qu\'il faut $Av = \\lambda v$.'], [v[0], 'Avec deux composantes égales, $Av$ n\'est pas égal à $\\lambda v$ : le calcul du produit $Av$ le montre.'], [y + 1, 'Cette valeur ne vérifie pas le système $(A - \\lambda I_2)v = 0$ : la remplacer dans les deux lignes pour le voir.'], [y - 1, 'Cette valeur ne vérifie pas le système $(A - \\lambda I_2)v = 0$ : la remplacer dans les deux lignes pour le voir.']].filter((x) => x[0] !== null).slice(0, 5).map(([x, m]) => [`$y = ${x}$`, m]),
       `Écris le système $${this._L23_sh('A', l, 'I_2')} v = 0$.`,
       'Utilise une ligne du système dont le coefficient de $y$ est non nul : elle relie la composante connue et $y$.',
       `$${this._L23_sh('A', l, 'I_2').slice(1, -1)} = ${this._L2_pm([[A[0][0] - l, A[0][1]], [A[1][0], A[1][1] - l]])}$ est de rang $1$. ${A[0][1] !== 0 ? 'La première ligne' : 'La première ligne est nulle ; la seconde'} donne $${this.poly(A[0][1] !== 0 ? [[A[0][1], 'y'], [(A[0][0] - l) * v[0], '']] : [[A[1][1] - l, 'y'], [A[1][0] * v[0], '']])} = 0$, donc $y = ${y}$. Vérification : $A${this._L2_col(v)} = ${this._L2_col([A[0][0] * v[0] + A[0][1] * v[1], A[1][0] * v[0] + A[1][1] * v[1]])} = ${l} \\cdot ${this._L2_col(v)}$.`,
@@ -14064,7 +14480,7 @@ window.MathsAdvancedGenerators = {
       `Calculer $\\dim E_\\lambda = n - \\mathrm{rg}(A - \\lambda I_n)$`,
       `Soit $A = ${this._L2_pm(T)}$. Quelle est la dimension du sous-espace propre $E_{${l}}(A) = \\ker${this._L23_sh('A', l, In)}$ ?`,
       `$\\dim E_{${l}}(A) = ${dim}$`,
-      [1, 2, 3, 4, 0].filter((x) => x !== dim && x <= n).map((x) => `$\\dim E_{${l}}(A) = ${x}$`),
+      [1, 2, 3, 4, 0].filter((x) => x !== dim && x <= n).map((x) => [`$\\dim E_{${l}}(A) = ${x}$`, x === 0 ? `$${l}$ est un coefficient diagonal d'une matrice triangulaire : c'est une valeur propre, donc le noyau contient un vecteur non nul.` : x === n ? `Cela signifierait que $A - \\lambda ${In}$, avec $\\lambda = ${l}$, est la matrice nulle : est-ce le cas ?` : x === k ? `C'est la multiplicité de la valeur propre $${l}$ : elle majore la dimension du sous-espace propre, sans lui être toujours égale.` : `Il faudrait que $A - \\lambda ${In}$, avec $\\lambda = ${l}$, soit de rang $${n - x}$ : compter ses lignes indépendantes.`]),
       `Théorème du rang : $\\dim \\ker(A - \\lambda ${In}) = ${n} - \\mathrm{rg}(A - \\lambda ${In})$.`,
       `Écris la matrice $${this._L23_sh('A', l, In).slice(1, -1)}$ et cherche son rang : combien de lignes sont indépendantes ?`,
       `$${this._L23_sh('A', l, In).slice(1, -1)} = ${this._L2_pm(S)}$. La dernière ligne permet d'annuler le reste de la dernière colonne ; ${bloc}. Le rang total est donc $${k - dim} + 1 = ${n - dim}$, et $\\dim E_{${l}}(A) = ${n} - ${n - dim} = ${dim}$${dim === k ? `. C'est la multiplicité de la valeur propre $${l}$ ; l'autre valeur propre $${m}$ est simple, donc $A$ est diagonalisable.` : `, strictement inférieure à la multiplicité $${k}$ de la valeur propre $${l}$ : $A$ n'est pas diagonalisable.`}`
@@ -14131,7 +14547,7 @@ window.MathsAdvancedGenerators = {
     return this._L23_mcq('L2-RED2', 1, 'Polynôme annulateur de degré 2',
       'Appliquer le théorème de Cayley-Hamilton',
       `Soit $A = ${this._L2_pm(A)}$. Déterminer les réels $\\alpha$ et $\\beta$ tels que $A^2 + \\alpha A + \\beta I_2 = 0$ (donnés par le théorème de Cayley-Hamilton).`,
-      T(-t, d), [T(t, d), T(-t, -d), T(t, -d), T(d, -t)],
+      T(-t, d), [[T(t, d), 'Le signe de $\\alpha$ est à revoir : dans $\\det(XI_2 - A)$, les coefficients diagonaux de $A$ sont retranchés de $X$.'], [T(-t, -d), 'Le signe de $\\beta$ est à revoir : le terme constant du polynôme caractéristique est $\\det(-A)$, pour une matrice de taille $2$.'], [T(t, -d), 'Ce sont les coefficients de l\'égalité où $A^2$ est isolé. Ici, tous les termes sont dans le même membre.'], [T(d, -t), 'Les deux coefficients sont échangés : $\\alpha$ multiplie $A$ et $\\beta$ multiplie $I_2$.']],
       'D\'après le théorème de Cayley-Hamilton, $A$ annule son polynôme caractéristique $\\chi_A$.',
       `$\\chi_A(X) = X^2 - \\mathrm{Tr}(A) X + \\det(A)$ ; calcule la trace et le déterminant de $A$.`,
       `$\\mathrm{Tr}(A) = ${t}$, $\\det(A) = ${d}$, donc $\\chi_A(X) = ${this.polyX([1, -t, d], 'X')}$ et $${this.poly([[1, 'A^2'], [-t, 'A'], [d, 'I_2']])} = 0$ : $(\\alpha ; \\beta) = ${this._L23_tup([-t, d])}$.`,
@@ -14148,7 +14564,7 @@ window.MathsAdvancedGenerators = {
       'Calculer les puissances d\'une matrice nilpotente',
       `Soit $N = ${this._L2_pm(N)}$. Calculer le coefficient $(N^2)_{13}$ (ligne $1$, colonne $3$) de $N^2$.`,
       `$(N^2)_{13} = ${N2[0][2]}$`,
-      [b * b, a * b, b * c, a + c, -a * c].map((x) => `$(N^2)_{13} = ${x}$`),
+      [[b * b, 'C\'est le carré du coefficient $(1, 3)$ : le carré d\'une matrice ne s\'obtient pas en élevant chaque coefficient au carré.'], [a * b, 'Ce produit utilise deux coefficients de la ligne $1$. Il faut multiplier la ligne $1$ par la colonne $3$.'], [b * c, 'Ce produit utilise deux coefficients de la colonne $3$. Il faut multiplier la ligne $1$ par la colonne $3$.'], [a + c, 'Les deux coefficients utiles sont additionnés : dans un produit ligne par colonne, ils se multiplient.'], [-a * c, 'Erreur de signe : aucun signe moins ne s\'ajoute dans un produit de matrices, seuls comptent les signes des coefficients.']].map(([x, m]) => [`$(N^2)_{13} = ${x}$`, m]),
       'Le coefficient $(1, 3)$ de $N^2$ est $\\sum_{k} N_{1,k} N_{k,3}$.',
       'Seul le terme $k = 2$ peut être non nul, car $N_{11} = 0$ et $N_{33} = 0$.',
       `$(N^2)_{13} = \\sum_{k} N_{1,k} N_{k,3}$ ; seul le terme $k = 2$ est non nul : $(N^2)_{13} = N_{1,2} N_{2,3} = ${this.paren(a)} \\times ${this.paren(c)} = ${a * c}$. C'est le seul coefficient non nul de $N^2$, et $N^3 = 0$.`
@@ -14177,7 +14593,7 @@ window.MathsAdvancedGenerators = {
       'Déduire $A^{-1}$ de $\\chi_A(A) = 0$',
       `Soit $A = ${this._L2_pm(A)}$, inversible. Déterminer $\\alpha, \\beta$ tels que $A^{-1} = \\alpha A + \\beta I_2$.`,
       T(this.frac(-1, d), this.frac(t, d)),
-      [T(this.frac(1, d), this.frac(-t, d)), T(this.frac(-1, d), this.frac(-t, d)), T(this.frac(t, d), this.frac(-1, d)), T(-1, t)],
+      [[T(this.frac(1, d), this.frac(-t, d)), 'Les deux signes sont inversés : isoler d\'abord $\\det(A) I_2$ dans l\'égalité de Cayley-Hamilton.'], [T(this.frac(-1, d), this.frac(-t, d)), 'Le signe de $\\beta$ est à revoir : quand on isole $\\det(A) I_2$, le terme $-\\mathrm{Tr}(A) A$ change de membre, donc de signe.'], [T(this.frac(t, d), this.frac(-1, d)), 'Les deux coefficients sont échangés : après multiplication par $A^{-1}$, c\'est le terme en $A^2$ qui donne le terme en $A$.'], [T(-1, t), 'Il manque la division par $\\det(A)$ : cette combinaison est égale à $\\det(A)\\,A^{-1}$.']],
       'Cayley-Hamilton : $A^2 - \\mathrm{Tr}(A) A + \\det(A) I_2 = 0$.',
       'Factorise par $A$ : $A\\,(\\mathrm{Tr}(A) I_2 - A) = \\det(A) I_2$, puis divise par $\\det(A)$.',
       `$\\mathrm{Tr}(A) = ${t}$ et $\\det(A) = ${d}$, d'où $A(${this.poly([[t, 'I_2'], [-1, 'A']])}) = ${this.coefStr(d, 'I_2')}$ et $A^{-1} = ${this.poly([[this.frac(-1, d), 'A'], [this.frac(t, d), 'I_2']])}$.`,
@@ -14197,7 +14613,7 @@ window.MathsAdvancedGenerators = {
       'Déterminer le polynôme minimal d\'une matrice triangulaire',
       `Soit $T = ${this._L2_pm(T)}$. Quel est le degré du polynôme minimal $\\pi_T$ ?`,
       `$\\deg \\pi_T = ${deg}$`,
-      [1, 2, 3, 4].filter((x) => x !== deg).map((x) => `$\\deg \\pi_T = ${x}$`),
+      [[1, 'Un polynôme minimal de degré $1$ signifierait que $T$ est un multiple de l\'identité : est-ce le cas ?'], [2, `Il faudrait que $${this._L23_sh('T', l, 'I_3')}${this._L23_sh('T', m, 'I_3')}$ soit la matrice nulle : effectuer ce produit.`], [3, 'C\'est le degré du polynôme caractéristique : un diviseur plus petit, qui a les mêmes racines, annule-t-il déjà $T$ ?'], [4, 'D\'après le théorème de Cayley-Hamilton, le polynôme minimal divise le polynôme caractéristique : quel est le degré de ce dernier ?']].filter(([x]) => x !== deg).map(([x, m]) => [`$\\deg \\pi_T = ${x}$`, m]),
       `$\\pi_T$ divise $\\chi_T(X) = ${this._L2_fx(l)}^2${this._L2_fx(m)}$ et a les mêmes racines.`,
       `Teste si $${this._L23_sh('T', l, 'I_3')}${this._L23_sh('T', m, 'I_3')} = 0$.`,
       `$\\pi_T$ est $${this._L2_fx(l)}${this._L2_fx(m)}$ ou $${this._L2_fx(l)}^2${this._L2_fx(m)}$. ${a === 0 ? `Ici $${this._L23_sh('T', l, 'I_3')}${this._L23_sh('T', m, 'I_3')} = 0$ (le bloc associé à $${l}$ est scalaire), donc $\\pi_T = ${this._L2_fx(l)}${this._L2_fx(m)}$, de degré $2$ : $T$ est diagonalisable.` : `Le produit $${this._L23_sh('T', l, 'I_3')}${this._L23_sh('T', m, 'I_3')}$ a pour coefficient $(1, 2)$ la valeur $${a} \\times ${this.paren(l - m)} \\neq 0$, donc $\\pi_T = \\chi_T$, de degré $3$ : $T$ n'est pas diagonalisable.`}`
@@ -14391,7 +14807,7 @@ window.MathsAdvancedGenerators = {
       'Écrire $\\ker \\varphi$ comme un hyperplan d\'équation $\\varphi = 0$',
       `Soit $\\varphi \\in (\\mathbb{R}^3)^*$ définie par $\\varphi(x, y, z) = ${phi}$. Pour quelle valeur de $m$ le vecteur $u = (${p}, m, ${r})$ appartient-il à $\\ker \\varphi$ ?`,
       `$m = ${m}$`,
-      [-m, m + 1, this.frac(c[0] * p + c[2] * r, 1), c[1]].map((x) => `$m = ${x}$`),
+      [[-m, 'Erreur de signe : en isolant $m$ dans $\\varphi(u) = 0$, les termes en $x$ et en $z$ changent de membre, donc de signe.'], [m + 1, 'Avec cette valeur, $\\varphi(u)$ est égal au coefficient de $y$ dans $\\varphi$, et non à $0$.'], [this.frac(c[0] * p + c[2] * r, 1), 'C\'est la contribution des termes en $x$ et en $z$ : il reste à résoudre $\\varphi(u) = 0$ avec le terme en $m$.'], [c[1], 'C\'est le coefficient de $y$ dans $\\varphi$, pas la valeur de $y$ qui annule $\\varphi(u)$.'], [m - 1, 'Avec cette valeur, $\\varphi(u)$ est l\'opposé du coefficient de $y$ dans $\\varphi$, et non $0$.']].map(([x, t]) => [`$m = ${x}$`, t]),
       '$u \\in \\ker \\varphi \\iff \\varphi(u) = 0$.',
       `Remplace $x = ${p}$ et $z = ${r}$ dans $\\varphi(x, y, z) = 0$, puis isole $y = m$.`,
       `$\\varphi(u) = ${c[0] * p + c[2] * r} ${c[1] > 0 ? '+' : '-'} ${Math.abs(c[1]) === 1 ? '' : Math.abs(c[1])}m = 0$, donc $m = ${m}$.`
@@ -14411,7 +14827,7 @@ window.MathsAdvancedGenerators = {
     return this._L23_mcq('L2-DUA', 2, 'Forme linéaire prescrite sur une base',
       'Déterminer une forme linéaire par ses valeurs sur une base',
       `Dans $\\mathbb{R}^2$, soit la base $(e_1, e_2)$ avec $e_1 = ${this._L2_tuple(e1)}$ et $e_2 = ${this._L2_tuple(e2)}$. On cherche la forme linéaire $\\varphi(x, y) = px + qy$ telle que $\\varphi(e_1) = ${al}$ et $\\varphi(e_2) = ${be}$. Donner $(p ; q)$.`,
-      T(p, q), [T(q, p), T(al, be), T(-p, -q), T(p, -q)].filter((x) => x !== T(p, q)),
+      T(p, q), [[T(q, p), 'Les deux coefficients sont échangés : $p$ multiplie la première coordonnée et $q$ la seconde.'], [T(al, be), 'Ce sont les valeurs de $\\varphi(e_1)$ et de $\\varphi(e_2)$. Elles ne donneraient $p$ et $q$ que si $(e_1, e_2)$ était la base canonique.'], [T(-p, -q), 'Avec ces coefficients, $\\varphi(e_1)$ et $\\varphi(e_2)$ sont les opposés des valeurs demandées.'], [T(p, -q), 'Erreur de signe sur $q$ : remplacer $p$ et $q$ dans les deux conditions, sur $e_1$ et sur $e_2$, pour le voir.'], [T(p + 1, q), 'Ces coefficients ne redonnent pas les deux valeurs demandées : calculer $\\varphi(e_1)$ et $\\varphi(e_2)$ pour le voir.']],
       'Écris les deux conditions $\\varphi(e_1)$ et $\\varphi(e_2)$ : c\'est un système linéaire d\'inconnues $p$ et $q$.',
       `Le système est $${this._L23_lin([e1[0], e1[1]], ['p', 'q'])} = ${al}$, $${this._L23_lin([e2[0], e2[1]], ['p', 'q'])} = ${be}$.`,
       `On résout : $p = ${p}$, $q = ${q}$, donc $\\varphi = ${this.poly([[p, '\\varepsilon_1^*'], [q, '\\varepsilon_2^*']])}$, où $(\\varepsilon_1^*, \\varepsilon_2^*)$ est la base duale de la base canonique $(\\varepsilon_1, \\varepsilon_2)$ de $\\mathbb{R}^2$, soit $\\varphi(x, y) = ${this.poly([[p, 'x'], [q, 'y']])}$. Vérification : $\\varphi(e_1) = ${al}$ et $\\varphi(e_2) = ${be}$.`,
@@ -14431,7 +14847,7 @@ window.MathsAdvancedGenerators = {
       'Représenter un sous-espace par des équations duales',
       `Dans $\\mathbb{R}^3$, soit $D = \\mathrm{Vect}(u)$ avec $u = ${this._L2_tuple(u)}$. Pour quelle valeur de $c$ la forme $\\varphi = ${phi}$ appartient-elle à l'orthogonal $D^{\\circ}$ ?`,
       `$c = ${c}$`,
-      [-c, a * u[0] + b * u[1], c + 1, a + b].map((x) => `$c = ${x}$`),
+      [[-c, 'Erreur de signe : isoler $c$ dans $\\varphi(u) = 0$, en tenant compte du signe de la troisième coordonnée de $u$.'], [-(a * u[1] + b * u[0]) / u[2], 'Les coordonnées de $u$ sont croisées : $e_1^*(u)$ est la première coordonnée de $u$ et $e_2^*(u)$ la deuxième.'], [c + 1, 'Avec cette valeur, $\\varphi(u)$ vaut $1$ ou $-1$, et non $0$ : remplacer dans $\\varphi(u)$ pour le voir.'], [a + b, 'C\'est la somme des deux premiers coefficients de $\\varphi$ : les coordonnées de $u$ n\'interviennent pas.']].map(([x, m]) => [`$c = ${x + 0}$`, m]),
       '$\\varphi \\in D^{\\circ} \\iff \\varphi(u) = 0$.',
       '$e_i^*(u)$ est la $i$-ème coordonnée de $u$.',
       `$\\varphi(u) = ${[[a, u[0]], [b, u[1]]].filter(([x, y]) => x !== 0 && y !== 0).map(([x, y]) => `${this.paren(x)} \\times ${this.paren(y)} + `).join('')}c \\times ${this.paren(u[2])} = ${this.poly([[a * u[0] + b * u[1], ''], [u[2], 'c']])}$, nul pour $c = ${c}$. ($D^{\\circ}$ est un plan de $(\\mathbb{R}^3)^*$ : $\\dim D^{\\circ} = 3 - 1 = 2$.)`
@@ -14480,11 +14896,16 @@ window.MathsAdvancedGenerators = {
       v = [this.randInt(-4, 4), this.randInt(-4, 4)];
       m = -(u[0] * v[0] + u[1] * v[1]) / u[2];
     } while (!Number.isInteger(m) || (u[0] === 0 && u[1] === 0) || (v[0] === 0 && v[1] === 0) || m === 0);
-    return this.makeMcq('L2-PRE', 1, 'Orthogonalité dans $\\mathbb{R}^3$ euclidien',
+    return this._mcqMots('Remplace $m$ par cette valeur dans $\\langle u, v \\rangle$ : obtiens-tu $0$ ?', 'L2-PRE', 1, 'Orthogonalité dans $\\mathbb{R}^3$ euclidien',
       'Traduire l\'orthogonalité par un produit scalaire nul',
       `Dans $\\mathbb{R}^3$ muni du produit scalaire canonique, pour quelle valeur de $m$ les vecteurs $u = ${this._L2_tuple(u)}$ et $v = (${v[0]}, ${v[1]}, m)$ sont-ils orthogonaux ?`,
       `$m = ${m}$`,
-      [-m, m + 1, u[0] * v[0] + u[1] * v[1], this.frac(u[2], u[0] * v[0] + u[1] * v[1] || 1)].map((x) => `$m = ${x}$`),
+      [
+        [-m, "Remplace $m$ par cette valeur dans $\\langle u, v \\rangle$ : obtiens-tu $0$ ? Vérifie les signes."],
+        [m + 1, "Remplace $m$ par cette valeur dans $\\langle u, v \\rangle$ : obtiens-tu $0$ ?"],
+        [u[0] * v[0] + u[1] * v[1], "C'est la somme des deux premiers produits. Il reste à écrire que la somme complète, avec le terme en $m$, est nulle."],
+        [this.frac(u[2], u[0] * v[0] + u[1] * v[1] || 1), "Le quotient est renversé : dans l'équation $\\langle u, v \\rangle = 0$, par quel nombre $m$ est-il multiplié ?"]
+      ].map(([x, msg]) => [`$m = ${x}$`, msg]),
       '$u \\perp v \\iff \\langle u, v \\rangle = 0$.',
       '$\\langle u, v \\rangle = u_1 v_1 + u_2 v_2 + u_3 v_3$ est une expression affine en $m$.',
       `$\\langle u, v \\rangle = ${this.poly([[u[0] * v[0] + u[1] * v[1], ''], [u[2], 'm']])}$, nul pour $m = ${m}$.`
@@ -14516,7 +14937,7 @@ window.MathsAdvancedGenerators = {
     let a, b, b2, c;
     for (;;) {
       a = this.randInt(-2, 5); c = this.randInt(-2, 5); b = this.randInt(-3, 3); b2 = b;
-      if (kind === 'sym') { b2 = b + this.randChoice([-2, -1, 1, 2]); if (a > 0 && c > 0) break; continue; }
+      if (kind === 'sym') { b2 = b + this.randChoice([-2, -1, 1, 2]); if (a > 0 && c > 0 && (b + b2) ** 2 < 4 * a * c) break; continue; }
       const D = a * c - b * b;
       if (kind === 'ok' && a > 0 && D > 0 && b !== 0) break;
       if (kind === 'pos' && D < 0 && b !== 0 && (a > 0 || c > 0)) break;
@@ -14539,7 +14960,7 @@ window.MathsAdvancedGenerators = {
     const q = this.makeMcq('L2-PRE', 2, 'Reconnaître un produit scalaire',
       'Vérifier qu\'une forme bilinéaire est un produit scalaire',
       `Sur $\\mathbb{R}^2$, on pose $\\varphi(x, y) = ${form}$. Que peut-on dire de $\\varphi$ ?`,
-      S[kind], Object.keys(S).filter((k) => k !== kind).map((k) => S[k]),
+      S[kind], [['ok', 'Trois points sont à vérifier : la symétrie, le signe de $\\varphi(x, x)$, et le fait que $\\varphi(x, x) = 0$ seulement pour $x = 0$. L\'un d\'eux est ici en défaut.'], ['sym', 'Les coefficients de $x_1y_2$ et de $x_2y_1$ sont ici égaux : échanger $x$ et $y$ ne change pas $\\varphi$.'], ['pos', 'Le trinôme $\\varphi(x, x)$ ne prend ici aucune valeur strictement négative : examiner le signe de son discriminant.'], ['deg', 'Cela demanderait $\\varphi(x, x) \\geq 0$ pour tout $x$, avec égalité pour un vecteur non nul. Que dit le discriminant du trinôme $\\varphi(x, x)$ ?']].filter(([k]) => k !== kind).map(([k, m]) => [S[k], m]),
       'Un produit scalaire est une forme bilinéaire symétrique définie positive.',
       'Vérifie la symétrie (coefficients de $x_1y_2$ et $x_2y_1$), puis le signe des valeurs propres de la matrice $S$ (trace et déterminant).',
       sol[kind]
@@ -14561,7 +14982,7 @@ window.MathsAdvancedGenerators = {
       'Calculer la distance associée à une projection orthogonale',
       `Dans $\\mathbb{R}^3$ euclidien canonique, soit $D = \\mathrm{Vect}(u)$ avec $u = ${this._L2_tuple(u)}$. Calculer le carré de la distance de $v = ${this._L2_tuple(v)}$ à $D$, c'est-à-dire $d(v, D)^2$.`,
       `$d(v, D)^2 = ${this.frac(num, n2)}$`,
-      [this.frac(s * s, n2), this.frac(v2 * n2 + s * s, n2), String(v2), this.frac(num, n2 * n2), this.frac(v2 * n2 - s, n2)].map((x) => `$d(v, D)^2 = ${x}$`),
+      [[this.frac(s * s, n2), 'C\'est le carré de la norme du projeté de $v$ sur $D$. La distance mesure l\'autre composante, orthogonale à $D$.'], [this.frac(v2 * n2 + s * s, n2), 'Les carrés sont additionnés, alors que $v$ est l\'hypoténuse du triangle rectangle : la distance est un côté de l\'angle droit.'], [String(v2), 'C\'est $\\|v\\|^2$, le carré de la distance de $v$ à l\'origine : le projeté de $v$ sur $D$ n\'est pas le vecteur nul ici.'], [this.frac(num, n2 * n2), 'Une division par $\\|u\\|^2$ est de trop : $\\|v\\|^2$ ne doit pas être divisé.'], [this.frac(v2 * n2 - s, n2), 'Le produit scalaire $\\langle u, v \\rangle$ n\'a pas été élevé au carré dans la norme du projeté.']].map(([x, m]) => [`$d(v, D)^2 = ${x}$`, m]),
       '$d(v, D) = \\|v - p_D(v)\\|$ où $p_D(v) = \\frac{\\langle u, v \\rangle}{\\|u\\|^2} u$.',
       'Par Pythagore : $d(v, D)^2 = \\|v\\|^2 - \\frac{\\langle u, v \\rangle^2}{\\|u\\|^2}$.',
       `$\\|v\\|^2 = ${v2}$, $\\langle u, v \\rangle = ${s}$, $\\|u\\|^2 = ${n2}$. Donc $d(v, D)^2 = ${v2} - \\frac{${s * s}}{${n2}} = ${this.frac(num, n2)}$.`
@@ -14583,7 +15004,7 @@ window.MathsAdvancedGenerators = {
       'Utiliser un vecteur normal pour calculer une distance',
       `Dans $\\mathbb{R}^3$ euclidien canonique, soit le plan $P : ${eq} = 0$ et $v = ${this._L2_tuple(v)}$. Calculer $d(v, P)^2$.`,
       `$d(v, P)^2 = ${this.frac(s * s, n2)}$`,
-      [this.frac(Math.abs(s), n2), this.frac(s * s, n2 * n2), String(s * s), this.frac((v[0] ** 2 + v[1] ** 2 + v[2] ** 2) * n2 - s * s, n2)].map((x) => `$d(v, P)^2 = ${x}$`),
+      [[this.frac(Math.abs(s), n2), 'Le produit scalaire de $v$ et du vecteur normal $n$ n\'a pas été élevé au carré, alors que $\\|n\\|$ l\'a été.'], [this.frac(s * s, n2 * n2), 'Une division par $\\|n\\|^2$ est de trop : ce dénominateur est $\\|n\\|^4$.'], [String(s * s), 'Il manque la division par $\\|n\\|^2$ : le vecteur normal lu sur l\'équation du plan n\'est pas unitaire.'], [this.frac((v[0] ** 2 + v[1] ** 2 + v[2] ** 2) * n2 - s * s, n2), 'C\'est le carré de la norme du projeté de $v$ sur $P$. La distance se mesure le long du vecteur normal.']].map(([x, m]) => [`$d(v, P)^2 = ${x}$`, m]),
       `$n = ${this._L2_tuple(n)}$ est normal à $P$ : la distance à $P$ est la norme du projeté de $v$ sur $\\mathrm{Vect}(n)$.`,
       '$d(v, P) = \\frac{|\\langle n, v \\rangle|}{\\|n\\|}$.',
       `$\\langle n, v \\rangle = ${s}$ et $\\|n\\|^2 = ${n2}$, donc $d(v, P)^2 = \\frac{\\langle n, v \\rangle^2}{\\|n\\|^2} = ${this.frac(s * s, n2)}$.`
@@ -14612,7 +15033,7 @@ window.MathsAdvancedGenerators = {
       'Calculer $p_P(v) = v - \\frac{\\langle n, v \\rangle}{\\|n\\|^2} n$',
       `Dans $\\mathbb{R}^3$ euclidien canonique, calculer le projeté orthogonal $p(v)$ de $v = ${this._L2_tuple(v)}$ sur le plan $P : ${eq} = 0$.`,
       T(p, n2),
-      [T(n.map((x) => s * x), n2), T(v.map((x, i) => x * n2 + s * n[i]), n2), T(v.map((x, i) => x - s * n[i]), 1), T(p.map((x) => -x), n2)],
+      [[T(n.map((x) => s * x), n2), 'C\'est le projeté de $v$ sur la droite normale à $P$ : il reste à le retrancher de $v$.'], [T(v.map((x, i) => x * n2 + s * n[i]), n2), 'La composante normale est ajoutée à $v$ au lieu d\'être retranchée : ce vecteur ne vérifie pas l\'équation de $P$.'], [T(v.map((x, i) => x - s * n[i]), 1), 'Il manque la division par $\\|n\\|^2$ : le vecteur normal lu sur l\'équation n\'est pas unitaire.'], [T(p.map((x) => -x), n2), 'Ce vecteur est bien dans $P$, mais la différence entre $v$ et lui n\'est pas orthogonale à $P$ : les signes sont à revoir.']],
       `$n = ${this._L2_tuple(n)}$ est normal à $P$ : $v$ se décompose en sa projection sur $P$ et sa projection sur $\\mathrm{Vect}(n)$.`,
       '$p_P(v) = v - \\frac{\\langle n, v \\rangle}{\\|n\\|^2} n$.',
       `$\\langle n, v \\rangle = ${s}$, $\\|n\\|^2 = ${n2}$, donc $p(v) = ${this._L2_tuple(v)} ${s > 0 ? '-' : '+'} ${this.frac(Math.abs(s), n2)} ${this._L2_tuple(n)} = ${this._L23_tup(p.map((x) => this.frac(x, n2)))}$ ; on vérifie que $p(v)$ satisfait l'équation de $P$.`,
@@ -14701,7 +15122,7 @@ window.MathsAdvancedGenerators = {
       'Identifier la rotation associée à une matrice de $SO_2(\\mathbb{R})$',
       `La matrice $R = ${this._L2_pm(M)}$ est celle d'une rotation d'angle $\\theta \\in \\left]-\\pi ; \\pi\\right]$. On écrit $\\theta = \\frac{k\\pi}{6}$ avec $k$ entier. Donner $k$.`,
       `$k = ${k}$`,
-      [-k, k === 6 ? 3 : 6 - k, k + (k > 0 ? -1 : 1) * 3 === 0 ? 1 : k + (k > 0 ? -1 : 1) * 3, 2 * k > 6 ? 2 * k - 12 : 2 * k].map((x) => `$k = ${x}$`),
+      [[-k, k === 6 ? 'L\'angle $-\\pi$ n\'est pas dans l\'intervalle $\\left]-\\pi ; \\pi\\right]$ : il faut une mesure qui s\'y trouve.' : 'Le signe de l\'angle est celui de $\\sin\\theta$, qui se lit dans la première colonne, sous $\\cos\\theta$.'], [k < 0 ? -6 - k : 6 - k, 'Cet angle a le bon sinus, mais pas le bon cosinus : $\\cos\\theta$ se lit en haut à gauche, signe compris.'], [3 - k > 6 ? -9 - k : 3 - k, 'Le cosinus et le sinus sont échangés : $\\cos\\theta$ est sur la diagonale et $\\sin\\theta$ en dessous.'], [k === 3 ? 6 : k === -3 ? 0 : null, k === 3 ? 'Cet angle est l\'angle plat : la matrice de la rotation serait $-I_2$, avec des $-1$ sur la diagonale.' : 'Cet angle est l\'angle nul : la matrice de la rotation serait $I_2$, avec des $1$ sur la diagonale.']].filter(([x]) => x !== null).map(([x, m]) => [`$k = ${x}$`, m]),
       'Une rotation d\'angle $\\theta$ a pour matrice $\\begin{pmatrix} \\cos\\theta & -\\sin\\theta \\\\ \\sin\\theta & \\cos\\theta \\end{pmatrix}$.',
       'Lis $\\cos\\theta$ dans la première colonne et $\\sin\\theta$ en dessous : le signe du sinus fixe le signe de l\'angle.',
       `$\\cos\\theta = ${c}$ et $\\sin\\theta = ${s}$, donc $\\theta = ${k === 6 ? '\\pi' : this._L2_piCoef(Math.abs(k), 6).replace(/^/, k < 0 ? '-' : '')}$ et $k = ${k}$.`
@@ -14731,7 +15152,7 @@ window.MathsAdvancedGenerators = {
       'Identifier la valeur propre associée à un vecteur propre',
       `Soit la matrice symétrique $S = ${this._L2_pm(D.S)}$. Le vecteur $x = ${this._L2_col(x)}$ est vecteur propre de $S$ : pour quelle valeur propre $\\lambda$ ?`,
       `$\\lambda = ${l}$`,
-      [other, -l, D.S[0][0] + D.S[1][1], l + 1].map((y) => `$\\lambda = ${y}$`),
+      [[other, 'C\'est bien une valeur propre de $S$, mais elle est associée à la direction orthogonale à $x$.'], [-l, 'Erreur de signe : comparer les composantes de $Sx$ à celles de $x$, signes compris.'], [D.S[0][0] + D.S[1][1], 'C\'est la trace de $S$, c\'est-à-dire la somme de ses deux valeurs propres.'], [l + 1, 'Multiplier $x$ par ce nombre ne redonne pas $Sx$ : comparer les deux vecteurs composante par composante.'], [l - 1, 'Multiplier $x$ par ce nombre ne redonne pas $Sx$ : comparer les deux vecteurs composante par composante.']].map(([y, m]) => [`$\\lambda = ${y}$`, m]),
       'Calcule $Sx$ et compare avec $x$.',
       'Les vecteurs propres associés à deux valeurs propres distinctes d\'une matrice symétrique sont orthogonaux.',
       `$Sx = ${this._L2_col([D.S[0][0] * x[0] + D.S[0][1] * x[1], D.S[1][0] * x[0] + D.S[1][1] * x[1]])} = ${l} \\cdot x$, donc $\\lambda = ${l}$. L'autre valeur propre est $${other}$, associée au vecteur orthogonal $${this._L2_tuple(useV ? D.w : D.v)}$.`
@@ -14785,7 +15206,7 @@ window.MathsAdvancedGenerators = {
       'Appliquer le théorème spectral : $\\lambda_{\\min} \\|x\\|^2 \\leq q(x) \\leq \\lambda_{\\max} \\|x\\|^2$',
       `Soit $q(x, y) = ${qf}$. Déterminer la valeur ${ask === 'max' ? 'maximale' : 'minimale'} de $q$ sur le cercle unité $x^2 + y^2 = 1$.`,
       `$${ask} = ${ans}$`,
-      [ask === 'max' ? D.l1 : D.l2, D.S[0][0], D.S[1][1], -ans].map((y) => `$${ask} = ${y}$`),
+      [[ask === 'max' ? D.l1 : D.l2, 'C\'est bien une valeur propre de la matrice de $q$, mais elle donne l\'autre extremum de $q$ sur le cercle.'], [D.S[0][0], 'C\'est $q(1, 0)$, le coefficient de $x^2$ : à cause du terme en $xy$, l\'extremum est atteint en un autre point.'], [D.S[1][1], 'C\'est $q(0, 1)$, le coefficient de $y^2$ : à cause du terme en $xy$, l\'extremum est atteint en un autre point.'], [-ans, 'Erreur de signe : les valeurs propres sont les racines de $X^2 - \\mathrm{Tr}(S) X + \\det(S)$, où $S$ est la matrice de $q$.']].map(([y, m]) => [`$${ask} = ${y}$`, m]),
       `La matrice de $q$ est $S = ${this._L2_pm(D.S)}$ ; diagonalise-la dans une base orthonormée.`,
       'Dans une base orthonormée de vecteurs propres, $q = \\lambda_1 X^2 + \\lambda_2 Y^2$ avec $X^2 + Y^2 = 1$.',
       `$\\mathrm{Tr}(S) = ${D.l1 + D.l2}$ et $\\det(S) = ${D.l1 * D.l2}$ : les valeurs propres sont $${D.l1}$ et $${D.l2}$. Sur le cercle unité, $q$ varie entre $${D.l1}$ et $${D.l2}$, valeurs atteintes en des vecteurs propres unitaires. Le ${ask === 'max' ? 'maximum' : 'minimum'} vaut donc $${ans}$.`
@@ -14834,7 +15255,7 @@ window.MathsAdvancedGenerators = {
       'Identifier une isométrie de $\\mathbb{R}^3$ de déterminant $-1$ par sa trace',
       `La matrice $M = ${this._L2_pm(M)}$ est orthogonale de déterminant $-1$. Quelle est sa nature ?`,
       ans,
-      [refl, pi2, pi3, pi23].filter((x) => x !== ans),
+      [[refl, 'Une réflexion laisse fixe tout un plan et change le signe d\'une direction : sa trace vaut $1$. Que vaut celle de $M$ ?'], [pi2, 'Pour cet angle, la trace $2\\cos\\theta - 1$ vaudrait $-1$ : que vaut celle de $M$ ?'], [pi3, 'Pour cet angle, la trace $2\\cos\\theta - 1$ vaudrait $0$ : que vaut celle de $M$ ?'], [pi23, 'Pour cet angle, la trace $2\\cos\\theta - 1$ vaudrait $-2$ : que vaut celle de $M$ ?']].filter(([x]) => x !== ans),
       `Dans une base orthonormée adaptée, une isométrie de déterminant $-1$ s'écrit $\\begin{pmatrix} \\cos\\theta & -\\sin\\theta & 0 \\\\ \\sin\\theta & \\cos\\theta & 0 \\\\ 0 & 0 & -1 \\end{pmatrix}$.`,
       `Ici $\\mathrm{Tr}(M) = ${tr}$, à comparer à $2\\cos\\theta - 1$.`,
       `$\\mathrm{Tr}(M) = ${tr} = 2\\cos\\theta - 1$, donc $\\cos\\theta = ${cos}$ et ${fin}`
@@ -14876,7 +15297,7 @@ window.MathsAdvancedGenerators = {
       'Calculer la somme d\'une série télescopique',
       `Calculer $S = \\sum_{n=${p}}^{+\\infty} \\left(${term}\\right)$.`,
       `$S = ${this.frac(a, p + b)}$`,
-      [this.frac(a, p + b + 1), String(a), this.frac(a, p + b - 1 || 1), '0', this.frac(-a, p + b)].map((x) => `$S = ${x}$`),
+      [[this.frac(a, p + b + 1), 'C\'est le second terme de la première différence : il se simplifie avec la différence suivante.'], [String(a), 'Le numérateur est juste, mais à l\'indice de départ, le dénominateur n\'est pas égal à $1$.'], [this.frac(a, p + b - 1 || 1), 'L\'indice est décalé d\'une unité : que vaut le premier dénominateur pour l\'indice de départ de la somme ?'], ['0', 'Le terme général tend vers $0$, mais pas la somme : tous ses termes sont strictement positifs.'], [this.frac(-a, p + b), 'Tous les termes de la série sont strictement positifs : la somme ne peut pas être négative.']].map(([x, m]) => [`$S = ${x}$`, m]),
       `Les sommes partielles se simplifient : écris $S_N$ pour quelques valeurs de $N$.`,
       'Pour une série télescopique $\\sum (u_n - u_{n+1})$ avec $u_n \\to 0$, la somme vaut le premier terme $u_{n_0}$.',
       `Avec $u_n = \\frac{${a}}{n + ${b}}$ (qui tend vers $0$) : $S_N = \\sum_{n=${p}}^{N} (u_n - u_{n+1}) = u_{${p}} - u_{N+1} \\to u_{${p}}$, donc $S = ${this.frac(a, p + b)}$.`.replace(/n \+ 0/g, 'n')
@@ -14894,7 +15315,7 @@ window.MathsAdvancedGenerators = {
         'Calculer la limite du rapport $\\frac{u_{n+1}}{u_n}$',
         `Soit $u_n = ${this.pow('n', k)} \\left(${this.frac(c, d)}\\right)^n$. Calculer $\\ell = \\lim_{n \\to +\\infty} \\frac{u_{n+1}}{u_n}$.`,
         `$\\ell = ${L}$`,
-        [this.frac(d, c), '1', '0', this.frac(c * (k + 1), d)].map((x) => `$\\ell = ${x}$`),
+        [[this.frac(d, c), 'Le quotient est inversé : dans $\\frac{u_{n+1}}{u_n}$, c\'est le terme suivant qui est au numérateur.'], ['1', `C'est la limite du seul facteur polynomial $${k === 1 ? '\\frac{n + 1}{n}' : `\\left(\\frac{n + 1}{n}\\right)^${k}`}$ : le facteur géométrique a été oublié.`], ['0', 'On cherche la limite d\'un quotient, pas celle de $u_n$ : d\'un terme au suivant, par quoi le facteur géométrique est-il multiplié ?'], [this.frac(c * (k + 1), d), 'Quand $n$ devient grand, $\\frac{n + 1}{n}$ s\'approche de $1$ : une puissance de ce quotient ne fait pas apparaître un nouveau facteur.']].map(([x, m]) => [`$\\ell = ${x}$`, m]),
         `Écris $\\frac{u_{n+1}}{u_n}$ en séparant le facteur polynomial et le facteur géométrique.`,
         '$\\left(\\frac{n + 1}{n}\\right)^k \\to 1$ quand $n \\to +\\infty$.',
         `$\\frac{u_{n+1}}{u_n} = \\left(\\frac{n + 1}{n}\\right)^{${k}} \\times ${this.frac(c, d)} \\to ${L}$. Comme $\\ell ${c < d ? '< 1' : '> 1'}$, la série $\\sum u_n$ ${c < d ? 'converge' : 'diverge'} (règle de d'Alembert).`.replace('^{1}', '')
@@ -14905,7 +15326,7 @@ window.MathsAdvancedGenerators = {
       'Calculer la limite du rapport $\\frac{u_{n+1}}{u_n}$',
       `Soit $u_n = \\frac{${this.pow(String(c), 'n')}}{${k === 1 ? 'n!' : '(2n)!'}}$. Calculer $\\ell = \\lim_{n \\to +\\infty} \\frac{u_{n+1}}{u_n}$.`,
       '$\\ell = 0$',
-      [String(c), '1', this.frac(1, c), this.frac(c, 2)].map((x) => `$\\ell = ${x}$`),
+      [[String(c), 'C\'est le facteur apporté par la puissance. La factorielle du dénominateur change elle aussi d\'un terme au suivant.'], ['1', 'Une limite égale à $1$ demanderait que la puissance et la factorielle se compensent : simplifier d\'abord le quotient des factorielles.'], [this.frac(1, c), 'Le quotient des puissances est inversé, et la factorielle du dénominateur a été oubliée.'], [this.frac(c, 2), 'Le quotient des factorielles ne tend pas vers une constante non nulle : l\'écrire en fonction de $n$, puis faire tendre $n$ vers $+\\infty$.']].map(([x, m]) => [`$\\ell = ${x}$`, m]),
       `Simplifie $\\frac{${k === 1 ? '(n + 1)!' : '(2n + 2)!'}}{${k === 1 ? 'n!' : '(2n)!'}}$.`,
       'Le numérosur reste constant alors que le dénominateur tend vers $+\\infty$.'.replace('numérosur', 'numérateur'),
       `$\\frac{u_{n+1}}{u_n} = \\frac{${c}}{${k === 1 ? 'n + 1' : '(2n + 1)(2n + 2)'}} \\to 0 < 1$ : la série $\\sum u_n$ converge (règle de d'Alembert).`
@@ -14920,7 +15341,7 @@ window.MathsAdvancedGenerators = {
       'Appliquer le critère spécial des séries alternées',
       `Soit $S = \\sum_{n=0}^{+\\infty} \\frac{(-1)^n}{${den}${b === 0 ? ' + 1' : ''}}$ et $R_{${N}} = \\sum_{n=${N + 1}}^{+\\infty} \\frac{(-1)^n}{${den}${b === 0 ? ' + 1' : ''}}$ son reste d'ordre $${N}$. Donner le majorant de $|R_{${N}}|$ fourni par le critère spécial des séries alternées.`,
       `$|R_{${N}}| \\leq ${this.frac(1, nxt + (b === 0 ? 1 : 0))}$`,
-      [this.frac(1, a * N + b + (b === 0 ? 1 : 0)), this.frac(1, a * (N + 2) + b + (b === 0 ? 1 : 0)), this.frac(1, N + 1), this.frac(2, nxt + (b === 0 ? 1 : 0))].map((x) => `$|R_{${N}}| \\leq ${x}$`),
+      [[this.frac(1, a * N + b + (b === 0 ? 1 : 0)), 'C\'est la valeur absolue du dernier terme de la somme partielle : le reste commence au terme suivant.'], [this.frac(1, a * (N + 2) + b + (b === 0 ? 1 : 0)), 'C\'est la valeur absolue du deuxième terme du reste : le critère fait intervenir le premier terme négligé.'], [this.frac(1, N + 1), 'Ce dénominateur est l\'indice du premier terme négligé : il faut le remplacer dans l\'expression complète du terme général.'], [this.frac(2, nxt + (b === 0 ? 1 : 0)), 'Le facteur $2$ est de trop : les termes du reste se compensent en partie, un seul terme suffit à le majorer.']].map(([x, m]) => [`$|R_{${N}}| \\leq ${x}$`, m]),
       'La suite $\\left(\\frac{1}{an + b}\\right)$ est décroissante et tend vers $0$ : le critère spécial s\'applique.',
       'Le reste est majoré en valeur absolue par la valeur absolue de son premier terme.',
       `Le premier terme du reste est obtenu pour $n = ${N + 1}$ : $|R_{${N}}| \\leq \\frac{1}{${a === 1 ? '' : a + ' \\times '}${N + 1}${b === 0 ? ' + 1' : ` + ${b}`}} = ${this.frac(1, nxt + (b === 0 ? 1 : 0))}$, et $R_{${N}}$ est du signe de $(-1)^{${N + 1}}$.`,
@@ -14970,7 +15391,7 @@ window.MathsAdvancedGenerators = {
       'Utiliser la majoration du reste d\'une série alternée',
       `Soit $S = \\sum_{n=0}^{+\\infty} \\frac{(-1)^n}{${this.poly([[a, 'n'], [b, '']])}}$ et $S_N$ sa somme partielle d'indice $N$. Quel est le plus petit entier $N$ pour lequel le critère spécial des séries alternées garantit $|S - S_N| \\leq ${this.frac(1, M)}$ ?`,
       `$N = ${N}$`,
-      [N + 1, N - 1, M, Math.ceil(M / a)].filter((x) => x >= 0 && x !== N).map((x) => `$N = ${x}$`),
+      [[N + 1, 'Cette valeur convient, mais ce n\'est pas la plus petite : le premier terme négligé est celui d\'indice $N + 1$, et non $N$.'], [N - 1, 'Pour cette valeur, le premier terme négligé est encore plus grand que la précision demandée.'], [M, 'C\'est l\'inverse de la précision : le dénominateur du premier terme négligé n\'est pas $N$ lui-même.'], [Math.ceil(M / a), 'La constante du dénominateur et le décalage d\'indice sont oubliés : le premier terme négligé est celui d\'indice $N + 1$.']].filter(([x]) => x >= 0 && x !== N).map(([x, m]) => [`$N = ${x}$`, m]),
       '$|S - S_N| = |R_N|$ est majoré par le premier terme négligé.',
       `Cherche le plus petit $N$ tel que $\\frac{1}{${this.poly([[a, '(N + 1)'], [b, '']])}} \\leq ${this.frac(1, M)}$.`,
       `$|R_N| \\leq \\frac{1}{${this.poly([[a, '(N + 1)'], [b, '']])}}$, qui est $\\leq ${this.frac(1, M)}$ si et seulement si $${this.poly([[a, '(N + 1)'], [b, '']])} \\geq ${M}$, soit $N \\geq ${this.frac(M - b, a)} - 1$. Le plus petit entier convenable est $N = ${N}$.`
@@ -15029,7 +15450,7 @@ window.MathsAdvancedGenerators = {
       'Écrire la matrice jacobienne d\'une fonction de $\\mathbb{R}^2$ dans $\\mathbb{R}^2$',
       `Soit $F(x, y) = (${F1}, ${F2})$. On note $J_F(${x0}, ${y0}) = \\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}$ sa matrice jacobienne en $(${x0}, ${y0})$. Donner $(a ; b ; c ; d)$.`,
       T(J.flat()),
-      [T([J[0][0], J[1][0], J[0][1], J[1][1]]), T([J[0][1], J[0][0], J[1][1], J[1][0]]), T([a * x0 * x0 * y0 + d, 0, b * x0, c * y0 * y0]), T(J.flat().map((x) => -x))].filter((x) => x !== T(J.flat())),
+      [[T([J[0][0], J[1][0], J[0][1], J[1][1]]), 'C\'est la matrice transposée : chaque ligne de la jacobienne contient les dérivées partielles d\'une même composante de $F$.'], [T([J[0][1], J[0][0], J[1][1], J[1][0]]), 'Les colonnes sont échangées : la première contient les dérivées par rapport à $x$, la seconde les dérivées par rapport à $y$.'], [T([a * x0 * x0 * y0 + d, 0, b * x0, c * y0 * y0]), 'Les termes de $F$ ont été évalués au point sans être dérivés.'], [T(J.flat().map((x) => -x)), 'Erreur de signe sur tous les coefficients : dériver $x^2y$, $x$ ou $y^2$ n\'introduit aucun signe moins.'], [T([a * x0 * y0, a * x0 * x0, b, c * y0]), 'Le facteur $2$ est oublié en dérivant les carrés $x^2$ et $y^2$.'], [T([2 * a * x0 * y0 + d, a * x0 * x0 + d, b, 2 * c * y0]), 'La dérivée d\'une constante est nulle : le terme constant de la première composante ne doit pas rester.']],
       'La ligne $i$ de la jacobienne contient les dérivées partielles de la $i$-ème composante.',
       '$J_F = \\begin{pmatrix} \\partial_x F_1 & \\partial_y F_1 \\\\ \\partial_x F_2 & \\partial_y F_2 \\end{pmatrix}$.',
       `$\\partial_x F_1 = ${this.coefStr(2 * a, 'xy')}$, $\\partial_y F_1 = ${this.coefStr(a, 'x^2')}$, $\\partial_x F_2 = ${b}$, $\\partial_y F_2 = ${this.coefStr(2 * c, 'y')}$. En $(${x0}, ${y0})$ : $J_F = ${this._L2_pm(J)}$.`,
@@ -15050,8 +15471,8 @@ window.MathsAdvancedGenerators = {
       `Soit $f(x, y) = ${f}$. Calculer $\\frac{\\partial^2 f}{\\partial x \\partial y}(${x0}, ${y0})$.`,
       `$\\frac{\\partial^2 f}{\\partial x \\partial y}(${x0}, ${y0}) = ${ans}$`,
       // Erreurs types : dériver deux fois par rapport à x, puis à y, oublier un coefficient ou ne dériver qu'une fois
-      [a * p * (p - 1) * (p > 1 ? x0 ** (p - 2) : 0) * y0 ** q + 2 * b, a * q * (q - 1) * x0 ** p, a * x0 ** (p - 1) * y0 ** (q - 1), a * p * x0 ** (p - 1) * y0 ** q + 2 * b * x0, a * q * x0 ** p * y0 ** (q - 1) + c, -ans]
-        .filter((x, i, l) => x !== ans && l.indexOf(x) === i).map((x) => `$\\frac{\\partial^2 f}{\\partial x \\partial y}(${x0}, ${y0}) = ${x}$`),
+      [[a * p * (p - 1) * (p > 1 ? x0 ** (p - 2) : 0) * y0 ** q + 2 * b, 'C\'est $\\frac{\\partial^2 f}{\\partial x^2}$ : l\'une des deux dérivations doit se faire par rapport à $y$.'], [a * q * (q - 1) * x0 ** p, 'C\'est $\\frac{\\partial^2 f}{\\partial y^2}$ : l\'une des deux dérivations doit se faire par rapport à $x$.'], [a * x0 ** (p - 1) * y0 ** (q - 1), 'Les exposants ont baissé d\'une unité, mais ils n\'ont pas été mis en facteur.'], [a * p * x0 ** (p - 1) * y0 ** q + 2 * b * x0, 'C\'est $\\frac{\\partial f}{\\partial x}$, une dérivée première : il reste à dériver par rapport à $y$.'], [a * q * x0 ** p * y0 ** (q - 1) + c, 'C\'est $\\frac{\\partial f}{\\partial y}$, une dérivée première : il reste à dériver par rapport à $x$.'], [-ans, 'Erreur de signe : à vérifier sur le coefficient et sur les puissances de $x$ et de $y$ au point donné.']]
+        .filter(([x], i, l) => x !== ans && l.findIndex(([z]) => z === x) === i).map(([x, m]) => [`$\\frac{\\partial^2 f}{\\partial x \\partial y}(${x0}, ${y0}) = ${x}$`, m]),
       'Dérive d\'abord par rapport à $y$, puis le résultat par rapport à $x$ (Schwarz : l\'ordre est indifférent).',
       'Les termes qui ne dépendent que d\'une seule variable disparaissent dans la dérivée croisée.',
       `$\\frac{\\partial f}{\\partial y} = ${this.poly([[a * q, mono(p, q - 1)], [c, '']])}$, puis $\\frac{\\partial^2 f}{\\partial x \\partial y} = ${this.poly([[a * p * q, mono(p - 1, q - 1)]])}$, qui vaut $${ans}$ en $(${x0}, ${y0})$.`
@@ -15070,7 +15491,7 @@ window.MathsAdvancedGenerators = {
       'Appliquer la règle de la chaîne $g\'(t) = \\partial_x f \\, x\'(t) + \\partial_y f \\, y\'(t)$',
       `Soit $f(x, y) = ${f}$ et $g(t) = f(x(t), y(t))$ avec $x(t) = ${this.poly([[al, 't'], [be, '']])}$ et $y(t) = ${this.poly([[ga, 't^2'], [de, '']])}$. Calculer $g'(${t0})$.`,
       `$g'(${t0}) = ${ans}$`,
-      [fx + fy, fx * Xp, fy * Yp + fx, -ans, fx * Yp + fy * Xp].map((x) => `$g'(${t0}) = ${x}$`),
+      [[fx + fy, 'Les dérivées $x\'(t)$ et $y\'(t)$ sont oubliées : chaque dérivée partielle doit être multipliée par l\'une d\'elles.'], [fx * Xp, 'Il manque la contribution de $y(t)$ : la variable $t$ agit aussi sur $f$ par sa seconde variable.'], [fy * Yp + fx, 'La dérivée partielle par rapport à $x$ n\'a pas été multipliée par $x\'(t)$.'], [-ans, 'Erreur de signe : à vérifier sur les dérivées partielles, puis sur $x\'(t)$ et $y\'(t)$ à l\'instant donné.'], [fx * Yp + fy * Xp, 'Les produits sont croisés : chaque dérivée partielle se multiplie par la dérivée de la même variable.'], [fy * Yp, 'Il manque la contribution de $x(t)$ : la variable $t$ agit aussi sur $f$ par sa première variable.']].map(([x, m]) => [`$g'(${t0}) = ${x}$`, m]),
       'Règle de la chaîne : $g\'(t) = \\frac{\\partial f}{\\partial x}(x(t), y(t)) \\, x\'(t) + \\frac{\\partial f}{\\partial y}(x(t), y(t)) \\, y\'(t)$.',
       `Calcule d'abord le point $(x(${t0}), y(${t0}))$ et les dérivées $x'(${t0})$, $y'(${t0})$.`,
       `$(x(${t0}), y(${t0})) = (${X}, ${Y})$, $x'(${t0}) = ${Xp}$, $y'(${t0}) = ${Yp}$. $\\partial_x f = ${this.poly([[2 * a, 'x'], [b, 'y']])}$ vaut $${fx}$ et $\\partial_y f = ${this.coefStr(b, 'x')}$ vaut $${fy}$. Donc $g'(${t0}) = ${[[fx, Xp], [fy, Yp]].filter(([u, w]) => u !== 0 && w !== 0).map(([u, w]) => `${this.paren(u)} \\times ${this.paren(w)}`).join(' + ').replace(/(.+)/, '$1 = ')}${ans}$.`
@@ -15128,7 +15549,7 @@ window.MathsAdvancedGenerators = {
       'Écrire l\'équation du plan tangent $z = f(a) + \\nabla f(a) \\cdot (X - a)$',
       `Soit la surface $\\Sigma : z = ${f}$. Son plan tangent au point d'abscisses $(${x0}, ${y0})$ a pour équation $z = \\alpha x + \\beta y + \\gamma$. Donner $(\\alpha ; \\beta ; \\gamma)$.`,
       T([fx, fy, g]),
-      [T([fx, fy, z0]), T([fy, fx, g]), T([fx, fy, -g]), T([2 * a, 2 * c, g])].filter((x) => x !== T([fx, fy, g])),
+      [[T([fx, fy, z0]), 'Le troisième nombre est l\'altitude du point de contact. Or $\\gamma$ est la valeur de $z$ sur le plan pour $x = y = 0$.'], [T([fy, fx, g]), 'Les deux dérivées partielles sont échangées : $\\alpha$ multiplie $x$, c\'est la dérivée par rapport à $x$.'], [T([fx, fy, -g]), 'Le signe de $\\gamma$ est à revoir : le plan doit passer par le point de contact.'], [T([2 * a, 2 * c, g]), 'Les dérivées partielles doivent être évaluées au point de contact, sans oublier le terme en $xy$.'], [T([a, b, c]), 'Ce sont les coefficients de l\'équation de la surface : il faut d\'abord calculer les dérivées partielles.']],
       'Plan tangent au graphe de $f$ en $(x_0, y_0)$ : $z = f(x_0, y_0) + \\partial_x f(x_0, y_0)(x - x_0) + \\partial_y f(x_0, y_0)(y - y_0)$.',
       `Calcule $f(${x0}, ${y0})$ et les deux dérivées partielles en ce point, puis développe.`,
       `$f(${x0}, ${y0}) = ${z0}$, $\\partial_x f = ${this.poly([[2 * a, 'x'], [b, 'y']])}$ vaut $${fx}$, $\\partial_y f = ${this.poly([[b, 'x'], [2 * c, 'y']])}$ vaut $${fy}$. Le plan tangent est $z = ${this.poly([[fx, 'x'], [fy, 'y'], [g, '']])}$.`,
@@ -15151,7 +15572,7 @@ window.MathsAdvancedGenerators = {
       'Utiliser l\'orthogonalité du gradient et de la ligne de niveau',
       `Soit $f(x, y) = ${f}$. Déterminer la pente $m$ de la tangente au point $(${x0}, ${y0})$ à la ligne de niveau de $f$ passant par ce point.`,
       M(ans),
-      [this.frac(fx, fy), this.frac(fy, fx), this.frac(-fy, fx), String(-fx), String(fy)].map(M),
+      [[this.frac(fx, fy), 'Erreur de signe : le long de la tangente, $\\partial_x f \\, dx + \\partial_y f \\, dy = 0$, et la pente est $\\frac{dy}{dx}$.'], [this.frac(fy, fx), 'C\'est la pente de la direction du gradient, qui est perpendiculaire à la ligne de niveau.'], [this.frac(-fy, fx), 'Le quotient est renversé : le long de la tangente, $\\partial_x f \\, dx + \\partial_y f \\, dy = 0$, et la pente est $\\frac{dy}{dx}$.'], [String(-fx), 'Il manque la division par la dérivée partielle par rapport à $y$.'], [String(fy), 'C\'est la dérivée partielle par rapport à $y$ au point donné, et non la pente d\'une droite du plan $(x, y)$.'], [String(fx), 'C\'est la dérivée partielle par rapport à $x$ au point donné, et non la pente d\'une droite du plan $(x, y)$.']].map(([x, m]) => [M(x), m]),
       'En un point où $\\nabla f \\neq 0$, la tangente à la ligne de niveau est orthogonale au gradient.',
       `Ici $\\nabla f(${x0}, ${y0}) = (${fx}, ${fy})$ : écris l'équation de la droite passant par le point et orthogonale à ce vecteur.`,
       `$\\partial_x f = ${this.poly([[2 * a, 'x'], [b, 'y']])}$ vaut $${fx}$ et $\\partial_y f = ${this.poly([[b, 'x'], [2 * c, 'y']])}$ vaut $${fy}$. La tangente a pour équation $${fx === 1 ? '' : fx === -1 ? '-' : fx}${shift('x', x0)} ${fy < 0 ? '-' : '+'} ${Math.abs(fy) === 1 ? '' : Math.abs(fy)}${shift('y', y0)} = 0$, donc sa pente est $m = -\\frac{\\partial_x f}{\\partial_y f} = ${ans}$.`
@@ -15212,7 +15633,7 @@ window.MathsAdvancedGenerators = {
       'Calculer $\\frac{1}{b - a}\\int_a^b f$',
       `Calculer la valeur moyenne $\\mu = \\frac{1}{${m}}\\int_0^{${m}} \\left(${f}\\right) dx$ de $f(x) = ${f}$ sur $[0 ; ${m}]$.`.replace('\\frac{1}{1}', ''),
       `$\\mu = ${ans}$`,
-      [this.frac(al * m * m * m + 3 * be * m, 3), this.frac(al * m * m + be, 1), this.frac(al * m * m + 2 * be, 2), this.frac(-(al * m * m + 3 * be), 3)].map((x) => `$\\mu = ${x}$`),
+      [[this.frac(al * m * m * m + 3 * be * m, 3), 'C\'est l\'intégrale elle-même : il reste à la diviser par la longueur de l\'intervalle.'], [this.frac(al * m * m + be, 1), 'C\'est la valeur de $f$ à la borne de droite, et non une moyenne sur tout l\'intervalle.'], [this.frac(al * m * m + 2 * be, 2), 'C\'est la moyenne des valeurs de $f$ aux deux bornes : elle ne suffit que pour une fonction affine.'], [this.frac(-(al * m * m + 3 * be), 3), 'Erreur de signe : l\'intégrale est $F(b) - F(a)$, dans cet ordre, où $F$ est une primitive de $f$.'], [this.frac(al * m * m, 3), 'Le terme constant de $f$ est oublié : il a aussi une valeur moyenne.']].map(([x, t]) => [`$\\mu = ${x}$`, t]),
       'La valeur moyenne de $f$ sur $[a ; b]$ est $\\frac{1}{b - a} \\int_a^b f(x) \\, dx$.',
       `Une primitive de $f$ est $F(x) = ${this.poly([[al / 3, 'x^3'], [be, 'x']])}$.`,
       `$\\int_0^{${m}} f = F(${m}) - F(0) = ${al / 3 * m ** 3 + be * m}$, donc $\\mu = \\frac{${al / 3 * m ** 3 + be * m}}{${m}} = ${ans}$.`.replace(`\\frac{${al / 3 * m ** 3 + be * m}}{1} = `, '')
@@ -15229,7 +15650,7 @@ window.MathsAdvancedGenerators = {
       'Calculer une somme de Riemann pour une subdivision régulière',
       `Calculer la somme de Riemann à gauche $R_{${n}} = \\frac{1}{${n}} \\sum_{k=0}^{${n - 1}} f\\left(\\frac{k}{${n}}\\right)$ de $f(x) = ${fx}$ sur $[0 ; 1]$.`,
       `$R_{${n}} = ${this.frac(S, den)}$`,
-      [this.frac(S + n ** p, den), this.frac(1, p + 1), this.frac(S, n ** p), this.frac(S, den * n)].map((x) => `$R_{${n}} = ${x}$`),
+      [[this.frac(S + n ** p, den), 'Le dernier point de la subdivision est compté, alors que la somme de Riemann à gauche s\'arrête juste avant.'], [this.frac(1, p + 1), 'C\'est la valeur exacte de l\'intégrale, dont la somme de Riemann n\'est qu\'une approximation.'], [this.frac(S, n ** p), 'C\'est la somme des valeurs de $f$ : il manque la largeur commune des rectangles.'], [this.frac(S, den * n), 'La largeur des rectangles est comptée deux fois.']].map(([x, m]) => [`$R_{${n}} = ${x}$`, m]),
       `La somme porte sur les points $\\frac{k}{${n}}$ pour $k = 0, \\dots, ${n - 1}$ : le point $1$ (obtenu pour $k = ${n}$) est exclu.`,
       p === 1 ? '$\\sum_{k=0}^{n-1} k = \\frac{n(n - 1)}{2}$.' : '$\\sum_{k=0}^{n-1} k^2 = \\frac{(n - 1)n(2n - 1)}{6}$.',
       `$R_{${n}} = \\frac{1}{${n ** (p + 1)}} \\sum_{k=0}^{${n - 1}} k${p === 1 ? '' : '^2'} = \\frac{${S}}{${den}} = ${this.frac(S, den)}$ (à comparer avec $\\int_0^1 ${fx} \\, dx = ${this.frac(1, p + 1)}$).`.replace(`\\frac{${S}}{${den}} = ${this.frac(S, den)}`, this.frac(S, den) === `\\frac{${S}}{${den}}` ? this.frac(S, den) : `\\frac{${S}}{${den}} = ${this.frac(S, den)}`)
@@ -15247,7 +15668,7 @@ window.MathsAdvancedGenerators = {
       'Intégrer une fonction en escalier',
       `Calculer $I = \\int_{${a}}^{${up}} \\lfloor x \\rfloor \\, dx$, où $\\lfloor x \\rfloor$ désigne la partie entière de $x$.`,
       `$I = ${this.frac(num2, 2)}$`,
-      [this.frac(num2 + 2 * (b - a), 2), this.frac(b * b - a * a, 2), this.frac(-num2, 2), this.frac(num2 + 1, 2)].map((x) => `$I = ${x}$`),
+      [[this.frac(num2 + 2 * (b - a) + (half ? 1 : 0), 2), 'Sur $[k ; k + 1[$, la partie entière vaut $k$, l\'entier de gauche, et non $k + 1$.'], [half ? this.frac((2 * b + 1) ** 2 - 4 * a * a, 8) : this.frac(b * b - a * a, 2), 'C\'est l\'intégrale de la fonction $x \\mapsto x$ : la partie entière n\'a pas été prise en compte.'], [this.frac(-num2, 2), 'Erreur de signe : $\\lfloor x \\rfloor$ est négatif sur les intervalles situés avant $0$ et positif ou nul après.'], half ? [this.frac(num2 - b, 2), 'Le dernier morceau, de longueur $\\frac{1}{2}$, est oublié.'] : [this.frac(num2 + 2 * b, 2), 'Un terme est de trop : la valeur de $\\lfloor x \\rfloor$ à la borne supérieure ne porte sur aucun intervalle.'], half ? [this.frac(num2 + b, 2), 'Le dernier morceau n\'a que $\\frac{1}{2}$ pour longueur : sa contribution est à diviser par deux.'] : [this.frac(num2 - 2 * a, 2), 'Le premier intervalle est oublié : la fonction y est constante, égale à la borne inférieure.']].map(([x, m]) => [`$I = ${x}$`, m]),
       '$\\lfloor x \\rfloor$ est constante égale à $k$ sur chaque intervalle $[k ; k + 1[$ : c\'est une fonction en escalier.',
       `Découpe $[${a} ; ${up}]$ selon les entiers et ajoute les contributions (valeur × longueur).`,
       `$I = ${(() => { const s = `${Array.from({ length: b - a }, (_, i) => a + i).filter((x) => x !== 0).map((x) => this.paren(x)).join(' + ') || '0'}${half ? ` + ${this.paren(b)} \\times \\frac{1}{2}` : ''}`; return s === this.frac(num2, 2) ? s : `${s} = ${this.frac(num2, 2)}`; })()}$.`
@@ -15357,7 +15778,7 @@ window.MathsAdvancedGenerators = {
       'Calculer une intégrale convergente sur $[a ; +\\infty[$',
       `Calculer $I = \\int_{${a}}^{+\\infty} \\frac{${c}}{(x + ${b})^{${k}}} \\, dx$.`,
       `$I = ${this.frac(num, den)}$`,
-      [this.frac(c, k * (a + b) ** (k - 1)), this.frac(c, (k - 1) * (a + b) ** k), this.frac(c, (a + b) ** (k - 1)), this.frac(-num, den)].map((x) => `$I = ${x}$`),
+      [[this.frac(c, k * (a + b) ** (k - 1)), 'Le facteur au dénominateur de la primitive est le nouvel exposant, en valeur absolue, et non l\'exposant de départ.'], [this.frac(c, (k - 1) * (a + b) ** k), 'La puissance n\'a pas changé : une primitive de $u^{-k}$ est proportionnelle à $u^{-k+1}$.'], [this.frac(c, (a + b) ** (k - 1)), 'La puissance est juste, mais le facteur $\\frac{1}{k - 1}$ de la primitive est oublié, où $k$ est l\'exposant du dénominateur.'], [this.frac(-num, den), 'La fonction intégrée est strictement positive : l\'intégrale ne peut pas être négative.'], ['0', 'La fonction intégrée est strictement positive : l\'intégrale ne peut pas être nulle.']].map(([x, m]) => [`$I = ${x}$`, m]),
       `Une primitive de $(x + ${b})^{-${k}}$ est $\\frac{(x + ${b})^{-${k - 1}}}{-${k - 1}}$.`.replace('{-1}}{-1}', '{-1}}{-1}'),
       'Calcule l\'intégrale sur $[a ; A]$, puis fais tendre $A$ vers $+\\infty$.',
       `$\\int_{${a}}^{A} \\frac{${c} \\, dx}{(x + ${b})^{${k}}} = ${c === k - 1 ? '' : this.frac(c, k - 1)}\\left(${this.frac(1, (a + b) ** (k - 1))} - \\frac{1}{${this.pow(`(A + ${b})`, k - 1)}}\\right) \\to ${this.frac(num, den)}$ quand $A \\to +\\infty$.`
@@ -15390,7 +15811,7 @@ window.MathsAdvancedGenerators = {
       'Intégrer par parties sur $[0 ; +\\infty[$',
       `Calculer $I = \\int_0^{+\\infty} (${P}) ${ex} \\, dx$.`,
       `$I = ${this.frac(num, den)}$`,
-      [this.frac(a + b * k + c * k * k, den), this.frac(2 * a + b + c, 1), this.frac(num, k * k), this.frac(-num, den)].map((x) => `$I = ${x}$`),
+      [[this.frac(a + b * k + c * k * k, den), 'Le facteur $2! = 2$ du terme en $x^2$ est oublié : ce terme demande deux intégrations par parties.'], [this.frac(2 * a + b + c, 1), 'Le coefficient de l\'exponentielle n\'est pas pris en compte : chaque primitive de $e^{-kx}$ fait apparaître une division par $k$.'], [this.frac(num, k * k), 'Il manque une division par le coefficient de l\'exponentielle : $\\int_0^{+\\infty} e^{-kx} \\, dx = \\frac{1}{k}$.'], [this.frac(-num, den), 'Erreur de signe : la primitive de $e^{-kx}$ contient un signe moins, et la borne $0$ en apporte un second.'], [this.frac(c, k), c === 0 ? 'Une valeur nulle demanderait que les intégrales des termes du polynôme se compensent : calculer chacune d\'elles.' : 'Seul le terme constant est pris en compte : le reste du polynôme contribue aussi à l\'intégrale.'], [this.frac(2 * a - b * k + c * k * k, den), 'Erreur de signe sur le terme en $x$ : $x e^{-kx}$ est positif sur $[0 ; +\\infty[$, son intégrale aussi.']].map(([x, m]) => [`$I = ${x}$`, m]),
       'Utilise la linéarité et $\\int_0^{+\\infty} x^n e^{-kx} \\, dx = \\frac{n!}{k^{n+1}}$ (intégrations par parties successives).',
       'Les termes de bord des intégrations par parties sont nuls en $0$ (facteur $x$) ou en $+\\infty$ (croissances comparées), sauf le terme constant.',
       `$I = ${this.paren(a)} \\times ${this.frac(2, k ** 3)} + ${this.paren(b)} \\times ${this.frac(1, k ** 2)} + ${this.paren(c)} \\times ${this.frac(1, k)} = ${this.frac(num, den)}$.`
@@ -15494,7 +15915,7 @@ window.MathsAdvancedGenerators = {
       'Déterminer les solutions constantes de $y\' = a(t) g(y)$',
       `Quelles sont les solutions constantes sur $\\mathbb{R}$ de l'équation $y' = ${a}\\,${fact}$ ?`,
       ans,
-      [r1 === -r2 ? null : both(-r2, -r1), `$y = ${r1}$ uniquement`, `$y = ${r2}$ uniquement`, r1 === 0 || r2 === 0 ? null : '$y = 0$ uniquement', 'Aucune solution constante'],
+      [[r1 === -r2 ? null : both(-r2, -r1), 'Les signes sont inversés : pour quelle valeur de $y$ chaque facteur s\'annule-t-il ?'], [`$y = ${r1}$ uniquement`, 'C\'est bien une solution constante, mais le second membre contient un autre facteur en $y$, qui peut aussi s\'annuler.'], [`$y = ${r2}$ uniquement`, 'C\'est bien une solution constante, mais le second membre contient un autre facteur en $y$, qui peut aussi s\'annuler.'], [r1 === 0 || r2 === 0 ? null : '$y = 0$ uniquement', 'En $y = 0$, aucun des deux facteurs en $y$ n\'est nul : la fonction nulle ne vérifie pas l\'équation.'], ['Aucune solution constante', 'Une constante convient dès qu\'elle annule un facteur en $y$, quel que soit $t$. Ces facteurs peuvent-ils s\'annuler ?']],
       'Une fonction constante $y = c$ a une dérivée nulle : le second membre doit être nul pour tout $t$.',
       'Le facteur qui dépend de $t$ n\'est pas la fonction nulle : c\'est le facteur en $y$ qui doit s\'annuler en $c$.',
       `Si $y = c$ est constante, alors $y' = 0$ : il faut que le second membre soit nul pour tout $t$. Comme $t \\mapsto ${a.replace(/^\((.*)\)$/, '$1')}$ n'est pas la fonction nulle, cela équivaut à $${fact.replace(/y/g, 'c')} = 0$. Les solutions constantes sont donc ${ans}.`
@@ -15514,7 +15935,7 @@ window.MathsAdvancedGenerators = {
         'Séparer les variables dans $y\' = a(t) y^2$',
         `Déterminer la solution maximale du problème $y' = ${lead}$, $y(0) = ${this.frac(1, m)}$.`,
         ans,
-        [inv(denom(k)), inv(denom(-k, -m)), n === 1 ? inv(denom(-2 * k)) : inv(denom(-n * k)), `$y(t) = ${this.poly([[this.frac(1, m), ''], [-k, mon]])}$`, `$y(t) = ${this.frac(1, m) === '1' ? '' : this.frac(1, m) === '-1' ? '-' : `${this.frac(1, m)}\\,`}e^{${this.coefStr(k, mon)}}$`],
+        [[inv(denom(k)), 'Erreur de signe : $\\frac{y\'}{y^2}$ est la dérivée de $-\\frac{1}{y}$, et non de $\\frac{1}{y}$.'], [inv(denom(-k, -m)), 'La condition initiale n\'est pas vérifiée : que vaut cette fonction en $t = 0$ ?'], [n === 1 ? inv(denom(-2 * k)) : inv(denom(-n * k)), 'La condition initiale est vérifiée, mais pas l\'équation : dériver $-\\frac{1}{y}$ pour contrôler le coefficient de $t$.'], [`$y(t) = ${this.poly([[this.frac(1, m), ''], [-k, mon]])}$`, 'Cette fonction est un polynôme en $t$. Or c\'est l\'inverse $\\frac{1}{y(t)}$ qui en est un, et l\'inverse d\'une somme ne se prend pas terme à terme.'], [`$y(t) = ${this.frac(1, m) === '1' ? '' : this.frac(1, m) === '-1' ? '-' : `${this.frac(1, m)}\\,`}e^{${this.coefStr(k, mon)}}$`, 'Une exponentielle est solution d\'une équation de la forme $y\' = a(t)\\,y$. Ici, le second membre contient $y^2$.']],
         '$y(0) \\neq 0$ et la fonction nulle est solution : par unicité, $y$ ne s\'annule pas et on peut diviser par $y^2$.',
         `Une primitive de $\\frac{y'}{y^2}$ est $-\\frac{1}{y}$, donc $-\\frac{1}{y(t)} = ${this.poly([[k, mon], ['C', '']])}$ ; la condition initiale fixe $C$.`,
         `En divisant par $y^2$ : $\\frac{y'}{y^2} = ${n === 1 ? k : coef}$, donc $-\\frac{1}{y(t)} = ${this.poly([[k, mon], ['C', '']])}$. La condition $y(0) = ${this.frac(1, m)}$ donne $C = ${-m}$, d'où $\\frac{1}{y(t)} = ${denom(-k)}$, c'est-à-dire ${ans}, sur le plus grand intervalle contenant $0$ où ce dénominateur ne s'annule pas.`
@@ -15528,7 +15949,7 @@ window.MathsAdvancedGenerators = {
       'Séparer les variables dans $y\' = k e^{-y}$',
       `Déterminer la solution maximale du problème $y' = ${this.coefStr(k, 'e^{-y}')}$, $y(0) = ${lnM}$.`,
       ans,
-      [lnOf(-k), lnOf(2 * k), lnOf(k, m + 1), `$y(t) = ${this.poly([[k, 't'], [lnM, '']])}$`],
+      [[lnOf(-k), 'Erreur de signe : la dérivée de $e^{y}$ doit redonner le coefficient de l\'équation, signe compris.'], [lnOf(2 * k), 'La condition initiale est vérifiée, mais la dérivée de $e^{y}$ n\'est pas égale au coefficient de l\'équation.'], [lnOf(k, m + 1), 'La condition initiale n\'est pas vérifiée : que vaut cette fonction en $t = 0$ ?'], [`$y(t) = ${this.poly([[k, 't'], [lnM, '']])}$`, 'Cette fonction a une dérivée constante : le facteur $e^{-y}$ de l\'équation est oublié.']],
       'Multiplie les deux membres par $e^{y}$ : $y\'e^{y}$ est la dérivée de $e^{y}$.',
       `On a $(e^{y})' = ${k}$, donc $e^{y(t)} = ${this.poly([[k, 't'], ['C', '']])}$ ; la condition initiale fixe $C$.`,
       `En multipliant par $e^{y}$ : $(e^{y})' = ${k}$, donc $e^{y(t)} = ${this.poly([[k, 't'], ['C', '']])}$. Comme $e^{y(0)} = ${m}$, on a $C = ${m}$, d'où ${ans}, sur l'intervalle où $${this.poly([[k, 't'], [m, '']])} > 0$.`
@@ -15551,7 +15972,7 @@ window.MathsAdvancedGenerators = {
       const other = p > 0 ? iv('-\\infty', p) : iv(p, '+\\infty');
       return this.makeMcq('L2-EDO', 3, title, skill,
         `Quel est l'intervalle de définition de la solution maximale du problème $y' = ${this.coefStr(k, 'y^2')}$, $y(0) = ${y0}$ ?`,
-        ans, [lim, R, sym, other], h1, h2,
+        ans, [[lim, 'Cet intervalle ne contient pas $0$, où la condition initiale est donnée.'], [R, 'La solution n\'est pas définie sur $\\mathbb{R}$ : l\'expression de $\\frac{1}{y(t)}$ s\'annule en un point, où $y$ n\'a pas de limite finie.'], [sym, 'Rien n\'impose un intervalle symétrique : $\\frac{1}{y(t)}$ est ici une fonction affine de $t$, qui ne s\'annule qu\'une fois.'], [other, 'La borne est à revoir : elle doit annuler $\\frac{1}{y(t)}$, et la résolution de cette équation demande une division.']], h1, h2,
         `La fonction nulle est solution et $y(0) \\neq 0$, donc $y$ ne s'annule pas. En séparant, $-\\frac{1}{y(t)} = ${this.poly([[k, 't'], ['C', '']])}$ avec $C = ${this.frac(-1, y0)}$, d'où $y(t) = ${y0 < 0 ? '-' : ''}\\frac{${Math.abs(y0)}}{${this.poly([[1, ''], [-p, 't']])}}$. Le dénominateur s'annule en $t = ${t}$, où $y$ n'est pas prolongeable. L'intervalle maximal est celui qui contient $0$ : ${ans}.`
       );
     }
@@ -15562,8 +15983,8 @@ window.MathsAdvancedGenerators = {
     const inner = iv(ms, s);
     const ans = blow ? inner : R;
     const distr = blow
-      ? [R, iv(-s * s, s * s), iv('-\\infty', s), iv(ms, '+\\infty'), iv(0, s)]
-      : [inner, iv(-s * s, s * s), iv('-\\infty', s), iv(0, '+\\infty')];
+      ? [[R, 'La solution n\'est pas définie sur $\\mathbb{R}$ : l\'expression de $\\frac{1}{y(t)}$ s\'annule en certains points.'], [iv(-s * s, s * s), 'Il manque une racine carrée : l\'équation à résoudre pour trouver les bornes porte sur $t^2$.'], [iv('-\\infty', s), '$\\frac{1}{y(t)}$ s\'annule aussi pour une valeur négative de $t$, que la solution ne peut pas franchir.'], [iv(ms, '+\\infty'), '$\\frac{1}{y(t)}$ s\'annule aussi pour une valeur positive de $t$, que la solution ne peut pas franchir.'], [iv(0, s), 'La solution existe aussi avant $t = 0$ : l\'intervalle maximal est ouvert et contient $0$.']]
+      : [[inner, 'Le signe est à revoir : $\\frac{1}{y(t)}$ s\'annule-t-il vraiment aux bornes de cet intervalle ?'], [iv(-s * s, s * s), 'L\'intervalle peut être agrandi : $\\frac{1}{y(t)}$ s\'annule-t-il vraiment aux bornes de cet intervalle ?'], [iv('-\\infty', s), 'L\'intervalle peut être agrandi : $\\frac{1}{y(t)}$ s\'annule-t-il vraiment à la borne de droite ?'], [iv(0, '+\\infty'), 'La solution existe aussi avant $t = 0$ : l\'intervalle maximal est ouvert et contient $0$.']];
     const fin = blow
       ? `Cette expression s'annule en $t = \\pm ${s}$, où $y$ n'est pas prolongeable : l'intervalle maximal contenant $0$ est ${ans}.`
       : `Cette expression vaut $${k === -1 ? `t^2 + ${s * s}` : this.coefStr(-k, `(t^2 + ${s * s})`)}$ et ne s'annule jamais : la solution est définie sur ${ans}.`;
@@ -15673,7 +16094,7 @@ window.MathsAdvancedGenerators = {
     return this._L23_mcq('L2-EDO', 2, 'Problème de Cauchy d\'ordre 2',
       'Déterminer les constantes à partir des conditions initiales',
       `La solution de $${lhs} = 0$ telle que $y(0) = ${y0}$ et $y'(0) = ${y1}$ s'écrit $${sol}$. Donner $(C_1 ; C_2)$.`,
-      T(C1, C2), [T(C2, C1), T(-C1, -C2), T(y0, y1), T(C1 + 1, C2 - 1)].filter((x) => x !== T(C1, C2)),
+      T(C1, C2), [[T(C2, C1), `Les deux constantes sont échangées : $C_1$ accompagne la racine $${r1}$, et $C_2$ la racine $${r2}$. Contrôler $y'(0)$.`], [T(-C1, -C2), `Contrôler le signe : la somme $C_1 + C_2$ doit redonner $y(0) = ${y0}$, et $y'(0)$ doit valoir $${y1}$.`], [T(y0, y1), 'Ce sont les valeurs $y(0)$ et $y\'(0)$ recopiées : elles donnent deux équations d\'inconnues $C_1$ et $C_2$, à résoudre.'], [T(C1 + 1, C2 - 1), `La condition sur $y(0)$ est vérifiée. Et celle sur $y'(0)$ ? Calculer $${this.poly([[r1, 'C_1'], [r2, 'C_2']])}$.`]].filter(([x]) => x !== T(C1, C2)),
       `Les racines caractéristiques sont $${r1}$ et $${r2}$.`,
       `Écris $y(0) = C_1 + C_2$ et $y'(0) = ${this.poly([[r1, 'C_1'], [r2, 'C_2']])}$, puis résous le système.`,
       r1 === 0
@@ -15691,7 +16112,7 @@ window.MathsAdvancedGenerators = {
       'Calculer $e^N = I + N + \\frac{N^2}{2}$ quand $N^3 = 0$',
       `Soit $N = ${this._L2_pm(N)}$. Calculer le coefficient $(e^N)_{13}$ (ligne $1$, colonne $3$) de l'exponentielle de $N$.`,
       `$(e^N)_{13} = ${ans}$`,
-      [String(b), this.frac(b + a * c, 1), this.frac(2 * b - a * c, 2), this.frac(6 * b + a * c, 6)].map((x) => `$(e^N)_{13} = ${x}$`),
+      [[String(b), 'C\'est le coefficient de $N$ : le terme $\\frac{1}{2}N^2$ de la série a aussi un coefficient à cette place.'], [this.frac(b + a * c, 1), 'Le facteur $\\frac{1}{2!}$ devant $N^2$ est oublié.'], [this.frac(2 * b - a * c, 2), 'Le terme en $N^2$ est retranché, alors que tous les coefficients de la série exponentielle sont positifs.'], [this.frac(6 * b + a * c, 6), 'Le terme en $N^2$ est divisé par $3!$ au lieu de $2!$.']].map(([x, m]) => [`$(e^N)_{13} = ${x}$`, m]),
       '$N$ est strictement triangulaire, donc nilpotente : la série $\\sum \\frac{N^k}{k!}$ est une somme finie.',
       '$N^3 = 0$, donc $e^N = I_3 + N + \\frac{1}{2}N^2$ ; calcule $N^2$.',
       `$N^2$ n'a qu'un coefficient non nul, $(N^2)_{13} = ${this.paren(a)} \\times ${this.paren(c)} = ${a * c}$. Donc $(e^N)_{13} = ${b} + \\frac{${a * c}}{2} = ${ans}$.`.replace(`\\frac{${a * c}}{2}`, this.frac(a * c, 2)).replace('+ -', '- ')
@@ -15772,7 +16193,7 @@ window.MathsAdvancedGenerators = {
       'Passer à la limite grâce à la continuité de $F$',
       `Soit $F(x) = \\int_0^1 (${g}) e^{${this.coefStr(c, 'xt')}} \\, dt$. Calculer $\\lim_{x \\to 0} F(x)$.`,
       `$\\lim_{x \\to 0} F(x) = ${ans}$`,
-      [String(a + b), this.frac(a, 2), '0', this.frac(a + 2 * b, 2 * c)].filter((x) => x !== ans).map((x) => `$\\lim_{x \\to 0} F(x) = ${x}$`),
+      [[String(a + b), 'C\'est la valeur du facteur polynomial en $t = 1$ : il reste à intégrer sur $[0 ; 1]$.'], [this.frac(a, 2), 'L\'intégrale du terme constant du polynôme est oubliée.'], ['0', 'Quand $x$ tend vers $0$, l\'exponentielle tend vers $1$, et non vers $0$.'], [this.frac(a + 2 * b, 2 * c), 'Le coefficient de l\'exponentielle n\'intervient plus à la limite, puisque l\'exponentielle tend vers $1$.'], [String(b), 'C\'est la valeur du facteur polynomial en $t = 0$. C\'est $x$ qui tend vers $0$ : $t$ reste la variable d\'intégration.']].filter(([x]) => x !== ans).map(([x, m]) => [`$\\lim_{x \\to 0} F(x) = ${x}$`, m]),
       'L\'intégrande est continu sur $\\mathbb{R} \\times [0 ; 1]$ et $[0 ; 1]$ est un segment : $F$ est continue.',
       'Donc $\\lim_{x \\to 0} F(x) = F(0)$.',
       `$F$ est continue (domination sur $[-1 ; 1] \\times [0 ; 1]$ par une constante), donc la limite vaut $F(0) = \\int_0^1 (${g}) \\, dt = ${ans}$.`
@@ -15799,9 +16220,9 @@ window.MathsAdvancedGenerators = {
     const ans = this.frac(a, a * a + x0 * x0);
     return this.makeMcq('L2-PAR', 2, 'Intégrale à paramètre calculée explicitement',
       'Calculer $\\int_0^{+\\infty} e^{-at}\\cos(xt) \\, dt$',
-      `On admet que $F(x) = \\int_0^{+\\infty} e^{${this.coefStr(-a, 't')}} \\cos(xt) \\, dt$ vaut $\\frac{${a}}{${a * a} + x^2}$ (deux intégrations par parties, ou partie réelle de $\\int_0^{+\\infty} e^{(-${a === 1 ? '' : a} + ix)t} dt$). Calculer $F(${x0})$, puis vérifier le résultat.`.replace('(-1 +', '(-1 +'),
+      `On admet que $F(x) = \\int_0^{+\\infty} e^{${this.coefStr(-a, 't')}} \\cos(xt) \\, dt$ vaut $\\frac{${a}}{${a * a} + x^2}$ (deux intégrations par parties, ou partie réelle de $\\int_0^{+\\infty} e^{(-${a} + ix)t} dt$). Calculer $F(${x0})$, puis vérifier le résultat.`.replace('(-1 +', '(-1 +'),
       `$F(${x0}) = ${ans}$`,
-      [this.frac(1, a * a + x0 * x0), this.frac(x0, a * a + x0 * x0) === ans ? this.frac(a, a * a) : this.frac(x0, a * a + x0 * x0), this.frac(a, a * a - x0 * x0 || 1), this.frac(a, a + x0 * x0)].filter((x) => x !== ans).map((x) => `$F(${x0}) = ${x}$`),
+      [[this.frac(1, a * a + x0 * x0), 'Le dénominateur est juste, mais le numérateur de $F$ a été oublié.'], x0 === a ? [this.frac(1, a), 'C\'est $F(0)$ : il faut remplacer $x$ par la valeur demandée.'] : [this.frac(x0, a * a + x0 * x0), 'Le numérateur est $x$ au lieu du coefficient constant : ce serait l\'intégrale avec un sinus à la place du cosinus.'], [a * a === x0 * x0 ? null : this.frac(a, a * a - x0 * x0), 'Le carré de $x$ est retranché au dénominateur, alors qu\'il doit être ajouté.'], [this.frac(a, a + x0 * x0), 'Le terme constant du dénominateur est à revoir : c\'est un carré.'], [a + x0 === 0 ? null : this.frac(a, (a + x0) ** 2), 'Le dénominateur est une somme de deux carrés, et non le carré d\'une somme.'], [this.frac(2 * a, a * a + x0 * x0), 'Un facteur $2$ est de trop au numérateur : il suffit de remplacer $x$ dans l\'expression donnée.']].filter(([x]) => x !== null && x !== ans).map(([x, m]) => [`$F(${x0}) = ${x}$`, m]),
       `La domination $|e^{${this.coefStr(-a, 't')}} \\cos(xt)| \\leq e^{${this.coefStr(-a, 't')}}$ assure l'existence de $F(x)$.`,
       'Remplace $x$ par sa valeur dans l\'expression de $F$.',
       `$F(${x0}) = \\frac{${a}}{${a * a} + ${x0 * x0}} = ${ans}$.${x0 === 0 ? ` Vérification directe : $\\int_0^{+\\infty} e^{${this.coefStr(-a, 't')}} \\, dt = ${this.frac(1, a)}$.` : ''}`
@@ -15831,7 +16252,7 @@ window.MathsAdvancedGenerators = {
       'Majorer $\\left(1 + \\frac{x}{n}\\right)^n \\leq e^x$ pour dominer',
       `Calculer $L = \\lim_{n \\to +\\infty} \\int_0^{+\\infty} \\left(1 + \\frac{x}{n}\\right)^n e^{${this.coefStr(-a, 'x')}} \\, dx$.`,
       `$L = ${ans}$`,
-      [this.frac(1, a), this.frac(1, a + 1), '1', this.frac(a, a - 1)].filter((x) => x !== ans).map((x) => `$L = ${x}$`),
+      [[this.frac(1, a), 'Le facteur $\\left(1 + \\frac{x}{n}\\right)^n$ ne tend pas vers $1$ : quelle est sa limite quand $x$ est fixé ?'], [this.frac(1, a + 1), 'Erreur de signe en réunissant les exponentielles : la limite de $\\left(1 + \\frac{x}{n}\\right)^n$ est une fonction croissante de $x$.'], ['1', 'C\'est la valeur de l\'intégrande en $x = 0$ : l\'intégrale dépend du coefficient de l\'exponentielle.'], [this.frac(a, a - 1), 'Le numérateur est de trop : pour $c > 0$, $\\int_0^{+\\infty} e^{-cx} \\, dx = \\frac{1}{c}$.']].filter(([x]) => x !== ans).map(([x, m]) => [`$L = ${x}$`, m]),
       'Pour $x \\geq 0$, $\\left(1 + \\frac{x}{n}\\right)^n \\to e^x$ et $\\ln(1 + u) \\leq u$.',
       `Domination : $\\left(1 + \\frac{x}{n}\\right)^n e^{${this.coefStr(-a, 'x')}} \\leq e^{${this.coefStr(1 - a, 'x')}}$, intégrable sur $[0 ; +\\infty[$.`,
       `Par convergence dominée, $L = \\int_0^{+\\infty} e^{${this.coefStr(1 - a, 'x')}} \\, dx = ${ans}$.`
@@ -15849,7 +16270,7 @@ window.MathsAdvancedGenerators = {
       'Utiliser $\\Gamma(x + 1) = x\\Gamma(x)$',
       `Calculer $Q = \\frac{\\Gamma\\left(${A}\\right)}{\\Gamma\\left(${B}\\right)}$.`,
       `$Q = ${ans}$`,
-      [this.frac(num * (2 * (k + m) + 1), den * 2), this.frac(2 * k + 1, 2), this.frac(2 * (k + m) + 1, 2 * k + 1), this.frac(num, den * 2)].filter((x) => x !== ans).map((x) => `$Q = ${x}$`),
+      [[this.frac(num * (2 * (k + m) + 1), den * 2), 'Un facteur est de trop : dans $\\Gamma(x + 1) = x\\Gamma(x)$, le facteur est $x$, et non $x + 1$.'], [this.frac(2 * k + 1, 2), 'Un seul facteur est pris en compte : de combien d\'unités les deux arguments diffèrent-ils ?'], [this.frac(2 * (k + m) + 1, 2 * k + 1), 'C\'est le quotient des arguments : les valeurs de $\\Gamma$ ne sont pas proportionnelles à leurs arguments.'], [this.frac(num, den * 2), 'Une division par $2$ est de trop : compter le nombre de facteurs donnés par $\\Gamma(x + 1) = x\\Gamma(x)$.']].filter(([x]) => x !== ans).map(([x, t]) => [`$Q = ${x}$`, t]),
       '$\\Gamma(x + 1) = x \\, \\Gamma(x)$ pour tout $x > 0$.',
       `Applique la relation ${m === 1 ? 'une fois' : 'deux fois'} en partant de $\\Gamma\\left(${A}\\right)$.`,
       `$\\Gamma\\left(${A}\\right) = ${Array.from({ length: m }, (_, j) => `\\frac{${2 * (k + m - 1 - j) + 1}}{2}`).join(' \\times ')} \\times \\Gamma\\left(${B}\\right)$, donc $Q = ${ans}$ (inutile de connaître $\\Gamma\\left(\\frac{1}{2}\\right) = \\sqrt{\\pi}$).`
@@ -15881,7 +16302,7 @@ window.MathsAdvancedGenerators = {
       'Calculer $\\mathcal{L}f(s) = \\int_0^{+\\infty} f(t) e^{-st} \\, dt$',
       `Pour $f(t) = ${g}$, calculer $\\mathcal{L}f(${s}) = \\int_0^{+\\infty} f(t) e^{-${s === 1 ? '' : s}t} \\, dt$.`,
       `$\\mathcal{L}f(${s}) = ${ans}$`,
-      [this.frac(f, s ** (n + 1)), this.frac(f, (s - b) ** n), this.frac(f, (s - b + 1) ** (n + 1)), this.frac(n + 1, (s - b) ** (n + 1))].filter((x) => x !== ans).map((x) => `$\\mathcal{L}f(${s}) = ${x}$`),
+      [[this.frac(f, s ** (n + 1)), 'Le facteur exponentiel de $f$ n\'est pas pris en compte : il se réunit avec $e^{-st}$.'], [this.frac(f, (s - b) ** n), 'L\'exposant du dénominateur est trop petit d\'une unité : la primitive de l\'exponentielle seule donne déjà une division.'], [this.frac(f, (s - b + 1) ** (n + 1)), 'Le coefficient de l\'exponentielle est décalé d\'une unité : réunir de nouveau les exponentielles de l\'intégrande.'], [this.frac(n + 1, (s - b) ** (n + 1)), 'Le numérateur est à revoir : des intégrations par parties successives font apparaître une factorielle.'], [this.frac(-f, (s - b) ** (n + 1)), 'La fonction intégrée est positive sur $[0 ; +\\infty[$ : l\'intégrale ne peut pas être négative.'], [this.frac(2 * f, (s - b) ** (n + 1)), 'Un facteur $2$ est de trop : chaque intégration par parties apporte l\'exposant du moment, et rien d\'autre.']].filter(([x]) => x !== ans).map(([x, m]) => [`$\\mathcal{L}f(${s}) = ${x}$`, m]),
       `${b === 0 ? 'L\'intégrande est' : 'Regroupe les exponentielles : l\'intégrande est'} $${n === 0 ? '' : this.pow('t', n) + ' '}e^{-${this.coefStr(s - b, 't')}}$.`,
       'Pour $c > 0$ et $k$ entier naturel, $\\int_0^{+\\infty} t^k e^{-ct} \\, dt = \\frac{k!}{c^{k+1}}$ (dérivations successives par rapport à $c$). Identifie ici $c$ et $k$.',
       `Ici $k = ${n}$ et $c = ${b === 0 ? s : `${s} ${this.formatSign(-b)} = ${s - b}`} > 0$, donc $\\mathcal{L}f(${s}) = \\frac{${n}!}{${s - b}^{${n + 1}}} = ${ans}$.`
@@ -15905,7 +16326,7 @@ window.MathsAdvancedGenerators = {
       'Appliquer le théorème de Fubini sur un rectangle',
       `Calculer $I = \\iint_{[0 ; ${a}] \\times [0 ; ${b}]} (${this.poly([[al, 'x'], [be, 'y']])}) \\, dx \\, dy$.`,
       `$I = ${ans}$`,
-      [this.frac(al * a * a + be * b * b, 2), this.frac(al * a + be * b, 1), String(num), this.frac(al * a * a * b + be * a * b * b, 4)].map((x) => `$I = ${x}$`),
+      [[this.frac(al * a * a + be * b * b, 2), 'Chaque intégrale simple doit encore être multipliée par la longueur de l\'autre côté du rectangle.'], [this.frac(al * a + be * b, 1), 'C\'est la valeur de la fonction au sommet opposé à l\'origine, et non une intégrale.'], [String(num), 'Le facteur $\\frac{1}{2}$ des primitives de $x$ et de $y$ est oublié.'], [this.frac(al * a * a * b + be * a * b * b, 4), 'Le facteur $\\frac{1}{2}$ est appliqué deux fois : une seule des deux intégrations fait apparaître un carré.'], [this.frac(al * a * a * b - be * a * b * b, 2), 'Erreur de signe sur le terme en $y$ : par linéarité, chaque terme garde le signe de son coefficient.'], [this.frac(al * a * a * b, 2), 'L\'intégrale du terme en $y$ est oubliée : elle s\'ajoute à celle du terme en $x$.']].map(([x, m]) => [`$I = ${x}$`, m]),
       'Par linéarité, sépare l\'intégrale de $x$ et celle de $y$.',
       `$\\iint_{[0 ; ${a}] \\times [0 ; ${b}]} x \\, dx \\, dy = \\left(\\int_0^{${a}} x \\, dx\\right) \\times ${b}$.`,
       `$I = ${this.paren(al)} \\times ${this.frac(a * a, 2)} \\times ${b} + ${this.paren(be)} \\times ${a} \\times ${this.frac(b * b, 2)} = ${ans}$.`
@@ -15920,7 +16341,7 @@ window.MathsAdvancedGenerators = {
       'Calculer une aire comme intégrale double $\\iint_D dx \\, dy$',
       `Calculer l'aire du domaine $D = \\{(x, y) \\in \\mathbb{R}^2 : x^2 \\leq y \\leq ${this.coefStr(k, 'x')}\\}$.`,
       `$\\mathcal{A}(D) = ${ans}$`,
-      [this.frac(k ** 3, 3), this.frac(k ** 3, 2), this.frac(k ** 2, 6), this.frac(k ** 3, 12)].map((x) => `$\\mathcal{A}(D) = ${x}$`),
+      [[this.frac(k ** 3, 3), 'C\'est l\'aire située sous la parabole : le domaine est compris entre la parabole et la droite.'], [this.frac(k ** 3, 2), 'C\'est l\'aire située sous la droite : il reste à retirer l\'aire sous la parabole.'], [this.frac(k ** 2, 6), 'La puissance est à revoir : une primitive de $x^2$ fait apparaître un cube.'], [this.frac(k ** 3, 12), 'Une division par $2$ est de trop : l\'aire est l\'intégrale de la différence des deux fonctions, sans autre facteur.'], [this.frac(5 * k ** 3, 6), 'Les deux aires sont additionnées : le domaine est compris entre les deux courbes.']].map(([x, m]) => [`$\\mathcal{A}(D) = ${x}$`, m]),
       `Les deux courbes se coupent en $x = 0$ et $x = ${k}$.`,
       `$\\mathcal{A}(D) = \\int_0^{${k}} \\left(\\int_{x^2}^{${this.coefStr(k, 'x')}} dy\\right) dx$.`,
       `$\\mathcal{A}(D) = \\int_0^{${k}} (${this.poly([[k, 'x'], [-1, 'x^2']])}) \\, dx = ${this.frac(k ** 3, 2)} - ${this.frac(k ** 3, 3)} = ${ans}$.`
@@ -15936,7 +16357,7 @@ window.MathsAdvancedGenerators = {
       'Réécrire le domaine pour intervertir les intégrales (Fubini)',
       `Calculer $I = \\int_0^${a} \\left(\\int_y^${a} ${fx} \\, dx\\right) dy$ en intervertissant l'ordre d'intégration.`,
       `$I = ${ans}$`,
-      [this.frac(c * a ** (n + 1), n + 1), this.frac(c * a ** (n + 2), (n + 1) * (n + 2)), this.frac(c * a ** (n + 2), n + 1), this.frac(c * a ** (n + 1), n + 2)].filter((x) => x !== ans).map((x) => `$I = ${x}$`),
+      [[this.frac(c * a ** (n + 1), n + 1), 'La longueur de l\'intervalle décrit par $y$ est oubliée : pour $x$ fixé, $y$ varie de $0$ à $x$.'], [this.frac(c * a ** (n + 2), (n + 1) * (n + 2)), 'C\'est l\'intégrale sur l\'autre triangle, celui où $x \\leq y$ : bien regarder les bornes de $x$ dans l\'énoncé.'], [this.frac(c * a ** (n + 2), n + 1), 'C\'est l\'intégrale sur le carré entier : pour $x$ fixé, $y$ ne va pas jusqu\'à la borne supérieure du carré.'], [this.frac(c * a ** (n + 1), n + 2), 'La puissance est à revoir : une primitive de $x^p$ est $\\frac{x^{p+1}}{p+1}$, avec le même nombre $p + 1$ aux deux endroits.']].filter(([x]) => x !== ans).map(([x, m]) => [`$I = ${x}$`, m]),
       `Le domaine est $\\{(x, y) : 0 \\leq y \\leq x \\leq ${a}\\}$ : décris-le avec $x$ à l'extérieur.`,
       `Pour $x \\in [0 ; ${a}]$ fixé, $y$ varie de $0$ à $x$ : l'intégrale intérieure en $y$ vaut $x \\times ${fx}$.`,
       `$I = \\int_0^{${a}} \\left(\\int_0^{x} dy\\right) ${fx} \\, dx = \\int_0^{${a}} ${this.coefStr(c, this.pow('x', n + 1))} \\, dx = ${ans}$.`
@@ -15950,7 +16371,7 @@ window.MathsAdvancedGenerators = {
       'Calculer un volume en coordonnées polaires',
       `Calculer le volume $V$ du solide $\\{(x, y, z) : x^2 + y^2 \\leq ${R * R}, \\ 0 \\leq z \\leq ${h}\\left(1 - \\frac{x^2 + y^2}{${R * R}}\\right)\\}$. On écrit $V = \\alpha\\pi$ ; donner $\\alpha$.`.replace('\\frac{x^2 + y^2}{1}', '(x^2 + y^2)'),
       `$\\alpha = ${al}$`,
-      [this.frac(h * R * R, 1), this.frac(h * R * R, 4), this.frac(h * R * R, 3), this.frac(h * R, 2)].filter((x) => x !== al).map((x) => `$\\alpha = ${x}$`),
+      [[this.frac(h * R * R, 1), 'C\'est le volume du cylindre de même base et de même hauteur : le solide n\'en occupe qu\'une partie.'], [this.frac(h * R * R, 4), 'Il manque un facteur $2$ : l\'angle $\\theta$ décrit un tour complet, de $0$ à $2\\pi$.'], [this.frac(h * R * R, 3), 'C\'est le volume du cône de même base et de même hauteur : le paraboloïde est plus bombé.'], [this.frac(h * R, 2), 'Le rayon doit intervenir au carré, comme dans l\'aire de la base.']].filter(([x]) => x !== al).map(([x, m]) => [`$\\alpha = ${x}$`, m]),
       `$V = \\iint_{x^2 + y^2 \\leq ${R * R}} ${h}\\left(1 - \\frac{x^2 + y^2}{${R * R}}\\right) dx \\, dy$ ; passe en polaires.`.replace('\\frac{x^2 + y^2}{1}', '(x^2 + y^2)'),
       '$dx \\, dy = r \\, dr \\, d\\theta$.',
       `$V = 2\\pi \\int_0^{${R}} ${h}\\left(1 - \\frac{r^2}{${R * R}}\\right) r \\, dr = 2\\pi \\times ${h} \\times \\left(${this.frac(R * R, 2)} - ${this.frac(R * R, 4)}\\right) = ${al === '1' ? '' : al}\\pi$, donc $\\alpha = ${al}$.`.replace('\\frac{r^2}{1}', 'r^2')
@@ -15969,7 +16390,7 @@ window.MathsAdvancedGenerators = {
       'Calculer un centre de gravité par intégrales doubles',
       `Déterminer le centre de gravité $G = (x_G, y_G)$ de la plaque homogène $D = \\{(x, y) : 0 \\leq x \\leq ${a}, \\ 0 \\leq y \\leq ${fx}\\}$. Donner $(x_G ; y_G)$.`,
       T(xg, yg),
-      [T(this.frac(a, 2), yg), T(xg, this.frac(ygN, 2 * ygD)), T(yg, xg), T(this.frac(a * (n + 1), n + 2), this.frac(k * a ** n, 2))].filter((x) => x !== T(xg, yg)),
+      [[T(this.frac(a, 2), yg), 'L\'abscisse prise est le milieu de la base : ce serait juste pour une hauteur constante, mais la plaque est plus haute à droite.'], [T(xg, this.frac(ygN, 2 * ygD)), 'L\'ordonnée est divisée par $2$ une fois de trop : l\'intégrale intérieure de $y$ ne fait apparaître ce facteur qu\'une fois.'], [T(yg, xg), 'Les deux coordonnées sont échangées : $x_G$ se calcule avec l\'intégrale double de $x$, et $y_G$ avec celle de $y$.'], [T(this.frac(a * (n + 1), n + 2), this.frac(k * a ** n, 2)), 'L\'ordonnée prise est la moitié de la hauteur maximale : ce serait juste pour un rectangle, mais la plaque est moins haute à gauche.'], [T(this.frac(a, 2), this.frac(k * a ** n, 2)), 'C\'est le centre du rectangle qui contient la plaque, et non celui de la plaque.']],
       '$x_G = \\frac{1}{\\mathcal{A}(D)} \\iint_D x \\, dx \\, dy$ et $y_G = \\frac{1}{\\mathcal{A}(D)} \\iint_D y \\, dx \\, dy$.',
       `$\\mathcal{A}(D) = \\int_0^{${a}} ${fx} \\, dx$ ; pour $y_G$, l'intégrale intérieure $\\int_0^{${fx}} y \\, dy$ vaut $\\frac{(${fx})^2}{2}$.`,
       `$\\mathcal{A}(D) = ${this.frac(k * a ** (n + 1), n + 1)}$, $\\iint_D x = ${this.frac(k * a ** (n + 2), n + 2)}$, $\\iint_D y = ${this.frac(k * k * a ** (2 * n + 1), 2 * (2 * n + 1))}$. Donc $x_G = ${xg}$ et $y_G = ${yg}$.`,
@@ -16002,12 +16423,12 @@ window.MathsAdvancedGenerators = {
     const T = (u, v) => `$(x_G ; y_G) = ${this._L23_tup([u, v])}$`;
     const gx = `${this.coefStr(k, this.pow('x', n))} + ${d}`;
     const good = T(xg, yg);
-    const distr = [T(this.frac(a, 2), yg), T(xg, this.frac(yN, 2 * yD)), T(yg, xg), T(this.frac((n + 1) * a, n + 2), yg), T(xg, this.frac(k * a ** n + d, 2))];
+    const distr = [[T(this.frac(a, 2), yg), 'L\'abscisse prise est le milieu de la base : ce serait juste pour une hauteur constante, mais la plaque est plus haute à droite.'], [T(xg, this.frac(yN, 2 * yD)), 'L\'ordonnée est divisée par $2$ une fois de trop : l\'intégrale intérieure de $y$ ne fait apparaître ce facteur qu\'une fois.'], [T(yg, xg), 'Les deux coordonnées sont échangées : $x_G$ se calcule avec l\'intégrale double de $x$, et $y_G$ avec celle de $y$.'], [T(this.frac((n + 1) * a, n + 2), yg), 'L\'abscisse est celle d\'une plaque dont le bord supérieur partirait de l\'origine : la constante de ce bord a été oubliée.'], [T(xg, this.frac(k * a ** n + d, 2)), 'L\'ordonnée prise est la moitié de la hauteur maximale : ce serait juste pour un rectangle, mais la plaque est moins haute à gauche.']];
     return this._L23_mcq('L2-MUL', 3, 'Centre de gravité d\'une plaque homogène',
       'Calculer un centre de gravité par intégrales doubles',
       `Déterminer le centre de gravité $G = (x_G, y_G)$ de la plaque homogène $D = \\{(x, y) : 0 \\leq x \\leq ${a}, \\ 0 \\leq y \\leq ${gx}\\}$. Donner $(x_G ; y_G)$.`,
       good,
-      [...new Set(distr)].filter((x) => x !== good),
+      distr.filter(([x]) => x !== good),
       '$x_G = \\frac{1}{\\mathcal{A}(D)} \\iint_D x \\, dx \\, dy$ et $y_G = \\frac{1}{\\mathcal{A}(D)} \\iint_D y \\, dx \\, dy$.',
       `L'intégrale intérieure $\\int_0^{${gx}} y \\, dy$ vaut $\\frac{(${gx})^2}{2}$ : développe ce carré avant d'intégrer en $x$.`,
       `$\\mathcal{A}(D) = \\int_0^{${a}} (${gx}) \\, dx = ${this.frac(An, n + 1)}$, $\\iint_D x = ${this.frac(2 * k * a ** (n + 2) + d * a * a * (n + 2), 2 * (n + 2))}$, $\\iint_D y = ${this.frac(yN, 2 * (2 * n + 1) * (n + 1))}$. Donc $x_G = ${xg}$ et $y_G = ${yg}$.`,
@@ -16067,7 +16488,7 @@ window.MathsAdvancedGenerators = {
       'Réduire le plan d\'étude en comparant $M(-t)$ à $M(t)$',
       `Soit l'arc $M(t) = (${x}, ${y})$, $t \\in \\mathbb{R}$. Quelle transformation du plan envoie $M(t)$ sur $M(-t)$ pour tout $t$ ?`,
       OPT[key],
-      Object.keys(OPT).filter((k) => k !== key).map((k) => OPT[k]),
+      [['Ox', 'La symétrie d\'axe $(Ox)$ conserve $x$ et change $y$ en $-y$ : est-ce le cas ici quand $t$ devient $-t$ ?'], ['Oy', 'La symétrie d\'axe $(Oy)$ conserve $y$ et change $x$ en $-x$ : est-ce le cas ici quand $t$ devient $-t$ ?'], ['O', 'La symétrie de centre $O$ change les signes des deux coordonnées. Ici, l\'une au moins est une fonction paire de $t$.'], ['id', 'Cela demanderait deux coordonnées paires. Ici, l\'une au moins est un sinus, qui est une fonction impaire.']].filter(([k]) => k !== key).map(([k, t]) => [OPT[k], t]),
       'Compare $x(-t)$ à $x(t)$ et $y(-t)$ à $y(t)$ : le cosinus est pair, le sinus est impair.',
       `Ici $x(-t) = ${sx}$ : fais de même pour $y$.`,
       `$x(-t) = ${sx}$ et $y(-t) = ${sy}$, donc $M(-t) = (${sx}, ${sy})$. ${key === 'id' ? 'Le point est le même : la moitié $[0 ; +\\infty[$ du paramétrage suffit à décrire la courbe.' : `La transformation est donc ${OPT[key].replace('La ', 'la ')} : on étudie l'arc pour $t \\geq 0$, puis on complète par cette symétrie.`}`
@@ -16157,7 +16578,7 @@ window.MathsAdvancedGenerators = {
       'Calculer une longueur d\'arc avec $1 - \\cos t = 2\\sin^2\\frac{t}{2}$',
       `Calculer la longueur de la cycloïde $\\gamma(t) = (${this.coefStr(R, '(t - \\sin t)')}, ${this.coefStr(R, '(1 - \\cos t)')})$ pour $t \\in [0 ; ${end}]$.`,
       `$L = ${L}$`,
-      [4 * k * R, 2 * k * R, 8 * R, 16 * k * R].filter((v) => v !== L).map((v) => `$L = ${v}$`),
+      [[8 * R, 'C\'est la longueur d\'une seule arche : combien d\'arches l\'intervalle donné contient-il ?'], [4 * k * R, 'Il manque un facteur $2$ : une primitive de $\\sin\\frac{t}{2}$ est $-2\\cos\\frac{t}{2}$.'], [2 * k * R, 'Cette longueur est trop petite : elle est inférieure à la distance en ligne droite entre les extrémités de l\'arc.'], [16 * k * R, 'Un facteur $2$ est compté en trop : $\\sqrt{2(1 - \\cos t)} = 2\\left|\\sin\\frac{t}{2}\\right|$, et la valeur absolue s\'intègre ensuite sur chaque arche.']].filter(([v]) => v !== L).map(([v, m]) => [`$L = ${v}$`, m]),
       '$L = \\int \\|\\gamma\'(t)\\| \\, dt$ et $\\|\\gamma\'(t)\\|^2 = 2R^2(1 - \\cos t)$.',
       '$\\sqrt{2(1 - \\cos t)} = 2\\left|\\sin\\frac{t}{2}\\right|$, et $\\int_0^{2\\pi} \\sin\\frac{t}{2} \\, dt = 4$.',
       `$\\|\\gamma'(t)\\| = ${2 * R}\\left|\\sin\\frac{t}{2}\\right|$ ; chaque arche (intervalle de longueur $2\\pi$) a pour longueur $${2 * R} \\times 4 = ${8 * R}$. Avec $${k}$ arche${k > 1 ? 's' : ''} : $L = ${L}$.`
@@ -16294,7 +16715,7 @@ window.MathsAdvancedGenerators = {
       'Utiliser $P(X = k) = (1 - p)^{k-1} p$',
       `$X$ suit la loi géométrique de paramètre $p = ${this.frac(a, b)}$ (rang du premier succès). Calculer $P(X = ${k})$.`,
       `$P(X = ${k}) = ${this.frac(num, den)}$`,
-      [this.frac(a ** (k - 1) * (b - a), den), this.frac((b - a) ** k * a, b ** (k + 1)), this.frac((b - a) ** (k - 1), b ** (k - 1)), this.frac(a ** k, b ** k)].filter((v) => v !== this.frac(num, den)).map((v) => `$P(X = ${k}) = ${v}$`),
+      [[this.frac(a ** (k - 1) * (b - a), den), 'Les rôles sont échangés : il faut des échecs, puis un seul succès.'], [this.frac((b - a) ** k * a, b ** (k + 1)), 'Un échec est compté en trop : le succès arrive au rang demandé, et non juste après.'], [this.frac((b - a) ** (k - 1), b ** (k - 1)), 'C\'est la probabilité de n\'avoir que des échecs avant ce rang : il manque le succès qui suit.'], [this.frac(a ** k, b ** k), 'C\'est la probabilité de n\'obtenir que des succès : ici, le premier succès n\'arrive qu\'au rang demandé.'], [this.frac(b ** k - (b - a) ** k, den), 'C\'est la probabilité que le premier succès arrive à ce rang ou avant.']].filter(([v]) => v !== this.frac(num, den)).map(([v, m]) => [`$P(X = ${k}) = ${v}$`, m]),
       `$X = ${k}$ signifie : $${k - 1}$ échec${k > 2 ? 's' : ''} puis un succès.`,
       'Les épreuves sont indépendantes : multiplie les probabilités.',
       `$P(X = ${k}) = \\left(${this.frac(b - a, b)}\\right)^{${k - 1}} \\times ${this.frac(a, b)} = ${this.frac(num, den)}$.`.replace('^{1}', '')
@@ -16302,14 +16723,16 @@ window.MathsAdvancedGenerators = {
   },
 
   _L2PRB_total() {
-    const pA = this.randInt(1, 9), u = this.randInt(1, 9), v = this.randInt(1, 9);
-    // P(A) = pA/10, P(B|A) = u/10, P(B|non A) = v/10
-    const num = pA * u + (10 - pA) * v;
+    // P(A) = pA/10, P(B|A) = u/10, P(B|non A) = v/10 ; tirage repris tant que les erreurs prévues ne donnent pas trois autres probabilités
+    let pA; let u; let v; let num;
+    do {
+      pA = this.randInt(1, 9); u = this.randInt(1, 9); v = this.randInt(1, 9); num = pA * u + (10 - pA) * v;
+    } while (pA * (u + v) > 100 || new Set([num, pA * u, 5 * (u + v), pA * (u + v), pA * v + (10 - pA) * u]).size < 4);
     return this.makeMcq('L2-PRB', 1, 'Formule des probabilités totales',
       'Décomposer selon un système complet d\'événements',
       `On a $P(A) = ${this.dec(pA / 10)}$, $P(B \\mid A) = ${this.dec(u / 10)}$ et $P(B \\mid \\overline{A}) = ${this.dec(v / 10)}$. Calculer $P(B)$.`,
       `$P(B) = ${this.dec(num / 100)}$`,
-      [this.dec(pA * u / 100), this.dec((u + v) / 20), this.dec((pA * u + pA * v) / 100), this.dec((pA * v + (10 - pA) * u) / 100)].filter((x) => x !== this.dec(num / 100)).map((x) => `$P(B) = ${x}$`),
+      [[this.dec(pA * u / 100), 'C\'est $P(A \\cap B)$ : l\'événement $B$ peut aussi se produire quand $A$ n\'est pas réalisé.'], [this.dec((u + v) / 20), 'C\'est la moyenne simple des deux probabilités conditionnelles : il faut tenir compte des probabilités de $A$ et de $\\overline{A}$.'], [this.dec((pA * u + pA * v) / 100), 'Les deux probabilités conditionnelles ont été multipliées par $P(A)$ : la seconde est conditionnée par $\\overline{A}$.'], [this.dec((pA * v + (10 - pA) * u) / 100), 'Les deux branches de l\'arbre ont été échangées : associer à chaque probabilité conditionnelle l\'événement qui la conditionne.']].filter(([x]) => x !== this.dec(num / 100)).map(([x, m]) => [`$P(B) = ${x}$`, m]),
       '$(A, \\overline{A})$ est un système complet d\'événements.',
       '$P(B) = P(A)P(B \\mid A) + P(\\overline{A})P(B \\mid \\overline{A})$.',
       `$P(B) = ${this.dec(pA / 10)} \\times ${this.dec(u / 10)} + ${this.dec(1 - pA / 10)} \\times ${this.dec(v / 10)} = ${this.dec(num / 100)}$.`
@@ -16330,7 +16753,7 @@ window.MathsAdvancedGenerators = {
       'Utiliser $E(X) = G_X\'(1)$ et $V(X) = G_X\'\'(1) + G_X\'(1) - G_X\'(1)^2$',
       `La variable $X$ a pour fonction génératrice $G_X(t) = ${G}$. Calculer $${lab}$.`,
       `$${lab} = ${ans}$`,
-      [ask === 'E' ? this.frac(Vn, Vd) : E, this.frac(2 * p[2], S), this.frac(E2n, S), this.frac(p[1] + p[2], S)].filter((v) => v !== ans).map((v) => `$${lab} = ${v}$`),
+      [ask === 'E' ? [this.frac(Vn, Vd), 'C\'est la variance de $X$, et non son espérance.'] : [E, 'C\'est l\'espérance de $X$, et non sa variance.'], [this.frac(2 * p[2], S), 'C\'est $G_X\'\'(1) = E(X(X - 1))$, qui n\'est qu\'une étape du calcul de la variance.'], [this.frac(E2n, S), 'C\'est $E(X^2)$, le moment d\'ordre $2$ de $X$.'], [this.frac(p[1] + p[2], S), 'C\'est $P(X \\geq 1)$ : les valeurs prises par $X$ n\'ont pas été multipliées par leurs probabilités.'], [this.frac(p[0] + p[1] + p[2], S), 'C\'est $G_X(1)$, la somme des probabilités, qui vaut $1$ pour toute variable.']].filter(([v]) => v !== ans).map(([v, m]) => [`$${lab} = ${v}$`, m]),
       '$G_X(t) = \\sum_k P(X = k) t^k$ : on lit la loi de $X$ sur les coefficients.',
       ask === 'E' ? '$E(X) = G_X\'(1)$.' : '$G_X\'\'(1) = E(X(X - 1))$, donc $V(X) = G_X\'\'(1) + G_X\'(1) - G_X\'(1)^2$.',
       ask === 'E'
@@ -16364,7 +16787,7 @@ window.MathsAdvancedGenerators = {
       'Utiliser $P(\\min(X, Y) > k) = P(X > k)P(Y > k)$',
       `$X \\sim \\mathcal{G}\\left(${this.frac(a, b)}\\right)$ et $Y \\sim \\mathcal{G}\\left(${this.frac(c, d)}\\right)$ sont indépendantes. On admet que $Z = \\min(X, Y)$ suit une loi géométrique : calculer son paramètre $r$.`,
       `$r = ${ans}$`,
-      [this.frac(a * c, b * d), this.frac(a * d + b * c, 2 * b * d), this.frac((b - a) * (d - c), b * d), this.frac(a * d + c * b, b * d)].filter((v) => v !== ans).map((v) => `$r = ${v}$`),
+      [[this.frac(a * c, b * d), 'C\'est la probabilité que les deux succès tombent au même essai. Or le minimum est atteint dès que l\'un des deux arrive.'], [this.frac(a * d + b * c, 2 * b * d), 'C\'est la moyenne des deux paramètres. Or le minimum arrive plus tôt que $X$ et que $Y$ : son paramètre dépasse les deux autres.'], [this.frac((b - a) * (d - c), b * d), 'C\'est la probabilité que les deux essais échouent, $P(Z > 1)$ : il reste à passer à l\'événement contraire.'], [this.frac(a * d + c * b, b * d), 'La somme des deux paramètres compte deux fois le cas où les deux succès tombent au même essai.']].filter(([v]) => v !== ans).map(([v, m]) => [`$r = ${v}$`, m]),
       'Pour $T \\sim \\mathcal{G}(p)$ : $P(T > k) = (1 - p)^k$.',
       '$\\min(X, Y) > k \\iff (X > k \\text{ et } Y > k)$.',
       `$P(Z > k) = \\left(${this.frac(b - a, b)}\\right)^k \\left(${this.frac(d - c, d)}\\right)^k = \\left(${this.frac((b - a) * (d - c), b * d)}\\right)^k$, donc $Z \\sim \\mathcal{G}(r)$ avec $r = 1 - ${this.frac((b - a) * (d - c), b * d)} = ${ans}$.`
@@ -16533,7 +16956,7 @@ window.MathsAdvancedGenerators = {
       'Décomposer en cycles disjoints et calculer la signature',
       `Calculer la signature $\\varepsilon(\\sigma)$ de la permutation $\\sigma = \\begin{pmatrix} ${Array.from({ length: n }, (_, i) => i + 1).join(' & ')} \\\\ ${s.join(' & ')} \\end{pmatrix}$ de $\\mathfrak{S}_{${n}}$.`,
       `$\\varepsilon(\\sigma) = ${eps}$`,
-      [`$\\varepsilon(\\sigma) = ${-eps}$`, '$\\varepsilon(\\sigma) = 0$', `$\\varepsilon(\\sigma) = ${inv}$`],
+      [[`$\\varepsilon(\\sigma) = ${-eps}$`, 'Contrôler la décomposition en cycles : un cycle de longueur paire a pour signature $-1$, un cycle de longueur impaire a pour signature $1$.'], ['$\\varepsilon(\\sigma) = 0$', 'La signature est un morphisme de $\\mathfrak{S}_n$ dans $\\{-1 ; 1\\}$ : elle ne prend que ces deux valeurs.'], [`$\\varepsilon(\\sigma) = ${inv}$`, 'C\'est le nombre d\'inversions de $\\sigma$ : seule sa parité intervient dans la signature.']],
       'Décompose $\\sigma$ en produit de cycles à supports disjoints.',
       'Un cycle de longueur $\\ell$ a pour signature $(-1)^{\\ell - 1}$ ; on peut aussi compter les inversions.',
       `${methode} Vérification : $\\sigma$ présente $${inv}$ inversion${inv > 1 ? 's' : ''} (couples $i < j$ avec $\\sigma(i) > \\sigma(j)$), ${inv === 1 ? `et une transposition a pour signature $-1$` : `et $(-1)^{${inv}} = ${eps}$`}.`
@@ -16680,7 +17103,7 @@ window.MathsAdvancedGenerators = {
       'Calculer $\\mathrm{diam}(A) = \\sup_{x, y \\in A} \\|x - y\\|$',
       `Dans $\\mathbb{R}^2$ muni de la norme $\\|\\cdot\\|_{${nrm}}$, calculer le diamètre du rectangle $A = [0 ; ${a}] \\times [0 ; ${b}]$.`,
       `$\\mathrm{diam}(A) = ${ans}$`,
-      [nrm === '1' ? Math.max(a, b) : a + b, a * b, Math.min(a, b), a * a + b * b].filter((x) => x !== ans).map((x) => `$\\mathrm{diam}(A) = ${x}$`),
+      [nrm === '1' ? [Math.max(a, b), 'C\'est le diamètre pour la norme $\\|\\cdot\\|_{\\infty}$. Pour la norme $\\|\\cdot\\|_{1}$, les écarts sur les deux coordonnées s\'ajoutent.'] : [a + b, 'C\'est le diamètre pour la norme $\\|\\cdot\\|_{1}$. Pour la norme $\\|\\cdot\\|_{\\infty}$, seul compte le plus grand des deux écarts.'], [a * b, 'C\'est l\'aire du rectangle, et non une distance entre deux points.'], [Math.min(a, b), 'C\'est la longueur du plus petit côté : deux points du rectangle peuvent être plus éloignés.'], [a * a + b * b, 'C\'est le carré de la diagonale pour la norme euclidienne, qui n\'est pas la norme choisie ici.']].filter(([x]) => x !== ans).map(([x, m]) => [`$\\mathrm{diam}(A) = ${x}$`, m]),
       'Pour $x, y \\in A$, $|x_1 - y_1| \\leq ' + a + '$ et $|x_2 - y_2| \\leq ' + b + '$.',
       'Le diamètre est atteint entre deux sommets opposés du rectangle.',
       `Pour $x, y \\in A$ : $\\|x - y\\|_{${nrm}} \\leq ${nrm === '1' ? `${a} + ${b}` : `\\max(${a}, ${b})`} = ${ans}$, avec égalité pour $x = (0 ; 0)$ et $y = (${a} ; ${b})$. Donc $\\mathrm{diam}(A) = ${ans}$.`
@@ -16698,7 +17121,7 @@ window.MathsAdvancedGenerators = {
       'Calculer une norme d\'opérateur sur $\\mathbb{R}^2$',
       `Calculer la norme subordonnée $\\|A\\|_{${nrm}} = \\sup_{x \\neq 0} \\frac{\\|Ax\\|_{${nrm}}}{\\|x\\|_{${nrm}}}$ de $A = ${this._L3pm(M)}$.`,
       `$\\|A\\|_{${nrm}} = ${ans}$`,
-      [nrm === '1' ? Math.max(...rows) : Math.max(...cols), M.flat().reduce((s, x) => s + Math.abs(x), 0), Math.max(...M.flat().map(Math.abs))].filter((x) => x !== ans).map((x) => `$\\|A\\|_{${nrm}} = ${x}$`),
+      [nrm === '1' ? [Math.max(...rows), 'C\'est la plus grande somme prise sur les lignes : elle correspond à la norme $\\|\\cdot\\|_\\infty$.'] : [Math.max(...cols), 'C\'est la plus grande somme prise sur les colonnes : elle correspond à la norme $\\|\\cdot\\|_1$.'], [M.flat().reduce((s, x) => s + Math.abs(x), 0), 'C\'est la somme des valeurs absolues de tous les coefficients : elle majore la norme subordonnée, sans être atteinte.'], [Math.max(...M.flat().map(Math.abs)), 'C\'est le plus grand coefficient en valeur absolue : l\'image d\'un vecteur de norme $1$ peut avoir une norme plus grande.'], [Math.min(...(nrm === '1' ? cols : rows)), 'C\'est la plus petite des deux sommes, alors que la norme subordonnée est une borne supérieure.'], [Math.max(...(nrm === '1' ? [0, 1].map((j) => Math.abs(M[0][j] + M[1][j])) : M.map((r) => Math.abs(r[0] + r[1])))), 'Les coefficients sont additionnés avec leur signe : la valeur absolue doit porter sur chacun d\'eux.']].filter(([x]) => x !== ans).map(([x, m]) => [`$\\|A\\|_{${nrm}} = ${x}$`, m]),
       nrm === '1' ? 'La norme subordonnée à $\\|\\cdot\\|_1$ est le maximum des sommes des valeurs absolues sur les colonnes.' : 'La norme subordonnée à $\\|\\cdot\\|_\\infty$ est le maximum des sommes des valeurs absolues sur les lignes.',
       'La borne est atteinte : pour $\\|\\cdot\\|_1$ en un vecteur de base, pour $\\|\\cdot\\|_\\infty$ en un vecteur de coordonnées $\\pm 1$.',
       nrm === '1' ? `Sommes par colonne : $${cols.join('$ et $')}$, d'où $\\|A\\|_1 = ${ans}$.` : `Sommes par ligne : $${rows.join('$ et $')}$, d'où $\\|A\\|_\\infty = ${ans}$.`
@@ -16811,7 +17234,7 @@ window.MathsAdvancedGenerators = {
       'Expliciter $\\delta$ en fonction de $\\varepsilon$',
       `La fonction $f$ est $${k}$-lipschitzienne sur $\\mathbb{R}$. Quel est le plus grand $\\delta$ garanti par cette seule information pour que $|x - y| \\leq \\delta \\Rightarrow |f(x) - f(y)| \\leq ${this.frac(1, e)}$ ?`,
       `$\\delta = ${ans}$`,
-      [this.frac(k, e), this.frac(1, e), this.frac(1, k * k * e), this.frac(2, k * e)].map((x) => `$\\delta = ${x}$`),
+      [[this.frac(k, e), 'Le nombre $\\varepsilon$ a été multiplié par la constante de Lipschitz : l\'écart entre les images pourrait alors dépasser largement $\\varepsilon$.'], [this.frac(1, e), 'C\'est $\\varepsilon$ lui-même : ce nombre ne suffirait que pour une fonction $1$-lipschitzienne.'], [this.frac(1, k * k * e), 'Cette valeur convient, mais ce n\'est pas la plus grande : la constante de Lipschitz n\'intervient qu\'une fois.'], [this.frac(2, k * e), 'Avec cette valeur, l\'écart entre les images peut atteindre $2\\varepsilon$.']].map(([x, m]) => [`$\\delta = ${x}$`, m]),
       '$|f(x) - f(y)| \\leq k|x - y|$.',
       'Il suffit que $k\\delta \\leq \\varepsilon$.',
       `Avec $\\delta = \\frac{\\varepsilon}{${k}}$ : $|f(x) - f(y)| \\leq ${k}\\delta = \\varepsilon$. Ici $\\varepsilon = ${this.frac(1, e)}$, donc $\\delta = ${ans}$ (pour $f(x) = ${k}x$, aucun $\\delta$ plus grand ne convient).`
@@ -16937,7 +17360,7 @@ window.MathsAdvancedGenerators = {
       'Utiliser l\'estimation a priori $|x_n - \\ell| \\leq \\frac{k^n}{1 - k}|x_1 - x_0|$',
       `Une application $${this.frac(1, k)}$-contractante d'un espace complet vérifie $|x_1 - x_0| = ${d0}$. Quel est le plus petit $n$ pour lequel l'estimation a priori garantit $|x_n - \\ell| \\leq 10^{-${m}}$ ?`,
       `$n = ${n}$`,
-      [n - 1, n + 1, m, n + 2].filter((x) => x >= 0 && x !== n).map((x) => `$n = ${x}$`),
+      [[n - 1, 'Pour ce rang, le majorant dépasse encore la précision demandée : ne pas oublier le facteur $\\frac{1}{1 - k}$, où $k$ est le rapport de contraction.'], [n + 1, 'La précision est garantie pour ce rang, mais elle l\'est déjà pour un rang plus petit.'], [m, 'C\'est l\'exposant de la précision demandée : le majorant dépend aussi du rapport de contraction et de $|x_1 - x_0|$.'], [n + 2, 'La précision est garantie pour ce rang, mais elle l\'est déjà pour un rang plus petit.']].filter(([x]) => x >= 0 && x !== n).map(([x, t]) => [`$n = ${x}$`, t]),
       `Écris $\\frac{k^n}{1 - k} \\times ${d0} \\leq 10^{-${m}}$ avec $k = ${this.frac(1, k)}$.`,
       `$1 - k = ${this.frac(k - 1, k)}$ : il s'agit de trouver le plus petit $n$ tel que $${k}^n \\geq ${this.frac(d0 * k * 10 ** m, k - 1)}$.`,
       `L'inégalité équivaut à $${k}^n \\geq ${this.frac(d0 * k * 10 ** m, k - 1)}$. On a $${k}^{${n - 1}} = ${k ** (n - 1)}$ (insuffisant) et $${k}^{${n}} = ${k ** n}$ (suffisant), donc $n = ${n}$.`
@@ -16956,7 +17379,7 @@ window.MathsAdvancedGenerators = {
       'Déterminer l\'intervalle de définition d\'une solution maximale',
       `On considère le problème de Cauchy $y' = ${cs}y^2$, $y(0) = ${a}$. La fonction $(t, y) \\mapsto ${cs}y^2$ étant de classe $\\mathcal{C}^1$ sur $\\mathbb{R}^2$, ce problème admet une unique solution maximale. Sur quel intervalle est-elle définie ?`,
       `$${good}$`,
-      [a > 0 ? right(T) : left(T), '\\mathbb{R}', a > 0 ? left(Tm) : right(Tm), a > 0 ? `]${Tm} ; ${T}[` : `]${T} ; ${Tm}[`].map((x) => `$${x}$`),
+      [[a > 0 ? right(T) : left(T), 'Cet intervalle ne contient pas $0$, où la condition initiale est donnée.'], ['\\mathbb{R}', 'Le théorème de Cauchy-Lipschitz ne garantit qu\'une solution locale : ici, $\\frac{1}{y(t)}$ s\'annule en un point, et $y$ y explose.'], [a > 0 ? left(Tm) : right(Tm), 'Erreur de signe sur la borne : cet intervalle ne contient pas $0$, où la condition initiale est donnée.'], [a > 0 ? `]${Tm} ; ${T}[` : `]${T} ; ${Tm}[`, 'Rien n\'impose un intervalle symétrique : $\\frac{1}{y(t)}$ est ici une fonction affine de $t$, qui ne s\'annule qu\'une fois.']].map(([x, m]) => [`$${x}$`, m]),
       'La fonction nulle est solution, donc par unicité $y$ ne s\'annule pas. Divise par $y^2$ et intègre, en remarquant que $\\left(-\\frac{1}{y}\\right)\' = \\frac{y\'}{y^2}$.',
       `Tu dois obtenir $\\frac{1}{y(t)} = ${inv}$ : cherche en quel point cette expression s'annule.`,
       `On obtient $\\frac{1}{y(t)} = ${inv}$, soit $y(t) = ${a < 0 ? '-' : ''}\\frac{${Math.abs(a)}}{${den}}$. Le dénominateur s'annule en $t = ${T}$ et $|y(t)| \\to +\\infty$ en ce point, donc la solution ne se prolonge pas au-delà. Comme l'intervalle contient $0$, la solution maximale est définie sur $${good}$.`
@@ -17002,7 +17425,7 @@ window.MathsAdvancedGenerators = {
       'Calculer $\\|f\\|_\\infty$ par étude de fonction',
       `Calculer $\\|f\\|_\\infty = \\sup_{x \\in [0 ; 1]} |f(x)|$ pour $f(x) = ${fx}$.`,
       `$\\|f\\|_\\infty = ${ans}$`,
-      [this.frac(1, n + m), this.frac(n, n + m), this.frac(num, (n + m) ** n), this.frac(1, 4), this.frac(m, n + m)].filter((x) => x !== ans).map((x) => `$\\|f\\|_\\infty = ${x}$`),
+      [[this.frac(n, n + m), 'C\'est l\'abscisse du maximum : il reste à calculer la valeur de $f$ en ce point.'], [this.frac(num, (n + m) ** n), 'Au point critique, $1 - x$ est aussi une fraction : son dénominateur a été oublié.'], [this.frac(1, 4), 'C\'est le maximum de $x(1 - x)$ : les exposants de $f$ ne sont pas tous les deux égaux à $1$.'], [this.frac(1, 2 ** (n + m)), 'C\'est $f\\left(\\frac{1}{2}\\right)$ : le maximum n\'est au milieu de l\'intervalle que si les deux exposants sont égaux.'], [this.frac(m, n + m), 'C\'est la valeur de $1 - x$ au point critique, et non celle de $f$.'], [n === m ? '1' : null, 'Sur $[0 ; 1]$, $x$ et $1 - x$ ne peuvent pas valoir $1$ en même temps : leur produit reste plus petit.'], [n === m ? '0' : null, 'La fonction est nulle aux deux bornes, mais strictement positive entre les deux.']].filter(([x]) => x !== null && x !== ans).map(([x, t]) => [`$\\|f\\|_\\infty = ${x}$`, t]),
       '$f$ est positive sur $[0 ; 1]$ et nulle aux bornes : son maximum est atteint en un point critique intérieur.',
       `$f'(x) = ${der}$.`,
       `$f'$ s'annule sur $]0 ; 1[$ en $x = ${this.frac(n, n + m)}$, d'où $\\|f\\|_\\infty = f\\left(${this.frac(n, n + m)}\\right) = ${ans}$.`,
@@ -17027,12 +17450,12 @@ window.MathsAdvancedGenerators = {
     const fx = this.poly([[a, 'x^2'], [b, 'x'], [c, '']]);
     const xs = this.frac(-b, 2 * a);
     const F = (v) => this.frac(v[0], v[1]);
-    const wrong = [this.frac(Math.max(Math.abs(c), Math.abs(a + b + c)), 1), this.frac(Math.abs(vs[0]), vs[1]), F([Math.max(c, a + b + c), 1]), String(Math.abs(a) + Math.abs(b) + Math.abs(c)), this.frac(Math.abs(c), 1)];
+    const wrong = [[this.frac(Math.max(Math.abs(c), Math.abs(a + b + c)), 1), 'Seules les valeurs aux deux bornes sont comparées, alors que le sommet de la parabole est ici dans l\'intervalle.'], [this.frac(Math.abs(vs[0]), vs[1]), inside ? 'C\'est la valeur de $|f|$ au sommet de la parabole : à l\'une des bornes, $|f|$ est plus grande.' : 'C\'est la valeur de $|f|$ au sommet de la parabole, mais ce sommet n\'est pas à l\'intérieur de l\'intervalle.'], [F([Math.max(c, a + b + c), 1]), 'C\'est la plus grande des valeurs de $f$ aux bornes : la norme uniforme compare les valeurs de $|f|$.'], [String(Math.abs(a) + Math.abs(b) + Math.abs(c)), 'C\'est un majorant donné par l\'inégalité triangulaire, mais $|f|$ ne l\'atteint pas sur l\'intervalle.'], [this.frac(Math.abs(c), 1), 'C\'est $|f(0)|$ : en un autre point de l\'intervalle, $|f|$ est plus grande.'], [this.frac(Math.abs(a + b + c), 1), 'C\'est $|f(1)|$ : en un autre point de l\'intervalle, $|f|$ est plus grande.'], [this.frac(-N, D), 'Une norme n\'est jamais négative : la valeur absolue se prend avant de comparer.']];
     return this._L23_mcq('L3-SDF', 2, 'Norme uniforme d\'une fonction',
       'Calculer $\\|f\\|_\\infty$ en comparant extrémités et sommet',
       `Calculer $\\|f\\|_\\infty = \\sup_{x \\in [0 ; 1]} |f(x)|$ pour $f(x) = ${fx}$.`,
       `$\\|f\\|_\\infty = ${ans}$`,
-      [...new Set(wrong)].filter((x) => x !== ans).map((x) => `$\\|f\\|_\\infty = ${x}$`),
+      wrong.filter(([x]) => x !== ans).map(([x, m]) => [`$\\|f\\|_\\infty = ${x}$`, m]),
       'Une fonction continue sur un segment atteint ses bornes : aux extrémités ou en un point critique intérieur.',
       `Le sommet de la parabole a pour abscisse $-\\frac{b}{2a}$ (ici $a = ${a}$ et $b = ${b}$) : vérifie s'il appartient à $]0 ; 1[$.`,
       `$f(0) = ${c}$, $f(1) = ${a + b + c}$${inside ? ` et $f\\left(${xs}\\right) = ${F(vs)}$` : ''}. Donc $\\|f\\|_\\infty = \\max\\left(${cand.map((v) => this.frac(Math.abs(v[0]), v[1])).join(', ')}\\right) = ${ans}$.`,
@@ -17112,7 +17535,7 @@ window.MathsAdvancedGenerators = {
       'Calculer $R = 1/\\limsup |a_n|^{1/n}$',
       `Déterminer le rayon de convergence de la série entière $\\sum_{n \\geq 1} ${k === 0 ? '' : this.pow('n', k) + ' '}${base} z^n$.`,
       `$R = ${R}$`,
-      [this.frac(p, q), '1', this.frac(q, p * (k + 1)), String(q)].filter((x) => x !== R).map((x) => `$R = ${x}$`),
+      [[this.frac(p, q), 'C\'est la limite de $|a_n|^{1/n}$ : la formule de Cauchy-Hadamard en prend l\'inverse.'], ['1', 'Ce serait le rayon si $|a_n|^{1/n}$ tendait vers $1$ : le facteur géométrique de $a_n$ change cette limite.'], [this.frac(q, p * (k + 1)), 'Le facteur polynomial ne modifie pas le rayon : sa racine $n$-ième tend vers $1$.'], [String(q), 'Seul le dénominateur de la raison est pris en compte : son numérateur intervient aussi.'], [q === 1 || p === 1 ? '+\\infty' : null, 'Le rayon ne serait infini que si $|a_n|^{1/n}$ tendait vers $0$.'], [q === 1 || p === 1 ? '0' : null, 'Le rayon ne serait nul que si la suite $\\left(|a_n|^{1/n}\\right)$ n\'était pas bornée.']].filter(([x]) => x !== null && x !== R).map(([x, m]) => [`$R = ${x}$`, m]),
       `Applique la formule de Cauchy-Hadamard : $R = \\frac{1}{\\limsup |a_n|^{1/n}}$, avec ici $a_n = ${k === 0 ? '' : this.pow('n', k) + ' '}${base}$.`,
       k === 0
         ? `Ici $|a_n|^{1/n} = ${this.frac(p, q)}$ pour tout $n \\geq 1$ : il reste à en prendre l'inverse.`
@@ -17191,7 +17614,7 @@ window.MathsAdvancedGenerators = {
       'Calculer le coefficient $a_0 = \\frac{1}{2\\pi}\\int_{-\\pi}^{\\pi} f$',
       `Calculer la valeur moyenne $a_0 = \\frac{1}{2\\pi}\\int_{-\\pi}^{\\pi} f(x) \\, dx$ de $f(x) = \\left(${this.poly([[a, ''], [b, `\\cos(${k === 1 ? '' : k}x)`]])}\\right)^2$.`,
       `$a_0 = ${ans}$`,
-      [this.frac(a * a + b * b, 1), String(a * a), this.frac(a * a + b * b, 2), this.frac((a + b) ** 2, 1)].filter((x) => x !== ans).map((x) => `$a_0 = ${x}$`),
+      [[this.frac(a * a + b * b, 1), 'La moyenne de $\\cos^2$ sur une période n\'est pas égale à $1$ : linéariser ce carré.'], [String(a * a), 'La moyenne du cosinus est nulle, mais pas celle de son carré : le terme en $\\cos^2$ contribue aussi.'], [this.frac(a * a + b * b, 2), 'Le facteur $\\frac{1}{2}$ ne porte que sur le terme en $\\cos^2$ : une constante est égale à sa propre moyenne.'], [this.frac((a + b) ** 2, 1), 'C\'est $f(0)$, une valeur particulière de la fonction, et non sa moyenne.'], [a === 0 ? this.frac(b * b, 4) : null, 'Un facteur $\\frac{1}{2}$ est compté en trop : la linéarisation de $\\cos^2$ ne le fait apparaître qu\'une fois.']].filter(([x]) => x !== null && x !== ans).map(([x, m]) => [`$a_0 = ${x}$`, m]),
       'Développe le carré et linéarise $\\cos^2$.',
       '$\\cos^2 u = \\frac{1 + \\cos(2u)}{2}$, et la moyenne de $\\cos(mx)$ ($m \\neq 0$) sur une période est nulle.',
       `$f(x) = ${this.poly([[a * a, ''], [2 * a * b, `\\cos(${k === 1 ? '' : k}x)`], [this.frac(b * b, 2), ''], [this.frac(b * b, 2), `\\cos(${2 * k}x)`]])}$ : la valeur moyenne est $${a * a} + ${this.frac(b * b, 2)} = ${ans}$.`
@@ -17207,7 +17630,7 @@ window.MathsAdvancedGenerators = {
     return this._L23_mcq('L3-FOU', 2, 'Coefficients de Fourier par linéarisation',
       'Linéariser une puissance de $\\cos$ ou $\\sin$',
       `Soit $f(x) = ${this.coefStr(c, `\\${fn}^3 x`)}$. Ses seuls coefficients de Fourier non nuls sont $${coef}_1$ et $${coef}_3$. Donner $(${coef}_1 ; ${coef}_3)$.`,
-      T(c1, c3), [T(c3, c1), T(this.frac(c, 2), this.frac(c, 2)), T(c1, this.frac(-(fn === 'cos' ? 1 : -1) * c, 4)), T(c, 0)].filter((x) => x !== T(c1, c3)),
+      T(c1, c3), [[T(c3, c1), 'Les deux coefficients sont échangés : l\'indice $3$ désigne le terme de fréquence triple.'], [T(this.frac(c, 2), this.frac(c, 2)), 'Les coefficients $\\frac{1}{2}$ viennent de la linéarisation d\'un carré. Ici, la puissance est un cube.'], [T(c1, this.frac(-(fn === 'cos' ? 1 : -1) * c, 4)), 'Le signe du terme de fréquence triple est à revoir : les signes ne sont pas disposés de la même façon pour le cosinus et pour le sinus.'], [T(c, 0), 'Un cube n\'est pas proportionnel à la fonction elle-même : sa linéarisation contient aussi un terme de fréquence triple.']],
       fn === 'cos' ? 'Utilise $\\cos(3x) = 4\\cos^3 x - 3\\cos x$.' : 'Utilise $\\sin(3x) = 3\\sin x - 4\\sin^3 x$.',
       'Par unicité des coefficients d\'un polynôme trigonométrique, il suffit d\'identifier.',
       `${fn === 'cos' ? '$\\cos^3 x = \\frac{3}{4}\\cos x + \\frac{1}{4}\\cos(3x)$' : '$\\sin^3 x = \\frac{3}{4}\\sin x - \\frac{1}{4}\\sin(3x)$'}, donc $(${coef}_1 ; ${coef}_3) = ${this._L23_tup([c1, c3])}$.`,
@@ -17247,7 +17670,7 @@ window.MathsAdvancedGenerators = {
       'Composer des homothéties de centres distincts',
       `Soit $h_1$ l'homothétie de centre $A$ et de rapport $${k1}$, et $h_2$ celle de centre $B \\neq A$ et de rapport $${k2}$. La composée $h_1 \\circ h_2$ est ici une homothétie : quel est son rapport $k$ ?`,
       `$k = ${ans}$`,
-      [this.frac(2 * k1 + Math.round(2 * k2v), 2), String(k1), String(-k1), this.frac(-Math.round(2 * r), 2), this.frac(Math.round(2 * r) + 2, 2), this.frac(Math.round(2 * r) - 2, 2)].filter((x) => x !== ans).map((x) => `$k = ${x}$`),
+      [[this.frac(2 * k1 + Math.round(2 * k2v), 2), 'Les deux rapports sont additionnés : que devient un vecteur multiplié par le second rapport, puis par le premier ?'], [String(k1), 'Seul le rapport de $h_1$ est pris en compte : $h_2$ agit aussi sur les vecteurs.'], [String(k2), 'Seul le rapport de $h_2$ est pris en compte : $h_1$ agit aussi sur les vecteurs.'], [this.frac(-Math.round(2 * r), 2), 'Erreur de signe : les signes des deux rapports se combinent selon la règle des signes.'], [this.frac(Math.round(2 * r) + 2, 2), 'Aucune constante ne s\'ajoute : la distance entre les centres joue sur le centre de la composée, pas sur son rapport.'], [this.frac(Math.round(2 * r) - 2, 2), 'Aucune constante ne se retranche : la distance entre les centres joue sur le centre de la composée, pas sur son rapport.']].filter(([x]) => x !== ans).map(([x, m]) => [`$k = ${x}$`, m]),
       'La partie linéaire d\'une homothétie de rapport $k$ est $k \\, \\mathrm{Id}$.',
       'La partie linéaire d\'une composée est la composée des parties linéaires.',
       `La partie linéaire de $h_1 \\circ h_2$ est $${k1} \\times ${this.paren(k2)} \\, \\mathrm{Id} = ${ans} \\, \\mathrm{Id}$ avec $${ans} \\neq 1$ : c'est une homothétie de rapport $${ans}$.`
@@ -17338,7 +17761,7 @@ window.MathsAdvancedGenerators = {
     return this._L23_mcq('L3-GPR', 2, 'Coordonnées barycentriques d\'un point',
       'Résoudre $P = \\alpha A + \\beta B + \\gamma C$ avec $\\alpha + \\beta + \\gamma = 1$',
       `Dans le plan, soit $A(${A.join(' ; ')})$, $B(${B.join(' ; ')})$, $C(${Cc.join(' ; ')})$ et $P\\left(${P.join(' ; ')}\\right)$. Déterminer les coordonnées barycentriques normalisées $(\\alpha ; \\beta ; \\gamma)$ de $P$ dans le repère $(A, B, C)$.`,
-      T(g), [T([g[1], g[0], g[2]]), T([g[2], g[1], g[0]]), T(w), T([g[0], g[2], g[1]])].filter((x) => x !== T(g)),
+      T(g), [[T([g[1], g[0], g[2]]), 'Les poids de $A$ et de $B$ sont échangés : $\\alpha$ est le poids de $A$, et $\\beta$ celui de $B$.'], [T([g[2], g[1], g[0]]), 'Les poids de $A$ et de $C$ sont échangés : $\\alpha$ est le poids de $A$, et $\\gamma$ celui de $C$.'], [T(w), 'La somme de ces trois poids n\'est pas égale à $1$ : les coordonnées demandées sont normalisées.'], [T([g[0], g[2], g[1]]), 'Les poids de $B$ et de $C$ sont échangés : $\\beta$ est le poids de $B$, et $\\gamma$ celui de $C$.'], [T([this.frac(1, 3), this.frac(1, 3), this.frac(1, 3)]), 'Trois poids égaux donnent le centre de gravité du triangle : est-ce bien le point $P$ ?'], [T([g[0], g[1], 0]), 'La somme de ces trois poids n\'est pas égale à $1$ : le poids de $C$ est oublié.']],
       '$P = \\alpha A + \\beta B + \\gamma C$ avec $\\alpha + \\beta + \\gamma = 1$, soit $\\overrightarrow{AP} = \\beta \\overrightarrow{AB} + \\gamma \\overrightarrow{AC}$.',
       'Résous le système $2 \\times 2$ en $(\\beta, \\gamma)$, puis $\\alpha = 1 - \\beta - \\gamma$.',
       `$\\overrightarrow{AB} = (${B[0] - A[0]} ; ${B[1] - A[1]})$, $\\overrightarrow{AC} = (${Cc[0] - A[0]} ; ${Cc[1] - A[1]})$ ; la résolution donne $\\beta = ${g[1]}$, $\\gamma = ${g[2]}$ et $\\alpha = ${g[0]}$.`,
@@ -17401,7 +17824,7 @@ window.MathsAdvancedGenerators = {
       'Calculer une dimension à l\'aide d\'une submersion',
       `${debut} $M = ${it.set}$ ?`,
       `$${it.d}$`,
-      [...it.extra, it.d + 1, it.d + 2, it.d - 1, it.N].filter((x) => x >= 1 && x !== it.d).map((x) => `$${x}$`),
+      [...it.extra, it.d + 1, it.d + 2, it.d - 1, it.N].filter((x) => x >= 1 && x !== it.d).map((x) => [`$${x}$`, x === it.N ? 'C\'est la dimension de l\'espace ambiant : les équations qui définissent $M$ font baisser la dimension.' : it.intro ? 'Un graphe est paramétré par la variable $x$ : dans quel espace varie-t-elle ?' : it.d === n - 2 && it.N === n ? 'Combien d\'équations réelles indépendantes définissent $M$ ? Chacune retire une dimension à l\'espace ambiant.' : it.d === it.N - 1 ? (it.N === n && !it.set.startsWith('SL') ? 'Une seule équation réelle définit $M$ : combien de dimensions retire-t-elle à l\'espace ambiant ?' : 'Une seule équation réelle définit $M$ dans l\'espace de toutes les matrices carrées. Quelle est la dimension de cet espace ?') : 'L\'égalité ${}^t\\!A\\,A = I$ est une égalité entre matrices symétriques : combien d\'équations indépendantes donne-t-elle ?']),
       'Si $M = f^{-1}(\\{c\\})$ où $f : \\mathbb{R}^N \\to \\mathbb{R}^k$ est une submersion aux points de $M$, alors $\\dim M = N - k$.',
       it.h,
       it.sol,
@@ -17433,7 +17856,7 @@ window.MathsAdvancedGenerators = {
       surf = `${this.poly([[a, 'x^2'], [b, 'y^2'], [c, 'z^2']])} = ${d}`;
       G = [a * pt[0], b * pt[1], c * pt[2]];
       plan = [...G, d];
-      distr = [[...G, 2 * d], [...G, 0], [...G, -d], [pt[0], pt[1], pt[2], d], [2 * G[0], 2 * G[1], 2 * G[2], d], [G[1], G[0], G[2], d]];
+      distr = [[[...G, 2 * d], 'Le gradient a été divisé par $2$, mais pas l\'autre membre : le point $p$ ne vérifie pas cette équation.'], [[...G, 0], 'Ce plan passe par l\'origine, mais pas par $p$ : il est seulement parallèle au plan tangent.'], [[...G, -d], 'Erreur de signe sur le second membre : le point $p$ ne vérifie pas cette équation.'], [[pt[0], pt[1], pt[2], d], 'Les coefficients pris sont les coordonnées de $p$ : ce sont les dérivées partielles au point $p$ qu\'il faut utiliser.'], [[2 * G[0], 2 * G[1], 2 * G[2], d], 'Le second membre est à revoir : le point $p$ ne vérifie pas cette équation.'], [[G[1], G[0], G[2], d], 'Deux coordonnées du vecteur normal sont échangées : la première est la dérivée partielle par rapport à $x$.']];
       h2 = `Ici $\\nabla g(${pt[0]} ; ${pt[1]} ; ${pt[2]}) = ${this._L23_tup(G.map((t) => 2 * t))}$ : écris que le vecteur $(x ; y ; z) - p$ lui est orthogonal.`;
       calc = `Avec $g(x, y, z) = ${this.poly([[a, 'x^2'], [b, 'y^2'], [c, 'z^2']])}$, on a $\\nabla g = (${this.coefStr(2 * a, 'x')} ; ${this.coefStr(2 * b, 'y')} ; ${this.coefStr(2 * c, 'z')})$, non nul sur la surface (car $${d} \\neq 0$ impose $(x, y, z) \\neq 0$). L'équation $\\nabla g(p) \\cdot (X - p) = 0$, divisée par $2$, s'écrit ${brut(plan)}, car $p$ est sur la surface.`;
     } else {
@@ -17442,13 +17865,13 @@ window.MathsAdvancedGenerators = {
       surf = `xyz = ${k}`;
       G = [pt[1] * pt[2], pt[0] * pt[2], pt[0] * pt[1]];
       plan = [...G, 3 * k];
-      distr = [[...G, k], [...G, 0], [...G, -3 * k], [pt[0], pt[1], pt[2], 3 * k], [G[2], G[1], G[0], 3 * k]];
+      distr = [[[...G, k], 'Le second membre est celui de l\'équation de la surface : le point $p$ ne vérifie pas cette équation de plan.'], [[...G, 0], 'Ce plan passe par l\'origine, mais pas par $p$ : il est seulement parallèle au plan tangent.'], [[...G, -3 * k], 'Erreur de signe sur le second membre : le point $p$ ne vérifie pas cette équation.'], [[pt[0], pt[1], pt[2], 3 * k], 'Les coefficients pris sont les coordonnées de $p$ : ce sont les dérivées partielles au point $p$ qu\'il faut utiliser.'], [[G[2], G[1], G[0], 3 * k], 'Deux coordonnées du vecteur normal sont échangées : la première est la dérivée partielle par rapport à $x$.']];
       h2 = `Ici $\\nabla g(${pt[0]} ; ${pt[1]} ; ${pt[2]}) = ${this._L23_tup(G)}$ : le second membre de l'équation s'obtient en remplaçant $(x, y, z)$ par les coordonnées du point.`;
       calc = `Avec $g(x, y, z) = xyz$, on a $\\nabla g = (yz ; xz ; xy)$, non nul sur la surface (les trois coordonnées y sont non nulles). L'équation $\\nabla g(p) \\cdot (X - p) = 0$ s'écrit ${brut(plan)}, car chacun des trois produits vaut $${k}$ au point $p$.`;
     }
     const juste = eq(plan);
-    const options = distr.map(eq).filter((x) => x !== juste);
-    if (new Set(options).size < 3) return this._L3GDF_tangent();
+    const options = distr.map(([v, m]) => [eq(v), m]).filter(([x]) => x !== juste);
+    if (new Set(options.map(([x]) => x)).size < 3) return this._L3GDF_tangent();
     const final = brut(plan) === juste ? '' : ` Après simplification : ${juste}.`;
     return this.makeMcq('L3-GDF', 2, 'Plan tangent à une surface de niveau',
       'Déterminer l\'espace tangent à l\'aide du gradient',
@@ -17532,7 +17955,7 @@ window.MathsAdvancedGenerators = {
         'Calculer une circulation par la formule de Green-Riemann',
         `Soient ${om} et $\\gamma$ le bord du rectangle $[0 ; ${m}] \\times [0 ; ${n}]$, parcouru dans le sens ${sens}. Calculer $\\oint_\\gamma \\omega$.`,
         `$${ans}$`,
-        [-ans, s * (a + b) * m * n, s * w * (m + n), 2 * ans, s * w, ans + m * n].filter((x) => x !== ans).map((x) => `$${x}$`),
+        [[-ans, 'Erreur de signe : à vérifier dans la différence $\\partial_x Q - \\partial_y P$, puis dans le sens de parcours.'], [s * (a + b) * m * n, 'Les deux dérivées partielles sont ajoutées, alors que la formule contient leur différence.'], [s * w * (m + n), 'Les deux dimensions du rectangle ont été ajoutées, alors que l\'aire est leur produit.'], [2 * ans, 'Un facteur $2$ est de trop : la circulation est égale à l\'intégrale double, sans autre coefficient.'], [s * w, 'C\'est la valeur de l\'intégrande, au signe du parcours près : il reste à la multiplier par l\'aire du domaine.'], [ans + m * n, 'La différence $\\partial_x Q - \\partial_y P$ est fausse d\'une unité : relire les coefficients de $x$ et de $y$ dans $\\omega$.']].filter(([x]) => x !== ans).map(([x, t]) => [`$${x}$`, t]),
         h1, h2,
         `$\\partial_x Q - \\partial_y P = ${b} - ${this.paren(a)} = ${w}$ et le rectangle a pour aire $${m * n}$. ${fin} Donc $\\oint_\\gamma \\omega = ${s === 1 ? '' : '-'}${this.paren(w)} \\times ${m * n} = ${ans}$.`,
         String(ans), 'Saisir un nombre entier.'
@@ -17544,7 +17967,7 @@ window.MathsAdvancedGenerators = {
       'Calculer une circulation par la formule de Green-Riemann',
       `Soient ${om} et $\\gamma$ le cercle de centre $O$ et de rayon $${R}$, parcouru dans le sens ${sens}. Calculer $\\oint_\\gamma \\omega$.`,
       `$${pi(c)}$`,
-      [-c, s * (a + b) * R2, s * w * R, 2 * c, s * w * 2 * R].filter((x) => x !== c && x !== 0).map((x) => `$${pi(x)}$`),
+      [[-c, 'Erreur de signe : à vérifier dans la différence $\\partial_x Q - \\partial_y P$, puis dans le sens de parcours.'], [s * (a + b) * R2, 'Les deux dérivées partielles sont ajoutées, alors que la formule contient leur différence.'], [s * w * R, 'Le rayon n\'a pas été élevé au carré dans l\'aire du disque.'], [2 * c, 'Un facteur $2$ est de trop : la circulation est égale à l\'intégrale double, sans autre coefficient.'], [s * w * 2 * R, 'Le périmètre du cercle a été pris à la place de l\'aire du disque.'], [R === 1 && (b === -a || b === 3 * a) ? s * b : c, 'Seule la dérivée partielle $\\partial_x Q$ est prise en compte : la formule contient aussi $\\partial_y P$.']].filter(([x]) => x !== c && x !== 0).map(([x, t]) => [`$${pi(x)}$`, t]),
       h1, h2,
       `$\\partial_x Q - \\partial_y P = ${b} - ${this.paren(a)} = ${w}$ et le disque a pour aire $${pi(R2)}$. ${fin} Donc $\\oint_\\gamma \\omega = ${s === 1 ? '' : '-'}${this.paren(w)} \\times ${pi(R2)} = ${pi(c)}$.`
     );
@@ -17777,11 +18200,11 @@ window.MathsAdvancedGenerators = {
     const T = (v) => `$P(${t}) = ${v}$`;
     const ans = this.frac(num, D);
     const dist = [
-      this.frac(ys[0] * (x1 - x0) + (ys[1] - ys[0]) * (t - x0), x1 - x0),
-      this.frac(ys[0] + ys[1] + ys[2], 3),
-      this.frac(num - 2 * co[1] * ys[1], D),
-      this.frac(co.reduce((s, c, i) => s + Math.abs(c) * ys[i], 0), Math.abs(D)),
-      this.frac(co[0] * ys[0], D)
+      [this.frac(ys[0] * (x1 - x0) + (ys[1] - ys[0]) * (t - x0), x1 - x0), 'C\'est la valeur donnée par la droite qui passe par les deux premiers points : le troisième n\'est pas utilisé.'],
+      [this.frac(ys[0] + ys[1] + ys[2], 3), 'C\'est la moyenne des trois valeurs données : les polynômes $L_i$ ne valent pas tous $\\frac{1}{3}$ en ce point.'],
+      [this.frac(num - 2 * co[1] * ys[1], D), 'Le terme en $L_1$ a le mauvais signe : revoir le signe de chaque facteur de $L_1$ en ce point.'],
+      [this.frac(co.reduce((s, c, i) => s + Math.abs(c) * ys[i], 0), Math.abs(D)), 'Les valeurs des $L_i$ ont toutes été prises positives : certaines sont négatives en ce point.'],
+      [this.frac(co[0] * ys[0], D), 'Seul le terme $y_0 L_0$ est compté : il reste à ajouter les deux autres.']
     ];
     const L = (i) => this.frac(Ni[i], Di[i]);
     if (L(0) === ans) return this._L3NUM_lagrange();
@@ -17789,7 +18212,7 @@ window.MathsAdvancedGenerators = {
       'Évaluer un polynôme d\'interpolation',
       `Soit $P$ le polynôme de degré au plus $2$ tel que $P(${x0}) = ${ys[0]}$, $P(${x1}) = ${ys[1]}$ et $P(${x2}) = ${ys[2]}$. Calculer $P(${t})$.`,
       T(ans),
-      dist.filter((x) => x !== ans).map(T),
+      dist.filter(([x]) => x !== ans).map(([x, m]) => [T(x), m]),
       'Utilise $P = y_0 L_0 + y_1 L_1 + y_2 L_2$, où $L_i(x) = \\prod_{j \\neq i} \\frac{x - x_j}{x_i - x_j}$.',
       `Par exemple, $L_0(${t}) = ${L(0)}$ ; calcule de même $L_1(${t})$ et $L_2(${t})$.`,
       `$L_0(${t}) = ${L(0)}$, $L_1(${t}) = ${L(1)}$, $L_2(${t}) = ${L(2)}$. Donc $P(${t}) = y_0\\,L_0(${t}) + y_1\\,L_1(${t}) + y_2\\,L_2(${t}) = ${ans}$.`
@@ -17811,11 +18234,11 @@ window.MathsAdvancedGenerators = {
     const T = (v) => `$T = ${v}$`;
     const ans = this.frac(V[0] + V[N] + 2 * inner, 2 * q ** 3);
     const dist = [
-      this.frac(2 * al * (b ** 3 - a ** 3) + 3 * be * (b * b - a * a) + 6 * ga * (b - a), 6),
-      this.frac(all - V[N], q ** 3),
-      this.frac(all, q ** 3),
-      this.frac(V[0] + V[N] + 2 * inner, 2 * q * q),
-      this.frac((V[0] + V[N]) * Len, 2 * q * q)
+      [this.frac(2 * al * (b ** 3 - a ** 3) + 3 * be * (b * b - a * a) + 6 * ga * (b - a), 6), 'C\'est la valeur exacte de l\'intégrale : la méthode des trapèzes n\'en donne qu\'une approximation.'],
+      [this.frac(all - V[N], q ** 3), 'C\'est la méthode des rectangles à gauche : la première valeur compte en entier et la dernière est ignorée.'],
+      [this.frac(all, q ** 3), 'Les deux valeurs extrêmes comptent en entier, alors que chacune n\'appartient qu\'à un seul trapèze.'],
+      [this.frac(V[0] + V[N] + 2 * inner, 2 * q * q), 'La somme pondérée des valeurs est juste, mais il manque la multiplication par le pas $h$.'],
+      [this.frac((V[0] + V[N]) * Len, 2 * q * q), 'C\'est l\'aire d\'un seul trapèze sur tout l\'intervalle : les points intérieurs sont oubliés.']
     ];
     const fx = this.poly([[al, 'x^2'], [be, 'x'], [ga, '']]);
     const hT = q === 1 ? '1' : '\\frac{1}{2}';
@@ -17824,7 +18247,7 @@ window.MathsAdvancedGenerators = {
       'Appliquer la formule composite des trapèzes',
       `Calculer l'approximation $T$ de $\\displaystyle\\int_{${a}}^{${b}} f(x)\\,dx$ donnée par la méthode composite des trapèzes, avec $f(x) = ${fx}$ et le pas $h = ${hT}$.`,
       T(ans),
-      dist.filter((x) => x !== ans).map(T),
+      dist.filter(([x]) => x !== ans).map(([x, m]) => [T(x), m]),
       '$T = h\\left(\\frac{f(a) + f(b)}{2} + \\sum_{i=1}^{N-1} f(x_i)\\right)$, avec $x_i = a + ih$.',
       `Il y a ici $N = ${N}$ sous-intervalles : commence par calculer $f$ aux points $x_i$.`,
       `$${vals}$. Les valeurs extrêmes comptant pour moitié, la somme pondérée vaut $${this.frac(V[0] + V[N] + 2 * inner, 2 * q * q)}$, donc $T = ${q === 1 ? '' : `${hT} \\times ${this.paren(this.frac(V[0] + V[N] + 2 * inner, 2 * q * q))} = `}${ans}$.`
@@ -17889,12 +18312,12 @@ window.MathsAdvancedGenerators = {
     const minN = (c) => { let n = 1; while (c * n * n < K) n++; return n; };
     const N = minN(12);
     const T = (v) => `$N = ${v}$`;
-    const dist = [N + 1, N - 1, minN(8), minN(24)];
+    const dist = [[N + 1, 'Cette valeur convient, mais un entier plus petit convient aussi.'], [N - 1, 'Pour cette valeur, le majorant de l\'erreur dépasse encore la précision demandée.'], [minN(8), 'Cette valeur convient, mais ce n\'est pas la plus petite : le dénominateur du majorant est $12$, et non $8$.'], [minN(24), 'Le dénominateur $24$ est celui de la méthode du point milieu : pour les trapèzes, le majorant est deux fois plus grand.']];
     return this.makeMcq('L3-NUM', 4, 'Méthode des trapèzes : nombre de sous-intervalles',
       'Choisir le pas à partir de la majoration d\'erreur',
       `Soit $f$ de classe $\\mathcal{C}^2$ sur $[0 ; ${Len}]$ avec $|f''| \\le ${M}$. Pour la méthode composite des trapèzes à $N$ sous-intervalles, de pas $h$, l'erreur est majorée par $\\frac{(b - a)h^2}{12}\\sup|f''|$, donc ici par $\\frac{(b - a)h^2}{12} \\times ${M}$. Quel est le plus petit entier $N$ pour lequel ce majorant $\\frac{(b - a)h^2}{12} \\times ${M}$ est inférieur ou égal à $10^{-${k}}$ ?`,
       T(N),
-      dist.filter((x) => x !== N && x > 0).map(T),
+      dist.filter(([x]) => x !== N && x > 0).map(([x, m]) => [T(x), m]),
       `Remplace $h$ par $\\frac{${Len}}{N}$ dans la majoration.`,
       `La condition équivaut à $12N^2 \\ge ${K}$.`,
       `La majoration vaut $\\frac{${Len ** 3 * M}}{12N^2}$. La condition équivaut à $12N^2 \\ge ${K}$. Or $12 \\times ${N - 1}^2 = ${12 * (N - 1) ** 2} < ${K}$ et $12 \\times ${N}^2 = ${12 * N * N} \\ge ${K}$, donc le plus petit entier convenable est $N = ${N}$.`
@@ -18573,13 +18996,13 @@ window.MathsAdvancedGenerators = {
     const T = (i, z) => `$s_${i + 1}$ sort et $Z = ${z}$`;
     const other = D.rows.map((_, i) => i).filter((i) => i !== D.iStar && i !== D.iMax);
     const dist = [
-      T(D.iMax, this.frac(D.c[D.e] * rMax.b, rMax.a[D.e])),
-      T(D.iStar, this.frac(r.b, D.piv)),
-      T(D.iMax, Z),
-      T(D.iStar, this.frac(D.c[D.e] * D.piv, r.b))
+      [T(D.iMax, this.frac(D.c[D.e] * rMax.b, rMax.a[D.e])), 'Cette ligne donne le plus grand rapport : en allant jusque-là, une autre variable d\'écart deviendrait négative.'],
+      [T(D.iStar, this.frac(r.b, D.piv)), 'La valeur donnée est celle de la variable entrante : il reste à la multiplier par son coefficient dans $Z$.'],
+      [T(D.iMax, Z), 'La variable sortante est à revoir : c\'est la première qui s\'annule quand la variable entrante augmente.'],
+      [T(D.iStar, this.frac(D.c[D.e] * D.piv, r.b)), 'Le rapport du test est renversé dans le calcul de $Z$ : c\'est le second membre que l\'on divise par le pivot.']
     ];
-    if (other.length) dist.push(T(other[0], Z));
-    if (r.a[D.o] > 0) dist.push(T(D.iStar, this.frac(D.c[D.o] * r.b, r.a[D.o])));
+    if (other.length) dist.push([T(other[0], Z), 'La variable sortante est à revoir : c\'est la première qui s\'annule quand la variable entrante augmente.']);
+    if (r.a[D.o] > 0) dist.push([T(D.iStar, this.frac(D.c[D.o] * r.b, r.a[D.o])), 'La valeur de $Z$ est calculée avec l\'autre variable : la règle de Dantzig fait entrer celle du plus grand coefficient de $Z$.']);
     const ratioTxt = D.rows.map((row, i) => (row.a[D.e] > 0 ? `ligne ${i + 1} : $\\frac{${row.b}}{${row.a[D.e]}}${this.frac(row.b, row.a[D.e]) !== `\\frac{${row.b}}{${row.a[D.e]}}` ? ` = ${this.frac(row.b, row.a[D.e])}` : ''}$` : `ligne ${i + 1} : coefficient nul, pas de contrainte`)).join(' ; ');
     return this.makeMcq('L3-PROG', 2, 'Simplexe : premier pivot',
       'Choisir la variable entrante et la variable sortante (test du ratio)',
@@ -18610,11 +19033,11 @@ window.MathsAdvancedGenerators = {
     const cbWrong = this.frac(D.c[D.o] * wrongRow.a[D.e] - D.c[D.e] * wrongRow.a[D.o], wrongRow.a[D.e]);
     const cbPlus = this.frac(D.c[D.o] * D.piv + D.c[D.e] * r.a[D.o], D.piv);
     const dist = [
-      concl(cb, D.cbN * D.piv <= 0),
-      concl(String(D.c[D.o]), true),
-      concl(cbPlus, true),
-      concl(cbWrong, (D.c[D.o] * wrongRow.a[D.e] - D.c[D.e] * wrongRow.a[D.o]) > 0),
-      concl(this.frac(-D.cbN, D.piv), D.cbN * D.piv < 0)
+      [concl(cb, D.cbN * D.piv <= 0), 'La valeur est juste, mais pas la conclusion : si un coût réduit est strictement positif, augmenter la variable augmente encore $Z$.'],
+      [concl(String(D.c[D.o]), true), 'C\'est le coût réduit avant le pivot : il change quand on remplace la variable entrante dans $Z$.'],
+      [concl(cbPlus, true), 'Erreur de signe dans la substitution : l\'autre variable apparaît avec un signe moins dans l\'expression de la variable entrante.'],
+      [concl(cbWrong, (D.c[D.o] * wrongRow.a[D.e] - D.c[D.e] * wrongRow.a[D.o]) > 0), 'La ligne pivot choisie n\'est pas la bonne : le test retient le plus petit rapport, et non le plus grand.'],
+      [concl(this.frac(-D.cbN, D.piv), D.cbN * D.piv < 0), 'Le signe du coût réduit est inversé : c\'est le coefficient de la variable dans l\'expression de $Z$, tel quel.']
     ];
     return this.makeMcq('L3-PROG', 4, 'Simplexe : coût réduit après un pivot',
       'Mettre à jour les coûts réduits et appliquer le critère d\'optimalité',
@@ -18711,7 +19134,7 @@ window.MathsAdvancedGenerators = {
       'Utiliser la $\\sigma$-additivité de la mesure de Lebesgue',
       `Calculer la mesure de Lebesgue de $A = \\bigcup_{n \\geq 0} \\left[n ; n + \\left(${this.frac(p, q)}\\right)^n\\right[$.`,
       `$\\lambda(A) = ${ans}$`,
-      [this.frac(p, q - p), '1', this.frac(q, p), this.frac(q * q, (q - p) * (q + p))].filter((x) => x !== ans).map((x) => `$\\lambda(A) = ${x}$`),
+      [[this.frac(p, q - p), 'L\'union commence à $n = 0$ : la longueur du premier intervalle est oubliée.'], ['1', 'C\'est la longueur du premier intervalle seulement : les suivants s\'y ajoutent.'], [this.frac(q, p), 'C\'est l\'inverse de la raison : la somme d\'une série géométrique de raison $r$ fait intervenir $1 - r$.'], [this.frac(q * q, (q - p) * (q + p)), 'La raison a été élevée au carré : relire la longueur de chaque intervalle.'], [p * 2 === q ? '+\\infty' : null, 'L\'ensemble n\'est pas borné, mais la série des longueurs converge : sa mesure est finie.']].filter(([x]) => x !== null && x !== ans).map(([x, m]) => [`$\\lambda(A) = ${x}$`, m]),
       `Les intervalles $\\left[n ; n + \\left(${this.frac(p, q)}\\right)^n\\right[$ sont deux à deux disjoints car $\\left(${this.frac(p, q)}\\right)^n \\leq 1$.`,
       `$\\sigma$-additivité : $\\lambda(A) = \\sum_{n \\geq 0} \\left(${this.frac(p, q)}\\right)^n$, série géométrique de raison $${this.frac(p, q)}$.`,
       `$\\lambda(A) = \\sum_{n \\geq 0} \\left(${this.frac(p, q)}\\right)^n = \\frac{1}{1 - ${this.frac(p, q)}} = ${ans}$.`
@@ -18726,7 +19149,7 @@ window.MathsAdvancedGenerators = {
       'Déterminer $q$ tel que $\\frac{1}{p} + \\frac{1}{q} = 1$',
       `On applique l'inégalité de Hölder $\\|fg\\|_1 \\leq \\|f\\|_p \\|g\\|_q$ avec $p = ${p}$. Quelle est la valeur de l'exposant conjugué $q$ ?`,
       `$q = ${qv}$`,
-      [this.frac(b, a), this.frac(a - b, a), this.frac(a, a + b), this.frac(2 * a, a - b)].filter((x) => x !== qv).map((x) => `$q = ${x}$`),
+      [[this.frac(b, a), 'C\'est $\\frac{1}{p}$, et non l\'exposant conjugué de $p$.'], [this.frac(a - b, a), 'C\'est $\\frac{1}{q}$ : il reste à en prendre l\'inverse.'], [this.frac(a, a + b), 'Erreur de signe : $\\frac{1}{p}$ a été ajouté à $1$ au lieu d\'être retranché.'], [this.frac(2 * a, a - b), 'Avec cette valeur, la somme $\\frac{1}{p} + \\frac{1}{q}$ est strictement inférieure à $1$.']].filter(([x]) => x !== qv).map(([x, m]) => [`$q = ${x}$`, m]),
       '$p$ et $q$ sont conjugués lorsque $\\frac{1}{p} + \\frac{1}{q} = 1$.',
       '$\\frac{1}{q} = 1 - \\frac{1}{p}$, d\'où $q = \\frac{p}{p - 1}$.',
       `$\\frac{1}{q} = 1 - ${this.frac(b, a)} = ${this.frac(a - b, a)}$, donc $q = ${qv}$.`
@@ -18741,7 +19164,7 @@ window.MathsAdvancedGenerators = {
       'Calculer $\\|f\\|_p^p = \\int |f|^p \\, d\\lambda$',
       `Sur $[0 ; 1]$ muni de la mesure de Lebesgue, soit $f(x) = ${this.coefStr(c, this.pow('x', a))}$. Calculer $\\|f\\|_{${p}}^{${p}} = \\int_0^1 |f(x)|^{${p}} \\, dx$.`,
       `$\\|f\\|_{${p}}^{${p}} = ${ans}$`,
-      [this.frac(c, a + 1), this.frac(c ** p, a + p), this.frac(c ** p, a * p), this.frac(c * p, a * p + 1)].filter((x) => x !== ans).map((x) => `$\\|f\\|_{${p}}^{${p}} = ${x}$`),
+      [[this.frac(c, a + 1), 'C\'est l\'intégrale de $|f|$ : la puissance $p$ de la norme n\'a pas été prise en compte.'], [this.frac(c ** p, a + p + 1), 'Les exposants ont été ajoutés : dans une puissance de puissance, ils se multiplient.'], [this.frac(c ** p, a * p), 'Le dénominateur est l\'exposant de la fonction intégrée, au lieu de celui de sa primitive.'], [this.frac(c * p, a * p + 1), 'Le coefficient de $f$ a été multiplié par $p$ au lieu d\'être élevé à la puissance $p$.'], [this.frac(c, a * p + 1), 'Le coefficient de $f$ doit lui aussi être élevé à la puissance $p$.']].filter(([x]) => x !== ans).map(([x, m]) => [`$\\|f\\|_{${p}}^{${p}} = ${x}$`, m]),
       `$|f(x)|^{${p}} = ${this.coefStr(c ** p, this.pow('x', a * p))}$.`,
       '$\\int_0^1 x^m \\, dx = \\frac{1}{m + 1}$.',
       `$\\int_0^1 ${this.coefStr(c ** p, this.pow('x', a * p))} \\, dx = ${ans}$.`
@@ -18767,7 +19190,7 @@ window.MathsAdvancedGenerators = {
       'Calculer le risque d\'un estimateur sans biais',
       `Soit $(X_1, \\dots, X_{${n}})$ un échantillon i.i.d. d'espérance $\\mu$ et de variance $\\sigma^2 = ${v}$. Calculer le risque quadratique $R = \\mathbb{E}\\left[(\\bar{X}_n - \\mu)^2\\right]$ de la moyenne empirique.`,
       T(ans),
-      [this.frac(v * v, n), this.frac(v, n * n), String(v), this.frac(n, v)].filter((x) => x !== ans).map(T),
+      [[this.frac(v * v, n), 'La valeur donnée est déjà la variance $\\sigma^2$ : elle n\'est pas à élever de nouveau au carré.'], [this.frac(v, n * n), 'Le facteur $\\frac{1}{n}$ de la moyenne sort bien au carré, mais il multiplie la variance de la somme des $X_i$, qui contient elle-même un facteur $n$.'], [String(v), 'C\'est la variance d\'une seule observation : la moyenne de plusieurs observations fluctue moins.'], [this.frac(n, v), 'Le quotient est renversé : le risque doit diminuer quand la taille de l\'échantillon augmente.']].filter(([x]) => x !== ans).map(([x, m]) => [T(x), m]),
       'Le risque quadratique est la somme de la variance et du carré du biais.',
       'La moyenne empirique est sans biais : il reste à calculer sa variance.',
       `$\\bar{X}_n$ est sans biais, donc $R = \\text{Var}(\\bar{X}_n) = \\frac{\\sigma^2}{n} = ${ans === `\\frac{${v}}{${n}}` ? ans : `\\frac{${v}}{${n}} = ${ans}`}$.`
@@ -18798,12 +19221,12 @@ window.MathsAdvancedGenerators = {
     const T = (x) => `$\\delta = ${x}$`;
     const dv = (x) => this.dec(x, 4);
     const ans = 1.96 * s / k;
-    const dist = [1.96 * s * s / k, 1.96 * s / (k * k), 1.96 * s / (2 * k), 1.645 * s / k];
+    const dist = [[1.96 * s * s / k, 'La variance $\\sigma^2$ a été prise à la place de l\'écart type $\\sigma$.'], [1.96 * s / (k * k), 'Il faut diviser par $\\sqrt{n}$, et non par $n$.'], [1.96 * s / (2 * k), 'Une division par $2$ est de trop : $1{,}96\\,\\frac{\\sigma}{\\sqrt{n}}$ mesure déjà la moitié de l\'intervalle.'], [1.645 * s / k, 'Le quantile $1{,}645$ correspond à un niveau de confiance de $90\\,\\%$.']];
     return this.makeMcq('L3-PRC', 2, 'Demi-largeur d\'un intervalle de confiance',
       'Construire un intervalle de confiance sur une moyenne',
       `Pour un échantillon de taille $n = ${k * k}$ d'une loi gaussienne d'écart type connu $\\sigma = ${s}$, on construit l'intervalle de confiance de niveau $95\\,\\%$ de la moyenne, avec le quantile $1{,}96$. Calculer sa demi-largeur $\\delta$.`,
       T(dv(ans)),
-      dist.filter((x) => Math.abs(x - ans) > 1e-9).map((x) => T(dv(x))),
+      dist.filter(([x]) => Math.abs(x - ans) > 1e-9).map(([x, m]) => [T(dv(x)), m]),
       'L\'intervalle est $\\bar{x} \\pm 1{,}96\\,\\frac{\\sigma}{\\sqrt{n}}$.',
       `Ici $\\sqrt{n} = ${k}$.`,
       `$\\delta = 1{,}96 \\times \\frac{${s}}{${k}} = ${dv(ans)}$.`
@@ -18824,7 +19247,7 @@ window.MathsAdvancedGenerators = {
       'Conduire un test sur une moyenne à variance connue',
       `Sur un échantillon gaussien de taille $n = ${k * k}$, d'écart type connu $\\sigma = ${s}$, on observe $\\bar{x} = ${this.dec(xb, 4)}$. On teste au niveau $5\\,\\%$ l'hypothèse $H_0 : \\mu = ${m0}$ contre $H_1 : \\mu \\neq ${m0}$, avec la statistique $z = \\sqrt{n}\\,\\frac{\\bar{x} - ${m0}}{\\sigma}$ et le seuil $1{,}96$. Quelle est la bonne conclusion ?`,
       T(z, decide(z)),
-      [T(z, other(z)), T(z / k, decide(z / k)), T(z * k, decide(z * k)), T(-z, other(z))],
+      [[T(z, other(z)), 'La valeur de $z$ est juste, mais pas la décision : $H_0$ est rejetée quand $|z|$ dépasse le seuil.'], [T(z / k, decide(z / k)), 'Le facteur $\\sqrt{n}$ est oublié dans le calcul de $z$.'], [T(z * k, decide(z * k)), 'L\'écart a été multiplié par $n$ au lieu de $\\sqrt{n}$.'], [T(-z, other(z)), 'Le signe de $z$ est celui de la moyenne observée moins la moyenne testée, et la décision compare $|z|$ au seuil.']],
       'Calcule $z$, puis compare $|z|$ au seuil.',
       `Ici $\\sqrt{n} = ${k}$ : attention à ne pas utiliser $n$ à la place de $\\sqrt{n}$.`,
       `$z = ${k} \\times \\frac{${this.dec(xb, 4)} - ${m0}}{${s}} = ${this.dec(z, 4)}$ et $|z| ${Math.abs(z) > 1.96 ? '>' : '<'} 1{,}96$, donc ${decide(z)} au niveau $5\\,\\%$.`
@@ -18844,7 +19267,7 @@ window.MathsAdvancedGenerators = {
       'Utiliser le critère d\'indépendance dans un vecteur gaussien',
       `Soit $(X, Y)$ un vecteur gaussien centré avec $\\text{Var}(X) = ${v1}$, $\\text{Var}(Y) = ${v2}$ et $\\text{Cov}(X, Y) = ${c}$. Pour quelle valeur de $a$ les variables $Y - aX$ et $X$ sont-elles indépendantes ?`,
       T(ans),
-      [this.frac(c, v2), this.frac(v1, c), this.frac(c, v1 * v2), this.frac(-c, v1)].filter((x) => x !== ans).map(T),
+      [[this.frac(c, v2), 'La covariance a été divisée par la variance de $Y$ : dans $Y - aX$, laquelle des deux variables est multipliée par $a$ ?'], [this.frac(v1, c), 'Le quotient est renversé : écrire que $\\text{Cov}(Y - aX, X)$ est nulle, puis isoler $a$.'], [this.frac(c, v1 * v2), 'Une seule des deux variances intervient dans $\\text{Cov}(Y - aX, X)$ : développer cette covariance.'], [this.frac(-c, v1), 'Erreur de signe : avec cette valeur, $\\text{Cov}(Y - aX, X)$ est le double de $\\text{Cov}(X, Y)$, et non $0$.'], [0, 'Pour $a = 0$, il s\'agit de $Y$ et de $X$ : leur covariance n\'est pas nulle.']].filter(([x]) => x !== ans).map(([x, m]) => [T(x), m]),
       '$(X, Y - aX)$ est l\'image linéaire d\'un vecteur gaussien : c\'est un vecteur gaussien, donc l\'indépendance équivaut à une covariance nulle.',
       'Développe $\\text{Cov}(Y - aX, X)$ par bilinéarité.',
       `$(X, Y - aX)$ est gaussien, et $\\text{Cov}(Y - aX, X) = \\text{Cov}(X, Y) - a\\,\\text{Var}(X) = ${c} - ${v1 === 1 ? '' : v1}a$. Cette covariance est nulle si et seulement si $a = ${ans}$.`
@@ -18899,7 +19322,7 @@ window.MathsAdvancedGenerators = {
       'Imposer $\\int f = 1$',
       `Pour quelle valeur de $c$ la fonction $f(x) = ${this.pow('cx', k).replace('cx^', 'cx^')}$ sur $[0 ; ${a}]$ (et $0$ ailleurs) est-elle une densité de probabilité ?`.replace(`cx^{${k}}`, `c x^{${k}}`),
       `$c = ${ans}$`,
-      [this.frac(1, a ** (k + 1)), this.frac(k + 1, a ** k), this.frac(k, a ** (k + 1)), this.frac(a ** (k + 1), k + 1)].filter((x) => x !== ans).map((x) => `$c = ${x}$`),
+      [[this.frac(1, a ** (k + 1)), 'Une primitive d\'une puissance de $x$ comporte un diviseur, le nouvel exposant : il est oublié ici.'], [this.frac(k + 1, a ** k), 'La borne est élevée à l\'exposant de la densité, au lieu de celui de la primitive.'], [this.frac(k, a ** (k + 1)), 'C\'est l\'exposant de la densité qui est au numérateur, au lieu de celui de la primitive.'], [this.frac(a ** (k + 1), k + 1), 'C\'est l\'intégrale obtenue pour $c = 1$ : que doit valoir l\'intégrale d\'une densité ?']].filter(([x]) => x !== ans).map(([x, m]) => [`$c = ${x}$`, m]),
       'Une densité est positive et d\'intégrale égale à $1$.',
       `$\\int_0^{${a}} ${this.pow('x', k)} \\, dx = \\frac{${a}^{${k + 1}}}{${k + 1}}$.`,
       `$c \\times \\frac{${a ** (k + 1)}}{${k + 1}} = 1$, donc $c = ${ans}$ (et $f \\geq 0$).`
@@ -19077,7 +19500,7 @@ window.MathsAdvancedGenerators = {
       'Identifier l\'hypothèse d\'un théorème qui n\'est pas vérifiée',
       `Soit $f$ la fonction définie sur $${J}$ par $f(x) = -${m}$ si $x < ${c}$ et $f(x) = ${p}$ si $x \\geq ${c}$. On a $f(${a}) < 0 < f(${b})$, et pourtant $f$ ne s'annule pas sur $${J}$.\n**Quelle hypothèse du théorème des valeurs intermédiaires n'est pas vérifiée ?**`,
       `La continuité de $f$ sur $${J}$.`,
-      [`Le fait que $0$ soit compris entre $f(${a})$ et $f(${b})$.`, `Le fait que $${J}$ soit un intervalle.`, `La dérivabilité de $f$ sur $${J}$.`],
+      [[`Le fait que $0$ soit compris entre $f(${a})$ et $f(${b})$.`, 'Cette condition est vérifiée : les valeurs aux deux bornes sont de signes contraires.'], [`Le fait que $${J}$ soit un intervalle.`, 'Cette condition est vérifiée : un segment est un intervalle.'], [`La dérivabilité de $f$ sur $${J}$.`, 'La fonction n\'est pas dérivable partout, mais le théorème ne le demande pas.']],
       `Regarde ce qui se passe en $x = ${c}$.`,
       'Le théorème des valeurs intermédiaires demande une fonction continue sur un intervalle ; il ne demande pas la dérivabilité.',
       `$f$ saute de $-${m}$ à $${p}$ en $x = ${c}$ : elle n'est pas continue en ce point, donc pas continue sur $${J}$. Les autres conditions sont réunies ($0$ est bien compris entre les valeurs aux bornes, et $${J}$ est un intervalle). La dérivabilité ne fait pas partie des hypothèses du théorème.`);
@@ -19089,7 +19512,7 @@ window.MathsAdvancedGenerators = {
       'Trouver l\'étape manquante d\'une récurrence',
       `On démontre par récurrence que, pour tout entier $n \\geq 0$, $${a}^n - 1$ est divisible par $${d}$. Pour l'hérédité, on suppose que $${a}^n - 1$ est divisible par $${d}$.\n**Quelle égalité permet de conclure au rang $n + 1$ ?**`,
       `$${a}^{n+1} - 1 = ${a}(${a}^n - 1) + ${d}$`,
-      [`$${a}^{n+1} - 1 = ${a}(${a}^n - 1) + 1$`, `$${a}^{n+1} - 1 = (${a}^n - 1) + ${d}$`, `$${a}^{n+1} - 1 = ${a}(${a}^n - 1)$`, `$${a}^{n+1} - 1 = ${a}(${a}^n - 1) - ${d}$`],
+      [[`$${a}^{n+1} - 1 = ${a}(${a}^n - 1) + 1$`, `Cette égalité est fausse : en développant, le membre de droite est égal à $${a}^{n+1} - ${a} + 1$.`], [`$${a}^{n+1} - 1 = (${a}^n - 1) + ${d}$`, `Cette égalité est fausse en général : pour passer de $${a}^n$ à $${a}^{n+1}$, on multiplie par $${a}$, on n'ajoute pas une constante.`], [`$${a}^{n+1} - 1 = ${a}(${a}^n - 1)$`, `Cette égalité est fausse : en développant, le membre de droite est égal à $${a}^{n+1} - ${a}$.`], [`$${a}^{n+1} - 1 = ${a}(${a}^n - 1) - ${d}$`, `Cette égalité est fausse : en développant, le membre de droite est égal à $${a}^{n+1} - ${a} - ${d}$.`]],
       `Fais apparaître $${a}^n - 1$ dans $${a}^{n+1} - 1$ en factorisant par $${a}$.`,
       `Développe chaque proposition : une seule redonne exactement $${a}^{n+1} - 1$.`,
       `$${a}(${a}^n - 1) + ${d} = ${a}^{n+1} - ${a} + ${d} = ${a}^{n+1} - 1$. Par hypothèse de récurrence, $${d}$ divise $${a}^n - 1$, donc il divise $${a}(${a}^n - 1)$ ; il se divise lui-même : il divise la somme, c'est-à-dire $${a}^{n+1} - 1$.`);
@@ -19150,7 +19573,7 @@ window.MathsAdvancedGenerators = {
       'Identifier l\'hypothèse d\'un théorème qui n\'est pas vérifiée',
       `Soit $f(x) = |${expr}|$ sur $[${a} ; ${b}]$. On a $f(${a}) = f(${b}) = ${r}$, et pourtant $f'$ ne s'annule en aucun point où elle est définie.\n**Quelle hypothèse du théorème de Rolle n'est pas vérifiée ?**`,
       `La dérivabilité de $f$ sur $]${a} ; ${b}[$.`,
-      [`La continuité de $f$ sur $[${a} ; ${b}]$.`, `L'égalité $f(${a}) = f(${b})$.`, `Le fait que $${a} < ${b}$.`],
+      [[`La continuité de $f$ sur $[${a} ; ${b}]$.`, 'La valeur absolue d\'une fonction affine est continue partout, même au point où sa courbe forme un angle.'], [`L'égalité $f(${a}) = f(${b})$.`, 'Cette égalité est vérifiée : l\'énoncé donne la même valeur aux deux bornes.'], [`Le fait que $${a} < ${b}$.`, 'Cette condition est vérifiée : les deux bornes sont distinctes et dans le bon ordre.']],
       `Regarde le point où $${expr}$ s'annule.`,
       'Le théorème de Rolle demande : continuité sur le segment, dérivabilité sur l\'intervalle ouvert, égalité des valeurs aux bornes.',
       `$f$ est continue sur $[${a} ; ${b}]$ et $f(${a}) = f(${b})$. En revanche, $f$ n'est pas dérivable en $${c}$ : le nombre dérivé à gauche vaut $-1$ et à droite $1$. C'est donc la dérivabilité sur $]${a} ; ${b}[$ qui manque.`);
@@ -19170,7 +19593,7 @@ window.MathsAdvancedGenerators = {
       'Repérer l\'étape fausse d\'une démonstration',
       `Voici une « démonstration » que $2 = 1$ :\n${lignes.map((l, i) => `**Étape ${i + 1}.** ${l}`).join('\n')}\n**Quelle étape est fausse ?**`,
       `L'étape 5, car on divise par $${x} - ${k}$, qui est nul.`,
-      [`L'étape 4, car la factorisation de $${x}^2 - ${k * k}$ est fausse.`, `L'étape 3, car on ne peut pas retrancher un même nombre aux deux membres.`, `L'étape 2, car on ne peut pas multiplier les deux membres par $${x}$.`, `L'étape 6, car on ne peut pas remplacer $${x}$ par $${k}$.`],
+      [[`L'étape 4, car la factorisation de $${x}^2 - ${k * k}$ est fausse.`, 'Cette factorisation est juste : c\'est une différence de deux carrés.'], [`L'étape 3, car on ne peut pas retrancher un même nombre aux deux membres.`, 'Retrancher un même nombre aux deux membres d\'une égalité donne toujours une égalité vraie.'], [`L'étape 2, car on ne peut pas multiplier les deux membres par $${x}$.`, 'Multiplier les deux membres d\'une égalité par un même nombre donne toujours une égalité vraie.'], [`L'étape 6, car on ne peut pas remplacer $${x}$ par $${k}$.`, 'Ce remplacement est permis par la définition posée à l\'étape 1 : l\'erreur est ailleurs.']],
       `Quelle est la valeur de $${x} - ${k}$ ?`,
       'On ne peut simplifier une égalité par un facteur que si ce facteur est non nul.',
       `Comme $${x} = ${k}$, on a $${x} - ${k} = 0$. L'égalité de l'étape 4 s'écrit $0 = 0$ ; la simplification de l'étape 5 revient à diviser par $0$, ce qui est interdit. Les étapes 1 à 4 sont justes.`);
@@ -19194,7 +19617,7 @@ window.MathsAdvancedGenerators = {
       'Vérifier les hypothèses d\'un passage à la limite',
       `Soit $(u_n)$ la suite définie par $u_0 = ${c}$ et $u_{n+1} = ${q} u_n$. Un étudiant écrit : « Soit $\\ell$ la limite de $(u_n)$. En passant à la limite, $\\ell = ${q} \\ell$, donc $\\ell = 0$. »\n**Que penser de ce raisonnement ?**`,
       `Il suppose à tort que $(u_n)$ converge : en fait, $u_n = ${c} \\times ${q}^n$ tend vers $+\\infty$.`,
-      ['Il est correct : $(u_n)$ converge vers $0$.', `L'équation $\\ell = ${q} \\ell$ a pour solution $\\ell = ${c}$.`, `Il est correct, car $u_0 \\neq 0$.`],
+      [['Il est correct : $(u_n)$ converge vers $0$.', 'Calculer $u_1$ et $u_2$ : les termes se rapprochent-ils de $0$ ?'], [`L'équation $\\ell = ${q} \\ell$ a pour solution $\\ell = ${c}$.`, 'Remplacer $\\ell$ par cette valeur dans l\'équation : les deux membres ne sont pas égaux.'], [`Il est correct, car $u_0 \\neq 0$.`, 'Un premier terme non nul ne garantit pas que la suite a une limite, ce que suppose la première phrase.']],
       'Passer à la limite dans la relation de récurrence suppose que la limite existe.',
       `Calcule quelques termes : que fait $${q}^n$ quand $n$ devient grand ?`,
       `$(u_n)$ est géométrique de raison $${q} > 1$ et de premier terme $${c} > 0$ : $u_n = ${c} \\times ${q}^n$ tend vers $+\\infty$. L'égalité $\\ell = ${q} \\ell$ n'est valable que si la suite converge, ce qui n'a pas été montré. Elle montre seulement que $0$ est la seule limite finie possible.`);
@@ -19417,7 +19840,7 @@ window.MathsAdvancedGenerators = {
       'Traduire une hypothèse dans un raisonnement par l\'absurde',
       `On démontre par l'absurde que $\\frac{\\ln ${a}}{\\ln ${b}}$ est irrationnel. On suppose $\\frac{\\ln ${a}}{\\ln ${b}} = \\frac{p}{q}$, avec $p$ et $q$ entiers strictement positifs.\n**Quelle égalité en déduit-on ?**`,
       `$${a}^q = ${b}^p$`,
-      [`$${a}^p = ${b}^q$`, `$${a} q = ${b} p$`, `$${a}^q \\times ${b}^p = 1$`, `$q^{${a}} = p^{${b}}$`],
+      [[`$${a}^p = ${b}^q$`, `Les exposants sont échangés : après le produit en croix, quel entier multiplie $\\ln ${a}$ ?`], [`$${a} q = ${b} p$`, `Le nombre $q \\ln ${a}$ n'est pas le logarithme de $${a} q$ : un facteur devant un logarithme devient un exposant.`], [`$${a}^q \\times ${b}^p = 1$`, 'Le produit en croix donne deux logarithmes égaux. Cette égalité-ci demanderait qu\'ils soient opposés.'], [`$q^{${a}} = p^{${b}}$`, `La base et l'exposant sont échangés : dans $q \\ln ${a}$, le nombre dont on prend le logarithme est $${a}$.`]],
       'Fais un produit en croix, puis utilise la propriété $n \\ln x = \\ln(x^n)$.',
       'La fonction exponentielle permet ensuite de faire disparaître les logarithmes.',
       `Le produit en croix donne $q \\ln ${a} = p \\ln ${b}$, soit $\\ln(${a}^q) = \\ln(${b}^p)$, donc $${a}^q = ${b}^p$. Comme $${a}$ et $${b}$ sont deux nombres premiers distincts, cette égalité contredit l'unicité de la décomposition en facteurs premiers.`);
@@ -19449,7 +19872,7 @@ window.MathsAdvancedGenerators = {
       'Appliquer l\'inégalité de Cauchy-Schwarz et son cas d\'égalité',
       `On munit $\\mathbb{R}^{${vars.length}}$ du produit scalaire canonique. Déterminer le maximum de $f(${args}) = ${this._L23_lin(u, vars)}$ sur ${three ? 'la sphère' : 'le cercle'} d'équation $${sph} = ${r * r}$.`,
       `$\\max f = ${N * r}$`,
-      [N, r * sumAbs, N * N * r, N * r * r, sumAbs].map((x) => `$\\max f = ${x}$`),
+      [[N, 'C\'est la norme du vecteur des coefficients : le rayon intervient aussi dans l\'inégalité de Cauchy-Schwarz.'], [r * sumAbs, 'Chaque terme est majoré séparément, mais ces majorants ne sont pas tous atteints en un même point.'], [N * N * r, 'Le carré de la norme du vecteur des coefficients a été utilisé, au lieu de la norme elle-même.'], [N * r * r, 'Le second membre de l\'équation est le carré du rayon : c\'est le rayon qui intervient.'], [sumAbs, 'C\'est la somme des valeurs absolues des coefficients : il faut utiliser la norme euclidienne de ce vecteur.'], [r * Math.max(...u.map(Math.abs)), 'C\'est la plus grande valeur de $f$ aux points situés sur les axes : un autre point donne davantage.']].map(([x, m]) => [`$\\max f = ${x}$`, m]),
       'Écris $f(X) = \\langle u, X \\rangle$ et utilise $|\\langle u, X \\rangle| \\leq \\|u\\| \\, \\|X\\|$.',
       'Le cas d\'égalité de Cauchy-Schwarz est atteint pour $X$ colinéaire à $u$ et de même sens.',
       `Avec $u = ${this._L23_tup(u)}$, $\\|u\\| = \\sqrt{${u.map((x) => x * x).join(' + ')}} = ${N}$ et $\\|X\\| = ${r}$. Cauchy-Schwarz donne $f(X) \\leq ${N} \\times ${r} = ${N * r}$, avec égalité pour $X = ${this.frac(r, N)} \\, u$, point de la sphère. Donc $\\max f = ${N * r}$.`,
@@ -19496,7 +19919,7 @@ window.MathsAdvancedGenerators = {
       'Relier les extremums d\'une forme quadratique sur la sphère aux valeurs propres',
       `Déterminer le ${w} de $q(x, y) = ${this._PRF_qf(a, b, d)}$ sur le cercle unité $x^2 + y^2 = 1$.`,
       `$\\${isMax ? 'max' : 'min'} q = ${ans}$`,
-      [isMax ? l1 : l2, isMax ? Math.max(a, d) : Math.min(a, d), a + d, isMax ? l2 + Math.abs(b) : l1 - Math.abs(b), -ans].map((x) => `$\\${isMax ? 'max' : 'min'} q = ${x}$`),
+      [[isMax ? l1 : l2, 'C\'est bien une valeur propre de la matrice de $q$, mais elle donne l\'autre extremum de $q$ sur le cercle.'], [isMax ? Math.max(a, d) : Math.min(a, d), 'C\'est la valeur de $q$ en un vecteur de la base canonique : à cause du terme en $xy$, l\'extremum est atteint ailleurs.'], [a + d, 'C\'est la trace de la matrice de $q$, c\'est-à-dire la somme de ses deux valeurs propres.'], [isMax ? l2 + Math.abs(b) : l1 - Math.abs(b), 'Cette valeur n\'est jamais atteinte sur le cercle : elle n\'est pas une valeur propre de la matrice de $q$.'], [-ans, 'Erreur de signe : les valeurs propres sont les racines de $X^2 - \\mathrm{Tr}(A) X + \\det(A)$, où $A$ est la matrice de $q$.']].map(([x, m]) => [`$\\${isMax ? 'max' : 'min'} q = ${x}$`, m]),
       'Écris $q(X) = {}^{t}X A X$ avec $A$ symétrique, puis diagonalise $A$ en base orthonormée.',
       'Dans une base orthonormée de vecteurs propres, $q = \\lambda_1 X_1^2 + \\lambda_2 X_2^2$ avec $X_1^2 + X_2^2 = 1$.',
       `La matrice de $q$ est $A = ${this._L2_pm([[a, b], [b, d]])}$, de valeurs propres $${l1}$ et $${l2}$ ($\\mathrm{Tr} = ${a + d}$, $\\det = ${a * d - b * b}$). En base orthonormée propre, $q = ${this.poly([[l1, 'X_1^2'], [l2, 'X_2^2']])}$ avec $X_1^2 + X_2^2 = 1$ : $q$ varie entre $${l1}$ et $${l2}$, valeurs atteintes en des vecteurs propres unitaires. Le ${w} vaut $${ans}$.`,
@@ -19548,7 +19971,7 @@ window.MathsAdvancedGenerators = {
       'Justifier et appliquer la dérivation sous le signe intégrale',
       `On pose, pour $x \\in \\mathbb{R}$, $F(x) = ${F}$. Après avoir justifié que $F$ est de classe $\\mathcal{C}^{${n === 1 ? 1 : '\\infty'}}$, calculer $${der}$.`,
       lab(this.frac(ansN, ansD)),
-      [this.frac(ansN, k + n), this.frac(ansN, k + 1), this.frac(1, ansD), this.frac(fact * ansN, ansD), this.frac(a ** (n - 1) || 1, ansD), this.frac(-ansN, ansD)].map(lab),
+      [[this.frac(ansN, k + n), n === 1 ? 'Deux points à contrôler : la dérivation par rapport à $x$ fait sortir un facteur $t$, et une primitive de $t^m$ est $\\frac{t^{m+1}}{m+1}$.' : 'La fonction à intégrer est juste. Contrôler la primitive : celle de $t^m$ est $\\frac{t^{m+1}}{m+1}$.'], [this.frac(ansN, k + 1), `Dériver $e^{${this.coefStr(a, 'xt')}}$ par rapport à $x$ fait aussi sortir un facteur $t$ : il change l'exposant à intégrer.`], [this.frac(1, ansD), `Dériver $e^{${this.coefStr(a, 'xt')}}$ par rapport à $x$ fait sortir $${this.coefStr(a, 't')}$, et pas seulement $t$.`], [this.frac(fact * ansN, ansD), 'Aucune factorielle n\'apparaît ici : elle interviendrait dans un développement en série, pas dans les dérivées successives.'], [this.frac(a ** (n - 1) || 1, ansD), `Une dérivation a été oubliée dans la puissance du coefficient : chaque dérivation par rapport à $x$ fait sortir $${this.coefStr(a, 't')}$.`], [this.frac(-ansN, ansD), 'La valeur est bonne au signe près : reprendre le facteur que chaque dérivation par rapport à $x$ fait sortir.']].map(([x, m]) => [lab(x), m]),
       'Sur $[-M ; M]$, la dérivée partielle par rapport à $x$ est dominée par une constante (intégrable sur $[0 ; 1]$).',
       `Dérive sous l'intégrale${n === 1 ? '' : ` $${n}$ fois`} : chaque dérivation en $x$ fait apparaître un facteur $${this.coefStr(a, 't')}$.`,
       `Pour $|x| \\leq M$ et $t \\in [0 ; 1]$, $\\left|\\frac{\\partial^{j}}{\\partial x^{j}} \\left(${tk === '1' ? '' : tk}e^{${this.coefStr(a, 'xt')}}\\right)\\right| \\leq ${Math.abs(a) === 1 ? '' : Math.abs(a) + '^j '}e^{${Math.abs(a) === 1 ? '' : Math.abs(a)}M}$ : la domination est uniforme, donc on peut dériver sous l'intégrale. $${der} = \\int_0^1 ${a ** n === 1 ? '' : a ** n === -1 ? '-' : a ** n + ' '}${this.pow('t', k + n)} \\, dt = ${this.frac(ansN, ansD)}$.`,
@@ -19863,7 +20286,7 @@ window.MathsAdvancedGenerators = {
       'Calculer une norme d\'opérateur en dimension finie',
       `On munit $\\mathbb{R}^3$ de la norme $\\|\\cdot\\|_{${inf ? '\\infty' : 1}}$. Calculer la norme subordonnée $\\|A\\| = \\sup_{\\|x\\| \\leq 1} \\|Ax\\|$ de $A = ${this._L2_pm(M)}$.`,
       `$\\|A\\| = ${ans}$`,
-      [other, Math.max(...M.flat().map(Math.abs)), rows.reduce((s, x) => s + x, 0), Math.min(...(inf ? rows : cols)), Math.abs(M.flat().reduce((s, x) => s + x, 0))].map((x) => `$\\|A\\| = ${x}$`),
+      [[other, inf ? 'C\'est la plus grande somme prise sur les colonnes : elle correspond à la norme $\\|\\cdot\\|_1$.' : 'C\'est la plus grande somme prise sur les lignes : elle correspond à la norme $\\|\\cdot\\|_\\infty$.'], [Math.max(...M.flat().map(Math.abs)), 'C\'est le plus grand coefficient en valeur absolue : l\'image d\'un vecteur de norme $1$ peut avoir une norme plus grande.'], [rows.reduce((s, x) => s + x, 0), 'C\'est la somme des valeurs absolues de tous les coefficients : elle majore la norme subordonnée, sans être atteinte.'], [Math.min(...(inf ? rows : cols)), 'C\'est la plus petite des sommes, alors que la norme subordonnée est une borne supérieure.'], [Math.abs(M.flat().reduce((s, x) => s + x, 0)), 'Tous les coefficients ont été additionnés avec leur signe : ce sont leurs valeurs absolues qui comptent.']].map(([x, m]) => [`$\\|A\\| = ${x}$`, m]),
       `Majore chaque ${inf ? 'coordonnée de $Ax$' : 'terme de $\\|Ax\\|_1$'} par l'inégalité triangulaire.`,
       inf ? 'L\'égalité s\'obtient avec un vecteur de coordonnées $\\pm 1$ adapté à la ligne qui réalise le maximum.' : 'L\'égalité s\'obtient avec un vecteur de la base canonique adapté à la colonne qui réalise le maximum.',
       inf

@@ -9,11 +9,17 @@ const n = this.randInt(6, 40);
 const k = this.randInt(2, n - 1);
 const g = this.gcd(k, n);
 const ord = n / g;
-return this.makeMcq(C, 1, "Ordre d'un élément de $\\mathbb{Z}/n\\mathbb{Z}$",
+return this._mcqMots(`Multiplie $\\bar{${k}}$ par cet entier : obtiens-tu $\\bar{0}$ ? Est-ce le plus petit entier strictement positif qui convient ?`, C, 1, "Ordre d'un élément de $\\mathbb{Z}/n\\mathbb{Z}$",
 "Calculer l'ordre d'une classe dans un groupe cyclique",
 `Dans le groupe additif $(\\mathbb{Z}/${n}\\mathbb{Z}, +)$, quel est l'ordre de la classe $\\bar{${k}}$ ?`,
 `$${ord}$`,
-[`$${g}$`, `$${n}$`, `$${k}$`, `$${n - k}$`, `$${2 * ord}$`],
+[
+[`$${g}$`, `C'est $k \\wedge n$, avec $k = ${k}$. Quel est le plus petit entier $m \\geq 1$ tel que $m\\,\\bar{${k}} = \\bar{0}$ ?`],
+[`$${n}$`, `On a bien $${n}\\,\\bar{${k}} = \\bar{0}$, mais un entier strictement positif plus petit convient déjà.`],
+[`$${k}$`, `C'est le représentant de la classe, pas son ordre. Quel est le plus petit entier $m \\geq 1$ tel que $m\\,\\bar{${k}} = \\bar{0}$ ?`],
+[`$${n - k}$`, `C'est un représentant de l'opposé de $\\bar{${k}}$, pas son ordre.`],
+[`$${2 * ord}$`, `Multiplier $\\bar{${k}}$ par cet entier donne bien $\\bar{0}$, mais un entier strictement positif plus petit convient déjà.`]
+],
 "L'ordre de $\\bar{k}$ est le plus petit entier $m \\geq 1$ tel que $n$ divise $mk$.",
 `Calcule $${k} \\wedge ${n}$.`,
 `L'ordre de $\\bar{k}$ dans $\\mathbb{Z}/n\\mathbb{Z}$ vaut $\\dfrac{n}{k \\wedge n}$. Ici $${k} \\wedge ${n} = ${g}$, donc l'ordre de $\\bar{${k}}$ est $${n} / ${g} = ${ord}$.`);
@@ -26,7 +32,7 @@ return this.makeMcq(C, 2, "Générateurs d'un groupe cyclique",
 "Dénombrer les générateurs de $\\mathbb{Z}/n\\mathbb{Z}$ avec l'indicatrice d'Euler",
 `Combien le groupe cyclique $(\\mathbb{Z}/${n}\\mathbb{Z}, +)$ possède-t-il de générateurs ?`,
 `$${phi}$`,
-[`$${n - 1}$`, `$${n - phi}$`, `$${this._L3divisors(n).length}$`, `$${Math.floor(n / 2)}$`, `$${phi / 2}$`],
+[[`$${n - 1}$`, `Tous les éléments non nuls ont été comptés : un diviseur de $${n}$ autre que $1$ engendre-t-il le groupe entier ?`], [`$${n - phi}$`, 'C\'est le nombre d\'éléments qui n\'engendrent pas le groupe : il reste à passer au complémentaire.'], [`$${this._L3divisors(n).length}$`, 'C\'est le nombre de diviseurs, donc de sous-groupes du groupe cyclique, et non de générateurs.'], [`$${Math.floor(n / 2)}$`, n % 2 ? `Un élément sur deux : d'où viendrait cette proportion, alors que $${n}$ est impair ? Écarter plutôt les multiples de ses facteurs premiers.` : `Seules les classes paires ont été écartées : les autres facteurs premiers de $${n}$ comptent aussi.`], [`$${phi / 2}$`, 'Un générateur et son opposé ont été comptés une seule fois : ils engendrent le même groupe, mais ce sont deux éléments différents.']],
 "La classe $\\bar{k}$ engendre $\\mathbb{Z}/n\\mathbb{Z}$ si et seulement si $k \\wedge n = 1$.",
 `Décompose $${n}$ en facteurs premiers et utilise $\\varphi(n) = n \\prod_{p \\mid n} \\left(1 - \\frac{1}{p}\\right)$.`,
 `Les générateurs sont les $\\bar{k}$ avec $k \\wedge ${n} = 1$. Leur nombre est $\\varphi(${n})$ ; comme ${this._L3factorTex(n) === String(n) ? `$${n}$ est premier` : `$${n} = ${this._L3factorTex(n)}$`}, on obtient $\\varphi(${n}) = ${phi}$.`);
@@ -39,7 +45,7 @@ return this.makeMcq(C, 2, 'Théorème de Lagrange et sous-groupes d\'un groupe c
 "Utiliser Lagrange et la structure des sous-groupes de $\\mathbb{Z}/n\\mathbb{Z}$",
 `Soit $G$ un groupe cyclique d'ordre $${N}$. Lequel des entiers suivants est l'ordre d'un sous-groupe de $G$ ?`,
 `$${d}$`,
-non.map((x) => `$${x}$`),
+non.map((x) => [`$${x}$`, `D'après le théorème de Lagrange, l'ordre d'un sous-groupe divise $${N}$ : la division de $${N}$ par $${x}$ tombe-t-elle juste ?`]),
 "D'après le théorème de Lagrange, l'ordre d'un sous-groupe divise l'ordre du groupe.",
 "Dans un groupe cyclique d'ordre $n$, il existe exactement un sous-groupe d'ordre $d$ pour chaque diviseur $d$ de $n$.",
 `Par Lagrange, l'ordre d'un sous-groupe divise $${N}$ : seul $${d}$ convient parmi les propositions. Réciproquement, $G$ étant cyclique, il possède un (unique) sous-groupe d'ordre $${d}$.`);
@@ -70,7 +76,7 @@ return this.makeMcq(C, 3, "Ordre d'une permutation",
 'Décomposer en cycles disjoints et utiliser le PPCM des longueurs',
 `Dans le groupe symétrique $\\mathfrak{S}_{${n}}$, on considère $\\sigma = ${sigmaTex}$ (produit de cycles à supports disjoints). Quel est l'ordre de $\\sigma$ ?`,
 `$${lcmAll}$`,
-[`$${sum}$`, `$${prod}$`, `$${Math.max(...lens)}$`, `$${n}$`, `$${this._L3fact(n)}$`],
+[[`$${sum}$`, 'Les longueurs des cycles ne s\'ajoutent pas : l\'ordre est le plus petit $k \\geq 1$ pour lequel chaque cycle, élevé à la puissance $k$, donne l\'identité.'], [`$${prod}$`, 'Cette puissance de $\\sigma$ est bien l\'identité, mais une plus petite convient déjà : les longueurs ont un facteur commun.'], [`$${Math.max(...lens)}$`, 'Cette puissance ramène le plus long cycle à l\'identité, mais pas tous les autres : vérifier avec un cycle plus court.'], [`$${n}$`, `C'est le nombre d'éléments sur lesquels $\\sigma$ agit, pas son ordre : regarder la longueur de chaque cycle.`], [`$${this._L3fact(n)}$`, `C'est l'ordre du groupe $\\mathfrak{S}_{${n}}$ tout entier, et non celui de l'élément $\\sigma$.`]],
 "Des cycles à supports disjoints commutent.",
 "L'ordre d'un $\\ell$-cycle est $\\ell$ ; l'ordre d'un produit de cycles disjoints est le PPCM des longueurs.",
 `Les longueurs des cycles sont $${lens.join(', ')}$. L'ordre de $\\sigma$ est donc $\\operatorname{ppcm}(${lens.join(', ')}) = ${lcmAll}$. (Au passage, sa signature vaut $\\varepsilon(\\sigma) = ${sig}$.)`);
@@ -159,8 +165,8 @@ N = p ** a * m;
 const dm = this._L3divisors(m);
 const ans = dm.filter((d) => d % p === 1 % p);
 const fmt = (s) => `$n_{${p}} \\in \\{${[...new Set(s)].sort((x, y) => x - y).join(', ')}\\}$`;
-const cands = [fmt(dm), fmt([1]), fmt([...ans, p]), fmt([1, p + 1]), fmt([1, m]), fmt(this._L3divisors(N).filter((d) => d % p === 0 || d === 1))];
-if (ans.length > 1) cands.push(fmt(ans.slice(0, -1)));
+const cands = [[fmt(dm), `Ce sont tous les diviseurs de $${m}$ : la condition de congruence modulo $${p}$ n'a pas été utilisée.`], [fmt([1]), `La valeur $1$ est toujours possible, mais elle n'est pas la seule ici : tester chaque diviseur de $${m}$ modulo $${p}$.`], [fmt([...ans, p]), `$n_{${p}}$ doit être congru à $1$ modulo $${p}$ : est-ce le cas de $${p}$ ?`], [fmt([1, p + 1]), m % (p + 1) ? `$${p + 1}$ est bien congru à $1$ modulo $${p}$, mais est-ce un diviseur de $${m}$ ?` : `Ces deux valeurs conviennent, mais la liste est incomplète : tester tous les diviseurs de $${m}$.`], [fmt([1, m]), m % p === 1 ? `Ces deux valeurs conviennent, mais la liste est incomplète : tester tous les diviseurs de $${m}$.` : `$${m}$ se divise bien lui-même, mais est-il congru à $1$ modulo $${p}$ ?`], [fmt(this._L3divisors(N).filter((d) => d % p === 0 || d === 1)), `Des multiples de $${p}$ figurent dans cette liste : peuvent-ils être congrus à $1$ modulo $${p}$ ?`]];
+if (ans.length > 1) cands.push([fmt(ans.slice(0, -1)), `Ces valeurs conviennent, mais la liste est incomplète : tester tous les diviseurs de $${m}$, jusqu'au plus grand.`]);
 return this.makeMcq(C, 3, 'Théorèmes de Sylow : nombre de $p$-Sylow',
 'Appliquer les congruences et divisibilités de Sylow',
 `Soit $G$ un groupe d'ordre $${N} = ${this._L3factorTex(N)}$. D'après les théorèmes de Sylow, quelles sont les valeurs possibles du nombre $n_{${p}}$ de ${p}-sous-groupes de Sylow de $G$ ?`,
@@ -206,7 +212,7 @@ commutatif: `Or $${m} \\equiv 1 \\pmod{${s}}$ : Sylow autorise $1$ et $${m}$. Ma
 const q4 = this.makeMcq(C, 4, 'Sylow : groupes d\'ordre $pq$',
 'Exploiter les conditions de Sylow et la structure du groupe',
 `Soit $G$ un groupe d'ordre $${a * b} = ${a} \\times ${b}$${cas === 'non' ? ', **non commutatif**' : cas === 'commutatif' ? ', **commutatif**' : ''}. On note $n_{${s}}$ le nombre de sous-groupes d'ordre $${s}$ de $G$. Que peut-on affirmer ?`,
-juste, [un, tous, deux, `$n_{${s}} = ${s + 1}$`].filter((x) => x !== juste),
+juste, [[un, cas === 'non' ? `Si ce nombre valait $1$, $G$ serait produit direct de ses deux sous-groupes de Sylow, tous deux cycliques : que dit l'énoncé ?` : `$1$ est possible, mais une autre valeur vérifie aussi les conditions de Sylow : calculer $${m}$ modulo $${s}$.`], [tous, cas === 'libre' ? `Cette valeur est possible, mais rien ne l'impose : penser au groupe $\\mathbb{Z}/${a * b}\\mathbb{Z}$.` : cas === 'commutatif' ? `Cette valeur vérifie les conditions de Sylow, mais les Sylow sont conjugués : que devient un conjugué dans un groupe commutatif ?` : `$${m}$ se divise bien lui-même, mais est-il congru à $1$ modulo $${s}$ ?`], [deux, cas === 'non' || cas === 'commutatif' ? `Les conditions de Sylow autorisent ces deux valeurs, mais l'énoncé en dit plus sur $G$ : l'une des deux devient impossible.` : `Pour que les deux valeurs soient possibles, il faudrait $${m}$ congru à $1$ modulo $${s}$ : est-ce le cas ?`], [`$n_{${s}} = ${s + 1}$`, `$${s + 1}$ est bien congru à $1$ modulo $${s}$, mais $n_{${s}}$ doit aussi diviser $${m}$.`]].filter(([x]) => x !== juste),
 `$n_{${s}}$ divise $${m}$ et $n_{${s}} \\equiv 1 \\pmod{${s}}$.`,
 `Cherche toutes les valeurs que ces deux conditions autorisent. S'il en reste plusieurs : regarde ce que l'énoncé dit de $G$. Cherche un exemple pour chaque valeur.`,
 cong + raison);
@@ -217,7 +223,7 @@ return this.makeMcq(C, 4, 'Sylow : classification des groupes d\'ordre $pq$',
 'Conclure à la cyclicité par les théorèmes de Sylow',
 `Soit $G$ un groupe d'ordre $${p * q} = ${p} \\times ${q}$. À quel groupe $G$ est-il nécessairement isomorphe ?`,
 `$\\mathbb{Z}/${p * q}\\mathbb{Z}$`,
-[`$\\mathbb{Z}/${p}\\mathbb{Z} \\times \\mathbb{Z}/${p}\\mathbb{Z}$`, `$D_{${(p * q) / 2 === Math.floor((p * q) / 2) ? (p * q) / 2 : q}}$`, `$\\mathfrak{S}_{${p}}$`, `$\\mathbb{Z}/${q}\\mathbb{Z}$`],
+[[`$\\mathbb{Z}/${p}\\mathbb{Z} \\times \\mathbb{Z}/${p}\\mathbb{Z}$`, `Ce groupe est d'ordre $${p}^2$ : comparer avec l'ordre de $G$.`], [`$D_{${(p * q) / 2 === Math.floor((p * q) / 2) ? (p * q) / 2 : q}}$`, `Le groupe des isométries d'un polygone régulier est d'ordre pair (il contient des réflexions) : est-ce le cas de $G$ ?`], [`$\\mathfrak{S}_{${p}}$`, `$\\mathfrak{S}_{${p}}$ est d'ordre $${p}!$, un nombre pair : comparer avec l'ordre de $G$.`], [`$\\mathbb{Z}/${q}\\mathbb{Z}$`, `Ce groupe est d'ordre $${q}$ : c'est l'ordre d'un sous-groupe de Sylow de $G$, pas celui de $G$.`]],
 `Compte les ${p}-Sylow et les ${q}-Sylow.`,
 'Deux sous-groupes distingués d\'intersection triviale dont le produit des ordres vaut $|G|$ donnent un produit direct.',
 `On a $n_{${q}} \\mid ${p}$ et $n_{${q}} \\equiv 1 \\pmod{${q}}$, donc $n_{${q}} = 1$ ; et $n_{${p}} \\mid ${q}$ avec $n_{${p}} \\equiv 1 \\pmod{${p}}$ et $${q} \\not\\equiv 1 \\pmod{${p}}$, donc $n_{${p}} = 1$. Les deux Sylow $P$ et $Q$ sont distingués, $P \\cap Q = \\{e\\}$, donc $G \\simeq P \\times Q \\simeq \\mathbb{Z}/${p}\\mathbb{Z} \\times \\mathbb{Z}/${q}\\mathbb{Z} \\simeq \\mathbb{Z}/${p * q}\\mathbb{Z}$ (lemme chinois).`);
@@ -349,7 +355,7 @@ return this.makeMcq('L3-GRP2', 2, 'Signature d\'une permutation',
 'Décomposer en cycles disjoints et calculer la signature',
 `Calculer la signature $\\varepsilon(\\sigma)$ de la permutation $\\sigma = \\begin{pmatrix} ${Array.from({ length: n }, (_, i) => i + 1).join(' & ')} \\\\ ${s.join(' & ')} \\end{pmatrix}$ de $\\mathfrak{S}_{${n}}$.`,
 `$\\varepsilon(\\sigma) = ${eps}$`,
-[`$\\varepsilon(\\sigma) = ${-eps}$`, '$\\varepsilon(\\sigma) = 0$', `$\\varepsilon(\\sigma) = ${inv}$`],
+[[`$\\varepsilon(\\sigma) = ${-eps}$`, 'Contrôler la décomposition en cycles : un cycle de longueur paire a pour signature $-1$, un cycle de longueur impaire a pour signature $1$.'], ['$\\varepsilon(\\sigma) = 0$', 'La signature est un morphisme de $\\mathfrak{S}_n$ dans $\\{-1 ; 1\\}$ : elle ne prend que ces deux valeurs.'], [`$\\varepsilon(\\sigma) = ${inv}$`, 'C\'est le nombre d\'inversions de $\\sigma$ : seule sa parité intervient dans la signature.']],
 'Décompose $\\sigma$ en produit de cycles à supports disjoints.',
 'Un cycle de longueur $\\ell$ a pour signature $(-1)^{\\ell - 1}$ ; on peut aussi compter les inversions.',
 `${methode} Vérification : $\\sigma$ présente $${inv}$ inversion${inv > 1 ? 's' : ''} (couples $i < j$ avec $\\sigma(i) > \\sigma(j)$), ${inv === 1 ? `et une transposition a pour signature $-1$` : `et $(-1)^{${inv}} = ${eps}$`}.`
@@ -665,17 +671,20 @@ const SKIPPED = {
 const VOUS_SURS = {
 fais: 'faites', refais: 'refaites', écris: 'écrivez', réécris: 'réécrivez', décris: 'décrivez', résous: 'résolvez', construis: 'construisez',
 reconnais: 'reconnaissez', soustrais: 'soustrayez', choisis: 'choisissez', descends: 'descendez', déduis: 'déduisez', réduis: 'réduisez',
-prends: 'prenez', mets: 'mettez', lis: 'lisez', retiens: 'retenez', dois: 'devez', peux: 'pouvez', obtiens: 'obtenez', tu: 'vous'
+prends: 'prenez', mets: 'mettez', lis: 'lisez', retiens: 'retenez', dois: 'devez', peux: 'pouvez', obtiens: 'obtenez', tu: 'vous',
+reprends: 'reprenez', relis: 'relisez', pars: 'partez', comprends: 'comprenez', vois: 'voyez', sais: 'savez', viens: 'venez', perds: 'perdez', remets: 'remettez', as: 'avez',
+ta: 'votre', ton: 'votre', tes: 'vos', toi: 'vous'
 };
 const VOUS_VERBES = Object.assign({
 essaie: 'essayez', complète: 'complétez', intègre: 'intégrez', procède: 'procédez', considère: 'considérez', sépare: 'séparez', repère: 'repérez'
 }, ...('calcule cherche commence développe utilise remplace décompose pose compte factorise divise multiplie identifie passe compare annule isole diagonalise '
 + 'étudie majore minore applique compose pense note exploite vérifie change élimine ajoute reporte trigonalise dérive additionne dresse teste regroupe '
-+ 'détermine traite regarde contrôle montre relie recommence oublie trouve simplifie').split(' ').map((v) => ({ [v]: `${v}z` })));
++ 'détermine traite regarde contrôle montre relie recommence oublie trouve simplifie recalcule recopie place garde évalue dessine trace résume rappelle distingue raisonne normalise').split(' ').map((v) => ({ [v]: `${v}z` })));
 const SUJETS = new Set('on il elle ils elles qui je nous vous ce cela ça'.split(' '));
 function vouvoyer(text) {
 const kept = [];
-const s = String(text).replace(/-tu(?!\p{L})/gu, '-vous').replace(/(^|[^\p{L}])as-vous/gu, '$1avez-vous').replace(/```[\s\S]*?```|`[^`\n]+`|\$\$[\s\S]+?\$\$|\$[^$]+?\$|<[^>]+>/g, (m) => `\uE000${kept.push(m) - 1}\uE001`);
+const s = String(text).replace(/-tu(?!\p{L})/gu, '-vous').replace(/(^|[^\p{L}])(as|es|\p{L}+es)-vous/giu, (m, a, v) => `${a}${/^as$/i.test(v) ? (v[0] === 'A' ? 'Avez' : 'avez') : /^es$/i.test(v) ? 'êtes' : v.replace(/es$/, 'ez')}-vous`)
+.replace(/(^|[^\p{L}])(tu (?:(?:ne|le|la|les|l'|n'|y|en) ?)*)(\p{L}+)es(?!\p{L})/giu, '$1$2$3ez').replace(/```[\s\S]*?```|`[^`\n]+`|\$\$[\s\S]+?\$\$|\$[^$]+?\$|<[^>]+>/g, (m) => `\uE000${kept.push(m) - 1}\uE001`);
 let start = true, link = 0, imperative = false, subject = false;
 const out = s.replace(/[\p{L}]+|\uE000\d+\uE001|[^\p{L}\uE000]+/gu, (tok) => {
 if (!/^\p{L}/u.test(tok)) {
@@ -707,6 +716,7 @@ const notation = NOTATIONS[chapterId];
 if (notation) {
 const conv = (x) => (typeof x === 'string' ? x.replace(/\$[^$]+\$/g, notation) : Array.isArray(x) ? x.map(conv) : x);
 ['statement', 'hint1', 'hint2', 'solution', 'answer', 'options', 'explanations'].forEach((k) => { if (q[k]) q[k] = conv(q[k]); });
+if (q.fautes) q.fautes = q.fautes.map((x) => ({ ...x, a: conv(x.a), m: conv(x.m) }));
 }
 ['statement', 'hint1', 'hint2', 'solution'].forEach((k) => {
 if (typeof q[k] !== 'string') return;
@@ -715,6 +725,7 @@ if (chapterId === 'agreg-08') {
 q[k] = q[k].replace(/\\,\{\}\^\{t\}\s*u/g, '\\,u^{\\mathsf T}').replace(/(signature[^.]{0,20}\(\d), (\d\))/gi, '$1 ; $2');
 }
 });
+if (q.fautes) q.fautes = q.fautes.map((x) => ({ ...x, m: vouvoyer(x.m) }));
 return q;
 }
 const STATIC_SHARE = { 1: 0.35, 2: 0.35, 3: 0.45, 4: 0.6 };
@@ -749,4 +760,4 @@ return api._agregGenerate(id, tier);
 });
 Object.assign(window.MathsGenerators, api);
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["agreg-03"] = "7a67ca";
+(window.MathsChapitres = window.MathsChapitres || {})["agreg-03"] = "a050aa";

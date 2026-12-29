@@ -35,8 +35,8 @@
   const mul = (x, y) => Q(x.n * y.n, x.d * y.d);
   const div = (x, y) => Q(x.n * y.d, x.d * y.n);
   const $ = (x) => `$${x.tex}$`;
-  /** Distracteurs fractionnaires, limités à l'intervalle ]lo ; hi[ s'il est donné */
-  const wrong = (list, lo, hi) => list.filter((x) => (lo === undefined || x.n / x.d > lo) && (hi === undefined || x.n / x.d < hi)).map($);
+  /** Distracteurs fractionnaires, seuls ou avec leur explication [Q, message], limités à l'intervalle ]lo ; hi[ s'il est donné */
+  const wrong = (list, lo, hi) => list.map((x) => (Array.isArray(x) ? x : [x])).filter(([x]) => (lo === undefined || x.n / x.d > lo) && (hi === undefined || x.n / x.d < hi)).map(([x, m]) => (m ? [$(x), m] : $(x)));
   const fact = (n) => (n <= 1 ? 1 : n * fact(n - 1));
   const bin = (n, k) => fact(n) / (fact(k) * fact(n - k));
   /** Dixièmes : 7 -> 0{,}7 ; 10 -> 1 ; 0 -> 0 */
@@ -69,9 +69,14 @@
           const E = add(Q(m * b, a + b), Q(n * d, c + d));
           const V = add(Q(m * a * b, (a + b) ** 2), Q(n * c * d, (c + d) ** 2));
           const v = varq ? V : E;
+          const autres = varq
+            ? [[E, r`C'est l'espérance de $X$ : l'énoncé demande la variance.`], [add(Q(m * m * a * b, (a + b) ** 2), Q(n * n * c * d, (c + d) ** 2)), r`Pour une somme de variables indépendantes de même loi, la variance est multipliée par leur nombre, et non par son carré.`],
+              [add(Q(a * b, (a + b) ** 2), Q(c * d, (c + d) ** 2)), r`Vous avez oublié les exposants : chacun donne le nombre de variables de Bernoulli que l'on ajoute.`], [add(V, sub(mul(E, E), E)), r`C'est $G_X''(1) = \mathbb{E}(X(X - 1))$. Il reste à en déduire la variance.`]]
+            : [[V, r`C'est la variance de $X$ : l'énoncé demande l'espérance.`], [add(Q(m * a, a + b), Q(n * c, c + d)), r`Vous avez utilisé les probabilités d'échec : c'est le coefficient de $s$ qui donne la probabilité de succès.`],
+              [add(Q(b, a + b), Q(d, c + d)), r`Vous avez oublié les exposants : chacun donne le nombre de variables de Bernoulli que l'on ajoute.`], [mul(Q(m * b, a + b), Q(n * d, c + d)), r`Vous avez multiplié les deux espérances : un produit de fonctions génératrices correspond à une somme de variables indépendantes.`]];
           return ask(id, t, 'Moments par une fonction génératrice', 'Utiliser une fonction génératrice',
             r`Une variable $X$ à valeurs dans $\mathbb{N}$ a pour fonction génératrice $$G_X(s) = \Big(\frac{${lin(a, b)}}{${a + b}}\Big)^{${m}}\Big(\frac{${lin(c, d)}}{${c + d}}\Big)^{${n}}.$$ Calculez ${varq ? 'la variance' : 'l\'espérance'} de $X$.`,
-            $(v), wrong([varq ? E : V, Q(m + n, 2), add(v, Q(1, a + b)), Q(v.n + v.d, v.d)], 0),
+            $(v), wrong(autres, 0),
             r`Un produit de fonctions génératrices : que peut-on dire d'une variable ayant cette loi ?`,
             r`$X$ a la loi d'une somme de deux variables binomiales indépendantes : identifiez leurs paramètres.`,
             r`$X$ a la loi de $Y + Z$ avec $Y \sim \mathcal{B}\big(${m}, ${U.frac(b, a + b)}\big)$ et $Z \sim \mathcal{B}\big(${n}, ${U.frac(d, c + d)}\big)$ indépendantes. ${varq
@@ -212,7 +217,10 @@
           const vyy = n * syy - sy * sy;
           return ask(id, t, 'Pente d\'une droite de régression', 'Calculer une droite de régression',
             r`On observe les points $${xs.map((x, i) => `(${x} ; ${ys[i]})`).join('$, $')}$. Calculez le coefficient directeur de la droite de régression de $y$ en $x$ (méthode des moindres carrés).`,
-            $(v), [$(Q(ys[3] - ys[0], xs[3] - xs[0])), vyy ? $(Q(n * sxy - sx * sy, vyy)) : '', sx ? $(Q(sy, sx)) : '', $(Q(v.n + v.d, v.d))],
+            $(v), [[$(Q(ys[3] - ys[0], xs[3] - xs[0])), r`C'est la pente de la droite qui joint le premier point au dernier : les deux autres points comptent aussi.`],
+              vyy ? [$(Q(n * sxy - sx * sy, vyy)), r`Vous avez divisé par la variance de $y$ : ce serait la régression de $x$ en $y$.`] : '',
+              sx ? [$(Q(sy, sx)), r`C'est $\frac{\bar{y}}{\bar{x}}$, la pente de la droite qui joint l'origine au point moyen. La droite de régression passe-t-elle par l'origine ?`] : '',
+              [$(Q(sxy, sxx)), r`C'est $\frac{\sum x_iy_i}{\sum x_i^2}$ : vous n'avez pas retranché les moyennes.`]],
             r`Calculez les moyennes $\bar{x}$ et $\bar{y}$, puis la covariance des deux séries.`,
             r`Le coefficient directeur est $\frac{\sum(x_i - \bar{x})(y_i - \bar{y})}{\sum(x_i - \bar{x})^2}$.`,
             r`$\bar{x} = ${U.frac(sx, n)}$ et $\bar{y} = ${U.frac(sy, n)}$. $\sum(x_i - \bar{x})(y_i - \bar{y}) = ${sxy} - 4\bar{x}\bar{y} = ${U.frac(n * sxy - sx * sy, n)}$ et $\sum(x_i - \bar{x})^2 = ${sxx} - 4\bar{x}^2 = ${U.frac(n * sxx - sx * sx, n)}$. Le quotient vaut $${v.tex}$.`, v.txt);
@@ -224,7 +232,9 @@
           const poly = U.poly([[a, ''], [b, 'x'], [c, 'x^2']]);
           return ask(id, t, 'Loi limite d\'un minimum', 'Étudier une convergence en loi',
             r`Soit $X_1, X_2, \dots$ des variables indépendantes de même densité $f(x) = \kappa(${poly})$ sur $[0 ; 1]$ (nulle ailleurs), où $\kappa$ est la constante qui convient. La suite $n\min(X_1, \dots, X_n)$ converge en loi vers une loi exponentielle. Quel est son paramètre ?`,
-            $(v), wrong([Q(a, 1), Q(v.d, v.n), Q(a + b + c, 1), Q(6 * (a + b + c), 6 * a + 3 * b + 2 * c), Q(1, a + b + c)], 0),
+            $(v), wrong([[Q(a, 1), r`Vous avez oublié la constante $\kappa$ : pour que $f$ soit une densité, son intégrale doit valoir $1$.`], [Q(v.d, v.n), r`C'est l'espérance de la loi limite, c'est-à-dire l'inverse de son paramètre.`],
+              [Q(6 * (a + b + c), 6 * a + 3 * b + 2 * c), r`C'est $f(1)$. Près de quel point de $[0 ; 1]$ le minimum se trouve-t-il quand $n$ est grand ?`],
+              [Q(a + b + c, 1), r`Vous avez pris la valeur du polynôme en $1$, sans la constante $\kappa$. Près de quel point le minimum se trouve-t-il quand $n$ est grand ?`]], 0),
             r`Calculez $\mathbb{P}(n\min(X_1, \dots, X_n) > u)$ pour $u > 0$ fixé.`,
             r`Cette probabilité est $\big(1 - F\big(\frac{u}{n}\big)\big)^n$ : quel est le développement limité de $F$ en $0^+$ ?`,
             r`$\mathbb{P}(n\min X_i > u) = \big(1 - F\big(\frac{u}{n}\big)\big)^n$ et $F\big(\frac{u}{n}\big) = \frac{f(0)u}{n} + o\big(\frac{1}{n}\big)$ : la limite est $e^{-f(0)u}$. Or $\frac{1}{\kappa} = \int_0^1(${poly})\,dx = ${U.frac(6 * a + 3 * b + 2 * c, 6)}$, donc le paramètre est $f(0) = ${a === 1 ? '' : a}\kappa = ${v.tex}$.`, v.txt);
@@ -258,7 +268,10 @@
           const v = add(vr, mul(bi, bi));
           return ask(id, t, 'Risque quadratique d\'un estimateur', 'Calculer un risque quadratique',
             r`Soit $X_1, \dots, X_{${n}}$ un échantillon de la loi de Bernoulli de paramètre $p$, $S = X_1 + \dots + X_{${n}}$, et $T = \dfrac{S + ${a}}{${n + b}}$, estimateur de $p$. Calculez le risque quadratique $\mathbb{E}\big((T - p)^2\big)$ lorsque $p = ${p.tex}$.`,
-            $(v), wrong([vr, Q(pn * (pd - pn), pd * pd * n), add(vr, Q(Math.abs(bi.n), bi.d)), add(v, vr)], 0),
+            $(v), wrong([[vr, r`C'est la variance de $T$. L'estimateur est-il sans biais ?`], [Q(pn * (pd - pn), pd * pd * n), r`C'est le risque de la moyenne empirique $\frac{S}{${n}}$, et non celui de $T$.`],
+              [add(vr, Q(Math.abs(bi.n), bi.d)), r`Vous avez ajouté le biais à la variance : dans la décomposition du risque, il est élevé au carré.`], [mul(bi, bi), r`C'est le carré du biais. La variance de $T$ compte aussi.`],
+              [Q(n * pn * (pd - pn), pd * pd), r`C'est la variance de $S$ : que devient-elle quand on divise par $${n + b}$ ?`],
+              [Q(n * pn * (pd - pn), pd * pd * (n + b)), r`Dans la variance de $T$, le facteur $\frac{1}{${n + b}}$ sort-il tel quel ?`]], 0),
             r`Décomposez le risque en variance et carré du biais.`,
             r`$\mathbb{E}(S) = ${n}p$ et $\operatorname{Var}(S) = ${n}p(1-p)$. Attention : une constante ajoutée ne change pas la variance, mais le facteur $\frac{1}{${n + b}}$ la divise par son carré.`,
             r`Biais : $\frac{${n}p + ${a}}{${n + b}} - p = \frac{${a} - ${b}p}{${n + b}} = ${bi.tex}$. Variance : $\frac{${n}p(1-p)}{${n + b}^2} = ${vr.tex}$. Risque : $${vr.tex} + \big(${bi.tex}\big)^2 = ${v.tex}$.`, v.txt);
@@ -310,9 +323,12 @@
           const a = R(1, 9), b = R(1, 6), c = R(1, 9 - b), d = R(1, 9), k = R(1, 3);
           const w = [b * d, a * d, a * c], S = sum(w), v = Q(w[k - 1], S);
           const P = [[10 - a, a, 0], [b, 10 - b - c, c], [0, d, 10 - d]].map((l) => l.map(dix));
+          const autre = (j) => [Q(w[j], S), r`C'est la proportion du temps passé dans l'état $${j + 1}$ : l'énoncé demande celle de l'état $${k}$.`];
           return ask(id, t, 'Loi stationnaire à trois états', 'Déterminer une loi stationnaire',
             r`Une chaîne de Markov sur $\{1, 2, 3\}$ a pour matrice de transition $P = ${mat(P)}$. Vers quelle valeur tend la proportion du temps passé dans l'état $${k}$ ?`,
-            $(v), wrong([Q(1, 3), Q(w[k % 3], S), Q(w[(k + 1) % 3], S), Q(w[k - 1] + 1, S + 1)], 0, 1),
+            $(v), wrong([[Q(1, 3), r`La loi uniforme est stationnaire seulement si la somme de chaque colonne de $P$ vaut $1$. Est-ce le cas ici ?`], autre(k % 3), autre((k + 1) % 3),
+              [Q([10 - a, 10 - b - c, 10 - d][k - 1], 10), r`C'est la probabilité de rester dans l'état $${k}$ en une étape : la proportion du temps dépend aussi des retours depuis les autres états.`],
+              [Q([10 - a + b, 10 + a - b - c + d, 10 + c - d][k - 1], 30), r`C'est la probabilité d'être dans l'état $${k}$ après une seule étape, en partant de la loi uniforme. L'énoncé demande une limite.`]], 0, 1),
             r`La chaîne est irréductible sur un ensemble fini : quel théorème donne cette limite ?`,
             r`Les flux s'équilibrent entre états voisins : $${dix(a)}\,\pi_1 = ${dix(b)}\,\pi_2$ et $${dix(c)}\,\pi_2 = ${dix(d)}\,\pi_3$.`,
             r`La chaîne est irréductible et finie, donc récurrente positive ; par le théorème ergodique, la proportion cherchée tend presque sûrement vers $\pi_${k}$. L'équation $\pi P = \pi$ équivaut ici à $${dix(a)}\,\pi_1 = ${dix(b)}\,\pi_2$ et $${dix(c)}\,\pi_2 = ${dix(d)}\,\pi_3$, donc $\pi = \frac{1}{${S}}(${w.join(', ')})$ et $\pi_${k} = ${v.tex}$.`, v.txt);
@@ -375,7 +391,10 @@
           const E = add(Q(m2, 1), Q(c * (x - m1), s)), V = Q(s * t2 - c * c, s), v = esp ? E : V;
           return ask(id, t, 'Conditionnement dans un couple gaussien', 'Utiliser un vecteur gaussien',
             r`$(X, Y)$ est un couple gaussien d'espérance $(${m1} ; ${m2})$ et de matrice de covariance $${mat([[s, c], [c, t2]])}$. Quelle est ${esp ? 'l\'espérance' : 'la variance'} de $Y$ sachant $X = ${x}$ ?`,
-            $(v), [esp ? `$${m2}$` : `$${t2}$`, $(esp ? V : E), $(esp ? add(Q(m2, 1), Q(c * x, s)) : Q(c * c, s)), $(esp ? add(Q(m2, 1), Q(c * (x - m1), t2)) : Q(s * t2 - c * c, t2))],
+            $(v), esp ? [[`$${m2}$`, r`C'est l'espérance de $Y$ sans tenir compte de $X$. Or la covariance de $X$ et $Y$ n'est pas nulle.`], [$(V), r`C'est la variance de $Y$ sachant $X = ${x}$ : l'énoncé demande l'espérance.`],
+              [$(add(Q(m2, 1), Q(c * x, s))), r`Il faut multiplier par l'écart entre $${x}$ et l'espérance de $X$, et non par $${x}$.`], [$(add(Q(m2, 1), Q(c * (x - m1), t2))), r`Vous avez divisé la covariance par la variance de $Y$ : c'est $X$ qui est connue.`]]
+              : [[`$${t2}$`, r`C'est la variance de $Y$ sans tenir compte de $X$. Or connaître $X$ réduit l'incertitude sur $Y$.`], [$(E), r`C'est l'espérance de $Y$ sachant $X = ${x}$ : l'énoncé demande la variance.`],
+                [$(Q(c * c, s)), r`C'est la part de la variance de $Y$ expliquée par $X$. Que reste-t-il quand $X$ est connue ?`], [$(Q(s * t2 - c * c, t2)), r`C'est la variance de $X$ sachant $Y$ : les rôles des deux variables sont échangés.`]],
             r`Cherchez un réel $a$ tel que $Y - aX$ soit non corrélée à $X$.`,
             r`Dans un vecteur gaussien, la non-corrélation entraîne l'indépendance. Ici $a = \frac{\operatorname{Cov}(X, Y)}{\operatorname{Var}(X)}$.`,
             r`Avec $a = ${U.frac(c, s)}$, $W = Y - aX$ est non corrélée à $X$, donc indépendante de $X$ puisque le couple $(X, W)$ est gaussien. ${esp
@@ -388,7 +407,10 @@
           const v = Q(bin(n, k) * s ** k * (T - s) ** (n - k), T ** n);
           return ask(id, t, 'Arrivées dans une partie de l\'intervalle', 'Utiliser un processus de Poisson',
             r`Des clients arrivent selon un processus de Poisson. On sait qu'il en est arrivé exactement $${n}$ pendant les $${T}$ premières heures. Quelle est la probabilité que $${k}$ exactement d'entre eux soi${k > 1 ? 'en' : ''}t arrivé${k > 1 ? 's' : ''} pendant ${s > 1 ? `les $${s}$ premières heures` : 'la première heure'} ?`,
-            $(v), wrong([Q(s ** k * (T - s) ** (n - k), T ** n), Q(1, n + 1), Q(s, T), sub(Q(1, 1), v), Q(bin(n, k) * (T - s) ** k * s ** (n - k), T ** n)], 0, 1),
+            $(v), wrong([[Q(s ** k * (T - s) ** (n - k), T ** n), r`Vous avez fixé quels clients arrivent dans la première partie. De combien de façons peut-on les choisir ?`], [Q(1, n + 1), r`Les $${n + 1}$ nombres possibles de clients dans la première partie ne sont pas équiprobables.`],
+              [Q(s, T), r`C'est la probabilité qu'un client donné arrive dans cette partie de l'intervalle. Il faut tenir compte des $${n}$ clients.`],
+              [Q(bin(n, k) * (T - s) ** k * s ** (n - k), T ** n), r`Vous avez échangé les deux parties de l'intervalle : quelle est la probabilité qu'un client donné arrive dans la première ?`],
+              [Q(T ** n - (T - s) ** n, T ** n), r`C'est la probabilité qu'au moins un client arrive dans cette partie de l'intervalle, et non un nombre fixé.`]], 0, 1),
             r`L'intensité du processus n'est pas donnée : disparaît-elle du résultat ?`,
             r`Sachant $N_{${T}} = ${n}$, les instants d'arrivée se comportent comme $${n}$ points uniformes indépendants.`,
             r`Sachant $N_{${T}} = ${n}$, $N_{${s}}$ suit la loi $\mathcal{B}\big(${n}, ${U.frac(s, T)}\big)$, quelle que soit l'intensité. La probabilité est $\binom{${n}}{${k}}\big(${U.frac(s, T)}\big)^{${k}}\big(${U.frac(T - s, T)}\big)^{${n - k}} = ${v.tex}$.`, v.txt);

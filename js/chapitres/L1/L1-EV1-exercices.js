@@ -348,9 +348,9 @@ return this.makeMcq(
 "Quelle est la dimension et un vecteur directeur de la droite $D = \\{(x, y, z) \\in \\mathbb{R}^3 \\mid x + y - z = 0 \\text{ et } 2x - y + z = 0\\}$ ?",
 "$\\dim(D) = 1$, dirigée par le vecteur $(0, 1, 1)$",
 [
-"$\\dim(D) = 2$, engendrée par deux plans",
-"$\\dim(D) = 1$, dirigée par $(1, 1, 1)$",
-"$\\dim(D) = 0$, réduite au singleton $\\{(0, 0, 0)\\}$"
+["$\\dim(D) = 2$, engendrée par deux plans", "Deux plans vectoriels distincts se coupent en un ensemble plus petit qu'un plan : que donne la somme des deux équations ?"],
+["$\\dim(D) = 1$, dirigée par $(1, 1, 1)$", "Contrôle : le vecteur $(1, 1, 1)$ ne vérifie pas la seconde équation, car $2 - 1 + 1 = 2$."],
+["$\\dim(D) = 0$, réduite au singleton $\\{(0, 0, 0)\\}$", "Avec deux équations seulement pour trois inconnues, un système homogène a toujours des solutions non nulles."]
 ],
 "Additionne les deux équations pour éliminer $y$ et $z$ : $(x+y-z) + (2x-y+z) = 3x = 0$.",
 "En déduire $x = 0$, puis $y = z$.",
@@ -511,7 +511,7 @@ return this._L1x(this.makeMcq(
 'Utiliser qu\'un sous-espace vectoriel contient le vecteur nul',
 `Pour $m \\in \\mathbb{R}$, on pose $F_m = \\{(x, y, z) \\in \\mathbb{R}^3 \\mid ${lin} = ${rhs}\\}$. Pour quelle valeur de $m$ l'ensemble $F_m$ est-il un sous-espace vectoriel de $\\mathbb{R}^3$ ?`,
 M(ans),
-[M(this.frac(e, k)), M(this.frac(-k, e)), M(String(-e)), M('0')],
+[[M(this.frac(e, k)), `Contrôler le signe : pour cette valeur de $m$, le second membre $${rhs}$ est-il nul ?`], [M(this.frac(-k, e)), 'La fraction est inversée : reprendre la dernière division, par le coefficient de $m$.'], [M(String(-e)), `Il reste à diviser par $${k}$, le coefficient de $m$ dans le second membre.`], [M('0'), `Pour $m = 0$, le second membre vaut $${e}$ : le vecteur nul vérifie-t-il alors l'équation ?`]],
 'Un sous-espace vectoriel contient toujours le vecteur nul.',
 'Remplace $(x, y, z)$ par $(0, 0, 0)$ dans l\'équation.',
 `Si $F_m$ est un sous-espace, $(0, 0, 0) \\in F_m$, d'où $${rhs} = 0$, soit $m = ${ans}$. Réciproquement, pour cette valeur, $F_m$ est le noyau de la forme linéaire non nulle $(x, y, z) \\mapsto ${lin}$ : c'est bien un sous-espace (un plan vectoriel).`
@@ -1022,4 +1022,4 @@ return tire(tier, {
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["L1-EV1"] = "c3305a";
+(window.MathsChapitres = window.MathsChapitres || {})["L1-EV1"] = "93d97c";

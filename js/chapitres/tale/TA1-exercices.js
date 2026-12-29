@@ -866,4 +866,4 @@ fautes: [{ a: '1', m: `Ce serait juste pour un exposant multiple de $${p}$. Est-
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["TA1"] = "e7edd9";
+(window.MathsChapitres = window.MathsChapitres || {})["TA1"] = "c4dcac";

@@ -59,7 +59,9 @@ if (t >= 2 && Math.random() < 0.2) {
 return Q(id, t, 'Mesure calculable', 'Choisir la mesure d\'association adaptée au schéma d\'étude',
 `${ccIntro}Quelle mesure peut-on estimer à partir de ce tableau ?`,
 `L'odds ratio : $OR \\approx ${D(or, 2)}$`,
-[`Le risque relatif : $RR \\approx ${D(rr, 2)}$`, `Le risque de maladie chez les exposés : environ $${D(100 * a / (a + b), 1)}\\,\\%$`, `La prévalence de la maladie : environ $${D(100 * (a + c) / (a + b + c + d), 1)}\\,\\%$`],
+[[`Le risque relatif : $RR \\approx ${D(rr, 2)}$`, 'Un risque relatif compare deux risques. Peut-on calculer un risque quand c\'est l\'investigateur qui choisit le nombre de cas et de témoins ?'],
+[`Le risque de maladie chez les exposés : environ $${D(100 * a / (a + b), 1)}\\,\\%$`, 'Avec deux fois plus de témoins recrutés, cette proportion changerait, alors que le risque réel resterait le même. Est-ce donc une estimation du risque ?'],
+[`La prévalence de la maladie : environ $${D(100 * (a + c) / (a + b + c + d), 1)}\\,\\%$`, 'Ce rapport dépend seulement du nombre de cas et de témoins recrutés. Que dit-il de la fréquence de la maladie dans la population ?']],
 'Repérer comment les sujets ont été recrutés : selon leur maladie ou selon leur exposition.',
 'Ici, la proportion de malades est fixée par le recrutement : elle ne reflète pas la population.',
 `Dans une étude cas-témoins, le nombre de cas et de témoins est choisi par l'investigateur : ni le risque, ni la prévalence, ni le $RR$ ne sont estimables. Seul l'odds ratio l'est : $OR = \\dfrac{${a} \\times ${d}}{${b} \\times ${c}} \\approx ${D(or, 2)}$.`, null);
@@ -69,14 +71,26 @@ const ans = askOR ? or : rr;
 const caseControl = askOR && Math.random() < 0.5;
 const intro = caseControl ? ccIntro
 : `Dans une cohorte, on a suivi $${a + b}$ sujets exposés et $${c + d}$ sujets non exposés. À la fin du suivi, on relève :${tabTex(a, b, c, d, 'Exposés', 'Non exposés', 'Malades', 'Non malades')}`;
-return Q(id, t, askOR ? 'Odds ratio' : 'Risque relatif', 'Calculer un risque relatif ou un odds ratio',
+return replis(Q(id, t, askOR ? 'Odds ratio' : 'Risque relatif', 'Calculer un risque relatif ou un odds ratio',
 `${intro}Calculer ${askOR ? 'l\'odds ratio $OR$ associé à l\'exposition' : 'le risque relatif $RR$ de la maladie chez les exposés'}, arrondi au centième.`,
-`$${D(ans, 2)}$`, [`$${D(askOR ? rr : or, 2)}$`, `$${D(1 / ans, 2)}$`, `$${D((a / b) / (c / (c + d)), 2)}$`],
+`$${D(ans, 2)}$`, [[`$${D(askOR ? rr : or, 2)}$`, askOR ? `C'est un rapport de proportions : dans chaque groupe, on a divisé par l'effectif total. Une cote divise par les ${caseControl ? 'témoins' : 'non-malades'} seulement.`
+: 'C\'est l\'odds ratio, un rapport de cotes. Un risque se calcule en divisant les malades par tout l\'effectif du groupe.'],
+[`$${D(1 / ans, 2)}$`, 'Le rapport est inversé : on compare les exposés aux non-exposés, dans cet ordre.'],
+[`$${D((a / b) / (c / (c + d)), 2)}$`, `Les deux groupes ne sont pas traités de la même façon : pour les exposés, on a divisé par les ${caseControl ? 'témoins' : 'non-malades'} ; pour les non-exposés, par tout l'effectif.`]],
 askOR ? '$OR = \\dfrac{a\\,d}{b\\,c}$ (rapport des cotes).' : '$RR = \\dfrac{\\text{risque chez les exposés}}{\\text{risque chez les non-exposés}}$.',
 askOR ? `$OR = \\dfrac{${a} \\times ${d}}{${b} \\times ${c}}$.` : `Risque chez les exposés : $\\dfrac{${a}}{${a + b}}$ ; chez les non-exposés : $\\dfrac{${c}}{${c + d}}$.`,
-askOR ? `$OR = \\dfrac{${a * d}}{${b * c}} \\approx ${D(or, 2)}$.${caseControl ? ' Dans une étude cas-témoins, seul l\'$OR$ est estimable, le $RR$ ne l\'est pas.' : ''}` : `$RR = \\dfrac{${a}/${a + b}}{${c}/${c + d}} \\approx ${D(rr, 2)}$.`, inp(ans, 2));
+askOR ? `$OR = \\dfrac{${a * d}}{${b * c}} \\approx ${D(or, 2)}$.${caseControl ? ' Dans une étude cas-témoins, seul l\'$OR$ est estimable, le $RR$ ne l\'est pas.' : ''}` : `$RR = \\dfrac{${a}/${a + b}}{${c}/${c + d}} \\approx ${D(rr, 2)}$.`, inp(ans, 2)),
+'Contrôler le calcul : écrire d\'abord les deux quotients, un par groupe, puis diviser celui des exposés par celui des non-exposés.');
 }
 });
+const replis = (q, m) => {
+if (!q || !Array.isArray(q.options)) return q;
+const dits = (q.fautes || []).map((f) => f.a), reste = q.options.filter((o, i) => i !== q.correctIndex && !dits.includes(o));
+if (reste.length) q.fautes = (q.fautes || []).concat(reste.map((a) => ({ a, m })));
+return q;
+};
+const dits = (ans, paires, ecrire = D) => paires.filter(([v], i) => Number.isFinite(v) && Math.abs(v - ans) > 1e-9 && paires.findIndex(([w]) => Math.abs(w - v) < 1e-9) === i)
+.slice(0, 3).map(([v, m]) => [`$${ecrire(v)}$`, m]);
 const THEMES = {};
 const LYC_EXCLUDE = {};
 const LYC_ONLY = {};
@@ -340,4 +354,4 @@ return tire(tier, { 1: [persAnnees, evites, lireKM], 2: [jugerCohorte, etapeKM, 
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["pass-08"] = "ce0cfe";
+(window.MathsChapitres = window.MathsChapitres || {})["pass-08"] = "b33a1a";

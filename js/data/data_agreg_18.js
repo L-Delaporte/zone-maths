@@ -694,6 +694,29 @@ D'après la question 2, $f - w$ a autant de zéros que $f - f(a)$ dans $D(a, r)$
   ];
 
   (window.MATHS_COURSES = window.MATHS_COURSES || {})[id] = COURSE;
+  // ----- Explication de chaque choix faux, dans l'ordre des options (la première est la bonne) -----
+  const POURQUOI = {
+    2: [
+      r`Le dénominateur s'annule à l'ordre $2$, mais le numérateur s'annule lui aussi en $0$ : à quel ordre ?`,
+      r`Une singularité éliminable demande que $f$ soit bornée près de $0$. Que fait $\frac{\sin z}{z^2}$ quand $z \to 0$ ?`,
+      r`Une singularité essentielle demande une infinité de puissances négatives. Combien en reste-t-il quand on divise le développement de $\sin z$ par $z^2$ ?`
+    ],
+    6: [
+      r`Vérifiez en $z = \frac1n$ : cette fonction y vaut $\frac{n}{n + 1}$.`,
+      r`Divisez le numérateur et le dénominateur de $\frac{1}{n + 1}$ par $n$ : que devient cette valeur en fonction de $\frac1n$ ?`,
+      r`Les points $\frac1n$ s'accumulent en $0$, qui appartient au disque : que dit le principe des zéros isolés ?`
+    ],
+    9: [
+      r`Une constante non nulle tend-elle vers $0$ à l'infini ?`,
+      r`Si $c \neq 0$, cette fonction est-elle bornée au voisinage de $0$ ?`,
+      r`Un polynôme non constant en $\frac1z$ est-il borné au voisinage de $0$ ?`
+    ]
+  };
+  EXERCISES.forEach((e) => {
+    const m = POURQUOI[+e.id.slice(id.length + 1)];
+    if (m) e.explanations = ['', ...m];
+  });
+
   (window.MATHS_EXERCISES = window.MATHS_EXERCISES || {})[id] = EXERCISES;
   (window.MATHS_DS_BANK = window.MATHS_DS_BANK || {})[id] = DS;
 })();

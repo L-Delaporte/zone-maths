@@ -840,4 +840,4 @@ fautes: [{ a: R3(g), m: 'Ce sont les coordonnées de $G$. Vérifie s\'il est dan
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["TG1"] = "e7edd9";
+(window.MathsChapitres = window.MathsChapitres || {})["TG1"] = "c4dcac";

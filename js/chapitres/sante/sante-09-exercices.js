@@ -515,16 +515,16 @@ const DEDICATED = {};
 const fact = (n) => (n <= 1 ? 1 : n * fact(n - 1));
 const Cnk = (n, k) => (k < 0 || k > n ? 0 : Math.round(fact(n) / (fact(k) * fact(n - k))));
 const distinct = (ans, list) => list.filter((v, i) => Number.isFinite(v) && Math.abs(v - ans) > 1e-9 && list.findIndex((w) => Math.abs(w - v) < 1e-9) === i);
-function optsMil(ans, cands, minGap) {
+function optsMil(ans, cands, minGap, repli) {
 const f3 = (x) => rd(x, 3).toFixed(3).replace('.', '{,}');
 const out = [], seen = new Set([f3(ans)]);
-const add = (v) => {
+const add = (v, m) => {
 if (out.length >= 3 || !Number.isFinite(v)) return;
 const r = rd(v, 3), str = f3(v);
-if (r > 0 && r < 1 && Math.abs(r - rd(ans, 3)) >= minGap - 1e-9 && !seen.has(str)) { seen.add(str); out.push(`$${str}$`); }
+if (r > 0 && r < 1 && Math.abs(r - rd(ans, 3)) >= minGap - 1e-9 && !seen.has(str)) { seen.add(str); out.push(m ? [`$${str}$`, m] : `$${str}$`); }
 };
-cands.forEach(add);
-[0.05, -0.05, 0.1, -0.1, 0.02, -0.02, 0.2, -0.2].forEach((d) => add(ans + d));
+cands.forEach((c) => (Array.isArray(c) ? add(c[0], c[1]) : add(c)));
+[0.05, -0.05, 0.1, -0.1, 0.02, -0.02, 0.2, -0.2].forEach((d) => add(ans + d, repli));
 return out;
 }
 const BIN_CTX = [
@@ -852,4 +852,4 @@ return tire(tier, { 1: [chemins, traduire, probaChemin, batons], 2: [batons, esp
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["sante-09"] = "b34cf0";
+(window.MathsChapitres = window.MathsChapitres || {})["sante-09"] = "edeaa3";

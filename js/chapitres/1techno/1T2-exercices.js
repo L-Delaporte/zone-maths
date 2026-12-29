@@ -990,4 +990,4 @@ propositions: P.map(([a, f, m, g], i) => ({ t: vrais[i] ? a : f, v: vrais[i], p:
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["1T2"] = "6dd04a";
+(window.MathsChapitres = window.MathsChapitres || {})["1T2"] = "0bdfab";

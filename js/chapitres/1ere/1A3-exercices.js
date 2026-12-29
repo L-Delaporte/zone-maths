@@ -969,4 +969,4 @@ fautes: [{ a: `(${b};${a})`, m: 'Tu as échangé les deux nombres : $a$ d\'abord
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["1A3"] = "816ee0";
+(window.MathsChapitres = window.MathsChapitres || {})["1A3"] = "b1e55b";

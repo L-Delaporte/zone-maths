@@ -39,7 +39,7 @@ return this.makeMcq(C, 1, 'Loi exponentielle : absence de mémoire',
 'Utiliser la propriété d\'absence de mémoire',
 `Soit $X$ une variable aléatoire de loi exponentielle de paramètre $\\lambda = ${l}$. Calculer la probabilité conditionnelle $P(X > ${s + t} \\mid X > ${s})$.`,
 `$${ans}$`,
-[`e^{-${l * (s + t)}}`, `e^{-${l * s}}`, `1 - e^{-${l * t}}`, `e^{-${l * s * t}}`, `e^{-${t}}`].filter((w) => w !== ans).map((w) => `$${w}$`),
+[[`e^{-${l * (s + t)}}`, `C'est $P(X > ${s + t})$ : la condition $X > ${s}$ n'a pas été prise en compte.`], [`e^{-${l * s}}`, `C'est $P(X > ${s})$, la probabilité de la condition : ce n'est pas elle qui est demandée.`], [`1 - e^{-${l * t}}`, `C'est la probabilité de l'événement contraire, $X \\leq ${s + t}$, sachant la même condition.`], [`e^{-${l * s * t}}`, 'Les deux durées ont été multipliées : dans un quotient d\'exponentielles, les exposants se soustraient.'], [`e^{-${t}}`, `Le paramètre $\\lambda = ${l}$ a été oublié dans l'exposant.`], ...(l === 1 && s === t && s < 3 ? [[`1 - e^{-${s + t}}`, `C'est $P(X \\leq ${s + t})$ : ni l'événement demandé, ni la condition.`]] : [])].filter(([w]) => w !== ans).map(([w, m]) => [`$${w}$`, m]),
 `Écris la définition $P(A \\mid B) = \\frac{P(A \\cap B)}{P(B)}$ et remarque que $\\{X > ${s + t}\\} \\subset \\{X > ${s}\\}$ ; utilise $P(X > u) = e^{-\\lambda u}$.`,
 `$P(X > ${s + t} \\mid X > ${s}) = \\frac{P(X > ${s + t})}{P(X > ${s})} = \\frac{e^{-${l * (s + t)}}}{e^{-${l * s}}}$.`,
 `Comme $\\{X > ${s + t}\\} \\subset \\{X > ${s}\\}$, $P(X > ${s + t} \\mid X > ${s}) = \\frac{e^{-${l * (s + t)}}}{e^{-${l * s}}} = e^{-${l * t}} = P(X > ${t})$ : la loi exponentielle est sans mémoire.`);
@@ -71,7 +71,7 @@ return this._L23_mcq(C, 2, 'Transformation affine d\'une variable gaussienne',
 'Déterminer la loi de $aX + b$ pour $X$ gaussienne',
 `Soit $X \\sim \\mathcal{N}(${mu}, ${s2})$ (moyenne $${mu}$, variance $${s2}$). Quelle est la loi de $Y = ${this.poly([[a, 'X'], [b, '']])}$ ?`,
 N(a * mu + b, a * a * s2),
-[N(a * mu + b, Math.abs(a) * s2), N(a * mu, a * a * s2), N(a * mu + b, a * a * s2 + b * b), N(mu + b, a * a * s2), N(a * mu + b, s2), N(a * mu - b, a * a * s2), N(a * mu + b, a * a * s2 + 1), N(a * mu + b + 1, a * a * s2)],
+[[N(a * mu + b, Math.abs(a) * s2), 'L\'espérance est juste. Pour la variance, l\'effet d\'un coefficient multiplicateur n\'est pas simplement proportionnel : il s\'élève au carré.'], [N(a * mu, a * a * s2), 'La variance est juste, mais l\'espérance ne tient pas compte du terme constant de $Y$.'], [N(a * mu + b, a * a * s2 + b * b), 'L\'espérance est juste. Ajouter une constante décale toutes les valeurs : la dispersion change-t-elle ?'], [N(mu + b, a * a * s2), 'La variance est juste, mais le coefficient de $X$ doit aussi multiplier l\'espérance.'], [N(a * mu + b, s2), 'L\'espérance est juste, mais la variance de $X$ a été recopiée : multiplier $X$ par un nombre change la dispersion.'], [N(a * mu - b, a * a * s2), 'La variance est juste. Pour l\'espérance, contrôler le signe du terme constant de $Y$.'], [N(a * mu + b, a * a * s2 + 1), 'L\'espérance est juste. Contrôler la variance : seul le coefficient de $X$ y intervient, rien ne s\'ajoute.'], [N(a * mu + b + 1, a * a * s2), `La variance est juste. Pour l'espérance, remplacer $X$ par sa moyenne $${mu}$ dans l'expression de $Y$.`]],
 'Une transformation affine d\'une gaussienne est gaussienne : il suffit de calculer son espérance avec $E(aX + b) = aE(X) + b$ et sa variance avec $\\text{Var}(aX + b) = a^2\\,\\text{Var}(X)$.',
 `$E(Y) = ${a} \\times ${this.paren(mu)}${b ? ' ' + this.formatSign(b) : ''} = ${a * mu + b}$ ; reste la variance, où le terme constant n'intervient pas.`,
 `$Y$ est gaussienne, d'espérance $${a} \\times ${this.paren(mu)}${b ? ' ' + this.formatSign(b) : ''} = ${a * mu + b}$ et de variance $${this.paren(a)}^2 \\times ${s2} = ${a * a * s2}$.`,
@@ -132,7 +132,7 @@ return this.makeMcq(C, 4, 'Théorème central limite : approximation gaussienne'
 'Centrer et réduire une somme de variables i.i.d.',
 `Soient $X_1, \\dots, X_{${n}}$ des variables i.i.d. d'espérance $${mu}$ et d'écart-type $${sigma}$, et $S = X_1 + \\dots + X_{${n}}$. D'après le théorème central limite, $P(S \\le ${s})$ est approximativement égale à (où $\\Phi$ est la fonction de répartition de $\\mathcal{N}(0, 1)$) :`,
 Phi(z),
-[Phi(-z), Phi(z * m), Phi(z * sigma), Phi((z * m) / 2), Phi(z * sigma * m)],
+[[Phi(-z), `Contrôler le signe : $${s}$ est-il au-dessus ou au-dessous de l'espérance de $S$ ?`], [Phi(z * m), 'Le centrage est juste, mais l\'écart-type d\'une somme de $n$ variables n\'est pas celui d\'une seule : il manque un facteur qui dépend de $n$.'], [Phi(z * sigma), 'Le centrage et le facteur $\\sqrt{n}$ sont justes, mais l\'écart-type $\\sigma$ de chaque variable a été oublié.'], [Phi((z * m) / 2), `L'écart $${s} - n\\mu$ vaut $${this.dec(z * sigma * m)}$ : par quel écart-type, celui de $S$, faut-il le diviser ?`], [Phi(z * sigma * m), 'La somme a été centrée, mais pas réduite : il reste à diviser par son écart-type.']],
 '$\\frac{S - n\\mu}{\\sigma\\sqrt{n}}$ suit approximativement $\\mathcal{N}(0, 1)$.',
 `Ici $n\\mu = ${n * mu}$ et $\\sigma\\sqrt{n} = ${sigma * m}$.`,
 `$P(S \\le ${s}) = P\\left(\\frac{S - ${n * mu}}{${sigma * m}} \\le \\frac{${s} - ${n * mu}}{${sigma * m}}\\right) \\approx \\Phi(${this.dec(z)})$.`);
@@ -155,7 +155,7 @@ return this.makeMcq('L3-PRC', 1, 'Risque quadratique de la moyenne empirique',
 'Calculer le risque d\'un estimateur sans biais',
 `Soit $(X_1, \\dots, X_{${n}})$ un échantillon i.i.d. d'espérance $\\mu$ et de variance $\\sigma^2 = ${v}$. Calculer le risque quadratique $R = \\mathbb{E}\\left[(\\bar{X}_n - \\mu)^2\\right]$ de la moyenne empirique.`,
 T(ans),
-[this.frac(v * v, n), this.frac(v, n * n), String(v), this.frac(n, v)].filter((x) => x !== ans).map(T),
+[[this.frac(v * v, n), 'La valeur donnée est déjà la variance $\\sigma^2$ : elle n\'est pas à élever de nouveau au carré.'], [this.frac(v, n * n), 'Le facteur $\\frac{1}{n}$ de la moyenne sort bien au carré, mais il multiplie la variance de la somme des $X_i$, qui contient elle-même un facteur $n$.'], [String(v), 'C\'est la variance d\'une seule observation : la moyenne de plusieurs observations fluctue moins.'], [this.frac(n, v), 'Le quotient est renversé : le risque doit diminuer quand la taille de l\'échantillon augmente.']].filter(([x]) => x !== ans).map(([x, m]) => [T(x), m]),
 'Le risque quadratique est la somme de la variance et du carré du biais.',
 'La moyenne empirique est sans biais : il reste à calculer sa variance.',
 `$\\bar{X}_n$ est sans biais, donc $R = \\text{Var}(\\bar{X}_n) = \\frac{\\sigma^2}{n} = ${ans === `\\frac{${v}}{${n}}` ? ans : `\\frac{${v}}{${n}} = ${ans}`}$.`
@@ -184,12 +184,12 @@ const s = this.randInt(1, 9);
 const T = (x) => `$\\delta = ${x}$`;
 const dv = (x) => this.dec(x, 4);
 const ans = 1.96 * s / k;
-const dist = [1.96 * s * s / k, 1.96 * s / (k * k), 1.96 * s / (2 * k), 1.645 * s / k];
+const dist = [[1.96 * s * s / k, 'La variance $\\sigma^2$ a été prise à la place de l\'écart type $\\sigma$.'], [1.96 * s / (k * k), 'Il faut diviser par $\\sqrt{n}$, et non par $n$.'], [1.96 * s / (2 * k), 'Une division par $2$ est de trop : $1{,}96\\,\\frac{\\sigma}{\\sqrt{n}}$ mesure déjà la moitié de l\'intervalle.'], [1.645 * s / k, 'Le quantile $1{,}645$ correspond à un niveau de confiance de $90\\,\\%$.']];
 return this.makeMcq('L3-PRC', 2, 'Demi-largeur d\'un intervalle de confiance',
 'Construire un intervalle de confiance sur une moyenne',
 `Pour un échantillon de taille $n = ${k * k}$ d'une loi gaussienne d'écart type connu $\\sigma = ${s}$, on construit l'intervalle de confiance de niveau $95\\,\\%$ de la moyenne, avec le quantile $1{,}96$. Calculer sa demi-largeur $\\delta$.`,
 T(dv(ans)),
-dist.filter((x) => Math.abs(x - ans) > 1e-9).map((x) => T(dv(x))),
+dist.filter(([x]) => Math.abs(x - ans) > 1e-9).map(([x, m]) => [T(dv(x)), m]),
 'L\'intervalle est $\\bar{x} \\pm 1{,}96\\,\\frac{\\sigma}{\\sqrt{n}}$.',
 `Ici $\\sqrt{n} = ${k}$.`,
 `$\\delta = 1{,}96 \\times \\frac{${s}}{${k}} = ${dv(ans)}$.`
@@ -209,7 +209,7 @@ const q = this.makeMcq('L3-PRC', 3, 'Test bilatéral sur une moyenne',
 'Conduire un test sur une moyenne à variance connue',
 `Sur un échantillon gaussien de taille $n = ${k * k}$, d'écart type connu $\\sigma = ${s}$, on observe $\\bar{x} = ${this.dec(xb, 4)}$. On teste au niveau $5\\,\\%$ l'hypothèse $H_0 : \\mu = ${m0}$ contre $H_1 : \\mu \\neq ${m0}$, avec la statistique $z = \\sqrt{n}\\,\\frac{\\bar{x} - ${m0}}{\\sigma}$ et le seuil $1{,}96$. Quelle est la bonne conclusion ?`,
 T(z, decide(z)),
-[T(z, other(z)), T(z / k, decide(z / k)), T(z * k, decide(z * k)), T(-z, other(z))],
+[[T(z, other(z)), 'La valeur de $z$ est juste, mais pas la décision : $H_0$ est rejetée quand $|z|$ dépasse le seuil.'], [T(z / k, decide(z / k)), 'Le facteur $\\sqrt{n}$ est oublié dans le calcul de $z$.'], [T(z * k, decide(z * k)), 'L\'écart a été multiplié par $n$ au lieu de $\\sqrt{n}$.'], [T(-z, other(z)), 'Le signe de $z$ est celui de la moyenne observée moins la moyenne testée, et la décision compare $|z|$ au seuil.']],
 'Calcule $z$, puis compare $|z|$ au seuil.',
 `Ici $\\sqrt{n} = ${k}$ : attention à ne pas utiliser $n$ à la place de $\\sqrt{n}$.`,
 `$z = ${k} \\times \\frac{${this.dec(xb, 4)} - ${m0}}{${s}} = ${this.dec(z, 4)}$ et $|z| ${Math.abs(z) > 1.96 ? '>' : '<'} 1{,}96$, donc ${decide(z)} au niveau $5\\,\\%$.`
@@ -228,7 +228,7 @@ return this.makeMcq('L3-PRC', 3, 'Décorréler deux composantes gaussiennes',
 'Utiliser le critère d\'indépendance dans un vecteur gaussien',
 `Soit $(X, Y)$ un vecteur gaussien centré avec $\\text{Var}(X) = ${v1}$, $\\text{Var}(Y) = ${v2}$ et $\\text{Cov}(X, Y) = ${c}$. Pour quelle valeur de $a$ les variables $Y - aX$ et $X$ sont-elles indépendantes ?`,
 T(ans),
-[this.frac(c, v2), this.frac(v1, c), this.frac(c, v1 * v2), this.frac(-c, v1)].filter((x) => x !== ans).map(T),
+[[this.frac(c, v2), 'La covariance a été divisée par la variance de $Y$ : dans $Y - aX$, laquelle des deux variables est multipliée par $a$ ?'], [this.frac(v1, c), 'Le quotient est renversé : écrire que $\\text{Cov}(Y - aX, X)$ est nulle, puis isoler $a$.'], [this.frac(c, v1 * v2), 'Une seule des deux variances intervient dans $\\text{Cov}(Y - aX, X)$ : développer cette covariance.'], [this.frac(-c, v1), 'Erreur de signe : avec cette valeur, $\\text{Cov}(Y - aX, X)$ est le double de $\\text{Cov}(X, Y)$, et non $0$.'], [0, 'Pour $a = 0$, il s\'agit de $Y$ et de $X$ : leur covariance n\'est pas nulle.']].filter(([x]) => x !== ans).map(([x, m]) => [T(x), m]),
 '$(X, Y - aX)$ est l\'image linéaire d\'un vecteur gaussien : c\'est un vecteur gaussien, donc l\'indépendance équivaut à une covariance nulle.',
 'Développe $\\text{Cov}(Y - aX, X)$ par bilinéarité.',
 `$(X, Y - aX)$ est gaussien, et $\\text{Cov}(Y - aX, X) = \\text{Cov}(X, Y) - a\\,\\text{Var}(X) = ${c} - ${v1 === 1 ? '' : v1}a$. Cette covariance est nulle si et seulement si $a = ${ans}$.`
@@ -280,7 +280,7 @@ return this.makeMcq('L3-PRC', 2, 'Constante de normalisation d\'une densité',
 'Imposer $\\int f = 1$',
 `Pour quelle valeur de $c$ la fonction $f(x) = ${this.pow('cx', k).replace('cx^', 'cx^')}$ sur $[0 ; ${a}]$ (et $0$ ailleurs) est-elle une densité de probabilité ?`.replace(`cx^{${k}}`, `c x^{${k}}`),
 `$c = ${ans}$`,
-[this.frac(1, a ** (k + 1)), this.frac(k + 1, a ** k), this.frac(k, a ** (k + 1)), this.frac(a ** (k + 1), k + 1)].filter((x) => x !== ans).map((x) => `$c = ${x}$`),
+[[this.frac(1, a ** (k + 1)), 'Une primitive d\'une puissance de $x$ comporte un diviseur, le nouvel exposant : il est oublié ici.'], [this.frac(k + 1, a ** k), 'La borne est élevée à l\'exposant de la densité, au lieu de celui de la primitive.'], [this.frac(k, a ** (k + 1)), 'C\'est l\'exposant de la densité qui est au numérateur, au lieu de celui de la primitive.'], [this.frac(a ** (k + 1), k + 1), 'C\'est l\'intégrale obtenue pour $c = 1$ : que doit valoir l\'intégrale d\'une densité ?']].filter(([x]) => x !== ans).map(([x, m]) => [`$c = ${x}$`, m]),
 'Une densité est positive et d\'intégrale égale à $1$.',
 `$\\int_0^{${a}} ${this.pow('x', k)} \\, dx = \\frac{${a}^{${k + 1}}}{${k + 1}}$.`,
 `$c \\times \\frac{${a ** (k + 1)}}{${k + 1}} = 1$, donc $c = ${ans}$ (et $f \\geq 0$).`
@@ -836,4 +836,4 @@ return tire(tier, {
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["L3-PRC"] = "134da7";
+(window.MathsChapitres = window.MathsChapitres || {})["L3-PRC"] = "5b0c22";

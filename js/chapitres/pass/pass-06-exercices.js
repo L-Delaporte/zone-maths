@@ -42,7 +42,9 @@ const rn = Math.sqrt(nm);
 if (fam06 === 'esm') {
 return Q(id, t, 'Erreur standard d\'une moyenne', 'Calculer l\'erreur standard d\'une moyenne',
 `Sur un échantillon de $${nm}$ patients, ${lab} a pour moyenne $${xb}$ ${unit} et pour écart type $s = ${s}$ ${unit}. Calculer l'erreur standard de la moyenne, $ES = \\dfrac{s}{\\sqrt n}$.`,
-`$${D(es)}$`, distinct(es, [rd(s / nm, 4), rd(s * s / nm, 2), rd(s * rn)]).map((v) => `$${D(v)}$`),
+`$${D(es)}$`, dits(es, [[rd(s / nm, 4), 'L\'écart type a été divisé par $n$, et non par sa racine carrée.'], [rd(s * s / nm, 2), 'C\'est $\\dfrac{s^2}{n}$, une variance : il reste une racine carrée à prendre.'],
+[rd(s * rn), 'On a multiplié par $\\sqrt n$. Une moyenne de $n$ mesures varie-t-elle plus, ou moins, qu\'une seule mesure ?'],
+[s, 'C\'est l\'écart type des individus. La moyenne d\'un échantillon varie-t-elle autant que les valeurs individuelles ?']]),
 'L\'erreur standard de la moyenne est l\'écart type divisé par la racine carrée de l\'effectif.',
 `$\\sqrt{${nm}} = ${rn}$.`,
 `$ES = \\dfrac{${s}}{\\sqrt{${nm}}} = \\dfrac{${s}}{${rn}} = ${D(es)}$ ${unit}. Elle mesure la dispersion des moyennes d'échantillons, pas celle des individus ($s = ${s}$).`, inp(es), `Saisir le nombre seul, en ${unit}.`);
@@ -70,14 +72,19 @@ const formule = '\\left[f - 1{,}96\\,ES\\,;\\,f + 1{,}96\\,ES\\right]$ avec $ES 
 if (t === 1) {
 return Q(id, t, 'Borne d\'un intervalle de confiance', 'Calculer un intervalle de confiance asymptotique d\'une proportion',
 `Dans un échantillon de $${NB(n2)}$ patients, la fréquence observée de guérison est $f = ${D(f2)}$ et l'erreur standard vaut $\\sqrt{\\dfrac{f(1-f)}{n}} = ${D(se, 6)}$. Calculer la borne ${lower ? 'inférieure' : 'supérieure'} de l'intervalle de confiance à $95\\,\\%$ de la proportion, $${formule}$, arrondie au millième.`,
-`$${D(ans, 3)}$`, [`$${D(f2 - sgn * hw, 3)}$`, `$${D(f2 + sgn * se, 3)}$`, `$${D(f2 + sgn * 2.58 * se, 3)}$`],
+`$${D(ans, 3)}$`, [[`$${D(f2 - sgn * hw, 3)}$`, 'C\'est l\'autre borne de l\'intervalle : relire laquelle est demandée, puis choisir entre retrancher et ajouter.'],
+[`$${D(f2 + sgn * se, 3)}$`, 'L\'erreur standard a été utilisée seule, sans son coefficient : cet intervalle ne donnerait qu\'environ $68\\,\\%$ de confiance.'],
+[`$${D(f2 + sgn * 2.58 * se, 3)}$`, '$2{,}58$ est le coefficient d\'un intervalle à $99\\,\\%$. Quel est le niveau de confiance demandé ?']],
 'Multiplier l\'erreur standard par $1{,}96$, puis retrancher ou ajouter le résultat à $f$.',
 `$1{,}96 \\times ${D(se, 6)} = ${D(hw, 6)}$.`,
 `Demi-largeur : $1{,}96 \\times ${D(se, 6)} = ${D(hw, 6)}$. Borne : $${D(f2)} ${op} ${D(hw, 6)} \\approx ${D(ans, 3)}$. ${cond}`, inp(ans, 3));
 }
 return Q(id, t, 'Borne d\'un intervalle de confiance', 'Calculer un intervalle de confiance asymptotique d\'une proportion',
 `Dans un échantillon de $${NB(n2)}$ patients, la fréquence observée de guérison est $f = ${D(f2)}$. Calculer la borne ${lower ? 'inférieure' : 'supérieure'} de l'intervalle de confiance à $95\\,\\%$ de la proportion, $${formule}$, arrondie au millième.`,
-`$${D(ans, 3)}$`, [`$${D(f2 - sgn * hw, 3)}$`, `$${D(f2 + sgn * se, 3)}$`, `$${D(f2 + sgn * 1.96 * f2 * (1 - f2) / Math.sqrt(n2), 3)}$`],
+`$${D(ans, 3)}$`, [[`$${D(f2 - sgn * hw, 3)}$`, 'C\'est l\'autre borne de l\'intervalle : relire laquelle est demandée, puis choisir entre retrancher et ajouter.'],
+[`$${D(f2 + sgn * se, 3)}$`, 'L\'erreur standard a été utilisée seule, sans son coefficient : cet intervalle ne donnerait qu\'environ $68\\,\\%$ de confiance.'],
+f2 === 0.5 ? [`$${D(f2 + sgn * 2.58 * se, 3)}$`, '$2{,}58$ est le coefficient d\'un intervalle à $99\\,\\%$. Quel est le niveau de confiance demandé ?']
+: [`$${D(f2 + sgn * 1.96 * f2 * (1 - f2) / Math.sqrt(n2), 3)}$`, 'La racine carrée porte sur tout le quotient $\\dfrac{f(1-f)}{n}$ : ici, elle n\'a été prise que pour $n$.']],
 'Calculer d\'abord l\'erreur standard $\\sqrt{\\dfrac{f(1-f)}{n}}$, puis la multiplier par $1{,}96$.',
 `$f(1 - f) = ${D(f2 * (1 - f2))}$, donc $\\sqrt{\\dfrac{${D(f2 * (1 - f2))}}{${NB(n2)}}} = ${D(se, 6)}$.`,
 `Erreur standard : $${D(se, 6)}$. Demi-largeur : $1{,}96 \\times ${D(se, 6)} = ${D(hw, 6)}$. Borne : $${D(f2)} ${op} ${D(hw, 6)} \\approx ${D(ans, 3)}$. ${cond}`, inp(ans, 3));
@@ -91,6 +98,8 @@ return Q(id, t, 'Demi-largeur d\'un intervalle de confiance', 'Calculer un inter
 }
 });
 const NB = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\\,');
+const dits = (ans, paires, ecrire = D) => paires.filter(([v], i) => Number.isFinite(v) && Math.abs(v - ans) > 1e-9 && paires.findIndex(([w]) => Math.abs(w - v) < 1e-9) === i)
+.slice(0, 3).map(([v, m]) => [`$${ecrire(v)}$`, m]);
 const distinct = (ans, list) => list.filter((v, i) => Number.isFinite(v) && Math.abs(v - ans) > 1e-9 && list.findIndex((w) => Math.abs(w - v) < 1e-9) === i);
 const THEMES = {};
 const LYC_EXCLUDE = {};
@@ -347,4 +356,4 @@ return tire(tier, { 1: [centreMarge, plusDeSujets, esDepuisIC], 2: [jugerInterp,
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["pass-06"] = "ce0cfe";
+(window.MathsChapitres = window.MathsChapitres || {})["pass-06"] = "b33a1a";

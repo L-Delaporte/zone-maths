@@ -18,7 +18,13 @@ return this.makeMcq('L2-SER', 1, 'Somme d\'une série géométrique',
 'Calculer $\\sum_{n \\geq k} q^n$ pour $|q| < 1$',
 `Calculer $S = \\sum_{n=${k}}^{+\\infty} ${qs(p, r)}^n$.`,
 `$S = ${this.frac(num, den)}$`,
-[this.frac(r, r - p), this.frac(r, r + p), this.frac(p, r - p), this.frac(p ** (k + 1) * r, r ** (k + 1) * (r - p)), this.frac(-num, den)].map((x) => `$S = ${x}$`),
+[
+[this.frac(r, r - p), `C'est la somme prise à partir de $n = 0$. Ici, le premier indice est $${k}$.`],
+[this.frac(r, r + p), "C'est la valeur de $\\frac{1}{1 + q}$. Vérifie le signe au dénominateur, et le premier terme de la somme."],
+[this.frac(p, r - p), `C'est la somme prise à partir de $n = 1$. Ici, le premier indice est $${k}$.`],
+[this.frac(p ** (k + 1) * r, r ** (k + 1) * (r - p)), `Le premier terme de cette somme serait $q^{${k + 1}}$. Quel est le premier terme de $S$ ?`],
+[this.frac(-num, den), "Vérifie le signe de $1 - q$ : avec $|q| < 1$, il est toujours positif."]
+].map(([x, m]) => [`$S = ${x}$`, m]),
 'La raison $q$ de cette série géométrique vérifie $|q| < 1$ : elle converge.',
 '$\\sum_{n=k}^{+\\infty} q^n = \\frac{q^k}{1 - q}$.',
 `$S = \\frac{${k === 0 ? '1' : k === 1 ? qs(p, r) : `${qs(p, r)}^{${k}}`}}{1 - ${qs(p, r)}} = \\frac{${this.frac(p ** k, r ** k)}}{${this.frac(r - p, r)}} = ${this.frac(num, den)}$.`
@@ -33,7 +39,7 @@ const numer = a === 0 ? '1' : this.pow('n', a);
 const eq = d === 0 ? '1' : `\\frac{1}{${this.pow('n', d)}}`;
 const S = {
 conv: `Converge : $u_n \\sim ${eq}$, série de Riemann d'exposant $> 1$`,
-div: `Diverge : $u_n \\sim ${eq}$, série de Riemann d'exposant $\\leq 1$`,
+div: d === 0 ? 'Converge car la suite $(u_n)$ a une limite finie' : `Diverge : $u_n \\sim ${eq}$, série de Riemann d'exposant $\\leq 1$`,
 gross: 'Diverge grossièrement : $u_n$ ne tend pas vers $0$',
 fake: 'Converge car $u_n \\to 0$'
 };
@@ -41,7 +47,12 @@ const kind = d >= 2 ? 'conv' : d === 1 ? 'div' : 'gross';
 return this.makeMcq('L2-SER', 2, 'Nature d\'une série à termes positifs',
 'Comparer à une série de Riemann par équivalent',
 `Quelle est la nature de la série $\\sum_{n \\geq 1} u_n$ avec $u_n = \\frac{${numer}}{${this.pow('n', b)} + ${c}}$ ?`,
-S[kind], Object.keys(S).filter((k) => k !== kind).map((k) => S[k]),
+S[kind], Object.keys(S).filter((k) => k !== kind).map((k) => [S[k], {
+conv: d === 0 ? 'Avec cet équivalent, le terme général ne tend pas vers $0$ : la série peut-elle converger ?' : 'L\'équivalent est juste. Quel est l\'exposant de $n$ ? Le comparer avec $1$.',
+div: d === 0 ? 'Une limite finie de $(u_n)$ ne suffit pas pour la série : combien doit valoir cette limite ?' : 'L\'équivalent est juste. Quel est l\'exposant de $n$ ? Le comparer avec $1$.',
+gross: 'Le degré du dénominateur dépasse celui du numérateur : quelle est la limite de $u_n$ ?',
+fake: d === 0 ? 'Calculer la limite de $u_n$ : est-ce bien $0$ ? Et même un terme général qui tend vers $0$ ne suffirait pas.' : 'Un terme général qui tend vers $0$ ne suffit pas : la série de terme général $\\frac{1}{n}$ diverge.'
+}[k]]),
 'Cherche un équivalent simple de $u_n$ quand $n \\to +\\infty$.',
 '$\\sum \\frac{1}{n^{\\alpha}}$ converge si et seulement si $\\alpha > 1$ (et les séries à termes positifs équivalents ont même nature).',
 d === 0
@@ -99,7 +110,7 @@ return this.makeMcq('L2-SER', 1, 'Série télescopique simple',
 'Calculer la somme d\'une série télescopique',
 `Calculer $S = \\sum_{n=${p}}^{+\\infty} \\left(${term}\\right)$.`,
 `$S = ${this.frac(a, p + b)}$`,
-[this.frac(a, p + b + 1), String(a), this.frac(a, p + b - 1 || 1), '0', this.frac(-a, p + b)].map((x) => `$S = ${x}$`),
+[[this.frac(a, p + b + 1), 'C\'est le second terme de la première différence : il se simplifie avec la différence suivante.'], [String(a), 'Le numérateur est juste, mais à l\'indice de départ, le dénominateur n\'est pas égal à $1$.'], [this.frac(a, p + b - 1 || 1), 'L\'indice est décalé d\'une unité : que vaut le premier dénominateur pour l\'indice de départ de la somme ?'], ['0', 'Le terme général tend vers $0$, mais pas la somme : tous ses termes sont strictement positifs.'], [this.frac(-a, p + b), 'Tous les termes de la série sont strictement positifs : la somme ne peut pas être négative.']].map(([x, m]) => [`$S = ${x}$`, m]),
 `Les sommes partielles se simplifient : écris $S_N$ pour quelques valeurs de $N$.`,
 'Pour une série télescopique $\\sum (u_n - u_{n+1})$ avec $u_n \\to 0$, la somme vaut le premier terme $u_{n_0}$.',
 `Avec $u_n = \\frac{${a}}{n + ${b}}$ (qui tend vers $0$) : $S_N = \\sum_{n=${p}}^{N} (u_n - u_{n+1}) = u_{${p}} - u_{N+1} \\to u_{${p}}$, donc $S = ${this.frac(a, p + b)}$.`.replace(/n \+ 0/g, 'n')
@@ -116,7 +127,7 @@ return this.makeMcq('L2-SER', 1, 'Règle de d\'Alembert',
 'Calculer la limite du rapport $\\frac{u_{n+1}}{u_n}$',
 `Soit $u_n = ${this.pow('n', k)} \\left(${this.frac(c, d)}\\right)^n$. Calculer $\\ell = \\lim_{n \\to +\\infty} \\frac{u_{n+1}}{u_n}$.`,
 `$\\ell = ${L}$`,
-[this.frac(d, c), '1', '0', this.frac(c * (k + 1), d)].map((x) => `$\\ell = ${x}$`),
+[[this.frac(d, c), 'Le quotient est inversé : dans $\\frac{u_{n+1}}{u_n}$, c\'est le terme suivant qui est au numérateur.'], ['1', `C'est la limite du seul facteur polynomial $${k === 1 ? '\\frac{n + 1}{n}' : `\\left(\\frac{n + 1}{n}\\right)^${k}`}$ : le facteur géométrique a été oublié.`], ['0', 'On cherche la limite d\'un quotient, pas celle de $u_n$ : d\'un terme au suivant, par quoi le facteur géométrique est-il multiplié ?'], [this.frac(c * (k + 1), d), 'Quand $n$ devient grand, $\\frac{n + 1}{n}$ s\'approche de $1$ : une puissance de ce quotient ne fait pas apparaître un nouveau facteur.']].map(([x, m]) => [`$\\ell = ${x}$`, m]),
 `Écris $\\frac{u_{n+1}}{u_n}$ en séparant le facteur polynomial et le facteur géométrique.`,
 '$\\left(\\frac{n + 1}{n}\\right)^k \\to 1$ quand $n \\to +\\infty$.',
 `$\\frac{u_{n+1}}{u_n} = \\left(\\frac{n + 1}{n}\\right)^{${k}} \\times ${this.frac(c, d)} \\to ${L}$. Comme $\\ell ${c < d ? '< 1' : '> 1'}$, la série $\\sum u_n$ ${c < d ? 'converge' : 'diverge'} (règle de d'Alembert).`.replace('^{1}', '')
@@ -127,7 +138,7 @@ return this.makeMcq('L2-SER', 1, 'Règle de d\'Alembert',
 'Calculer la limite du rapport $\\frac{u_{n+1}}{u_n}$',
 `Soit $u_n = \\frac{${this.pow(String(c), 'n')}}{${k === 1 ? 'n!' : '(2n)!'}}$. Calculer $\\ell = \\lim_{n \\to +\\infty} \\frac{u_{n+1}}{u_n}$.`,
 '$\\ell = 0$',
-[String(c), '1', this.frac(1, c), this.frac(c, 2)].map((x) => `$\\ell = ${x}$`),
+[[String(c), 'C\'est le facteur apporté par la puissance. La factorielle du dénominateur change elle aussi d\'un terme au suivant.'], ['1', 'Une limite égale à $1$ demanderait que la puissance et la factorielle se compensent : simplifier d\'abord le quotient des factorielles.'], [this.frac(1, c), 'Le quotient des puissances est inversé, et la factorielle du dénominateur a été oubliée.'], [this.frac(c, 2), 'Le quotient des factorielles ne tend pas vers une constante non nulle : l\'écrire en fonction de $n$, puis faire tendre $n$ vers $+\\infty$.']].map(([x, m]) => [`$\\ell = ${x}$`, m]),
 `Simplifie $\\frac{${k === 1 ? '(n + 1)!' : '(2n + 2)!'}}{${k === 1 ? 'n!' : '(2n)!'}}$.`,
 'Le numérosur reste constant alors que le dénominateur tend vers $+\\infty$.'.replace('numérosur', 'numérateur'),
 `$\\frac{u_{n+1}}{u_n} = \\frac{${c}}{${k === 1 ? 'n + 1' : '(2n + 1)(2n + 2)'}} \\to 0 < 1$ : la série $\\sum u_n$ converge (règle de d'Alembert).`
@@ -141,7 +152,7 @@ return this._L23_mcq('L2-SER', 2, 'Série alternée : majoration du reste',
 'Appliquer le critère spécial des séries alternées',
 `Soit $S = \\sum_{n=0}^{+\\infty} \\frac{(-1)^n}{${den}${b === 0 ? ' + 1' : ''}}$ et $R_{${N}} = \\sum_{n=${N + 1}}^{+\\infty} \\frac{(-1)^n}{${den}${b === 0 ? ' + 1' : ''}}$ son reste d'ordre $${N}$. Donner le majorant de $|R_{${N}}|$ fourni par le critère spécial des séries alternées.`,
 `$|R_{${N}}| \\leq ${this.frac(1, nxt + (b === 0 ? 1 : 0))}$`,
-[this.frac(1, a * N + b + (b === 0 ? 1 : 0)), this.frac(1, a * (N + 2) + b + (b === 0 ? 1 : 0)), this.frac(1, N + 1), this.frac(2, nxt + (b === 0 ? 1 : 0))].map((x) => `$|R_{${N}}| \\leq ${x}$`),
+[[this.frac(1, a * N + b + (b === 0 ? 1 : 0)), 'C\'est la valeur absolue du dernier terme de la somme partielle : le reste commence au terme suivant.'], [this.frac(1, a * (N + 2) + b + (b === 0 ? 1 : 0)), 'C\'est la valeur absolue du deuxième terme du reste : le critère fait intervenir le premier terme négligé.'], [this.frac(1, N + 1), 'Ce dénominateur est l\'indice du premier terme négligé : il faut le remplacer dans l\'expression complète du terme général.'], [this.frac(2, nxt + (b === 0 ? 1 : 0)), 'Le facteur $2$ est de trop : les termes du reste se compensent en partie, un seul terme suffit à le majorer.']].map(([x, m]) => [`$|R_{${N}}| \\leq ${x}$`, m]),
 'La suite $\\left(\\frac{1}{an + b}\\right)$ est décroissante et tend vers $0$ : le critère spécial s\'applique.',
 'Le reste est majoré en valeur absolue par la valeur absolue de son premier terme.',
 `Le premier terme du reste est obtenu pour $n = ${N + 1}$ : $|R_{${N}}| \\leq \\frac{1}{${a === 1 ? '' : a + ' \\times '}${N + 1}${b === 0 ? ' + 1' : ` + ${b}`}} = ${this.frac(1, nxt + (b === 0 ? 1 : 0))}$, et $R_{${N}}$ est du signe de $(-1)^{${N + 1}}$.`,
@@ -186,7 +197,7 @@ return this.makeMcq('L2-SER', 3, 'Série alternée : rang garantissant une préc
 'Utiliser la majoration du reste d\'une série alternée',
 `Soit $S = \\sum_{n=0}^{+\\infty} \\frac{(-1)^n}{${this.poly([[a, 'n'], [b, '']])}}$ et $S_N$ sa somme partielle d'indice $N$. Quel est le plus petit entier $N$ pour lequel le critère spécial des séries alternées garantit $|S - S_N| \\leq ${this.frac(1, M)}$ ?`,
 `$N = ${N}$`,
-[N + 1, N - 1, M, Math.ceil(M / a)].filter((x) => x >= 0 && x !== N).map((x) => `$N = ${x}$`),
+[[N + 1, 'Cette valeur convient, mais ce n\'est pas la plus petite : le premier terme négligé est celui d\'indice $N + 1$, et non $N$.'], [N - 1, 'Pour cette valeur, le premier terme négligé est encore plus grand que la précision demandée.'], [M, 'C\'est l\'inverse de la précision : le dénominateur du premier terme négligé n\'est pas $N$ lui-même.'], [Math.ceil(M / a), 'La constante du dénominateur et le décalage d\'indice sont oubliés : le premier terme négligé est celui d\'indice $N + 1$.']].filter(([x]) => x >= 0 && x !== N).map(([x, m]) => [`$N = ${x}$`, m]),
 '$|S - S_N| = |R_N|$ est majoré par le premier terme négligé.',
 `Cherche le plus petit $N$ tel que $\\frac{1}{${this.poly([[a, '(N + 1)'], [b, '']])}} \\leq ${this.frac(1, M)}$.`,
 `$|R_N| \\leq \\frac{1}{${this.poly([[a, '(N + 1)'], [b, '']])}}$, qui est $\\leq ${this.frac(1, M)}$ si et seulement si $${this.poly([[a, '(N + 1)'], [b, '']])} \\geq ${M}$, soit $N \\geq ${this.frac(M - b, a)} - 1$. Le plus petit entier convenable est $N = ${N}$.`
@@ -282,7 +293,7 @@ const b = pick(banque);
 return qcm({
 title: 'Hypothèse manquante', skill: 'Repérer l\'hypothèse dont dépend un théorème',
 statement: `**On sait :** ${b.s}\n\n**On voudrait conclure :** ${b.c}\n\nIl manque une hypothèse. **Laquelle permet de conclure ?**`,
-options: b.h, hint1: indice, hint2: b.i || indice2, solution: `L'hypothèse à ajouter est : ${b.h[0]}\n\n${b.p}`
+options: b.h, explanations: b.f && ['', ...b.f], hint1: indice, hint2: b.i || indice2, solution: `L'hypothèse à ajouter est : ${b.h[0]}\n\n${b.p}`
 });
 };
 const INK = 'var(--text-main, #0f172a)', SOFT = 'var(--text-muted, #64748b)', BLUE = 'var(--fig-bleu, #2563eb)', RED = 'var(--fig-rouge, #dc2626)';
@@ -567,22 +578,52 @@ correction: r`La suite $\left(\frac{1}{n + ${k}}\right)$ décroît vers $0$ : d'
 return G._errorQuestion(Object.assign({ sujet: 'nature d\'une série', competence: 'Vérifier les hypothèses d\'un critère', indice: 'Pour chaque théorème utilisé, récite ses hypothèses et vérifie-les une par une.', indice2: 'Une conclusion juste peut reposer sur un argument faux : c\'est l\'argument qu\'il faut contrôler.' }, spec), 'L2-SER', 3);
 };
 const serManque = () => manque([
-{ s: r`$u_n \sim v_n$ et $\sum v_n$ converge.`, c: r`$\sum u_n$ converge.`, h: [r`$v_n$ garde un signe constant à partir d'un certain rang.`, r`$v_n \to 0$.`, r`La suite $(u_n)$ est bornée.`, r`$u_n \neq 0$ pour tout $n$.`], p: r`Le critère d'équivalence compare des séries de signe constant.
+{ s: r`$u_n \sim v_n$ et $\sum v_n$ converge.`, c: r`$\sum u_n$ converge.`, h: [r`$v_n$ garde un signe constant à partir d'un certain rang.`, r`$v_n \to 0$.`, r`La suite $(u_n)$ est bornée.`, r`$u_n \neq 0$ pour tout $n$.`],
+f: [
+r`C'est déjà vrai, puisque $\sum v_n$ converge : cela n'apporte rien.`,
+r`$v_n \to 0$ et $u_n \sim v_n$, donc $u_n \to 0$ : la suite est déjà bornée, cela n'apporte rien.`,
+r`Pour $n \ge 2$, $u_n = \frac{(-1)^n}{\sqrt{n}} + \frac{1}{n}$ n'est jamais nul et $u_n \sim \frac{(-1)^n}{\sqrt{n}}$, mais $\sum u_n$ diverge.`
+], p: r`Le critère d'équivalence compare des séries de signe constant.
 
 Les autres hypothèses ne suffisent pas : pour $n \ge 2$, $v_n = \frac{(-1)^n}{\sqrt{n}}$ et $u_n = \frac{(-1)^n}{\sqrt{n}} + \frac{1}{n}$ les vérifient toutes. Pourtant, $\sum v_n$ converge et $\sum u_n$ diverge.` },
-{ s: r`$a_n \ge 0$ pour tout $n$ et $a_n \to 0$.`, c: r`$\sum (-1)^n a_n$ converge.`, h: [r`La suite $(a_n)$ est décroissante.`, r`La suite $(a_n)$ est bornée.`, r`$a_n \sim \frac{1}{\sqrt{n}}$.`, r`$a_n \le \frac{2}{\sqrt{n}}$ pour tout $n \ge 1$.`], p: r`C'est le critère spécial des séries alternées : décroissance et limite nulle.
+{ s: r`$a_n \ge 0$ pour tout $n$ et $a_n \to 0$.`, c: r`$\sum (-1)^n a_n$ converge.`, h: [r`La suite $(a_n)$ est décroissante.`, r`La suite $(a_n)$ est bornée.`, r`$a_n \sim \frac{1}{\sqrt{n}}$.`, r`$a_n \le \frac{2}{\sqrt{n}}$ pour tout $n \ge 1$.`],
+f: [
+r`Une suite qui tend vers $0$ est déjà bornée : cela n'apporte rien.`,
+r`Un équivalent ne donne pas les variations : $a_n = \frac{1}{\sqrt{n}} + \frac{(-1)^n}{n}$ a cet équivalent, et $\sum (-1)^na_n$ diverge.`,
+r`Une majoration ne donne pas les variations : $a_n = \frac{1}{\sqrt{n}} + \frac{(-1)^n}{n}$ la vérifie, et $\sum (-1)^na_n$ diverge.`
+], p: r`C'est le critère spécial des séries alternées : décroissance et limite nulle.
 
 Les autres hypothèses ne suffisent pas : $a_n = \frac{1}{\sqrt{n}} + \frac{(-1)^n}{n}$ les vérifie toutes, mais $\sum (-1)^n a_n = \sum \left(\frac{(-1)^n}{\sqrt{n}} + \frac{1}{n}\right)$ diverge.` },
-{ s: r`$u_n > 0$ et $\frac{u_{n+1}}{u_n} < 1$ pour tout $n$.`, c: r`$\sum u_n$ converge.`, h: [r`Il existe $q < 1$ tel que $\frac{u_{n+1}}{u_n} \le q$ pour tout $n$.`, r`La suite $(u_n)$ est décroissante.`, r`$u_n \to 0$.`, r`$\frac{u_{n+1}}{u_n}$ a une limite finie.`], p: r`Avec un tel $q$, on a $u_n \le u_0\,q^n$ : on compare à une série géométrique convergente.
+{ s: r`$u_n > 0$ et $\frac{u_{n+1}}{u_n} < 1$ pour tout $n$.`, c: r`$\sum u_n$ converge.`, h: [r`Il existe $q < 1$ tel que $\frac{u_{n+1}}{u_n} \le q$ pour tout $n$.`, r`La suite $(u_n)$ est décroissante.`, r`$u_n \to 0$.`, r`$\frac{u_{n+1}}{u_n}$ a une limite finie.`],
+f: [
+r`C'est déjà vrai, puisque le quotient est inférieur à $1$ et $u_n > 0$ : cela n'apporte rien.`,
+r`C'est nécessaire, mais pas suffisant : $\frac{1}{n + 1}$ tend vers $0$ et sa série diverge.`,
+r`Cette limite peut être égale à $1$ : pour $u_n = \frac{1}{n + 1}$, le quotient tend vers $1$ et la série diverge.`
+], p: r`Avec un tel $q$, on a $u_n \le u_0\,q^n$ : on compare à une série géométrique convergente.
 
 Les autres hypothèses ne suffisent pas : $u_n = \frac{1}{n + 1}$ les vérifie toutes, et sa série diverge. Le quotient reste sous $1$, mais il s'en approche autant qu'on veut.` },
-{ s: r`$f$ est continue et positive sur $[1 ; +\infty[$, et $\int_1^{+\infty} f(t)\, dt$ converge.`, c: r`$\sum f(n)$ converge.`, h: [r`$f$ est décroissante.`, r`$f$ est bornée.`, r`$f(n) \to 0$ quand l'entier $n$ tend vers $+\infty$.`, r`$f$ est de classe $\mathcal{C}^1$.`], p: r`La comparaison série-intégrale demande une fonction **décroissante** : c'est ce qui permet d'encadrer $f(n)$ par deux intégrales.
+{ s: r`$f$ est continue et positive sur $[1 ; +\infty[$, et $\int_1^{+\infty} f(t)\, dt$ converge.`, c: r`$\sum f(n)$ converge.`, h: [r`$f$ est décroissante.`, r`$f$ est bornée.`, r`$f(n) \to 0$ quand l'entier $n$ tend vers $+\infty$.`, r`$f$ est de classe $\mathcal{C}^1$.`],
+f: [
+r`Une fonction bornée peut avoir des pics de plus en plus étroits autour des entiers : l'intégrale converge, et $\sum f(n)$ diverge.`,
+r`Avec $f(n) = \frac{1}{n}$ et des pics très étroits autour des entiers, $f(n) \to 0$, l'intégrale converge et $\sum f(n)$ diverge.`,
+r`Des pics étroits peuvent être lisses : la régularité de $f$ ne relie pas $f(n)$ à l'aire sous la courbe.`
+], p: r`La comparaison série-intégrale demande une fonction **décroissante** : c'est ce qui permet d'encadrer $f(n)$ par deux intégrales.
 
 Les autres hypothèses ne suffisent pas. On prend une fonction nulle, sauf un pic lisse autour de chaque entier $n$, de hauteur $\frac{1}{n}$ et de largeur $\frac{1}{2^n}$. Son intégrale converge, mais $\sum f(n) = \sum \frac{1}{n}$ diverge.` },
-{ s: r`$\sum u_n$ et $\sum v_n$ sont deux séries réelles convergentes.`, c: r`$\sum u_n v_n$ converge.`, h: [r`$u_n \ge 0$ et $v_n \ge 0$ pour tout $n$.`, r`$u_n \to 0$ et $v_n \to 0$.`, r`$|u_n| \le 1$ et $|v_n| \le 1$ pour tout $n$.`, r`$u_n = v_n$ pour tout $n$.`], p: r`Si les termes sont positifs, $v_n \le 1$ à partir d'un certain rang (car $v_n \to 0$), donc $0 \le u_n v_n \le u_n$ : on conclut par comparaison.
+{ s: r`$\sum u_n$ et $\sum v_n$ sont deux séries réelles convergentes.`, c: r`$\sum u_n v_n$ converge.`, h: [r`$u_n \ge 0$ et $v_n \ge 0$ pour tout $n$.`, r`$u_n \to 0$ et $v_n \to 0$.`, r`$|u_n| \le 1$ et $|v_n| \le 1$ pour tout $n$.`, r`$u_n = v_n$ pour tout $n$.`],
+f: [
+r`C'est déjà vrai, puisque les deux séries convergent : cela n'apporte rien.`,
+r`Avec $u_n = v_n = \frac{(-1)^n}{\sqrt{n}}$, les termes sont bien entre $-1$ et $1$, mais $\sum u_nv_n = \sum \frac{1}{n}$.`,
+r`Avec $u_n = v_n = \frac{(-1)^n}{\sqrt{n}}$, $\sum u_n$ converge, mais $\sum u_n^2 = \sum \frac{1}{n}$ diverge.`
+], p: r`Si les termes sont positifs, $v_n \le 1$ à partir d'un certain rang (car $v_n \to 0$), donc $0 \le u_n v_n \le u_n$ : on conclut par comparaison.
 
 Les autres hypothèses ne suffisent pas : pour $n \ge 1$, $u_n = v_n = \frac{(-1)^n}{\sqrt{n}}$ les vérifient toutes, mais $\sum u_n v_n = \sum \frac{1}{n}$ diverge.` },
-{ s: r`$\sum u_n$ est une série réelle convergente.`, c: r`On peut additionner ses termes dans n'importe quel ordre sans changer la somme.`, h: [r`$\sum |u_n|$ converge.`, r`La suite $(|u_n|)$ est décroissante.`, r`Les sommes partielles sont bornées.`, r`$u_n \to 0$.`], p: r`La convergence absolue rend la famille $(u_n)$ sommable : l'ordre n'a plus d'importance.
+{ s: r`$\sum u_n$ est une série réelle convergente.`, c: r`On peut additionner ses termes dans n'importe quel ordre sans changer la somme.`, h: [r`$\sum |u_n|$ converge.`, r`La suite $(|u_n|)$ est décroissante.`, r`Les sommes partielles sont bornées.`, r`$u_n \to 0$.`],
+f: [
+r`$\sum \frac{(-1)^{n-1}}{n}$ a des termes décroissants en valeur absolue, et changer l'ordre peut pourtant changer sa somme.`,
+r`Les sommes partielles d'une série convergente sont toujours bornées : cela n'apporte rien.`,
+r`Le terme général d'une série convergente tend toujours vers $0$ : cela n'apporte rien.`
+], p: r`La convergence absolue rend la famille $(u_n)$ sommable : l'ordre n'a plus d'importance.
 
 Les autres hypothèses ne suffisent pas : la série $\sum \frac{(-1)^{n-1}}{n}$ les vérifie toutes, et on peut changer sa somme en changeant l'ordre de ses termes.` }
 ], 'Quel théorème donne cette conclusion ? Récite ses hypothèses et compare avec ce qu\'on sait.', r`Élimine les hypothèses déjà vraies. Pense ensuite aux contre-exemples habituels : $\frac{1}{n}$ et $\frac{(-1)^n}{\sqrt{n}}$.`);
@@ -762,4 +803,4 @@ return svg(P.w, P.h, label, P.body + aire(M) + trace(M.concat([M[0]])) + M.map((
 };
 const somme = (l) => l.reduce((a, b) => a + b, 0);
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["L2-SER"] = "4ca99f";
+(window.MathsChapitres = window.MathsChapitres || {})["L2-SER"] = "9b4ae3";

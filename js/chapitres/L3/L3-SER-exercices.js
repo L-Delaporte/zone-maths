@@ -26,7 +26,7 @@ return this.makeMcq(C, 1, 'Rayon de convergence par la règle de d\'Alembert',
 'Calculer un rayon de convergence',
 `Quel est le rayon de convergence $R$ de la série entière $\\sum_{n \\geq 1} ${coef}\\, z^n$ ?`,
 `$R = ${R}$`,
-[ell && ell !== R ? `$R = ${ell}$` : `$R = ${a}$`, `$R = ${this.frac(1, a)}$`, '$R = 1$', '$R = +\\infty$', '$R = 0$', `$R = ${a * a}$`],
+[[ell && ell !== R ? ell : String(a), ell && 'C\'est la limite $\\ell$ du rapport $\\left|\\frac{a_{n+1}}{a_n}\\right|$ : le rayon de convergence en est l\'inverse.'], [this.frac(1, a), ell && `Le facteur $${a}^n$ est pris en compte, mais pas l'autre puissance $n$-ième du coefficient.`], ['1', 'Ce serait le rayon si les coefficients ne contenaient que des puissances de $n$ : ici, un autre facteur l\'emporte.'], ['+\\infty', 'Un rayon infini suppose que le rapport $\\left|\\frac{a_{n+1}}{a_n}\\right|$ tende vers $0$ : calculer sa limite.'], ['0', 'Un rayon nul suppose que le rapport $\\left|\\frac{a_{n+1}}{a_n}\\right|$ tende vers $+\\infty$ : calculer sa limite.'], [String(a * a), ell && `D'un coefficient au suivant, $${a}$ n'apparaît qu'une fois de plus : d'où viendrait son carré ?`]].map(([v, m]) => [`$R = ${v}$`, m || 'Une factorielle figure dans le coefficient : le rapport $\\left|\\frac{a_{n+1}}{a_n}\\right|$ a-t-il alors une limite finie et non nulle ?']),
 'Règle de d\'Alembert : si $\\left|\\frac{a_{n+1}}{a_n}\\right| \\to \\ell$, alors $R = \\frac{1}{\\ell}$ (rayon infini si le rapport tend vers $0$, nul s\'il tend vers l\'infini).',
 'Les facteurs polynomiaux en $n$ ne modifient pas le rayon. Compare ce qui reste : puissances $n$-ièmes et factorielle.',
 `${fam === 2 ? 'Le rapport $\\left|\\frac{a_{n+1}}{a_n}\\right|$ tend vers $0$ (la factorielle du dénominateur l\'emporte)' : fam === 5 ? 'Le rapport $\\left|\\frac{a_{n+1}}{a_n}\\right|$ tend vers $+\\infty$ (la factorielle du numérateur l\'emporte)' : `Le rapport $\\left|\\frac{a_{n+1}}{a_n}\\right|$ tend vers $${ell}$`}, donc $R = ${R}$.`);
@@ -43,7 +43,7 @@ return this.makeMcq(C, 2, 'Rayon de convergence d\'une série lacunaire',
 'Se ramener à une série géométrique en $z^k$',
 `Quel est le rayon de convergence de la série entière $\\sum_{n \\geq 0} ${coef}$ ?`,
 `$R = ${R}$`,
-[`$R = ${A}$`, `$R = ${this.frac(1, A)}$`, `$R = ${inv ? this.frac(1, m) : m}$`, '$R = 1$', `$R = ${this.frac(1, k)}$`],
+[[A, inv ? `C'est la condition sur $w = z^{${k}}$ : il reste à revenir à $|z|$.` : `Tester $z = 1$ : la série $\\sum ${A}^n$ converge-t-elle ? Le rayon peut-il alors dépasser $1$ ?`], [this.frac(1, A), inv ? `Tester $z = 1$ : la série $\\sum \\frac{1}{${A}^n}$ converge, donc le rayon est au moins égal à $1$.` : `C'est la condition sur $w = z^{${k}}$ : il reste à revenir à $|z|$.`], [inv ? this.frac(1, m) : m, inv ? `Le rayon est inversé. Tester $z = 1$ : la série $\\sum \\frac{1}{${A}^n}$ converge, donc le rayon est au moins égal à $1$.` : `Le rayon est inversé. Tester $z = 1$ : la série $\\sum ${A}^n$ diverge, donc le rayon est au plus égal à $1$.`], ['1', `Ce serait le rayon de $\\sum z^{${k}n}$ : le facteur ${inv ? `$\\frac{1}{${A}^n}$` : `$${A}^n$`} change la condition de convergence.`], [this.frac(1, k), `L'exposant $${k}$ de $z^{${k}n}$ se traduit par une racine ${k === 2 ? 'carrée' : 'cubique'}, pas par une division par $${k}$.`]].map(([v, msg]) => [`$R = ${v}$`, msg]),
 `Pose $w = z^{${k}}$ : la série devient géométrique en $w$.`,
 `Elle converge si et seulement si $|${inv ? `\\frac{z^{${k}}}{${A}}` : `${A}z^{${k}}`}| < 1$.`,
 `La série converge si et seulement si $${inv ? `|z|^{${k}} < ${A}` : `|z|^{${k}} < ${this.frac(1, A)}`}$, c'est-à-dire $|z| < ${R}$ (car $${A} = ${m}^{${k}}$). Donc $R = ${R}$.`);
@@ -57,29 +57,29 @@ let wrong;
 let sol;
 if (fam === 0) {
 S = `\\sum_{n \\geq 0} \\frac{n + 1}{${a}^n}`; ans = this.frac(a * a, (a - 1) ** 2);
-wrong = [this.frac(a, (a - 1) ** 2), this.frac(a, a - 1), this.frac(1, (a - 1) ** 2), this.frac(a * a, a - 1), this.frac(a + 1, a - 1), this.frac(1, a - 1), this.frac(a * a, (a + 1) ** 2)];
+wrong = [[this.frac(a, (a - 1) ** 2), `C'est la somme $\\sum \\frac{n}{${a}^n}$ : le numérateur donné est $n + 1$.`], [this.frac(a, a - 1), `C'est la somme géométrique $\\sum \\frac{1}{${a}^n}$ : le facteur $n + 1$ a été oublié.`], [this.frac(1, (a - 1) ** 2), `Dans $\\frac{1}{(1 - x)^2}$, on a $1 - x = ${this.frac(a - 1, a)}$ : son dénominateur doit être élevé au carré lui aussi.`], [this.frac(a * a, a - 1), 'Dériver $\\frac{1}{1 - x}$ donne un carré au dénominateur : ici, il porte seulement sur le numérateur.'], [a === 2 ? '2\\ln 2' : `${a}\\ln\\left(${this.frac(a, a - 1)}\\right)`, 'C\'est la somme obtenue en divisant par $n + 1$ : pour multiplier par $n + 1$, il faut dériver la série géométrique, pas l\'intégrer.'], [this.frac(1, a - 1), `C'est la somme $\\sum_{n \\geq 1} \\frac{1}{${a}^n}$ : il manque le premier terme et le facteur $n + 1$.`], [this.frac(a * a, (a + 1) ** 2), `C'est la valeur de $\\frac{1}{(1 + x)^2}$, donc d'une somme à signes alternés : ici, tous les termes sont positifs.`]];
 sol = `On dérive $\\sum x^n = \\frac{1}{1 - x}$ : $\\sum_{n \\geq 0} (n + 1)x^n = \\frac{1}{(1 - x)^2}$ pour $|x| < 1$. En $x = ${this.frac(1, a)}$ : $\\frac{1}{(1 - ${this.frac(1, a)})^2} = ${ans}$.`;
 } else if (fam === 1) {
 S = `\\sum_{n \\geq 1} \\frac{n}{${a}^n}`; ans = this.frac(a, (a - 1) ** 2);
-wrong = [this.frac(a * a, (a - 1) ** 2), this.frac(1, a - 1), this.frac(a, a - 1), this.frac(1, (a - 1) ** 2), this.frac(a + 1, (a - 1) ** 2), this.frac(a, (a + 1) ** 2), this.frac(2 * a, (a - 1) ** 2)];
+wrong = [[this.frac(a * a, (a - 1) ** 2), `C'est la somme $\\sum_{n \\geq 0} \\frac{n + 1}{${a}^n}$ : le numérateur donné est $n$.`], [this.frac(1, a - 1), `C'est la somme géométrique $\\sum_{n \\geq 1} \\frac{1}{${a}^n}$ : le facteur $n$ a été oublié.`], [this.frac(a, a - 1), `C'est la somme géométrique $\\sum_{n \\geq 0} \\frac{1}{${a}^n}$ : le facteur $n$ a été oublié.`], [this.frac(1, (a - 1) ** 2), `Avec $x = \\frac{1}{${a}}$, reprendre la simplification de $\\frac{x}{(1 - x)^2}$ : une puissance de $${a}$ a disparu.`], [a === 2 ? '\\ln 2' : `\\ln\\left(${this.frac(a, a - 1)}\\right)`, 'C\'est la somme obtenue en divisant par $n$ : pour multiplier par $n$, il faut dériver la série géométrique, pas l\'intégrer.'], [this.frac(a, (a + 1) ** 2), 'C\'est la valeur de $\\frac{x}{(1 + x)^2}$, donc d\'une somme à signes alternés : ici, tous les termes sont positifs.'], [this.frac(a * (a + 1), (a - 1) ** 3), `C'est la somme $\\sum \\frac{n^2}{${a}^n}$ : une dérivation de trop.`]];
 sol = `On a $\\sum_{n \\geq 1} nx^n = \\frac{x}{(1 - x)^2}$ pour $|x| < 1$. En $x = ${this.frac(1, a)}$ : $${ans}$.`;
 } else if (fam === 2) {
 S = `\\sum_{n \\geq 1} \\frac{1}{n\\, ${a}^n}`; ans = `\\ln\\left(${this.frac(a, a - 1)}\\right)`;
-wrong = [`\\ln(${a})`, `\\ln\\left(${this.frac(a - 1, a)}\\right)`, this.frac(1, a - 1), `e^{${this.frac(1, a)}}`];
+wrong = [...(a === 2 ? [] : [[`\\ln(${a})`, `Dans $-\\ln(1 - x)$ avec $x = \\frac{1}{${a}}$, le nombre $1 - x$ a été remplacé par $x$.`]]), [`\\ln\\left(${this.frac(a - 1, a)}\\right)`, 'Ce logarithme est négatif, alors que tous les termes de la somme sont positifs : un signe a été perdu.'], [this.frac(1, a - 1), `C'est la somme géométrique $\\sum_{n \\geq 1} \\frac{1}{${a}^n}$ : le facteur $\\frac{1}{n}$ a été oublié.`], [`e^{${this.frac(1, a)}}`, 'L\'exponentielle correspond à des coefficients $\\frac{1}{n!}$ : ici, ce sont des $\\frac{1}{n}$.']];
 sol = `On a $\\sum_{n \\geq 1} \\frac{x^n}{n} = -\\ln(1 - x)$ pour $|x| < 1$. En $x = ${this.frac(1, a)}$ : $-\\ln\\left(${this.frac(a - 1, a)}\\right) = ${ans}$.`;
 } else {
 const c = this.randInt(2, 6);
 const alt = Math.random() < 0.5;
 S = alt ? `\\sum_{n \\geq 0} \\frac{(-${c})^n}{n!}` : `\\sum_{n \\geq 0} \\frac{${c}^n}{n!}`;
 ans = `e^{${alt ? '-' : ''}${c}}`;
-wrong = [`e^{${alt ? '' : '-'}${c}}`, `${c}e`, `e^{${c * c}}`, `\\frac{1}{1 ${alt ? '+' : '-'} ${c}}`];
+wrong = [[`e^{${alt ? '' : '-'}${c}}`, alt ? `La série de l'exponentielle est reconnue, mais en quel nombre ? Le signe est à l'intérieur de la puissance $(-${c})^n$.` : 'La série de l\'exponentielle est reconnue, mais tous les termes sont positifs : la somme dépasse son premier terme, $1$.'], [`${c}e`, `C'est la somme $\\sum \\frac{${c}}{n!}$ : ici, le nombre est élevé à la puissance $n$, il ne sort pas en facteur.`], [`e^{${c * c}}`, `La série de l'exponentielle est reconnue, mais $${c * c}$ n'est pas le nombre élevé à la puissance $n$.`], [`\\frac{1}{1 ${alt ? '+' : '-'} ${c}}`, 'C\'est la formule de la série géométrique, qui diverge ici : la factorielle du dénominateur a été oubliée.']];
 sol = `C'est la série exponentielle $\\sum \\frac{x^n}{n!} = e^x$ (rayon infini) évaluée en $x = ${alt ? '-' : ''}${c}$ : la somme vaut $${ans}$.`;
 }
 return this.makeMcq(C, 3, 'Calcul de la somme d\'une série par les séries entières',
 'Dériver ou intégrer terme à terme une série entière usuelle',
 `Calculer la somme $S = ${S}$.`,
 `$S = ${ans}$`,
-wrong.map((w) => `$S = ${w}$`),
+wrong.map(([w, m]) => [`$S = ${w}$`, m]),
 'Reconnais une série entière usuelle évaluée en un point de son disque de convergence.',
 'On peut dériver ou intégrer terme à terme à l\'intérieur du disque de convergence.',
 sol);
@@ -124,7 +124,7 @@ return this.makeMcq('L3-SER', 1, 'Rayon de convergence (Cauchy-Hadamard)',
 'Calculer $R = 1/\\limsup |a_n|^{1/n}$',
 `Déterminer le rayon de convergence de la série entière $\\sum_{n \\geq 1} ${k === 0 ? '' : this.pow('n', k) + ' '}${base} z^n$.`,
 `$R = ${R}$`,
-[this.frac(p, q), '1', this.frac(q, p * (k + 1)), String(q)].filter((x) => x !== R).map((x) => `$R = ${x}$`),
+[[this.frac(p, q), 'C\'est la limite de $|a_n|^{1/n}$ : la formule de Cauchy-Hadamard en prend l\'inverse.'], ['1', 'Ce serait le rayon si $|a_n|^{1/n}$ tendait vers $1$ : le facteur géométrique de $a_n$ change cette limite.'], [this.frac(q, p * (k + 1)), 'Le facteur polynomial ne modifie pas le rayon : sa racine $n$-ième tend vers $1$.'], [String(q), 'Seul le dénominateur de la raison est pris en compte : son numérateur intervient aussi.'], [q === 1 || p === 1 ? '+\\infty' : null, 'Le rayon ne serait infini que si $|a_n|^{1/n}$ tendait vers $0$.'], [q === 1 || p === 1 ? '0' : null, 'Le rayon ne serait nul que si la suite $\\left(|a_n|^{1/n}\\right)$ n\'était pas bornée.']].filter(([x]) => x !== null && x !== R).map(([x, m]) => [`$R = ${x}$`, m]),
 `Applique la formule de Cauchy-Hadamard : $R = \\frac{1}{\\limsup |a_n|^{1/n}}$, avec ici $a_n = ${k === 0 ? '' : this.pow('n', k) + ' '}${base}$.`,
 k === 0
 ? `Ici $|a_n|^{1/n} = ${this.frac(p, q)}$ pour tout $n \\geq 1$ : il reste à en prendre l'inverse.`
@@ -581,4 +581,4 @@ return tire(tier, {
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["L3-SER"] = "134da7";
+(window.MathsChapitres = window.MathsChapitres || {})["L3-SER"] = "5b0c22";

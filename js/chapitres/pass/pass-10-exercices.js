@@ -502,4 +502,4 @@ return tire(tier, { 1: [c0, clair1, biodispo], 2: [jugerPK, aucCl, lirePK], 3: [
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["pass-10"] = "ce0cfe";
+(window.MathsChapitres = window.MathsChapitres || {})["pass-10"] = "b33a1a";

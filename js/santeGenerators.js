@@ -48,9 +48,12 @@
         const val = down ? v : rd(v * f);
         const res = down ? rd(v * f) : v;
         const [from, to] = down ? [big, small] : [small, big];
+        const facteur = (g) => (g === 1 ? `Le nombre n'a pas changé, alors que $1\\ \\mathrm{${big}}$ et $1\\ \\mathrm{${small}}$ ne sont pas la même quantité.`
+          : `On a ${down ? 'multiplié' : 'divisé'} par $${g}$. Combien y a-t-il de $\\mathrm{${small}}$ dans $1\\ \\mathrm{${big}}$ ?`);
         return Q(id, t, 'Conversion d\'unités', 'Convertir des unités de masse et de volume',
           `Convertir $${D(val)}\\ \\mathrm{${from}}$ en $\\mathrm{${to}}$.`,
-          `$${D(res)}$`, [`$${D(down ? res / 100 : res * 100)}$`, `$${D(down ? res / 10 : res * 10)}$`, `$${D(down ? v / f : val * f)}$`],
+          `$${D(res)}$`, [[`$${D(down ? res / 100 : res * 100)}$`, facteur(f / 100)], [`$${D(down ? res / 10 : res * 10)}$`, facteur(f / 10)],
+            [`$${D(down ? v / f : val * f, 6)}$`, `On a ${down ? 'divisé' : 'multiplié'}. L'unité demandée est plus ${down ? 'petite' : 'grande'} : pour une même quantité, le nombre doit-il augmenter ou diminuer ?`]],
           `$1\\ \\mathrm{${big}} = ${f}\\ \\mathrm{${small}}$.`,
           down ? `Passer à l'unité plus petite : on multiplie par $${f}$.` : `Passer à l'unité plus grande : on divise par $${f}$.`,
           `$${D(val)}\\ \\mathrm{${from}} = ${D(val)} ${down ? '\\times' : '\\div'} ${f} = ${D(res)}\\ \\mathrm{${to}}$.`,
@@ -118,7 +121,9 @@
         const dose = dk * m;
         return Q(id, t, 'Posologie', 'Calculer une dose à partir d\'une posologie en mg/kg',
           `La posologie d'un médicament est de $${dk}\\ \\mathrm{mg/kg}$ par prise. Quelle dose, en $\\mathrm{mg}$, faut-il administrer à un patient de $${m}\\ \\mathrm{kg}$ ?`,
-          `$${dose}$`, [`$${dk + m}$`, `$${D(m / dk)}$`, `$${dose * 10}$`],
+          `$${dose}$`, [[`$${dk + m}$`, `La posologie et la masse ont été additionnées. Or $${dk}\\ \\mathrm{mg/kg}$ signifie $${dk}\\ \\mathrm{mg}$ pour **chaque** kilogramme.`],
+            [`$${D(m / dk)}$`, 'La masse a été divisée par la posologie. Quand la posologie prescrite augmente, la dose doit-elle augmenter ou diminuer ?'],
+            [`$${dose * 10}$`, 'Il y a un facteur $10$ de trop. Refaire le calcul en contrôlant le nombre de zéros : l\'erreur serait grave pour le patient.']],
           'La dose est proportionnelle à la masse du patient.',
           `Multiplier la posologie par la masse : $${dk} \\times ${m}$.`,
           `Dose $= ${dk}\\ \\mathrm{mg/kg} \\times ${m}\\ \\mathrm{kg} = ${dose}\\ \\mathrm{mg}$.`, String(dose), 'Saisir le nombre seul, en mg.');
@@ -129,7 +134,9 @@
         return Q(id, t, 'Volume à prélever', 'Calculer un volume à prélever à partir d\'une concentration',
           `Une solution injectable contient $${c}\\ \\mathrm{mg}$ de principe actif par $\\mathrm{mL}$. Quel volume, en $\\mathrm{mL}$, faut-il prélever pour administrer $${D(dose)}\\ \\mathrm{mg}$ ?`,
           // Distracteurs : concentration divisée par la dose (inversion), décalages d'un facteur 10 (conversion)
-          `$${D(V)}$`, [`$${D(rd(c / dose, 2), 2)}$`, `$${D(V * 10)}$`, `$${D(V / 10)}$`],
+          `$${D(V)}$`, [[`$${D(rd(c / dose, 2), 2)}$`, 'Le quotient est inversé : c\'est la concentration divisée par la dose. Contrôler : combien de mg y a-t-il dans ce volume ?'],
+            [`$${D(V * 10)}$`, 'Contrôler en multipliant par la concentration : ce volume contient dix fois la dose prescrite.'],
+            [`$${D(V / 10)}$`, 'Contrôler en multipliant par la concentration : ce volume ne contient qu\'un dixième de la dose prescrite.']],
           'Volume $= \\dfrac{\\text{dose}}{\\text{concentration}}$.',
           `$V = \\dfrac{${D(dose)}}{${c}}$.`,
           `$V = \\dfrac{${D(dose)}\\ \\mathrm{mg}}{${c}\\ \\mathrm{mg/mL}} = ${D(V)}\\ \\mathrm{mL}$.`, inp(V), 'Saisir le nombre seul, en mL.');
@@ -140,12 +147,15 @@
         const C2 = pick([0.5, 1, 2, 4, 5]), C1 = C2 * f;
         const V2 = pick([50, 100, 200, 250, 500]);
         const V1 = rd(V2 / f);
-        return Q(id, t, 'Dilution', 'Utiliser la conservation de la quantité de soluté : $C_1V_1 = C_2V_2$',
+        return replis(Q(id, t, 'Dilution', 'Utiliser la conservation de la quantité de soluté : $C_1V_1 = C_2V_2$',
           `On veut préparer $${V2}\\ \\mathrm{mL}$ d'une solution à $${D(C2)}\\ \\mathrm{g/L}$ à partir d'une solution mère à $${D(C1)}\\ \\mathrm{g/L}$. Quel volume de solution mère, en $\\mathrm{mL}$, faut-il prélever ?`,
-          `$${D(V1)}$`, [`$${D(V2 * f)}$`, `$${D(V2 - V1)}$`, `$${D(C1 * C2)}$`],
+          `$${D(V1)}$`, [[`$${D(V2 * f)}$`, 'Ce volume dépasse celui de la solution à préparer. La solution mère est plus concentrée : en faut-il plus, ou moins ?'],
+            [`$${D(V2 - V1)}$`, 'C\'est le volume d\'eau à ajouter. L\'énoncé demande l\'autre partie, celle qui vient de la solution mère.'],
+            [`$${D(C1 * C2)}$`, 'Un produit de deux concentrations n\'est pas un volume : contrôler les unités, puis écrire que la masse de soluté se conserve.']],
           'Lors d\'une dilution, la masse de soluté se conserve : $C_1V_1 = C_2V_2$.',
           `$V_1 = \\dfrac{C_2 V_2}{C_1}$ ; le facteur de dilution vaut $\\dfrac{C_1}{C_2} = ${f}$.`,
-          `$V_1 = \\dfrac{${D(C2)} \\times ${V2}}{${D(C1)}} = ${D(V1)}\\ \\mathrm{mL}$ (facteur de dilution $${f}$).`, inp(V1), 'Saisir le nombre seul, en mL.');
+          `$V_1 = \\dfrac{${D(C2)} \\times ${V2}}{${D(C1)}} = ${D(V1)}\\ \\mathrm{mL}$ (facteur de dilution $${f}$).`, inp(V1), 'Saisir le nombre seul, en mL.'),
+        'Contrôler : la masse de soluté contenue dans ce volume de solution mère doit être celle de la solution à préparer.');
       }
       // Perfusion : débit en gouttes par minute (1 mL = 20 gouttes)
       // Couples (volume, durée) donnant de 14 à 83 gouttes par minute : un réglage que l'on peut compter
@@ -239,12 +249,15 @@
         // Dose augmentée chaque semaine : suite arithmétique u_n = u_0 + n r
         const d0 = pick([5, 10, 20, 25, 50]), r = pick([2, 2.5, 5, 10]), na = t === 1 ? R(2, 6) : R(6, 12);
         const un = rd(d0 + na * r);
-        return Q(id, t, 'Dose progressive', 'Calculer un terme d\'une suite arithmétique en contexte',
+        return replis(Q(id, t, 'Dose progressive', 'Calculer un terme d\'une suite arithmétique en contexte',
           `Un traitement débute à $${d0}\\ \\mathrm{mg}$ par jour, puis la dose quotidienne est augmentée de $${D(r)}\\ \\mathrm{mg}$ chaque semaine. On note $u_n$ la dose quotidienne (en mg) au bout de $n$ semaines, avec $u_0 = ${d0}$. Calculer $u_{${na}}$.`,
-          `$${D(un)}$`, distinct(un, [rd(d0 + (na - 1) * r), rd(d0 + (na + 1) * r), rd(na * r), rd(d0 + r)]).slice(0, 3).map((v) => `$${D(v)}$`),
+          `$${D(un)}$`, dits(un, [[rd(d0 + (na - 1) * r), `Il manque $${D(r)}\\ \\mathrm{mg}$. Compter les augmentations depuis $u_0$, sans oublier la dose de départ.`],
+            [rd(d0 + (na + 1) * r), 'Il y a une augmentation de trop : au bout d\'une semaine, on est à $u_1$, après une seule augmentation.'],
+            [rd(na * r), 'Cette valeur ne compte que les augmentations : que devient la dose de départ ?'], [rd(d0 + r), 'C\'est la dose au bout d\'une seule semaine.']]),
           `La suite $(u_n)$ est arithmétique de raison $${D(r)}$ : $u_n = u_0 + n\\,r$.`,
           `$u_{${na}} = ${d0} + ${na} \\times ${D(r)}$.`,
-          `$u_{${na}} = ${d0} + ${na} \\times ${D(r)} = ${d0} + ${D(rd(na * r))} = ${D(un)}\\ \\mathrm{mg}$.`, inp(un), 'Saisir le nombre seul, en mg.');
+          `$u_{${na}} = ${d0} + ${na} \\times ${D(r)} = ${d0} + ${D(rd(na * r))} = ${D(un)}\\ \\mathrm{mg}$.`, inp(un), 'Saisir le nombre seul, en mg.'),
+        `Contrôler en écrivant les doses semaine après semaine : partir de $${d0}\\ \\mathrm{mg}$ et ajouter $${D(r)}\\ \\mathrm{mg}$ à chaque fois.`);
       }
       if (t <= 2) {
         const u1 = rd(q * Dd + Dd), u2 = rd(q * u1 + Dd);
@@ -252,7 +265,10 @@
         const ans = ask2 ? u2 : u1;
         return Q(id, t, 'Doses répétées', 'Calculer les premiers termes d\'une suite arithmético-géométrique',
           `Un patient reçoit $${D(Dd)}\\ \\mathrm{mg}$ d'un médicament toutes les $12$ heures. Entre deux prises, l'organisme élimine $${D(100 * (1 - q))}\\,\\%$ du médicament présent. On note $u_n$ la quantité (en mg) juste après la $(n+1)$-ième prise, avec $u_0 = ${D(Dd)}$. Calculer $u_{${ask2 ? 2 : 1}}$.`,
-          `$${D(ans)}$`, [`$${D(ask2 ? 3 * Dd : 2 * Dd)}$`, `$${D(ask2 ? u1 * q : Dd * q)}$`, `$${D(ans + Dd * q)}$`],
+          `$${D(ans)}$`, [[`$${D(ask2 ? 3 * Dd : 2 * Dd)}$`, 'C\'est la quantité qu\'on aurait si l\'organisme n\'éliminait rien entre deux prises.'],
+            [`$${D(ask2 ? u1 * q : Dd * q)}$`, 'C\'est ce qu\'il reste juste **avant** la nouvelle prise. Que se passe-t-il ensuite ?'],
+            q === 0.5 && !ask2 ? [`$${D(Dd)}$`, 'C\'est $u_0$, la quantité après la première prise. Entre-temps, une partie a été éliminée et une dose a été ajoutée : se compensent-elles ?']
+              : [`$${D(ans + Dd * q)}$`, `Il y a $${D(Dd * q)}\\ \\mathrm{mg}$ de trop. À chaque étape : prendre ce qu'il reste de la quantité précédente, puis ajouter une seule dose.`]],
           `Il reste $${D(100 * q)}\\,\\%$ du médicament avant chaque nouvelle prise : $u_{n+1} = ${D(q)}\\,u_n + ${D(Dd)}$.`,
           `$u_1 = ${D(q)} \\times ${D(Dd)} + ${D(Dd)}$.`,
           `$u_1 = ${D(q)} \\times ${D(Dd)} + ${D(Dd)} = ${D(u1)}$${ask2 ? `, puis $u_2 = ${D(q)} \\times ${D(u1)} + ${D(Dd)} = ${D(u2)}$` : ''}.`, inp(ans), 'Saisir le nombre seul, en mg.');
@@ -503,7 +519,8 @@
       const F2 = (x) => rd(x, 2).toFixed(2).replace('.', '{,}');
       /** Distracteurs distincts à l'affichage, différents de la réponse et compris entre 0 et 1 */
       // écart d'au moins 0,005 avec la réponse : deux options ne doivent pas se départager sur le dernier chiffre arrondi
-      const opts3 = (ans, cands) => optsMil(ans, cands, 0.005);
+      const opts3 = (ans, cands, repli) => optsMil(ans, cands, 0.005, repli);
+      const REPLI_TAB = 'Écrire d\'abord la fraction : quel groupe va au dénominateur, et quelles personnes de ce groupe vont au numérateur ?';
       if (fam === 'count') {
         const N = pick([200, 300, 400, 500, 800, 1000, 1200]), sick = Math.random() < 0.5;
         const q = sick ? pick([0.8, 0.85, 0.88, 0.9, 0.92, 0.95]) : pick([0.9, 0.92, 0.95, 0.96, 0.98, 0.99]);
@@ -520,7 +537,11 @@
         const tb = table2x2(), tot = tb.VP + tb.FN + tb.FP + tb.VN, pv = (tb.VP + tb.FN) / tot;
         return Q(id, t, 'Prévalence dans l\'échantillon', 'Lire un tableau de contingence',
           `On a évalué un test diagnostique sur des patients dont le statut est connu :${tabTex(tb.VP, tb.FP, tb.FN, tb.VN, 'Test +', 'Test -', 'Malades', 'Non malades')}Calculer la proportion de malades dans cet échantillon, arrondie au millième.`,
-          `$${F3(pv)}$`, opts3(pv, [(tb.VP + tb.FP) / tot, tb.VP / tot, (tb.VP + tb.FN) / (tb.FP + tb.VN), 1 - pv, (tb.VP + tb.FN) / (tb.VP + tb.FN + tb.FP)]),
+          `$${F3(pv)}$`, opts3(pv, [[(tb.VP + tb.FP) / tot, 'C\'est la proportion de tests positifs dans l\'échantillon. Quelle colonne du tableau compte les malades ?'],
+            [tb.VP / tot, 'Seuls les malades dont le test est positif sont comptés ici. Où sont les autres malades dans le tableau ?'],
+            [(tb.VP + tb.FN) / (tb.FP + tb.VN), 'Les malades ont été divisés par les non-malades. Une proportion se calcule sur l\'effectif total.'],
+            [1 - pv, 'C\'est la proportion de personnes qui ne sont pas malades.'],
+            [(tb.VP + tb.FN) / (tb.VP + tb.FN + tb.FP), 'Des patients manquent au dénominateur : ceux qui ne sont pas malades et dont le test est négatif.']], REPLI_TAB),
           'La prévalence dans l\'échantillon est le nombre de malades divisé par l\'effectif total.',
           `Les malades forment la colonne « Malades » : $${tb.VP} + ${tb.FN} = ${tb.VP + tb.FN}$ sur $${tot}$ patients.`,
           `$\\dfrac{${tb.VP + tb.FN}}{${tot}} \\approx ${F3(pv)}$. Attention : $\\dfrac{VP + FP}{N}$ est la proportion de tests positifs, pas la prévalence.`, inp(pv, 3));
@@ -568,7 +589,11 @@
       const fm = { Se: `\\dfrac{VP}{VP + FN} = \\dfrac{${VP}}{${VP + FN}}`, Sp: `\\dfrac{VN}{VN + FP} = \\dfrac{${VN}}{${VN + FP}}`,
         VPP: `\\dfrac{VP}{VP + FP} = \\dfrac{${VP}}{${VP + FP}}`, VPN: `\\dfrac{VN}{VN + FN} = \\dfrac{${VN}}{${VN + FN}}` };
       // Distracteurs : les trois autres indicateurs du tableau, puis, en cas de coïncidence, le complément et la lecture sur l'effectif total
-      const others = opts3(val[which], [...Object.keys(val).filter((k) => k !== which).map((k) => val[k]), 1 - val[which], VP / (VP + FN + FP + VN), VN / (VP + FN + FP + VN)]);
+      const DIT = { Se: 'C\'est la sensibilité : elle part des malades et compte les tests positifs.', Sp: 'C\'est la spécificité : elle part des non-malades et compte les tests négatifs.',
+        VPP: 'C\'est la valeur prédictive positive : elle part des tests positifs et compte les malades.', VPN: 'C\'est la valeur prédictive négative : elle part des tests négatifs et compte les non-malades.' };
+      const surTout = 'Le dénominateur est ici l\'effectif total. Or l\'indicateur demandé se calcule dans un seul groupe : une ligne ou une colonne du tableau.';
+      const others = opts3(val[which], [...Object.keys(val).filter((k) => k !== which).map((k) => [val[k], `${DIT[k]} De quel groupe faut-il partir ici ?`]),
+        [1 - val[which], 'Le groupe choisi au dénominateur est le bon, mais les personnes comptées au numérateur sont les autres.'], [VP / (VP + FN + FP + VN), surTout], [VN / (VP + FN + FP + VN), surTout]], REPLI_TAB);
       const ttl = { Se: 'Sensibilité d\'un test', Sp: 'Spécificité d\'un test', VPP: 'Valeur prédictive positive sur un tableau', VPN: 'Valeur prédictive négative sur un tableau' };
       return Q(id, t, ttl[which], 'Calculer sensibilité, spécificité et valeurs prédictives',
         `On a évalué un test diagnostique sur des patients dont le statut est connu :${tabTex(VP, FP, FN, VN, 'Test +', 'Test -', 'Malades', 'Non malades')}Calculer ${nm[which]} du test, arrondie au millième.`,
@@ -599,7 +624,11 @@
       const F3 = (x) => rd(x, 3).toFixed(3).replace('.', '{,}');
       return Q(id, t, 'Loi de Poisson', 'Calculer une probabilité avec la loi de Poisson',
         `Le nombre d'admissions aux urgences pédiatriques entre 3 h et 4 h du matin suit la loi de Poisson de paramètre $\\lambda = ${D(lam)}$. Calculer la probabilité d'avoir exactement ${kk === 0 ? 'zéro admission' : kk === 1 ? 'une admission' : 'deux admissions'}, arrondie au millième.`,
-        `$${F3(pr)}$`, [`$${F3(Math.exp(-lam) * lam ** (kk + 1) / (kk + 1))}$`, `$${F3(1 - pr)}$`, `$${F3(Math.exp(-1 / lam))}$`],
+        `$${F3(pr)}$`, optsMil(pr, [[Math.exp(-lam) * lam ** (kk + 1) / (kk + 1), kk === 2 ? 'La puissance de $\\lambda$ et le dénominateur correspondent-ils à deux admissions ? Reprendre la formule en remplaçant $k$ partout.'
+          : `C'est la probabilité d'avoir exactement $${kk + 1}$ admission${kk ? 's' : ''}. Quelle est la valeur de $k$ dans la question ?`],
+        [1 - pr, 'C\'est la probabilité de l\'événement contraire.'], [Math.exp(-1 / lam), 'L\'exposant contient l\'inverse du paramètre. Relire la formule : que trouve-t-on dans l\'exponentielle ?'],
+        ...(kk ? [[Math.exp(-lam), 'C\'est la probabilité de n\'avoir aucune admission. Quelle est la valeur de $k$ dans la question ?']] : [])], 0.001,
+        `Remplacer $\\lambda$ par $${D(lam)}$ et $k$ par $${kk}$ dans la formule, puis refaire le calcul à la calculatrice.`),
         '$P(X = k) = e^{-\\lambda}\\,\\dfrac{\\lambda^{k}}{k!}$.',
         `Ici $k = ${kk}$, donc $P(X = ${kk}) = e^{-${D(lam)}} \\times \\dfrac{${D(lam)}^{${kk}}}{${kk}!}$.`,
         `$P(X = ${kk}) = e^{-${D(lam)}} \\times \\dfrac{${D(lam)}^{${kk}}}{${fact}} \\approx ${F3(pr)}$.`, inp(pr, 3));
@@ -637,7 +666,13 @@
         const ev = kind === 'sup' ? `X \\geqslant ${D(hi)}` : kind === 'inf' ? `X \\leqslant ${D(lo)}` : `${D(lo)} \\leqslant X \\leqslant ${D(hi)}`;
         return Q(id, t, 'Probabilité et loi normale', 'Calculer une probabilité avec la loi normale centrée réduite',
           `${ctx} On note $X$ ${G[2]} d'une personne tirée au hasard et $\\Phi$ la fonction de répartition de la loi normale centrée réduite ; on donne $\\Phi(${D(zz)}) \\approx ${D(ph)}$. Calculer $P(${ev})$, arrondie au millième.`,
-          `$${F3(ans)}$`, kind === 'sym' ? [`$${F3(ph)}$`, `$${F3(1 - ph)}$`, `$${F3(2 * (1 - ph))}$`] : [`$${F3(ph)}$`, `$${F3(2 * ph - 1)}$`, `$${F3((1 - ph) / 2)}$`],
+          `$${F3(ans)}$`, kind === 'sym'
+            ? [[`$${F3(ph)}$`, 'C\'est la probabilité d\'être au-dessous de la borne supérieure : elle compte aussi les valeurs situées sous la borne inférieure.'],
+              [`$${F3(1 - ph)}$`, 'C\'est la probabilité de dépasser une seule des deux bornes, donc d\'être hors de l\'intervalle d\'un côté.'],
+              [`$${F3(2 * (1 - ph))}$`, 'C\'est la probabilité d\'être en dehors de l\'intervalle, des deux côtés. Quel est l\'événement demandé ?']]
+            : [[`$${F3(ph)}$`, kind === 'sup' ? `$\\Phi(${D(zz)})$ est la probabilité d'être **au-dessous** de la borne. Est-ce l'événement demandé ?` : `$\\Phi(${D(zz)})$ est la probabilité d'avoir $Z \\leqslant ${D(zz)}$. Ici, la borne réduite est négative.`],
+              [`$${F3(2 * ph - 1)}$`, `C'est la probabilité d'avoir $-${D(zz)} \\leqslant Z \\leqslant ${D(zz)}$. L'événement demandé est-il au centre de la courbe, ou sur un côté ?`],
+              [`$${F3((1 - ph) / 2)}$`, 'Une division par $2$ en trop : elle sert seulement quand on part des deux côtés de la courbe à la fois.']],
           'Centrer et réduire les bornes pour se ramener à $Z = \\dfrac{X - \\mu}{\\sigma}$, de loi $\\mathcal{N}(0\\,;\\,1)$.',
           kind === 'sym' ? `L'événement s'écrit $-${D(zz)} \\leqslant Z \\leqslant ${D(zz)}$ ; utiliser la symétrie : $P(Z \\leqslant -a) = 1 - \\Phi(a)$.`
             : `L'événement s'écrit $Z ${kind === 'sup' ? '\\geqslant' : '\\leqslant'} ${kind === 'sup' ? '' : '-'}${D(zz)}$.`,
@@ -686,7 +721,9 @@
       const p = { 1: '0{,}68', 2: '0{,}95', 3: '0{,}997' }[k];
       return Q(id, t, 'Intervalles de la loi normale', 'Connaître les probabilités des intervalles $[\\mu - k\\sigma\\,;\\,\\mu + k\\sigma]$',
         `Une variable $X$ suit la loi normale $\\mathcal{N}(${D(mu)}\\,;\\,${D(s)}^2)$. Quelle est la valeur approchée de $P(${D(rd(mu - k * s))} \\leqslant X \\leqslant ${D(rd(mu + k * s))})$ ?`,
-        `$${p}$`, ['$0{,}68$', '$0{,}95$', '$0{,}997$', '$0{,}5$'].filter((o) => o !== `$${p}$`),
+        `$${p}$`, [['$0{,}68$', 'C\'est la probabilité d\'être à moins d\'un écart type de l\'espérance.'], ['$0{,}95$', 'C\'est la probabilité d\'être à moins de deux écarts types de l\'espérance.'],
+          ['$0{,}997$', 'C\'est la probabilité d\'être à moins de trois écarts types de l\'espérance.'], ['$0{,}5$', 'C\'est la probabilité d\'être d\'un seul côté de l\'espérance, par exemple au-dessous.']]
+          .filter(([o]) => o !== `$${p}$`).map(([o, m]) => [o, `${m} Ici, combien d'écarts types séparent $\\mu$ de chaque borne ?`]),
         `Exprimer les bornes sous la forme $\\mu \\pm k\\sigma$.`,
         `$${D(rd(mu + k * s))} = ${D(mu)} + ${k} \\times ${D(s)}$.`,
         `L'intervalle est $[\\mu - ${k}\\sigma\\,;\\,\\mu + ${k}\\sigma]$, de probabilité environ $${p}$.`, null);
@@ -720,7 +757,9 @@
         if (fam06 === 'esm') {
           return Q(id, t, 'Erreur standard d\'une moyenne', 'Calculer l\'erreur standard d\'une moyenne',
             `Sur un échantillon de $${nm}$ patients, ${lab} a pour moyenne $${xb}$ ${unit} et pour écart type $s = ${s}$ ${unit}. Calculer l'erreur standard de la moyenne, $ES = \\dfrac{s}{\\sqrt n}$.`,
-            `$${D(es)}$`, distinct(es, [rd(s / nm, 4), rd(s * s / nm, 2), rd(s * rn)]).map((v) => `$${D(v)}$`),
+            `$${D(es)}$`, dits(es, [[rd(s / nm, 4), 'L\'écart type a été divisé par $n$, et non par sa racine carrée.'], [rd(s * s / nm, 2), 'C\'est $\\dfrac{s^2}{n}$, une variance : il reste une racine carrée à prendre.'],
+              [rd(s * rn), 'On a multiplié par $\\sqrt n$. Une moyenne de $n$ mesures varie-t-elle plus, ou moins, qu\'une seule mesure ?'],
+              [s, 'C\'est l\'écart type des individus. La moyenne d\'un échantillon varie-t-elle autant que les valeurs individuelles ?']]),
             'L\'erreur standard de la moyenne est l\'écart type divisé par la racine carrée de l\'effectif.',
             `$\\sqrt{${nm}} = ${rn}$.`,
             `$ES = \\dfrac{${s}}{\\sqrt{${nm}}} = \\dfrac{${s}}{${rn}} = ${D(es)}$ ${unit}. Elle mesure la dispersion des moyennes d'échantillons, pas celle des individus ($s = ${s}$).`, inp(es), `Saisir le nombre seul, en ${unit}.`);
@@ -750,14 +789,20 @@
         if (t === 1) {
           return Q(id, t, 'Borne d\'un intervalle de confiance', 'Calculer un intervalle de confiance asymptotique d\'une proportion',
             `Dans un échantillon de $${NB(n2)}$ patients, la fréquence observée de guérison est $f = ${D(f2)}$ et l'erreur standard vaut $\\sqrt{\\dfrac{f(1-f)}{n}} = ${D(se, 6)}$. Calculer la borne ${lower ? 'inférieure' : 'supérieure'} de l'intervalle de confiance à $95\\,\\%$ de la proportion, $${formule}$, arrondie au millième.`,
-            `$${D(ans, 3)}$`, [`$${D(f2 - sgn * hw, 3)}$`, `$${D(f2 + sgn * se, 3)}$`, `$${D(f2 + sgn * 2.58 * se, 3)}$`],
+            `$${D(ans, 3)}$`, [[`$${D(f2 - sgn * hw, 3)}$`, 'C\'est l\'autre borne de l\'intervalle : relire laquelle est demandée, puis choisir entre retrancher et ajouter.'],
+              [`$${D(f2 + sgn * se, 3)}$`, 'L\'erreur standard a été utilisée seule, sans son coefficient : cet intervalle ne donnerait qu\'environ $68\\,\\%$ de confiance.'],
+              [`$${D(f2 + sgn * 2.58 * se, 3)}$`, '$2{,}58$ est le coefficient d\'un intervalle à $99\\,\\%$. Quel est le niveau de confiance demandé ?']],
             'Multiplier l\'erreur standard par $1{,}96$, puis retrancher ou ajouter le résultat à $f$.',
             `$1{,}96 \\times ${D(se, 6)} = ${D(hw, 6)}$.`,
             `Demi-largeur : $1{,}96 \\times ${D(se, 6)} = ${D(hw, 6)}$. Borne : $${D(f2)} ${op} ${D(hw, 6)} \\approx ${D(ans, 3)}$. ${cond}`, inp(ans, 3));
         }
         return Q(id, t, 'Borne d\'un intervalle de confiance', 'Calculer un intervalle de confiance asymptotique d\'une proportion',
           `Dans un échantillon de $${NB(n2)}$ patients, la fréquence observée de guérison est $f = ${D(f2)}$. Calculer la borne ${lower ? 'inférieure' : 'supérieure'} de l'intervalle de confiance à $95\\,\\%$ de la proportion, $${formule}$, arrondie au millième.`,
-          `$${D(ans, 3)}$`, [`$${D(f2 - sgn * hw, 3)}$`, `$${D(f2 + sgn * se, 3)}$`, `$${D(f2 + sgn * 1.96 * f2 * (1 - f2) / Math.sqrt(n2), 3)}$`],
+          `$${D(ans, 3)}$`, [[`$${D(f2 - sgn * hw, 3)}$`, 'C\'est l\'autre borne de l\'intervalle : relire laquelle est demandée, puis choisir entre retrancher et ajouter.'],
+            [`$${D(f2 + sgn * se, 3)}$`, 'L\'erreur standard a été utilisée seule, sans son coefficient : cet intervalle ne donnerait qu\'environ $68\\,\\%$ de confiance.'],
+            // f = 0,5 : oublier la racine de f(1 - f) donne presque la même valeur que l'erreur standard seule
+            f2 === 0.5 ? [`$${D(f2 + sgn * 2.58 * se, 3)}$`, '$2{,}58$ est le coefficient d\'un intervalle à $99\\,\\%$. Quel est le niveau de confiance demandé ?']
+              : [`$${D(f2 + sgn * 1.96 * f2 * (1 - f2) / Math.sqrt(n2), 3)}$`, 'La racine carrée porte sur tout le quotient $\\dfrac{f(1-f)}{n}$ : ici, elle n\'a été prise que pour $n$.']],
           'Calculer d\'abord l\'erreur standard $\\sqrt{\\dfrac{f(1-f)}{n}}$, puis la multiplier par $1{,}96$.',
           `$f(1 - f) = ${D(f2 * (1 - f2))}$, donc $\\sqrt{\\dfrac{${D(f2 * (1 - f2))}}{${NB(n2)}}} = ${D(se, 6)}$.`,
           `Erreur standard : $${D(se, 6)}$. Demi-largeur : $1{,}96 \\times ${D(se, 6)} = ${D(hw, 6)}$. Borne : $${D(f2)} ${op} ${D(hw, 6)} \\approx ${D(ans, 3)}$. ${cond}`, inp(ans, 3));
@@ -833,7 +878,10 @@
         const [lab, ref] = pick([['ont présenté un effet indésirable', 'la fréquence habituelle de cet effet'], ['sont guéris à un mois', 'le taux de guérison habituel'], ['sont porteurs du germe', 'la prévalence de référence']]);
         return Q(id, t, 'Test sur une proportion', 'Calculer la statistique d\'un test de comparaison d\'une proportion à une référence',
           `Sur $${NB(nn)}$ patients, $${NB(k)}$ ${lab}. On teste $H_0 : p = ${D(p0)}$, où $${D(p0)}$ est ${ref}. Calculer $Z = \\dfrac{f - p_0}{\\sqrt{p_0(1 - p_0)/n}}$.`,
-          `$${D(zz)}$`, distinct(zz, [-zz, rd((fo - p0) / Math.sqrt(fo * (1 - fo) / nn), 2), rd((fo - p0) / Math.sqrt(p0 * (1 - p0)), 3)]).map((v) => `$${D(v)}$`),
+          `$${D(zz)}$`, dits(zz, [[-zz, 'Le signe est inversé : quelle valeur retranche-t-on à l\'autre dans la formule ? La valeur observée est-elle au-dessus ou au-dessous de la référence ?'],
+            [rd((fo - p0) / Math.sqrt(fo * (1 - fo) / nn), 2), 'L\'erreur standard a été calculée avec la fréquence observée $f$. Quelle proportion suppose-t-on vraie sous $H_0$ ?'],
+            [rd((fo - p0) / Math.sqrt(p0 * (1 - p0)), 3), 'L\'effectif $n$ a été oublié sous la racine carrée.'],
+            [rd((fo - p0) * nn / Math.sqrt(p0 * (1 - p0)), 2), 'On a divisé par $n$ en dehors de la racine carrée, au lieu de le garder dessous.']]),
           'Calculer la fréquence observée $f = \\dfrac{k}{n}$, puis l\'erreur standard sous $H_0$, calculée avec $p_0$ et non avec $f$.',
           `$f = \\dfrac{${NB(k)}}{${NB(nn)}} = ${D(fo)}$ et $\\sqrt{\\dfrac{${D(p0)} \\times ${D(rd(1 - p0))}}{${NB(nn)}}} = ${D(es)}$.`,
           `$f = ${D(fo)}$, $ES = ${D(es)}$, donc $Z = \\dfrac{${D(fo)} - ${D(p0)}}{${D(es)}} = ${D(zz)}$. Conditions : $np_0 = ${D(rd(nn * p0))}$ et $n(1 - p_0) = ${D(rd(nn * (1 - p0)))}$ sont au moins égaux à $5$.`, inp(zz));
@@ -846,7 +894,9 @@
         const hw = rd(1.96 * ess, 4), ans = rd(mu0 + (up ? hw : -hw), 4);
         return Q(id, t, 'Seuil de rejet', 'Déterminer la région de rejet d\'un test bilatéral sur une moyenne',
           `On teste $H_0 : \\mu = ${mu0}$ (pression artérielle systolique, en mmHg) sur un échantillon de $${ns}$ patients, l'écart type étant supposé connu, $\\sigma = ${ss}$, au risque $5\\,\\%$ en bilatéral. On rejette $H_0$ lorsque $|Z| > 1{,}96$, avec $Z = \\dfrac{\\bar x - \\mu_0}{\\sigma / \\sqrt n}$. À partir de quelle valeur de $\\bar x$, ${up ? 'au-dessus' : 'au-dessous'} de $${mu0}$, rejette-t-on $H_0$ ?`,
-          `$${D(ans)}$`, distinct(ans, [rd(mu0 + (up ? 1 : -1) * 1.96 * ss, 4), rd(mu0 + (up ? 1 : -1) * ess, 4), rd(mu0 + (up ? 1 : -1) * 1.96 * ss / ns, 4)]).map((v) => `$${D(v)}$`),
+          `$${D(ans)}$`, dits(ans, [[rd(mu0 + (up ? 1 : -1) * 1.96 * ss, 4), 'L\'écart type $\\sigma$ a été utilisé tel quel. Or la moyenne d\'un échantillon varie moins que les valeurs individuelles.'],
+            [rd(mu0 + (up ? 1 : -1) * ess, 4), 'Cette valeur n\'est qu\'à une erreur standard de $\\mu_0$ : on y trouve $|Z| = 1$. Où se trouve la limite de rejet ?'],
+            [rd(mu0 + (up ? 1 : -1) * 1.96 * ss / ns, 4), 'L\'écart type a été divisé par $n$, et non par $\\sqrt n$ : cette limite est trop proche de $\\mu_0$.']]),
           `La limite de rejet correspond à $Z = ${up ? '' : '-'}1{,}96$ : $\\bar x = \\mu_0 ${up ? '+' : '-'} 1{,}96\\,\\dfrac{\\sigma}{\\sqrt n}$.`,
           `$\\dfrac{\\sigma}{\\sqrt n} = \\dfrac{${ss}}{${Math.sqrt(ns)}} = ${D(ess)}$.`,
           `$\\dfrac{\\sigma}{\\sqrt n} = ${D(ess)}$ et $1{,}96 \\times ${D(ess)} = ${D(hw)}$, donc on rejette $H_0$ dès que $\\bar x ${up ? '>' : '<'} ${mu0} ${up ? '+' : '-'} ${D(hw)} = ${D(ans)}$ mmHg.`, inp(ans), 'Saisir le nombre seul, en mmHg.');
@@ -854,7 +904,9 @@
       if (t <= 2 || Math.random() < 0.5) {
         return Q(id, t, 'Statistique de test', 'Calculer la statistique d\'un test de comparaison d\'une moyenne à une norme',
           `Sur $${n}$ patients, la pression artérielle systolique moyenne vaut $\\bar x = ${D(xb)}$ mmHg. On teste $H_0 : \\mu = ${mu0}$, l'écart type étant supposé connu, $\\sigma = ${s}$. Calculer $Z = \\dfrac{\\bar x - \\mu_0}{\\sigma / \\sqrt n}$.`,
-          `$${D(z)}$`, [`$${D(-z)}$`, `$${D((xb - mu0) / s, 3)}$`, `$${D((xb - mu0) / (s / n), 3)}$`],
+          `$${D(z)}$`, [[`$${D(-z)}$`, 'Le signe est inversé : quelle valeur retranche-t-on à l\'autre dans la formule ? La valeur observée est-elle au-dessus ou au-dessous de la référence ?'],
+            [`$${D((xb - mu0) / s, 3)}$`, 'L\'écart a été divisé par l\'écart type $\\sigma$. Par quoi divise-t-on quand il s\'agit d\'une moyenne de $n$ valeurs ?'],
+            [`$${D((xb - mu0) / (s / n), 3)}$`, 'Au dénominateur, $\\sigma$ a été divisé par $n$, et non par $\\sqrt n$.']],
           'Calculer d\'abord l\'erreur standard de la moyenne $\\sigma / \\sqrt n$, puis diviser l\'écart $\\bar x - \\mu_0$ par cette erreur standard.',
           `$\\dfrac{\\sigma}{\\sqrt n} = \\dfrac{${s}}{\\sqrt{${n}}} = \\dfrac{${s}}{${Math.sqrt(n)}} = ${D(se, 4)}$.`,
           `$\\dfrac{\\sigma}{\\sqrt n} = ${D(se, 4)}$ et $\\bar x - \\mu_0 = ${D(xb)} - ${mu0} = ${D(rd(xb - mu0))}$, donc $Z = \\dfrac{${D(rd(xb - mu0))}}{${D(se, 4)}} = ${D(z)}$.`, inp(z));
@@ -920,7 +972,9 @@
         return Q(id, t, 'Mesure calculable', 'Choisir la mesure d\'association adaptée au schéma d\'étude',
           `${ccIntro}Quelle mesure peut-on estimer à partir de ce tableau ?`,
           `L'odds ratio : $OR \\approx ${D(or, 2)}$`,
-          [`Le risque relatif : $RR \\approx ${D(rr, 2)}$`, `Le risque de maladie chez les exposés : environ $${D(100 * a / (a + b), 1)}\\,\\%$`, `La prévalence de la maladie : environ $${D(100 * (a + c) / (a + b + c + d), 1)}\\,\\%$`],
+          [[`Le risque relatif : $RR \\approx ${D(rr, 2)}$`, 'Un risque relatif compare deux risques. Peut-on calculer un risque quand c\'est l\'investigateur qui choisit le nombre de cas et de témoins ?'],
+            [`Le risque de maladie chez les exposés : environ $${D(100 * a / (a + b), 1)}\\,\\%$`, 'Avec deux fois plus de témoins recrutés, cette proportion changerait, alors que le risque réel resterait le même. Est-ce donc une estimation du risque ?'],
+            [`La prévalence de la maladie : environ $${D(100 * (a + c) / (a + b + c + d), 1)}\\,\\%$`, 'Ce rapport dépend seulement du nombre de cas et de témoins recrutés. Que dit-il de la fréquence de la maladie dans la population ?']],
           'Repérer comment les sujets ont été recrutés : selon leur maladie ou selon leur exposition.',
           'Ici, la proportion de malades est fixée par le recrutement : elle ne reflète pas la population.',
           `Dans une étude cas-témoins, le nombre de cas et de témoins est choisi par l'investigateur : ni le risque, ni la prévalence, ni le $RR$ ne sont estimables. Seul l'odds ratio l'est : $OR = \\dfrac{${a} \\times ${d}}{${b} \\times ${c}} \\approx ${D(or, 2)}$.`, null);
@@ -930,12 +984,16 @@
       const caseControl = askOR && Math.random() < 0.5;
       const intro = caseControl ? ccIntro
         : `Dans une cohorte, on a suivi $${a + b}$ sujets exposés et $${c + d}$ sujets non exposés. À la fin du suivi, on relève :${tabTex(a, b, c, d, 'Exposés', 'Non exposés', 'Malades', 'Non malades')}`;
-      return Q(id, t, askOR ? 'Odds ratio' : 'Risque relatif', 'Calculer un risque relatif ou un odds ratio',
+      return replis(Q(id, t, askOR ? 'Odds ratio' : 'Risque relatif', 'Calculer un risque relatif ou un odds ratio',
         `${intro}Calculer ${askOR ? 'l\'odds ratio $OR$ associé à l\'exposition' : 'le risque relatif $RR$ de la maladie chez les exposés'}, arrondi au centième.`,
-        `$${D(ans, 2)}$`, [`$${D(askOR ? rr : or, 2)}$`, `$${D(1 / ans, 2)}$`, `$${D((a / b) / (c / (c + d)), 2)}$`],
+        `$${D(ans, 2)}$`, [[`$${D(askOR ? rr : or, 2)}$`, askOR ? `C'est un rapport de proportions : dans chaque groupe, on a divisé par l'effectif total. Une cote divise par les ${caseControl ? 'témoins' : 'non-malades'} seulement.`
+          : 'C\'est l\'odds ratio, un rapport de cotes. Un risque se calcule en divisant les malades par tout l\'effectif du groupe.'],
+        [`$${D(1 / ans, 2)}$`, 'Le rapport est inversé : on compare les exposés aux non-exposés, dans cet ordre.'],
+        [`$${D((a / b) / (c / (c + d)), 2)}$`, `Les deux groupes ne sont pas traités de la même façon : pour les exposés, on a divisé par les ${caseControl ? 'témoins' : 'non-malades'} ; pour les non-exposés, par tout l'effectif.`]],
         askOR ? '$OR = \\dfrac{a\\,d}{b\\,c}$ (rapport des cotes).' : '$RR = \\dfrac{\\text{risque chez les exposés}}{\\text{risque chez les non-exposés}}$.',
         askOR ? `$OR = \\dfrac{${a} \\times ${d}}{${b} \\times ${c}}$.` : `Risque chez les exposés : $\\dfrac{${a}}{${a + b}}$ ; chez les non-exposés : $\\dfrac{${c}}{${c + d}}$.`,
-        askOR ? `$OR = \\dfrac{${a * d}}{${b * c}} \\approx ${D(or, 2)}$.${caseControl ? ' Dans une étude cas-témoins, seul l\'$OR$ est estimable, le $RR$ ne l\'est pas.' : ''}` : `$RR = \\dfrac{${a}/${a + b}}{${c}/${c + d}} \\approx ${D(rr, 2)}$.`, inp(ans, 2));
+        askOR ? `$OR = \\dfrac{${a * d}}{${b * c}} \\approx ${D(or, 2)}$.${caseControl ? ' Dans une étude cas-témoins, seul l\'$OR$ est estimable, le $RR$ ne l\'est pas.' : ''}` : `$RR = \\dfrac{${a}/${a + b}}{${c}/${c + d}} \\approx ${D(rr, 2)}$.`, inp(ans, 2)),
+        'Contrôler le calcul : écrire d\'abord les deux quotients, un par groupe, puis diviser celui des exposés par celui des non-exposés.');
     },
 
     'pass-09'(t, id) {
@@ -967,23 +1025,30 @@
         const r1 = pick([0.5, 1, 1.5, 2, 2.5]), r2 = ex2 ? pick([1, 2, 3]) : 0;
         const ans = rd(ex1 * r1 + ex2 * r2);
         const donnees = `$${v1}$ est mesuré à $${D(r1)}\\,\\%$ près${ex2 ? ` et $${v2}$ à $${D(r2)}\\,\\%$ près` : ''}`;
-        return Q(id, t, 'Incertitude et puissance', 'Propager des incertitudes relatives avec une puissance',
+        return replis(Q(id, t, 'Incertitude et puissance', 'Propager des incertitudes relatives avec une puissance',
           `${lab} $${formule}$ (constantes connues exactement). ${donnees.charAt(0).toUpperCase() + donnees.slice(1)}. Quelle est, au premier ordre, l'incertitude relative maximale (majorant) sur $${formule.split(' ')[0]}$, en $\\%$ ?`,
-          `$${D(ans)}$`, distinct(ans, [rd(r1 + r2), rd(r1 ** ex1 + r2, 3), rd(ex1 * (r1 + r2)), rd(Math.abs(ex1 * r1 - r2))]).slice(0, 3).map((v) => `$${D(v)}$`),
+          `$${D(ans)}$`, dits(ans, [[rd(r1 + r2), ex2 ? `Les deux incertitudes relatives ont été ajoutées telles quelles. Quel est l'effet de l'exposant de $${v1}$ ?` : `C'est l'incertitude relative sur $${v1}$. Que devient-elle quand on élève $${v1}$ à la puissance $${ex1}$ ?`],
+            [rd(r1 ** ex1 + r2, 3), `L'incertitude relative sur $${v1}$ a été élevée à la puissance $${ex1}$. Au premier ordre, l'exposant agit autrement : écrire la différentielle logarithmique.`],
+            [rd(ex1 * (r1 + r2)), `L'exposant $${ex1}$ ne porte que sur $${v1}$ : doit-il multiplier aussi l'incertitude sur $${v2}$ ?`],
+            [rd(Math.abs(ex1 * r1 - r2)), 'Les deux contributions ont été retranchées. Dans le cas le plus défavorable, se compensent-elles ?']]),
           'Différentielle logarithmique : pour $f = k\\,x^a y^b$, $\\dfrac{\\Delta f}{f} = |a|\\dfrac{\\Delta x}{x} + |b|\\dfrac{\\Delta y}{y}$.',
           `L'exposant $${ex1}$ multiplie l'incertitude relative sur $${v1}$ : $${ex1} \\times ${D(r1)}\\,\\%$.`,
-          `$\\dfrac{\\Delta ${formule.split(' ')[0]}}{${formule.split(' ')[0]}} = ${ex1} \\times ${D(r1)}\\,\\%${ex2 ? ` + ${D(r2)}\\,\\%` : ''} = ${D(ans)}\\,\\%$.`, inp(ans), 'Saisir le pourcentage sans le symbole %.');
+          `$\\dfrac{\\Delta ${formule.split(' ')[0]}}{${formule.split(' ')[0]}} = ${ex1} \\times ${D(r1)}\\,\\%${ex2 ? ` + ${D(r2)}\\,\\%` : ''} = ${D(ans)}\\,\\%$.`, inp(ans), 'Saisir le pourcentage sans le symbole %.'),
+        `Écrire la différentielle logarithmique : par quel nombre l'incertitude relative sur $${v1}$ est-elle multipliée ?`);
       }
       if (k === 0) {
         const r1 = pick([1, 2, 3, 4, 5]), r2 = pick([0.5, 1, 1.5, 2, 2.5]);
         const quot = Math.random() < 0.5;
         const ans = rd(r1 + r2);
-        return Q(id, t, 'Incertitude relative', 'Propager des incertitudes relatives (produit, quotient)',
+        return replis(Q(id, t, 'Incertitude relative', 'Propager des incertitudes relatives (produit, quotient)',
           `Une grandeur est calculée par $G = ${quot ? '\\dfrac{a}{b}' : 'a \\times b'}$. Les incertitudes relatives valent $${D(r1)}\\,\\%$ sur $a$ et $${D(r2)}\\,\\%$ sur $b$ (écarts maximaux). Quelle est, au premier ordre, l'incertitude relative maximale (majorant) sur $G$, en $\\%$ ?`,
-          `$${D(ans)}$`, [`$${D(Math.abs(r1 - r2)) === D(ans) ? D(ans + 1) : D(Math.abs(r1 - r2))}$`, `$${D(r1 * r2)}$`, `$${D(Math.sqrt(r1 * r1 + r2 * r2), 2)}$`],
+          `$${D(ans)}$`, [[`$${D(Math.abs(r1 - r2))}$`, 'Les deux incertitudes ont été retranchées. Dans le cas le plus défavorable, se compensent-elles ?'],
+            [`$${D(r1 * r2)}$`, 'Les deux pourcentages ont été multipliés. Écrire plutôt la différentielle logarithmique de $G$ : quelle opération y apparaît ?'],
+            [`$${D(Math.sqrt(r1 * r1 + r2 * r2), 2)}$`, 'La racine de la somme des carrés compose des incertitudes-types. Ici, on demande un majorant : que se passe-t-il au pire ?']],
           'Différentielle logarithmique : $\\dfrac{\\mathrm{d}G}{G} = \\dfrac{\\mathrm{d}a}{a} ' + (quot ? '-' : '+') + ' \\dfrac{\\mathrm{d}b}{b}$.',
           'Au premier ordre et dans le cas le plus défavorable, les incertitudes relatives s\'additionnent, pour un produit comme pour un quotient.',
-          `$\\dfrac{\\Delta G}{G} = ${D(r1)}\\,\\% + ${D(r2)}\\,\\% = ${D(ans)}\\,\\%$.`, inp(ans), 'Saisir le pourcentage sans le symbole %.');
+          `$\\dfrac{\\Delta G}{G} = ${D(r1)}\\,\\% + ${D(r2)}\\,\\% = ${D(ans)}\\,\\%$.`, inp(ans), 'Saisir le pourcentage sans le symbole %.'),
+        'Écrire la différentielle logarithmique de $G$, puis se placer dans le cas le plus défavorable pour les deux erreurs.');
       }
       // IMC = m / h^2
       const rm = pick([0.5, 1, 2]), rh = pick([0.5, 1, 1.5]);
@@ -1177,7 +1242,9 @@
       if (k === 0) {
         return Q(id, t, 'Pente de la droite de régression', 'Calculer la pente de la droite des moindres carrés',
           `Pour une série $(x_i ; y_i)$, on a $\\mathrm{cov}(x, y) = ${D(cov)}$ et $s_x^2 = ${vx}$ (variance de $x$). Quelle est la pente $a$ de la droite de régression de $y$ en $x$ ?`,
-          `$${D(a)}$`, [`$${D(rd(vx / cov))}$`, `$${D(rd(cov * vx))}$`, `$${D(rd(cov / Math.sqrt(vx), 3))}$`].filter((x) => x !== `$${D(a)}$`),
+          `$${D(a)}$`, [[`$${D(rd(vx / cov))}$`, 'Le quotient est inversé : c\'est la variance de $x$ divisée par la covariance.'],
+            [`$${D(rd(cov * vx))}$`, 'La covariance a été multipliée par la variance. Contrôler les unités : une pente s\'exprime en unité de $y$ par unité de $x$.'],
+            [`$${D(rd(cov / Math.sqrt(vx), 3))}$`, 'On a divisé par l\'écart type de $x$. L\'énoncé donne $s_x^2$ : est-ce bien lui qu\'il faut transformer ?']].filter(([x]) => x !== `$${D(a)}$`),
           'La pente des moindres carrés est un quotient : covariance et variance de la variable explicative.',
           '$a = \\dfrac{\\mathrm{cov}(x, y)}{s_x^2}$.',
           `$a = \\dfrac{${D(cov)}}{${vx}} = ${D(a)}$.`, inp(a));
@@ -1245,9 +1312,9 @@
     return Q(id, t, 'Corrélation et causalité', 'Ne pas confondre corrélation et causalité',
       `Une étude trouve un coefficient de corrélation $r = ${D(r)}$ entre ${ctx[0]}. Quelle conclusion est correcte ?`,
       `La liaison linéaire est forte, mais elle peut s'expliquer par ${ctx[1]} : on ne peut pas conclure à une causalité.`,
-      ['La première variable cause la seconde, puisque $r$ est proche de 1.',
-        `$${D(r * 100)}\\,\\%$ des individus vérifient la relation.`,
-        'La corrélation est faible, car $r$ est inférieur à 1.'],
+      [['La première variable cause la seconde, puisque $r$ est proche de 1.', 'Une liaison forte ne dit pas quelle variable agit, ni même si l\'une agit sur l\'autre. Existe-t-il une autre explication ?'],
+        [`$${D(r * 100)}\\,\\%$ des individus vérifient la relation.`, '$r$ n\'est pas un pourcentage d\'individus : il mesure à quel point les points du nuage sont proches d\'une droite.'],
+        ['La corrélation est faible, car $r$ est inférieur à 1.', '$|r|$ ne dépasse jamais $1$, et n\'atteint $1$ que si tous les points sont alignés. Où se situe la valeur de l\'énoncé entre $0$ et $1$ ?']],
       'Une corrélation mesure une liaison statistique, pas un mécanisme.',
       'Cherchez une troisième variable qui pourrait agir sur les deux.',
       `$r = ${D(r)}$ traduit une liaison linéaire forte, mais une étude observationnelle ne prouve pas la causalité : ${ctx[1]} peut expliquer la liaison.`, null);
@@ -1267,23 +1334,34 @@
     const g = gcdI(a, b), n = a / g, d = b / g;
     return d === 1 ? [String(n), String(n)] : [`\\dfrac{${n}}{${d}}`, `${n}/${d}`];
   };
+  /** Donne le message m aux choix faux qui n'en ont pas encore (distracteurs complétés automatiquement) */
+  const replis = (q, m) => {
+    if (!q || !Array.isArray(q.options)) return q;
+    const dits = (q.fautes || []).map((f) => f.a), reste = q.options.filter((o, i) => i !== q.correctIndex && !dits.includes(o));
+    if (reste.length) q.fautes = (q.fautes || []).concat(reste.map((a) => ({ a, m })));
+    return q;
+  };
+  /** Comme distinct, pour des couples [valeur fausse, message] : trois distracteurs au plus, écrits et expliqués pour makeMcq */
+  const dits = (ans, paires, ecrire = D) => paires.filter(([v], i) => Number.isFinite(v) && Math.abs(v - ans) > 1e-9 && paires.findIndex(([w]) => Math.abs(w - v) < 1e-9) === i)
+    .slice(0, 3).map(([v, m]) => [`$${ecrire(v)}$`, m]);
   /** Distracteurs numériques distincts de la réponse et entre eux */
   const distinct = (ans, list) => list.filter((v, i) => Number.isFinite(v) && Math.abs(v - ans) > 1e-9 && list.findIndex((w) => Math.abs(w - v) < 1e-9) === i);
   /**
    * Distracteurs de probabilité affichés au millième (0,xxx) : strictement compris entre 0 et 1 APRÈS arrondi
    * (ni « 0,000 » ni « 1,000 »), distincts à l'affichage, écartés d'au moins minGap de la réponse ;
    * complétés si besoin par la réponse décalée de ±0,05, ±0,1, ±0,02, ±0,2 (jamais de « probabilité » hors de ]0 ; 1[).
+   * Un candidat peut porter son explication, [valeur, message] ; repli : celle des distracteurs ajoutés.
    */
-  function optsMil(ans, cands, minGap) {
+  function optsMil(ans, cands, minGap, repli) {
     const f3 = (x) => rd(x, 3).toFixed(3).replace('.', '{,}');
     const out = [], seen = new Set([f3(ans)]);
-    const add = (v) => {
+    const add = (v, m) => {
       if (out.length >= 3 || !Number.isFinite(v)) return;
       const r = rd(v, 3), str = f3(v);
-      if (r > 0 && r < 1 && Math.abs(r - rd(ans, 3)) >= minGap - 1e-9 && !seen.has(str)) { seen.add(str); out.push(`$${str}$`); }
+      if (r > 0 && r < 1 && Math.abs(r - rd(ans, 3)) >= minGap - 1e-9 && !seen.has(str)) { seen.add(str); out.push(m ? [`$${str}$`, m] : `$${str}$`); }
     };
-    cands.forEach(add);
-    [0.05, -0.05, 0.1, -0.1, 0.02, -0.02, 0.2, -0.2].forEach((d) => add(ans + d));
+    cands.forEach((c) => (Array.isArray(c) ? add(c[0], c[1]) : add(c)));
+    [0.05, -0.05, 0.1, -0.1, 0.02, -0.02, 0.2, -0.2].forEach((d) => add(ans + d, repli));
     return out;
   }
 

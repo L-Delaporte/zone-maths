@@ -561,6 +561,19 @@ $$f(i) = \frac{${cx([al, be])}}{${cx([ga, de])}} = \frac{${cp([al, be])}${cp([ga
 La réponse est le couple $\left(${ff(X, D)} ; ${ff(Y, D)}\right)$.`
 });
 };
+const TH_MESS = {
+'Le théorème de Liouville': r`Ce théorème concerne une fonction entière et bornée sur $\mathbb{C}$ tout entier. Les deux conditions sont-elles vérifiées ici ?`,
+'Le lemme de Jordan': r`Ce lemme concerne l'intégrale d'une fonction qui contient $e^{iaz}$, sur un grand demi-cercle. Y en a-t-il un ici ?`,
+'Le théorème de Riemann sur les singularités': r`Ce théorème prolonge une fonction bornée près d'une singularité isolée. A-t-on ici une telle singularité, et une fonction bornée autour ?`,
+'La règle de calcul des résidus en un pôle simple': r`Cette règle calcule un résidu en un pôle. La fonction a-t-elle un pôle ici ?`,
+'Le principe du maximum': r`Ce principe compare $|f|$ dans un ouvert borné avec ses valeurs sur le bord. Est-ce une telle majoration que l'on cherche ?`,
+'Le théorème des résidus': r`Ce théorème calcule une intégrale le long d'un lacet. Y a-t-il une intégrale à calculer ici ?`,
+'Le principe du prolongement analytique': r`Ce principe étend une égalité entre deux fonctions holomorphes. Quelle égalité connaît-on ici ?`,
+'Le théorème de Casorati-Weierstrass': r`Ce théorème décrit une fonction près d'une singularité essentielle. Y en a-t-il une ici ?`,
+'La majoration par la longueur du chemin fois le maximum du module': r`Fais ce calcul : la longueur du demi-cercle est $\pi R$, et le maximum du module est $\frac{1}{R}$. Le produit tend-il vers $0$ ?`,
+'La formule de Cauchy': r`Cette formule donne la valeur d'une fonction holomorphe en un point, à partir de ses valeurs sur un cercle. Est-ce ce que l'on cherche ?`,
+'Le lemme de Goursat': r`Ce lemme dit que l'intégrale d'une fonction holomorphe sur le bord d'un triangle est nulle. Ici, on veut la valeur de $f$ en un point.`
+};
 const THEOREMES = [
 { s: r`$f$ est entière et $|f(z)| \le 10$ pour tout $z \in \mathbb{C}$. On conclut que $f$ est constante.`, o: ['Le théorème de Liouville', 'Le lemme de Jordan', 'Le théorème de Riemann sur les singularités', 'La règle de calcul des résidus en un pôle simple'], p: r`Une fonction entière bornée est constante : c'est exactement son énoncé.` },
 { s: r`$\cos(2z) = 2\cos^2 z - 1$ est connu pour $z$ réel. On conclut que cette égalité est vraie pour tout $z \in \mathbb{C}$.`, o: ['Le principe du prolongement analytique', 'Le théorème de Liouville', 'Le principe du maximum', 'Le théorème des résidus'], p: r`Les deux membres sont des fonctions entières, égales sur $\mathbb{R}$, dont tout point est un point d'accumulation.` },
@@ -577,7 +590,7 @@ return qcm({
 title: 'Quel théorème permet de conclure ?', skill: 'Choisir le bon théorème',
 statement: r`${b.s}
 
-**Quel résultat permet de conclure directement ?**`, options: b.o,
+**Quel résultat permet de conclure directement ?**`, options: b.o, explanations: ['', ...b.o.slice(1).map((x) => TH_MESS[x])],
 hint1: r`Repère ce qui caractérise la situation : fonction entière, bord d'un ouvert borné, singularité, grand demi-cercle, valeurs sur un ensemble...`, hint2: r`Pour chaque théorème proposé, demande-toi si toutes ses hypothèses sont vérifiées ici.`,
 solution: `${b.o[0]}. ${b.p}`
 });
@@ -822,4 +835,4 @@ return tire(tier, {
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["L3-HOL"] = "134da7";
+(window.MathsChapitres = window.MathsChapitres || {})["L3-HOL"] = "5b0c22";

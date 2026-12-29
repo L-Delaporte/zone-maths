@@ -5676,6 +5676,9 @@ r`On ne peut pas conclure, car les longueurs $MN$ et $BC$ ne sont pas données.`
 ];
 return qcm({
 title: 'Parallèles ou non : choisir la justification', skill: 'Distinguer réciproque et contraposée de Thalès', statement: r`$M$ est un point de $[AB]$ et $N$ un point de $[AC]$. On donne $AM = ${nb(am)}$, $AB = ${nb(ab)}$, $AN = ${nb(an)}$ et $AC = ${nb(ac)}$, en centimètres. La figure n'est pas à l'échelle.${g}**Quelle justification est juste ?**`, options: op,
+explanations: ['', r`Vérifiez la comparaison des quotients avec les produits en croix : $${nb(am)} \times ${nb(ac)}$ et $${nb(ab)} \times ${nb(an)}$.`,
+eg ? r`La contraposée part de quotients différents et sert à prouver que des droites ne sont pas parallèles. Est-ce le cas ici ?` : r`La réciproque part de quotients égaux et sert à prouver que des droites sont parallèles. Est-ce le cas ici ?`,
+r`Quelles longueurs interviennent dans $\dfrac{AM}{AB}$ et $\dfrac{AN}{AC}$ ? Elles sont toutes données dans l'énoncé.`],
 hint1: 'Calculez séparément les deux quotients, sans supposer que les droites sont parallèles.', hint2: r`Comparez les produits en croix : $${nb(am)} \times ${nb(ac)}$ et $${nb(ab)} \times ${nb(an)}$.`,
 solution: r`Produits en croix : $${nb(am)} \times ${nb(ac)} = ${nb(am * ac)}$ et $${nb(ab)} \times ${nb(an)} = ${nb(ab * an)}$. ${eg ? r`Ils sont égaux, donc $\dfrac{AM}{AB} = \dfrac{AN}{AC}$. Les points $A$, $M$, $B$ et $A$, $N$, $C$ sont alignés dans le même ordre : les droites sont parallèles, d'après la réciproque du théorème de Thalès.` : r`Ils sont différents, donc $\dfrac{AM}{AB} \neq \dfrac{AN}{AC}$. Si les droites étaient parallèles, ces quotients seraient égaux : elles ne le sont donc pas. C'est la contraposée du théorème de Thalès.`}
 
@@ -5734,4 +5737,4 @@ return tire(tier, {
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["crpe-09"] = "322ec9";
+(window.MathsChapitres = window.MathsChapitres || {})["crpe-09"] = "af9d8d";

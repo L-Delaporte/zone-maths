@@ -395,6 +395,7 @@ window.MathsGenerators = {
     }
     if (Array.isArray(q.hints)) q.hints = q.hints.map(h => this._polishText(h));
     if (Array.isArray(q.explanations)) q.explanations = q.explanations.map(e => this._polishText(e));
+    if (Array.isArray(q.fautes)) q.fautes = q.fautes.map(f => ({ ...f, a: q.options && typeof f.a === 'string' ? this._polishText(f.a) : f.a, m: this._polishText(f.m) }));
     if (Array.isArray(q.steps)) {
       q.steps.forEach(st => {
         for (const f of ['label', 'question', 'hint', 'explanation']) {

@@ -715,4 +715,4 @@ fautes: [{ a: R(p * n - d, n), m: 'Vérifie les signes : sur la figure, le point
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["1A4"] = "816ee0";
+(window.MathsChapitres = window.MathsChapitres || {})["1A4"] = "b1e55b";

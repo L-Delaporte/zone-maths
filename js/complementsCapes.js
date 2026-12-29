@@ -50,22 +50,22 @@
     });
   };
   const preuve = (titre, sujet, etapes, retenir, indice) => G._orderQuestion({ titre: 'Ordonner une preuve : ' + titre, sujet, etapes, retenir, indice, competence: 'Organiser une démonstration' });
-  /** Hypothèse manquante : { s: ce qu'on sait, c: ce qu'on veut conclure, h: [bonne hypothèse, trois autres], p: raison et contre-exemple } */
+  /** Hypothèse manquante : { s: ce qu'on sait, c: ce qu'on veut conclure, h: [bonne hypothèse, trois autres], f: [ce qui ne va pas dans chacune des trois autres], p: raison et contre-exemple } */
   const manque = (banque, indice, indice2) => {
     const b = pick(banque);
     return qcm({
       title: 'Hypothèse manquante', skill: 'Énoncer les hypothèses exactes d\'un théorème',
       statement: `**On sait :** ${b.s}\n\n**On voudrait conclure :** ${b.c}\n\n**Quelle hypothèse suffit-il d'ajouter pour pouvoir conclure ?**`,
-      options: b.h, hint1: indice, hint2: indice2, solution: `L'hypothèse à ajouter est : ${b.h[0]}\n\n${b.p}`
+      options: b.h, explanations: b.f && ['', ...b.f], hint1: indice, hint2: indice2, solution: `L'hypothèse à ajouter est : ${b.h[0]}\n\n${b.p}`
     });
   };
-  /** Contre-exemple à choisir : { a: affirmation fausse, o: [contre-exemple, trois autres objets], p: pourquoi } */
+  /** Contre-exemple à choisir : { a: affirmation fausse, o: [contre-exemple, trois autres objets], f: [pourquoi chacun des trois autres ne convient pas], p: pourquoi } */
   const refuter = (banque, indice, indice2) => {
     const b = pick(banque);
     return qcm({
       title: 'Choisir un contre-exemple', skill: 'Réfuter une affirmation par un contre-exemple',
       statement: `Un étudiant affirme : « ${b.a} »\n\nC'est faux. **Quel exemple le prouve ?**`,
-      options: b.o, hint1: indice, hint2: indice2, solution: `Le contre-exemple est : ${b.o[0]}\n\n${b.p}`
+      options: b.o, explanations: b.f && ['', ...b.f], hint1: indice, hint2: indice2, solution: `Le contre-exemple est : ${b.o[0]}\n\n${b.p}`
     });
   };
   /**
@@ -314,12 +314,32 @@ Sans calcul, la dimension $1$ n'est garantie que pour une équation $y' + a(t)y 
 
   const edoManque = () => manque([
     { s: r`$y$ est dérivable sur une partie $D$ de $\mathbb{R}$ et $y'(t) = 0$ pour tout $t \in D$.`, c: r`$y$ est constante sur $D$.`, h: [r`$D$ est un intervalle.`, r`$D$ est une partie ouverte.`, r`$D$ est une partie bornée.`, r`$y$ est bornée sur $D$.`],
+      f: [
+        r`Un ouvert peut être en plusieurs morceaux : sur $\mathbb{R}^*$, une fonction peut valoir $1$ d'un côté et $-1$ de l'autre, avec une dérivée nulle.`,
+        r`Une partie bornée peut être en deux morceaux, comme $]-1 ; 0[ \cup ]0 ; 1[$ : la fonction peut y prendre deux valeurs différentes.`,
+        r`La fonction égale à $1$ pour $t > 0$ et à $-1$ pour $t < 0$ est bornée, de dérivée nulle, et elle n'est pas constante sur $\mathbb{R}^*$.`
+      ],
       p: r`Sur un intervalle, on applique les accroissements finis entre deux points. Sur $\mathbb{R}^*$, la fonction égale à $1$ pour $t > 0$ et à $-1$ pour $t < 0$ a une dérivée nulle, est bornée, et n'est pas constante.` },
     { s: r`$g$ est définie sur $\mathbb{R}$. Deux solutions de $y' = g(y)$ sur $\mathbb{R}$ sont égales en $t_0$.`, c: 'Ces deux solutions sont égales partout.', h: [r`$g$ est dérivable et sa dérivée est continue.`, r`$g$ est continue.`, r`$g$ est positive.`, r`$g$ est continue et bornée.`],
+      f: [
+        r`La continuité donne l'existence des solutions, pas l'unicité : $y' = 2\sqrt{|y|}$ avec $y(0) = 0$ a plusieurs solutions.`,
+        r`Le signe de $g$ ne suffit pas : $2\sqrt{|y|}$ est positif, et $y' = 2\sqrt{|y|}$ avec $y(0) = 0$ a plusieurs solutions.`,
+        r`Borner $g$ n'assure pas l'unicité. Prenez pour $g(y)$ le plus petit des nombres $2\sqrt{|y|}$ et $1$ : deux solutions nulles en $0$ sont encore différentes ensuite.`
+      ],
       p: r`C'est l'hypothèse du théorème de Cauchy-Lipschitz. La continuité ne suffit pas : $y' = 2\sqrt{|y|}$ avec $y(0) = 0$ a pour solutions la fonction nulle, et la fonction égale à $t^2$ pour $t \ge 0$ et à $0$ pour $t \le 0$. Remplacer le second membre par le plus petit des nombres $2\sqrt{|y|}$ et $1$, positif, continu et borné, n'y change rien : la nouvelle équation a encore deux solutions, nulles avant $0$ et différentes après.` },
     { s: r`$m$ est une racine réelle de l'équation caractéristique $ar^2 + br + c = 0$.`, c: r`L'équation $ay'' + by' + cy = e^{mt}$ a une solution de la forme $\lambda te^{mt}$.`, h: [r`$m$ est une racine simple.`, r`$m$ est une racine double.`, r`$m$ n'est pas nul.`, r`$a$, $b$ et $c$ sont positifs.`],
+      f: [
+        r`Dans ce cas, $te^{mt}$ est déjà solution de l'équation homogène : le premier membre s'annule et ne peut pas donner $e^{mt}$.`,
+        r`$m$ peut être non nul et racine double : pour $y'' + 2y' + y = e^{-t}$, la fonction $\lambda te^{-t}$ ne convient pas.`,
+        r`Les signes ne décident pas de la multiplicité : pour $y'' + 2y' + y = e^{-t}$, tous les coefficients sont positifs, et $\lambda te^{-t}$ ne convient pas.`
+      ],
       p: r`On cherche $\lambda t^ke^{mt}$, où $k$ est la multiplicité de $m$. Pour une racine double, $te^{mt}$ est déjà solution de l'équation homogène : il faut prendre $\lambda t^2e^{mt}$.` },
     { s: r`$\lambda$ et $\omega_0$ sont réels, avec $\omega_0 > 0$. La fonction $x$ est une solution quelconque de $x'' + 2\lambda x' + \omega_0^2x = 0$.`, c: r`$x(t) \to 0$ quand $t \to +\infty$.`, h: [r`$\lambda > 0$`, r`$\lambda \neq 0$`, r`$\lambda < \omega_0$`, r`$\lambda^2 = \omega_0^2$`],
+      f: [
+        r`Cette condition laisse passer les valeurs négatives : les solutions peuvent alors devenir de plus en plus grandes.`,
+        r`Cette condition laisse passer $\lambda = 0$ : $\cos(\omega_0t)$ est alors solution et ne tend pas vers $0$.`,
+        r`Cette égalité laisse passer $\lambda = -\omega_0$ : $e^{\omega_0t}$ est alors solution et tend vers $+\infty$.`
+      ],
       p: r`Si $\lambda > 0$, les deux racines caractéristiques ont une partie réelle strictement négative : leur somme est $-2\lambda$ et leur produit $\omega_0^2$. Pour $\lambda = 0$, $\cos(\omega_0t)$ ne tend pas vers $0$. Pour $\lambda < 0$, il y a des solutions non bornées.` }
   ], 'Chercher un exemple où la conclusion est fausse, puis regarder quelle hypothèse il ne vérifie pas.', 'Une hypothèse trop faible laisse passer un contre-exemple : tester chaque proposition sur les exemples du cours.');
 
@@ -624,25 +644,70 @@ La dimension est $${dims.map((x) => `${x}^2`).join(' + ')} = ${s}$.`
 
   const redManque = () => manque([
     { s: r`Le polynôme caractéristique de $A \in \mathcal{M}_n(\mathbb{R})$ est scindé sur $\mathbb{R}$.`, c: r`$A$ est diagonalisable.`, h: [r`Les racines de $\chi_A$ sont simples.`, r`Les racines de $\chi_A$ sont non nulles.`, r`$A$ est inversible.`, r`Les racines de $\chi_A$ sont positives.`],
+      f: [
+        r`$\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$ a un polynôme scindé dont la racine n'est pas nulle, et elle n'est pas diagonalisable.`,
+        r`$\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$ est inversible, de polynôme scindé, et elle n'est pas diagonalisable : être inversible ne dit rien des sous-espaces propres.`,
+        r`Le signe des valeurs propres ne donne pas la dimension des sous-espaces propres : testez $\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$.`
+      ],
       p: r`$n$ valeurs propres distinctes donnent $n$ droites propres en somme directe. Sinon, $\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$ est inversible, avec un polynôme scindé à racines strictement positives, et n'est pas diagonalisable.` },
     { s: r`Toutes les valeurs propres complexes de $A \in \mathcal{M}_n(\mathbb{R})$ sont réelles.`, c: r`$A$ est diagonalisable dans une base orthonormée.`, h: [r`$A$ est symétrique.`, r`$A$ est inversible.`, r`$A$ est triangulaire.`, r`Les valeurs propres de $A$ sont distinctes.`],
+      f: [
+        r`$\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$ est inversible, avec une valeur propre réelle, et elle n'est même pas diagonalisable.`,
+        r`Une matrice triangulaire n'est pas toujours diagonalisable : testez $\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$.`,
+        r`$A$ est alors diagonalisable, mais pas forcément dans une base orthonormée : cherchez les vecteurs propres de $\begin{pmatrix} 1 & 1 \\ 0 & 2 \end{pmatrix}$.`
+      ],
       p: r`C'est le théorème spectral. Des valeurs propres distinctes donnent une base de vecteurs propres, mais pas orthogonale en général : $\begin{pmatrix} 1 & 1 \\ 0 & 2 \end{pmatrix}$.` },
     { s: r`$u$ et $v$ sont deux endomorphismes de $E$, et $F$ est un sous-espace propre de $u$.`, c: r`$F$ est stable par $v$.`, h: [r`$u$ et $v$ commutent.`, r`$u$ et $v$ sont diagonalisables.`, r`$v$ est bijectif.`, r`$u$ et $v$ ont les mêmes valeurs propres.`],
+      f: [
+        r`Dans le plan, prenez deux symétries orthogonales d'axes différents, ni confondus ni perpendiculaires : chacune est diagonalisable, et déplace les axes de l'autre.`,
+        r`Une rotation d'angle $\frac{\pi}{2}$ est bijective et ne laisse stable aucune droite du plan.`,
+        r`Deux symétries orthogonales du plan ont les mêmes valeurs propres, $1$ et $-1$, mais leurs axes peuvent être différents.`
+      ],
       p: r`Si $u(x) = \lambda x$, alors $u(v(x)) = v(u(x)) = \lambda v(x)$, donc $v(x) \in F$. Sans commutation, une rotation d'angle $\frac{\pi}{2}$ ne laisse stable aucune droite du plan.` },
     { s: r`Le polynôme $P$ annule l'endomorphisme $u$ d'un espace de dimension finie.`, c: r`$u$ est diagonalisable.`, h: [r`$P$ est scindé à racines simples.`, r`$P$ est scindé.`, r`$P$ est de degré $\dim E$.`, r`$P$ n'a pas $0$ pour racine.`],
+      f: [
+        r`Scindé ne suffit pas : $(X - 1)^2$ annule $\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$, qui n'est pas diagonalisable.`,
+        r`Le degré ne compte pas : $(X - 1)^2$, de degré $2$, annule $\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$, qui n'est pas diagonalisable.`,
+        r`Cela rend seulement $u$ bijectif. $(X - 1)^2$ n'a pas $0$ pour racine et annule $\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$, qui n'est pas diagonalisable.`
+      ],
       p: r`Le lemme des noyaux donne alors $E$ comme somme directe de sous-espaces propres. « Scindé » ne suffit pas : $(X - 1)^2$ annule $\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$, qui n'est pas diagonalisable.` }
   ], 'Chercher une matrice $2 \\times 2$ pour laquelle la conclusion est fausse.', r`Penser à $\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$ : quelles propositions vérifie-t-elle ?`);
 
   const redRefuter = () => refuter([
     { a: 'Deux matrices carrées qui ont le même polynôme caractéristique sont semblables.', o: [r`$\begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}$ et $\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$`, r`$\begin{pmatrix} 1 & 0 \\ 0 & 2 \end{pmatrix}$ et $\begin{pmatrix} 2 & 0 \\ 0 & 1 \end{pmatrix}$`, r`$\begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}$ et $\begin{pmatrix} 2 & 0 \\ 0 & 2 \end{pmatrix}$`, r`$\begin{pmatrix} 1 & 1 \\ 0 & 2 \end{pmatrix}$ et $\begin{pmatrix} 1 & 0 \\ 0 & 2 \end{pmatrix}$`],
+      f: [
+        r`Ces deux matrices sont semblables : on échange les deux vecteurs de base. Elles ne contredisent donc rien.`,
+        r`Leurs polynômes caractéristiques sont $(X - 1)^2$ et $(X - 2)^2$ : l'hypothèse n'est pas vérifiée.`,
+        r`Ces deux matrices ont deux valeurs propres distinctes, $1$ et $2$ : toutes deux sont semblables à la même matrice diagonale.`
+      ],
       p: r`Ces deux matrices ont pour polynôme caractéristique $(X - 1)^2$, mais $P^{-1}IP = I$ : la matrice $I$ n'est semblable qu'à elle-même. Les autres paires sont formées de matrices semblables, ou de polynômes différents.` },
     { a: 'Toute matrice diagonalisable est inversible.', o: [r`$\begin{pmatrix} 1 & 0 \\ 0 & 0 \end{pmatrix}$`, r`$\begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}$`, r`$\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$`, r`$\begin{pmatrix} 2 & 0 \\ 0 & 1 \end{pmatrix}$`],
+      f: [
+        r`Cette matrice n'est pas inversible, mais elle n'est pas diagonalisable non plus : l'hypothèse n'est pas vérifiée.`,
+        r`Cette matrice n'est pas diagonalisable : l'hypothèse n'est pas vérifiée. Elle est d'ailleurs inversible.`,
+        r`Cette matrice est diagonale et inversible : elle illustre l'affirmation au lieu de la contredire.`
+      ],
       p: r`Elle est diagonale, donc diagonalisable, et son déterminant est nul. $\begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}$ n'est pas inversible non plus, mais elle n'est pas diagonalisable : elle ne contredit rien.` },
     { a: 'Toute matrice inversible est diagonalisable.', o: [r`$\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$`, r`$\begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}$`, r`$\begin{pmatrix} 1 & 1 \\ 0 & 2 \end{pmatrix}$`, r`$\begin{pmatrix} 1 & 0 \\ 0 & 0 \end{pmatrix}$`],
+      f: [
+        r`Cette matrice n'est pas diagonalisable, mais elle n'est pas inversible non plus : l'hypothèse n'est pas vérifiée.`,
+        r`Cette matrice a deux valeurs propres distinctes, $1$ et $2$ : elle est diagonalisable.`,
+        r`Cette matrice n'est pas inversible, et elle est diagonale : elle ne vérifie pas l'hypothèse.`
+      ],
       p: r`Son déterminant vaut $1$. Sa seule valeur propre est $1$, et le sous-espace propre est de dimension $1$ : elle n'est pas diagonalisable. Un contre-exemple doit vérifier l'hypothèse, donc être inversible.` },
     { a: 'Toute matrice réelle a au moins une valeur propre réelle.', o: [r`$\begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}$`, r`$\begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$`, r`$\begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}$`, r`$\begin{pmatrix} -1 & 0 \\ 0 & -1 \end{pmatrix}$`],
+      f: [
+        r`Cette matrice est symétrique réelle : ses valeurs propres, $1$ et $-1$, sont réelles.`,
+        r`Cette matrice a $0$ pour valeur propre, qui est un réel. Elle n'est pas diagonalisable, mais ce n'est pas la question.`,
+        r`Cette matrice est diagonale : ses valeurs propres se lisent sur la diagonale, et elles sont réelles.`
+      ],
       p: r`Son polynôme caractéristique est $X^2 + 1$, sans racine réelle : c'est la rotation d'angle $\frac{\pi}{2}$. En dimension impaire, l'affirmation est vraie.` },
     { a: 'La somme de deux matrices diagonalisables est diagonalisable.', o: [r`$\begin{pmatrix} 1 & 1 \\ 0 & 2 \end{pmatrix}$ et $\begin{pmatrix} 2 & 0 \\ 0 & 1 \end{pmatrix}$`, r`$\begin{pmatrix} 1 & 0 \\ 0 & 2 \end{pmatrix}$ et $\begin{pmatrix} 2 & 0 \\ 0 & 1 \end{pmatrix}$`, r`$\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$ et $\begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}$`, r`$\begin{pmatrix} 1 & 1 \\ 1 & 1 \end{pmatrix}$ et $\begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}$`],
+      f: [
+        r`Ces deux matrices sont diagonales, et leur somme aussi : elles vérifient l'affirmation.`,
+        r`La première matrice n'est pas diagonalisable : l'hypothèse n'est pas vérifiée.`,
+        r`Ces deux matrices sont symétriques réelles, et leur somme aussi : elle est donc diagonalisable.`
+      ],
       p: r`Chacune a deux valeurs propres distinctes, $1$ et $2$, donc est diagonalisable. Leur somme $\begin{pmatrix} 3 & 1 \\ 0 & 3 \end{pmatrix}$ ne l'est pas.` }
   ], 'Un contre-exemple doit vérifier toutes les hypothèses de l\'affirmation, et pas sa conclusion.', 'Éliminer d\'abord les exemples qui ne vérifient pas l\'hypothèse.');
 
@@ -845,12 +910,32 @@ $${cum[N - 2]}$ ne suffit pas, $${cum[N - 1]}$ suffit : il faut garder $${N}$ ha
 
   const fouManque = () => manque([
     { s: r`$f$ est $2\pi$-périodique et continue par morceaux.`, c: r`En tout réel $t$, la série de Fourier de $f$ converge vers $\frac{1}{2}(f(t^+) + f(t^-))$.`, h: [r`$f$ est dérivable par morceaux, à dérivée continue par morceaux.`, r`$f$ est bornée.`, r`$f$ est paire.`, r`$f$ a une valeur moyenne nulle.`],
+      f: [
+        r`Une fonction $2\pi$-périodique et continue par morceaux est déjà bornée : cette condition n'apporte rien de nouveau.`,
+        r`La parité annule les $b_n$, mais elle ne dit rien de la régularité de $f$, dont dépend la convergence en un point.`,
+        r`La valeur moyenne ne change que $a_0$ : lui imposer d'être nulle n'aide pas la série à converger.`
+      ],
       p: r`C'est l'hypothèse du théorème de Dirichlet. Une fonction continue par morceaux est déjà bornée : cela n'apporte rien. Il existe même des fonctions continues dont la série de Fourier diverge en un point.` },
     { s: r`$f$ est $2\pi$-périodique, dérivable par morceaux à dérivée continue par morceaux.`, c: r`La série de Fourier de $f$ converge **normalement** vers $f$ sur $\mathbb{R}$.`, h: [r`$f$ est continue sur $\mathbb{R}$.`, r`$f$ est impaire.`, r`$f$ est bornée.`, r`$f$ est positive.`],
+      f: [
+        r`Le créneau est impair et présente un saut : une série normalement convergente aurait pourtant une somme continue.`,
+        r`Cette condition est déjà vérifiée. Le créneau est borné, et sa série de Fourier ne converge pas normalement.`,
+        r`Ajoutez $2$ au créneau : la fonction obtenue est positive, avec les mêmes sauts, donc sans convergence normale.`
+      ],
       p: r`Une convergence normale donne une somme continue : si $f$ a un saut, c'est impossible. Le créneau est impair et borné, et sa série de Fourier ne converge pas normalement.` },
     { s: r`$f$ et $g$ sont $2\pi$-périodiques et ont les mêmes coefficients de Fourier.`, c: r`$f = g$.`, h: [r`$f$ et $g$ sont continues.`, r`$f$ et $g$ sont continues par morceaux.`, r`$f$ et $g$ sont bornées.`, r`$f$ et $g$ sont paires.`],
+      f: [
+        r`En changeant la valeur de $f$ en un seul point, on obtient une autre fonction continue par morceaux, avec les mêmes coefficients.`,
+        r`Changer la valeur de $f$ en un point ne change aucun coefficient et laisse la fonction bornée : on n'a donc pas $f = g$.`,
+        r`Changez la valeur de $f$ en $0$ seulement : la fonction reste paire et ses coefficients ne changent pas.`
+      ],
       p: r`Parseval appliqué à $f - g$ donne $\int |f - g|^2 = 0$. Avec la continuité, $f - g = 0$. Sinon, on peut changer la valeur de $f$ en un point sans changer aucun coefficient.` },
     { s: r`$f$ est $2\pi$-périodique et dérivable, et $c_n(f)$ désigne son coefficient de rang $n$.`, c: r`$c_n(f') = in\,c_n(f)$ pour tout $n \in \mathbb{Z}$.`, h: [r`$f'$ est continue.`, r`$f$ est de valeur moyenne nulle.`, r`$f$ est impaire.`, r`$f$ est positive.`],
+      f: [
+        r`La moyenne de $f$ n'intervient pas dans l'intégration par parties : le terme entre crochets s'annule par périodicité.`,
+        r`La parité n'intervient pas dans l'intégration par parties. Demandez-vous plutôt ce qu'il faut pour pouvoir intégrer $f'$.`,
+        r`Le signe de $f$ n'intervient pas dans l'intégration par parties. Quelle condition porte sur $f'$ ?`
+      ],
       p: r`On fait une intégration par parties : il faut pouvoir intégrer $f'$. Le terme entre crochets est nul parce que $f$ est périodique, sans condition sur sa moyenne ni sa parité.` }
   ], 'Se demander où la démonstration du résultat utilise l\'hypothèse ajoutée.', r`Tester chaque proposition sur le créneau, qui vaut $1$ sur $]0 ; \pi[$ et $-1$ sur $]-\pi ; 0[$.`);
 
@@ -1059,23 +1144,63 @@ Par linéarité, $E(N) = ${k} \times \left(\frac{${k - 1}}{${k}}\right)^${n} = $
 
   const probManque = () => manque([
     { s: r`$X$ et $Y$ ont une variance.`, c: r`$V(X + Y) = V(X) + V(Y)$.`, h: [r`$\mathrm{Cov}(X, Y) = 0$.`, r`$X$ et $Y$ ont la même loi.`, r`$E(X) = E(Y)$.`, r`$X$ et $Y$ sont positives.`],
+      f: [
+        r`Avec $Y = X$, les lois sont les mêmes, mais $V(X + Y) = V(2X) = 4V(X)$, et non $2V(X)$.`,
+        r`Avec $Y = X$, les espérances sont égales, mais $V(X + Y) = 4V(X)$, et non $2V(X)$.`,
+        r`Le signe ne suffit pas : avec $Y = X$ positive, $V(X + Y) = 4V(X)$, et non $2V(X)$.`
+      ],
       p: r`$V(X + Y) = V(X) + V(Y) + 2\,\mathrm{Cov}(X, Y)$. L'indépendance suffit, mais elle n'est pas nécessaire. Avec $Y = X$, les deux variables ont la même loi et $V(2X) = 4V(X)$.` },
     { s: r`$X$ et $Y$ ont une espérance.`, c: r`$E(XY) = E(X)E(Y)$.`, h: [r`$X$ et $Y$ sont indépendantes.`, r`$X$ et $Y$ ont la même loi.`, r`$X$ et $Y$ sont bornées.`, r`$X$ et $Y$ sont positives.`],
+      f: [
+        r`Avec $Y = X$ de loi $\mathcal{B}(0{,}5)$, les lois sont les mêmes, mais $E(XY) = 0{,}5$ et $E(X)E(Y) = 0{,}25$.`,
+        r`Être bornées assure que $E(XY)$ existe, pas l'égalité : testez $Y = X$ de loi $\mathcal{B}(0{,}5)$.`,
+        r`Le signe ne suffit pas : avec $Y = X$ de loi $\mathcal{B}(0{,}5)$, $E(XY) = 0{,}5$ et $E(X)E(Y) = 0{,}25$.`
+      ],
       p: r`Avec $X = Y$ suivant la loi $\mathcal{B}(0{,}5)$ : même loi, bornées, positives, mais $E(XY) = 0{,}5$ et $E(X)E(Y) = 0{,}25$.` },
     { s: r`$X$ a une espérance et $a > 0$.`, c: r`$P(X \ge a) \le \frac{E(X)}{a}$.`, h: [r`$X$ est à valeurs positives.`, r`$X$ a une variance.`, r`$X$ est bornée.`, r`$a > E(X)$.`],
+      f: [
+        r`La variance sert dans l'inégalité de Bienaymé-Tchebychev. Ici, testez $X$ égale à $-1$ ou $1$ avec probabilité $0{,}5$, et $a = 1$.`,
+        r`Prenez $X$ égale à $-1$ ou $1$ avec probabilité $0{,}5$ : elle est bornée, $E(X) = 0$, et pourtant $P(X \ge 1) = 0{,}5$.`,
+        r`Prenez $X$ égale à $-1$ ou $1$ avec probabilité $0{,}5$, et $a = 1$ : on a bien $a > E(X) = 0$, mais $P(X \ge 1) = 0{,}5$.`
+      ],
       p: r`C'est l'inégalité de Markov. Si $X$ vaut $-1$ ou $1$ avec probabilité $0{,}5$, elle est bornée et a une variance, mais $E(X) = 0$ et $P(X \ge 1) = 0{,}5$.` },
     { s: r`$X_1, \ldots, X_n$ suivent la même loi de Bernoulli de paramètre $p$, et $S = X_1 + \ldots + X_n$.`, c: r`$S$ suit la loi $\mathcal{B}(n, p)$.`, h: [r`Les $X_i$ sont mutuellement indépendantes.`, r`$n$ est assez grand.`, r`$E(S) = np$.`, r`$p$ est différent de $0$ et de $1$.`],
+      f: [
+        r`Si toutes les $X_i$ sont égales, $S$ ne prend que les valeurs $0$ et $n$, même pour $n$ très grand.`,
+        r`Cette égalité est toujours vraie, par linéarité de l'espérance : elle n'apporte rien sur la loi de $S$.`,
+        r`Si toutes les $X_i$ sont égales, avec $p = \frac{1}{2}$, $S$ ne prend que les valeurs $0$ et $n$.`
+      ],
       p: r`Si toutes les $X_i$ sont égales, $S$ vaut $0$ ou $n$ : ce n'est pas une loi binomiale dès que $n \ge 2$. L'égalité $E(S) = np$ est toujours vraie, par linéarité : elle n'apporte rien.` }
   ], 'Construire un cas extrême, par exemple $Y = X$, et voir si la conclusion reste vraie.', 'Distinguer ce qui est toujours vrai (la linéarité de l\'espérance) de ce qui demande une hypothèse.');
 
   const probRefuter = () => refuter([
     { a: 'Si la covariance de X et Y est nulle, alors X et Y sont indépendantes.', o: [r`$X$ uniforme sur $\{-1 ; 0 ; 1\}$ et $Y = X^2$`, r`$X$ uniforme sur $\{1 ; 2 ; 3\}$ et $Y = X^2$`, r`$X$ et $Y$, résultats de deux lancers successifs d'un dé`, r`$X$ uniforme sur $\{-1 ; 0 ; 1\}$ et $Y = 2X$`],
+      f: [
+        r`Ici, $X$ et $Y$ ne sont pas indépendantes, mais $E(XY) = 12$ et $E(X)E(Y) = \frac{28}{3}$ : la covariance n'est pas nulle.`,
+        r`Deux lancers successifs sont indépendants : cet exemple vérifie l'affirmation au lieu de la réfuter.`,
+        r`$\mathrm{Cov}(X, 2X) = 2V(X)$ n'est pas nulle : l'hypothèse n'est pas vérifiée.`
+      ],
       p: r`$E(XY) = E(X^3) = 0$ et $E(X) = 0$, donc la covariance est nulle. Mais $Y$ se déduit de $X$ : $P(X = 0 \text{ et } Y = 1) = 0$ alors que $P(X = 0)P(Y = 1) = \frac{2}{9}$.` },
     { a: 'Si deux variables ont la même loi, elles sont égales.', o: [r`$X$ : nombre de « pile » en un lancer d'une pièce équilibrée ; $Y = 1 - X$`, r`$X$ : nombre de « pile » en un lancer d'une pièce équilibrée ; $Y = 2X$`, r`$X$ : résultat d'un dé ; $Y$ : le même résultat, relu une seconde fois`, r`$X$ : résultat d'un dé ; $Y = X + 1$`],
+      f: [
+        r`$2X$ prend la valeur $2$, que $X$ ne prend jamais : les deux lois sont différentes.`,
+        r`Relire le même résultat donne $Y = X$ : les deux variables sont égales, il n'y a pas de contre-exemple.`,
+        r`$X + 1$ peut valoir $7$, pas $X$ : les deux lois sont différentes.`
+      ],
       p: r`$X$ et $1 - X$ suivent toutes les deux la loi $\mathcal{B}(0{,}5)$, et pourtant elles ne sont jamais égales. Pour $Y = 2X$ et $Y = X + 1$, les lois sont différentes.` },
     { a: 'Pour toute variable X, l\'espérance de X² est le carré de l\'espérance de X.', o: [r`$X$ qui vaut $-1$ ou $1$ avec la même probabilité`, r`$X$ constante égale à $3$`, r`$X$ constante égale à $-1$`, r`$X$ constante égale à $0$`],
+      f: [
+        r`Pour une constante, $E(X^2) = 9 = E(X)^2$ : l'égalité est vraie pour cet exemple.`,
+        r`Pour une constante, $E(X^2) = 1 = E(X)^2$ : l'égalité est vraie, même si la valeur est négative.`,
+        r`Pour la constante $0$, les deux nombres sont nuls : l'égalité est vraie. À quelle condition la variance est-elle nulle ?`
+      ],
       p: r`$E(X^2) = 1$ et $E(X)^2 = 0$. La différence $E(X^2) - E(X)^2$ est la variance : elle est nulle seulement pour une variable presque sûrement constante.` },
     { a: 'Une variable aléatoire qui a une espérance finie prend un nombre fini de valeurs.', o: [r`une variable de loi géométrique $\mathcal{G}(0{,}5)$`, r`une variable de loi binomiale $\mathcal{B}(100 ; 0{,}5)$`, r`une variable uniforme sur $\{1 ; 2 ; \ldots ; 1\,000\}$`, r`une variable constante`],
+      f: [
+        r`Cette variable ne prend que les $101$ valeurs de $0$ à $100$ : elle ne contredit pas l'affirmation.`,
+        r`Cette variable prend $1\,000$ valeurs : c'est beaucoup, mais c'est un nombre fini.`,
+        r`Une constante a une espérance et ne prend qu'une valeur : elle vérifie l'affirmation.`
+      ],
       p: r`Elle peut prendre toutes les valeurs $1, 2, 3, \ldots$, et son espérance est $\frac{1}{0{,}5} = 2$.` }
   ], 'Un contre-exemple doit vérifier l\'hypothèse et contredire la conclusion.', 'Vérifier les deux points sur chaque proposition, par un calcul court.');
 
@@ -1315,12 +1440,32 @@ La partie linéaire a pour matrice $${mat(t)}$ : c'est une rotation d'angle $${n
 
   const eucManque = () => manque([
     { s: r`$(u_1, \ldots, u_p)$ est une famille orthogonale d'un espace préhilbertien.`, c: 'Cette famille est libre.', h: [r`Aucun des vecteurs $u_i$ n'est nul.`, r`Les vecteurs $u_i$ sont deux à deux distincts.`, r`$p$ est inférieur à la dimension de l'espace.`, r`La somme des $u_i$ n'est pas nulle.`],
+      f: [
+        r`La famille $(0, u)$, avec $u \neq 0$, est orthogonale et formée de vecteurs distincts : est-elle libre ?`,
+        r`Dans un espace de dimension $3$, la famille $(0, u)$ a moins de $3$ vecteurs et elle est orthogonale : est-elle libre ?`,
+        r`La famille $(0, u)$, avec $u \neq 0$, est orthogonale et de somme $u \neq 0$ : est-elle libre ?`
+      ],
       p: r`La famille $(0, u)$ avec $u \neq 0$ est orthogonale, formée de vecteurs distincts, de somme non nulle, et elle est liée.` },
     { s: r`$F$ est un sous-espace vectoriel d'un espace préhilbertien $E$, de dimension quelconque.`, c: r`$E = F \oplus F^\perp$.`, h: [r`$F$ est de dimension finie.`, r`$F$ est différent de $\{0\}$ et de $E$.`, r`$E$ n'est pas de dimension finie.`, r`$F^\perp$ est différent de $\{0\}$.`],
+      f: [
+        r`Dans l'espace des fonctions continues sur $[0 ; 1]$, le sous-espace des fonctions nulles en $0$ n'est ni $\{0\}$ ni $E$, et son orthogonal est réduit à $0$.`,
+        r`C'est au contraire quand $E$ n'est pas de dimension finie que le résultat peut tomber en défaut : la somme $F + F^\perp$ peut être plus petite que $E$.`,
+        r`Même si $F^\perp$ n'est pas nul, il peut être trop petit pour compléter $F$. Que faut-il pour projeter tout vecteur sur $F$ ?`
+      ],
       p: r`Avec une base orthonormée finie de $F$, on construit le projeté orthogonal, donc la décomposition. En dimension infinie, $F$ et $F^\perp$ sont toujours en somme directe, mais leur somme peut être différente de $E$.` },
     { s: r`$A \in \mathcal{M}_2(\mathbb{R})$ vérifie $A^{\top}A = I$.`, c: r`$A$ est la matrice d'une rotation dans toute base orthonormée directe.`, h: [r`$\det A = 1$.`, r`$\det A \neq 0$.`, r`$A$ est inversible et $A^{-1} = A^{\top}$.`, r`$A$ est symétrique.`],
+      f: [
+        r`C'est déjà vrai : $A^{\top}A = I$ donne $(\det A)^2 = 1$. Une réflexion vérifie aussi cette condition.`,
+        r`C'est une autre écriture de $A^{\top}A = I$ : elle est vraie aussi pour une réflexion.`,
+        r`La matrice $\begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix}$ est orthogonale et symétrique : quelle transformation représente-t-elle ?`
+      ],
       p: r`$A^{\top}A = I$ donne déjà $\det A = \pm 1$ et $A^{-1} = A^{\top}$ : ces conditions n'apportent rien. Une réflexion les vérifie, avec $\det A = -1$.` },
     { s: r`$\varphi$ est une forme bilinéaire symétrique sur $E$, avec $\varphi(x, x) \ge 0$ pour tout $x$.`, c: r`$\varphi$ est un produit scalaire.`, h: [r`$\varphi(x, x) = 0$ seulement si $x = 0$.`, r`$\varphi(0, 0) = 0$.`, r`$\varphi(x, y) = \varphi(y, x)$ pour tous $x$ et $y$.`, r`$\varphi$ n'est pas la forme nulle.`],
+      f: [
+        r`C'est vrai pour toute forme bilinéaire : cela n'apporte rien. Que se passe-t-il si $\varphi(x, x) = 0$ avec $x \neq 0$ ?`,
+        r`C'est la symétrie, déjà donnée dans l'énoncé. Quelle propriété d'un produit scalaire manque encore ?`,
+        r`Sur $\mathbb{R}^2$, $\varphi(x, y) = x_1y_1$ n'est pas nulle, mais $\varphi(e_2, e_2) = 0$ avec $e_2 = (0 ; 1)$.`
+      ],
       p: r`Sur $\mathbb{R}^2$, $\varphi(x, y) = x_1y_1$ est bilinéaire, symétrique, positive et non nulle, mais $\varphi(e_2, e_2) = 0$ avec $e_2 = (0 ; 1)$.` }
   ], 'Certaines propositions se déduisent déjà de ce qu\'on sait : elles n\'apportent rien.', 'Pour les autres, chercher un cas où le vecteur nul ou une réflexion fait échouer la conclusion.');
 
@@ -1544,23 +1689,63 @@ La fonction $t \mapsto \frac{${M}}{t^${p}}$ est décroissante : c'est ce qui per
 
   const intManque = () => manque([
     { s: r`$f$ est intégrable sur $[a ; b]$, avec $a < b$, positive, et $\int_a^b f(t)\,\mathrm{d}t = 0$.`, c: r`$f$ est nulle sur $[a ; b]$.`, h: [r`$f$ est continue.`, r`$f$ est bornée.`, r`$f$ est décroissante.`, r`$f$ est continue par morceaux.`],
+      f: [
+        r`La fonction nulle partout sauf en $a$, où elle vaut $1$, est bornée, positive et d'intégrale nulle, sans être nulle.`,
+        r`La fonction égale à $1$ en $a$ et nulle ailleurs est décroissante, positive et d'intégrale nulle, sans être nulle.`,
+        r`Une fonction continue par morceaux peut être non nulle en quelques points isolés sans que son intégrale change.`
+      ],
       p: r`Si une fonction continue et positive est strictement positive en un point, elle l'est sur un intervalle, et son intégrale est strictement positive. Sans continuité, la fonction nulle partout sauf en $a$, où elle vaut $1$, est positive, décroissante, continue par morceaux, et d'intégrale nulle.` },
     { s: r`$f$ et $g$ sont continues sur $[0 ; +\infty[$, avec $f \le g$, et $\int_0^{+\infty} g(t)\,\mathrm{d}t$ converge.`, c: r`$\int_0^{+\infty} f(t)\,\mathrm{d}t$ converge.`, h: [r`$f$ est positive.`, r`$f$ est majorée.`, r`$f$ tend vers $0$ en $+\infty$.`, r`$g$ est strictement positive.`],
+      f: [
+        r`Prenez $f(t) = \frac{-1}{1 + t}$ : elle est majorée par $0$, et son intégrale tend vers $-\infty$.`,
+        r`Tendre vers $0$ ne suffit pas : $f(t) = \frac{-1}{1 + t}$ tend vers $0$, et son intégrale tend vers $-\infty$.`,
+        r`Le signe de $g$ ne contrôle pas $f$ vers le bas : avec $g(t) = \frac{1}{(1 + t)^2}$, $f(t) = \frac{-1}{1 + t}$ vérifie $f \le g$, et son intégrale diverge.`
+      ],
       p: r`Pour une fonction positive, $x \mapsto \int_0^x f$ est croissante : majorée, elle converge. Avec $f(t) = \frac{-1}{1 + t}$ et $g(t) = \frac{1}{(1 + t)^2}$, on a $f \le g$, $f$ majorée, $f \to 0$ et $g > 0$, mais l'intégrale de $f$ diverge.` },
     { s: r`$f$ est définie sur $[a ; b]$ et intégrable. On pose $F(x) = \int_a^x f(t)\,\mathrm{d}t$.`, c: r`$F$ est dérivable sur $[a ; b]$ et $F' = f$.`, h: [r`$f$ est continue.`, r`$f$ est croissante.`, r`$f$ est positive.`, r`$f$ est bornée.`],
+      f: [
+        r`La fonction égale à $0$ avant $c$ et à $1$ après est croissante, mais $F$ a deux demi-tangentes différentes en $c$.`,
+        r`Le signe de $f$ donne le sens de variation de $F$, pas sa dérivabilité : pensez à une fonction positive qui a un saut.`,
+        r`Une fonction intégrable au sens de Riemann est déjà bornée. $F$ est alors continue, mais un saut de $f$ empêche $F$ d'être dérivable.`
+      ],
       p: r`C'est le théorème fondamental de l'analyse. La fonction égale à $0$ avant $c$ et à $1$ après est croissante, positive et bornée, mais $F$ n'est pas dérivable en $c$.` },
     { s: r`$f$ est positive et intégrable sur tout segment de $[1 ; +\infty[$.`, c: r`$\sum_{n \ge 1} f(n)$ et $\int_1^{+\infty} f(t)\,\mathrm{d}t$ sont de même nature.`, h: [r`$f$ est décroissante.`, r`$f$ est continue.`, r`$f$ est bornée.`, r`$f$ tend vers $0$ en $+\infty$.`],
+      f: [
+        r`Une fonction continue peut avoir des pics étroits autour des entiers : $\sum f(n)$ diverge et l'intégrale converge.`,
+        r`Une fonction bornée peut valoir $1$ en chaque entier et être presque toujours nulle ailleurs : la série diverge et l'intégrale converge.`,
+        r`Des pics de hauteur $\frac{1}{n}$, très étroits, autour des entiers donnent une fonction qui tend vers $0$ : comparez $\sum f(n)$ et l'intégrale.`
+      ],
       p: r`La décroissance donne $f(n + 1) \le \int_n^{n+1} f(t)\,\mathrm{d}t \le f(n)$. Une fonction continue peut avoir des pics étroits autour des entiers : la série diverge et l'intégrale converge.` }
   ], 'Chercher une fonction en escalier, ou à pics, pour laquelle la conclusion est fausse.', 'Se demander quelle étape de la démonstration deviendrait impossible sans l\'hypothèse.');
 
   const intRefuter = () => refuter([
     { a: 'Si f tend vers 0 en +∞, alors l\'intégrale de f sur [0 ; +∞[ converge.', o: [r`$f(t) = \frac{1}{1 + t}$`, r`$f(t) = e^{-t}$`, r`$f(t) = \frac{1}{1 + t^2}$`, r`$f(t) = \frac{t}{1 + t}$`],
+      f: [
+        r`Cette fonction tend vers $0$ et son intégrale converge, vers $1$ : elle vérifie l'affirmation.`,
+        r`Cette fonction tend vers $0$ et son intégrale converge, vers $\frac{\pi}{2}$ : elle vérifie l'affirmation.`,
+        r`L'intégrale diverge, mais la fonction tend vers $1$, pas vers $0$ : l'hypothèse n'est pas vérifiée.`
+      ],
       p: r`$f(t) \to 0$, mais $\int_0^x \frac{\mathrm{d}t}{1 + t} = \ln(1 + x) \to +\infty$. Pour $\frac{t}{1 + t}$, l'intégrale diverge aussi, mais la fonction tend vers $1$ : l'hypothèse n'est pas vérifiée.` },
     { a: 'Si l\'intégrale de f sur [a ; b] est nulle, alors f est nulle sur [a ; b].', o: [r`$f(t) = t$ sur $[-1 ; 1]$`, r`$f(t) = t^2$ sur $[-1 ; 1]$`, r`$f(t) = 0$ sur $[0 ; 1]$`, r`$f(t) = t$ sur $[0 ; 1]$`],
+      f: [
+        r`L'intégrale de $t^2$ sur $[-1 ; 1]$ vaut $\frac{2}{3}$, pas $0$ : l'hypothèse n'est pas vérifiée.`,
+        r`Cette fonction est bien nulle : elle vérifie l'affirmation au lieu de la contredire.`,
+        r`L'intégrale de $t$ sur $[0 ; 1]$ vaut $\frac{1}{2}$ : l'hypothèse n'est pas vérifiée. Que faut-il pour que des aires se compensent ?`
+      ],
       p: r`$\int_{-1}^{\,1} t\,\mathrm{d}t = 0$ et $f$ n'est pas la fonction nulle. L'affirmation devient vraie si $f$ est continue **et positive**.` },
     { a: 'L\'intégrale d\'un produit est le produit des intégrales.', o: [r`$f(t) = g(t) = t$ sur $[0 ; 1]$`, r`$f(t) = g(t) = 1$ sur $[0 ; 1]$`, r`$f(t) = 0$ et $g(t) = t$ sur $[0 ; 1]$`, r`$f(t) = 1$ et $g(t) = t$ sur $[0 ; 1]$`],
+      f: [
+        r`Les trois intégrales valent $1$ : l'égalité est vraie dans ce cas particulier.`,
+        r`L'intégrale du produit et le produit des intégrales sont nuls tous les deux : l'égalité est vraie ici.`,
+        r`Multiplier par la constante $1$ ne change rien, sur un intervalle de longueur $1$ : les deux membres valent $\frac{1}{2}$.`
+      ],
       p: r`$\int_0^{\,1} t^2\,\mathrm{d}t = \frac{1}{3}$, alors que $\left(\int_0^{\,1} t\,\mathrm{d}t\right)^2 = \frac{1}{4}$. Dans les autres exemples, l'égalité est vraie par hasard.` },
     { a: 'Si |f| est intégrable sur [0 ; 1] au sens de Riemann, alors f l\'est aussi.', o: [r`$f(t) = 1$ si $t$ est rationnel, $f(t) = -1$ sinon`, r`$f(t) = 1$ si $t$ est rationnel, $f(t) = 0$ sinon`, r`$f(t) = 1$ si $t < \frac{1}{2}$, $f(t) = -1$ sinon`, r`$f(t) = 1 - 2t$`],
+      f: [
+        r`Cette fonction n'est pas intégrable, mais $|f| = f$ ne l'est pas non plus : l'hypothèse n'est pas vérifiée.`,
+        r`Cette fonction en escalier est intégrable : elle vérifie l'affirmation.`,
+        r`Cette fonction est continue, donc intégrable : elle vérifie l'affirmation.`
+      ],
       p: r`$|f|$ est constante égale à $1$, donc intégrable. Mais sur tout intervalle non réduit à un point, $f$ prend les valeurs $1$ et $-1$ : les sommes inférieures et supérieures restent à distance $2$. L'implication réciproque, elle, est vraie.` }
   ], 'Vérifier d\'abord quels exemples satisfont l\'hypothèse de l\'affirmation.', 'Parmi ceux qui restent, calculer ce que prévoit la conclusion.');
 
@@ -1781,23 +1966,63 @@ Le nombre de colliers est $\frac{${nb(k ** p)} + ${p - 1} \times ${k}}{${p}} = $
 
   const grpManque = () => manque([
     { s: r`$G$ est un groupe, $x$ et $y$ sont deux éléments de $G$.`, c: r`$(xy)^n = x^ny^n$ pour tout $n \in \mathbb{N}$.`, h: [r`$x$ et $y$ commutent.`, r`$x$ et $y$ ont le même ordre.`, r`$G$ est fini.`, r`$x$ est d'ordre $2$.`],
+      f: [
+        r`Dans $\mathcal{S}_3$, les transpositions $(1\ 2)$ et $(2\ 3)$ ont le même ordre, et pourtant $(xy)^2 \neq x^2y^2$.`,
+        r`$\mathcal{S}_3$ est fini. Avec $x = (1\ 2)$ et $y = (2\ 3)$, $x^2y^2 = e$, alors que $xy$ est d'ordre $3$.`,
+        r`Avec $x = (1\ 2)$, d'ordre $2$, et $y = (2\ 3)$, $x^2y^2 = e$, alors que $xy$ est d'ordre $3$.`
+      ],
       p: r`Si $xy = yx$, on réordonne les facteurs. Dans $\mathcal{S}_3$, qui est fini, $x = (1\ 2)$ et $y = (2\ 3)$ ont le même ordre $2$, mais $(xy)^2 \neq x^2y^2 = e$, car $xy$ est un cycle de longueur $3$.` },
     { s: r`$H$ est une partie non vide d'un groupe $G$, stable par la loi de $G$.`, c: r`$H$ est un sous-groupe de $G$.`, h: [r`$H$ est finie.`, r`$G$ est commutatif.`, r`$H$ contient l'élément neutre.`, r`$G$ n'est pas fini.`],
+      f: [
+        r`$\mathbb{N}$ dans $(\mathbb{Z}, +)$ est stable et le groupe est commutatif, mais $1$ n'a pas d'opposé dans $\mathbb{N}$.`,
+        r`Il reste à garantir les inverses : $\mathbb{N}$ dans $(\mathbb{Z}, +)$ est stable et contient $0$, sans être un sous-groupe.`,
+        r`$\mathbb{Z}$ n'est pas fini, et $\mathbb{N}$ y est stable sans être un sous-groupe. Sur quoi doit porter la condition pour faire apparaître les inverses ?`
+      ],
       p: r`Si $H$ est finie et $x \in H$, les puissances de $x$ se répètent, donc une puissance de $x$ est égale à $x^{-1}$. Sinon, $\mathbb{N}$ dans $(\mathbb{Z}, +)$ est stable et contient $0$, mais n'est pas un sous-groupe.` },
     { s: r`$x$ et $y$ commutent, sont d'ordres $m$ et $n$.`, c: r`$xy$ est d'ordre $mn$.`, h: [r`$m$ et $n$ sont premiers entre eux.`, r`$m$ et $n$ sont différents.`, r`$x$ et $y$ sont différents.`, r`$m$ et $n$ sont premiers.`],
+      f: [
+        r`Dans $\mathbb{Z}/4\mathbb{Z}$, $\overline{1}$ est d'ordre $4$ et $\overline{2}$ d'ordre $2$, mais leur somme est d'ordre $4$, et non $8$.`,
+        r`Avec $x$ d'ordre $5$ et $y = x^{-1}$, on a $x \neq y$, mais $xy = e$ est d'ordre $1$.`,
+        r`Avec $x$ d'ordre $5$ et $y = x^{-1}$, les deux ordres sont le nombre premier $5$, mais $xy = e$.`
+      ],
       p: r`Avec $y = x^{-1}$, on a $xy = e$, d'ordre $1$. Si $x$ est d'ordre $5$, les ordres $m = n = 5$ sont des nombres premiers, et $x \neq y$. Des ordres différents ne suffisent pas non plus : dans $\mathbb{Z}/4\mathbb{Z}$, $\overline{1}$ est d'ordre $4$, $\overline{2}$ d'ordre $2$, et leur somme est d'ordre $4$.` },
     { s: r`$G$ est un groupe fini d'ordre $n$.`, c: r`Pour tout diviseur $d$ de $n$, $G$ a un sous-groupe d'ordre $d$.`, h: [r`$G$ est cyclique.`, r`$n$ est pair.`, r`$d$ est différent de $1$ et de $n$.`, r`$G$ n'est pas commutatif.`],
+      f: [
+        r`$\mathcal{A}_4$ est d'ordre $12$, un nombre pair, et il n'a pas de sous-groupe d'ordre $6$.`,
+        r`Les cas $d = 1$ et $d = n$ sont évidents, mais les autres posent problème : $\mathcal{A}_4$, d'ordre $12$, n'a pas de sous-groupe d'ordre $6$.`,
+        r`$\mathcal{A}_4$ n'est pas commutatif, et il n'a pas de sous-groupe d'ordre $6$ alors que $6$ divise $12$.`
+      ],
       p: r`Le théorème de Lagrange dit seulement que l'ordre d'un sous-groupe **divise** $n$. Sa réciproque est fausse en général : $\mathcal{A}_4$, d'ordre $12$, n'a pas de sous-groupe d'ordre $6$.` }
   ], 'Tester la conclusion dans un petit groupe : $\\mathcal{S}_3$, $\\mathbb{Z}/4\\mathbb{Z}$, ou $\\mathbb{Z}$.', 'Deux transpositions de $\\mathcal{S}_3$, ou un élément et son inverse, sont de bons candidats.');
 
   const grpRefuter = () => refuter([
     { a: 'Tous les groupes à quatre éléments sont isomorphes.', o: [r`$\mathbb{Z}/4\mathbb{Z}$ et $\mathbb{Z}/2\mathbb{Z} \times \mathbb{Z}/2\mathbb{Z}$`, r`$\mathbb{Z}/4\mathbb{Z}$ et les rotations du plan qui conservent un carré`, r`$\mathbb{Z}/4\mathbb{Z}$ et les racines quatrièmes de l'unité`, r`$\mathbb{Z}/4\mathbb{Z}$ et $\mathbb{Z}/3\mathbb{Z}$`],
+      f: [
+        r`Ces rotations sont les puissances de la rotation d'angle $\frac{\pi}{2}$ : ce groupe est cyclique, isomorphe au premier.`,
+        r`Les racines quatrièmes de l'unité sont les puissances de $i$ : ce groupe est cyclique, isomorphe au premier.`,
+        r`$\mathbb{Z}/3\mathbb{Z}$ n'a que trois éléments : l'hypothèse n'est pas vérifiée.`
+      ],
       p: r`Le premier a un élément d'ordre $4$. Dans le second, tout élément $x$ vérifie $2x = 0$. Les rotations du carré et les racines quatrièmes de l'unité forment, eux, des groupes cycliques d'ordre $4$.` },
     { a: 'Un groupe dont tous les sous-groupes stricts sont commutatifs est commutatif.', o: [r`$\mathcal{S}_3$`, r`$\mathcal{S}_4$`, r`$\mathbb{Z}/6\mathbb{Z}$`, r`$\mathbb{Z}/2\mathbb{Z} \times \mathbb{Z}/2\mathbb{Z}$`],
+      f: [
+        r`$\mathcal{S}_4$ n'est pas commutatif, mais il a des sous-groupes stricts qui ne le sont pas non plus : l'hypothèse n'est pas vérifiée.`,
+        r`Ce groupe est commutatif : il vérifie l'affirmation au lieu de la contredire.`,
+        r`Ce groupe est commutatif, même s'il n'est pas cyclique : il vérifie l'affirmation.`
+      ],
       p: r`Par le théorème de Lagrange, un sous-groupe strict de $\mathcal{S}_3$ a $1$, $2$ ou $3$ éléments : il est cyclique, donc commutatif. Pourtant $\mathcal{S}_3$ ne l'est pas. $\mathcal{S}_4$ ne convient pas : il contient une copie de $\mathcal{S}_3$.` },
     { a: 'Le produit de deux éléments d\'ordre 2 est d\'ordre 2 ou 1.', o: [r`$(1\ 2)$ et $(2\ 3)$ dans $\mathcal{S}_3$`, r`$(1\ 2)$ et $(3\ 4)$ dans $\mathcal{S}_4$`, r`$(1\ 2)$ et $(1\ 2)$ dans $\mathcal{S}_3$`, r`$(1\ 2\ 3)$ et $(1\ 2)$ dans $\mathcal{S}_3$`],
+      f: [
+        r`Ces deux transpositions n'ont aucun élément commun, elles commutent : leur produit est d'ordre $2$.`,
+        r`Le produit d'une transposition par elle-même est l'identité, d'ordre $1$ : l'affirmation est vérifiée.`,
+        r`$(1\ 2\ 3)$ est d'ordre $3$ : l'hypothèse demande deux éléments d'ordre $2$.`
+      ],
       p: r`$(1\ 2)(2\ 3) = (1\ 2\ 3)$ est d'ordre $3$. Pour $(1\ 2)$ et $(3\ 4)$, qui commutent, le produit est d'ordre $2$. Enfin, $(1\ 2\ 3)$ n'est pas d'ordre $2$ : l'hypothèse n'est pas vérifiée.` },
     { a: 'La réunion de deux sous-groupes est un sous-groupe.', o: [r`$2\mathbb{Z}$ et $3\mathbb{Z}$ dans $(\mathbb{Z}, +)$`, r`$2\mathbb{Z}$ et $4\mathbb{Z}$ dans $(\mathbb{Z}, +)$`, r`$\{0\}$ et $5\mathbb{Z}$ dans $(\mathbb{Z}, +)$`, r`$\mathbb{Z}$ et $3\mathbb{Z}$ dans $(\mathbb{Z}, +)$`],
+      f: [
+        r`$4\mathbb{Z}$ est contenu dans $2\mathbb{Z}$ : la réunion est $2\mathbb{Z}$, qui est un sous-groupe.`,
+        r`La réunion est $5\mathbb{Z}$, qui est un sous-groupe. Il faut deux sous-groupes dont aucun ne contient l'autre.`,
+        r`$3\mathbb{Z}$ est contenu dans $\mathbb{Z}$ : la réunion est $\mathbb{Z}$ tout entier, qui est un sous-groupe.`
+      ],
       p: r`$2$ et $3$ sont dans la réunion, mais $2 + 3 = 5$ n'y est pas. Dans les autres exemples, l'un des sous-groupes contient l'autre : la réunion est le plus grand des deux.` }
   ], 'Vérifier l\'hypothèse de l\'affirmation sur chaque exemple.', 'Calculer ensuite l\'ordre des éléments, ou chercher deux éléments dont le produit sort de l\'ensemble.');
 

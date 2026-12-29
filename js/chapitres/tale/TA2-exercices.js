@@ -774,4 +774,4 @@ return { 1: [bande, formes, raison, conjecture], 2: [vraiFaux, theoreme, coeffic
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["TA2"] = "e7edd9";
+(window.MathsChapitres = window.MathsChapitres || {})["TA2"] = "c4dcac";

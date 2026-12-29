@@ -973,4 +973,4 @@ fautes: [{ a: [2, 4, 6, 8, 10, 12, 14, 16, 20, 24].filter((x) => x !== N && x !=
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["2G1"] = "e264e4";
+(window.MathsChapitres = window.MathsChapitres || {})["2G1"] = "722aea";

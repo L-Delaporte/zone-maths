@@ -29,7 +29,8 @@ const fam = t === 1 ? pick(['tab', 'count', 'prev']) : t === 2 ? pick(['tab', 't
 : t === 3 ? pick(['tab', 'lr', 'bayes']) : pick(['tab', 'lr', 'lr', 'bayes', 'bayes', 'bayes']);
 const F3 = (x) => rd(x, 3).toFixed(3).replace('.', '{,}');
 const F2 = (x) => rd(x, 2).toFixed(2).replace('.', '{,}');
-const opts3 = (ans, cands) => optsMil(ans, cands, 0.005);
+const opts3 = (ans, cands, repli) => optsMil(ans, cands, 0.005, repli);
+const REPLI_TAB = 'Écrire d\'abord la fraction : quel groupe va au dénominateur, et quelles personnes de ce groupe vont au numérateur ?';
 if (fam === 'count') {
 const N = pick([200, 300, 400, 500, 800, 1000, 1200]), sick = Math.random() < 0.5;
 const q = sick ? pick([0.8, 0.85, 0.88, 0.9, 0.92, 0.95]) : pick([0.9, 0.92, 0.95, 0.96, 0.98, 0.99]);
@@ -45,7 +46,11 @@ if (fam === 'prev') {
 const tb = table2x2(), tot = tb.VP + tb.FN + tb.FP + tb.VN, pv = (tb.VP + tb.FN) / tot;
 return Q(id, t, 'Prévalence dans l\'échantillon', 'Lire un tableau de contingence',
 `On a évalué un test diagnostique sur des patients dont le statut est connu :${tabTex(tb.VP, tb.FP, tb.FN, tb.VN, 'Test +', 'Test -', 'Malades', 'Non malades')}Calculer la proportion de malades dans cet échantillon, arrondie au millième.`,
-`$${F3(pv)}$`, opts3(pv, [(tb.VP + tb.FP) / tot, tb.VP / tot, (tb.VP + tb.FN) / (tb.FP + tb.VN), 1 - pv, (tb.VP + tb.FN) / (tb.VP + tb.FN + tb.FP)]),
+`$${F3(pv)}$`, opts3(pv, [[(tb.VP + tb.FP) / tot, 'C\'est la proportion de tests positifs dans l\'échantillon. Quelle colonne du tableau compte les malades ?'],
+[tb.VP / tot, 'Seuls les malades dont le test est positif sont comptés ici. Où sont les autres malades dans le tableau ?'],
+[(tb.VP + tb.FN) / (tb.FP + tb.VN), 'Les malades ont été divisés par les non-malades. Une proportion se calcule sur l\'effectif total.'],
+[1 - pv, 'C\'est la proportion de personnes qui ne sont pas malades.'],
+[(tb.VP + tb.FN) / (tb.VP + tb.FN + tb.FP), 'Des patients manquent au dénominateur : ceux qui ne sont pas malades et dont le test est négatif.']], REPLI_TAB),
 'La prévalence dans l\'échantillon est le nombre de malades divisé par l\'effectif total.',
 `Les malades forment la colonne « Malades » : $${tb.VP} + ${tb.FN} = ${tb.VP + tb.FN}$ sur $${tot}$ patients.`,
 `$\\dfrac{${tb.VP + tb.FN}}{${tot}} \\approx ${F3(pv)}$. Attention : $\\dfrac{VP + FP}{N}$ est la proportion de tests positifs, pas la prévalence.`, inp(pv, 3));
@@ -90,7 +95,11 @@ const val = { Se: VP / (VP + FN), Sp: VN / (VN + FP), VPP: VP / (VP + FP), VPN: 
 const nm = { Se: 'la sensibilité', Sp: 'la spécificité', VPP: 'la valeur prédictive positive', VPN: 'la valeur prédictive négative' };
 const fm = { Se: `\\dfrac{VP}{VP + FN} = \\dfrac{${VP}}{${VP + FN}}`, Sp: `\\dfrac{VN}{VN + FP} = \\dfrac{${VN}}{${VN + FP}}`,
 VPP: `\\dfrac{VP}{VP + FP} = \\dfrac{${VP}}{${VP + FP}}`, VPN: `\\dfrac{VN}{VN + FN} = \\dfrac{${VN}}{${VN + FN}}` };
-const others = opts3(val[which], [...Object.keys(val).filter((k) => k !== which).map((k) => val[k]), 1 - val[which], VP / (VP + FN + FP + VN), VN / (VP + FN + FP + VN)]);
+const DIT = { Se: 'C\'est la sensibilité : elle part des malades et compte les tests positifs.', Sp: 'C\'est la spécificité : elle part des non-malades et compte les tests négatifs.',
+VPP: 'C\'est la valeur prédictive positive : elle part des tests positifs et compte les malades.', VPN: 'C\'est la valeur prédictive négative : elle part des tests négatifs et compte les non-malades.' };
+const surTout = 'Le dénominateur est ici l\'effectif total. Or l\'indicateur demandé se calcule dans un seul groupe : une ligne ou une colonne du tableau.';
+const others = opts3(val[which], [...Object.keys(val).filter((k) => k !== which).map((k) => [val[k], `${DIT[k]} De quel groupe faut-il partir ici ?`]),
+[1 - val[which], 'Le groupe choisi au dénominateur est le bon, mais les personnes comptées au numérateur sont les autres.'], [VP / (VP + FN + FP + VN), surTout], [VN / (VP + FN + FP + VN), surTout]], REPLI_TAB);
 const ttl = { Se: 'Sensibilité d\'un test', Sp: 'Spécificité d\'un test', VPP: 'Valeur prédictive positive sur un tableau', VPN: 'Valeur prédictive négative sur un tableau' };
 return Q(id, t, ttl[which], 'Calculer sensibilité, spécificité et valeurs prédictives',
 `On a évalué un test diagnostique sur des patients dont le statut est connu :${tabTex(VP, FP, FN, VN, 'Test +', 'Test -', 'Malades', 'Non malades')}Calculer ${nm[which]} du test, arrondie au millième.`,
@@ -102,16 +111,16 @@ which === 'Se' || which === 'Sp' ? 'Sensibilité et spécificité se lisent en c
 });
 const NB = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\\,');
 const distinct = (ans, list) => list.filter((v, i) => Number.isFinite(v) && Math.abs(v - ans) > 1e-9 && list.findIndex((w) => Math.abs(w - v) < 1e-9) === i);
-function optsMil(ans, cands, minGap) {
+function optsMil(ans, cands, minGap, repli) {
 const f3 = (x) => rd(x, 3).toFixed(3).replace('.', '{,}');
 const out = [], seen = new Set([f3(ans)]);
-const add = (v) => {
+const add = (v, m) => {
 if (out.length >= 3 || !Number.isFinite(v)) return;
 const r = rd(v, 3), str = f3(v);
-if (r > 0 && r < 1 && Math.abs(r - rd(ans, 3)) >= minGap - 1e-9 && !seen.has(str)) { seen.add(str); out.push(`$${str}$`); }
+if (r > 0 && r < 1 && Math.abs(r - rd(ans, 3)) >= minGap - 1e-9 && !seen.has(str)) { seen.add(str); out.push(m ? [`$${str}$`, m] : `$${str}$`); }
 };
-cands.forEach(add);
-[0.05, -0.05, 0.1, -0.1, 0.02, -0.02, 0.2, -0.2].forEach((d) => add(ans + d));
+cands.forEach((c) => (Array.isArray(c) ? add(c[0], c[1]) : add(c)));
+[0.05, -0.05, 0.1, -0.1, 0.02, -0.02, 0.2, -0.2].forEach((d) => add(ans + d, repli));
 return out;
 }
 const THEMES = {};
@@ -388,4 +397,4 @@ return tire(tier, { 1: [completer, pointRoc, versCote], 2: [jugerContin, seuilSe
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["pass-03"] = "ce0cfe";
+(window.MathsChapitres = window.MathsChapitres || {})["pass-03"] = "b33a1a";

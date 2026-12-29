@@ -769,4 +769,4 @@ return Object.fromEntries(Object.entries(T).map(([k, l]) => [k, l.map(refait)]))
 });
 function txtD(x) { return String(Math.round(x * 100) / 100).replace('.', ','); }
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["1G3"] = "816ee0";
+(window.MathsChapitres = window.MathsChapitres || {})["1G3"] = "b1e55b";

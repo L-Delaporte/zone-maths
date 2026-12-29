@@ -870,4 +870,4 @@ fautes: [{ a: uplet([1, -p]), m: 'La factorisation est faite, mais le produit ne
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["TX5"] = "e7edd9";
+(window.MathsChapitres = window.MathsChapitres || {})["TX5"] = "c4dcac";

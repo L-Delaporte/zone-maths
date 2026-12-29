@@ -37,7 +37,7 @@ return this.makeMcq(C, 1, 'Constante de Lipschitz sur un segment',
 'Majorer la dérivée sur un segment',
 `Quelle est la plus petite constante $k$ telle que $f : x \\mapsto \\frac{x^2}{${a}}$ soit $k$-lipschitzienne sur $[0 ; ${m}]$ ?`,
 `$k = ${this.frac(2 * m, a)}$`,
-[`$k = ${this.frac(m, a)}$`, `$k = ${this.frac(m * m, a)}$`, `$k = ${this.frac(2, a)}$`, `$k = ${2 * m}$`, `$k = ${this.frac(m * m, 2 * a)}$`, `$k = ${this.frac(2 * m, a * a)}$`, `$k = ${this.frac(4 * m, a)}$`],
+[[this.frac(m, a), 'Le facteur $2$ de la dérivée de $x^2$ a été oublié.'], [this.frac(m * m, a), `C'est la valeur de $f$ en $${m}$ : la constante dépend des valeurs de la dérivée, pas de celles de $f$.`], [this.frac(2, a), `C'est la valeur de la dérivée en $x = 1$ : est-elle maximale en ce point sur $[0 ; ${m}]$ ?`], [String(2 * m), `La dérivée de $x^2$ est bien utilisée, mais le coefficient $\\frac{1}{${a}}$ a disparu.`], [this.frac(m * m, 2 * a), 'La dérivée de $x^2$ est à revoir : ce choix utilise $\\frac{x^2}{2}$.'], [this.frac(2 * m, a * a), `Le coefficient $\\frac{1}{${a}}$ a été compté deux fois : il reste simplement en facteur quand on dérive.`], [this.frac(4 * m, a), 'L\'inégalité est vraie avec cette constante, mais le facteur $2$ de la dérivée est compté deux fois : une constante plus petite convient.']].map(([v, msg]) => [`$k = ${v}$`, msg]),
 `La meilleure constante est $\\sup_{[0 ; ${m}]} |f'|$.`,
 `$f'(x) = \\frac{2x}{${a}}$ est croissante sur $[0 ; ${m}]$.`,
 `$\\sup_{[0 ; ${m}]} |f'| = f'(${m}) = ${this.frac(2 * m, a)}$, d'où $k = ${this.frac(2 * m, a)}$ ; $f$ ${2 * m < a ? 'est' : 'n\'est pas'} contractante sur ce segment.`);
@@ -50,15 +50,15 @@ let f;
 let num;
 let den;
 let wrong;
-if (fam === 0) { f = `\\frac{x}{${a}} ${this.formatSign(b)}`; num = a * b; den = a - 1; wrong = [this.frac(a * b, a + 1), String(b), this.frac(b, a - 1), String(a * b)]; }
-else if (fam === 1) { f = `-\\frac{x}{${a}} ${this.formatSign(b)}`; num = a * b; den = a + 1; wrong = [this.frac(a * b, a - 1), String(b), this.frac(-a * b, a + 1), this.frac(b, a + 1)]; }
-else { f = `\\frac{x ${this.formatSign(b)}}{${a}}`; num = b; den = a - 1; wrong = [this.frac(b, a), this.frac(b, a + 1), String(b), this.frac(-b, a - 1)]; }
+if (fam === 0) { f = `\\frac{x}{${a}} ${this.formatSign(b)}`; num = a * b; den = a - 1; wrong = [[this.frac(a * b, a + 1), 'Une erreur de signe en regroupant les termes en $x$ : passer $\\frac{x}{' + a + '}$ dans l\'autre membre donne une soustraction.'], [String(b), 'C\'est $f(0)$, pas un point fixe : que vaut $f$ en ce nombre ?'], [this.frac(b, a - 1), `En multipliant l'équation par $${a}$, tous les termes sont concernés, y compris $${b}$.`], [String(a * b), 'Après réduction, il reste un coefficient devant $x$ : la dernière division a été oubliée.']]; }
+else if (fam === 1) { f = `-\\frac{x}{${a}} ${this.formatSign(b)}`; num = a * b; den = a + 1; wrong = [[this.frac(a * b, a - 1), 'Une erreur de signe en regroupant les termes en $x$ : passer $-\\frac{x}{' + a + '}$ dans l\'autre membre donne une addition.'], [String(b), 'C\'est $f(0)$, pas un point fixe : que vaut $f$ en ce nombre ?'], [this.frac(-a * b, a + 1), 'La valeur est bonne au signe près : reprendre l\'équation $f(x) = x$ en suivant le signe du terme constant.'], [this.frac(b, a + 1), `En multipliant l'équation par $${a}$, tous les termes sont concernés, y compris $${b}$.`]]; }
+else { f = `\\frac{x ${this.formatSign(b)}}{${a}}`; num = b; den = a - 1; wrong = [[this.frac(b, a), 'C\'est $f(0)$, pas un point fixe : que vaut $f$ en ce nombre ?'], [this.frac(b, a + 1), `Une erreur de signe en regroupant les termes en $x$ : partir de $${a}x = x ${this.formatSign(b)}$.`], [String(b), 'Après réduction, il reste un coefficient devant $x$ : la dernière division a été oubliée.'], [this.frac(-b, a - 1), 'La valeur est bonne au signe près : reprendre l\'équation $f(x) = x$ en suivant le signe du terme constant.']]; }
 const ans = this.frac(num, den);
 return this.makeMcq(C, 2, 'Point fixe d\'une contraction affine',
 'Appliquer le théorème de Picard et calculer le point fixe',
 `L'application $f : x \\mapsto ${f}$ est contractante sur $\\mathbb{R}$ complet. Quelle est la limite de toute suite définie par $x_{n+1} = f(x_n)$ ?`,
 `$x^* = ${ans}$`,
-[...wrong, this.frac(num + den, den), this.frac(num, den + 1), this.frac(-num, den)].map((w) => `$x^* = ${w}$`),
+[...wrong, [this.frac(num + den, den), 'Contrôle : remplacer $x$ par cette valeur dans $f(x)$. Retrouve-t-on la même valeur ?'], [this.frac(num, den + 1), 'Contrôle : remplacer $x$ par cette valeur dans $f(x)$. Retrouve-t-on la même valeur ?'], [this.frac(-num, den), 'La valeur est bonne au signe près : reprendre l\'équation $f(x) = x$ en suivant le signe du terme constant.']].map(([w, msg]) => [`$x^* = ${w}$`, msg]),
 'D\'après le théorème de Picard, la suite converge vers l\'unique point fixe de $f$.',
 'Résous l\'équation $f(x) = x$.',
 `$f$ est $${this.frac(1, a)}$-lipschitzienne avec $${this.frac(1, a)} < 1$, et $\\mathbb{R}$ est complet : la suite converge vers l'unique point fixe. L'équation $f(x) = x$ donne $x = ${ans}$.`);
@@ -89,7 +89,7 @@ return this.makeMcq(C, 4, 'Itérées de Picard pour une équation différentiell
 'Calculer les itérées $y_{k+1}(t) = y_0 + \\int_0^t F(s, y_k(s))\\,ds$',
 `On considère le problème de Cauchy $y' = ${this.coefStr(a, 'y')}$, $y(0) = ${b}$. Les itérées de Picard sont $y_0(t) = ${b}$ et $y_{k+1}(t) = ${b} + \\int_0^t ${a === 1 ? '' : a === -1 ? '-' : a + '\\,'}y_k(s)\\,ds$. Que vaut $y_{${k}}(t)$ ?`,
 `$y_{${k}}(t) = ${ans}$`,
-[`$y_{${k}}(t) = ${it(k, a, false)}$`, `$y_{${k}}(t) = ${it(k - 1, a, true)}$`, `$y_{${k}}(t) = ${it(k + 1, a, true)}$`, `$y_{${k}}(t) = ${it(k, -a, true)}$`],
+[[`$y_{${k}}(t) = ${it(k, a, false)}$`, 'Les puissances de $t$ sont justes, mais intégrer $s^j$ donne $\\frac{t^{j+1}}{j+1}$ : ces dénominateurs ont été oubliés.'], [`$y_{${k}}(t) = ${it(k - 1, a, true)}$`, `C'est $y_{${k - 1}}(t)$ : il reste une intégration à effectuer.`], [`$y_{${k}}(t) = ${it(k + 1, a, true)}$`, `C'est $y_{${k + 1}}(t)$ : une itération de trop. Le degré en $t$ augmente de $1$ à chaque étape, à partir de $y_0$ constante.`], [`$y_{${k}}(t) = ${it(k, -a, true)}$`, `Cette itérée correspond à l'équation $y' = ${this.coefStr(-a, 'y')}$ : contrôler le signe devant l'intégrale.`]],
 'Intègre terme à terme : $\\int_0^t s^j\\,ds = \\frac{t^{j+1}}{j+1}$.',
 `Les itérées sont les sommes partielles du développement de la solution $${b === 1 ? '' : b === -1 ? '-' : b}e^{${this.coefStr(a, 't')}}$.`,
 `$y_1(t) = ${it(1, a, true)}$${k >= 2 ? `, $y_2(t) = ${it(2, a, true)}$` : ''}${k >= 3 ? `, $y_3(t) = ${it(3, a, true)}$` : ''}. En général $y_k(t) = ${b === 1 ? '' : b === -1 ? '-' : b}\\sum_{j=0}^{k} \\frac{(${this.coefStr(a, 't')})^j}{j!}$, qui converge vers la solution $y(t) = ${b === 1 ? '' : b === -1 ? '-' : b}e^{${this.coefStr(a, 't')}}$.`);
@@ -154,7 +154,7 @@ return this.makeMcq('L3-BAN', 3, 'Nombre d\'itérations pour une précision donn
 'Utiliser l\'estimation a priori $|x_n - \\ell| \\leq \\frac{k^n}{1 - k}|x_1 - x_0|$',
 `Une application $${this.frac(1, k)}$-contractante d'un espace complet vérifie $|x_1 - x_0| = ${d0}$. Quel est le plus petit $n$ pour lequel l'estimation a priori garantit $|x_n - \\ell| \\leq 10^{-${m}}$ ?`,
 `$n = ${n}$`,
-[n - 1, n + 1, m, n + 2].filter((x) => x >= 0 && x !== n).map((x) => `$n = ${x}$`),
+[[n - 1, 'Pour ce rang, le majorant dépasse encore la précision demandée : ne pas oublier le facteur $\\frac{1}{1 - k}$, où $k$ est le rapport de contraction.'], [n + 1, 'La précision est garantie pour ce rang, mais elle l\'est déjà pour un rang plus petit.'], [m, 'C\'est l\'exposant de la précision demandée : le majorant dépend aussi du rapport de contraction et de $|x_1 - x_0|$.'], [n + 2, 'La précision est garantie pour ce rang, mais elle l\'est déjà pour un rang plus petit.']].filter(([x]) => x >= 0 && x !== n).map(([x, t]) => [`$n = ${x}$`, t]),
 `Écris $\\frac{k^n}{1 - k} \\times ${d0} \\leq 10^{-${m}}$ avec $k = ${this.frac(1, k)}$.`,
 `$1 - k = ${this.frac(k - 1, k)}$ : il s'agit de trouver le plus petit $n$ tel que $${k}^n \\geq ${this.frac(d0 * k * 10 ** m, k - 1)}$.`,
 `L'inégalité équivaut à $${k}^n \\geq ${this.frac(d0 * k * 10 ** m, k - 1)}$. On a $${k}^{${n - 1}} = ${k ** (n - 1)}$ (insuffisant) et $${k}^{${n}} = ${k ** n}$ (suffisant), donc $n = ${n}$.`
@@ -172,7 +172,7 @@ return this.makeMcq('L3-BAN', 4, 'Solution maximale d\'un problème de Cauchy',
 'Déterminer l\'intervalle de définition d\'une solution maximale',
 `On considère le problème de Cauchy $y' = ${cs}y^2$, $y(0) = ${a}$. La fonction $(t, y) \\mapsto ${cs}y^2$ étant de classe $\\mathcal{C}^1$ sur $\\mathbb{R}^2$, ce problème admet une unique solution maximale. Sur quel intervalle est-elle définie ?`,
 `$${good}$`,
-[a > 0 ? right(T) : left(T), '\\mathbb{R}', a > 0 ? left(Tm) : right(Tm), a > 0 ? `]${Tm} ; ${T}[` : `]${T} ; ${Tm}[`].map((x) => `$${x}$`),
+[[a > 0 ? right(T) : left(T), 'Cet intervalle ne contient pas $0$, où la condition initiale est donnée.'], ['\\mathbb{R}', 'Le théorème de Cauchy-Lipschitz ne garantit qu\'une solution locale : ici, $\\frac{1}{y(t)}$ s\'annule en un point, et $y$ y explose.'], [a > 0 ? left(Tm) : right(Tm), 'Erreur de signe sur la borne : cet intervalle ne contient pas $0$, où la condition initiale est donnée.'], [a > 0 ? `]${Tm} ; ${T}[` : `]${T} ; ${Tm}[`, 'Rien n\'impose un intervalle symétrique : $\\frac{1}{y(t)}$ est ici une fonction affine de $t$, qui ne s\'annule qu\'une fois.']].map(([x, m]) => [`$${x}$`, m]),
 'La fonction nulle est solution, donc par unicité $y$ ne s\'annule pas. Divise par $y^2$ et intègre, en remarquant que $\\left(-\\frac{1}{y}\\right)\' = \\frac{y\'}{y^2}$.',
 `Tu dois obtenir $\\frac{1}{y(t)} = ${inv}$ : cherche en quel point cette expression s'annule.`,
 `On obtient $\\frac{1}{y(t)} = ${inv}$, soit $y(t) = ${a < 0 ? '-' : ''}\\frac{${Math.abs(a)}}{${den}}$. Le dénominateur s'annule en $t = ${T}$ et $|y(t)| \\to +\\infty$ en ce point, donc la solution ne se prolonge pas au-delà. Comme l'intervalle contient $0$, la solution maximale est définie sur $${good}$.`
@@ -279,7 +279,7 @@ const b = pick(banque);
 return qcm({
 title: 'Hypothèse manquante', skill: 'Repérer l\'hypothèse dont dépend un théorème',
 statement: `**On sait :** ${b.s}\n\n**On voudrait conclure :** ${b.c}\n\nIl manque une hypothèse. **Laquelle permet de conclure ?**`,
-options: b.h, hint1: indice, hint2: b.i || indice2, solution: `L'hypothèse à ajouter est : ${b.h[0]}\n\n${b.p}`
+options: b.h, explanations: b.f && ['', ...b.f], hint1: indice, hint2: b.i || indice2, solution: `L'hypothèse à ajouter est : ${b.h[0]}\n\n${b.p}`
 });
 };
 const erreur = (sujet, competence, b) => G._errorQuestion({ sujet, competence, intro: b.intro, lignes: b.l, fausse: b.f, pourquoi: b.p, correction: b.c, indice: b.i, indice2: b.i2 });
@@ -509,6 +509,17 @@ const TH = {
 pic: 'Le théorème du point fixe de Picard', bai: 'Le théorème de Baire', bs: 'Le théorème de Banach-Steinhaus', ao: 'Le théorème de l\'application ouverte', rie: 'Le théorème de représentation de Riesz',
 pro: 'Le théorème de prolongement des applications uniformément continues', hil: 'Le théorème de projection sur un convexe fermé', ser: 'Le critère des séries absolument convergentes', cl: 'Le théorème de Cauchy-Lipschitz'
 };
+const TH_MESS = {
+pic: r`Ce théorème donne l'existence et l'unicité d'un point fixe pour une application contractante. Y a-t-il ici une contraction ?`,
+bai: r`Ce théorème dit qu'un espace complet n'est pas une réunion dénombrable de fermés d'intérieur vide. Quels fermés prendrais-tu ici ?`,
+bs: r`Ce théorème part d'une famille d'applications linéaires continues, bornée en chaque point, et donne une borne sur les normes. Est-ce ce que l'on cherche ?`,
+ao: r`Ce théorème dit qu'une application linéaire continue et surjective entre deux espaces de Banach est ouverte. Est-ce utile pour ce que l'on cherche ici ?`,
+rie: r`Ce théorème écrit une forme linéaire continue sur un espace de Hilbert comme un produit scalaire. Est-ce ce que l'on cherche ici ?`,
+pro: r`Ce théorème étend une application uniformément continue, définie sur une partie dense. Qu'y aurait-il à prolonger ici ?`,
+hil: r`Ce théorème donne le point d'un convexe fermé le plus proche d'un point donné. Cherche-t-on ici une distance minimale ?`,
+ser: r`Ce critère prouve la convergence d'une série dans un espace complet. Y a-t-il ici une série dont on étudie la convergence ?`,
+cl: r`Ce théorème concerne les équations différentielles $y' = F(t, y)$. L'inconnue vérifie-t-elle ici une équation de ce type ?`
+};
 const CHOIX_TH = [
 [r`$E$ est complet pour deux normes $N_1$ et $N_2$, et $N_2 \le 5N_1$. On veut montrer qu'il existe $C$ tel que $N_1 \le CN_2$.`, 'ao', ['bs', 'bai', 'pro'], r`L'application $x \mapsto x$ de $(E, N_1)$ dans $(E, N_2)$ est linéaire, continue et bijective entre deux espaces de Banach. Sa réciproque est donc continue.`],
 [r`$(T_n)$ est une suite d'applications linéaires continues sur un espace de Banach, et $(T_n(x))$ converge pour chaque $x$. On veut montrer que la suite $(\|T_n\|)$ est bornée.`, 'bs', ['ao', 'ser', 'pic'], r`Pour chaque $x$, la suite convergente $(T_n(x))$ est bornée. Le théorème passe d'une borne en chaque point à une borne sur les normes.`],
@@ -525,7 +536,7 @@ const choisirTheoreme = () => {
 const [s, b, f, p] = pick(CHOIX_TH);
 return qcm({
 title: 'Choisir le théorème à utiliser', skill: 'Reconnaître la situation où un grand théorème s\'applique',
-statement: s + '\n\n**Quel théorème donne le résultat le plus directement ?**', options: [b, ...f].map((k) => TH[k]),
+statement: s + '\n\n**Quel théorème donne le résultat le plus directement ?**', options: [b, ...f].map((k) => TH[k]), explanations: ['', ...f.map((k) => TH_MESS[k])],
 hint1: 'Repère ce que l\'on cherche à prouver : une existence, une unicité, une borne, une continuité, ou qu\'un ensemble est assez gros.', hint2: 'Repère ensuite les hypothèses données : espace complet, espace de Hilbert, partie dense, contraction, famille d\'applications linéaires.',
 solution: `**${TH[b]}** convient. ${p}`
 });
@@ -551,20 +562,60 @@ indice: r`Teste chaque affirmation sur $\mathbb{R}$, sur $\mathcal{C}([0 ; 1])$ 
 });
 const BAN_MANQUE = [
 { s: r`$f : X \to X$ est contractante, et $X$ est un espace métrique non vide.`, c: r`$f$ a un point fixe.`, h: [r`$X$ est complet.`, r`$X$ est borné.`, r`$X$ est connexe.`, r`$f$ est injective.`],
+f: [
+r`$x \mapsto \frac{x}{2}$ est contractante sur $]0 ; 1]$, qui est borné, mais n'y a pas de point fixe.`,
+r`$x \mapsto \frac{x}{2}$ est contractante sur $]0 ; 1]$, qui est connexe, mais n'y a pas de point fixe.`,
+r`$x \mapsto \frac{x}{2}$ est contractante et injective sur $]0 ; 1]$, mais n'y a pas de point fixe.`
+],
 p: r`La suite des itérées est toujours de Cauchy : il faut qu'elle converge dans $X$. Sur $]0 ; 1]$, borné et connexe, $f(x) = \dfrac{x}{2}$ est contractante et injective, sans point fixe.` },
 { s: r`$A$ est une partie dense de $E$, $f : A \to F$ est continue et $F$ est complet.`, c: r`$f$ se prolonge en une application continue sur $E$.`, h: [r`$f$ est uniformément continue.`, r`$f$ est bornée.`, r`$A$ est ouverte dans $E$.`, r`$E$ est complet.`],
+f: [
+r`$\sin\left(\frac{1}{x}\right)$ est continue et bornée sur $]0 ; 1]$, mais n'a pas de limite en $0$.`,
+r`$]0 ; 1]$ est ouvert dans $[0 ; 1]$, et $\sin\left(\frac{1}{x}\right)$ n'a pas de limite en $0$. La condition doit porter sur $f$.`,
+r`$[0 ; 1]$ est complet, mais $\sin\left(\frac{1}{x}\right)$, continue sur $]0 ; 1]$, n'a pas de limite en $0$.`
+],
 p: r`La continuité uniforme transforme les suites de Cauchy en suites de Cauchy. Sur $A = {]0 ; 1]}$, ouvert dans $E = [0 ; 1]$ qui est complet, $f(x) = \sin\left(\frac{1}{x}\right)$ est bornée, mais n'a pas de limite en $0$.` },
 { s: r`$F$ est un sous-espace vectoriel d'un espace de Hilbert $H$.`, c: r`$H = F \oplus F^\perp$.`, h: [r`$F$ est fermé.`, r`$F$ est dense dans $H$.`, r`$F$ est de dimension infinie.`, r`$F$ n'est pas réduit à $\{0\}$.`],
+f: [
+r`Si $F$ est dense, $F^\perp = \{0\}$ : la somme se réduit à $F$, qui peut être différent de $H$.`,
+r`Dans $\ell^2$, les suites à support fini forment un sous-espace de dimension infinie, d'orthogonal nul, différent de $\ell^2$.`,
+r`Dans $\ell^2$, les suites à support fini forment un sous-espace non nul, d'orthogonal nul, différent de $\ell^2$.`
+],
 p: r`On peut alors projeter tout vecteur de $H$ sur $F$. Dans $\ell^2$, les suites à support fini forment un sous-espace dense, de dimension infinie, avec $F^\perp = \{0\}$, mais $F \neq \ell^2$.` },
 { s: r`$C$ est une partie fermée non vide d'un espace de Hilbert $H$, et $x \in H$.`, c: r`Il existe un unique point de $C$ à distance minimale de $x$.`, h: [r`$C$ est convexe.`, r`$C$ est bornée.`, r`$C$ est connexe.`, r`$x \notin C$.`],
+f: [
+r`Le cercle unité est borné et fermé, mais tous ses points sont à la même distance du centre : où est l'unicité ?`,
+r`Le cercle unité est connexe et fermé, mais tous ses points sont à la même distance du centre : où est l'unicité ?`,
+r`Le centre du cercle unité n'est pas sur le cercle, et tous les points du cercle en sont à distance $1$ : où est l'unicité ?`
+],
 p: r`La convexité permet d'utiliser le milieu de deux points de $C$. Dans $\mathbb{R}^2$, le cercle unité est fermé, borné et connexe, et son centre n'y est pas : pourtant, tous les points du cercle sont à distance $1$ du centre.` },
 { s: r`$E$ et $F$ sont deux espaces normés non réduits à $\{0\}$.`, c: r`$\mathcal{L}_c(E, F)$ est un espace de Banach.`, h: [r`$F$ est complet.`, r`$E$ est complet.`, r`$E$ est de dimension finie.`, r`$F$ est de dimension infinie.`],
+f: [
+r`Avec $E = \mathbb{R}$, complet, $\mathcal{L}_c(E, F)$ s'identifie à $F$, qui n'est pas toujours complet.`,
+r`Avec $E = \mathbb{R}$, de dimension $1$, $\mathcal{L}_c(E, F)$ s'identifie à $F$, qui n'est pas toujours complet.`,
+r`La dimension de $F$ ne donne pas de limite aux suites de Cauchy : avec $E = \mathbb{R}$, $\mathcal{L}_c(E, F)$ s'identifie à $F$.`
+],
 p: r`On construit la limite en chaque point $x$, dans $F$. Avec $E = \mathbb{R}$, complet et de dimension $1$, $\mathcal{L}_c(E, F)$ est isomorphe à $F$ : il n'est complet que si $F$ l'est.` },
 { s: r`$(u_n)$ est une suite d'applications linéaires continues de $E$ dans $F$, et $\sup_n \|u_n(x)\| < +\infty$ pour chaque $x \in E$.`, c: r`$\sup_n \|u_n\| < +\infty$.`, h: [r`$E$ est complet.`, r`$F$ est complet.`, r`$E$ est de dimension infinie.`, r`Chaque $u_n$ est surjective.`],
+f: [
+r`$\mathbb{R}$ est complet, mais sur les suites à support fini, $u_n(x) = nx_n$ est bornée en chaque $x$ avec $\|u_n\| = n$. Regarde l'autre espace.`,
+r`L'espace des suites à support fini est de dimension infinie, et $u_n(x) = nx_n$ y est bornée en chaque $x$ avec $\|u_n\| = n$.`,
+r`Sur les suites à support fini, $u_n(x) = nx_n$ est surjective sur $\mathbb{R}$ et bornée en chaque $x$, mais $\|u_n\| = n$.`
+],
 p: r`C'est le théorème de Banach-Steinhaus, qui repose sur le théorème de Baire dans $E$. Sur l'espace $E$ des suites à support fini, muni de $\|\cdot\|_\infty$, $u_n(x) = nx_n$ (avec $n \ge 1$) est surjective sur $\mathbb{R}$. La suite $(u_n(x))$ est bornée pour chaque $x$, mais $\|u_n\| = n$.` },
 { s: r`$E$ est un espace métrique non vide, réunion d'une suite de fermés $(F_n)$.`, c: r`L'un des $F_n$ est d'intérieur non vide.`, h: [r`$E$ est complet.`, r`$E$ est borné.`, r`Les $F_n$ sont deux à deux disjoints.`, r`Les $F_n$ ne sont pas vides.`],
+f: [
+r`$\mathbb{Q} \cap [0 ; 1]$ est borné, et c'est la réunion dénombrable de ses points, tous d'intérieur vide.`,
+r`Les singletons de $\mathbb{Q} \cap [0 ; 1]$ sont fermés et disjoints, et tous d'intérieur vide.`,
+r`Les singletons de $\mathbb{Q} \cap [0 ; 1]$ sont fermés et non vides, et tous d'intérieur vide.`
+],
 p: r`C'est une conséquence du théorème de Baire. L'espace $E = \mathbb{Q} \cap [0 ; 1]$ est borné, et c'est la réunion dénombrable de ses singletons, fermés, non vides, disjoints et d'intérieur vide.` },
 { s: r`$\varphi$ est une forme linéaire sur un espace de Hilbert $H$.`, c: r`Il existe $y \in H$ tel que $\varphi(x) = \langle x, y \rangle$ pour tout $x \in H$.`, h: [r`$\varphi$ est continue.`, r`$\varphi$ est surjective.`, r`$\text{Ker}\,\varphi$ est dense dans $H$.`, r`$H$ est de dimension infinie.`],
+f: [
+r`Toute forme linéaire non nulle est surjective sur le corps des scalaires : cela n'apporte presque rien.`,
+r`Un noyau dense, pour une forme non nulle, empêche au contraire la représentation : $x \mapsto \langle x, y \rangle$ a un noyau fermé.`,
+r`En dimension finie, le résultat est toujours vrai : c'est en dimension infinie qu'une condition sur $\varphi$ devient nécessaire.`
+],
 p: r`C'est nécessaire : d'après l'inégalité de Cauchy-Schwarz, $x \mapsto \langle x, y \rangle$ est continue. C'est aussi suffisant : c'est le théorème de Riesz. Une forme linéaire non nulle dont le noyau est dense n'est jamais continue.` }
 ];
 const manqueBan = () => manque(BAN_MANQUE, 'Cherche quel grand théorème donne cette conclusion, et récite toutes ses hypothèses.', r`Où la démonstration a-t-elle besoin d'une limite, d'un milieu ou d'une projection ? C'est là que l'hypothèse sert.`);
@@ -723,4 +774,4 @@ return tire(tier, {
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["L3-BAN"] = "134da7";
+(window.MathsChapitres = window.MathsChapitres || {})["L3-BAN"] = "5b0c22";

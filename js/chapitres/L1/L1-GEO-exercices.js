@@ -1,5 +1,11 @@
 // Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/complementsL1.js, js/complementsL1b.js, js/complementsL1c.js : ne pas modifier.
 window.MathsAdvancedGenerators = Object.assign(window.MathsAdvancedGenerators || {}, {
+_mcqMots(m, ...args) {
+const q = this.makeMcq(...args), dits = (q.fautes || []).map((f) => f.a);
+const reste = q.options.filter((o, i) => i !== q.correctIndex && !dits.includes(o));
+if (reste.length) q.fautes = [...(q.fautes || []), ...reste.map((a) => ({ a, m }))];
+return q;
+},
 _L1GEO_bary() {
 const R = this._L1Q();
 const fam = this.randChoice(['deux', 'deux', 'trois', 'coef']);
@@ -26,7 +32,12 @@ return this._L1x(this.makeMcq(
 'Calculer les coordonnées d\'un barycentre',
 `Dans un repère, on considère $A${pt(xA, yA)}$, $B${pt(xB, yB)}$ et $C${pt(xC, yC)}$. Quelles sont les coordonnées du barycentre $G$ de $(A, ${a})$, $(B, ${b})$ et $(C, ${c})$ ?`,
 G(X, Y),
-[G(R.Q(a * xA + b * xB + c * xC), R.Q(a * yA + b * yB + c * yC)), G(R.Q(xA + xB + xC, 3), R.Q(yA + yB + yC, 3)), G(R.Q(a * xA + b * xB + c * xC, 3), R.Q(a * yA + b * yB + c * yC, 3)), G(R.Q(c * xA + b * xB + a * xC, S), R.Q(c * yA + b * yB + a * yC, S))],
+[
+[G(R.Q(a * xA + b * xB + c * xC), R.Q(a * yA + b * yB + c * yC)), 'Ces sommes pondérées sont justes, mais il reste une division à faire. Par quel nombre ?'],
+[G(R.Q(xA + xB + xC, 3), R.Q(yA + yB + yC, 3)), 'C\'est l\'isobarycentre, obtenu avec trois coefficients égaux. Ici, chaque point a son propre coefficient.'],
+[G(R.Q(a * xA + b * xB + c * xC, 3), R.Q(a * yA + b * yB + c * yC, 3)), 'La division est faite par le nombre de points. Par quoi faut-il diviser quand les points ont des coefficients ?'],
+[G(R.Q(c * xA + b * xB + a * xC, S), R.Q(c * yA + b * yB + a * yC, S)), 'Les coefficients de $A$ et de $C$ ont été échangés. Relire l\'énoncé.']
+],
 'On a $x_G = \\dfrac{a x_A + b x_B + c x_C}{a + b + c}$, de même pour $y_G$.',
 `Ici la somme des coefficients vaut $${S}$ : calcule d'abord le numérateur de $x_G$.`,
 `La somme des coefficients vaut $${S} \\neq 0$. $x_G = \\dfrac{${a} \\times ${this.paren(xA)} + ${this.paren(b)} \\times ${this.paren(xB)} + ${this.paren(c)} \\times ${this.paren(xC)}}{${S}} = ${R.s(X)}$ et $y_G = \\dfrac{${a} \\times ${this.paren(yA)} + ${this.paren(b)} \\times ${this.paren(yB)} + ${this.paren(c)} \\times ${this.paren(yC)}}{${S}} = ${R.s(Y)}$.`.replace(/\+ -/g, '- ')
@@ -86,7 +97,12 @@ return this.makeMcq(
 'Appliquer la formule $d = \\frac{|ax_0 + by_0 + c|}{\\sqrt{a^2 + b^2}}$',
 `Dans un repère orthonormé, calculer la distance du point $M${pt(x0, y0)}$ à la droite $\\mathcal{D} : ${line}$.`,
 D(this.frac(Math.abs(v), n)),
-[D(Math.abs(v)), D(this.frac(Math.abs(v), n * n)), D(this.frac(Math.abs(v - c) || 1, n)), D(this.frac(Math.abs(v) + n, n))],
+[
+[D(Math.abs(v)), "C'est seulement $|ax_0 + by_0 + c|$. Il faut encore diviser par la norme du vecteur normal."],
+[D(this.frac(Math.abs(v), n * n)), "Tu as divisé par $a^2 + b^2$ : il manque la racine carrée."],
+[D(this.frac(Math.abs(v - c) || 1, n)), v === c ? "Recalcule $|ax_0 + by_0 + c|$ avec les coordonnées de $M$, terme par terme." : `La constante $${c}$ de l'équation a été oubliée dans le calcul de $|ax_0 + by_0 + c|$.`],
+[D(this.frac(Math.abs(v) + n, n)), "Recalcule $|ax_0 + by_0 + c|$, puis $\\sqrt{a^2 + b^2}$, en faisant attention aux signes."]
+],
 'La distance de $M(x_0 ; y_0)$ à la droite $ax + by + c = 0$ vaut $\\frac{|ax_0 + by_0 + c|}{\\sqrt{a^2 + b^2}}$.',
 `Ici $a = ${a}$ et $b = ${b}$ : calcule d'abord $\\sqrt{a^2 + b^2}$, puis $|ax_0 + by_0 + c|$.`,
 `$\\sqrt{a^2 + b^2} = \\sqrt{${a * a} + ${b * b}} = \\sqrt{${a * a + b * b}} = ${n}$ et $|${a} \\times ${this.paren(x0)} + ${this.paren(b)} \\times ${this.paren(y0)} + ${this.paren(c)}| = ${Math.abs(v)}$, donc $d = ${this.frac(Math.abs(v), n)}$.`
@@ -119,12 +135,18 @@ const eq = `${this.poly([[1, 'x^2'], [1, 'y^2'], [-2 * h, 'x'], [-2 * k, 'y'], [
 const A = (x, y, rr) => `Centre $\\Omega${pt(x, y)}$, rayon $${rr}$`;
 const sqx = h === 0 ? 'x^2' : `(${this.poly([[1, 'x'], [-h, '']])})^2 - ${h * h}`;
 const sqy = k === 0 ? 'y^2' : `(${this.poly([[1, 'y'], [-k, '']])})^2 - ${k * k}`;
-return this._L1x(this.makeMcq(
-'L1-GEO', 2, "Cercle donné par une équation cartésienne",
+return this._L1x(this._mcqMots(
+'Complète les carrés en $x$ et en $y$, puis compare avec l\'équation du cercle proposé.', 'L1-GEO', 2, "Cercle donné par une équation cartésienne",
 'Compléter les carrés pour obtenir centre et rayon',
 `Dans un repère orthonormé, l'ensemble d'équation $${eq}$ est un cercle. Quels sont son centre et son rayon ?`,
 A(h, k, r),
-[A(-h, -k, r), A(h, k, r * r), A(-2 * h, -2 * k, r), A(k, h, r), A(h, k, r + 1)],
+[
+[A(-h, -k, r), "Vérifie les signes : $(x - x_0)^2$ s'annule en $x_0$, et $(x + x_0)^2$ en $-x_0$."],
+[A(h, k, r * r), "Une fois les carrés complétés, le second membre est le carré du rayon."],
+[A(-2 * h, -2 * k, r), "Ce sont les coefficients de $x$ et de $y$ dans l'équation. Complète les carrés pour trouver le centre."],
+[A(k, h, r), "L'abscisse et l'ordonnée du centre ont été échangées. Regarde quel carré contient $x$."],
+[A(h, k, r + 1), "Le centre est juste. Reprends la constante, une fois les deux carrés complétés, pour trouver le rayon."]
+],
 'Regroupe les termes en $x$ et en $y$ et complète les carrés.',
 h !== 0 ? `Écris $${this.poly([[1, 'x^2'], [-2 * h, 'x']])} = (${this.poly([[1, 'x'], [-h, '']])})^2 - ${h * h}$, puis fais de même en $y$.` : k !== 0 ? `Écris $${this.poly([[1, 'y^2'], [-2 * k, 'y']])} = (${this.poly([[1, 'y'], [-k, '']])})^2 - ${k * k}$ ; il n'y a pas de terme en $x$ seul.` : "L'équation est déjà de la forme $x^2 + y^2 = r^2$.",
 `${[h !== 0 ? `$${this.poly([[1, 'x^2'], [-2 * h, 'x']])} = ${sqx}$` : '', k !== 0 ? `$${this.poly([[1, 'y^2'], [-2 * k, 'y']])} = ${sqy}$` : ''].filter(Boolean).join(' et ') || 'Aucun carré à compléter'}, donc l'équation équivaut à $${h === 0 ? 'x^2' : `(${this.poly([[1, 'x'], [-h, '']])})^2`} + ${k === 0 ? 'y^2' : `(${this.poly([[1, 'y'], [-k, '']])})^2`} = ${h * h + k * k === r * r ? '' : `${h * h + k * k} ${h * h + k * k - r * r < 0 ? '+' : '-'} ${Math.abs(h * h + k * k - r * r)} = `}${r * r}$. C'est le cercle de centre $\\Omega${pt(h, k)}$ et de rayon $\\sqrt{${r * r}} = ${r}$.`
@@ -270,7 +292,14 @@ return this.makeMcq(
 'Compléter les carrés pour identifier nature, centre et excentricité',
 `Dans un repère orthonormé, on considère la courbe d'équation $${eq}$. Quelle est sa nature ?`,
 S(nat, h, k, e),
-[S(nat, -h, -k, e), S(other, h, k, e), S(nat, h, k, this.frac(B, A)), S(nat, k, h, e), S(nat, h, k, this.frac(c, B)), S(other, -h, -k, e)],
+[
+[S(nat, -h, -k, e), "Vérifie les signes du centre : $(x - x_0)^2$ s'annule en $x_0$, et $(x + x_0)^2$ en $-x_0$."],
+[S(other, h, k, e), "La nature se lit sur les coefficients de $x^2$ et de $y^2$ : sont-ils de même signe ou de signes contraires ?"],
+[S(nat, h, k, this.frac(B, A)), "Tu as calculé $\\frac{b}{a}$. L'excentricité utilise $c$, la distance du centre à un foyer."],
+[S(nat, k, h, e), "L'abscisse et l'ordonnée du centre ont été échangées. Regarde quel carré contient $x$."],
+[S(nat, h, k, this.frac(c, B)), "Tu as calculé $\\frac{c}{b}$. Par lequel des deux demi-axes faut-il diviser $c$ ?"],
+[S(other, -h, -k, e), "Regarde les signes des coefficients de $x^2$ et de $y^2$ pour la nature, puis ceux des carrés complétés pour le centre."]
+],
 'Factorise les termes en $x$ et en $y$ puis complète les carrés.',
 `Tu dois obtenir une équation réduite $\\frac{(x - x_0)^2}{a^2} ${isEll ? '+' : '-'} \\frac{(y - y_0)^2}{b^2} = 1$ ; le signe entre les deux carrés donne la nature.`,
 `$${al}${sqx} ${isEll ? '+' : '-'} ${A * A}${sqy} = ${A * A * B * B}$, soit $\\frac{${sqx}}{${A * A}} ${isEll ? '+' : '-'} \\frac{${sqy}}{${B * B}} = 1$ : ${isEll ? 'ellipse' : 'hyperbole'} de centre $\\Omega(${h} ; ${k})$ avec $a = ${A}$, $b = ${B}$, $c = \\sqrt{${A * A} ${isEll ? '-' : '+'} ${B * B}} = ${c}$ et $e = \\frac{c}{a} = ${e}$.`
@@ -292,7 +321,12 @@ return this._L1x(this.makeMcq(
 'Écrire l\'équation polaire d\'une conique et en lire l\'excentricité',
 `Dans un repère orthonormé d'origine $O$, une conique de foyer $O$ a pour équation polaire $r = \\dfrac{${N}}{${den}}$. Déterminer son excentricité $e$ et son paramètre $p$ (forme $r = \\frac{p}{1 + e\\cos(\\theta - \\theta_0)}$).`,
 opt(e, p),
-[opt(R.Q(D, Math.abs(E)), p), opt(e, R.Q(N)), opt(R.Q(Math.abs(E)), R.Q(N)), opt(p, e)],
+[
+[opt(R.Q(D, Math.abs(E)), p), "Le quotient qui donne $e$ est inversé : par quel nombre divises-tu pour obtenir $1$ au dénominateur ?"],
+[opt(e, R.Q(N)), `Le numérateur aussi doit être divisé par $${D}$ quand tu fais apparaître $1$ au dénominateur.`],
+[opt(R.Q(Math.abs(E)), R.Q(N)), `Le dénominateur doit commencer par $1$, et non par $${D}$, avant de lire $e$ et $p$.`],
+[opt(p, e), "Les deux valeurs sont échangées : laquelle multiplie $\\cos\\theta$ ?"]
+],
 'Divise le numérateur et le dénominateur par le terme constant du dénominateur.',
 `On obtient $r = \\dfrac{p}{1 ${E < 0 ? '-' : '+'} e\\cos\\theta}$ ; un signe $-$ correspond à $\\theta_0 = \\pi$ (et $e > 0$).`,
 `En divisant par $${D}$ : $r = \\dfrac{${R.s(p)}}{1 ${E < 0 ? '-' : '+'} ${this.coefStr(R.s(e), '\\cos\\theta')}}$ ${E < 0 ? '$= \\dfrac{p}{1 + e\\cos(\\theta - \\pi)}$ ' : ''}donc $e = ${R.s(e)}$ et $p = ${R.s(p)}$. Comme $e ${e[0] < e[1] ? '< 1' : e[0] === e[1] ? '= 1' : '> 1'}$, la conique est ${nat(e)}.`
@@ -307,7 +341,12 @@ return this._L1x(this.makeMcq(
 'Écrire l\'équation polaire d\'une conique connaissant son excentricité',
 `Dans un repère orthonormé d'origine $O$, on considère la conique de foyer $O$, de directrice $\\mathcal{D} : x = ${d}$ et d'excentricité $e = ${R.s(e)}$. Déterminer son équation polaire.`,
 eq(p, e, '+'),
-[eq(p, e, '-'), eq(R.Q(d), e, '+'), eq(R.mul(R.Q(d), R.Q(e[1], e[0])), e, '+'), eq(e, R.Q(d), '+')],
+[
+[eq(p, e, '-'), `Ce signe correspond à la directrice $x = -${d}$. Écris la distance de $M$ à $\\mathcal{D}$ quand $M$ est du même côté que le foyer.`],
+[eq(R.Q(d), e, '+'), `Le numérateur n'est pas la distance $${d}$ du foyer à la directrice : l'excentricité y intervient aussi.`],
+[eq(R.mul(R.Q(d), R.Q(e[1], e[0])), e, '+'), "Tu as divisé par $e$ au lieu de multiplier. Repars de $OM = e \\times d(M, \\mathcal{D})$."],
+[eq(e, R.Q(d), '+'), `Les rôles de $e$ et de $${d}$ sont échangés : quel nombre multiplie $\\cos\\theta$ ?`]
+],
 'Pour $M(r\\cos\\theta ; r\\sin\\theta)$, écris $OM = e \\times d(M, \\mathcal{D})$.',
 `Ici $d(M, \\mathcal{D}) = ${d} - r\\cos\\theta$ (on se place du côté de $\\mathcal{D}$ où se trouve le foyer) ; isole $r$.`,
 `$r = e(${d} - r\\cos\\theta) \\iff r(1 + e\\cos\\theta) = ${d === 1 ? '' : d}e$, d'où $r = \\dfrac{p}{1 + e\\cos\\theta}$ avec $p = ${d === 1 ? 'e' : `${d}e`} = ${R.s(p)}$. Comme $e ${e[0] < e[1] ? '< 1' : e[0] === e[1] ? '= 1' : '> 1'}$, c'est ${nat(e)}.`
@@ -707,4 +746,4 @@ return tire(tier, {
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["L1-GEO"] = "c3305a";
+(window.MathsChapitres = window.MathsChapitres || {})["L1-GEO"] = "93d97c";

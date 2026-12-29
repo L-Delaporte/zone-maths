@@ -830,4 +830,4 @@ solution: `Premier contrôle : ${dit(A)}\n\nSecond contrôle : ${dit(B)}\n\n${['
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["2S3"] = "e264e4";
+(window.MathsChapitres = window.MathsChapitres || {})["2S3"] = "722aea";

@@ -45,7 +45,7 @@ return this.makeMcq(C, 1, 'Reconnaître une partie compacte de $\\mathbb{R}^2$',
 'Appliquer le théorème de Heine-Borel (fermé borné)',
 `On considère les parties suivantes de $\\mathbb{R}^2$ :\n${parts.map((p, i) => `- $${names[i]} = ${p.tex}$${i < parts.length - 1 ? ' ;' : '.'}`).join('\n')}\nLaquelle de ces parties ${askNon ? 'n\'est pas compacte' : 'est compacte'} ?`,
 `$${goodName}$`,
-names.filter((n) => n !== goodName).map((n) => `$${n}$`),
+names.filter((n) => n !== goodName).map((n) => [`$${n}$`, `La partie $${n}$ ${parts[names.indexOf(n)].why}.`]),
 'Dans $\\mathbb{R}^2$, une partie est compacte si et seulement si elle est fermée et bornée (théorème de Heine-Borel).',
 'Une partie définie par des égalités ou des inégalités larges sur des fonctions continues est fermée. Cherche ensuite si elle contient des points arbitrairement loin de l\'origine, ou s\'il lui manque un point adhérent.',
 `En dimension finie, compact équivaut à fermé et borné (théorème de Heine-Borel). ${parts.map((p, i) => `$${names[i]} = ${p.tex}$ ${p.why}.`).join(' ')} La réponse est donc $${goodName}$.`);
@@ -63,7 +63,7 @@ return this._L23_mcq(C, 2, 'Équivalence des normes : meilleures constantes',
 'Utiliser la compacité de la sphère unité en dimension finie',
 `Sur $\\mathbb{R}^2$, on pose $N(x, y) = ${N}$ et $\\|(x, y)\\|_\\infty = \\max(|x|, |y|)$. Déterminer le plus grand réel $\\alpha$ et le plus petit réel $\\beta$ tels que $\\alpha \\|v\\|_\\infty \\le N(v) \\le \\beta \\|v\\|_\\infty$ pour tout $v \\in \\mathbb{R}^2$.`,
 T(al, be),
-[T(Math.max(a, b), be), T(al, Math.max(a, b)), T(a, b), T(b, a), T(al, a * b)].filter((x) => x !== T(al, be)),
+[[T(Math.max(a, b), be), 'La valeur de $\\beta$ est juste. Pour $\\alpha$, comparer $N(1, 0)$ et $N(0, 1)$ : l\'inégalité doit être vraie pour les deux vecteurs.'], [T(al, Math.max(a, b)), 'La valeur de $\\alpha$ est juste. Pour $\\beta$, tester le vecteur $(1, 1)$ : l\'inégalité est-elle vérifiée ?'], [T(a, b), 'Ici $\\alpha > \\beta$ : la double inégalité est alors impossible. Calculer $N(1, 0)$, $N(0, 1)$ et $N(1, 1)$.'], [T(b, a), 'Ici $\\alpha > \\beta$ : la double inégalité est alors impossible. Calculer $N(1, 0)$, $N(0, 1)$ et $N(1, 1)$.'], [T(al, a * b), 'La valeur de $\\alpha$ est juste. Pour $\\beta$, les deux coefficients n\'ont pas à être multipliés : calculer $N(1, 1)$.']].filter(([x]) => x !== T(al, be)),
 'La sphère unité de $\\|\\cdot\\|_\\infty$ est compacte et $N$ y est continue : $\\alpha$ et $\\beta$ sont le minimum et le maximum de $N$ sur cette sphère.',
 'Sur cette sphère, $\\max(|x|, |y|) = 1$ : traite séparément le cas $|x| = 1$, $|y| \\le 1$ et le cas $|y| = 1$, $|x| \\le 1$.',
 `Sur la sphère unité de $\\|\\cdot\\|_\\infty$, qui est compacte, $N$ continue atteint ses bornes. Si $|x| = 1$ et $|y| \\le 1$, $N = ${this.poly([[a, ''], [b, '|y|']])}$ décrit $[${a} ; ${a + b}]$ ; si $|y| = 1$ et $|x| \\le 1$, $N = ${this.poly([[b, ''], [a, '|x|']])}$ décrit $[${b} ; ${a + b}]$. Par homogénéité, les meilleures constantes sont $\\alpha = \\min(${a}, ${b}) = ${al}$ et $\\beta = ${be}$.`,
@@ -81,7 +81,7 @@ return this._L23_mcq(C, 2, 'Distance d\'un point à un compact',
 'Utiliser qu\'une fonction continue sur un compact atteint ses bornes',
 `Dans $\\mathbb{R}^2$ euclidien, soit $K$ le disque fermé de centre $C(${cx}, ${cy})$ et de rayon $${r}$, et $P(${ex}, ${ey})$. La distance $d(P, K) = \\min_{x \\in K} \\|P - x\\|_2$ est atteinte car $K$ est compact. Que vaut-elle ?`,
 `$${d}$`,
-[h, h + r, r, Math.abs(h - r), d + 1, d + 2].filter((v) => v !== d).map((v) => `$${v}$`),
+[[h, 'C\'est la distance de $P$ au centre $C$ : le point du disque le plus proche de $P$ n\'est pas le centre.'], [h + r, 'C\'est la distance de $P$ au point du disque le plus éloigné : on cherche ici un minimum.'], [r, 'C\'est le rayon du disque : la position du point $P$ n\'a pas été prise en compte.'], [Math.abs(h - r), 'C\'est la distance de $P$ au cercle qui borde $K$. Mais $P$ est-il à l\'extérieur ou à l\'intérieur du disque ?'], [p + q, 'Les écarts des coordonnées ont été ajoutés : ce n\'est pas la norme euclidienne, et le rayon n\'intervient pas.'], [Math.max(p, q), 'C\'est le plus grand écart entre les coordonnées de $P$ et de $C$ : ce n\'est pas la norme euclidienne, et le rayon n\'intervient pas.']].filter(([v]) => v !== d).map(([v, m]) => [`$${v}$`, m]),
 'Pour $x \\in K$, l\'inégalité triangulaire donne $\\|P - x\\|_2 \\ge \\|P - C\\|_2 - \\|C - x\\|_2$.',
 `Calcule $\\|P - C\\|_2$, puis compare ce nombre au rayon $${r}$ : le point $P$ est-il dans $K$ ?`,
 h > r
@@ -119,7 +119,12 @@ return this.makeMcq(C, 3, 'Continuité uniforme : choix explicite de $\\delta$',
 'Expliciter le module de continuité uniforme (théorème de Heine)',
 `Soit $f(x) = ${fx}$ sur $I = ${I}$ et $\\varepsilon = ${eps}$. En utilisant la meilleure constante $L$ telle que $|f(x) - f(y)| \\le L|x - y|$ sur $I$, quel $\\delta = \\frac{\\varepsilon}{L}$ obtient-on pour que $|x - y| \\le \\delta \\Rightarrow |f(x) - f(y)| \\le \\varepsilon$ ?`,
 `$\\delta = ${ans}$`,
-[`$\\delta = ${this.frac(L[0], m * L[1])}$`, `$\\delta = ${this.frac(L[1], m * L[0] * 2)}$`, `$\\delta = ${eps}$`, `$\\delta = ${this.frac(L[1] * L[1], m * L[0] * L[0])}$`],
+[
+[`$\\delta = ${this.frac(L[0], m * L[1])}$`, 'C\'est le produit $\\varepsilon L$. Pour que $L|x - y| \\le \\varepsilon$, que doit vérifier $|x - y|$ ?'],
+[`$\\delta = ${this.frac(L[1], m * L[0] * 2)}$`, 'Ce $\\delta$ conviendrait, mais il est plus petit que nécessaire : la constante $L$ utilisée n\'est pas la meilleure.'],
+[`$\\delta = ${eps}$`, 'Prendre $\\delta = \\varepsilon$ revient à supposer $L = 1$. Quelle est la plus grande valeur de $|f\'|$ sur $I$ ?'],
+[`$\\delta = ${this.frac(L[1] * L[1], m * L[0] * L[0])}$`, 'La constante $L$ a été utilisée deux fois : c\'est $\\frac{\\varepsilon}{L^2}$.']
+],
 'Une fonction lipschitzienne est uniformément continue.',
 `Majore $|f(x) - f(y)|$ en fonction de $|x - y|$ sur $${I}$.`,
 `On a $${Ltex}$, donc $L = ${this.frac(L[0], L[1])}$ et $\\delta = \\frac{\\varepsilon}{L} = ${ans}$ convient, uniformément en $x$ et $y$.`);
@@ -284,7 +289,7 @@ return this.makeMcq('L3-CMP', 3, 'Continuité uniforme d\'une fonction lipschitz
 'Expliciter $\\delta$ en fonction de $\\varepsilon$',
 `La fonction $f$ est $${k}$-lipschitzienne sur $\\mathbb{R}$. Quel est le plus grand $\\delta$ garanti par cette seule information pour que $|x - y| \\leq \\delta \\Rightarrow |f(x) - f(y)| \\leq ${this.frac(1, e)}$ ?`,
 `$\\delta = ${ans}$`,
-[this.frac(k, e), this.frac(1, e), this.frac(1, k * k * e), this.frac(2, k * e)].map((x) => `$\\delta = ${x}$`),
+[[this.frac(k, e), 'Le nombre $\\varepsilon$ a été multiplié par la constante de Lipschitz : l\'écart entre les images pourrait alors dépasser largement $\\varepsilon$.'], [this.frac(1, e), 'C\'est $\\varepsilon$ lui-même : ce nombre ne suffirait que pour une fonction $1$-lipschitzienne.'], [this.frac(1, k * k * e), 'Cette valeur convient, mais ce n\'est pas la plus grande : la constante de Lipschitz n\'intervient qu\'une fois.'], [this.frac(2, k * e), 'Avec cette valeur, l\'écart entre les images peut atteindre $2\\varepsilon$.']].map(([x, m]) => [`$\\delta = ${x}$`, m]),
 '$|f(x) - f(y)| \\leq k|x - y|$.',
 'Il suffit que $k\\delta \\leq \\varepsilon$.',
 `Avec $\\delta = \\frac{\\varepsilon}{${k}}$ : $|f(x) - f(y)| \\leq ${k}\\delta = \\varepsilon$. Ici $\\varepsilon = ${this.frac(1, e)}$, donc $\\delta = ${ans}$ (pour $f(x) = ${k}x$, aucun $\\delta$ plus grand ne convient).`
@@ -423,7 +428,7 @@ const b = pick(banque);
 return qcm({
 title: 'Hypothèse manquante', skill: 'Repérer l\'hypothèse dont dépend un théorème',
 statement: `**On sait :** ${b.s}\n\n**On voudrait conclure :** ${b.c}\n\nIl manque une hypothèse. **Laquelle permet de conclure ?**`,
-options: b.h, hint1: indice, hint2: b.i || indice2, solution: `L'hypothèse à ajouter est : ${b.h[0]}\n\n${b.p}`
+options: b.h, explanations: b.f && ['', ...b.f], hint1: indice, hint2: b.i || indice2, solution: `L'hypothèse à ajouter est : ${b.h[0]}\n\n${b.p}`
 });
 };
 const erreur = (sujet, competence, b) => G._errorQuestion({ sujet, competence, intro: b.intro, lignes: b.l, fausse: b.f, pourquoi: b.p, correction: b.c, indice: b.i, indice2: b.i2 });
@@ -631,18 +636,53 @@ indice: r`Teste chaque affirmation dans $\mathbb{R}$, avec $\sin$, $\exp$ et des
 });
 const CMP_MANQUE = [
 { s: r`$f : E \to \mathbb{R}$ est continue sur l'espace métrique non vide $E$.`, c: r`$f$ atteint son maximum.`, h: [r`$E$ est compact.`, r`$E$ est complet.`, r`$E$ est connexe.`, r`$f$ est bornée.`],
+f: [
+r`$\mathbb{R}$ est complet, et $\arctan$ y est continue sans atteindre $\frac{\pi}{2}$.`,
+r`$\mathbb{R}$ est connexe, et $\arctan$ y est continue sans atteindre $\frac{\pi}{2}$.`,
+r`$\arctan$ est bornée sur $\mathbb{R}$ : sa borne supérieure $\frac{\pi}{2}$ existe, mais elle n'est pas atteinte.`
+],
 p: r`C'est le théorème des bornes atteintes. Sur $E = \mathbb{R}$, complet et connexe, $f(x) = \arctan(x)$ est bornée, mais n'atteint pas la borne $\dfrac{\pi}{2}$.` },
 { s: r`$f : E \to F$ est continue entre deux espaces métriques.`, c: r`$f$ est uniformément continue.`, h: [r`$E$ est compact.`, r`$f$ est bornée.`, r`$F$ est compact.`, r`$E$ est complet.`],
+f: [
+r`$x \mapsto \sin(x^2)$ est bornée sur $\mathbb{R}$, mais elle oscille de plus en plus vite.`,
+r`$x \mapsto \sin(x^2)$ va de $\mathbb{R}$ dans le compact $[-1 ; 1]$, mais elle oscille de plus en plus vite. Regarde l'autre espace.`,
+r`$\mathbb{R}$ est complet, et $x \mapsto \sin(x^2)$ y oscille de plus en plus vite : elle n'est pas uniformément continue.`
+],
 p: r`C'est le théorème de Heine. $f(x) = \sin(x^2)$ de $\mathbb{R}$, complet, dans le compact $[-1 ; 1]$ est bornée, mais n'est pas uniformément continue.` },
 { s: r`$f : E \to \mathbb{R}$ est continue et prend une valeur négative et une valeur positive.`, c: r`$f$ s'annule sur $E$.`, h: [r`$E$ est connexe.`, r`$E$ est compact.`, r`$f$ est bornée.`, r`$E$ est complet.`],
+f: [
+r`$[-2 ; -1] \cup [1 ; 2]$ est compact, et $f(x) = x$ n'y prend jamais la valeur $0$.`,
+r`$f(x) = x$ est bornée sur $[-2 ; -1] \cup [1 ; 2]$ et n'y prend jamais la valeur $0$.`,
+r`$[-2 ; -1] \cup [1 ; 2]$ est complet, et $f(x) = x$ n'y prend jamais la valeur $0$.`
+],
 p: r`L'image d'un connexe est un intervalle. Sur $E = [-2 ; -1] \cup [1 ; 2]$, compact, donc complet, $f(x) = x$ est bornée et ne s'annule pas.` },
 { s: r`$F$ est une partie fermée et bornée d'un espace normé $E$.`, c: r`$F$ est compacte.`, h: [r`$E$ est de dimension finie.`, r`$E$ est complet.`, r`$F$ est convexe.`, r`$F$ est connexe.`],
+f: [
+r`$\ell^2$ est complet, mais sa boule unité fermée n'est pas compacte : les vecteurs $e_n$ restent à distance $\sqrt{2}$ les uns des autres.`,
+r`La boule unité fermée de $\ell^2$ est convexe, mais les vecteurs $e_n$ y restent à distance $\sqrt{2}$ les uns des autres.`,
+r`La boule unité fermée de $\ell^2$ est connexe, mais les vecteurs $e_n$ y restent à distance $\sqrt{2}$ les uns des autres.`
+],
 p: r`Dans $\ell^2$, espace complet, la boule unité fermée est fermée, bornée, convexe et connexe, mais elle n'est pas compacte.` },
 { s: r`$f : E \to F$ est continue et bijective entre deux espaces métriques.`, c: r`$f$ est un homéomorphisme.`, h: [r`$E$ est compact.`, r`$F$ est compact.`, r`$F$ est complet.`, r`$E$ est connexe.`],
+f: [
+r`Le cercle est compact, et $t \mapsto (\cos(t) ; \sin(t))$ de $[0 ; 2\pi[$ dans le cercle est bijective, mais sa réciproque a un saut. Regarde l'autre espace.`,
+r`Le cercle est complet, et $t \mapsto (\cos(t) ; \sin(t))$ de $[0 ; 2\pi[$ dans le cercle est bijective, mais sa réciproque a un saut.`,
+r`$[0 ; 2\pi[$ est connexe, et $t \mapsto (\cos(t) ; \sin(t))$ est une bijection sur le cercle dont la réciproque a un saut.`
+],
 p: r`$f(t) = (\cos(t) ; \sin(t))$ va de $[0 ; 2\pi[$, connexe, dans le cercle, compact et complet. Elle est continue et bijective, mais $f^{-1}$ n'est pas continue en $(1 ; 0)$.` },
 { s: r`$A$ est une partie connexe d'un espace normé $E$.`, c: r`$A$ est connexe par arcs.`, h: [r`$A$ est ouverte.`, r`$A$ est fermée.`, r`$A$ est bornée.`, r`$E$ est de dimension finie.`],
+f: [
+r`L'adhérence du graphe de $\sin\left(\frac{1}{x}\right)$ sur $]0 ; 1]$ est connexe et fermée, mais pas connexe par arcs.`,
+r`L'adhérence du graphe de $\sin\left(\frac{1}{x}\right)$ sur $]0 ; 1]$ est connexe et bornée, mais pas connexe par arcs.`,
+r`Même dans $\mathbb{R}^2$, une partie connexe peut ne pas être connexe par arcs : pense au graphe de $\sin\left(\frac{1}{x}\right)$ et à son adhérence.`
+],
 p: r`L'adhérence du graphe de $\sin\left(\frac{1}{x}\right)$ sur $]0 ; 1]$ est connexe, fermée et bornée dans $\mathbb{R}^2$. Elle n'est pas connexe par arcs.` },
 { s: r`$(K_n)$ est une suite décroissante de parties fermées et non vides d'un espace métrique $E$.`, c: r`$\bigcap_n K_n$ n'est pas vide.`, h: [r`$K_0$ est compacte.`, r`$K_0$ est bornée.`, r`Les $K_n$ sont connexes.`, r`$E$ est complet.`],
+f: [
+r`Dans $E = {]0 ; 1]}$, les ensembles $\left]0 ; \frac{1}{n + 1}\right]$ sont fermés et bornés, et leur intersection est vide.`,
+r`Les intervalles $[n ; +\infty[$ sont fermés et connexes, et leur intersection est vide.`,
+r`$\mathbb{R}$ est complet, mais les fermés $[n ; +\infty[$ ont une intersection vide : ils s'échappent à l'infini.`
+],
 p: r`On choisit $x_n \in K_n$ et l'on extrait une suite qui converge. Dans $\mathbb{R}$, complet, $K_n = [n ; +\infty[$ donne une intersection vide, avec des connexes. Dans $E = ]0 ; 1]$, borné, $K_n = \left]0 ; \frac{1}{n + 1}\right]$ aussi.` }
 ];
 const manqueCmp = () => manque(CMP_MANQUE, 'Quel grand théorème donne cette conclusion ? Récite ses hypothèses.', r`Pour éliminer une hypothèse, cherche un contre-exemple simple qui la vérifie : $\mathbb{R}$, un intervalle, une réunion de deux intervalles, la boule unité de $\ell^2$.`);
@@ -804,4 +844,4 @@ return tire(tier, {
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["L3-CMP"] = "134da7";
+(window.MathsChapitres = window.MathsChapitres || {})["L3-CMP"] = "5b0c22";

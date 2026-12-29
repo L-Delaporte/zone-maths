@@ -15,7 +15,12 @@ return this.makeMcq('L2-PRE', 1, 'Norme euclidienne',
 'Calculer la norme associée au produit scalaire canonique',
 `Dans $\\mathbb{R}^3$ muni du produit scalaire canonique, calculer la norme de $u = ${this._L2_tuple(u)}$.`,
 `$\\|u\\| = ${N}$`,
-[`$\\|u\\| = ${N * N}$`, `$\\|u\\| = ${abs}$`, `$\\|u\\| = \\sqrt{${abs}}$`, `$\\|u\\| = ${N + 1}$`],
+[
+[`$\\|u\\| = ${N * N}$`, 'C\'est la somme des carrés des coordonnées, c\'est-à-dire $\\langle u, u \\rangle$. Il reste une étape pour obtenir la norme.'],
+[`$\\|u\\| = ${abs}$`, 'Les valeurs absolues des coordonnées ont été additionnées : c\'est une autre norme que la norme euclidienne.'],
+[`$\\|u\\| = \\sqrt{${abs}}$`, 'Sous la racine, il faut la somme des carrés des coordonnées, et non celle de leurs valeurs absolues.'],
+[`$\\|u\\| = ${N + 1}$`, 'Élève ce nombre au carré : retrouves-tu la somme des carrés des coordonnées ?']
+],
 '$\\|u\\| = \\sqrt{\\langle u, u \\rangle}$.',
 '$\\langle u, u \\rangle = x^2 + y^2 + z^2$.',
 `$\\|u\\|^2 = ${u.map((x) => this.paren(x) + '^2').join(' + ')} = ${N * N}$, donc $\\|u\\| = ${N}$.`
@@ -46,7 +51,12 @@ return this.makeMcq('L2-PRE', 3, 'Procédé de Gram-Schmidt',
 'Orthogonaliser une famille libre de deux vecteurs',
 `Dans $\\mathbb{R}^3$ euclidien canonique, on applique le procédé de Gram-Schmidt (sans normaliser) à $(u_1, u_2)$ avec $u_1 = ${this._L2_tuple(u)}$ et $u_2 = ${this._L2_tuple(v)}$ : $w_1 = u_1$. Que vaut $w_2$ ?`,
 ans,
-[`$w_2 = ${this._L2_fracVec(v.map((x, i) => x * n2 + proj[i]), n2)}$`, `$w_2 = ${this._L2_fracVec(proj, n2)}$`, `$w_2 = ${this._L2_fracVec(v.map((x, i) => x - s * u[i]), 1)}$`, `$w_2 = ${this._L2_fracVec(w.map((x) => -x), n2)}$`],
+[
+[`$w_2 = ${this._L2_fracVec(v.map((x, i) => x * n2 + proj[i]), n2)}$`, "Le projeté de $u_2$ sur $w_1$ a été ajouté. Calcule $\\langle w_2, w_1 \\rangle$ : obtiens-tu $0$ ?"],
+[`$w_2 = ${this._L2_fracVec(proj, n2)}$`, "C'est le projeté orthogonal de $u_2$ sur la droite dirigée par $w_1$ : il est colinéaire à $w_1$, pas orthogonal."],
+[`$w_2 = ${this._L2_fracVec(v.map((x, i) => x - s * u[i]), 1)}$`, "Le coefficient de $w_1$ n'a pas été divisé par $\\|w_1\\|^2$. Calcule $\\langle w_2, w_1 \\rangle$ : obtiens-tu $0$ ?"],
+[`$w_2 = ${this._L2_fracVec(w.map((x) => -x), n2)}$`, "Ce vecteur est bien orthogonal à $w_1$, mais la différence a été faite dans l'autre sens : le procédé part de $u_2$."]
+],
 '$w_2 = u_2 - \\frac{\\langle u_2, w_1 \\rangle}{\\|w_1\\|^2} w_1$.',
 `$\\langle u_2, u_1 \\rangle = ${s}$ et $\\|u_1\\|^2 = ${n2}$.`,
 `$w_2 = ${this._L2_tuple(v)} ${s > 0 ? '-' : '+'} ${this.frac(Math.abs(s), n2)} \\cdot ${this._L2_tuple(u)} = ${this._L2_fracVec(w, n2)}$. On vérifie $\\langle w_2, w_1 \\rangle = 0$.`
@@ -89,11 +99,16 @@ u = [this.randInt(-4, 4), this.randInt(-4, 4), this.randChoice([-2, -1, 1, 2])];
 v = [this.randInt(-4, 4), this.randInt(-4, 4)];
 m = -(u[0] * v[0] + u[1] * v[1]) / u[2];
 } while (!Number.isInteger(m) || (u[0] === 0 && u[1] === 0) || (v[0] === 0 && v[1] === 0) || m === 0);
-return this.makeMcq('L2-PRE', 1, 'Orthogonalité dans $\\mathbb{R}^3$ euclidien',
+return this._mcqMots('Remplace $m$ par cette valeur dans $\\langle u, v \\rangle$ : obtiens-tu $0$ ?', 'L2-PRE', 1, 'Orthogonalité dans $\\mathbb{R}^3$ euclidien',
 'Traduire l\'orthogonalité par un produit scalaire nul',
 `Dans $\\mathbb{R}^3$ muni du produit scalaire canonique, pour quelle valeur de $m$ les vecteurs $u = ${this._L2_tuple(u)}$ et $v = (${v[0]}, ${v[1]}, m)$ sont-ils orthogonaux ?`,
 `$m = ${m}$`,
-[-m, m + 1, u[0] * v[0] + u[1] * v[1], this.frac(u[2], u[0] * v[0] + u[1] * v[1] || 1)].map((x) => `$m = ${x}$`),
+[
+[-m, "Remplace $m$ par cette valeur dans $\\langle u, v \\rangle$ : obtiens-tu $0$ ? Vérifie les signes."],
+[m + 1, "Remplace $m$ par cette valeur dans $\\langle u, v \\rangle$ : obtiens-tu $0$ ?"],
+[u[0] * v[0] + u[1] * v[1], "C'est la somme des deux premiers produits. Il reste à écrire que la somme complète, avec le terme en $m$, est nulle."],
+[this.frac(u[2], u[0] * v[0] + u[1] * v[1] || 1), "Le quotient est renversé : dans l'équation $\\langle u, v \\rangle = 0$, par quel nombre $m$ est-il multiplié ?"]
+].map(([x, msg]) => [`$m = ${x}$`, msg]),
 '$u \\perp v \\iff \\langle u, v \\rangle = 0$.',
 '$\\langle u, v \\rangle = u_1 v_1 + u_2 v_2 + u_3 v_3$ est une expression affine en $m$.',
 `$\\langle u, v \\rangle = ${this.poly([[u[0] * v[0] + u[1] * v[1], ''], [u[2], 'm']])}$, nul pour $m = ${m}$.`
@@ -123,7 +138,7 @@ const kind = this.randChoice(['ok', 'sym', 'pos', 'deg']);
 let a, b, b2, c;
 for (;;) {
 a = this.randInt(-2, 5); c = this.randInt(-2, 5); b = this.randInt(-3, 3); b2 = b;
-if (kind === 'sym') { b2 = b + this.randChoice([-2, -1, 1, 2]); if (a > 0 && c > 0) break; continue; }
+if (kind === 'sym') { b2 = b + this.randChoice([-2, -1, 1, 2]); if (a > 0 && c > 0 && (b + b2) ** 2 < 4 * a * c) break; continue; }
 const D = a * c - b * b;
 if (kind === 'ok' && a > 0 && D > 0 && b !== 0) break;
 if (kind === 'pos' && D < 0 && b !== 0 && (a > 0 || c > 0)) break;
@@ -146,7 +161,7 @@ deg: `$\\varphi$ est symétrique de matrice $S = ${this._L2_pm([[a, b], [b, c]])
 const q = this.makeMcq('L2-PRE', 2, 'Reconnaître un produit scalaire',
 'Vérifier qu\'une forme bilinéaire est un produit scalaire',
 `Sur $\\mathbb{R}^2$, on pose $\\varphi(x, y) = ${form}$. Que peut-on dire de $\\varphi$ ?`,
-S[kind], Object.keys(S).filter((k) => k !== kind).map((k) => S[k]),
+S[kind], [['ok', 'Trois points sont à vérifier : la symétrie, le signe de $\\varphi(x, x)$, et le fait que $\\varphi(x, x) = 0$ seulement pour $x = 0$. L\'un d\'eux est ici en défaut.'], ['sym', 'Les coefficients de $x_1y_2$ et de $x_2y_1$ sont ici égaux : échanger $x$ et $y$ ne change pas $\\varphi$.'], ['pos', 'Le trinôme $\\varphi(x, x)$ ne prend ici aucune valeur strictement négative : examiner le signe de son discriminant.'], ['deg', 'Cela demanderait $\\varphi(x, x) \\geq 0$ pour tout $x$, avec égalité pour un vecteur non nul. Que dit le discriminant du trinôme $\\varphi(x, x)$ ?']].filter(([k]) => k !== kind).map(([k, m]) => [S[k], m]),
 'Un produit scalaire est une forme bilinéaire symétrique définie positive.',
 'Vérifie la symétrie (coefficients de $x_1y_2$ et $x_2y_1$), puis le signe des valeurs propres de la matrice $S$ (trace et déterminant).',
 sol[kind]
@@ -167,7 +182,7 @@ return this.makeMcq('L2-PRE', 2, 'Distance à une droite vectorielle',
 'Calculer la distance associée à une projection orthogonale',
 `Dans $\\mathbb{R}^3$ euclidien canonique, soit $D = \\mathrm{Vect}(u)$ avec $u = ${this._L2_tuple(u)}$. Calculer le carré de la distance de $v = ${this._L2_tuple(v)}$ à $D$, c'est-à-dire $d(v, D)^2$.`,
 `$d(v, D)^2 = ${this.frac(num, n2)}$`,
-[this.frac(s * s, n2), this.frac(v2 * n2 + s * s, n2), String(v2), this.frac(num, n2 * n2), this.frac(v2 * n2 - s, n2)].map((x) => `$d(v, D)^2 = ${x}$`),
+[[this.frac(s * s, n2), 'C\'est le carré de la norme du projeté de $v$ sur $D$. La distance mesure l\'autre composante, orthogonale à $D$.'], [this.frac(v2 * n2 + s * s, n2), 'Les carrés sont additionnés, alors que $v$ est l\'hypoténuse du triangle rectangle : la distance est un côté de l\'angle droit.'], [String(v2), 'C\'est $\\|v\\|^2$, le carré de la distance de $v$ à l\'origine : le projeté de $v$ sur $D$ n\'est pas le vecteur nul ici.'], [this.frac(num, n2 * n2), 'Une division par $\\|u\\|^2$ est de trop : $\\|v\\|^2$ ne doit pas être divisé.'], [this.frac(v2 * n2 - s, n2), 'Le produit scalaire $\\langle u, v \\rangle$ n\'a pas été élevé au carré dans la norme du projeté.']].map(([x, m]) => [`$d(v, D)^2 = ${x}$`, m]),
 '$d(v, D) = \\|v - p_D(v)\\|$ où $p_D(v) = \\frac{\\langle u, v \\rangle}{\\|u\\|^2} u$.',
 'Par Pythagore : $d(v, D)^2 = \\|v\\|^2 - \\frac{\\langle u, v \\rangle^2}{\\|u\\|^2}$.',
 `$\\|v\\|^2 = ${v2}$, $\\langle u, v \\rangle = ${s}$, $\\|u\\|^2 = ${n2}$. Donc $d(v, D)^2 = ${v2} - \\frac{${s * s}}{${n2}} = ${this.frac(num, n2)}$.`
@@ -188,7 +203,7 @@ return this.makeMcq('L2-PRE', 3, 'Distance à un plan vectoriel',
 'Utiliser un vecteur normal pour calculer une distance',
 `Dans $\\mathbb{R}^3$ euclidien canonique, soit le plan $P : ${eq} = 0$ et $v = ${this._L2_tuple(v)}$. Calculer $d(v, P)^2$.`,
 `$d(v, P)^2 = ${this.frac(s * s, n2)}$`,
-[this.frac(Math.abs(s), n2), this.frac(s * s, n2 * n2), String(s * s), this.frac((v[0] ** 2 + v[1] ** 2 + v[2] ** 2) * n2 - s * s, n2)].map((x) => `$d(v, P)^2 = ${x}$`),
+[[this.frac(Math.abs(s), n2), 'Le produit scalaire de $v$ et du vecteur normal $n$ n\'a pas été élevé au carré, alors que $\\|n\\|$ l\'a été.'], [this.frac(s * s, n2 * n2), 'Une division par $\\|n\\|^2$ est de trop : ce dénominateur est $\\|n\\|^4$.'], [String(s * s), 'Il manque la division par $\\|n\\|^2$ : le vecteur normal lu sur l\'équation du plan n\'est pas unitaire.'], [this.frac((v[0] ** 2 + v[1] ** 2 + v[2] ** 2) * n2 - s * s, n2), 'C\'est le carré de la norme du projeté de $v$ sur $P$. La distance se mesure le long du vecteur normal.']].map(([x, m]) => [`$d(v, P)^2 = ${x}$`, m]),
 `$n = ${this._L2_tuple(n)}$ est normal à $P$ : la distance à $P$ est la norme du projeté de $v$ sur $\\mathrm{Vect}(n)$.`,
 '$d(v, P) = \\frac{|\\langle n, v \\rangle|}{\\|n\\|}$.',
 `$\\langle n, v \\rangle = ${s}$ et $\\|n\\|^2 = ${n2}$, donc $d(v, P)^2 = \\frac{\\langle n, v \\rangle^2}{\\|n\\|^2} = ${this.frac(s * s, n2)}$.`
@@ -214,7 +229,7 @@ return this._L23_mcq('L2-PRE', 3, 'Projection orthogonale sur un plan',
 'Calculer $p_P(v) = v - \\frac{\\langle n, v \\rangle}{\\|n\\|^2} n$',
 `Dans $\\mathbb{R}^3$ euclidien canonique, calculer le projeté orthogonal $p(v)$ de $v = ${this._L2_tuple(v)}$ sur le plan $P : ${eq} = 0$.`,
 T(p, n2),
-[T(n.map((x) => s * x), n2), T(v.map((x, i) => x * n2 + s * n[i]), n2), T(v.map((x, i) => x - s * n[i]), 1), T(p.map((x) => -x), n2)],
+[[T(n.map((x) => s * x), n2), 'C\'est le projeté de $v$ sur la droite normale à $P$ : il reste à le retrancher de $v$.'], [T(v.map((x, i) => x * n2 + s * n[i]), n2), 'La composante normale est ajoutée à $v$ au lieu d\'être retranchée : ce vecteur ne vérifie pas l\'équation de $P$.'], [T(v.map((x, i) => x - s * n[i]), 1), 'Il manque la division par $\\|n\\|^2$ : le vecteur normal lu sur l\'équation n\'est pas unitaire.'], [T(p.map((x) => -x), n2), 'Ce vecteur est bien dans $P$, mais la différence entre $v$ et lui n\'est pas orthogonale à $P$ : les signes sont à revoir.']],
 `$n = ${this._L2_tuple(n)}$ est normal à $P$ : $v$ se décompose en sa projection sur $P$ et sa projection sur $\\mathrm{Vect}(n)$.`,
 '$p_P(v) = v - \\frac{\\langle n, v \\rangle}{\\|n\\|^2} n$.',
 `$\\langle n, v \\rangle = ${s}$, $\\|n\\|^2 = ${n2}$, donc $p(v) = ${this._L2_tuple(v)} ${s > 0 ? '-' : '+'} ${this.frac(Math.abs(s), n2)} ${this._L2_tuple(n)} = ${this._L23_tup(p.map((x) => this.frac(x, n2)))}$ ; on vérifie que $p(v)$ satisfait l'équation de $P$.`,
@@ -306,7 +321,7 @@ const b = pick(banque);
 return qcm({
 title: 'Hypothèse manquante', skill: 'Repérer l\'hypothèse dont dépend un théorème',
 statement: `**On sait :** ${b.s}\n\n**On voudrait conclure :** ${b.c}\n\nIl manque une hypothèse. **Laquelle permet de conclure ?**`,
-options: b.h, hint1: indice, hint2: b.i || indice2, solution: `L'hypothèse à ajouter est : ${b.h[0]}\n\n${b.p}`
+options: b.h, explanations: b.f && ['', ...b.f], hint1: indice, hint2: b.i || indice2, solution: `L'hypothèse à ajouter est : ${b.h[0]}\n\n${b.p}`
 });
 };
 const grand = (A) => Math.max(...A.flat().map(Math.abs));
@@ -575,19 +590,44 @@ indice: 'Refais les produits scalaires, puis relis les hypothèses de la formule
 }, 'L2-PRE', 3);
 };
 const manquePre = () => manque([
-{ s: r`$F$ est un sous-espace d'un espace préhilbertien $E$.`, c: r`$E = F \oplus F^{\perp}$.`, h: [r`$F$ est de dimension finie.`, r`$F \neq E$.`, r`$F \cap F^{\perp} = \{0_E\}$.`, r`$F$ contient un vecteur non nul.`], p: r`En dimension finie, $F$ a une base orthonormée : on peut projeter tout vecteur sur $F$.
+{ s: r`$F$ est un sous-espace d'un espace préhilbertien $E$.`, c: r`$E = F \oplus F^{\perp}$.`, h: [r`$F$ est de dimension finie.`, r`$F \neq E$.`, r`$F \cap F^{\perp} = \{0_E\}$.`, r`$F$ contient un vecteur non nul.`],
+f: [
+r`Dans l'espace des fonctions continues sur $[0 ; 1]$, le sous-espace des fonctions nulles en $0$ est différent de $E$, et son orthogonal est réduit à $0$.`,
+r`C'est toujours vrai, car un vecteur orthogonal à lui-même est nul. Ce qui peut manquer, c'est que la somme remplisse tout $E$.`,
+r`Un sous-espace non nul peut avoir un orthogonal trop petit : pense aux fonctions continues sur $[0 ; 1]$ nulles en $0$. Que faut-il pour projeter tout vecteur ?`
+], p: r`En dimension finie, $F$ a une base orthonormée : on peut projeter tout vecteur sur $F$.
 
 $F \cap F^{\perp} = \{0_E\}$ est toujours vrai, car un vecteur orthogonal à lui-même est nul. En dimension infinie, la somme $F \oplus F^{\perp}$ peut être plus petite que $E$ : dans l'espace des fonctions continues sur $[0 ; 1]$, avec le produit scalaire $\int_0^{\,1} fg$, le sous-espace des fonctions nulles en $0$ a un orthogonal réduit à $0$.` },
-{ s: r`$(u, v)$ est une base d'un plan $F$ d'un espace euclidien $E$, et $x \in E$.`, c: r`le projeté orthogonal de $x$ sur $F$ est $\dfrac{\langle x, u \rangle}{\|u\|^2}u + \dfrac{\langle x, v \rangle}{\|v\|^2}v$.`, h: [r`$\langle u, v \rangle = 0$.`, r`$\|u\| = \|v\| = 1$.`, r`$x \notin F$.`, r`$E$ est de dimension $3$.`], p: r`Si $u \perp v$, on vérifie que la différence entre $x$ et cette somme est orthogonale à $u$ et à $v$.
+{ s: r`$(u, v)$ est une base d'un plan $F$ d'un espace euclidien $E$, et $x \in E$.`, c: r`le projeté orthogonal de $x$ sur $F$ est $\dfrac{\langle x, u \rangle}{\|u\|^2}u + \dfrac{\langle x, v \rangle}{\|v\|^2}v$.`, h: [r`$\langle u, v \rangle = 0$.`, r`$\|u\| = \|v\| = 1$.`, r`$x \notin F$.`, r`$E$ est de dimension $3$.`],
+f: [
+r`Des vecteurs de norme $1$ évitent les divisions, mais ils peuvent former un angle quelconque : la partie commune aux deux projections serait comptée deux fois.`,
+r`La position de $x$ ne change rien à la formule. C'est la base $(u, v)$ qu'il faut contrôler.`,
+r`La dimension de $E$ n'intervient pas : même dans $\mathbb{R}^3$, la formule est fausse si $u$ et $v$ forment un angle quelconque.`
+], p: r`Si $u \perp v$, on vérifie que la différence entre $x$ et cette somme est orthogonale à $u$ et à $v$.
 
 Des vecteurs de norme $1$ ne suffisent pas. Dans $\mathbb{R}^3$, avec $u = (1, 0, 0)$, $v = \left(\frac{3}{5}, \frac{4}{5}, 0\right)$ et $x = (1, 0, 1)$, la formule donne $u + \frac{3}{5}v$, au lieu de $u$.` },
-{ s: r`$\varphi$ est une forme bilinéaire symétrique sur $E$ et $\varphi(x, x) \ge 0$ pour tout $x \in E$.`, c: r`$\varphi$ est un produit scalaire.`, h: [r`$\varphi(x, x) = 0$ seulement si $x = 0_E$.`, r`$\varphi(0_E, 0_E) = 0$.`, r`$\varphi(\lambda x, \lambda x) = \lambda^2\varphi(x, x)$ pour tout réel $\lambda$.`, r`$E$ est de dimension finie.`], p: r`C'est le caractère **défini**. Les deux égalités proposées dans les autres réponses sont vraies pour toute forme bilinéaire : elles n'apportent rien.
+{ s: r`$\varphi$ est une forme bilinéaire symétrique sur $E$ et $\varphi(x, x) \ge 0$ pour tout $x \in E$.`, c: r`$\varphi$ est un produit scalaire.`, h: [r`$\varphi(x, x) = 0$ seulement si $x = 0_E$.`, r`$\varphi(0_E, 0_E) = 0$.`, r`$\varphi(\lambda x, \lambda x) = \lambda^2\varphi(x, x)$ pour tout réel $\lambda$.`, r`$E$ est de dimension finie.`],
+f: [
+r`C'est vrai pour toute forme bilinéaire : cela n'apporte rien. Que se passe-t-il si $\varphi(x, x) = 0$ avec $x \neq 0$ ?`,
+r`C'est une conséquence de la bilinéarité : cela n'apporte rien. Quelle propriété d'un produit scalaire manque encore ?`,
+r`En dimension finie, $\varphi(x, y) = x_{1}y_{1}$ sur $\mathbb{R}^2$ est positive, mais $\varphi(x, x) = 0$ pour $x = (0, 1)$.`
+], p: r`C'est le caractère **défini**. Les deux égalités proposées dans les autres réponses sont vraies pour toute forme bilinéaire : elles n'apportent rien.
 
 Contre-exemple en dimension finie : $\varphi(x, y) = x_{1}y_{1}$ sur $\mathbb{R}^2$ est positive, mais $\varphi(x, x) = 0$ pour $x = (0, 1)$.` },
-{ s: r`$p$ est un projecteur d'un espace euclidien $E$ : $p \circ p = p$.`, c: r`$p$ est une projection **orthogonale**.`, h: [r`$\text{Ker}\,p = (\text{Im}\,p)^{\perp}$.`, r`$\text{Ker}\,p \oplus \text{Im}\,p = E$.`, r`$\text{Ker}\,p \cap \text{Im}\,p = \{0_E\}$.`, r`$\text{rg}(p) = 1$.`], p: r`C'est la définition : on projette parallèlement à l'orthogonal de l'image.
+{ s: r`$p$ est un projecteur d'un espace euclidien $E$ : $p \circ p = p$.`, c: r`$p$ est une projection **orthogonale**.`, h: [r`$\text{Ker}\,p = (\text{Im}\,p)^{\perp}$.`, r`$\text{Ker}\,p \oplus \text{Im}\,p = E$.`, r`$\text{Ker}\,p \cap \text{Im}\,p = \{0_E\}$.`, r`$\text{rg}(p) = 1$.`],
+f: [
+r`C'est vrai pour tout projecteur, orthogonal ou non : cela n'apporte rien. Quelle relation d'orthogonalité faut-il ajouter ?`,
+r`C'est vrai pour tout projecteur, car $p(x) = x$ sur l'image : cela n'apporte rien.`,
+r`Le projecteur de matrice $\begin{pmatrix} 1 & 1 \\ 0 & 0 \end{pmatrix}$ est de rang $1$, mais son noyau, dirigé par $(1, -1)$, n'est pas orthogonal à son image.`
+], p: r`C'est la définition : on projette parallèlement à l'orthogonal de l'image.
 
 Pour tout projecteur, le noyau et l'image sont supplémentaires : ces deux réponses n'apportent rien. Le projecteur de matrice $\begin{pmatrix} 1 & 1 \\ 0 & 0 \end{pmatrix}$ est de rang $1$, mais son noyau est dirigé par $(1, -1)$, qui n'est pas orthogonal à $(1, 0)$.` },
-{ s: r`$(u_1, \dots, u_p)$ est une famille orthogonale d'un espace préhilbertien.`, c: r`cette famille est libre.`, h: [r`Aucun des vecteurs $u_i$ n'est nul.`, r`$p$ est inférieur ou égal à la dimension de l'espace.`, r`Les vecteurs $u_i$ sont deux à deux distincts.`, r`Les vecteurs $u_i$ ont tous la même norme.`], p: r`On prend le produit scalaire d'une relation $\sum a_iu_i = 0$ avec $u_j$ : il reste $a_j\|u_j\|^2 = 0$, donc $a_j = 0$ si $u_j \neq 0$.
+{ s: r`$(u_1, \dots, u_p)$ est une famille orthogonale d'un espace préhilbertien.`, c: r`cette famille est libre.`, h: [r`Aucun des vecteurs $u_i$ n'est nul.`, r`$p$ est inférieur ou égal à la dimension de l'espace.`, r`Les vecteurs $u_i$ sont deux à deux distincts.`, r`Les vecteurs $u_i$ ont tous la même norme.`],
+f: [
+r`La famille $\big((0, 0), (1, 0)\big)$ de $\mathbb{R}^2$ est orthogonale et n'a que deux vecteurs : est-elle libre ?`,
+r`La famille $\big((0, 0), (1, 0)\big)$ est orthogonale et formée de vecteurs distincts : est-elle libre ?`,
+r`Cette norme commune pourrait être $0$ : une famille de vecteurs tous nuls est orthogonale et liée.`
+], p: r`On prend le produit scalaire d'une relation $\sum a_iu_i = 0$ avec $u_j$ : il reste $a_j\|u_j\|^2 = 0$, donc $a_j = 0$ si $u_j \neq 0$.
 
 La famille $\big((0, 0), (1, 0)\big)$ de $\mathbb{R}^2$ est orthogonale, ses deux vecteurs sont distincts, et pourtant elle est liée. Une famille de vecteurs tous nuls a aussi des normes égales.` }
 ], 'Quel théorème ou quelle définition donne cette conclusion ? Compare avec ce qu\'on sait déjà.', r`Élimine les hypothèses toujours vraies, puis cherche un contre-exemple dans $\mathbb{R}^2$ ou $\mathbb{R}^3$ pour les autres.`);
@@ -710,4 +750,4 @@ return tire(tier, {
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["L2-PRE"] = "4ca99f";
+(window.MathsChapitres = window.MathsChapitres || {})["L2-PRE"] = "9b4ae3";

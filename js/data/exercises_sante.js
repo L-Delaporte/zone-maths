@@ -11,9 +11,9 @@
     id: `${chapterId}-${n}`, chapterId, tier, title, statement, type: 'exact', answer,
     placeholder: 'Votre réponse', hint1, hint2, solution, skill
   }, extra || {});
-  const Q = (chapterId, n, tier, title, statement, options, correctIndex, hint1, hint2, solution, skill) => ({
+  const Q = (chapterId, n, tier, title, statement, options, correctIndex, hint1, hint2, solution, skill, explanations) => ({
     id: `${chapterId}-${n}`, chapterId, tier, title, statement, type: 'mcq', options, correctIndex,
-    answer: options[correctIndex], hint1, hint2, solution, skill
+    answer: options[correctIndex], hint1, hint2, solution, skill, ...(explanations ? { explanations } : {})
   });
 
   const EX = {
@@ -92,7 +92,12 @@
         "Demandez-vous combien de cubes de 1 dm de côté remplissent un cube de 1 m de côté.",
         "Un cube de 1 m de côté contient $10 \\times 10 \\times 10$ cubes de 1 dm de côté.",
         "Pour un volume, chaque dimension est multipliée par 10 : 1 m³ = $10^{3}$ dm³ = 1 000 L.\nDonc 2,5 m³ = 2 500 L : **il applique le facteur des longueurs au lieu de $10^{3}$**.",
-        'Analyser une erreur'),
+        'Analyser une erreur', [
+          '',
+          "Imaginer un cube de $1$ m de côté : combien de petits cubes de $1$ dm de côté peut-on ranger en longueur, en largeur et en hauteur ?",
+          "$100$ est le facteur des aires, qui ont deux dimensions. Combien un volume en a-t-il ?",
+          "$1$ dm³ est bien égal à $1$ L : l'erreur est avant, dans le passage des m³ aux dm³. Et $25$ mL, c'est moins qu'un verre d'eau."
+        ]),
       X('sante-01', 11, 4, 'Calcul en notation scientifique',
         "Calculez $A = \\dfrac{(3 \\times 10^{4}) \\times (8 \\times 10^{-7})}{6 \\times 10^{-5}}$ et donnez le résultat sous forme d'un nombre entier.",
         '400',
@@ -255,7 +260,12 @@
         "Comparez le volume trouvé au volume final de 100 mL.",
         "Partez de la conservation de la masse : $C_1V_1 = C_2V_2$.",
         "$C_1V_1 = C_2V_2$ donne $V_1 = \\dfrac{0{,}5 \\times 100}{2} = 25$ mL.\nL'élève a écrit $\\dfrac{C_1V_2}{C_2}$ : **il a inversé les concentrations**. Un contrôle de vraisemblance suffisait : on ne peut pas prélever 400 mL pour fabriquer 100 mL.",
-        'Analyser une erreur'),
+        'Analyser une erreur', [
+          '',
+          "On veut obtenir $100$ mL en tout : peut-on prélever $400$ mL de solution mère ?",
+          "Additionner deux concentrations n'a pas de sens ici. Quelle grandeur se conserve quand on ajoute de l'eau ?",
+          "Les deux volumes sont dans la même unité : on peut rester en mL. C'est la place des concentrations dans le quotient qu'il faut vérifier."
+        ]),
       X('sante-02', 11, 4, 'Dilutions en cascade',
         "Une solution mère à 4 g/L subit trois dilutions successives au dixième, puis une dilution au demi.\nQuelle est la concentration finale, en mg/L ?",
         '2',
@@ -274,7 +284,12 @@
         "La concentration dépend du volume total de la solution, pas du volume d'eau ajouté.",
         "Calculez le volume final dans chacun des deux cas.",
         "La masse de soluté est $8 \\times 0{,}05 = 0{,}4$ g.\nAvec 50 mL d'eau : 100 mL, concentration 4 g/L (divisée par 2).\nAvec 100 mL d'eau : 150 mL, concentration $\\dfrac{0{,}4}{0{,}15} \\approx 2{,}67$ g/L, divisée par 3.\n**L'affirmation est fausse** : le facteur est $\\dfrac{V_{\\text{final}}}{V_{\\text{initial}}}$.",
-        'Raisonner'),
+        'Raisonner', [
+          '',
+          "La concentration est inversement proportionnelle au volume **total** de la solution, pas au volume d'eau ajouté. Quel est ce volume total ?",
+          "La masse de soluté ne change pas, mais elle se répartit dans un volume plus grand. Que devient la concentration ?",
+          "La solution contient $0{,}4$ g de soluté. Pour obtenir $2$ g/L, il faudrait un volume total de $200$ mL : est-ce le cas ?"
+        ]),
       X('sante-02', 13, 2, 'Sérum physiologique',
         "Le sérum physiologique est une solution de chlorure de sodium à 0,9 % (0,9 g de sel pour 100 mL de solution).\nQuelle masse de sel, en g, contient une poche de 500 mL ?",
         '4.5',
@@ -321,7 +336,12 @@
         "Distinguez la dose prescrite pour la journée et la dose d'une seule prise.",
         "Calculez la dose sur 24 h, puis comparez-la à ce que l'enfant recevrait avec la préparation de l'élève.",
         "Dose journalière : $30 \\times 10 = 300$ mg, à répartir en 2 prises : 150 mg par prise.\nAvec 300 mg par prise, l'enfant recevrait 600 mg par jour : **l'élève a donné la dose journalière à chaque prise**, ce qui double la dose.",
-        'Analyser une erreur'),
+        'Analyser une erreur', [
+          '',
+          "Relire la prescription : les $30$ mg/kg sont prévus pour la journée entière. Combien de prises y a-t-il par jour ?",
+          "$15$ mg par prise, c'est la dose qui correspond à $1$ kg. Combien pèse l'enfant ?",
+          "Avec $600$ mg par prise, l'enfant recevrait $1\\,200$ mg par jour. Calculer la dose prescrite pour une journée et comparer."
+        ]),
       X('sante-02', 19, 4, 'Noradrénaline au pousse-seringue',
         "Une seringue contient 8 mg de noradrénaline dans 50 mL. La prescription est de 0,1 µg/kg/min pour un patient de 70 kg.\nQuel débit, en mL/h, faut-il régler ? Arrondissez au dixième.",
         '2.6',
@@ -340,7 +360,12 @@
         "Traduisez le pourcentage en une masse pour un volume de 100 mL.",
         "Convertissez cette masse en mg, puis ramenez-vous à 1 mL.",
         "1 % (m/v) : 1 g pour 100 mL, soit 1 000 mg pour 100 mL, c'est-à-dire $\\dfrac{1\\,000}{100} = 10$ mg/mL.\n**L'affirmation est vraie** (la proposition justifiée par « 10 mg pour 1 000 mL » conclut juste, mais cette justification donnerait 0,01 mg/mL).",
-        'Raisonner')
+        'Raisonner', [
+          '',
+          "$1$ mg/mL correspond à $0{,}1$ g pour $100$ mL. Combien de grammes y a-t-il dans $100$ mL d'une solution à $1$ % ?",
+          "$100$ mg/mL correspond à $10$ g pour $100$ mL : quel serait alors le pourcentage ?",
+          "$10$ mg pour $1\\,000$ mL, cela fait $0{,}01$ mg/mL : cette justification contredit l'affirmation. Revenir à la masse contenue dans $100$ mL."
+        ])
     ],
 
     'sante-03': [
@@ -418,7 +443,12 @@
         "Chaque hausse s'applique à la valeur obtenue à l'heure précédente.",
         "Calculez le coefficient global $1{,}1 \\times 1{,}1 \\times 1{,}1$.",
         "Les coefficients se multiplient : $1{,}1^{3} = 1{,}331$, soit une hausse de 33,1 %.\n**L'élève additionne les taux** alors que chaque hausse porte sur une valeur déjà augmentée.",
-        'Analyser une erreur'),
+        'Analyser une erreur', [
+          '',
+          "La deuxième hausse de $10$ % porte sur une population déjà augmentée, pas sur celle du départ. Partir de $100$ et calculer heure par heure.",
+          "Trois hausses successives donnent trois multiplications par $1{,}1$, pas une multiplication par $3$. Des hausses de $10$ % ne peuvent pas tripler la population en $3$ heures.",
+          "Le coefficient $1{,}3$ correspond à une hausse de $30$ % par heure. Quel est le coefficient d'une hausse de $10$ % ?"
+        ]),
       X('sante-03', 11, 4, 'Retrouver une concentration initiale',
         "Une concentration sanguine augmente de 8 %, puis diminue de 10 %. Elle vaut alors 48,6 mg/L.\nQuelle était la concentration initiale, en mg/L ?",
         '50',
@@ -437,7 +467,12 @@
         "Distinguez la différence de deux pourcentages et le taux d'évolution.",
         "Calculez le taux d'évolution $\\dfrac{3 - 2}{2}$.",
         "La différence $3 - 2 = 1$ s'exprime en **points** de pourcentage.\nLe taux d'évolution est $\\dfrac{3 - 2}{2} = 0{,}5$ : la prévalence a augmenté de 50 %. **L'affirmation est fausse.**",
-        'Raisonner'),
+        'Raisonner', [
+          '',
+          "$3 - 2$ donne un écart en points de pourcentage. Une évolution en pourcentage se calcule par rapport à la valeur de départ.",
+          "$1{,}5$ est le coefficient multiplicateur de $2$ à $3$. À quelle hausse, en pourcentage, correspond-il ?",
+          "L'écart est ici divisé par la valeur d'arrivée. Par rapport à quelle valeur mesure-t-on une évolution ?"
+        ]),
       X('sante-03', 13, 2, 'Couverture vaccinale',
         "Dans une ville de 42 000 habitants, 31 500 personnes sont vaccinées contre la grippe.\nQuel pourcentage de la population est vacciné ? (nombre seul)",
         '75',
@@ -581,7 +616,12 @@
         "Développez l'exposant : $-0{,}4(t + 1) = -0{,}4t - 0{,}4$.",
         "Rappelez la propriété qui transforme l'exponentielle d'une somme.",
         "$C(t+1) = 6e^{-0{,}4t - 0{,}4} = 6e^{-0{,}4t} \\times e^{-0{,}4}$ : l'exponentielle d'une somme est un **produit**.\n**L'élève confond $e^{a+b}$ et $e^{a} + e^{b}$.** Interprétation : en une heure, la concentration est multipliée par $e^{-0{,}4} \\approx 0{,}67$.",
-        'Analyser une erreur'),
+        'Analyser une erreur', [
+          '',
+          "Tester avec $t = 0$ : $C(1)$ vaut environ $4$, alors que l'expression de l'élève vaut environ $10$.",
+          "Ajouter $1$ à $t$ n'ajoute pas $1$ à $C(t)$ : c'est l'exposant qui change. Remplacer $t$ par $t + 1$ dans l'expression.",
+          "Le terme $-0{,}4$ s'ajoute dans l'exposant, pas à la concentration. Quelle règle s'applique à $e^{a+b}$ ?"
+        ]),
       X('sante-04', 11, 4, 'Culture bactérienne',
         "Une culture suit le modèle $N(t) = N_0e^{kt}$ ($t$ en heures). Elle compte 2 000 bactéries à $t = 0$ et 16 000 à $t = 3$.\nCombien en compte-t-elle à $t = 5$ ? (nombre entier)",
         '64000',
@@ -638,7 +678,12 @@
         "Étudiez le comportement de $e^{-0{,}5t}$ quand $t$ augmente.",
         "$e^{-0{,}5t}$ décroît vers 0 ; que devient alors $1 - e^{-0{,}5t}$ ?",
         "$t \\mapsto e^{-0{,}5t}$ est décroissante et tend vers 0, donc $1 - e^{-0{,}5t}$ est croissante et tend vers 1.\nAinsi **$C$ est croissante et tend vers 20 mg/L** : la concentration se stabilise à ce plateau.",
-        'Interpréter'),
+        'Interpréter', [
+          '',
+          "Calculer $C(0)$, puis $C(2)$ : la concentration augmente-t-elle, ou diminue-t-elle ?",
+          "$e^{-0{,}5t}$ est positif : la parenthèse ne dépasse jamais $1$. La concentration peut-elle devenir aussi grande qu'on veut ?",
+          "$10$ est le produit $20 \\times 0{,}5$ : c'est la vitesse de départ, $C'(0)$. Vers quoi tend la parenthèse ?"
+        ]),
       X('sante-04', 17, 3, 'Activité d\'un traceur',
         "L'activité d'un traceur radioactif utilisé en scintigraphie est $A(t) = 800e^{-0{,}115t}$ (en MBq, $t$ en heures).\nCalculez l'activité au bout de 6 heures, en MBq, arrondie au dixième.",
         '401.3',
@@ -657,7 +702,12 @@
         "Rappelez la règle qui donne la puissance $n$-ième d'une exponentielle.",
         "$(e^{a})^{3} = e^{a} \\times e^{a} \\times e^{a}$ : combien vaut la somme des exposants ?",
         "$\\left(e^{-0{,}2t}\\right)^{3} = e^{-0{,}2t} \\times e^{-0{,}2t} \\times e^{-0{,}2t} = e^{3 \\times (-0{,}2t)} = e^{-0{,}6t}$.\n**L'élève ajoute 3 à l'exposant au lieu de le multiplier par 3.**",
-        'Analyser une erreur'),
+        'Analyser une erreur', [
+          '',
+          "Tester avec $t = 0$ : $\\left(e^{0}\\right)^{3}$ vaut $1$, alors que l'expression de l'élève vaut $e^{3}$.",
+          "L'exposant $3$ n'est pas un facteur : élever au cube, c'est calculer $e^{a} \\times e^{a} \\times e^{a}$.",
+          "Le cube porte sur toute l'exponentielle, pas sur $t$. Écrire le produit de trois facteurs identiques."
+        ]),
       X('sante-04', 19, 4, 'Perfusion puis arrêt',
         "Une perfusion dure 4 h ; pendant ce temps, $C(t) = 20\\left(1 - e^{-0{,}5t}\\right)$ (en mg/L). À l'arrêt, la concentration décroît selon $C(t) = C(4)e^{-0{,}5(t - 4)}$ pour $t \\geq 4$.\nCalculez $C(6)$, en mg/L, arrondie au centième.",
         '6.36',
@@ -754,7 +804,12 @@
         "Rappelez la règle qui transforme le logarithme d'un produit.",
         "$\\ln(x^{3}) = 3\\ln x$, mais $3x$ n'est pas $x^{3}$.",
         "$\\ln(3x) = \\ln 3 + \\ln x$, donc l'équation devient $\\ln 3 + \\ln x = 2\\ln 3$, soit $\\ln x = \\ln 3$ et $x = 3$.\n**L'élève confond $\\ln(3x)$ et $\\ln(x^{3})$.**",
-        'Analyser une erreur'),
+        'Analyser une erreur', [
+          '',
+          "$3\\ln x$ est égal à $\\ln(x^{3})$, et $x^{3}$ n'est pas $3x$. Quelle règle concerne le logarithme d'un produit ?",
+          "Tester avec $x = 1$ : $\\ln(3x)$ vaut $\\ln 3$, alors que $\\ln 3 \\times \\ln 1$ vaut $0$. Que devient un produit sous un logarithme ?",
+          "Le second membre s'écrit $\\ln(3^{2})$ : on peut alors comparer les nombres dont on prend le logarithme."
+        ]),
       X('sante-05', 11, 4, 'Iode radioactif',
         "L'activité d'un traceur à l'iode 131 est divisée par 2 tous les 8 jours : $A(t) = A_0 \\times 0{,}5^{t/8}$ ($t$ en jours).\nAu bout de combien de jours entiers, au minimum, l'activité est-elle inférieure à 1 % de l'activité initiale ?",
         '54',
@@ -773,7 +828,12 @@
         "Exprimez chaque concentration à l'aide de $[\\text{H}_3\\text{O}^{+}] = 10^{-\\text{pH}}$.",
         "Calculez le quotient $\\dfrac{10^{-3}}{10^{-6}}$.",
         "$[\\text{H}_3\\text{O}^{+}] = 10^{-3}$ mol/L pour pH 3 et $10^{-6}$ mol/L pour pH 6 : rapport $10^{3} = 1\\,000$.\n**L'affirmation est fausse** : l'échelle de pH est logarithmique, un écart de 3 unités correspond à un facteur 1 000.",
-        'Raisonner'),
+        'Raisonner', [
+          '',
+          "Le pH est un logarithme : un rapport de pH n'est pas un rapport de concentrations. Calculer $10^{-\\text{pH}}$ dans les deux cas.",
+          "La différence de pH vaut bien $3$, mais chaque unité de pH correspond à une multiplication par $10$.",
+          "Plus le pH est bas, plus la concentration en ions $\\text{H}_3\\text{O}^{+}$ est grande. Comparer $10^{-3}$ et $10^{-6}$."
+        ]),
       X('sante-05', 13, 2, 'Acidité du suc gastrique',
         "Le suc gastrique d'un patient a un pH de 1,5. On rappelle que $[\\text{H}_3\\text{O}^{+}] = 10^{-\\text{pH}}$.\nCalculez $[\\text{H}_3\\text{O}^{+}]$ en mol/L, arrondie au millième.",
         '0.032',
@@ -839,7 +899,12 @@
         "Résolvez $C_0e^{-kt} = 1$, puis $2C_0e^{-kt} = 1$.",
         "Utilisez $\\ln(2C_0) = \\ln 2 + \\ln C_0$ et rappelez l'expression de la demi-vie.",
         "$C_0e^{-kt} = 1$ donne $t_1 = \\dfrac{\\ln C_0}{k}$ ; $2C_0e^{-kt} = 1$ donne $t_2 = \\dfrac{\\ln C_0 + \\ln 2}{k} = t_1 + T$.\n**L'affirmation est vraie** : doubler la dose prolonge l'effet d'une seule demi-vie (la demi-vie, elle, ne dépend pas de la dose).",
-        'Raisonner')
+        'Raisonner', [
+          '',
+          "Le temps cherché dépend de $\\ln C_0$, pas directement de $C_0$. Que devient $\\ln C_0$ quand $C_0$ double ?",
+          "C'est la demi-vie qui ne dépend que de $k$. Pour redescendre à $1$ mg/L, faut-il le même temps si l'on part de plus haut ?",
+          "La demi-vie vaut $\\dfrac{\\ln 2}{k}$ : dépend-elle de la dose ?"
+        ])
     ],
 
     'sante-06': [
@@ -936,7 +1001,12 @@
         "Un extremum exige que la dérivée change de signe ; cherchez un contre-exemple.",
         "Étudiez le signe de $3(t - 2)^{2}$ autour de 2.",
         "Pour $f(t) = (t - 2)^{3} + 5$, $f'(t) = 3(t - 2)^{2} \\geq 0$ et $f'(2) = 0$, mais $f'$ ne change pas de signe : $f$ est croissante, sans extremum en 2.\n**L'affirmation est fausse** ; une tangente horizontale ne suffit pas.",
-        'Raisonner'),
+        'Raisonner', [
+          '',
+          "Penser à la fonction cube en $0$ : sa dérivée y est nulle. A-t-elle un maximum ou un minimum en ce point ?",
+          "La tangente est bien horizontale, mais la courbe peut la traverser. Que faut-il vérifier sur le signe de $f'$ de part et d'autre de $2$ ?",
+          "Penser à $t \\mapsto t^{2}$ en $0$ : il y a un minimum, et que vaut la dérivée ?"
+        ]),
       X('sante-06', 13, 2, 'Croissance d\'un nourrisson',
         "La masse d'un nourrisson est modélisée par $m(t) = 3{,}5 + 0{,}8t - 0{,}02t^{2}$ (en kg, $t$ en mois, $0 \\leq t \\leq 12$).\nCalculez $m'(5)$, vitesse de prise de poids à 5 mois, en kg par mois.",
         '0.6',
@@ -1002,7 +1072,12 @@
         "Cherchez une fonction décroissante dont la courbe se rapproche d'une droite horizontale autre que l'axe des abscisses.",
         "Pensez à ajouter une constante à une exponentielle décroissante.",
         "Pour $C(t) = 2 + e^{-t}$ : $C'(t) = -e^{-t} < 0$, mais $C(t)$ tend vers 2.\n**L'affirmation est fausse** : une fonction décroissante peut tendre vers une limite quelconque, ou vers $-\\infty$ (par exemple $-t$).",
-        'Raisonner')
+        'Raisonner', [
+          '',
+          "La fonction $t \\mapsto -t$ est strictement décroissante : tend-elle vers $0$ ? Le sens de variation n'indique pas la limite.",
+          "Une fonction décroissante et positive a bien une limite finie, mais cette limite est-elle forcément nulle ? Essayer d'ajouter une constante à $e^{-t}$.",
+          "La fonction $t \\mapsto e^{-t}$ décroît sans jamais descendre sous $0$."
+        ])
     ],
 
     'sante-07': [
@@ -1047,7 +1122,12 @@
         "Exprimez $v_{n+1}$ en fonction de $u_n$, puis en fonction de $v_n$.",
         "$v_{n+1} = 0{,}6u_n + 100 - 250 = 0{,}6u_n - 150$ ; factorisez par $0{,}6$.",
         "$v_{n+1} = u_{n+1} - 250 = 0{,}6u_n + 100 - 250 = 0{,}6u_n - 150$.\nOn met $0{,}6$ en facteur : $150 \\div 0{,}6 = 250$, donc $v_{n+1} = 0{,}6(u_n - 250) = 0{,}6v_n$.\n$(v_n)$ est **géométrique de raison $0{,}6$**.",
-        'Raisonner'),
+        'Raisonner', [
+          '',
+          "Une suite arithmétique a une différence $v_{n+1} - v_n$ constante. Le terme $100$ est-il encore là quand on exprime $v_{n+1}$ en fonction de $v_n$ ?",
+          "$250$ est le nombre que l'on retranche, pas celui par lequel on multiplie. Exprimer $v_{n+1}$ en fonction de $v_n$.",
+          "$(v_n)$ n'est constante que si $u_0 = 250$. Pour une autre valeur, par exemple $u_0 = 0$, calculer $v_0$ et $v_1$."
+        ]),
       X('sante-07', 7, 3, 'Doses répétées',
         "Avec $u_0 = 100$ et $u_{n+1} = 0{,}6u_n + 100$ (quantité en mg juste après la $(n+1)$-ième prise), calculez $u_3$ (nombre décimal).",
         '217.6',
@@ -1080,7 +1160,12 @@
         "Calculez $u_1$ et $u_2$, puis les quotients $\\dfrac{u_1}{u_0}$ et $\\dfrac{u_2}{u_1}$.",
         "Une suite géométrique a des quotients successifs tous égaux.",
         "$u_1 = 160$, $u_2 = 196$ : $\\dfrac{u_1}{u_0} = 1{,}6$ et $\\dfrac{u_2}{u_1} = 1{,}225$.\n**Le terme $+100$ empêche la suite d'être géométrique** : c'est une suite arithmético-géométrique ; c'est $v_n = u_n - 250$ qui est géométrique de raison $0{,}6$.",
-        'Analyser une erreur'),
+        'Analyser une erreur', [
+          '',
+          "Et le terme $+ 100$ ? Calculer $u_1$ et $u_2$, puis comparer les quotients de deux termes consécutifs.",
+          "Calculer $u_1 - u_0$ et $u_2 - u_1$ : ces deux différences sont-elles égales ?",
+          "$1{,}6$ est bien le premier quotient, $\\dfrac{u_1}{u_0}$. Un seul quotient ne suffit pas : calculer aussi le suivant."
+        ]),
       X('sante-07', 11, 4, 'Cumul des cas d\'une épidémie',
         "Au début d'une épidémie, le nombre de nouveaux cas la semaine $n$ est $u_n = 50 \\times 1{,}2^{n}$ (semaine 0 : 50 cas).\nCombien de cas au total sont recensés de la semaine 0 à la semaine 9 incluse ? Arrondissez à l'unité.",
         '1298',
@@ -1099,7 +1184,12 @@
         "Cherchez une suite croissante dont les termes restent inférieurs à un nombre fixe.",
         "Pensez au plateau atteint lors de doses répétées d'un médicament.",
         "$u_{n+1} - u_n = 150 \\times 0{,}6^{n}(1 - 0{,}6) > 0$ : la suite est croissante, mais $\\lim 0{,}6^{n} = 0$ donne $\\lim u_n = 250$.\n**L'affirmation est fausse** : une suite croissante et majorée converge.",
-        'Raisonner'),
+        'Raisonner', [
+          '',
+          "Des termes peuvent augmenter sans cesse, mais de moins en moins, sans dépasser un certain nombre. Chercher une suite de ce type.",
+          "« Ne pas tendre vers $+\\infty$ » ne veut pas dire « décroître » : une suite peut augmenter et rester majorée.",
+          "La suite $u_n = n$ est croissante : finit-elle par être constante ?"
+        ]),
       X('sante-07', 13, 2, 'Courbe de croissance d\'un enfant',
         "Un enfant mesure 110 cm à 5 ans. On suppose qu'il grandit ensuite de 6 cm par an ; on note $u_n$ sa taille à $5 + n$ ans.\nQuelle taille, en cm, prévoit ce modèle à 12 ans ?",
         '152',
@@ -1146,7 +1236,12 @@
         "Rappelez la formule : premier terme $\\times \\dfrac{1 - q^{\\text{nombre de termes}}}{1 - q}$.",
         "Comptez les entiers de 0 à 9 inclus.",
         "La somme $u_0 + u_1 + \\dots + u_9$ comporte **10 termes** : $S = 100 \\times \\dfrac{1 - 1{,}1^{10}}{1 - 1{,}1} \\approx 1\\,593{,}7$.\nLa formule de l'élève ne somme que de $u_0$ à $u_8$.",
-        'Analyser une erreur'),
+        'Analyser une erreur', [
+          '',
+          "Compter les années de $0$ à $9$ : combien de termes y a-t-il ? C'est ce nombre qui sert d'exposant dans la formule.",
+          "Cet exposant correspond à $11$ termes, donc à une somme de l'année $0$ à l'année $10$.",
+          "Ce calcul donne aux dix années la valeur de la dernière. Or le nombre de consultations change d'une année à l'autre."
+        ]),
       X('sante-07', 19, 4, 'Culture cellulaire avec prélèvements',
         "Une culture de cellules double chaque jour, puis on en prélève 300 pour des analyses. On a $u_0 = 400$ et $u_{n+1} = 2u_n - 300$. On pose $v_n = u_n - 300$.\nÀ partir de quel jour $n$ la culture dépasse-t-elle 10 000 cellules ?",
         '7',
@@ -1193,7 +1288,12 @@
         "La sensibilité mesure la capacité du test à détecter les malades.",
         "On se place parmi les malades et on regarde la probabilité d'un test positif.",
         "La sensibilité est la probabilité d'un test positif sachant que le patient est malade : **$P_M(T)$**. ($P_{\\overline{M}}(\\overline{T})$ est la spécificité, $P_T(M)$ la valeur prédictive positive.)",
-        'Connaître'),
+        'Connaître', [
+          '',
+          "Ici, on part d'un test positif : c'est la valeur prédictive positive. La sensibilité part d'un autre groupe de personnes.",
+          "Cette probabilité se calcule sur toute la population : elle dépend de la proportion de malades. La sensibilité se calcule dans un seul groupe.",
+          "C'est la spécificité : un test négatif chez une personne qui n'est pas malade. La sensibilité concerne l'autre groupe."
+        ]),
       X('sante-08', 3, 2, 'Probabilité d\'un test positif',
         "Dans une population, 10 % des personnes sont malades. Le test est positif chez 90 % des malades et chez 5 % des non-malades.\nCalculez la probabilité qu'un test soit positif (nombre décimal).",
         '0.135',
@@ -1254,7 +1354,12 @@
         "Écrivez la sensibilité et la probabilité cherchée avec la notation $P_A(B)$.",
         "Pour calculer $P_T(M)$, il faut la formule des probabilités totales, donc la prévalence.",
         "La sensibilité est $P_M(T) = 0{,}99$ ; l'élève parle de $P_T(M)$, qui vaut $\\dfrac{P(M)P_M(T)}{P(T)}$.\n**Il inverse le conditionnement.** Avec une prévalence de 1 % et une spécificité de 95 %, on trouverait $P_T(M) \\approx 0{,}17$.",
-        'Analyser une erreur'),
+        'Analyser une erreur', [
+          '',
+          "La sensibilité part des malades et regarde leur test. L'élève, lui, part d'un test positif : est-ce la même condition ?",
+          "$99$ % est bien une sensibilité. Dans quel groupe de personnes ce pourcentage est-il calculé ? L'élève parle-t-il du même groupe ?",
+          "$99$ % est calculé chez les malades : ce nombre ne dit rien des personnes saines. Regarder plutôt dans quel sens va la condition."
+        ]),
       X('sante-08', 11, 4, 'Deux tests en série',
         "Un patient est déclaré positif seulement si deux tests successifs sont positifs. Les résultats des deux tests sont indépendants chez les malades comme chez les non-malades. Chaque test a une sensibilité de 90 % et une spécificité de 80 % ; la prévalence est de 10 %.\nCalculez la probabilité qu'un patient déclaré positif soit malade, arrondie au centième.",
         '0.69',
@@ -1273,7 +1378,12 @@
         "Traduisez $P_B(A) = P(A)$ en une égalité portant sur $P(A \\cap B)$.",
         "Des événements incompatibles vérifient $P(A \\cap B) = 0$.",
         "$P_B(A) = P(A) \\iff P(A \\cap B) = P(A)P(B)$ : $A$ et $B$ sont indépendants. Comme $P(A)P(B) > 0$, on a $P(A \\cap B) \\neq 0$.\n**L'affirmation est fausse** : des événements indépendants de probabilités non nulles ne sont jamais incompatibles.",
-        'Raisonner'),
+        'Raisonner', [
+          '',
+          "Cette phrase décrit l'indépendance. Deux événements incompatibles ne se produisent jamais ensemble : que vaudrait alors $P_B(A)$ ?",
+          "Incompatibles : jamais réalisés ensemble. Indépendants : l'un n'informe pas sur l'autre. Que vaut $P(A \\cap B)$ dans chaque cas ?",
+          "Si $A = B$, alors $P_B(A) = 1$ : l'égalité de l'énoncé ne serait vraie que pour $P(A) = 1$."
+        ]),
       X('sante-08', 13, 2, 'Infections nosocomiales',
         "Dans un hôpital, 60 % des patients sont hospitalisés en médecine et 40 % en chirurgie. Le taux d'infection nosocomiale est de 2 % en médecine et de 5 % en chirurgie.\nQuelle est la probabilité qu'un patient pris au hasard contracte une infection ? (nombre décimal)",
         '0.032',
@@ -1320,7 +1430,12 @@
         "Dans la formule des probabilités totales, chaque probabilité conditionnelle est multipliée par la probabilité de sa condition.",
         "Écrivez $P(T) = P(M \\cap T) + P(\\bar{M} \\cap T)$, puis développez chaque intersection.",
         "$P(T) = P(M)P_M(T) + P(\\bar{M})P_{\\bar{M}}(T) = 0{,}2 \\times 0{,}85 + 0{,}8 \\times 0{,}1 = 0{,}17 + 0{,}08 = 0{,}25$.\n**L'élève additionne des probabilités conditionnelles sans les pondérer** (sa méthode donnerait d'ailleurs des « probabilités » supérieures à 1 avec d'autres valeurs).",
-        'Analyser une erreur'),
+        'Analyser une erreur', [
+          '',
+          "$0{,}95$ voudrait dire que presque tout le monde a un test positif, alors que $80$ % des personnes ne sont pas malades. Que manque-t-il au calcul ?",
+          "Ces deux probabilités concernent des groupes différents, malades et non-malades : leur produit n'a pas de sens ici. Il faut la part de chaque groupe.",
+          "Une moyenne simple suppose autant de malades que de non-malades. Quelle est la part de chaque groupe ici ?"
+        ]),
       X('sante-08', 19, 4, 'Deux tests en parallèle',
         "Pour ne pas manquer de malades, on fait passer deux tests et l'on déclare positif tout patient dont au moins un test est positif. Chez les malades, les résultats sont indépendants ; le premier test a une sensibilité de 80 %, le second de 70 %.\nQuelle est la sensibilité de cette stratégie ? (nombre décimal)",
         '0.94',
@@ -1339,7 +1454,12 @@
         "Écrivez $VPP = \\dfrac{p \\times Se}{p \\times Se + (1 - p)(1 - Sp)}$ et divisez numérateur et dénominateur par $p \\times Se$.",
         "Étudiez comment varie $\\dfrac{1 - p}{p} = \\dfrac{1}{p} - 1$ sur $]0 ; 1[$.",
         "$VPP = \\dfrac{1}{1 + \\dfrac{(1 - Sp)(1 - p)}{Se \\times p}}$. Quand $p$ augmente, $\\dfrac{1 - p}{p} = \\dfrac{1}{p} - 1$ diminue, donc le dénominateur diminue et la VPP augmente.\n**L'affirmation est vraie** : c'est pourquoi un test est plus fiable dans une population à risque que dans un dépistage de masse.",
-        'Raisonner')
+        'Raisonner', [
+          '',
+          "La valeur prédictive positive se calcule parmi les tests positifs, vrais ou faux. De quoi dépend le nombre de faux positifs ?",
+          "Compter sur $1\\,000$ personnes, d'abord avec $p = 1$ %, puis avec $p = 50$ % : dans quel cas les vrais positifs dominent-ils ?",
+          "La prévalence est la probabilité d'être malade **avant** le test. Un test utile modifie cette probabilité."
+        ])
     ],
 
     'sante-09': [
@@ -1585,7 +1705,12 @@
         "Rangez la série et comparez avec la liste de départ.",
         "Testez la méthode de l'élève sur la liste 15 ; 3 ; 6 ; 12 ; 8 : donne-t-elle la médiane ?",
         "Série rangée : 3 ; 6 ; 8 ; 12 ; 15, médiane 8. Le résultat est juste **par coïncidence** : avec la liste 15 ; 3 ; 6 ; 12 ; 8, la valeur du milieu serait 6, alors que la médiane reste 8.\n**Il faut toujours ranger la série avant de prendre la valeur centrale.**",
-        'Analyser une erreur'),
+        'Analyser une erreur', [
+          '',
+          "Essayer cette méthode sur la même série écrite dans l'ordre 15 ; 3 ; 6 ; 12 ; 8 : donne-t-elle encore la même valeur ?",
+          "La moyenne et la médiane sont deux indicateurs différents. La médiane partage la série rangée en deux moitiés.",
+          "Ranger la série dans l'ordre croissant, puis compter les valeurs de chaque côté de $6$ : y en a-t-il autant ?"
+        ]),
       X('sante-10', 11, 4, 'Écart type des tensions',
         "Tensions artérielles systoliques (en mmHg) de 20 patients : 110 (effectif 3), 120 (effectif 5), 130 (effectif 8), 140 (effectif 4).\nCalculez l'écart type de cette série, arrondi au dixième.",
         '9.6',
@@ -1680,7 +1805,12 @@
         "Quel indicateur partage une série en deux groupes de même effectif ? Est-ce la moyenne ?",
         "Cherchez une petite série comportant une valeur très grande.",
         "C'est la médiane, et non la moyenne, qui partage la série en deux moitiés. Contre-exemple : 1 ; 1 ; 1 ; 1 ; 16 a pour moyenne $\\dfrac{20}{5} = 4$, et seule la valeur 16 la dépasse.\n**L'affirmation est fausse.**",
-        'Raisonner')
+        'Raisonner', [
+          '',
+          "Cette propriété est celle de la médiane. Une valeur très grande tire la moyenne vers le haut : que reste-t-il alors au-dessus d'elle ?",
+          "La moyenne est la somme des valeurs divisée par l'effectif : cette définition ne compte pas les valeurs situées au-dessus.",
+          "Si une valeur est inférieure à la moyenne, une autre la dépasse pour compenser."
+        ])
     ],
 
     'sante-11': [
@@ -1779,7 +1909,12 @@
         "Rappelez la formule qui relie une intégrale à une primitive sur $[a ; b]$.",
         "La borne inférieure n'est pas 0 : la primitive ne s'y annule pas.",
         "$\\displaystyle\\int_1^3 2t\\,dt = F(3) - F(1) = 9 - 1 = 8$.\n**L'élève a oublié de soustraire $F(1)$** ; diviser par la longueur donnerait la valeur moyenne, pas l'intégrale.",
-        'Analyser une erreur'),
+        'Analyser une erreur', [
+          '',
+          "Le calcul n'utilise que la borne $3$. Avec ce raisonnement, l'intégrale de $0$ à $3$ aurait la même valeur : est-ce possible ?",
+          "Une primitive se contrôle en la dérivant. En dérivant $2t^{2}$, retrouve-t-on $2t$ ?",
+          "Diviser par la longueur de l'intervalle sert à calculer une valeur moyenne, pas une intégrale. Et la borne $1$ n'a pas encore servi."
+        ]),
       X('sante-11', 14, 4, 'De la concentration à la clairance',
         "On injecte par voie intraveineuse 400 mg d'un médicament. La concentration est ensuite $C(t) = 8e^{-0{,}1t}$ (en mg/L, $t$ en heures).\nCalculez l'AUC de 0 à l'infini, puis la clairance du médicament, en L/h.",
         '5',
@@ -1798,7 +1933,12 @@
         "Exprimez l'AUC de 0 à l'infini en fonction de $C_0$ et de $k$.",
         "Regardez ce que deviennent le numérateur et le dénominateur de la clairance.",
         "AUC $= \\dfrac{C_0}{k}$ : si $C_0$ double et $k$ ne change pas, l'AUC double.\n$CL = \\dfrac{2 \\times \\text{Dose}}{2 \\times \\text{AUC}} = \\dfrac{\\text{Dose}}{\\text{AUC}}$ : **l'affirmation est vraie**. La clairance caractérise l'élimination, pas la dose.",
-        'Raisonner'),
+        'Raisonner', [
+          '',
+          "L'AUC vaut $\\dfrac{C_0}{k}$ : est-elle proportionnelle à $C_0$ ou à son carré ?",
+          "La clairance est le quotient de la dose par l'AUC. La dose double, mais que devient l'AUC ?",
+          "L'aire sous la courbe dépend aussi de la hauteur de départ, $C_0$."
+        ]),
       X('sante-11', 16, 4, 'Concentration moyenne sur deux demi-vies',
         "La concentration d'un médicament est $C(t) = 12e^{-kt}$ (en mg/L, $t$ en heures), avec une demi-vie de 4 h, donc $k = \\dfrac{\\ln 2}{4}$.\nCalculez la concentration moyenne sur $[0 ; 8]$, arrondie au centième.",
         '6.49',

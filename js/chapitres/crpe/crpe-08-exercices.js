@@ -3964,4 +3964,4 @@ return tire(tier, {
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["crpe-08"] = "322ec9";
+(window.MathsChapitres = window.MathsChapitres || {})["crpe-08"] = "af9d8d";

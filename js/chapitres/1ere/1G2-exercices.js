@@ -741,4 +741,4 @@ fautes: [{ a: String(r), m: 'C\'est la norme de la somme des deux vecteurs, soit
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["1G2"] = "816ee0";
+(window.MathsChapitres = window.MathsChapitres || {})["1G2"] = "b1e55b";

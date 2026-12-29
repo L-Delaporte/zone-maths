@@ -802,6 +802,29 @@ Supposons $V_n \to +\infty$. Avec $Z = S_n^2$, $\mathbb{E}(Z) = V_n$ et $\mathbb
   ];
 
   (window.MATHS_COURSES = window.MATHS_COURSES || {})[id] = COURSE;
+  // ----- Explication de chaque choix faux, dans l'ordre des options (la première est la bonne) -----
+  const POURQUOI = {
+    2: [
+      r`Cette hypothèse suffit et simplifie la preuve, mais la loi forte de Kolmogorov demande moins.`,
+      r`Une variable de loi exponentielle n'est pas bornée, et sa moyenne empirique converge pourtant presque sûrement.`,
+      r`Cette hypothèse sert dans une preuve classique, avec le lemme de Borel-Cantelli, mais elle n'est pas nécessaire.`
+    ],
+    5: [
+      r`Calculez $\mathbb{E}(X_n) = n \times \mathbb{P}\left(U < \frac{1}{n^2}\right)$ : que devient-elle ?`,
+      r`Fixez $U(\omega) > 0$ : à partir de quel rang $X_n(\omega)$ est-il nul ? Calculez ensuite $\mathbb{E}(X_n^2)$.`,
+      r`Fixez $U(\omega) > 0$ : que vaut $X_n(\omega)$ quand $n$ est assez grand ?`
+    ],
+    10: [
+      r`Si $N$ suit la loi $\mathcal{N}(0, 1)$, que vaut $\operatorname{Var}(2N)$ ? Un facteur sort-il tel quel d'une variance ?`,
+      r`La limite de $(Y_n)$ est une constante : elle a donc lieu aussi en probabilité. Quel lemme s'applique alors ?`,
+      r`On sait seulement que $(X_n)$ converge en loi. Avec $Y_n = 2$ pour tout $n$, peut-on obtenir mieux pour le produit ?`
+    ]
+  };
+  EXERCISES.forEach((e) => {
+    const m = POURQUOI[+e.id.slice(id.length + 1)];
+    if (m) e.explanations = ['', ...m];
+  });
+
   (window.MATHS_EXERCISES = window.MATHS_EXERCISES || {})[id] = EXERCISES;
   (window.MATHS_DS_BANK = window.MATHS_DS_BANK || {})[id] = DS;
 })();

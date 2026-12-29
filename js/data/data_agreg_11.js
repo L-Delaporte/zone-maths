@@ -808,6 +808,29 @@ car $\sum_{n=k}^N\big(\frac1n - \frac{1}{n+1}\big) \leq \frac1k$. Or $\frac{c_k}
   ];
 
   (window.MATHS_COURSES = window.MATHS_COURSES || {})[id] = COURSE;
+  // ----- Explication de chaque choix faux, dans l'ordre des options (la première est la bonne) -----
+  const POURQUOI = {
+    2: [
+      r`Cette hypothèse suffit, mais on demande la plus faible : a-t-on besoin que $f^{(n)}$ soit continue ?`,
+      r`Cette hypothèse suffit, mais la dérivée d'ordre $n + 1$ sert surtout pour le reste de Lagrange. Ici, le reste est seulement un $o(h^n)$.`,
+      r`Cette hypothèse est celle de la formule avec reste intégral. Pour un reste en $o(h^n)$, on peut demander beaucoup moins.`
+    ],
+    6: [
+      r`Posez $s = t^2$, puis minorez $|\sin s|$ par $\sin^2 s$ : que dire de $\int_1^{+\infty}\frac{|\sin s|}{\sqrt s}\,ds$ ?`,
+      r`C'est un critère pour les séries. Une intégrale peut converger sans que la fonction tende vers $0$ : posez $s = t^2$.`,
+      r`Les arches positives et négatives se succèdent et sont de plus en plus étroites : que devient leur aire ? Posez $s = t^2$.`
+    ],
+    8: [
+      r`Une fonction affine non constante est-elle majorée sur $\mathbb{R}$ tout entier ?`,
+      r`L'exponentielle est convexe et monotone, mais est-elle majorée sur $\mathbb{R}$ ? Regardez les pentes des cordes dans les deux directions.`,
+      r`Les pentes d'une fonction convexe sont croissantes. Si elles sont négatives près de $+\infty$, que se passe-t-il en $-\infty$ ?`
+    ]
+  };
+  EXERCISES.forEach((e) => {
+    const m = POURQUOI[+e.id.slice(id.length + 1)];
+    if (m) e.explanations = ['', ...m];
+  });
+
   (window.MATHS_EXERCISES = window.MATHS_EXERCISES || {})[id] = EXERCISES;
   (window.MATHS_DS_BANK = window.MATHS_DS_BANK || {})[id] = DS;
 })();

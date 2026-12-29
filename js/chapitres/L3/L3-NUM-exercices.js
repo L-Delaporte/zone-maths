@@ -42,7 +42,7 @@ return this.makeMcq(C, 2, 'Factorisation de Cholesky 2×2',
 'Calculer $L$ triangulaire inférieure à diagonale positive avec $A = L\\,{}^tL$',
 `La matrice symétrique définie positive $A = ${A}$ admet une factorisation de Cholesky $A = L\\,{}^tL$. Que vaut $L$ ?`,
 L([[p, 0], [q, r]]),
-[L([[p, 0], [q, r * r]]), L([[p * p, 0], [p * q, r]]), L([[p, 0], [-q, r]]), L([[p, q], [0, r]]), L([[p, 0], [q, q * q + r * r]]), L([[p, 0], [q + 1, r]]), L([[p, 0], [2 * q + 1, r]]), L([[p + 1, 0], [q, r]])],
+[[L([[p, 0], [q, r * r]]), 'La première colonne est juste. Le dernier coefficient de $L\\,{}^tL$ est $\\ell_{21}^2 + \\ell_{22}^2$ : une racine carrée a été oubliée.'], [L([[p * p, 0], [p * q, r]]), 'La première colonne de $A$ a été recopiée : dans $L\\,{}^tL$, le premier coefficient est $\\ell_{11}^2$.'], [L([[p, 0], [-q, r]]), `Contrôler le signe de $\\ell_{21}$ : le produit $\\ell_{11}\\ell_{21}$ doit redonner $a_{21} = ${p * q}$.`], [L([[p, q], [0, r]]), 'Cette matrice est triangulaire supérieure : c\'est ${}^tL$, alors que l\'on demande $L$.'], [L([[p, 0], [q, q * q + r * r]]), `La première colonne est juste, mais $${q * q + r * r}$ est le coefficient $a_{22}$ recopié, alors que $a_{22} = \\ell_{21}^2 + \\ell_{22}^2$.`], [L([[p, 0], [q + 1, r]]), `Contrôle : le produit $\\ell_{11}\\ell_{21}$ doit redonner $a_{21} = ${p * q}$. Est-ce le cas ?`], [L([[p, 0], [2 * q + 1, r]]), `Contrôle : le produit $\\ell_{11}\\ell_{21}$ doit redonner $a_{21} = ${p * q}$. Est-ce le cas ?`], [L([[p + 1, 0], [q, r]]), `Contrôle : le carré de $\\ell_{11}$ doit redonner $a_{11} = ${p * p}$. Est-ce le cas ?`]],
 '$\\ell_{11} = \\sqrt{a_{11}}$, $\\ell_{21} = \\frac{a_{21}}{\\ell_{11}}$, $\\ell_{22} = \\sqrt{a_{22} - \\ell_{21}^2}$.',
 `$\\ell_{11} = \\sqrt{${p * p}} = ${p}$.`,
 `$\\ell_{11} = ${p}$, $\\ell_{21} = ${p * q} / ${p} = ${q}$, $\\ell_{22} = \\sqrt{${q * q + r * r} - ${q * q}} = ${r}$. On vérifie $L\\,{}^tL = A$.`);
@@ -240,11 +240,11 @@ const num = co.reduce((s, c, i) => s + c * ys[i], 0);
 const T = (v) => `$P(${t}) = ${v}$`;
 const ans = this.frac(num, D);
 const dist = [
-this.frac(ys[0] * (x1 - x0) + (ys[1] - ys[0]) * (t - x0), x1 - x0),
-this.frac(ys[0] + ys[1] + ys[2], 3),
-this.frac(num - 2 * co[1] * ys[1], D),
-this.frac(co.reduce((s, c, i) => s + Math.abs(c) * ys[i], 0), Math.abs(D)),
-this.frac(co[0] * ys[0], D)
+[this.frac(ys[0] * (x1 - x0) + (ys[1] - ys[0]) * (t - x0), x1 - x0), 'C\'est la valeur donnée par la droite qui passe par les deux premiers points : le troisième n\'est pas utilisé.'],
+[this.frac(ys[0] + ys[1] + ys[2], 3), 'C\'est la moyenne des trois valeurs données : les polynômes $L_i$ ne valent pas tous $\\frac{1}{3}$ en ce point.'],
+[this.frac(num - 2 * co[1] * ys[1], D), 'Le terme en $L_1$ a le mauvais signe : revoir le signe de chaque facteur de $L_1$ en ce point.'],
+[this.frac(co.reduce((s, c, i) => s + Math.abs(c) * ys[i], 0), Math.abs(D)), 'Les valeurs des $L_i$ ont toutes été prises positives : certaines sont négatives en ce point.'],
+[this.frac(co[0] * ys[0], D), 'Seul le terme $y_0 L_0$ est compté : il reste à ajouter les deux autres.']
 ];
 const L = (i) => this.frac(Ni[i], Di[i]);
 if (L(0) === ans) return this._L3NUM_lagrange();
@@ -252,7 +252,7 @@ return this.makeMcq('L3-NUM', 2, 'Polynôme d\'interpolation de Lagrange',
 'Évaluer un polynôme d\'interpolation',
 `Soit $P$ le polynôme de degré au plus $2$ tel que $P(${x0}) = ${ys[0]}$, $P(${x1}) = ${ys[1]}$ et $P(${x2}) = ${ys[2]}$. Calculer $P(${t})$.`,
 T(ans),
-dist.filter((x) => x !== ans).map(T),
+dist.filter(([x]) => x !== ans).map(([x, m]) => [T(x), m]),
 'Utilise $P = y_0 L_0 + y_1 L_1 + y_2 L_2$, où $L_i(x) = \\prod_{j \\neq i} \\frac{x - x_j}{x_i - x_j}$.',
 `Par exemple, $L_0(${t}) = ${L(0)}$ ; calcule de même $L_1(${t})$ et $L_2(${t})$.`,
 `$L_0(${t}) = ${L(0)}$, $L_1(${t}) = ${L(1)}$, $L_2(${t}) = ${L(2)}$. Donc $P(${t}) = y_0\\,L_0(${t}) + y_1\\,L_1(${t}) + y_2\\,L_2(${t}) = ${ans}$.`
@@ -273,11 +273,11 @@ const all = V.reduce((s, v) => s + v, 0);
 const T = (v) => `$T = ${v}$`;
 const ans = this.frac(V[0] + V[N] + 2 * inner, 2 * q ** 3);
 const dist = [
-this.frac(2 * al * (b ** 3 - a ** 3) + 3 * be * (b * b - a * a) + 6 * ga * (b - a), 6),
-this.frac(all - V[N], q ** 3),
-this.frac(all, q ** 3),
-this.frac(V[0] + V[N] + 2 * inner, 2 * q * q),
-this.frac((V[0] + V[N]) * Len, 2 * q * q)
+[this.frac(2 * al * (b ** 3 - a ** 3) + 3 * be * (b * b - a * a) + 6 * ga * (b - a), 6), 'C\'est la valeur exacte de l\'intégrale : la méthode des trapèzes n\'en donne qu\'une approximation.'],
+[this.frac(all - V[N], q ** 3), 'C\'est la méthode des rectangles à gauche : la première valeur compte en entier et la dernière est ignorée.'],
+[this.frac(all, q ** 3), 'Les deux valeurs extrêmes comptent en entier, alors que chacune n\'appartient qu\'à un seul trapèze.'],
+[this.frac(V[0] + V[N] + 2 * inner, 2 * q * q), 'La somme pondérée des valeurs est juste, mais il manque la multiplication par le pas $h$.'],
+[this.frac((V[0] + V[N]) * Len, 2 * q * q), 'C\'est l\'aire d\'un seul trapèze sur tout l\'intervalle : les points intérieurs sont oubliés.']
 ];
 const fx = this.poly([[al, 'x^2'], [be, 'x'], [ga, '']]);
 const hT = q === 1 ? '1' : '\\frac{1}{2}';
@@ -286,7 +286,7 @@ return this.makeMcq('L3-NUM', 2, 'Méthode composite des trapèzes',
 'Appliquer la formule composite des trapèzes',
 `Calculer l'approximation $T$ de $\\displaystyle\\int_{${a}}^{${b}} f(x)\\,dx$ donnée par la méthode composite des trapèzes, avec $f(x) = ${fx}$ et le pas $h = ${hT}$.`,
 T(ans),
-dist.filter((x) => x !== ans).map(T),
+dist.filter(([x]) => x !== ans).map(([x, m]) => [T(x), m]),
 '$T = h\\left(\\frac{f(a) + f(b)}{2} + \\sum_{i=1}^{N-1} f(x_i)\\right)$, avec $x_i = a + ih$.',
 `Il y a ici $N = ${N}$ sous-intervalles : commence par calculer $f$ aux points $x_i$.`,
 `$${vals}$. Les valeurs extrêmes comptant pour moitié, la somme pondérée vaut $${this.frac(V[0] + V[N] + 2 * inner, 2 * q * q)}$, donc $T = ${q === 1 ? '' : `${hT} \\times ${this.paren(this.frac(V[0] + V[N] + 2 * inner, 2 * q * q))} = `}${ans}$.`
@@ -348,12 +348,12 @@ const K = Len ** 3 * M * 10 ** k;
 const minN = (c) => { let n = 1; while (c * n * n < K) n++; return n; };
 const N = minN(12);
 const T = (v) => `$N = ${v}$`;
-const dist = [N + 1, N - 1, minN(8), minN(24)];
+const dist = [[N + 1, 'Cette valeur convient, mais un entier plus petit convient aussi.'], [N - 1, 'Pour cette valeur, le majorant de l\'erreur dépasse encore la précision demandée.'], [minN(8), 'Cette valeur convient, mais ce n\'est pas la plus petite : le dénominateur du majorant est $12$, et non $8$.'], [minN(24), 'Le dénominateur $24$ est celui de la méthode du point milieu : pour les trapèzes, le majorant est deux fois plus grand.']];
 return this.makeMcq('L3-NUM', 4, 'Méthode des trapèzes : nombre de sous-intervalles',
 'Choisir le pas à partir de la majoration d\'erreur',
 `Soit $f$ de classe $\\mathcal{C}^2$ sur $[0 ; ${Len}]$ avec $|f''| \\le ${M}$. Pour la méthode composite des trapèzes à $N$ sous-intervalles, de pas $h$, l'erreur est majorée par $\\frac{(b - a)h^2}{12}\\sup|f''|$, donc ici par $\\frac{(b - a)h^2}{12} \\times ${M}$. Quel est le plus petit entier $N$ pour lequel ce majorant $\\frac{(b - a)h^2}{12} \\times ${M}$ est inférieur ou égal à $10^{-${k}}$ ?`,
 T(N),
-dist.filter((x) => x !== N && x > 0).map(T),
+dist.filter(([x]) => x !== N && x > 0).map(([x, m]) => [T(x), m]),
 `Remplace $h$ par $\\frac{${Len}}{N}$ dans la majoration.`,
 `La condition équivaut à $12N^2 \\ge ${K}$.`,
 `La majoration vaut $\\frac{${Len ** 3 * M}}{12N^2}$. La condition équivaut à $12N^2 \\ge ${K}$. Or $12 \\times ${N - 1}^2 = ${12 * (N - 1) ** 2} < ${K}$ et $12 \\times ${N}^2 = ${12 * N * N} \\ge ${K}$, donc le plus petit entier convenable est $N = ${N}$.`
@@ -867,4 +867,4 @@ return tire(tier, {
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["L3-NUM"] = "134da7";
+(window.MathsChapitres = window.MathsChapitres || {})["L3-NUM"] = "5b0c22";

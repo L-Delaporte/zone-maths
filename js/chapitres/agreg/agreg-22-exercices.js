@@ -42,7 +42,7 @@ return this.makeMcq(C, 2, 'Factorisation de Cholesky 2×2',
 'Calculer $L$ triangulaire inférieure à diagonale positive avec $A = L\\,{}^tL$',
 `La matrice symétrique définie positive $A = ${A}$ admet une factorisation de Cholesky $A = L\\,{}^tL$. Que vaut $L$ ?`,
 L([[p, 0], [q, r]]),
-[L([[p, 0], [q, r * r]]), L([[p * p, 0], [p * q, r]]), L([[p, 0], [-q, r]]), L([[p, q], [0, r]]), L([[p, 0], [q, q * q + r * r]]), L([[p, 0], [q + 1, r]]), L([[p, 0], [2 * q + 1, r]]), L([[p + 1, 0], [q, r]])],
+[[L([[p, 0], [q, r * r]]), 'La première colonne est juste. Le dernier coefficient de $L\\,{}^tL$ est $\\ell_{21}^2 + \\ell_{22}^2$ : une racine carrée a été oubliée.'], [L([[p * p, 0], [p * q, r]]), 'La première colonne de $A$ a été recopiée : dans $L\\,{}^tL$, le premier coefficient est $\\ell_{11}^2$.'], [L([[p, 0], [-q, r]]), `Contrôler le signe de $\\ell_{21}$ : le produit $\\ell_{11}\\ell_{21}$ doit redonner $a_{21} = ${p * q}$.`], [L([[p, q], [0, r]]), 'Cette matrice est triangulaire supérieure : c\'est ${}^tL$, alors que l\'on demande $L$.'], [L([[p, 0], [q, q * q + r * r]]), `La première colonne est juste, mais $${q * q + r * r}$ est le coefficient $a_{22}$ recopié, alors que $a_{22} = \\ell_{21}^2 + \\ell_{22}^2$.`], [L([[p, 0], [q + 1, r]]), `Contrôle : le produit $\\ell_{11}\\ell_{21}$ doit redonner $a_{21} = ${p * q}$. Est-ce le cas ?`], [L([[p, 0], [2 * q + 1, r]]), `Contrôle : le produit $\\ell_{11}\\ell_{21}$ doit redonner $a_{21} = ${p * q}$. Est-ce le cas ?`], [L([[p + 1, 0], [q, r]]), `Contrôle : le carré de $\\ell_{11}$ doit redonner $a_{11} = ${p * p}$. Est-ce le cas ?`]],
 '$\\ell_{11} = \\sqrt{a_{11}}$, $\\ell_{21} = \\frac{a_{21}}{\\ell_{11}}$, $\\ell_{22} = \\sqrt{a_{22} - \\ell_{21}^2}$.',
 `$\\ell_{11} = \\sqrt{${p * p}} = ${p}$.`,
 `$\\ell_{11} = ${p}$, $\\ell_{21} = ${p * q} / ${p} = ${q}$, $\\ell_{22} = \\sqrt{${q * q + r * r} - ${q * q}} = ${r}$. On vérifie $L\\,{}^tL = A$.`);
@@ -243,11 +243,11 @@ const num = co.reduce((s, c, i) => s + c * ys[i], 0);
 const T = (v) => `$P(${t}) = ${v}$`;
 const ans = this.frac(num, D);
 const dist = [
-this.frac(ys[0] * (x1 - x0) + (ys[1] - ys[0]) * (t - x0), x1 - x0),
-this.frac(ys[0] + ys[1] + ys[2], 3),
-this.frac(num - 2 * co[1] * ys[1], D),
-this.frac(co.reduce((s, c, i) => s + Math.abs(c) * ys[i], 0), Math.abs(D)),
-this.frac(co[0] * ys[0], D)
+[this.frac(ys[0] * (x1 - x0) + (ys[1] - ys[0]) * (t - x0), x1 - x0), 'C\'est la valeur donnée par la droite qui passe par les deux premiers points : le troisième n\'est pas utilisé.'],
+[this.frac(ys[0] + ys[1] + ys[2], 3), 'C\'est la moyenne des trois valeurs données : les polynômes $L_i$ ne valent pas tous $\\frac{1}{3}$ en ce point.'],
+[this.frac(num - 2 * co[1] * ys[1], D), 'Le terme en $L_1$ a le mauvais signe : revoir le signe de chaque facteur de $L_1$ en ce point.'],
+[this.frac(co.reduce((s, c, i) => s + Math.abs(c) * ys[i], 0), Math.abs(D)), 'Les valeurs des $L_i$ ont toutes été prises positives : certaines sont négatives en ce point.'],
+[this.frac(co[0] * ys[0], D), 'Seul le terme $y_0 L_0$ est compté : il reste à ajouter les deux autres.']
 ];
 const L = (i) => this.frac(Ni[i], Di[i]);
 if (L(0) === ans) return this._L3NUM_lagrange();
@@ -255,7 +255,7 @@ return this.makeMcq('L3-NUM', 2, 'Polynôme d\'interpolation de Lagrange',
 'Évaluer un polynôme d\'interpolation',
 `Soit $P$ le polynôme de degré au plus $2$ tel que $P(${x0}) = ${ys[0]}$, $P(${x1}) = ${ys[1]}$ et $P(${x2}) = ${ys[2]}$. Calculer $P(${t})$.`,
 T(ans),
-dist.filter((x) => x !== ans).map(T),
+dist.filter(([x]) => x !== ans).map(([x, m]) => [T(x), m]),
 'Utilise $P = y_0 L_0 + y_1 L_1 + y_2 L_2$, où $L_i(x) = \\prod_{j \\neq i} \\frac{x - x_j}{x_i - x_j}$.',
 `Par exemple, $L_0(${t}) = ${L(0)}$ ; calcule de même $L_1(${t})$ et $L_2(${t})$.`,
 `$L_0(${t}) = ${L(0)}$, $L_1(${t}) = ${L(1)}$, $L_2(${t}) = ${L(2)}$. Donc $P(${t}) = y_0\\,L_0(${t}) + y_1\\,L_1(${t}) + y_2\\,L_2(${t}) = ${ans}$.`
@@ -276,11 +276,11 @@ const all = V.reduce((s, v) => s + v, 0);
 const T = (v) => `$T = ${v}$`;
 const ans = this.frac(V[0] + V[N] + 2 * inner, 2 * q ** 3);
 const dist = [
-this.frac(2 * al * (b ** 3 - a ** 3) + 3 * be * (b * b - a * a) + 6 * ga * (b - a), 6),
-this.frac(all - V[N], q ** 3),
-this.frac(all, q ** 3),
-this.frac(V[0] + V[N] + 2 * inner, 2 * q * q),
-this.frac((V[0] + V[N]) * Len, 2 * q * q)
+[this.frac(2 * al * (b ** 3 - a ** 3) + 3 * be * (b * b - a * a) + 6 * ga * (b - a), 6), 'C\'est la valeur exacte de l\'intégrale : la méthode des trapèzes n\'en donne qu\'une approximation.'],
+[this.frac(all - V[N], q ** 3), 'C\'est la méthode des rectangles à gauche : la première valeur compte en entier et la dernière est ignorée.'],
+[this.frac(all, q ** 3), 'Les deux valeurs extrêmes comptent en entier, alors que chacune n\'appartient qu\'à un seul trapèze.'],
+[this.frac(V[0] + V[N] + 2 * inner, 2 * q * q), 'La somme pondérée des valeurs est juste, mais il manque la multiplication par le pas $h$.'],
+[this.frac((V[0] + V[N]) * Len, 2 * q * q), 'C\'est l\'aire d\'un seul trapèze sur tout l\'intervalle : les points intérieurs sont oubliés.']
 ];
 const fx = this.poly([[al, 'x^2'], [be, 'x'], [ga, '']]);
 const hT = q === 1 ? '1' : '\\frac{1}{2}';
@@ -289,7 +289,7 @@ return this.makeMcq('L3-NUM', 2, 'Méthode composite des trapèzes',
 'Appliquer la formule composite des trapèzes',
 `Calculer l'approximation $T$ de $\\displaystyle\\int_{${a}}^{${b}} f(x)\\,dx$ donnée par la méthode composite des trapèzes, avec $f(x) = ${fx}$ et le pas $h = ${hT}$.`,
 T(ans),
-dist.filter((x) => x !== ans).map(T),
+dist.filter(([x]) => x !== ans).map(([x, m]) => [T(x), m]),
 '$T = h\\left(\\frac{f(a) + f(b)}{2} + \\sum_{i=1}^{N-1} f(x_i)\\right)$, avec $x_i = a + ih$.',
 `Il y a ici $N = ${N}$ sous-intervalles : commence par calculer $f$ aux points $x_i$.`,
 `$${vals}$. Les valeurs extrêmes comptant pour moitié, la somme pondérée vaut $${this.frac(V[0] + V[N] + 2 * inner, 2 * q * q)}$, donc $T = ${q === 1 ? '' : `${hT} \\times ${this.paren(this.frac(V[0] + V[N] + 2 * inner, 2 * q * q))} = `}${ans}$.`
@@ -351,12 +351,12 @@ const K = Len ** 3 * M * 10 ** k;
 const minN = (c) => { let n = 1; while (c * n * n < K) n++; return n; };
 const N = minN(12);
 const T = (v) => `$N = ${v}$`;
-const dist = [N + 1, N - 1, minN(8), minN(24)];
+const dist = [[N + 1, 'Cette valeur convient, mais un entier plus petit convient aussi.'], [N - 1, 'Pour cette valeur, le majorant de l\'erreur dépasse encore la précision demandée.'], [minN(8), 'Cette valeur convient, mais ce n\'est pas la plus petite : le dénominateur du majorant est $12$, et non $8$.'], [minN(24), 'Le dénominateur $24$ est celui de la méthode du point milieu : pour les trapèzes, le majorant est deux fois plus grand.']];
 return this.makeMcq('L3-NUM', 4, 'Méthode des trapèzes : nombre de sous-intervalles',
 'Choisir le pas à partir de la majoration d\'erreur',
 `Soit $f$ de classe $\\mathcal{C}^2$ sur $[0 ; ${Len}]$ avec $|f''| \\le ${M}$. Pour la méthode composite des trapèzes à $N$ sous-intervalles, de pas $h$, l'erreur est majorée par $\\frac{(b - a)h^2}{12}\\sup|f''|$, donc ici par $\\frac{(b - a)h^2}{12} \\times ${M}$. Quel est le plus petit entier $N$ pour lequel ce majorant $\\frac{(b - a)h^2}{12} \\times ${M}$ est inférieur ou égal à $10^{-${k}}$ ?`,
 T(N),
-dist.filter((x) => x !== N && x > 0).map(T),
+dist.filter(([x]) => x !== N && x > 0).map(([x, m]) => [T(x), m]),
 `Remplace $h$ par $\\frac{${Len}}{N}$ dans la majoration.`,
 `La condition équivaut à $12N^2 \\ge ${K}$.`,
 `La majoration vaut $\\frac{${Len ** 3 * M}}{12N^2}$. La condition équivaut à $12N^2 \\ge ${K}$. Or $12 \\times ${N - 1}^2 = ${12 * (N - 1) ** 2} < ${K}$ et $12 \\times ${N}^2 = ${12 * N * N} \\ge ${K}$, donc le plus petit entier convenable est $N = ${N}$.`
@@ -452,7 +452,7 @@ return U.applyExactPolicy(q, t);
 }
 const FRAC = 'Donnez un entier ou une fraction irréductible.';
 const askFrac = (id, t, title, skill, statement, n, d, distractors, h1, h2, sol) =>
-ask(id, t, title, skill, statement, $(U.frac(n, d)), distractors.map((x) => $(Array.isArray(x) ? U.frac(x[0], x[1]) : x)), h1, h2, sol, txt(n, d), FRAC);
+ask(id, t, title, skill, statement, $(U.frac(n, d)), distractors.map((x) => (Array.isArray(x) ? (x[2] ? [$(U.frac(x[0], x[1])), x[2]] : $(U.frac(x[0], x[1]))) : $(x))), h1, h2, sol, txt(n, d), FRAC);
 const DEDICATED = {
 'agreg-22'(t, id) {
 const fam = {
@@ -499,7 +499,10 @@ const u = V[2][2];
 const l2 = [0, 1, 2].map((j) => A[1][j] - L[1][0] * A[0][j]), l3 = [0, 1, 2].map((j) => A[2][j] - L[2][0] * A[0][j]);
 return ask(id, t, 'Dernier pivot d\'une factorisation LU', 'Factoriser une matrice',
 r`Soit $A = ${mat(A)} = LU$, avec $L$ triangulaire inférieure à diagonale unité et $U$ triangulaire supérieure. Calculez $u_{33}$.`,
-$(u), [$(A[2][2]), $(-u), $(u + 2), $(l3[2])],
+$(u), [[$(A[2][2]), r`C'est le coefficient $a_{33}$ de départ : l'élimination l'a modifié.`],
+[$(l3[2]), r`C'est la valeur après la première étape de l'élimination. Il reste à utiliser la deuxième ligne.`],
+[$(l3[2] + L[2][1] * l2[2]), r`À la seconde étape, reprenez les signes : on retranche un multiple de la deuxième ligne.`],
+[$(V[0][0] * V[1][1] * u), r`C'est $\det A$, le produit des trois pivots. L'énoncé demande seulement le dernier.`]],
 r`Appliquez l'élimination de Gauss sans échange de lignes.`,
 r`On peut aussi remarquer que $u_{33}$ est le quotient de $\det A$ par le mineur principal d'ordre $2$.`,
 r`On retranche à la ligne $2$ la ligne $1$ multipliée par $${L[1][0]}$, et à la ligne $3$ la ligne $1$ multipliée par $${L[2][0]}$ : on obtient $(${l2.join(' ; ')})$ et $(${l3.join(' ; ')})$. On retranche enfin à la troisième la deuxième multipliée par $${L[2][1]}$ : il reste $(0 ; 0 ; ${u})$, donc $u_{33} = ${u}$.`, u);
@@ -528,7 +531,11 @@ const D = d1[1] * dd;
 const N = Y[0] * D + d1[0] * dd * (x - X[0]) + nn * d1[1] * (x - X[0]) * (x - X[1]);
 return askFrac(id, t, 'Extrapoler avec trois mesures', 'Interpoler une fonction',
 r`On a mesuré $f(${X[0]}) = ${Y[0]}$, $f(${X[1]}) = ${Y[1]}$ et $f(${X[2]}) = ${Y[2]}$. Soit $P$ le polynôme de degré au plus $2$ qui interpole ces valeurs. Calculez $P(${x})$.`,
-N, D, [[N + D, D], [N - 2 * D, D], [Y[0] * d1[1] + d1[0] * (x - X[0]), d1[1]], [-N, D]],
+N, D, [[Y[0] * d1[1] + d1[0] * (x - X[0]), d1[1], r`C'est la valeur en $${x}$ de la droite qui passe par les deux premières mesures : la troisième n'est pas utilisée.`],
+[Y[1] * d2[1] + d2[0] * (x - X[1]), d2[1], r`C'est la valeur en $${x}$ de la droite qui passe par les deux dernières mesures : la première n'est pas utilisée.`],
+[Y[0] * D + d1[0] * dd * (x - X[0]) + nn * d1[1] * (X[2] - X[0]) * (x - X[0]) * (x - X[1]), D, r`Pour la différence divisée d'ordre $2$, il faut diviser par $${X[2] - X[0]}$, l'écart entre les abscisses extrêmes.`],
+[Y[0] * D + d1[0] * dd * (x - X[0]) + nn * d1[1] * (x - X[0]) * (x - X[2]), D, r`Dans la base de Newton, le dernier produit s'annule aux deux premiers points de mesure, pas au troisième.`],
+[-N, D, r`Reprenez les signes des différences divisées, puis contrôlez votre polynôme aux trois points de mesure.`]],
 r`Écrivez $P$ dans la base de Newton : $P = \alpha + \beta(X ${U.formatSign(-X[0])}) + \gamma(X ${U.formatSign(-X[0])})(X ${U.formatSign(-X[1])})$.`.replace(/\(X \+ 0\)/g, ' X'),
 r`$\alpha = ${Y[0]}$ et $\beta = ${U.frac(...d1)}$. La troisième mesure donne $\gamma$.`,
 r`Avec les différences divisées : $\alpha = ${Y[0]}$, $\beta = ${U.frac(...d1)}$ et $\gamma = ${U.frac(nn, dd)}$. Donc $P(${x}) = ${Y[0]} + ${U.paren(U.frac(...d1))} \times ${U.paren(x - X[0])} + ${U.paren(U.frac(nn, dd))} \times ${U.paren(x - X[0])} \times ${U.paren(x - X[1])} = ${U.frac(N, D)}$.`);
@@ -615,17 +622,20 @@ const SKIPPED = {
 const VOUS_SURS = {
 fais: 'faites', refais: 'refaites', écris: 'écrivez', réécris: 'réécrivez', décris: 'décrivez', résous: 'résolvez', construis: 'construisez',
 reconnais: 'reconnaissez', soustrais: 'soustrayez', choisis: 'choisissez', descends: 'descendez', déduis: 'déduisez', réduis: 'réduisez',
-prends: 'prenez', mets: 'mettez', lis: 'lisez', retiens: 'retenez', dois: 'devez', peux: 'pouvez', obtiens: 'obtenez', tu: 'vous'
+prends: 'prenez', mets: 'mettez', lis: 'lisez', retiens: 'retenez', dois: 'devez', peux: 'pouvez', obtiens: 'obtenez', tu: 'vous',
+reprends: 'reprenez', relis: 'relisez', pars: 'partez', comprends: 'comprenez', vois: 'voyez', sais: 'savez', viens: 'venez', perds: 'perdez', remets: 'remettez', as: 'avez',
+ta: 'votre', ton: 'votre', tes: 'vos', toi: 'vous'
 };
 const VOUS_VERBES = Object.assign({
 essaie: 'essayez', complète: 'complétez', intègre: 'intégrez', procède: 'procédez', considère: 'considérez', sépare: 'séparez', repère: 'repérez'
 }, ...('calcule cherche commence développe utilise remplace décompose pose compte factorise divise multiplie identifie passe compare annule isole diagonalise '
 + 'étudie majore minore applique compose pense note exploite vérifie change élimine ajoute reporte trigonalise dérive additionne dresse teste regroupe '
-+ 'détermine traite regarde contrôle montre relie recommence oublie trouve simplifie').split(' ').map((v) => ({ [v]: `${v}z` })));
++ 'détermine traite regarde contrôle montre relie recommence oublie trouve simplifie recalcule recopie place garde évalue dessine trace résume rappelle distingue raisonne normalise').split(' ').map((v) => ({ [v]: `${v}z` })));
 const SUJETS = new Set('on il elle ils elles qui je nous vous ce cela ça'.split(' '));
 function vouvoyer(text) {
 const kept = [];
-const s = String(text).replace(/-tu(?!\p{L})/gu, '-vous').replace(/(^|[^\p{L}])as-vous/gu, '$1avez-vous').replace(/```[\s\S]*?```|`[^`\n]+`|\$\$[\s\S]+?\$\$|\$[^$]+?\$|<[^>]+>/g, (m) => `\uE000${kept.push(m) - 1}\uE001`);
+const s = String(text).replace(/-tu(?!\p{L})/gu, '-vous').replace(/(^|[^\p{L}])(as|es|\p{L}+es)-vous/giu, (m, a, v) => `${a}${/^as$/i.test(v) ? (v[0] === 'A' ? 'Avez' : 'avez') : /^es$/i.test(v) ? 'êtes' : v.replace(/es$/, 'ez')}-vous`)
+.replace(/(^|[^\p{L}])(tu (?:(?:ne|le|la|les|l'|n'|y|en) ?)*)(\p{L}+)es(?!\p{L})/giu, '$1$2$3ez').replace(/```[\s\S]*?```|`[^`\n]+`|\$\$[\s\S]+?\$\$|\$[^$]+?\$|<[^>]+>/g, (m) => `\uE000${kept.push(m) - 1}\uE001`);
 let start = true, link = 0, imperative = false, subject = false;
 const out = s.replace(/[\p{L}]+|\uE000\d+\uE001|[^\p{L}\uE000]+/gu, (tok) => {
 if (!/^\p{L}/u.test(tok)) {
@@ -659,6 +669,7 @@ const notation = NOTATIONS[chapterId];
 if (notation) {
 const conv = (x) => (typeof x === 'string' ? x.replace(/\$[^$]+\$/g, notation) : Array.isArray(x) ? x.map(conv) : x);
 ['statement', 'hint1', 'hint2', 'solution', 'answer', 'options', 'explanations'].forEach((k) => { if (q[k]) q[k] = conv(q[k]); });
+if (q.fautes) q.fautes = q.fautes.map((x) => ({ ...x, a: conv(x.a), m: conv(x.m) }));
 }
 ['statement', 'hint1', 'hint2', 'solution'].forEach((k) => {
 if (typeof q[k] !== 'string') return;
@@ -667,6 +678,7 @@ if (chapterId === 'agreg-08') {
 q[k] = q[k].replace(/\\,\{\}\^\{t\}\s*u/g, '\\,u^{\\mathsf T}').replace(/(signature[^.]{0,20}\(\d), (\d\))/gi, '$1 ; $2');
 }
 });
+if (q.fautes) q.fautes = q.fautes.map((x) => ({ ...x, m: vouvoyer(x.m) }));
 return q;
 }
 const STATIC_SHARE = { 1: 0.35, 2: 0.35, 3: 0.45, 4: 0.6 };
@@ -701,4 +713,4 @@ return api._agregGenerate(id, tier);
 });
 Object.assign(window.MathsGenerators, api);
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["agreg-22"] = "7a67ca";
+(window.MathsChapitres = window.MathsChapitres || {})["agreg-22"] = "a050aa";

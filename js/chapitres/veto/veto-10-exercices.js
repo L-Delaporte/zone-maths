@@ -26,7 +26,12 @@ return this._L1x(this.makeMcq(
 'Calculer les coordonnées d\'un barycentre',
 `Dans un repère, on considère $A${pt(xA, yA)}$, $B${pt(xB, yB)}$ et $C${pt(xC, yC)}$. Quelles sont les coordonnées du barycentre $G$ de $(A, ${a})$, $(B, ${b})$ et $(C, ${c})$ ?`,
 G(X, Y),
-[G(R.Q(a * xA + b * xB + c * xC), R.Q(a * yA + b * yB + c * yC)), G(R.Q(xA + xB + xC, 3), R.Q(yA + yB + yC, 3)), G(R.Q(a * xA + b * xB + c * xC, 3), R.Q(a * yA + b * yB + c * yC, 3)), G(R.Q(c * xA + b * xB + a * xC, S), R.Q(c * yA + b * yB + a * yC, S))],
+[
+[G(R.Q(a * xA + b * xB + c * xC), R.Q(a * yA + b * yB + c * yC)), 'Ces sommes pondérées sont justes, mais il reste une division à faire. Par quel nombre ?'],
+[G(R.Q(xA + xB + xC, 3), R.Q(yA + yB + yC, 3)), 'C\'est l\'isobarycentre, obtenu avec trois coefficients égaux. Ici, chaque point a son propre coefficient.'],
+[G(R.Q(a * xA + b * xB + c * xC, 3), R.Q(a * yA + b * yB + c * yC, 3)), 'La division est faite par le nombre de points. Par quoi faut-il diviser quand les points ont des coefficients ?'],
+[G(R.Q(c * xA + b * xB + a * xC, S), R.Q(c * yA + b * yB + a * yC, S)), 'Les coefficients de $A$ et de $C$ ont été échangés. Relire l\'énoncé.']
+],
 'On a $x_G = \\dfrac{a x_A + b x_B + c x_C}{a + b + c}$, de même pour $y_G$.',
 `Ici la somme des coefficients vaut $${S}$ : calcule d'abord le numérateur de $x_G$.`,
 `La somme des coefficients vaut $${S} \\neq 0$. $x_G = \\dfrac{${a} \\times ${this.paren(xA)} + ${this.paren(b)} \\times ${this.paren(xB)} + ${this.paren(c)} \\times ${this.paren(xC)}}{${S}} = ${R.s(X)}$ et $y_G = \\dfrac{${a} \\times ${this.paren(yA)} + ${this.paren(b)} \\times ${this.paren(yB)} + ${this.paren(c)} \\times ${this.paren(yC)}}{${S}} = ${R.s(Y)}$.`.replace(/\+ -/g, '- ')
@@ -86,7 +91,12 @@ return this.makeMcq(
 'Appliquer la formule $d = \\frac{|ax_0 + by_0 + c|}{\\sqrt{a^2 + b^2}}$',
 `Dans un repère orthonormé, calculer la distance du point $M${pt(x0, y0)}$ à la droite $\\mathcal{D} : ${line}$.`,
 D(this.frac(Math.abs(v), n)),
-[D(Math.abs(v)), D(this.frac(Math.abs(v), n * n)), D(this.frac(Math.abs(v - c) || 1, n)), D(this.frac(Math.abs(v) + n, n))],
+[
+[D(Math.abs(v)), "C'est seulement $|ax_0 + by_0 + c|$. Il faut encore diviser par la norme du vecteur normal."],
+[D(this.frac(Math.abs(v), n * n)), "Tu as divisé par $a^2 + b^2$ : il manque la racine carrée."],
+[D(this.frac(Math.abs(v - c) || 1, n)), v === c ? "Recalcule $|ax_0 + by_0 + c|$ avec les coordonnées de $M$, terme par terme." : `La constante $${c}$ de l'équation a été oubliée dans le calcul de $|ax_0 + by_0 + c|$.`],
+[D(this.frac(Math.abs(v) + n, n)), "Recalcule $|ax_0 + by_0 + c|$, puis $\\sqrt{a^2 + b^2}$, en faisant attention aux signes."]
+],
 'La distance de $M(x_0 ; y_0)$ à la droite $ax + by + c = 0$ vaut $\\frac{|ax_0 + by_0 + c|}{\\sqrt{a^2 + b^2}}$.',
 `Ici $a = ${a}$ et $b = ${b}$ : calcule d'abord $\\sqrt{a^2 + b^2}$, puis $|ax_0 + by_0 + c|$.`,
 `$\\sqrt{a^2 + b^2} = \\sqrt{${a * a} + ${b * b}} = \\sqrt{${a * a + b * b}} = ${n}$ et $|${a} \\times ${this.paren(x0)} + ${this.paren(b)} \\times ${this.paren(y0)} + ${this.paren(c)}| = ${Math.abs(v)}$, donc $d = ${this.frac(Math.abs(v), n)}$.`
@@ -119,12 +129,18 @@ const eq = `${this.poly([[1, 'x^2'], [1, 'y^2'], [-2 * h, 'x'], [-2 * k, 'y'], [
 const A = (x, y, rr) => `Centre $\\Omega${pt(x, y)}$, rayon $${rr}$`;
 const sqx = h === 0 ? 'x^2' : `(${this.poly([[1, 'x'], [-h, '']])})^2 - ${h * h}`;
 const sqy = k === 0 ? 'y^2' : `(${this.poly([[1, 'y'], [-k, '']])})^2 - ${k * k}`;
-return this._L1x(this.makeMcq(
-'L1-GEO', 2, "Cercle donné par une équation cartésienne",
+return this._L1x(this._mcqMots(
+'Complète les carrés en $x$ et en $y$, puis compare avec l\'équation du cercle proposé.', 'L1-GEO', 2, "Cercle donné par une équation cartésienne",
 'Compléter les carrés pour obtenir centre et rayon',
 `Dans un repère orthonormé, l'ensemble d'équation $${eq}$ est un cercle. Quels sont son centre et son rayon ?`,
 A(h, k, r),
-[A(-h, -k, r), A(h, k, r * r), A(-2 * h, -2 * k, r), A(k, h, r), A(h, k, r + 1)],
+[
+[A(-h, -k, r), "Vérifie les signes : $(x - x_0)^2$ s'annule en $x_0$, et $(x + x_0)^2$ en $-x_0$."],
+[A(h, k, r * r), "Une fois les carrés complétés, le second membre est le carré du rayon."],
+[A(-2 * h, -2 * k, r), "Ce sont les coefficients de $x$ et de $y$ dans l'équation. Complète les carrés pour trouver le centre."],
+[A(k, h, r), "L'abscisse et l'ordonnée du centre ont été échangées. Regarde quel carré contient $x$."],
+[A(h, k, r + 1), "Le centre est juste. Reprends la constante, une fois les deux carrés complétés, pour trouver le rayon."]
+],
 'Regroupe les termes en $x$ et en $y$ et complète les carrés.',
 h !== 0 ? `Écris $${this.poly([[1, 'x^2'], [-2 * h, 'x']])} = (${this.poly([[1, 'x'], [-h, '']])})^2 - ${h * h}$, puis fais de même en $y$.` : k !== 0 ? `Écris $${this.poly([[1, 'y^2'], [-2 * k, 'y']])} = (${this.poly([[1, 'y'], [-k, '']])})^2 - ${k * k}$ ; il n'y a pas de terme en $x$ seul.` : "L'équation est déjà de la forme $x^2 + y^2 = r^2$.",
 `${[h !== 0 ? `$${this.poly([[1, 'x^2'], [-2 * h, 'x']])} = ${sqx}$` : '', k !== 0 ? `$${this.poly([[1, 'y^2'], [-2 * k, 'y']])} = ${sqy}$` : ''].filter(Boolean).join(' et ') || 'Aucun carré à compléter'}, donc l'équation équivaut à $${h === 0 ? 'x^2' : `(${this.poly([[1, 'x'], [-h, '']])})^2`} + ${k === 0 ? 'y^2' : `(${this.poly([[1, 'y'], [-k, '']])})^2`} = ${h * h + k * k === r * r ? '' : `${h * h + k * k} ${h * h + k * k - r * r < 0 ? '+' : '-'} ${Math.abs(h * h + k * k - r * r)} = `}${r * r}$. C'est le cercle de centre $\\Omega${pt(h, k)}$ et de rayon $\\sqrt{${r * r}} = ${r}$.`
@@ -270,7 +286,14 @@ return this.makeMcq(
 'Compléter les carrés pour identifier nature, centre et excentricité',
 `Dans un repère orthonormé, on considère la courbe d'équation $${eq}$. Quelle est sa nature ?`,
 S(nat, h, k, e),
-[S(nat, -h, -k, e), S(other, h, k, e), S(nat, h, k, this.frac(B, A)), S(nat, k, h, e), S(nat, h, k, this.frac(c, B)), S(other, -h, -k, e)],
+[
+[S(nat, -h, -k, e), "Vérifie les signes du centre : $(x - x_0)^2$ s'annule en $x_0$, et $(x + x_0)^2$ en $-x_0$."],
+[S(other, h, k, e), "La nature se lit sur les coefficients de $x^2$ et de $y^2$ : sont-ils de même signe ou de signes contraires ?"],
+[S(nat, h, k, this.frac(B, A)), "Tu as calculé $\\frac{b}{a}$. L'excentricité utilise $c$, la distance du centre à un foyer."],
+[S(nat, k, h, e), "L'abscisse et l'ordonnée du centre ont été échangées. Regarde quel carré contient $x$."],
+[S(nat, h, k, this.frac(c, B)), "Tu as calculé $\\frac{c}{b}$. Par lequel des deux demi-axes faut-il diviser $c$ ?"],
+[S(other, -h, -k, e), "Regarde les signes des coefficients de $x^2$ et de $y^2$ pour la nature, puis ceux des carrés complétés pour le centre."]
+],
 'Factorise les termes en $x$ et en $y$ puis complète les carrés.',
 `Tu dois obtenir une équation réduite $\\frac{(x - x_0)^2}{a^2} ${isEll ? '+' : '-'} \\frac{(y - y_0)^2}{b^2} = 1$ ; le signe entre les deux carrés donne la nature.`,
 `$${al}${sqx} ${isEll ? '+' : '-'} ${A * A}${sqy} = ${A * A * B * B}$, soit $\\frac{${sqx}}{${A * A}} ${isEll ? '+' : '-'} \\frac{${sqy}}{${B * B}} = 1$ : ${isEll ? 'ellipse' : 'hyperbole'} de centre $\\Omega(${h} ; ${k})$ avec $a = ${A}$, $b = ${B}$, $c = \\sqrt{${A * A} ${isEll ? '-' : '+'} ${B * B}} = ${c}$ et $e = \\frac{c}{a} = ${e}$.`
@@ -292,7 +315,12 @@ return this._L1x(this.makeMcq(
 'Écrire l\'équation polaire d\'une conique et en lire l\'excentricité',
 `Dans un repère orthonormé d'origine $O$, une conique de foyer $O$ a pour équation polaire $r = \\dfrac{${N}}{${den}}$. Déterminer son excentricité $e$ et son paramètre $p$ (forme $r = \\frac{p}{1 + e\\cos(\\theta - \\theta_0)}$).`,
 opt(e, p),
-[opt(R.Q(D, Math.abs(E)), p), opt(e, R.Q(N)), opt(R.Q(Math.abs(E)), R.Q(N)), opt(p, e)],
+[
+[opt(R.Q(D, Math.abs(E)), p), "Le quotient qui donne $e$ est inversé : par quel nombre divises-tu pour obtenir $1$ au dénominateur ?"],
+[opt(e, R.Q(N)), `Le numérateur aussi doit être divisé par $${D}$ quand tu fais apparaître $1$ au dénominateur.`],
+[opt(R.Q(Math.abs(E)), R.Q(N)), `Le dénominateur doit commencer par $1$, et non par $${D}$, avant de lire $e$ et $p$.`],
+[opt(p, e), "Les deux valeurs sont échangées : laquelle multiplie $\\cos\\theta$ ?"]
+],
 'Divise le numérateur et le dénominateur par le terme constant du dénominateur.',
 `On obtient $r = \\dfrac{p}{1 ${E < 0 ? '-' : '+'} e\\cos\\theta}$ ; un signe $-$ correspond à $\\theta_0 = \\pi$ (et $e > 0$).`,
 `En divisant par $${D}$ : $r = \\dfrac{${R.s(p)}}{1 ${E < 0 ? '-' : '+'} ${this.coefStr(R.s(e), '\\cos\\theta')}}$ ${E < 0 ? '$= \\dfrac{p}{1 + e\\cos(\\theta - \\pi)}$ ' : ''}donc $e = ${R.s(e)}$ et $p = ${R.s(p)}$. Comme $e ${e[0] < e[1] ? '< 1' : e[0] === e[1] ? '= 1' : '> 1'}$, la conique est ${nat(e)}.`
@@ -307,7 +335,12 @@ return this._L1x(this.makeMcq(
 'Écrire l\'équation polaire d\'une conique connaissant son excentricité',
 `Dans un repère orthonormé d'origine $O$, on considère la conique de foyer $O$, de directrice $\\mathcal{D} : x = ${d}$ et d'excentricité $e = ${R.s(e)}$. Déterminer son équation polaire.`,
 eq(p, e, '+'),
-[eq(p, e, '-'), eq(R.Q(d), e, '+'), eq(R.mul(R.Q(d), R.Q(e[1], e[0])), e, '+'), eq(e, R.Q(d), '+')],
+[
+[eq(p, e, '-'), `Ce signe correspond à la directrice $x = -${d}$. Écris la distance de $M$ à $\\mathcal{D}$ quand $M$ est du même côté que le foyer.`],
+[eq(R.Q(d), e, '+'), `Le numérateur n'est pas la distance $${d}$ du foyer à la directrice : l'excentricité y intervient aussi.`],
+[eq(R.mul(R.Q(d), R.Q(e[1], e[0])), e, '+'), "Tu as divisé par $e$ au lieu de multiplier. Repars de $OM = e \\times d(M, \\mathcal{D})$."],
+[eq(e, R.Q(d), '+'), `Les rôles de $e$ et de $${d}$ sont échangés : quel nombre multiplie $\\cos\\theta$ ?`]
+],
 'Pour $M(r\\cos\\theta ; r\\sin\\theta)$, écris $OM = e \\times d(M, \\mathcal{D})$.',
 `Ici $d(M, \\mathcal{D}) = ${d} - r\\cos\\theta$ (on se place du côté de $\\mathcal{D}$ où se trouve le foyer) ; isole $r$.`,
 `$r = e(${d} - r\\cos\\theta) \\iff r(1 + e\\cos\\theta) = ${d === 1 ? '' : d}e$, d'où $r = \\dfrac{p}{1 + e\\cos\\theta}$ avec $p = ${d === 1 ? 'e' : `${d}e`} = ${R.s(p)}$. Comme $e ${e[0] < e[1] ? '< 1' : e[0] === e[1] ? '= 1' : '> 1'}$, c'est ${nat(e)}.`
@@ -328,7 +361,12 @@ return this.makeMcq('L2-PRE', 1, 'Norme euclidienne',
 'Calculer la norme associée au produit scalaire canonique',
 `Dans $\\mathbb{R}^3$ muni du produit scalaire canonique, calculer la norme de $u = ${this._L2_tuple(u)}$.`,
 `$\\|u\\| = ${N}$`,
-[`$\\|u\\| = ${N * N}$`, `$\\|u\\| = ${abs}$`, `$\\|u\\| = \\sqrt{${abs}}$`, `$\\|u\\| = ${N + 1}$`],
+[
+[`$\\|u\\| = ${N * N}$`, 'C\'est la somme des carrés des coordonnées, c\'est-à-dire $\\langle u, u \\rangle$. Il reste une étape pour obtenir la norme.'],
+[`$\\|u\\| = ${abs}$`, 'Les valeurs absolues des coordonnées ont été additionnées : c\'est une autre norme que la norme euclidienne.'],
+[`$\\|u\\| = \\sqrt{${abs}}$`, 'Sous la racine, il faut la somme des carrés des coordonnées, et non celle de leurs valeurs absolues.'],
+[`$\\|u\\| = ${N + 1}$`, 'Élève ce nombre au carré : retrouves-tu la somme des carrés des coordonnées ?']
+],
 '$\\|u\\| = \\sqrt{\\langle u, u \\rangle}$.',
 '$\\langle u, u \\rangle = x^2 + y^2 + z^2$.',
 `$\\|u\\|^2 = ${u.map((x) => this.paren(x) + '^2').join(' + ')} = ${N * N}$, donc $\\|u\\| = ${N}$.`
@@ -359,7 +397,12 @@ return this.makeMcq('L2-PRE', 3, 'Procédé de Gram-Schmidt',
 'Orthogonaliser une famille libre de deux vecteurs',
 `Dans $\\mathbb{R}^3$ euclidien canonique, on applique le procédé de Gram-Schmidt (sans normaliser) à $(u_1, u_2)$ avec $u_1 = ${this._L2_tuple(u)}$ et $u_2 = ${this._L2_tuple(v)}$ : $w_1 = u_1$. Que vaut $w_2$ ?`,
 ans,
-[`$w_2 = ${this._L2_fracVec(v.map((x, i) => x * n2 + proj[i]), n2)}$`, `$w_2 = ${this._L2_fracVec(proj, n2)}$`, `$w_2 = ${this._L2_fracVec(v.map((x, i) => x - s * u[i]), 1)}$`, `$w_2 = ${this._L2_fracVec(w.map((x) => -x), n2)}$`],
+[
+[`$w_2 = ${this._L2_fracVec(v.map((x, i) => x * n2 + proj[i]), n2)}$`, "Le projeté de $u_2$ sur $w_1$ a été ajouté. Calcule $\\langle w_2, w_1 \\rangle$ : obtiens-tu $0$ ?"],
+[`$w_2 = ${this._L2_fracVec(proj, n2)}$`, "C'est le projeté orthogonal de $u_2$ sur la droite dirigée par $w_1$ : il est colinéaire à $w_1$, pas orthogonal."],
+[`$w_2 = ${this._L2_fracVec(v.map((x, i) => x - s * u[i]), 1)}$`, "Le coefficient de $w_1$ n'a pas été divisé par $\\|w_1\\|^2$. Calcule $\\langle w_2, w_1 \\rangle$ : obtiens-tu $0$ ?"],
+[`$w_2 = ${this._L2_fracVec(w.map((x) => -x), n2)}$`, "Ce vecteur est bien orthogonal à $w_1$, mais la différence a été faite dans l'autre sens : le procédé part de $u_2$."]
+],
 '$w_2 = u_2 - \\frac{\\langle u_2, w_1 \\rangle}{\\|w_1\\|^2} w_1$.',
 `$\\langle u_2, u_1 \\rangle = ${s}$ et $\\|u_1\\|^2 = ${n2}$.`,
 `$w_2 = ${this._L2_tuple(v)} ${s > 0 ? '-' : '+'} ${this.frac(Math.abs(s), n2)} \\cdot ${this._L2_tuple(u)} = ${this._L2_fracVec(w, n2)}$. On vérifie $\\langle w_2, w_1 \\rangle = 0$.`
@@ -657,11 +700,16 @@ u = [this.randInt(-4, 4), this.randInt(-4, 4), this.randChoice([-2, -1, 1, 2])];
 v = [this.randInt(-4, 4), this.randInt(-4, 4)];
 m = -(u[0] * v[0] + u[1] * v[1]) / u[2];
 } while (!Number.isInteger(m) || (u[0] === 0 && u[1] === 0) || (v[0] === 0 && v[1] === 0) || m === 0);
-return this.makeMcq('L2-PRE', 1, 'Orthogonalité dans $\\mathbb{R}^3$ euclidien',
+return this._mcqMots('Remplace $m$ par cette valeur dans $\\langle u, v \\rangle$ : obtiens-tu $0$ ?', 'L2-PRE', 1, 'Orthogonalité dans $\\mathbb{R}^3$ euclidien',
 'Traduire l\'orthogonalité par un produit scalaire nul',
 `Dans $\\mathbb{R}^3$ muni du produit scalaire canonique, pour quelle valeur de $m$ les vecteurs $u = ${this._L2_tuple(u)}$ et $v = (${v[0]}, ${v[1]}, m)$ sont-ils orthogonaux ?`,
 `$m = ${m}$`,
-[-m, m + 1, u[0] * v[0] + u[1] * v[1], this.frac(u[2], u[0] * v[0] + u[1] * v[1] || 1)].map((x) => `$m = ${x}$`),
+[
+[-m, "Remplace $m$ par cette valeur dans $\\langle u, v \\rangle$ : obtiens-tu $0$ ? Vérifie les signes."],
+[m + 1, "Remplace $m$ par cette valeur dans $\\langle u, v \\rangle$ : obtiens-tu $0$ ?"],
+[u[0] * v[0] + u[1] * v[1], "C'est la somme des deux premiers produits. Il reste à écrire que la somme complète, avec le terme en $m$, est nulle."],
+[this.frac(u[2], u[0] * v[0] + u[1] * v[1] || 1), "Le quotient est renversé : dans l'équation $\\langle u, v \\rangle = 0$, par quel nombre $m$ est-il multiplié ?"]
+].map(([x, msg]) => [`$m = ${x}$`, msg]),
 '$u \\perp v \\iff \\langle u, v \\rangle = 0$.',
 '$\\langle u, v \\rangle = u_1 v_1 + u_2 v_2 + u_3 v_3$ est une expression affine en $m$.',
 `$\\langle u, v \\rangle = ${this.poly([[u[0] * v[0] + u[1] * v[1], ''], [u[2], 'm']])}$, nul pour $m = ${m}$.`
@@ -691,7 +739,7 @@ const kind = this.randChoice(['ok', 'sym', 'pos', 'deg']);
 let a, b, b2, c;
 for (;;) {
 a = this.randInt(-2, 5); c = this.randInt(-2, 5); b = this.randInt(-3, 3); b2 = b;
-if (kind === 'sym') { b2 = b + this.randChoice([-2, -1, 1, 2]); if (a > 0 && c > 0) break; continue; }
+if (kind === 'sym') { b2 = b + this.randChoice([-2, -1, 1, 2]); if (a > 0 && c > 0 && (b + b2) ** 2 < 4 * a * c) break; continue; }
 const D = a * c - b * b;
 if (kind === 'ok' && a > 0 && D > 0 && b !== 0) break;
 if (kind === 'pos' && D < 0 && b !== 0 && (a > 0 || c > 0)) break;
@@ -714,7 +762,7 @@ deg: `$\\varphi$ est symétrique de matrice $S = ${this._L2_pm([[a, b], [b, c]])
 const q = this.makeMcq('L2-PRE', 2, 'Reconnaître un produit scalaire',
 'Vérifier qu\'une forme bilinéaire est un produit scalaire',
 `Sur $\\mathbb{R}^2$, on pose $\\varphi(x, y) = ${form}$. Que peut-on dire de $\\varphi$ ?`,
-S[kind], Object.keys(S).filter((k) => k !== kind).map((k) => S[k]),
+S[kind], [['ok', 'Trois points sont à vérifier : la symétrie, le signe de $\\varphi(x, x)$, et le fait que $\\varphi(x, x) = 0$ seulement pour $x = 0$. L\'un d\'eux est ici en défaut.'], ['sym', 'Les coefficients de $x_1y_2$ et de $x_2y_1$ sont ici égaux : échanger $x$ et $y$ ne change pas $\\varphi$.'], ['pos', 'Le trinôme $\\varphi(x, x)$ ne prend ici aucune valeur strictement négative : examiner le signe de son discriminant.'], ['deg', 'Cela demanderait $\\varphi(x, x) \\geq 0$ pour tout $x$, avec égalité pour un vecteur non nul. Que dit le discriminant du trinôme $\\varphi(x, x)$ ?']].filter(([k]) => k !== kind).map(([k, m]) => [S[k], m]),
 'Un produit scalaire est une forme bilinéaire symétrique définie positive.',
 'Vérifie la symétrie (coefficients de $x_1y_2$ et $x_2y_1$), puis le signe des valeurs propres de la matrice $S$ (trace et déterminant).',
 sol[kind]
@@ -735,7 +783,7 @@ return this.makeMcq('L2-PRE', 2, 'Distance à une droite vectorielle',
 'Calculer la distance associée à une projection orthogonale',
 `Dans $\\mathbb{R}^3$ euclidien canonique, soit $D = \\mathrm{Vect}(u)$ avec $u = ${this._L2_tuple(u)}$. Calculer le carré de la distance de $v = ${this._L2_tuple(v)}$ à $D$, c'est-à-dire $d(v, D)^2$.`,
 `$d(v, D)^2 = ${this.frac(num, n2)}$`,
-[this.frac(s * s, n2), this.frac(v2 * n2 + s * s, n2), String(v2), this.frac(num, n2 * n2), this.frac(v2 * n2 - s, n2)].map((x) => `$d(v, D)^2 = ${x}$`),
+[[this.frac(s * s, n2), 'C\'est le carré de la norme du projeté de $v$ sur $D$. La distance mesure l\'autre composante, orthogonale à $D$.'], [this.frac(v2 * n2 + s * s, n2), 'Les carrés sont additionnés, alors que $v$ est l\'hypoténuse du triangle rectangle : la distance est un côté de l\'angle droit.'], [String(v2), 'C\'est $\\|v\\|^2$, le carré de la distance de $v$ à l\'origine : le projeté de $v$ sur $D$ n\'est pas le vecteur nul ici.'], [this.frac(num, n2 * n2), 'Une division par $\\|u\\|^2$ est de trop : $\\|v\\|^2$ ne doit pas être divisé.'], [this.frac(v2 * n2 - s, n2), 'Le produit scalaire $\\langle u, v \\rangle$ n\'a pas été élevé au carré dans la norme du projeté.']].map(([x, m]) => [`$d(v, D)^2 = ${x}$`, m]),
 '$d(v, D) = \\|v - p_D(v)\\|$ où $p_D(v) = \\frac{\\langle u, v \\rangle}{\\|u\\|^2} u$.',
 'Par Pythagore : $d(v, D)^2 = \\|v\\|^2 - \\frac{\\langle u, v \\rangle^2}{\\|u\\|^2}$.',
 `$\\|v\\|^2 = ${v2}$, $\\langle u, v \\rangle = ${s}$, $\\|u\\|^2 = ${n2}$. Donc $d(v, D)^2 = ${v2} - \\frac{${s * s}}{${n2}} = ${this.frac(num, n2)}$.`
@@ -756,7 +804,7 @@ return this.makeMcq('L2-PRE', 3, 'Distance à un plan vectoriel',
 'Utiliser un vecteur normal pour calculer une distance',
 `Dans $\\mathbb{R}^3$ euclidien canonique, soit le plan $P : ${eq} = 0$ et $v = ${this._L2_tuple(v)}$. Calculer $d(v, P)^2$.`,
 `$d(v, P)^2 = ${this.frac(s * s, n2)}$`,
-[this.frac(Math.abs(s), n2), this.frac(s * s, n2 * n2), String(s * s), this.frac((v[0] ** 2 + v[1] ** 2 + v[2] ** 2) * n2 - s * s, n2)].map((x) => `$d(v, P)^2 = ${x}$`),
+[[this.frac(Math.abs(s), n2), 'Le produit scalaire de $v$ et du vecteur normal $n$ n\'a pas été élevé au carré, alors que $\\|n\\|$ l\'a été.'], [this.frac(s * s, n2 * n2), 'Une division par $\\|n\\|^2$ est de trop : ce dénominateur est $\\|n\\|^4$.'], [String(s * s), 'Il manque la division par $\\|n\\|^2$ : le vecteur normal lu sur l\'équation du plan n\'est pas unitaire.'], [this.frac((v[0] ** 2 + v[1] ** 2 + v[2] ** 2) * n2 - s * s, n2), 'C\'est le carré de la norme du projeté de $v$ sur $P$. La distance se mesure le long du vecteur normal.']].map(([x, m]) => [`$d(v, P)^2 = ${x}$`, m]),
 `$n = ${this._L2_tuple(n)}$ est normal à $P$ : la distance à $P$ est la norme du projeté de $v$ sur $\\mathrm{Vect}(n)$.`,
 '$d(v, P) = \\frac{|\\langle n, v \\rangle|}{\\|n\\|}$.',
 `$\\langle n, v \\rangle = ${s}$ et $\\|n\\|^2 = ${n2}$, donc $d(v, P)^2 = \\frac{\\langle n, v \\rangle^2}{\\|n\\|^2} = ${this.frac(s * s, n2)}$.`
@@ -782,7 +830,7 @@ return this._L23_mcq('L2-PRE', 3, 'Projection orthogonale sur un plan',
 'Calculer $p_P(v) = v - \\frac{\\langle n, v \\rangle}{\\|n\\|^2} n$',
 `Dans $\\mathbb{R}^3$ euclidien canonique, calculer le projeté orthogonal $p(v)$ de $v = ${this._L2_tuple(v)}$ sur le plan $P : ${eq} = 0$.`,
 T(p, n2),
-[T(n.map((x) => s * x), n2), T(v.map((x, i) => x * n2 + s * n[i]), n2), T(v.map((x, i) => x - s * n[i]), 1), T(p.map((x) => -x), n2)],
+[[T(n.map((x) => s * x), n2), 'C\'est le projeté de $v$ sur la droite normale à $P$ : il reste à le retrancher de $v$.'], [T(v.map((x, i) => x * n2 + s * n[i]), n2), 'La composante normale est ajoutée à $v$ au lieu d\'être retranchée : ce vecteur ne vérifie pas l\'équation de $P$.'], [T(v.map((x, i) => x - s * n[i]), 1), 'Il manque la division par $\\|n\\|^2$ : le vecteur normal lu sur l\'équation n\'est pas unitaire.'], [T(p.map((x) => -x), n2), 'Ce vecteur est bien dans $P$, mais la différence entre $v$ et lui n\'est pas orthogonale à $P$ : les signes sont à revoir.']],
 `$n = ${this._L2_tuple(n)}$ est normal à $P$ : $v$ se décompose en sa projection sur $P$ et sa projection sur $\\mathrm{Vect}(n)$.`,
 '$p_P(v) = v - \\frac{\\langle n, v \\rangle}{\\|n\\|^2} n$.',
 `$\\langle n, v \\rangle = ${s}$, $\\|n\\|^2 = ${n2}$, donc $p(v) = ${this._L2_tuple(v)} ${s > 0 ? '-' : '+'} ${this.frac(Math.abs(s), n2)} ${this._L2_tuple(n)} = ${this._L23_tup(p.map((x) => this.frac(x, n2)))}$ ; on vérifie que $p(v)$ satisfait l'équation de $P$.`,
@@ -1565,7 +1613,9 @@ const orth = [x[1], -x[0], 0];
 return Q(id, t, 'Cas d\'égalité de l\'inégalité triangulaire', 'Connaître le cas d\'égalité de l\'inégalité triangulaire',
 `Dans $\\mathbb{R}^{3}$ muni du produit scalaire usuel, on pose $x = ${tup(x)}$. Pour lequel de ces vecteurs $y$ a-t-on $\\|x + y\\| = \\|x\\| + \\|y\\|$ ?`,
 `$y = ${tup(lx)}$`,
-[`$y = ${tup(lx.map((c) => -c))}$`, `$y = ${tup(orth)}$`, `$y = ${tup(flip)}$`],
+[[`$y = ${tup(lx.map((c) => -c))}$`, 'Ce vecteur est colinéaire à $x$, mais regarde le signe du coefficient : les deux vecteurs ont-ils le même sens ?'],
+[`$y = ${tup(orth)}$`, 'Calcule le produit scalaire de $x$ et $y$ : les deux vecteurs sont orthogonaux. Que donne alors le théorème de Pythagore ?'],
+[`$y = ${tup(flip)}$`, 'Divise chaque coordonnée de $y$ par celle de $x$ : trouves-tu trois fois le même nombre ?']],
 'Pour $x \\neq 0$, l\'égalité a lieu si et seulement si $y = \\lambda x$ avec $\\lambda \\geq 0$.',
 'Écarte les vecteurs non colinéaires à $x$, puis regarde le signe du coefficient de colinéarité.',
 `$${tup(lx)} = ${l}x$ avec $${l} > 0$, donc $\\|x + y\\| = ${l + 1}\\|x\\| = \\|x\\| + \\|y\\|$. Pour $y = ${-l}x$, on a $\\|x + y\\| = ${l === 2 ? '' : l - 1}\\|x\\|$, alors que $\\|x\\| + \\|y\\| = ${l + 1}\\|x\\|$ : colinéaires de sens contraires, il n'y a pas égalité. Les deux autres vecteurs ne sont pas colinéaires à $x$.`, null);
@@ -1680,6 +1730,8 @@ function fracTex(p, q) { const g = gcd(p, q); return q / g === 1 ? String(p / g)
 function remplacer(q, de, vers) {
 ['statement', 'answer', 'hint1', 'hint2', 'solution'].forEach((k) => { if (typeof q[k] === 'string') q[k] = q[k].replace(de, vers); });
 ['options', 'choices'].forEach((k) => { if (Array.isArray(q[k])) q[k] = q[k].map((o) => (typeof o === 'string' ? o.replace(de, vers) : o)); });
+const conv = (x) => (typeof x === 'string' ? x.replace(de, vers) : x);
+if (q.fautes) q.fautes = q.fautes.map((x) => ({ ...x, a: conv(x.a), m: conv(x.m) }));
 return q;
 }
 function rappelAvantConsigne(q, phrase) {
@@ -1711,9 +1763,20 @@ const texte = (s) => (typeof s !== 'string' ? s : math(s)
 .replace(/\$\\chi_A\$/g, `le polynôme $${DET}$`)
 .replace(/Polynôme caractéristique/g, `Polynôme $${DET}$`)
 .replace(/le polynôme caractéristique/g, `le polynôme $${DET}$`)
-.replace(/polynôme caractéristique/g, `polynôme $${DET}$`));
+.replace(/polynôme caractéristique/g, `polynôme $${DET}$`)
+.replace(/ de le polynôme /g, ' du polynôme '));
+const message = (m) => {
+if (typeof m !== 'string') return m;
+const r = texte(m.replace('développer $\\det(XI_2 - A)$, où les coefficients diagonaux deviennent $X - a_{11}$ et $X - a_{22}$', `développer $${DET}$, où les coefficients diagonaux deviennent $a_{11} - \\lambda$ et $a_{22} - \\lambda$`)
+.replace('dans $\\det(XI_2 - A)$, les coefficients diagonaux de $A$ sont retranchés de $X$', 'le terme en $\\lambda$ vient du produit $(a_{11} - \\lambda)(a_{22} - \\lambda)$')
+.replace('$c = \\chi_A(0) = \\det(-A)$, et la matrice est de taille $2$', 'c\'est la valeur du polynôme pour $\\lambda = 0$')
+.replace('le terme constant du polynôme caractéristique est $\\det(-A)$, pour une matrice de taille $2$', 'c\'est la valeur du polynôme pour $\\lambda = 0$')
+.replace(/(à|avec|sont) la trace(?![a-z])/g, '$1 la somme des coefficients diagonaux'));
+return /\\operatorname\{tr\}|\\mathrm\{Tr\}/.test(r) ? `${r} Ici, $\\mathrm{Tr}(A)$ désigne la somme des coefficients diagonaux de $A$.` : r;
+};
 ['title', 'skill', 'statement', 'answer', 'hint1', 'hint2', 'solution'].forEach((k) => { q[k] = texte(q[k]); });
 ['options', 'choices'].forEach((k) => { if (Array.isArray(q[k])) q[k] = q[k].map(texte); });
+if (q.fautes) q.fautes = q.fautes.map((x) => ({ ...x, a: texte(x.a), m: message(x.m) }));
 remplacer(q, '(trace et déterminant)', `: ce sont les racines du polynôme $${DET}$`);
 remplacer(q, /\\operatorname\{tr\}/g, '\\mathrm{Tr}');
 ['hint1', 'hint2'].filter((k) => /\\mathrm\{Tr\}/.test(q[k])).slice(0, 1).forEach((k) => { q[k] += ' Ici, $\\mathrm{Tr}(A)$ désigne la somme des coefficients diagonaux de $A$.'; });
@@ -2176,4 +2239,4 @@ return tire(tier, { 1: [unitaire10, gravite10, orthoR410, figureScalaire10], 2: 
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["veto-10"] = "550bd0";
+(window.MathsChapitres = window.MathsChapitres || {})["veto-10"] = "2dfd20";

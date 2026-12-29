@@ -2184,7 +2184,9 @@ const o = m ? [F('≥', 'et', '≤'), F('>', 'et', '<'), F('≥', 'ou', '≤'), 
 return qcm({
 title: 'Écrire le contraire d\'une condition', skill: 'Nier une condition composée', statement: r`Un élève a écrit « si ${cellule(dep)} alors ». Pour traiter les autres cas, il cherche la condition contraire, vraie exactement quand la première est fausse.
 
-**Quelle condition convient ?**`, options: o.map(cellule), hint1: r`Testez les nombres $${a}$ et $${b}$, puis un nombre entre les deux et un nombre au-delà.`, hint2: 'Le contraire de « A et B » est « non A ou non B ». Le contraire de « A ou B » est « non A et non B ».',
+**Quelle condition convient ?**`, options: o.map(cellule),
+explanations: ['', r`Testez $n = ${a}$ : la première condition est fausse, et celle-ci est fausse aussi. Que devient la borne quand on prend le contraire ?`,
+...['Que devient ce mot', 'Que deviennent ce mot et les bornes'].map((q) => m ? r`Testez $n = ${b + 1}$ : la première condition est vraie, et celle-ci aussi, à cause du mot « ou ». ${q} dans le contraire ?` : r`Testez $n = ${a - 1}$ : la première condition est fausse, et celle-ci aussi, à cause du mot « et ». ${q} dans le contraire ?`)], hint1: r`Testez les nombres $${a}$ et $${b}$, puis un nombre entre les deux et un nombre au-delà.`, hint2: 'Le contraire de « A et B » est « non A ou non B ». Le contraire de « A ou B » est « non A et non B ».',
 solution: `La condition ${cellule(o[0])} convient. Le contraire d'une condition avec « ${m ? 'ou' : 'et'} » s'écrit avec « ${m ? 'et' : 'ou'} », et le contraire de « $>$ » est « $\\leq$ », celui de « $<$ » est « $\\geq$ ».\n\n**Contrôle.** Pour $n = ${a}$, la première condition est fausse : son contraire doit être vrai. C'est ce qui élimine ${cellule(o[1])}. Quant à ${cellule(o[2])} et ${cellule(o[3])}, elles sont ${m ? 'vraies pour tous les nombres' : 'fausses pour tous les nombres'}.`
 });
 };
@@ -2255,4 +2257,4 @@ return tire(tier, {
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["crpe-11"] = "322ec9";
+(window.MathsChapitres = window.MathsChapitres || {})["crpe-11"] = "af9d8d";

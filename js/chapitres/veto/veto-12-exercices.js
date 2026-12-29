@@ -368,8 +368,12 @@ const d = donneesTest(Math.random() < 0.5 ? [2.2, 2.5, 3, 3.5] : [0.6, 1.2, 1.5,
 const rej = d.a > 1.96, a = D(d.a);
 const ok = rej ? `On rejette $H_0$ au seuil de 5 % : $|t_n| = ${a} > 1{,}96$.` : `On ne rejette pas $H_0$ au seuil de 5 % : $|t_n| = ${a} \\leq 1{,}96$.`;
 const autres = rej
-? [`On ne rejette pas $H_0$ au seuil de 5 % : $|t_n| = ${a} \\leq 1{,}96$.`, `On ne rejette pas $H_0$ : $|t_n| = ${D(rd(d.a / d.r, 2))} \\leq 1{,}96$.`, 'On a démontré que $m = m_0$.']
-: [`On rejette $H_0$ au seuil de 5 % : $|t_n| = ${D(rd(d.a * d.r))} > 1{,}96$.`, 'On rejette $H_0$, car $\\overline{x} \\neq m_0$.', 'On a démontré que $m = m_0$.'];
+? [[`On ne rejette pas $H_0$ au seuil de 5 % : $|t_n| = ${a} \\leq 1{,}96$.`, 'Relis l\'inégalité écrite dans cette réponse : le nombre de gauche est-il vraiment inférieur à $1{,}96$ ?'],
+[`On ne rejette pas $H_0$ : $|t_n| = ${D(rd(d.a / d.r, 2))} \\leq 1{,}96$.`, 'L\'écart a été divisé par $s$ seul : la racine carrée de $n$ manque dans le calcul de $t_n$.'],
+['On a démontré que $m = m_0$.', 'Un test ne démontre jamais $H_0$. Il dit seulement si les données sont compatibles ou non avec cette hypothèse.']]
+: [[`On rejette $H_0$ au seuil de 5 % : $|t_n| = ${D(rd(d.a * d.r))} > 1{,}96$.`, 'L\'écart type $s$ a été divisé par $n$, et non par $\\sqrt{n}$ : recalcule le dénominateur de $t_n$.'],
+['On rejette $H_0$, car $\\overline{x} \\neq m_0$.', 'Une moyenne d\'échantillon est presque toujours différente de $m_0$, même si $H_0$ est vraie. Il faut mesurer cet écart avec $t_n$.'],
+['On a démontré que $m = m_0$.', 'Un test ne démontre jamais $H_0$ : d\'autres valeurs de $m$, proches de $m_0$, sont aussi compatibles avec ces données.']];
 return Q(id, t, 'Test de conformité à la moyenne', 'Conclure un test de conformité à la moyenne',
 `${d.enonce} Pour $Z \\sim \\mathcal{N}(0, 1)$, on a $P(|Z| \\leq 1{,}96) \\approx 0{,}95$. Quelle est la conclusion du test au seuil de 5 % ?`,
 ok, autres,
@@ -383,9 +387,11 @@ const d = donneesTest(groupe), a = d.a;
 const R5 = 'On rejette $H_0$ au seuil de 5 % et au seuil de 1 %.', R51 = 'On rejette $H_0$ au seuil de 5 %, mais pas au seuil de 1 %.';
 const R1 = 'On rejette $H_0$ au seuil de 1 %, mais pas au seuil de 5 %.', R0 = 'On ne rejette $H_0$ à aucun de ces deux seuils.';
 const ok = a > 2.58 ? R5 : a > 1.96 ? R51 : R0;
+const aCinq = 'Compare $|t_n|$ à $1{,}96$ : la valeur observée est-elle dans la zone de rejet au seuil de 5 % ?', aUn = 'Au seuil de 1 %, il faut dépasser $2{,}58$, et non $1{,}96$ : compare $|t_n|$ à cette valeur.';
+const dit = { [R5]: aUn, [R51]: ok === R5 ? aUn : aCinq, [R1]: 'Dépasser $2{,}58$, c\'est aussi dépasser $1{,}96$ : peut-on rejeter $H_0$ au seuil de 1 % sans la rejeter au seuil de 5 % ?', [R0]: aCinq };
 return Q(id, t, 'Test de conformité : deux seuils', 'Comparer les conclusions d\'un test selon le seuil',
 `${d.enonce} Pour $Z \\sim \\mathcal{N}(0, 1)$, on a $P(|Z| \\leq 1{,}96) \\approx 0{,}95$ et $P(|Z| \\leq 2{,}58) \\approx 0{,}99$. Quelle est la conclusion du test ?`,
-ok, [R5, R51, R1, R0].filter((x) => x !== ok),
+ok, [R5, R51, R1, R0].filter((x) => x !== ok).map((x) => [x, dit[x]]),
 'Calcule la valeur observée $t_n$ de $T_n = \\dfrac{\\overline{X}_n - m_0}{S_n / \\sqrt{n}}$.',
 'Compare $|t_n|$ à $1{,}96$ pour le seuil de 5 %, puis à $2{,}58$ pour le seuil de 1 %.',
 `${calculT(d)}, d'où $|t_n| = ${D(a)}$. ${a > 2.58 ? `Comme $|t_n| > 2{,}58 > 1{,}96$, on rejette $H_0$ aux deux seuils.` : a > 1.96 ? `Comme $1{,}96 < |t_n| \\leq 2{,}58$, on rejette $H_0$ au seuil de 5 %, mais pas au seuil de 1 %.` : `Comme $|t_n| \\leq 1{,}96 < 2{,}58$, on ne rejette $H_0$ à aucun des deux seuils.`}`, null);
@@ -410,8 +416,12 @@ if (k <= 0 || k >= n) k = Math.round(n * (p0 - sens * facteur * d));
 const f = rd(k / n, 6), ec = rd(Math.abs(f - p0), 6), rej = ec > d;
 const okT = rej ? `On rejette $H_0$ au seuil de 5 % : $|f - ${D(p0)}| = ${D(ec, 6)} > ${D(d, 6)}$.` : `On ne rejette pas $H_0$ au seuil de 5 % : $|f - ${D(p0)}| = ${D(ec, 6)} \\leq ${D(d, 6)}$.`;
 const autres = rej
-? [`On ne rejette pas $H_0$ au seuil de 5 % : $|f - ${D(p0)}| = ${D(ec, 6)} \\leq ${D(d, 6)}$.`, 'On a démontré que $p \\neq p_0$ avec certitude.', `On ne rejette pas $H_0$, car $f$ et $${D(p0)}$ sont des proportions.`]
-: [`On rejette $H_0$ au seuil de 5 % : $|f - ${D(p0)}| = ${D(ec, 6)} > ${D(d, 6)}$.`, `On rejette $H_0$, car $f \\neq ${D(p0)}$.`, `On a démontré que $p = ${D(p0)}$.`];
+? [[`On ne rejette pas $H_0$ au seuil de 5 % : $|f - ${D(p0)}| = ${D(ec, 6)} \\leq ${D(d, 6)}$.`, 'Compare chiffre par chiffre les deux nombres écrits dans cette réponse : l\'inégalité est-elle vraie ?'],
+['On a démontré que $p \\neq p_0$ avec certitude.', 'Un test accepte un risque d\'erreur, ici de 5 % : sa conclusion n\'est jamais une certitude.'],
+[`On ne rejette pas $H_0$, car $f$ et $${D(p0)}$ sont des proportions.`, 'Deux proportions peuvent être très différentes. Il faut comparer leur écart à la borne du test.']]
+: [[`On rejette $H_0$ au seuil de 5 % : $|f - ${D(p0)}| = ${D(ec, 6)} > ${D(d, 6)}$.`, 'Compare chiffre par chiffre les deux nombres écrits dans cette réponse : l\'inégalité est-elle vraie ?'],
+[`On rejette $H_0$, car $f \\neq ${D(p0)}$.`, 'Une fréquence observée varie d\'un échantillon à l\'autre : elle est presque toujours différente de $p_0$. L\'écart est-il assez grand ?'],
+[`On a démontré que $p = ${D(p0)}$.`, 'Un test ne démontre jamais $H_0$ : d\'autres valeurs de $p$, proches de $p_0$, sont aussi compatibles avec ces données.']];
 return Q(id, t, 'Test de conformité d\'une proportion', 'Conclure un test sur une proportion par majoration de l\'écart type',
 `${hyp}. Sur $n = ${E(n)}$ animaux observés, $${E(k)}$ sont ${carac}. ${majo} On a $P(|Z| \\leq 1{,}96) \\approx 0{,}95$ pour $Z \\sim \\mathcal{N}(0, 1)$. Quelle est la conclusion du test au seuil de 5 % ?`,
 okT, autres,
@@ -511,7 +521,9 @@ const s = pick([1, 2, 3, 4, 5]);
 const ex = rd(lam * s);
 return Q(id, t, 'Loi exponentielle : probabilité', 'Calculer une probabilité avec la loi exponentielle',
 `$X$ suit la loi exponentielle de paramètre $\\lambda = ${D(lam)}$. Exprimer $P(X > ${s})$.`,
-`$e^{-${D(ex)}}$`, [`$1 - e^{-${D(ex)}}$`, `$${D(lam)}e^{-${D(ex)}}$`, `$e^{${D(ex)}}$`],
+`$e^{-${D(ex)}}$`, [[`$1 - e^{-${D(ex)}}$`, `C'est $P(X \\leq ${s})$, la valeur de la fonction de répartition. Quel est l'événement demandé ?`],
+[`$${D(lam)}e^{-${D(ex)}}$`, `C'est la valeur de la densité en $${s}$. Une probabilité s'obtient en intégrant la densité.`],
+[ex === 1 ? '$e$' : `$e^{${D(ex)}}$`, 'Ce nombre est plus grand que $1$ : est-ce possible pour une probabilité ? Vérifie le signe de l\'exposant.']],
 'La fonction de répartition d\'une loi exponentielle est $F(x) = 1 - e^{-\\lambda x}$ pour $x \\geq 0$.',
 '$P(X > s) = 1 - F(s)$.',
 `$P(X > ${s}) = e^{-\\lambda \\times ${s}} = e^{-${D(ex)}}$.`, null);
@@ -520,7 +532,9 @@ if (k === 2) {
 const n = R(1, 5);
 return Q(id, t, 'Normalisation d\'une densité', 'Vérifier qu\'une fonction est une densité',
 `Pour quelle valeur de $c$ la fonction $f$ définie par $f(x) = c\\,x^{${n}}$ sur $[0 ; 1]$ et $f(x) = 0$ ailleurs est-elle une densité de probabilité ?`,
-`$${n + 1}$`, [`$${n}$`, `$\\dfrac{1}{${n + 1}}$`, `$${n + 2}$`],
+`$${n + 1}$`, [[`$${n}$`, `C'est l'exposant de $x$. Calcule l'intégrale de $${n === 1 ? 'x' : `x^{${n}}`}$ sur $[0 ; 1]$ avec une primitive.`],
+[`$\\dfrac{1}{${n + 1}}$`, `C'est l'intégrale de $${n === 1 ? 'x' : `x^{${n}}`}$ sur $[0 ; 1]$. Par quel nombre faut-il la multiplier pour obtenir $1$ ?`],
+[`$${n + 2}$`, `Contrôle : avec cette valeur de $c$, l'intégrale de $f$ sur $[0 ; 1]$ dépasse $1$. Reprends la primitive de $${n === 1 ? 'x' : `x^{${n}}`}$.`]],
 'Une densité est positive et d\'intégrale égale à 1 sur $\\mathbb{R}$.',
 `$\\displaystyle\\int_0^1 x^{${n}}\\,\\mathrm{d}x = \\dfrac{1}{${n + 1}}$.`,
 `$\\displaystyle\\int_0^1 c\\,x^{${n}}\\,\\mathrm{d}x = \\dfrac{c}{${n + 1}} = 1 \\iff c = ${n + 1}$.`, String(n + 1));
@@ -551,6 +565,8 @@ function fracInput(p, q) { const g = gcd(p, q); return q / g === 1 ? String(p / 
 function remplacer(q, de, vers) {
 ['statement', 'answer', 'hint1', 'hint2', 'solution'].forEach((k) => { if (typeof q[k] === 'string') q[k] = q[k].replace(de, vers); });
 ['options', 'choices'].forEach((k) => { if (Array.isArray(q[k])) q[k] = q[k].map((o) => (typeof o === 'string' ? o.replace(de, vers) : o)); });
+const conv = (x) => (typeof x === 'string' ? x.replace(de, vers) : x);
+if (q.fautes) q.fautes = q.fautes.map((x) => ({ ...x, a: conv(x.a), m: conv(x.m) }));
 return q;
 }
 const RETOUCHES = {};
@@ -567,9 +583,20 @@ const texte = (s) => (typeof s !== 'string' ? s : math(s)
 .replace(/\$\\chi_A\$/g, `le polynôme $${DET}$`)
 .replace(/Polynôme caractéristique/g, `Polynôme $${DET}$`)
 .replace(/le polynôme caractéristique/g, `le polynôme $${DET}$`)
-.replace(/polynôme caractéristique/g, `polynôme $${DET}$`));
+.replace(/polynôme caractéristique/g, `polynôme $${DET}$`)
+.replace(/ de le polynôme /g, ' du polynôme '));
+const message = (m) => {
+if (typeof m !== 'string') return m;
+const r = texte(m.replace('développer $\\det(XI_2 - A)$, où les coefficients diagonaux deviennent $X - a_{11}$ et $X - a_{22}$', `développer $${DET}$, où les coefficients diagonaux deviennent $a_{11} - \\lambda$ et $a_{22} - \\lambda$`)
+.replace('dans $\\det(XI_2 - A)$, les coefficients diagonaux de $A$ sont retranchés de $X$', 'le terme en $\\lambda$ vient du produit $(a_{11} - \\lambda)(a_{22} - \\lambda)$')
+.replace('$c = \\chi_A(0) = \\det(-A)$, et la matrice est de taille $2$', 'c\'est la valeur du polynôme pour $\\lambda = 0$')
+.replace('le terme constant du polynôme caractéristique est $\\det(-A)$, pour une matrice de taille $2$', 'c\'est la valeur du polynôme pour $\\lambda = 0$')
+.replace(/(à|avec|sont) la trace(?![a-z])/g, '$1 la somme des coefficients diagonaux'));
+return /\\operatorname\{tr\}|\\mathrm\{Tr\}/.test(r) ? `${r} Ici, $\\mathrm{Tr}(A)$ désigne la somme des coefficients diagonaux de $A$.` : r;
+};
 ['title', 'skill', 'statement', 'answer', 'hint1', 'hint2', 'solution'].forEach((k) => { q[k] = texte(q[k]); });
 ['options', 'choices'].forEach((k) => { if (Array.isArray(q[k])) q[k] = q[k].map(texte); });
+if (q.fautes) q.fautes = q.fautes.map((x) => ({ ...x, a: texte(x.a), m: message(x.m) }));
 remplacer(q, '(trace et déterminant)', `: ce sont les racines du polynôme $${DET}$`);
 remplacer(q, /\\operatorname\{tr\}/g, '\\mathrm{Tr}');
 ['hint1', 'hint2'].filter((k) => /\\mathrm\{Tr\}/.test(q[k])).slice(0, 1).forEach((k) => { q[k] += ' Ici, $\\mathrm{Tr}(A)$ désigne la somme des coefficients diagonaux de $A$.'; });
@@ -1009,4 +1036,4 @@ return tire(tier, { 1: [densiteFigure12, probaF12, symetriePhi12, survieExp12], 
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["veto-12"] = "550bd0";
+(window.MathsChapitres = window.MathsChapitres || {})["veto-12"] = "2dfd20";

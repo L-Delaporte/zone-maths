@@ -30,7 +30,12 @@ return this.makeMcq(C, 2, 'Diviseurs de zéro dans $\\mathbb{Z}/n\\mathbb{Z}$',
 'Distinguer inversibles et diviseurs de zéro dans un anneau fini',
 `Combien l'anneau $\\mathbb{Z}/${n}\\mathbb{Z}$ possède-t-il de diviseurs de zéro non nuls ?`,
 `$${ans}$`,
-[`$${phi}$`, `$${n - phi}$`, `$${n - 1}$`, `$${this._L3divisors(n).length - 2}$`, `$${ans + 1}$`],
+[
+[`$${phi}$`, `C'est $\\varphi(${n})$, le nombre d'éléments inversibles. Un élément inversible peut-il être un diviseur de zéro ?`],
+[`$${n - phi}$`, "C'est le nombre d'éléments non inversibles, classe de $0$ comprise. Relire la question."],
+[`$${n - 1}$`, "C'est le nombre de tous les éléments non nuls. Certains d'entre eux sont inversibles."],
+[`$${this._L3divisors(n).length - 2}$`, `Ce sont les diviseurs de $${n}$ autres que $1$ et $${n}$ qui ont été comptés. D'autres classes, non premières avec $${n}$, conviennent aussi.`]
+],
 'Dans un anneau fini, un élément non nul est soit inversible, soit diviseur de zéro.',
 `Les inversibles de $\\mathbb{Z}/${n}\\mathbb{Z}$ sont au nombre de $\\varphi(${n})$.`,
 `Dans $\\mathbb{Z}/${n}\\mathbb{Z}$, $\\bar{k} \\neq \\bar{0}$ est inversible si $k \\wedge ${n} = 1$ et diviseur de zéro sinon. Avec $${n} = ${this._L3factorTex(n)}$, on a $\\varphi(${n}) = ${phi}$, d'où $${n} - 1 - ${phi} = ${ans}$ diviseurs de zéro non nuls.`);
@@ -65,7 +70,13 @@ return this.makeMcq(C, 3, 'PGCD de deux polynômes',
 'Calculer un PGCD dans $\\mathbb{Q}[X]$ (Euclide ou racines communes)',
 `Dans $\\mathbb{Q}[X]$, déterminer le PGCD unitaire de $P = ${P}$ et $Q = ${Q}$.`,
 `$P \\wedge Q = ${g}$`,
-cands.map((x) => x.replace(/^\$/, '$P \\wedge Q = ')),
+cands.map((x, i) => [x.replace(/^\$/, '$P \\wedge Q = '), [
+'Vérifier les signes : une racine commune $r$ donne le facteur $X - r$, et non $X + r$.',
+`C'est $P$ tout entier. Il s'annule en $${pr}$ : est-ce aussi le cas de $Q$ ?`,
+`Ce polynôme s'annule en $${qr[0]}$, qui est racine de $Q$. Est-ce aussi une racine de $P$ ?`,
+'Un PGCD égal à $1$ signifie que $P$ et $Q$ n\'ont aucune racine commune. Chercher les racines entières de $P$, puis les tester dans $Q$.',
+`Ce facteur divise $P$, mais le nombre $${pr}$ est-il racine de $Q$ ?`
+][i]]),
 'Cherche les racines rationnelles de $P$ parmi les diviseurs de son terme constant.',
 'Le PGCD unitaire est le produit des $(X - r)$ pour les racines communes (simples ici).',
 `On factorise : $P = ${[...common, pr].map((r) => `(${this.polyX([1, -r], 'X')})`).join('')}$ et $Q = ${[...common, ...qr].map((r) => `(${this.polyX([1, -r], 'X')})`).join('')}$. Les racines communes sont $${common.join(', ')}$, donc $P \\wedge Q = ${g}$.`);
@@ -720,4 +731,4 @@ return tire(tier, {
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["L3-ANN"] = "134da7";
+(window.MathsChapitres = window.MathsChapitres || {})["L3-ANN"] = "5b0c22";

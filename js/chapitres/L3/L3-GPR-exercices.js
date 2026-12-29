@@ -20,7 +20,7 @@ return this.makeMcq(C, 1, 'Image d\'un point par une homothétie',
 'Utiliser $\\overrightarrow{\\Omega M\'} = k\\,\\overrightarrow{\\Omega M}$',
 `Dans le plan rapporté à un repère, on considère l'homothétie $h$ de centre $\\Omega${pt(ox, oy)}$ et de rapport $k = ${ktex}$. Quelles sont les coordonnées de l'image $M'$ du point $M${pt(mx, my)}$ ?`,
 `$M'${img(k)}$`,
-[`$M'${pt(k * mx, k * my)}$`, `$M'${img(-k)}$`, `$M'${pt(mx + k * (mx - ox), my + k * (my - oy))}$`, `$M'${pt(ox + k * mx, oy + k * my)}$`, `$M'${img(k + 1)}$`],
+[[pt(k * mx, k * my), 'Les coordonnées de $M$ ont été multipliées par le rapport, comme si le centre était l\'origine du repère.'], [img(-k), 'Ce point correspond au rapport opposé : il est de l\'autre côté du centre. Contrôler le signe de $k$.'], [pt(mx + k * (mx - ox), my + k * (my - oy)), 'Le vecteur $k\\,\\overrightarrow{\\Omega M}$ a été reporté à partir de $M$ : de quel point faut-il partir ?'], [pt(ox + k * mx, oy + k * my), 'Ce sont les coordonnées de $M$ qui ont été multipliées par $k$, et non celles du vecteur $\\overrightarrow{\\Omega M}$.'], ...(ox === 0 && oy === 0 ? [[pt(mx + k, my + k), 'Le rapport a été ajouté aux coordonnées de $M$ : il doit multiplier le vecteur $\\overrightarrow{\\Omega M}$.'], [pt(k * mx, my), 'Seule l\'abscisse a été multipliée par le rapport : l\'homothétie agit sur les deux coordonnées.'], [pt(mx, k * my), 'Seule l\'ordonnée a été multipliée par le rapport : l\'homothétie agit sur les deux coordonnées.']] : [])].map(([w, m]) => [`$M'${w}$`, m]),
 "Par définition, $\\overrightarrow{\\Omega M'} = k\\,\\overrightarrow{\\Omega M}$.",
 `Calcule $\\overrightarrow{\\Omega M} = ${pt(mx - ox, my - oy)}$.`,
 `$\\overrightarrow{\\Omega M} = ${pt(mx - ox, my - oy)}$ donc $\\overrightarrow{\\Omega M'} = ${pt(k * (mx - ox), k * (my - oy))}$ et $M'${img(k)}$.`);
@@ -38,7 +38,13 @@ return this.makeMcq(C, 2, 'Barycentre de trois points pondérés',
 'Calculer les coordonnées d\'un barycentre',
 `On considère $A${pt(...P[0])}$, $B${pt(...P[1])}$ et $C${pt(...P[2])}$. Quelles sont les coordonnées du barycentre $G$ de $(A, ${w[0]})$, $(B, ${w[1]})$, $(C, ${w[2]})$ ?`,
 ans,
-[`$G${pt(sx, sy)}$`, `$G${pt(this.frac(P[0][0] + P[1][0] + P[2][0], 3), this.frac(P[0][1] + P[1][1] + P[2][1], 3))}$`, `$G${pt(this.frac(sx, 3), this.frac(sy, 3))}$`, `$G${pt(this.frac(sy, s), this.frac(sx, s))}$`, `$G${pt(this.frac(-sx, s), this.frac(-sy, s))}$`],
+[
+[`$G${pt(sx, sy)}$`, 'Ces sommes pondérées sont justes, mais il reste une division à faire. Par quel nombre ?'],
+[`$G${pt(this.frac(P[0][0] + P[1][0] + P[2][0], 3), this.frac(P[0][1] + P[1][1] + P[2][1], 3))}$`, 'C\'est l\'isobarycentre, obtenu avec trois poids égaux. Ici, chaque point a son propre poids.'],
+[`$G${pt(this.frac(sx, 3), this.frac(sy, 3))}$`, 'La division est faite par le nombre de points. Par quoi faut-il diviser quand les points ont des poids ?'],
+[`$G${pt(this.frac(sy, s), this.frac(sx, s))}$`, 'L\'abscisse et l\'ordonnée de $G$ ont été échangées.'],
+[`$G${pt(this.frac(-sx, s), this.frac(-sy, s))}$`, 'Vérifier les signes, en particulier celui de la somme des poids au dénominateur.']
+],
 `La somme des poids vaut $${s} \\neq 0$, donc le barycentre existe.`,
 '$x_G = \\frac{\\alpha x_A + \\beta x_B + \\gamma x_C}{\\alpha + \\beta + \\gamma}$, de même pour $y_G$.',
 `$x_G = \\frac{${names.map((n, i) => `${this.paren(w[i])} \\times ${this.paren(P[i][0])}`).join(' + ')}}{${s}} = ${this.frac(sx, s)}$ et $y_G = \\frac{${names.map((n, i) => `${this.paren(w[i])} \\times ${this.paren(P[i][1])}`).join(' + ')}}{${s}} = ${this.frac(sy, s)}$.`);
@@ -105,7 +111,7 @@ return this.makeMcq('L3-GPR', 1, 'Composée de deux homothéties',
 'Composer des homothéties de centres distincts',
 `Soit $h_1$ l'homothétie de centre $A$ et de rapport $${k1}$, et $h_2$ celle de centre $B \\neq A$ et de rapport $${k2}$. La composée $h_1 \\circ h_2$ est ici une homothétie : quel est son rapport $k$ ?`,
 `$k = ${ans}$`,
-[this.frac(2 * k1 + Math.round(2 * k2v), 2), String(k1), String(-k1), this.frac(-Math.round(2 * r), 2), this.frac(Math.round(2 * r) + 2, 2), this.frac(Math.round(2 * r) - 2, 2)].filter((x) => x !== ans).map((x) => `$k = ${x}$`),
+[[this.frac(2 * k1 + Math.round(2 * k2v), 2), 'Les deux rapports sont additionnés : que devient un vecteur multiplié par le second rapport, puis par le premier ?'], [String(k1), 'Seul le rapport de $h_1$ est pris en compte : $h_2$ agit aussi sur les vecteurs.'], [String(k2), 'Seul le rapport de $h_2$ est pris en compte : $h_1$ agit aussi sur les vecteurs.'], [this.frac(-Math.round(2 * r), 2), 'Erreur de signe : les signes des deux rapports se combinent selon la règle des signes.'], [this.frac(Math.round(2 * r) + 2, 2), 'Aucune constante ne s\'ajoute : la distance entre les centres joue sur le centre de la composée, pas sur son rapport.'], [this.frac(Math.round(2 * r) - 2, 2), 'Aucune constante ne se retranche : la distance entre les centres joue sur le centre de la composée, pas sur son rapport.']].filter(([x]) => x !== ans).map(([x, m]) => [`$k = ${x}$`, m]),
 'La partie linéaire d\'une homothétie de rapport $k$ est $k \\, \\mathrm{Id}$.',
 'La partie linéaire d\'une composée est la composée des parties linéaires.',
 `La partie linéaire de $h_1 \\circ h_2$ est $${k1} \\times ${this.paren(k2)} \\, \\mathrm{Id} = ${ans} \\, \\mathrm{Id}$ avec $${ans} \\neq 1$ : c'est une homothétie de rapport $${ans}$.`
@@ -192,7 +198,7 @@ const g = w.map((x) => this.frac(x, s));
 return this._L23_mcq('L3-GPR', 2, 'Coordonnées barycentriques d\'un point',
 'Résoudre $P = \\alpha A + \\beta B + \\gamma C$ avec $\\alpha + \\beta + \\gamma = 1$',
 `Dans le plan, soit $A(${A.join(' ; ')})$, $B(${B.join(' ; ')})$, $C(${Cc.join(' ; ')})$ et $P\\left(${P.join(' ; ')}\\right)$. Déterminer les coordonnées barycentriques normalisées $(\\alpha ; \\beta ; \\gamma)$ de $P$ dans le repère $(A, B, C)$.`,
-T(g), [T([g[1], g[0], g[2]]), T([g[2], g[1], g[0]]), T(w), T([g[0], g[2], g[1]])].filter((x) => x !== T(g)),
+T(g), [[T([g[1], g[0], g[2]]), 'Les poids de $A$ et de $B$ sont échangés : $\\alpha$ est le poids de $A$, et $\\beta$ celui de $B$.'], [T([g[2], g[1], g[0]]), 'Les poids de $A$ et de $C$ sont échangés : $\\alpha$ est le poids de $A$, et $\\gamma$ celui de $C$.'], [T(w), 'La somme de ces trois poids n\'est pas égale à $1$ : les coordonnées demandées sont normalisées.'], [T([g[0], g[2], g[1]]), 'Les poids de $B$ et de $C$ sont échangés : $\\beta$ est le poids de $B$, et $\\gamma$ celui de $C$.'], [T([this.frac(1, 3), this.frac(1, 3), this.frac(1, 3)]), 'Trois poids égaux donnent le centre de gravité du triangle : est-ce bien le point $P$ ?'], [T([g[0], g[1], 0]), 'La somme de ces trois poids n\'est pas égale à $1$ : le poids de $C$ est oublié.']],
 '$P = \\alpha A + \\beta B + \\gamma C$ avec $\\alpha + \\beta + \\gamma = 1$, soit $\\overrightarrow{AP} = \\beta \\overrightarrow{AB} + \\gamma \\overrightarrow{AC}$.',
 'Résous le système $2 \\times 2$ en $(\\beta, \\gamma)$, puis $\\alpha = 1 - \\beta - \\gamma$.',
 `$\\overrightarrow{AB} = (${B[0] - A[0]} ; ${B[1] - A[1]})$, $\\overrightarrow{AC} = (${Cc[0] - A[0]} ; ${Cc[1] - A[1]})$ ; la résolution donne $\\beta = ${g[1]}$, $\\gamma = ${g[2]}$ et $\\alpha = ${g[0]}$.`,
@@ -363,6 +369,7 @@ $$${lin([a, b, c, d, e, f], ['x_1^2', 'x_{1}x_2', 'x_2^2', 'x_0x_1', 'x_0x_2', '
 
 **Quelle est la nature de sa trace dans le plan affine ?**`,
 options: [noms[type], ...noms.filter((_, i) => i !== type), r`Une droite`],
+explanations: ['', ...[r`Une ellipse n'a aucun point réel à l'infini. Avec $x_0 = 0$, il faudrait un discriminant strictement négatif, et il vaut $${D}$.`, r`Une hyperbole a deux points à l'infini. Avec $x_0 = 0$, il faudrait un discriminant strictement positif, et il vaut $${D}$.`, r`Une parabole a un seul point à l'infini. Avec $x_0 = 0$, il faudrait un discriminant nul, et il vaut $${D}$.`].filter((_, i) => i !== type), r`L'énoncé dit que la conique n'est pas dégénérée : son équation ne se factorise pas, et elle ne contient aucune droite.`],
 hint1: r`Cherche les points de la conique qui sont sur la droite à l'infini : que devient l'équation ?`, hint2: r`Avec $x_0 = 0$, il reste une équation du second degré en $t = \dfrac{x_1}{x_2}$. Son discriminant donne le nombre de points à l'infini.`,
 solution: r`On coupe avec la droite à l'infini, en posant $x_0 = 0$ : il reste $${q} = 0$. Le discriminant de cette forme est $${b < 0 ? `(${b})` : b}^2 - 4 \times ${a} \times ${par(c)} = ${D}$.
 
@@ -618,4 +625,4 @@ return tire(tier, {
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["L3-GPR"] = "134da7";
+(window.MathsChapitres = window.MathsChapitres || {})["L3-GPR"] = "5b0c22";

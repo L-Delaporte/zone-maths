@@ -822,4 +822,4 @@ indice: 'Deux des trois nombres ont la même image. Que peut-on en déduire pour
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["1T4"] = "6dd04a";
+(window.MathsChapitres = window.MathsChapitres || {})["1T4"] = "0bdfab";

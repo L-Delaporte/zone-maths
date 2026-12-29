@@ -194,6 +194,7 @@ De la L1 à l'agrégation, CRPE, santé, PASS et véto compris, tous les cours s
 - **Figures** : couleurs `var(--fig-bleu)`, `--fig-rouge`, `--fig-vert`, `--fig-violet`, `--fig-orange`, qui ne changent pas avec les thèmes saisonniers ; classe `geo-svg-figure` et `aria-label` complet.
 - **Formes communes** (`js/generatorsCore.js`) : `_orderQuestion` (étapes à remettre dans l'ordre) et `_multiQuestion` (plusieurs propositions justes, réponse en lettres, `answerType: 'lettres'`).
 - **QCM** : les choix sont mélangés à l'affichage. Un corrigé, un indice ou une explication reprend le contenu d'un choix, jamais son rang (« la deuxième est fausse »).
+- **Explication d'un mauvais choix** (« 🔎 Dans ta réponse ») : `explanations` dans un exercice rédigé, aligné sur `options` ; dans un générateur, `[choix, message]` à la place d'un distracteur de `makeMcq`, sinon `fautes: [{ a, m }]`. Le message reste vrai à chaque tirage et ne donne pas la réponse.
 
 ## Sujets complets de concours
 

@@ -548,4 +548,4 @@ return tire(tier, { 1: [resteDemiVies, trouverDemiVie, facteurPH], 2: [trouverDe
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["sante-05"] = "b34cf0";
+(window.MathsChapitres = window.MathsChapitres || {})["sante-05"] = "edeaa3";

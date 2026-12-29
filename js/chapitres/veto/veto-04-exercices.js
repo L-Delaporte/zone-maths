@@ -22,7 +22,13 @@ return this.makeMcq(
 'Vérifier les hypothèses de Rolle et déterminer le point $c$',
 `Soit $f(x) = ${f}$ sur $[${lo} ; ${hi}]$. On a $f(${lo}) = f(${hi})$. Quel réel $c \\in ]${lo} ; ${hi}[$ fourni par le théorème de Rolle vérifie $f'(c) = 0$ ?`,
 C(m),
-[C(this.frac(r + h, 2)), C(this.frac(-r, 2)), C(this.frac(r - 2 * h, 4)), C(this.frac(r + 1, 2)), C(lo)],
+[
+[C(this.frac(r + h, 2)), "Calcule $f'(x)$, puis remplace $x$ par cette valeur : trouves-tu $0$ ?"],
+[C(this.frac(-r, 2)), "Vérifie les signes : remplace $x$ par cette valeur dans $f'(x)$. Trouves-tu $0$ ?"],
+[C(this.frac(r - 2 * h, 4)), "Deux points de même image sont symétriques par rapport au sommet de la parabole. Cette valeur est-elle à égale distance des deux bornes ?"],
+[C(r), "Reprends la dérivée du terme en $x^2$ : il y a un facteur $2$ à ne pas oublier."],
+[C(lo), "C'est une borne de l'intervalle. Le théorème de Rolle donne un point de l'intervalle ouvert où la dérivée s'annule."]
+],
 '$f$ est polynomiale, donc continue sur le segment et dérivable sur l\'intervalle ouvert.',
 `Résous $f'(x) = ${this.poly([[2 * a, 'x'], [b, '']])} = 0$.`,
 `$f$ est continue sur $[${lo} ; ${hi}]$, dérivable sur $]${lo} ; ${hi}[$ et $f(${lo}) = f(${hi})$ : Rolle s'applique. $f'(x) = ${this.poly([[2 * a, 'x'], [b, '']])}$ s'annule en $c = ${m}$, qui appartient bien à $]${lo} ; ${hi}[$.`
@@ -37,10 +43,10 @@ return this.makeMcq(
 `Soit $f(x) = |${g}|$ sur $[${mm - h} ; ${mm + h}]$. On a $f(${mm - h}) = f(${mm + h}) = ${h}$. Que peut-on dire ?`,
 `Rolle ne s'applique pas : $f$ n'est pas dérivable en $${mm}$, et $f'$ ne s'annule jamais`,
 [
-`Rolle s'applique : $f'(${mm}) = 0$`,
-`Rolle s'applique avec $c = ${mm + h}$`,
-"Rolle ne s'applique pas car $f$ n'est pas continue",
-`Rolle s'applique : il existe $c$ tel que $f(c) = 0$`
+[`Rolle s'applique : $f'(${mm}) = 0$`, `En $${mm}$, la courbe a une pointe. Compare les pentes juste à gauche et juste à droite.`],
+[`Rolle s'applique avec $c = ${mm + h}$`, "C'est une borne de l'intervalle, alors que Rolle parle de l'intervalle ouvert. Vérifie d'abord les hypothèses, une par une."],
+["Rolle ne s'applique pas car $f$ n'est pas continue", "La valeur absolue d'une fonction affine est continue sur $\\mathbb{R}$. Quelle autre hypothèse du théorème faut-il vérifier ?"],
+[`Rolle s'applique : il existe $c$ tel que $f(c) = 0$`, "Le théorème de Rolle parle de $f'(c) = 0$, et non de $f(c) = 0$. Vérifie aussi toutes ses hypothèses."]
 ],
 `Étudie la dérivabilité de $f$ en $${mm}$.`,
 `Calcule $f'(x)$ pour $x < ${mm}$ et pour $x > ${mm}$.`,
@@ -78,7 +84,12 @@ return this.makeMcq(
 'Résoudre $f\'(c) = $ taux d\'accroissement',
 `Soit $f(x) = x^3$ sur $[0 ; ${k}]$. Quel est le réel $c \\in ]0 ; ${k}[$ donné par le théorème des accroissements finis ?`,
 C(cs),
-[C(this.frac(k, 2)), C(this.frac(k, 3)), C(k === 1 || k === 4 ? this.frac(2 * k, 3) : `\\sqrt{${k}}`), C(k === 1 ? '\\frac{3}{4}' : this.frac(k * k, 3))],
+[
+[C(this.frac(k, 2)), "C'est le milieu de l'intervalle : ce résultat est vrai pour un trinôme du second degré, pas pour $x^3$."],
+[C(this.frac(k, 3)), "Calcule $f'(c)$ pour cette valeur, avec $f'(x) = 3x^2$ : est-ce le taux d'accroissement ? N'oublie pas le carré."],
+[C(k === 1 || k === 4 ? this.frac(2 * k, 3) : `\\sqrt{${k}}`), "Calcule $3c^2$ pour cette valeur, puis compare avec le taux d'accroissement de $f$ sur l'intervalle."],
+[C(k === 1 ? '\\frac{3}{4}' : this.frac(k * k, 3)), k === 1 ? "Calcule $3c^2$ pour cette valeur, puis compare avec le taux d'accroissement de $f$ sur l'intervalle." : "C'est la valeur de $c^2$. Il reste une étape pour trouver $c$."]
+],
 `Le taux d'accroissement vaut $\\frac{${k}^3 - 0}{${k}} = ${k * k}$.`,
 'Résous $3c^2 = ' + (k * k) + '$ avec $c > 0$.',
 `$3c^2 = ${k * k} \\iff c^2 = ${this.frac(k * k, 3)}$, et $c > 0$ donne $c = ${cs}$, qui est bien dans $]0 ; ${k}[$.`
@@ -92,7 +103,12 @@ return this.makeMcq(
 'Résoudre $f\'(c) = $ taux d\'accroissement',
 `Soit $f(x) = \\frac{1}{x}$ sur $[${a} ; ${b}]$. Quel est le réel $c \\in ]${a} ; ${b}[$ donné par le théorème des accroissements finis ?`,
 C(c),
-[C(this.frac(a + b, 2)), C(this.frac(b - a, 2)), C(a * b), C(this.frac(2 * a * b, a + b))],
+[
+[C(this.frac(a + b, 2)), "C'est le milieu de l'intervalle : ce résultat est vrai pour un trinôme du second degré, pas pour $\\frac{1}{x}$."],
+[C(this.frac(b - a, 2)), "C'est la moitié de la longueur de l'intervalle. Écris plutôt que $f'(c)$ est égal au taux d'accroissement."],
+[C(a * b), "C'est la valeur de $c^2$, et elle sort de l'intervalle ou en touche une borne. Il reste une étape pour trouver $c$."],
+[C(this.frac(2 * a * b, a + b)), "C'est l'inverse de la moyenne de $\\frac{1}{a}$ et $\\frac{1}{b}$, où $a$ et $b$ sont les bornes. Écris plutôt que $f'(c)$ est égal au taux d'accroissement."]
+],
 `Le taux d'accroissement vaut $\\frac{\\frac{1}{${b}} - ${this.frac(1, a)}}{${b} - ${a}} = -\\frac{1}{${a * b}}$.`,
 'Résous $-\\frac{1}{c^2} = -\\frac{1}{' + (a * b) + '}$.',
 `$f'(c) = -\\frac{1}{c^2} = -\\frac{1}{${a * b}}$, donc $c^2 = ${a * b}$ et $c = ${c}$ (moyenne géométrique de $${a}$ et $${b}$).`
@@ -160,9 +176,9 @@ return this.makeMcq(
 "Soit $f : [a ; b] \\to \\mathbb{R}$ une fonction continue sur le segment $[a ; b]$. Que garantit le théorème des bornes atteintes sur l'ensemble image $f([a ; b])$ ?",
 "$f([a ; b])$ est borné et ses bornes sont atteintes : $\\sup f = \\max f$ et $\\inf f = \\min f$",
 [
-"$f([a ; b])$ est borné, mais ses bornes ne sont jamais atteintes en $a$ ou en $b$",
-"$f([a ; b])$ est un intervalle ouvert $]m ; M[$",
-"La borne supérieure n'est atteinte que si $f$ est dérivable"
+["$f([a ; b])$ est borné, mais ses bornes ne sont jamais atteintes en $a$ ou en $b$", "Teste avec $f(x) = x$ sur $[0 ; 1]$ : en quels points le minimum et le maximum sont-ils atteints ?"],
+["$f([a ; b])$ est un intervalle ouvert $]m ; M[$", "Teste avec $f(x) = x$ sur $[0 ; 1]$ : l'ensemble image contient-il ses bornes ?"],
+["La borne supérieure n'est atteinte que si $f$ est dérivable", "Teste avec $f(x) = 1 - |x|$ sur $[-1 ; 1]$ : $f$ n'est pas dérivable en $0$. Son maximum est-il atteint ?"]
 ],
 "Pense à $x \\mapsto x$ sur $[0 ; 1]$ : son maximum et son minimum sont-ils atteints ? Où ?",
 "Dans la démonstration, on prend une suite $(x_n)$ de $[a ; b]$ telle que $f(x_n) \\to \\sup f$, puis on en extrait une suite convergente (Bolzano-Weierstrass).",
@@ -215,6 +231,21 @@ const s = n < 0 ? '-' : '';
 const num = Math.abs(n) === 1 ? '\\pi' : `${Math.abs(n)}\\pi`;
 return d === 1 ? `${s}${num}` : `${s}\\frac{${num}}{${d}}`;
 },
+_L1CNT_arcMsg(f, v, k) {
+const nom = { arcsin: 'sinus', arccos: 'cosinus', arctan: 'tangente' }[f];
+const itv = { arcsin: '\\left[-\\frac{\\pi}{2} ; \\frac{\\pi}{2}\\right]', arccos: '[0 ; \\pi]', arctan: '\\left]-\\frac{\\pi}{2} ; \\frac{\\pi}{2}\\right[' }[f];
+const T = { arcsin: Math.sin, arccos: Math.cos, arctan: Math.tan }[f];
+const co = { arcsin: Math.cos, arccos: Math.sin, arctan: (x) => 1 / Math.tan(x) }[f];
+const x = v * Math.PI / 12; const y = T(k * Math.PI / 12);
+const eq = (s, t) => Math.abs(s - t) < 1e-9;
+if (f === 'arctan' && ((v % 12) + 12) % 12 === 6) return 'La tangente n\'est pas définie pour cet angle.';
+const le = f === 'arctan' ? 'La tangente' : `Le ${nom}`;
+if (eq(T(x), y) && (f === 'arcsin' ? Math.abs(k) === 6 : f === 'arccos' && (k === 0 || k === 12))) return `Le ${nom} de cet angle a la bonne valeur, mais cet angle est-il dans l'intervalle où $\\${f}$ prend ses valeurs ?`;
+if (eq(T(x), y)) return `${le} de cet angle a la bonne valeur, mais $\\${f}$ ne prend ses valeurs que dans $${itv}$. Cet angle y est-il ?`;
+if (eq(co(x), y)) return f === 'arctan' ? 'La tangente de cet angle est l\'inverse de celle qu\'il faut.' : `C'est le ${f === 'arcsin' ? 'cosinus' : 'sinus'} de cet angle qui a la bonne valeur, pas son ${nom}.`;
+if (eq(T(x), -y)) return `${le} de cet angle est l'opposé de ${f === 'arctan' ? 'celle' : 'celui'} qu'il faut : vérifie les signes.`;
+return `Calcule ${f === 'arctan' ? 'la tangente' : `le ${nom}`} de cet angle et compare avec la valeur entre parenthèses.`;
+},
 _L1CNT_arcValue() {
 const SIN = [['-1', -6], ['-\\frac{\\sqrt{3}}{2}', -4], ['-\\frac{\\sqrt{2}}{2}', -3], ['-\\frac{1}{2}', -2], ['0', 0],
 ['\\frac{1}{2}', 2], ['\\frac{\\sqrt{2}}{2}', 3], ['\\frac{\\sqrt{3}}{2}', 4], ['1', 6]];
@@ -241,7 +272,7 @@ hint1 = '$\\arctan y$ est l\'unique angle $\\theta \\in \\left]-\\frac{\\pi}{2} 
 hint2 = neg ? `$\\arctan$ est impaire : $\\arctan(${y}) = -\\arctan\\left(${absY}\\right)$. Cherche un angle remarquable de tangente $${absY}$.` : `Cherche un angle remarquable de $\\left]-\\frac{\\pi}{2} ; \\frac{\\pi}{2}\\right[$ dont la tangente vaut $${y}$.`;
 sol = `$\\tan\\left(${this._L1piStr(k)}\\right) = ${y}$ et $${this._L1piStr(k)} \\in \\left]-\\frac{\\pi}{2} ; \\frac{\\pi}{2}\\right[$, donc $\\arctan\\left(${y}\\right) = ${this._L1piStr(k)}$.`;
 }
-const d = [other, -k, k + 6, k - 6, k === 0 ? 3 : 2 * k, k + 12].filter((v) => v !== k && v !== 0).map(P);
+const d = [other, -k, k + 6, k - 6, k === 0 ? 3 : 2 * k, k + 12].filter((v) => v !== k && v !== 0).map((v) => [P(v), this._L1CNT_arcMsg(f, v, k)]);
 return this.makeMcq(
 'L1-CNT', 2, 'Valeurs exactes des fonctions trigonométriques réciproques',
 `Calculer $\\${f}$ en un point remarquable`,
@@ -280,7 +311,7 @@ step = `$\\tan$ est $\\pi$-périodique et $${A} = ${this._L1piStr(k)} ${m > 0 ? 
 const trig = { arcsin: 'sin', arccos: 'cos', arctan: 'tan' }[f];
 const itv = { arcsin: '\\left[-\\frac{\\pi}{2} ; \\frac{\\pi}{2}\\right]', arccos: '[0 ; \\pi]', arctan: '\\left]-\\frac{\\pi}{2} ; \\frac{\\pi}{2}\\right[' }[f];
 const P = (v) => `$${this._L1piStr(v)}$`;
-const d = [a, -k, r, 12 - k, k - 12, k + 6, k - 6, k + 3].filter((v) => v !== k && v !== 0).map(P);
+const d = [a, -k, r, 12 - k, k - 12, k + 6, k - 6, k + 3].filter((v) => v !== k && v !== 0).map((v) => [P(v), this._L1CNT_arcMsg(f, v, k)]);
 return this.makeMcq(
 'L1-CNT', 3, 'Composée d\'une fonction trigonométrique et de sa réciproque',
 'Tenir compte de l\'intervalle image de la réciproque',
@@ -311,10 +342,11 @@ const out = [];
 const last = idx[idx.length - 1];
 const first = idx[0];
 const mod = (f) => { const c2 = co.map((c) => c.slice()); f(c2); return `$${this._L1dl(c2, n)}$`; };
-out.push(mod((c) => { c[last] = R.neg(c[last]); }));
-if (first !== last) out.push(mod((c) => { c[first] = R.neg(c[first]); }));
-out.push(mod((c) => { c[last] = R.mul(c[last], R.Q(2)); }));
-out.push(mod((c) => { c[last] = R.mul(c[last], R.Q(1, 2)); }));
+const xk = (k) => (k === 1 ? 'x' : `x^${k}`);
+out.push([mod((c) => { c[last] = R.neg(c[last]); }), `Reprendre le terme en $${xk(last)}$ : son signe est-il bien celui que donne le calcul ?`]);
+if (first !== last) out.push([mod((c) => { c[first] = R.neg(c[first]); }), `Reprendre le terme en $${xk(first)}$ : ${first === 1 ? 'son coefficient est $f\'(0)$. Quel est le signe de cette dérivée ?' : 'son signe est-il bien celui que donne le calcul ?'}`]);
+out.push([mod((c) => { c[last] = R.mul(c[last], R.Q(2)); }), `Reprendre le coefficient de $${xk(last)}$ : ${last === 1 ? 'c\'est $f\'(0)$' : `c'est $\\frac{f^{(${last})}(0)}{${last}!}$`}. Une division a-t-elle été oubliée ?`]);
+out.push([mod((c) => { c[last] = R.mul(c[last], R.Q(1, 2)); }), `Reprendre le coefficient de $${xk(last)}$ : ${last === 1 ? 'c\'est $f\'(0)$' : `c'est $\\frac{f^{(${last})}(0)}{${last}!}$`}. Une division a-t-elle été faite en trop ?`]);
 return out;
 };
 if (tier === 1 && Math.random() < 0.4) {
@@ -367,7 +399,13 @@ return this._L1x(this.makeMcq(
 'L1-TAY', 3, 'Équivalent en 0 par développement limité',
 'Obtenir un équivalent à partir du premier terme non nul d\'un DL',
 `Soit $f(x) = ${expr}$. Déterminer un équivalent de $f$ en $0$ de la forme $c\\,x^p$, avec $c \\neq 0$.`,
-right, [...new Set(wrong)].filter((w) => w !== right),
+right, wrong.map((w, i) => [w, [
+'Reprendre le signe du premier terme non nul : dans quel ordre la différence est-elle faite ?',
+`Le développement de $f$ n'a pas de terme en $${p - 1 === 1 ? 'x' : `x^${p - 1}`}$ : il se compense ou n'apparaît pas. Chercher le premier coefficient non nul.`,
+`Un terme de degré inférieur à $${p + 1}$ subsiste dans le développement, et c'est lui qui l'emporte en $0$.`,
+`Reprendre le coefficient de $x^${p}$ dans chacun des deux développements, puis faire la différence. Une division a-t-elle été oubliée ?`,
+`Reprendre le coefficient de $x^${p}$ dans chacun des deux développements, puis faire la différence. Une division a-t-elle été faite en trop ?`
+][i]]),
 'Développe chaque terme en $0$ à un ordre suffisant : les premiers termes se compensent, le premier terme non nul de la différence donne l\'équivalent.',
 `Commence par $${dl1}$, puis développe l'autre terme au même ordre.`,
 `${sol}. Les termes de plus bas degré se compensent : $f(x) = ${this.coefStr(R.s(c), `x^${p}`)} + o(x^${p})$, donc $f(x) \\underset{0}{\\sim} ${this.coefStr(R.s(c), `x^${p}`)}$.`
@@ -408,7 +446,7 @@ return this._L1x(this.makeMcq(
 'Appliquer la formule du binôme généralisé',
 `Quel est le développement limité à l'ordre 2 en $0$ de $f(x) = ${f}$ ?`,
 `$${this._L1dl(co, 2)}$`,
-[...variants(co, 2), `$${this._L1dl([R.Q(1), A, R.mul(R.mul(A, R.add(A, R.Q(1))), R.Q(1, 2))], 2)}$`],
+[...variants(co, 2), [`$${this._L1dl([R.Q(1), A, R.mul(R.mul(A, R.add(A, R.Q(1))), R.Q(1, 2))], 2)}$`, 'Reprendre le coefficient de $x^2$ : dans la formule, $\\alpha$ est multiplié par $\\alpha - 1$, et non par $\\alpha + 1$.']],
 '$(1 + x)^\\alpha = 1 + \\alpha x + \\frac{\\alpha(\\alpha - 1)}{2} x^2 + o(x^2)$.',
 `Ici $\\alpha = ${R.s(A)}$ et $\\alpha - 1 = ${R.s(R.sub(A, R.Q(1)))}$.`,
 `$\\frac{\\alpha(\\alpha - 1)}{2} = \\frac{${this.paren(R.s(A))} \\times ${this.paren(R.s(R.sub(A, R.Q(1))))}}{2} = ${R.s(c2)}$, d'où $${f} = ${this._L1dl(co, 2)}$.`
@@ -438,7 +476,7 @@ return this._L1x(this.makeMcq(
 'Multiplier des DL en tronquant à l\'ordre voulu',
 `Quel est le développement limité à l'ordre 2 en $0$ de $f(x) = ${f}$ ?`,
 `$${this._L1dl(co, 2)}$`,
-[...variants(co, 2), `$${this._L1dl([R.Q(1), co[1], E[2]], 2)}$`],
+[...variants(co, 2), [`$${this._L1dl([R.Q(1), co[1], E[2]], 2)}$`, 'Le terme en $x^2$ retenu est celui de l\'exponentielle seule. Quels autres produits de termes donnent aussi du $x^2$ ?']],
 `Écris le DL à l'ordre 2 de chaque facteur.`,
 'Développe le produit et ne conserve que les termes de degré au plus 2.',
 `${how}. On obtient $f(x) = ${this._L1dl(co, 2)}$.`
@@ -451,37 +489,67 @@ const L = (v) => `$\\ell = ${v}$`;
 let expr; let val; let d; let sol;
 if (fam === 'exp2') {
 expr = `\\dfrac{e^{${arg(a)}} - 1 ${a > 0 ? '-' : '+'} ${this.coefStr(Math.abs(a), 'x')}}{x^2}`;
-val = R.Q(a * a, 2); d = [R.Q(a * a), R.Q(a, 2), R.Q(-a * a, 2), R.Q(0)];
+val = R.Q(a * a, 2); d = [
+[R.Q(a * a), 'Dans le développement de $e^u$, par quel nombre le terme $u^2$ est-il divisé ?'],
+[R.Q(a, 2), `Ici $u = ${arg(a)}$ : dans $u^2$, le carré porte aussi sur le coefficient de $x$.`],
+[R.Q(-a * a, 2), 'Le premier terme non nul du numérateur vient de $\\frac{u^2}{2}$. Quel est son signe ?'],
+[R.Q(0), 'Le numérateur tend vers $0$, mais le dénominateur aussi. Pousser le développement jusqu\'au terme en $x^2$.']
+];
 sol = `$e^{${arg(a)}} = ${this.poly([[1, ''], [a, 'x'], [R.s(R.Q(a * a, 2)), 'x^2']])} + o(x^2)$, donc le numérateur vaut $${this.coefStr(R.s(val), 'x^2')} + o(x^2)$`;
 } else if (fam === 'cos2') {
 expr = `\\dfrac{1 - \\cos(${arg(a)})}{x^2}`;
-val = R.Q(a * a, 2); d = [R.Q(a * a), R.Q(-a * a, 2), R.Q(1, 2), R.Q(0)];
+val = R.Q(a * a, 2); d = [
+[R.Q(a * a), 'Dans le développement de $\\cos u$, par quel nombre le terme $u^2$ est-il divisé ?'],
+[R.Q(-a * a, 2), 'Un cosinus ne dépasse jamais $1$ : quel est le signe du numérateur ?'],
+[R.Q(1, 2), `C'est la limite obtenue avec $\\cos x$. Ici $u = ${arg(a)}$ : que vaut $u^2$ ?`],
+[R.Q(0), 'Le numérateur tend vers $0$, mais le dénominateur aussi. Pousser le développement jusqu\'au terme en $x^2$.']
+];
 sol = `$\\cos(${arg(a)}) = 1 - \\frac{${this.coefStr(a * a, 'x^2')}}{2} + o(x^2)$, donc $1 - \\cos(${arg(a)}) = ${this.coefStr(R.s(val), 'x^2')} + o(x^2)$`;
 } else if (fam === 'sin3') {
 expr = `\\dfrac{${arg(a)} - \\sin(${arg(a)})}{x^3}`;
-val = R.Q(a ** 3, 6); d = [R.Q(-(a ** 3), 6), R.Q(a ** 3), R.Q(a, 6), R.Q(0)];
+val = R.Q(a ** 3, 6); d = [
+[R.Q(-(a ** 3), 6), 'Le numérateur est $u - \\sin u$, et non $\\sin u - u$. Reprendre le signe du terme en $u^3$.'],
+[R.Q(a ** 3), 'Dans le développement de $\\sin u$, par quel nombre le terme $u^3$ est-il divisé ?'],
+[R.Q(a, 6), `Ici $u = ${arg(a)}$ : dans $u^3$, le cube porte aussi sur le coefficient de $x$.`],
+[R.Q(0), 'Le numérateur tend vers $0$, mais le dénominateur aussi. Pousser le développement jusqu\'au terme en $x^3$.']
+];
 sol = `$\\sin(${arg(a)}) = ${arg(a)} - \\frac{(${arg(a)})^3}{6} + o(x^3)$, donc le numérateur vaut $${this.coefStr(R.s(val), 'x^3')} + o(x^3)$`;
 } else if (fam === 'ln2') {
 expr = `\\dfrac{\\ln(1 ${a > 0 ? '+' : '-'} ${this.coefStr(Math.abs(a), 'x')}) ${a > 0 ? '-' : '+'} ${this.coefStr(Math.abs(a), 'x')}}{x^2}`;
-val = R.Q(-a * a, 2); d = [R.Q(a * a, 2), R.Q(-a * a), R.Q(a, 2), R.Q(0)];
+val = R.Q(-a * a, 2); d = [
+[R.Q(a * a, 2), 'Reprendre le développement de $\\ln(1 + u)$ : les signes de ses termes alternent.'],
+[R.Q(-a * a), 'Dans le développement de $\\ln(1 + u)$, par quel nombre le terme $u^2$ est-il divisé ?'],
+[R.Q(a, 2), `Ici $u = ${arg(a)}$ : dans $u^2$, le carré porte aussi sur le coefficient de $x$. Vérifier aussi le signe du terme en $u^2$.`],
+[R.Q(0), 'Le numérateur tend vers $0$, mais le dénominateur aussi. Pousser le développement jusqu\'au terme en $x^2$.']
+];
 sol = `$\\ln(1 + u) = u - \\frac{u^2}{2} + o(u^2)$ avec $u = ${arg(a)}$, donc le numérateur vaut $${this.coefStr(R.s(val), 'x^2')} + o(x^2)$`;
 } else if (fam === 'expdiff') {
 let b = this.randChoice([-3, -2, -1, 1, 2, 3, 5]);
 if (b === a) b = a + 1;
 expr = `\\dfrac{e^{${arg(a)}} - e^{${arg(b)}}}{x}`;
-val = R.Q(a - b); d = [R.Q(a + b), R.Q(a * b), R.Q(b - a), R.Q(1)];
+val = R.Q(a - b); d = [
+[R.Q(a + b), 'Les deux exponentielles sont retranchées : que deviennent leurs termes en $x$ ?'],
+[R.Q(a * b), 'Le numérateur est une différence, pas un produit : que deviennent les termes en $x$ des deux développements ?'],
+[R.Q(b - a), 'L\'ordre de la différence a été inversé : quelle exponentielle vient en premier ?'],
+[R.Q(1), 'Chaque exponentielle tend vers $1$, donc le numérateur tend vers $0$. Comparer plutôt les termes en $x$.']
+];
 sol = `$e^{${arg(a)}} = ${this.poly([[1, ''], [a, 'x']])} + o(x)$ et $e^{${arg(b)}} = ${this.poly([[1, ''], [b, 'x']])} + o(x)$, donc le numérateur vaut $${this.coefStr(a - b, 'x')} + o(x)$`;
 } else {
 const b = this.randChoice([2, 3, 5, 7].filter((v) => v !== Math.abs(a)));
 expr = `\\dfrac{\\sin(${arg(a)})}{\\tan(${b}x)}`;
-val = R.Q(a, b); d = [R.Q(b, a), R.Q(a * b), R.Q(1), R.Q(0)];
+val = R.Q(a, b); d = [
+[R.Q(b, a), 'Le quotient des coefficients est inversé : lequel vient du numérateur ?'],
+[R.Q(a * b), 'Les coefficients ont été multipliés. Que fait-on des équivalents du numérateur et du dénominateur ?'],
+[R.Q(1), `Cela suppose que $\\sin(${arg(a)})$ et $\\tan(${b}x)$ sont équivalents en $0$. Quel est l'équivalent de chacun ?`],
+[R.Q(0), 'Le numérateur tend vers $0$, mais le dénominateur aussi. Comparer leurs équivalents en $0$.']
+];
 sol = `$\\sin(${arg(a)}) \\sim ${arg(a)}$ et $\\tan(${b}x) \\sim ${b}x$ en $0$, donc le quotient est équivalent à $\\frac{${arg(a)}}{${b}x}$`;
 }
 return this.makeMcq(
 'L1-TAY', 3, 'Calcul de limite par développement limité',
 'Utiliser un DL (ou un équivalent) pour lever une indétermination',
 `Déterminer $\\ell = \\lim\\limits_{x \\to 0} ${expr}$.`,
-L(R.s(val)), d.map((v) => L(R.s(v))),
+L(R.s(val)), d.map(([v, m]) => [L(R.s(v)), m]),
 'Développe le numérateur jusqu\'au premier terme non nul.',
 'Le premier terme non nul du DL donne un équivalent du numérateur.',
 `${sol}. Ainsi $\\ell = ${R.s(val)}$.`
@@ -523,9 +591,9 @@ return this.makeMcq(
 `Soit $f(x) = ${f}$. Quelle est l'équation de la tangente à la courbe de $f$ en $0$ et la position locale de la courbe par rapport à cette tangente ?`,
 ans,
 [
-`$y = ${tang}$, et la courbe est localement ${c2[0] > 0 ? 'en dessous' : 'au-dessus'} de sa tangente`,
-`$y = ${this.poly([[R.s(R.neg(co[1])), 'x'], [R.s(co[0]), '']])}$, et la courbe est localement ${pos} de sa tangente`,
-`$y = ${this.poly([[R.s(co[1]), 'x'], [R.s(co[0]), '']])}$, et la courbe traverse sa tangente (point d'inflexion)`
+[`$y = ${tang}$, et la courbe est localement ${c2[0] > 0 ? 'en dessous' : 'au-dessus'} de sa tangente`, 'La tangente est juste. La position se lit sur le signe du coefficient de $x^2$ : reprendre son calcul.'],
+[`$y = ${this.poly([[R.s(R.neg(co[1])), 'x'], [R.s(co[0]), '']])}$, et la courbe est localement ${pos} de sa tangente`, 'La pente de la tangente est $f\'(0)$, le coefficient de $x$ dans le développement. Reprendre son signe.'],
+[`$y = ${this.poly([[R.s(co[1]), 'x'], [R.s(co[0]), '']])}$, et la courbe traverse sa tangente (point d'inflexion)`, 'Pour que la courbe traverse sa tangente, le coefficient de $x^2$ devrait être nul. Le calculer.']
 ],
 'Calcule le DL de $f$ à l\'ordre 2 en $0$ : $f(x) = a_0 + a_1 x + a_2 x^2 + o(x^2)$.',
 'La tangente est $y = a_0 + a_1 x$ ; le signe de $a_2 \\neq 0$ donne la position.',
@@ -1892,6 +1960,8 @@ String(M));
 function remplacer(q, de, vers) {
 ['statement', 'answer', 'hint1', 'hint2', 'solution'].forEach((k) => { if (typeof q[k] === 'string') q[k] = q[k].replace(de, vers); });
 ['options', 'choices'].forEach((k) => { if (Array.isArray(q[k])) q[k] = q[k].map((o) => (typeof o === 'string' ? o.replace(de, vers) : o)); });
+const conv = (x) => (typeof x === 'string' ? x.replace(de, vers) : x);
+if (q.fautes) q.fautes = q.fautes.map((x) => ({ ...x, a: conv(x.a), m: conv(x.m) }));
 return q;
 }
 const RETOUCHES = {};
@@ -1908,9 +1978,20 @@ const texte = (s) => (typeof s !== 'string' ? s : math(s)
 .replace(/\$\\chi_A\$/g, `le polynôme $${DET}$`)
 .replace(/Polynôme caractéristique/g, `Polynôme $${DET}$`)
 .replace(/le polynôme caractéristique/g, `le polynôme $${DET}$`)
-.replace(/polynôme caractéristique/g, `polynôme $${DET}$`));
+.replace(/polynôme caractéristique/g, `polynôme $${DET}$`)
+.replace(/ de le polynôme /g, ' du polynôme '));
+const message = (m) => {
+if (typeof m !== 'string') return m;
+const r = texte(m.replace('développer $\\det(XI_2 - A)$, où les coefficients diagonaux deviennent $X - a_{11}$ et $X - a_{22}$', `développer $${DET}$, où les coefficients diagonaux deviennent $a_{11} - \\lambda$ et $a_{22} - \\lambda$`)
+.replace('dans $\\det(XI_2 - A)$, les coefficients diagonaux de $A$ sont retranchés de $X$', 'le terme en $\\lambda$ vient du produit $(a_{11} - \\lambda)(a_{22} - \\lambda)$')
+.replace('$c = \\chi_A(0) = \\det(-A)$, et la matrice est de taille $2$', 'c\'est la valeur du polynôme pour $\\lambda = 0$')
+.replace('le terme constant du polynôme caractéristique est $\\det(-A)$, pour une matrice de taille $2$', 'c\'est la valeur du polynôme pour $\\lambda = 0$')
+.replace(/(à|avec|sont) la trace(?![a-z])/g, '$1 la somme des coefficients diagonaux'));
+return /\\operatorname\{tr\}|\\mathrm\{Tr\}/.test(r) ? `${r} Ici, $\\mathrm{Tr}(A)$ désigne la somme des coefficients diagonaux de $A$.` : r;
+};
 ['title', 'skill', 'statement', 'answer', 'hint1', 'hint2', 'solution'].forEach((k) => { q[k] = texte(q[k]); });
 ['options', 'choices'].forEach((k) => { if (Array.isArray(q[k])) q[k] = q[k].map(texte); });
+if (q.fautes) q.fautes = q.fautes.map((x) => ({ ...x, a: texte(x.a), m: message(x.m) }));
 remplacer(q, '(trace et déterminant)', `: ce sont les racines du polynôme $${DET}$`);
 remplacer(q, /\\operatorname\{tr\}/g, '\\mathrm{Tr}');
 ['hint1', 'hint2'].filter((k) => /\\mathrm\{Tr\}/.test(q[k])).slice(0, 1).forEach((k) => { q[k] += ' Ici, $\\mathrm{Tr}(A)$ désigne la somme des coefficients diagonaux de $A$.'; });
@@ -2464,4 +2545,4 @@ return tire(tier, { 1: [deriveeArctan04, tangente04, puissanceFraction04, contin
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["veto-04"] = "550bd0";
+(window.MathsChapitres = window.MathsChapitres || {})["veto-04"] = "2dfd20";

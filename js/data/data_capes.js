@@ -1513,6 +1513,12 @@
           "$\\dim(\\mathcal{S}_H) = n+1$",
           "$\\dim(\\mathcal{S}_H) = +\\infty$"
         ],
+        explanations: [
+          "",
+          "C'est le cas d'une équation d'ordre $1$. Pour $y'' + y = 0$, $\\cos$ et $\\sin$ sont déjà deux solutions indépendantes.",
+          "Pour $y' = y$, les solutions sont les $t \\mapsto Ce^t$ : combien de constantes libres ? Comptez les conditions initiales à fixer en $t_0$ : $y$ et ses dérivées, jusqu'à quel ordre ?",
+          "Il y a bien une infinité de solutions, mais la dimension compte les solutions indépendantes : une solution est déterminée par un nombre fini de conditions initiales en $t_0$."
+        ],
         correctIndex: 0,
         answer: "$\\dim(\\mathcal{S}_H) = n$",
         hint1: "Penser au théorème de Cauchy-Lipschitz linéaire et à l'application linéaire associant à une solution la donnée de ses dérivées en un point $t_0$.",
@@ -1554,6 +1560,12 @@
           "Toutes les valeurs propres de A sont réelles, et chacune d'elles est négative ou nulle",
           "Le déterminant de A est strictement négatif, quelle que soit la dimension n",
           "La trace de A, somme des valeurs propres, est strictement négative"
+        ],
+        explanations: [
+          "",
+          "Avec la valeur propre $0$, permise ici, une solution peut être constante et non nulle. Et la stabilité n'exclut pas des valeurs propres non réelles, comme $-1 \\pm i$.",
+          "Pour $A = -I_2$, toutes les solutions tendent vers $0$ et pourtant $\\det(A) = 1$. Le signe du déterminant ne renseigne pas sur chaque valeur propre.",
+          "La condition est nécessaire, mais avec $A = \\mathrm{diag}(1, -2)$ la trace est négative et la solution $t \\mapsto (e^t, 0)$ ne tend pas vers $0$. Que faut-il demander à chaque valeur propre ?"
         ],
         correctIndex: 0,
         answer: "Toutes les valeurs propres de A (complexes) ont une partie réelle strictement négative",
@@ -1600,6 +1612,12 @@
           "$\\exp(tA) = \\begin{pmatrix} e^{2t} & e^t \\\\ 0 & e^{2t} \\end{pmatrix}$",
           "$\\exp(tA) = e^{2t} \\begin{pmatrix} 1 & t^2/2 \\\\ 0 & 1 \\end{pmatrix}$"
         ],
+        explanations: [
+          "",
+          "Cette matrice est $\\exp(tD)$ seule : la partie nilpotente $N$ a été oubliée. Que vaut $\\exp(tN)$ ?",
+          "L'exponentielle d'une matrice ne se calcule pas coefficient par coefficient. En $t = 0$, cette formule ne donnerait d'ailleurs pas $I_2$.",
+          "Le coefficient $\\frac{t^2}{2}$ est celui de $N^2$ dans la série, or $N^2 = 0$. Quel est le coefficient de $N$ ?"
+        ],
         correctIndex: 0,
         answer: "$\\exp(tA) = e^{2t} \\begin{pmatrix} 1 & t \\\\ 0 & 1 \\end{pmatrix}$",
         hint1: "Comme $D$ et $N$ commutent ($DN = ND$), on a $\\exp(tA) = \\exp(tD)\\exp(tN)$. De plus, $N^2 = 0$ donc $\\exp(tN) = I_2 + tN$.",
@@ -1617,6 +1635,12 @@
           "Toutes les valeurs propres de $u$ sont nulles",
           "$u$ est diagonalisable",
           "La dimension de chaque sous-espace propre est supérieure ou égale à 2"
+        ],
+        explanations: [
+          "",
+          "Vous décrivez le spectre d'un endomorphisme nilpotent. L'endomorphisme nul a toutes ses valeurs propres nulles : est-il cyclique en dimension $2$ ?",
+          "L'identité est diagonalisable, mais la famille $(x_0, u(x_0), \\dots)$ y répète toujours le même vecteur : elle n'est pas libre dès que $n \\ge 2$.",
+          "La cyclicité empêche au contraire un sous-espace propre d'être de dimension $2$ : les vecteurs $x_0, u(x_0), \\dots$ rendent $u - \\lambda\\,\\mathrm{id}$ de rang au moins $n - 1$."
         ],
         correctIndex: 0,
         answer: "$\\deg(\\pi_u) = n$, c'est-à-dire $\\pi_u = \\chi_u$",
@@ -1651,6 +1675,12 @@
           "$b_n = \\frac{(-1)^n}{\\pi n^2}$ pour tout entier n",
           "$b_n = 0$ pour tout n"
         ],
+        explanations: [
+          "",
+          "La constante est celle du calcul, mais $\\cos(n\\pi)$ a été perdu en route. Que vaut $\\int_0^\\pi \\sin(nt)\\,dt$ pour $n = 2$ ?",
+          "Des coefficients de l'ordre de $\\frac{1}{n^2}$ donneraient une série normalement convergente, donc une somme continue. Or $f$ a un saut en $0$.",
+          "Ce sont les $a_n$ qui sont nuls, car $f$ est impaire. Pour $b_n$, le produit $f(t)\\sin(nt)$ est pair : calculez l'intégrale pour $n = 1$."
+        ],
         correctIndex: 0,
         answer: "$b_n = \\frac{4}{\\pi n}$ si n est impair, $0$ sinon",
         hint1: "Comme $f$ est impaire, tous les $a_n$ sont nuls et $b_n = \\frac{2}{\\pi} \\int_0^\\pi f(t)\\sin(nt)\\,dt$.",
@@ -1682,9 +1712,15 @@
           "Le dépassement tend vers $+\\infty$ comme $\\ln(N)$",
           "La série converge toujours normalement, donc il n'y a aucun dépassement"
         ],
+        explanations: [
+          "",
+          "Les sommes $S_N(f)$ sont continues : si elles convergeaient uniformément près du saut, leur limite le serait aussi. Est-ce possible ?",
+          "$\\ln(N)$ est l'ordre de grandeur de la norme $L^1$ du noyau de Dirichlet, pas celui du dépassement : l'énoncé donne une limite finie pour le maximum.",
+          "Une convergence normale donnerait une somme continue, ce qui est impossible ici, puisque $f$ présente un saut."
+        ],
         correctIndex: 0,
         answer: "Un dépassement d'environ $8{,}95\\,\\%$ du saut, qui ne tend pas vers 0",
-        hint1: "Le dépassement du palier, exprimé en demi-sauts, est l'excès de ce rapport sur $1$ : convertis-le en pourcentage du saut total, puis demande-toi si cette limite dépend de $N$.",
+        hint1: "Le dépassement du palier, exprimé en demi-sauts, est l'excès de ce rapport sur $1$ : convertissez-le en pourcentage du saut total, puis demandez-vous si cette limite dépend de $N$.",
         solution: "Le phénomène de Gibbs montre que pour une fonction discontinue de première espèce (comme le créneau), les sommes partielles de Fourier oscillent au voisinage de la discontinuité avec un dépassement asymptotique constant : en fraction du saut total, il vaut $\\frac{1}{2}\\left(\\frac{2}{\\pi} \\int_0^\\pi \\frac{\\sin t}{t}\\,dt - 1\\right) = \\frac{1}{\\pi} \\int_0^\\pi \\frac{\\sin t}{t}\\,dt - \\frac{1}{2} \\approx 0{,}0895$, soit environ $8{,}95\\,\\%$ de la hauteur du saut, indépendamment de $N$. Cela illustre rigoureusement l'absence de convergence uniforme sur tout intervalle contenant une discontinuité."
       }
     ],
@@ -1702,6 +1738,12 @@
           "La loi de Poisson $\\mathcal{P}(\\lambda)$, $\\lambda > 0$",
           "La loi binomiale $\\mathcal{B}(n, p)$",
           "La loi uniforme discrète"
+        ],
+        explanations: [
+          "",
+          "La loi de Poisson donne une probabilité non nulle à $0$, alors que $X$ est à valeurs dans $\\mathbb{N}^*$. Cherchez les suites $g(n) = P(X > n)$ telles que $g(n + k) = g(n)g(k)$.",
+          "Une loi binomiale ne prend qu'un nombre fini de valeurs : à partir de la plus grande, $P(X > n) = 0$ et la probabilité conditionnelle n'est plus définie.",
+          "Sur un ensemble fini, l'attente restante raccourcit à mesure que $n$ augmente : cette loi garde donc une trace du temps déjà écoulé."
         ],
         correctIndex: 0,
         answer: "La loi géométrique $\\mathcal{G}(p)$, $p \\in ]0 ; 1[$",
@@ -1745,6 +1787,12 @@
           "La moyenne empirique ne converge que si les variables sont indépendantes et de même loi, ce qui n'est pas supposé ici",
           "La variance de $\\bar{X}_n$ vaut $M$"
         ],
+        explanations: [
+          "",
+          "Une majoration qui tend vers $0$ ne rend pas la probabilité nulle à partir d'un rang fixé : des écarts restent possibles, même s'ils deviennent rares.",
+          "Ces hypothèses sont plus fortes que nécessaire : dans $V(\\bar{X}_n)$, seules les covariances interviennent, et elles sont nulles ici.",
+          "Dans $V\\left(\\frac{1}{n}\\sum X_i\\right)$, le facteur $\\frac{1}{n}$ sort au carré et les variances s'ajoutent : comptez les termes de la somme."
+        ],
         correctIndex: 0,
         answer: "$P(|\\bar{X}_n - \\mu| \\ge \\varepsilon) \\le \\frac{M}{n \\varepsilon^2}$, donc convergence en probabilité vers $\\mu$",
         hint1: "Calculer la variance de la moyenne : comme les variables sont non corrélées, $\\mathbb{V}(\\sum X_i) = \\sum \\mathbb{V}(X_i) \\le n M$, d'où $\\mathbb{V}(\\bar{X}_n) \\le \\frac{M}{n}$.",
@@ -1778,6 +1826,12 @@
           "$e_0(X) = \\sqrt{2}$ et $e_1(X) = \\sqrt{6} X$",
           "$e_0(X) = 1$ et $e_1(X) = 2X$"
         ],
+        explanations: [
+          "",
+          "Le polynôme $X - \\frac{1}{2}$ est bien orthogonal à $1$, mais il n'est pas normé : calculez $\\int_0^1 \\left(t - \\frac{1}{2}\\right)^2dt$.",
+          "$\\int_0^1 (\\sqrt{2})^2\\,dt = 2$ : ce premier vecteur n'est pas normé. Et $X$ n'est pas orthogonal à $1$, car $\\int_0^1 t\\,dt \\neq 0$.",
+          "$\\int_0^1 2t\\,dt = 1$ : ces deux polynômes ne sont pas orthogonaux. Il faut d'abord retirer à $X$ sa projection sur $e_0$."
+        ],
         correctIndex: 0,
         answer: "$e_0(X) = 1$ et $e_1(X) = \\sqrt{3}(2X - 1)$",
         hint1: "$\\|1\\|^2 = \\int_0^1 1\\,dt = 1$. Puis orthogonaliser : $P_1(X) = X - \\langle X, e_0 \\rangle e_0$, avec $\\langle X, 1 \\rangle = 1/2$. Enfin normaliser.",
@@ -1808,6 +1862,12 @@
           "$G^{\\perp} = \\mathrm{Vect}(X - 2)$ et $G^{\\perp\\perp} = G$",
           "$G^{\\perp} = \\{0\\}$, mais $G^{\\perp\\perp} = G$ comme pour tout sous-espace"
         ],
+        explanations: [
+          "",
+          "C'est vrai en dimension finie. Ici, cherchez si un polynôme non nul peut être orthogonal à tous les $X^{k+1} - 2X^k$, qui sont dans $G$.",
+          "$X - 2$ s'annule en $2$, donc il appartient à $G$, et $\\langle X - 2, X - 2 \\rangle = 5$ : il n'est pas orthogonal à $G$.",
+          "Quels polynômes sont orthogonaux au polynôme nul ? L'égalité $G^{\\perp\\perp} = G$ vaut en dimension finie, pas pour tout sous-espace."
+        ],
         correctIndex: 0,
         answer: "$G^{\\perp} = \\{0\\}$, donc $G^{\\perp\\perp} = E \\neq G$ et $G + G^{\\perp} = G \\neq E$",
         hint1: "Pour décrire $G^{\\perp}$, il suffit qu'un polynôme $Q$ soit orthogonal à une famille simple d'éléments de $G$ : cherchez des polynômes de $G$ qui n'ont que deux coefficients non nuls.",
@@ -1826,6 +1886,12 @@
           "L'homothétie de centre $\\Omega(6 ; 3)$ et de rapport $-2$",
           "L'homothétie de centre $\\Omega(2 ; 1)$ et de rapport $2$",
           "Une application affine sans point fixe"
+        ],
+        explanations: [
+          "",
+          "Le point $(6 ; 3)$ est l'image de l'origine. Le centre, lui, est le point fixe : résolvez $x = -2x + 6$ et $y = -2y + 3$.",
+          "Le rapport se lit, signe compris, sur les coefficients de $x$ et de $y$ dans les coordonnées de $M'$.",
+          "Il n'y aurait aucun point fixe si $x = -2x + 6$ ou $y = -2y + 3$ n'avait pas de solution. Est-ce le cas ?"
         ],
         correctIndex: 0,
         answer: "L'homothétie de centre $\\Omega(2 ; 1)$ et de rapport $-2$",
@@ -1860,6 +1926,12 @@
           "Car $f$ est bornée sur $I \\times [a ; b]$ dès que $I$ est un intervalle, ce qui fournit une domination par une constante",
           "Car, sur un segment, la convergence simple de $f(x_n, \\cdot)$ vers $f(x, \\cdot)$ suffit toujours à intervertir limite et intégrale",
           "C'est faux : une domination globale est toujours obligatoire même sur un segment"
+        ],
+        explanations: [
+          "",
+          "Si $I$ n'est pas compact, c'est faux : $f(x, t) = x$ n'est pas bornée sur $\\mathbb{R} \\times [a ; b]$. La continuité est locale : sur quelle partie de $I$ suffit-il de travailler ?",
+          "La convergence simple ne suffit pas, même sur un segment : avec $f_n(t) = n^2t^n(1 - t)$ sur $[0 ; 1]$, la limite est nulle et l'intégrale tend vers $1$.",
+          "La domination sert pour un intervalle d'intégration quelconque. Sur un segment, une propriété des fonctions continues sur un compact la remplace : laquelle ?"
         ],
         correctIndex: 0,
         answer: "Car $K \\times [a ; b]$ est compact pour tout compact $K \\subset I$, donc $f$ y est uniformément continue (Heine)",
@@ -1903,6 +1975,12 @@
           "L'ensemble des points de discontinuité de f est au plus dénombrable sur [a ; b]",
           "La fonction f est monotone sur [a ; b]"
         ],
+        explanations: [
+          "",
+          "Cette condition est suffisante, mais pas nécessaire : une fonction en escalier est intégrable sans même être continue.",
+          "Cette condition est suffisante, mais pas nécessaire : l'indicatrice de l'ensemble triadique de Cantor est intégrable, et ses points de discontinuité ne sont pas dénombrables.",
+          "Cette condition est suffisante, mais pas nécessaire : $\\sin$ est intégrable sur $[0 ; 2\\pi]$ sans y être monotone."
+        ],
         correctIndex: 0,
         answer: "Ses discontinuités forment un ensemble négligeable (mesure de Lebesgue nulle)",
         hint1: "Une fonction monotone peut avoir une infinité dénombrable de discontinuités et rester intégrable, l'indicatrice de l'ensemble de Cantor est discontinue en une infinité non dénombrable de points et reste intégrable, alors que $\\mathbf{1}_{\\mathbb{Q}}$ (discontinue partout) ne l'est pas : quelle notion de « petitesse » de l'ensemble des discontinuités départage ces cas ?",
@@ -1935,6 +2013,12 @@
           "$\\sigma = (1\\; 4\\; 3)(2\\; 5)$ et $\\varepsilon(\\sigma) = +1$",
           "$\\sigma = (1\\; 3)(4\\; 2\\; 5)$ et $\\varepsilon(\\sigma) = -1$",
           "$\\sigma = (1\\; 3\\; 5\\; 2\\; 4)$ et $\\varepsilon(\\sigma) = +1$"
+        ],
+        explanations: [
+          "",
+          "Vous avez lu le cycle à l'envers : $\\sigma(1) = 3$, et non $4$. Pour la signature, un cycle de longueur $\\ell$ compte pour $(-1)^{\\ell - 1}$.",
+          "Suivez l'orbite de $1$ jusqu'à son retour : $\\sigma(1) = 3$, mais $\\sigma(3) = 4$, donc le cycle de $1$ ne se referme pas après $3$.",
+          "Dans ce cycle, $3$ aurait pour image $5$, alors que $\\sigma(3) = 4$. Suivez les images de proche en proche, une orbite à la fois."
         ],
         correctIndex: 0,
         answer: "$\\sigma = (1\\; 3\\; 4)(2\\; 5)$ et $\\varepsilon(\\sigma) = -1$",
@@ -1982,6 +2066,12 @@
           "La dérivée $f'$ est positive sur $I$",
           "Tout point critique de $f$ est un minimum global de $f$ sur l'intervalle $I$"
         ],
+        explanations: [
+          "",
+          "C'est le sens de variation que donnent les fonctions concaves. Pour $f(x) = x^2$, qui est convexe, $f'(x) = 2x$ est-elle décroissante ?",
+          "Le signe de $f'$ donne le sens de variation de $f$, pas sa convexité : $x \\mapsto x^2$ est convexe sur $\\mathbb{R}$ et sa dérivée change de signe.",
+          "C'est vrai si $f$ est convexe, mais la réciproque est fausse : $x \\mapsto -e^{-x}$ n'a aucun point critique, et elle n'est pas convexe."
+        ],
         correctIndex: 0,
         answer: "Le graphe de f est au-dessus de chacune de ses tangentes sur $I$",
         hint1: "La dérivée d'une fonction convexe est croissante. L'inégalité des accroissements finis donne la position de la courbe par rapport à la tangente.",
@@ -2023,6 +2113,12 @@
           "f est deux fois dérivable en tout point de $]a ; b[$, sa dérivée seconde étant positive",
           "f est de classe C1 sur $]a ; b[$",
           "f est uniformément continue sur tout l'intervalle ouvert $]a ; b[$, y compris au voisinage des bornes a et b"
+        ],
+        explanations: [
+          "",
+          "Une fonction convexe peut avoir un point anguleux, comme $x \\mapsto |x|$ en $0$. La condition $f'' \\ge 0$ suppose que $f$ est déjà deux fois dérivable.",
+          "$x \\mapsto |x|$ est convexe sur $\\mathbb{R}$, mais n'est pas dérivable en $0$. Que peut-on dire des pentes de chaque côté de ce point ?",
+          "Près des bornes, une fonction convexe peut tendre vers $+\\infty$ : pensez à $x \\mapsto \\frac{1}{x}$ sur $]0 ; 1[$."
         ],
         correctIndex: 0,
         answer: "f est continue et admet en tout point des dérivées à gauche et à droite, avec $f'_g \\le f'_d$",
@@ -2069,6 +2165,12 @@
           "La série produit $\\sum w_n$ converge, et sa somme vaut $(\\sum u_n)^2$",
           "La série produit $\\sum w_n$ a pour somme 0"
         ],
+        explanations: [
+          "",
+          "Le théorème qui donne l'absolue convergence du produit suppose celle des deux séries, or $\\sum \\frac{1}{\\sqrt{n+1}}$ diverge : il ne s'applique pas ici.",
+          "Cette égalité demande l'absolue convergence d'au moins une des deux séries (théorème de Mertens). Ici, $\\sum u_n$ n'est que semi-convergente.",
+          "Une somme nulle suppose d'abord que la série converge, donc que $w_n \\to 0$. Or, dans $w_n$, tous les termes ont le même signe : calculez $w_0$ et $w_1$."
+        ],
         correctIndex: 0,
         answer: "Elle diverge grossièrement, car $|w_n| \\ge 1$ pour tout $n$",
         hint1: "Calculer le terme général : $w_n = (-1)^n \\sum_{k=0}^n \\frac{1}{\\sqrt{(k+1)(n-k+1)}}$ et majorer le dénominateur par $(n+2)/2$ afin de minorer chaque terme.",
@@ -2101,6 +2203,12 @@
           "$\\mathrm{PGCD}(a, b) = 1$",
           "$c$ divise $\\mathrm{PGCD}(a, b)$",
           "$\\mathrm{PPCM}(a, b)$ divise $c$"
+        ],
+        explanations: [
+          "",
+          "C'est le cas où l'équation a des solutions pour tout $c$. Mais $2x + 4y = 6$ en a aussi, alors que $\\mathrm{PGCD}(2, 4) = 2$.",
+          "La divisibilité est inversée : $1$ divise $\\mathrm{PGCD}(2, 4)$, et pourtant $2x + 4y = 1$ n'a pas de solution, car le premier membre est pair.",
+          "$2x + 3y = 1$ a pour solution $(-1, 1)$, alors que $\\mathrm{PPCM}(2, 3) = 6$ ne divise pas $1$."
         ],
         correctIndex: 0,
         answer: "$\\mathrm{PGCD}(a, b)$ divise c",
@@ -2159,6 +2267,12 @@
           "$x = x'$ et $y = y'$",
           "$xy - x'y' = 0$"
         ],
+        "explanations": [
+          "",
+          "Cette condition traduit l'orthogonalité, dans une base orthonormée. Testez-la sur $\\vec{u}(1 ; 2)$ et $\\vec{v}(2 ; 4)$, qui sont colinéaires.",
+          "Cette condition traduit l'égalité des vecteurs : $\\vec{u}(1 ; 2)$ et $\\vec{v}(2 ; 4)$ sont colinéaires sans être égaux.",
+          "Ces produits réunissent les deux coordonnées d'un même vecteur : avec $\\vec{u}(1 ; 2)$ et $\\vec{v}(2 ; 4)$, colinéaires, on trouve $2 - 8 \\neq 0$."
+        ],
         "correctIndex": 0,
         "answer": "$xy' - x'y = 0$",
         "hint1": "Si $\\vec{u} \\neq \\vec{0}$, la colinéarité signifie qu'il existe un réel $k$ tel que $\\vec{v} = k\\vec{u}$ : comparer les « produits en croix ».",
@@ -2203,6 +2317,12 @@
           "L'identité du plan",
           "La translation de vecteur $\\overrightarrow{AB}$",
           "La symétrie centrale dont le centre est le milieu du segment $[AB]$"
+        ],
+        "explanations": [
+          "",
+          "Le produit des rapports vaut bien $1$, mais les centres sont distincts : calculez l'image de $A$ par $h_2 \\circ h_1$.",
+          "$h_1$ laisse $A$ fixe. Où se trouve alors $h_2(A)$ sur le segment $[AB]$ ?",
+          "Une symétrie centrale est une homothétie de rapport $-1$. Ici, le produit des rapports vaut $2 \\times \\frac{1}{2} = 1$."
         ],
         "correctIndex": 0,
         "answer": "La translation de vecteur $\\frac{1}{2}\\overrightarrow{AB}$",
@@ -2266,6 +2386,12 @@
           "Le triangle $ABC$ est rectangle en $A$",
           "Les points $A$, $B$, $C$ sont alignés",
           "Le triangle $ABC$ est isocèle en $B$ sans être équilatéral"
+        ],
+        "explanations": [
+          "",
+          "Un angle droit en $A$ correspondrait à un quotient imaginaire pur, d'argument $\\pm\\frac{\\pi}{2}$. Quel est l'argument ici ?",
+          "Des points alignés donneraient un quotient réel. Or $e^{\\frac{i\\pi}{3}}$ ne l'est pas.",
+          "Le module du quotient vaut $1$, donc $AC = AB$ : quel est alors le sommet principal ? Et que donne en plus l'argument ?"
         ],
         "correctIndex": 0,
         "answer": "Le triangle $ABC$ est équilatéral",
@@ -2504,6 +2630,12 @@
           "Garder la médaille visible puisqu'elle est de petite taille : seuls les signes ostensibles sont interdits aux enseignants",
           "Profiter de la question pour organiser un échange sur les religions des élèves afin de montrer que l'école respecte toutes les croyances"
         ],
+        explanations: [
+          "",
+          "La liberté de conscience est garantie, mais devant les élèves, dire sa croyance est déjà la manifester dans le service.",
+          "La distinction entre signes discrets et ostensibles vient de la loi de 2004, qui vise les élèves. La neutralité d'un agent public est plus stricte.",
+          "Interroger les élèves sur leur religion les expose et touche à leur liberté de conscience. Le cours de mathématiques n'est pas le cadre de cet échange."
+        ],
         correctIndex: 0,
         answer: "Ranger la médaille, répondre avec courtoisie qu'un professeur de l'école publique ne fait pas état de ses convictions, puis reprendre le cours",
         hint1: "Un agent public n'est pas soumis à la même règle qu'un élève : pour lui, ce n'est pas seulement le signe ostensible qui est en cause.",
@@ -2521,6 +2653,12 @@
           "Tout signe religieux est interdit aux élèves, y compris une petite médaille ou une croix discrète",
           "Seuls les signes ostensibles portés pendant les heures de cours sont interdits ; ils restent permis dans la cour et lors des sorties scolaires",
           "L'interdiction ne s'applique qu'aux élèves mineurs : les élèves majeurs de lycée et de classes post-baccalauréat en sont dispensés"
+        ],
+        explanations: [
+          "",
+          "Une interdiction aussi large vaut pour les personnels. Pour les élèves, cherchez quel adverbe la loi emploie devant « une appartenance religieuse ».",
+          "L'interdiction suit l'élève dans toutes les activités placées sous la responsabilité de l'établissement, cour et sorties comprises.",
+          "La loi ne distingue pas selon l'âge : elle vise tous les élèves des établissements publics, classes préparatoires et BTS des lycées compris."
         ],
         correctIndex: 0,
         answer: "Les signes ou tenues manifestant ostensiblement une appartenance religieuse sont interdits ; les signes discrets restent autorisés",
@@ -2540,6 +2678,12 @@
           "« Agir en éducateur responsable et selon des principes éthiques » : veiller à la sécurité des élèves et lutter contre le harcèlement",
           "« Coopérer au sein d'une équipe » : inscrire son intervention dans un cadre collectif au service des élèves"
         ],
+        explanations: [
+          "",
+          "Cette compétence existe, mais elle est propre aux professeurs (P1), alors que la question porte sur celles qui sont communes à tous les personnels d'éducation.",
+          "Cette compétence est bien commune, mais elle est la sixième de la liste. Que place l'arrêté en tête, avant même la posture éducative ?",
+          "Cette compétence est bien commune, mais elle est la dixième de la liste. L'arrêté commence par la mission première que la Nation fixe à l'École."
+        ],
         correctIndex: 0,
         answer: "« Faire partager les valeurs de la République », dont la laïcité et le refus de toutes les discriminations",
         hint1: "Le référentiel place en tête la compétence qui donne son sens à la seconde partie de l'oral 2.",
@@ -2557,6 +2701,12 @@
           "Elle doit obligatoirement être annexée au règlement intérieur et signée par chaque famille, faute de quoi l'inscription de l'élève n'est pas valide",
           "Elle n'est affichée que dans les salles où se déroule l'enseignement moral et civique, son explication relevant du seul professeur d'histoire-géographie",
           "Elle a valeur de règlement intérieur : ses quinze articles peuvent servir directement de fondement à une sanction sans autre texte"
+        ],
+        explanations: [
+          "",
+          "La circulaire recommande de joindre la Charte au règlement intérieur, mais aucune signature ne conditionne l'inscription d'un élève.",
+          "La Charte concerne toute la communauté éducative, pas une seule discipline : cherchez où chacun, familles comprises, peut la voir.",
+          "La Charte est un support pédagogique : une sanction repose sur le règlement intérieur et le Code de l'éducation."
         ],
         correctIndex: 0,
         answer: "Elle est affichée de manière visible dans les lieux d'accueil et de passage, et le chef d'établissement la fait connaître aux élèves et aux familles",
@@ -2579,6 +2729,12 @@
           "Engager devant la classe une discussion sur la question de savoir si le hasard existe selon les différentes religions, pour convaincre l'élève par le débat",
           "Considérer le refus comme une faute disciplinaire et exclure immédiatement l'élève du cours sans autre échange"
         ],
+        explanations: [
+          "",
+          "Adapter le programme aux convictions de chacun reviendrait à laisser une croyance décider du contenu du cours. Que dit l'article 12 de la Charte de la laïcité ?",
+          "Le professeur n'a pas à juger une croyance ni à ouvrir un débat théologique en classe. Restez sur le terrain des mathématiques.",
+          "Une exclusion sans échange envenime la situation et ne dit rien du fond. Avant toute sanction, quel malentendu peut-on lever ?"
+        ],
         correctIndex: 0,
         answer: "Expliquer qu'il s'agit d'une modélisation et non d'un jeu d'argent, rappeler que tous suivent l'ensemble des enseignements, et faire faire l'exercice",
         hint1: "Aucun sujet n'est exclu du questionnement scientifique (Charte, article 12) et l'élève ne peut pas choisir les contenus qu'il suit.",
@@ -2596,6 +2752,12 @@
           "Le bandeau et la jupe ne sont pas des signes religieux par nature : la loi de 2004 ne peut donc pas s'appliquer, quel que soit le comportement de l'élève",
           "Il suffit que l'élève affirme que sa tenue n'a aucune signification religieuse pour que l'établissement soit tenu de l'accepter sans autre discussion",
           "Le chef d'établissement peut engager immédiatement une procédure disciplinaire, la phase de dialogue n'étant exigée que pour les signes religieux par nature"
+        ],
+        explanations: [
+          "",
+          "La loi vise les signes qui manifestent ostensiblement une appartenance, pas seulement ceux qui sont religieux par nature. Regardez l'attitude de l'élève dans la durée.",
+          "La parole de l'élève compte dans le dialogue, mais elle ne lie pas l'établissement, qui apprécie la permanence du port et la persistance du refus.",
+          "La loi de 2004 fait précéder toute procédure disciplinaire d'un dialogue, sans distinguer selon la nature du signe."
         ],
         correctIndex: 0,
         answer: "Une tenue non religieuse par nature peut le devenir par le comportement de l'élève ; sa déclaration ne suffit pas, et le dialogue précède la procédure",
@@ -2615,6 +2777,12 @@
           "Accepter la demande à condition que la famille fournisse chaque trimestre une attestation signée par le responsable du culte concerné",
           "Refuser toute absence pour motif religieux, y compris le jour d'une grande fête, puisque l'école publique est laïque et ne reconnaît aucun culte"
         ],
+        explanations: [
+          "",
+          "La liberté de culte ne dispense pas de l'assiduité : une absence chaque semaine est incompatible avec la scolarité et l'organisation des devoirs.",
+          "Une attestation du responsable du culte ne change rien au fond : l'absence resterait hebdomadaire, donc incompatible avec la scolarité.",
+          "La laïcité n'interdit pas toute souplesse : distinguez une absence exceptionnelle d'une absence chaque semaine."
+        ],
         correctIndex: 0,
         answer: "Refuser une absence systématique, contraire à l'obligation d'assiduité, tout en admettant des absences pour les grandes fêtes religieuses",
         hint1: "Distinguer une absence ponctuelle pour une grande fête d'une absence qui revient chaque semaine : laquelle reste compatible avec l'obligation d'assiduité ?",
@@ -2632,6 +2800,12 @@
           "L'établissement doit organiser des créneaux de piscine non mixtes dès qu'une famille en fait la demande pour motif religieux, au nom de la liberté de culte",
           "La CEDH impose d'admettre dans le bassin toute tenue de bain couvrante, dès lors qu'elle respecte les règles d'hygiène de la piscine",
           "Un certificat médical s'impose toujours à l'établissement, qui ne peut jamais en interroger le bien-fondé ni solliciter l'avis d'un médecin"
+        ],
+        explanations: [
+          "",
+          "Aucun texte n'impose de créneaux non mixtes à la demande des familles. La Cour a mis en balance la scolarité et les convictions : qu'a-t-elle admis ?",
+          "La Cour n'a rien imposé de tel, et la loi de 2004 s'applique aussi à la piscine pendant les cours d'EPS.",
+          "Le certificat est en principe pris en compte, mais l'établissement n'est pas sans recours devant un doute sérieux. À qui peut-il s'adresser ?"
         ],
         correctIndex: 0,
         answer: "La scolarité complète peut primer sur une dispense de natation mixte (CEDH, 2017), et un certificat douteux peut être soumis au médecin scolaire",
@@ -2654,6 +2828,12 @@
           "Non : un parent accompagnateur devient un collaborateur du service public et doit donc respecter la même neutralité qu'un enseignant pendant la sortie",
           "Oui, et aucune exigence ne peut lui être imposée pendant la sortie, pas même l'abstention de tout prosélytisme devant les élèves"
         ],
+        explanations: [
+          "",
+          "La loi du 15 mars 2004 vise les élèves des écoles, collèges et lycées publics, pas les adultes qui les accompagnent.",
+          "Dans son étude du 19 décembre 2013, le Conseil d'État n'a pas soumis ces parents à la neutralité des agents. Quelle qualité leur reconnaît-il ?",
+          "L'accord de principe n'efface pas la protection des élèves : un accompagnateur s'abstient de tout prosélytisme et de toute pression."
+        ],
         correctIndex: 0,
         answer: "Oui en principe : les parents accompagnateurs sont des usagers, non soumis à la neutralité ; une restriction doit reposer sur un motif précis",
         hint1: "Qualifier d'abord la personne : agent du service public ou usager ? La règle applicable en découle, avec ses éventuelles limites.",
@@ -2671,6 +2851,12 @@
           "Non : un parent d'élève reste dans tous les cas un usager du service public et ne peut jamais être soumis à la neutralité, quelle que soit l'activité qu'il exerce",
           "Oui : tout parent qui entre dans l'établissement, même pour un simple rendez-vous avec un professeur, est soumis à la neutralité des agents",
           "Non : seule une loi spécifique pourrait l'imposer à un parent, et un règlement intérieur d'établissement ne peut jamais le prévoir"
+        ],
+        explanations: [
+          "",
+          "C'est vrai pour un parent de passage. Mais l'activité exercée compte : ici, à quel métier ressemble-t-elle ?",
+          "Un parent qui vient à un rendez-vous n'encadre aucune activité d'enseignement : il reste un usager. C'est l'activité qui fait la différence, pas l'entrée dans les locaux.",
+          "Un arrêt de la cour administrative d'appel de Lyon (23 juillet 2019) porte justement sur un règlement intérieur de ce type. Qu'a-t-il jugé ?"
         ],
         correctIndex: 0,
         answer: "Oui : un règlement intérieur peut soumettre à la neutralité les parents qui participent en classe à des activités assimilables à celles des enseignants",
@@ -2690,6 +2876,12 @@
           "Le chef d'établissement doit accepter le PAI, faute de quoi il commettrait une discrimination fondée sur la religion à l'égard de la famille",
           "Le principe de laïcité interdit à la collectivité de proposer tout repas différencié, même végétarien, puisqu'il pourrait servir un culte"
         ],
+        explanations: [
+          "",
+          "Une demande religieuse ne crée pas d'obligation pour la collectivité, qui choisit librement les repas qu'elle propose.",
+          "Refuser un PAI n'est pas discriminer : vérifiez d'abord à quels élèves ce projet est destiné.",
+          "La laïcité n'interdit pas un choix de menus ouvert à tous, sans référence à un culte : la collectivité garde cette liberté."
+        ],
         correctIndex: 0,
         answer: "Aucun droit à un menu confessionnel : des repas différenciés sont possibles sans être obligatoires, et le PAI est réservé aux besoins de santé",
         hint1: "Séparer les deux demandes : un menu confessionnel est-il un droit ? À quelle situation le PAI est-il réservé ?",
@@ -2707,6 +2899,12 @@
           "Faire appel à un collègue masculin pour que l'entretien ait lieu dans l'intérêt de l'élève, puis signaler l'incident après coup",
           "Poursuivre l'entretien sans rien dire, le comportement d'un parent relevant de sa vie privée et de ses convictions personnelles",
           "Signaler les faits au CPE pour que l'élève soit sanctionné, puisqu'il est responsable devant l'établissement de l'attitude de son père envers l'enseignante"
+        ],
+        explanations: [
+          "",
+          "Céder, même dans l'intérêt supposé de l'élève, validerait une discrimination fondée sur le sexe et désavouerait l'enseignante.",
+          "Refuser de parler à une enseignante en raison de son sexe n'est pas une affaire privée : la scène se passe à l'École, qui garantit un principe précis. Lequel ?",
+          "Un élève n'est pas responsable des propos de son père : une sanction ne vise que ses propres actes."
         ],
         correctIndex: 0,
         answer: "Ne pas céder, rappeler calmement que l'égalité entre les femmes et les hommes s'impose à l'École, et informer le chef d'établissement",
@@ -2729,6 +2927,12 @@
           "Dispenser l'élève de tous les cours pendant la durée du jeûne pour éviter les malaises, avec l'accord de la famille et du professeur principal",
           "Se contenter d'en parler à la famille : une information préoccupante n'est possible qu'en cas de maltraitance physique avérée et répétée commise par un adulte de la famille"
         ],
+        explanations: [
+          "",
+          "L'autorité parentale s'exerce dans l'intérêt de l'enfant : elle ne permet pas de priver de soins un élève pris de malaise.",
+          "Cette dispense éloigne l'élève des adultes qui peuvent l'aider, sans réduire le risque pour sa santé. Elle est aussi contraire à l'assiduité.",
+          "Cette définition est trop étroite : la loi protège tout mineur en danger ou qui risque de l'être, même sans violence d'un adulte."
+        ],
         correctIndex: 0,
         answer: "Faire soigner l'élève sans délai, associer les personnels de santé au dialogue avec la famille et, s'il est en danger, transmettre une information préoccupante",
         hint1: "Hiérarchiser : qu'est-ce qui passe avant une consigne familiale quand la santé d'un enfant est en jeu, et quelle voie existe si le dialogue échoue ?",
@@ -2746,6 +2950,12 @@
           "Une saisine directe du Conseil des sages de la laïcité par l'enseignant, qui rend dans la semaine un avis contraignant sur chaque incident signalé",
           "Le seul dépôt de plainte de l'enseignant au commissariat, aucun dispositif interne à l'Éducation nationale n'étant prévu pour ces atteintes",
           "Un signalement au rectorat réservé au chef d'établissement, les enseignants n'ayant aucun moyen de saisir eux-mêmes l'équipe académique"
+        ],
+        explanations: [
+          "",
+          "Le Conseil des sages aide à préciser la position de l'institution : il ne tranche pas chaque incident par un avis obligatoire.",
+          "L'Éducation nationale a ses propres outils de signalement et d'appui, dans chaque académie. Lesquels connaissez-vous ?",
+          "Le chef d'établissement signale les faits, mais il n'a pas le monopole de l'alerte : un formulaire en ligne est ouvert à d'autres que lui."
         ],
         correctIndex: 0,
         answer: "Faits établissement pour le signalement, l'équipe académique Valeurs de la République, que tout personnel peut saisir, et le Conseil des sages",
@@ -2765,6 +2975,12 @@
           "Les deux publics sont des élèves du lycée, puisqu'ils y suivent des cours, et relèvent donc directement de la loi de 2004 dans tous les cas",
           "Les deux publics sont soumis à la stricte neutralité des agents publics, puisqu'ils se forment dans un lycée public à des métiers relevant du service public"
         ],
+        explanations: [
+          "",
+          "Ne pas relever de la loi de 2004 ne veut pas dire échapper à toute règle : ces adultes partagent les locaux d'un lycée et son fonctionnement.",
+          "Suivre un cours dans un lycée ne suffit pas à faire un élève de ce lycée : la formation continue et l'institut infirmier ont un autre statut.",
+          "Se former à un métier du service public ne fait pas d'une personne un agent public : ces stagiaires et ces étudiants restent des usagers."
+        ],
         correctIndex: 0,
         answer: "Les stagiaires du Greta échappent à la loi de 2004, le bon fonctionnement pouvant justifier des restrictions ; les étudiants infirmiers en respectent les règles au lycée",
         hint1: "Déterminer le statut de chaque public (élève ou non), puis regarder où se déroulent leurs cours.",
@@ -2782,6 +2998,12 @@
           "Réciter d'abord la liste la plus longue possible de textes de loi, la connaissance des articles étant le seul critère évalué",
           "Décrire une réponse ferme prise seul en classe, pour montrer son autorité, sans évoquer l'équipe ni la direction",
           "Renvoyer immédiatement la situation au chef d'établissement sans rien faire en classe, la gestion des incidents ne relevant pas du professeur"
+        ],
+        explanations: [
+          "",
+          "Les textes appuient une analyse, ils ne la remplacent pas : le jury évalue votre manière d'agir dans la situation décrite.",
+          "Agir seul est rarement une marque de solidité : quels collègues et quels responsables doivent connaître cette situation ?",
+          "Le professeur a sa part de responsabilité, à commencer par ce qui se passe dans sa classe. Que faites-vous dans les premières minutes ?"
         ],
         correctIndex: 0,
         answer: "Analyser et nommer le cadre, agir calmement en classe, s'appuyer sur l'équipe et la direction, et alerter si un mineur est en danger",
@@ -2802,6 +3024,12 @@
           "Dès que l'ordre est illégal, même si l'illégalité n'est pas manifeste et ne compromet aucun intérêt public",
           "Jamais : un fonctionnaire doit exécuter tous les ordres sans exception, la responsabilité incombant à son supérieur"
         ],
+        explanations: [
+          "",
+          "Un simple désaccord pédagogique s'exprime par les voies normales (direction, conseil pédagogique, inspection) : il ne dispense pas d'appliquer la consigne.",
+          "L'illégalité compte, mais le texte est plus exigeant, sur son évidence et sur ses conséquences. Vous avez écarté les deux précisions qu'il pose.",
+          "Le principe est bien l'obéissance, mais le Code général de la fonction publique prévoit une exception, étroite. Laquelle ?"
+        ],
         correctIndex: 0,
         answer: "Seulement si l'ordre est à la fois manifestement illégal et de nature à compromettre gravement un intérêt public",
         hint1: "Le principe est l'obéissance hiérarchique ; l'exception repose sur deux conditions réunies en même temps.",
@@ -2819,6 +3047,12 @@
           "Un fonctionnaire n'a pas le droit d'adhérer à un parti politique, cette interdiction découlant de son obligation de neutralité",
           "Il peut présenter ses idées politiques à ses élèves dès lors qu'il le fait de façon argumentée et en citant aussi d'autres points de vue",
           "Il doit déclarer ses engagements au chef d'établissement, qui peut les lui interdire s'ils lui paraissent incompatibles avec le service"
+        ],
+        explanations: [
+          "",
+          "La neutralité vaut dans le service, pas dans la vie de citoyen : l'adhésion à un parti est libre.",
+          "Présenter plusieurs points de vue ne suffit pas : devant les élèves, le professeur n'a pas à faire connaître ses idées politiques.",
+          "Aucune déclaration n'est prévue : un chef d'établissement n'a pas à contrôler les engagements privés d'un professeur."
         ],
         correctIndex: 0,
         answer: "Sa liberté d'opinion est garantie ; il ne manifeste aucune opinion en service, et son expression publique reste mesurée",
@@ -2838,6 +3072,12 @@
           "Il peut répondre de façon générale, sans citer de détails trop personnels, pour rassurer cette mère inquiète",
           "Il l'oriente vers le professeur principal, qui est seul autorisé à communiquer ces informations aux autres familles"
         ],
+        explanations: [
+          "",
+          "Rien dans l'énoncé ne dit que cette mère assistait au conseil. Et la situation familiale d'un autre élève ne la regarde pas.",
+          "Même général, un propos confirme qu'il y a une difficulté. L'inquiétude de la mère ne lui ouvre aucun droit sur la situation d'un autre enfant.",
+          "Le professeur principal est tenu aux mêmes obligations : il ne communique pas non plus à une famille la situation d'un autre élève."
+        ],
         correctIndex: 0,
         answer: "Il ne révèle rien : ce qu'il a appris dans ses fonctions relève de la discrétion professionnelle",
         hint1: "L'obligation vaut pour tous les faits, informations ou documents connus à l'occasion du service.",
@@ -2855,6 +3095,12 @@
           "Elle interdit toute manifestation religieuse dans l'espace public, y compris les processions et le port de tenues religieuses dans la rue",
           "Elle s'applique de façon identique sur tout le territoire de la République, y compris en Alsace-Moselle et dans les outre-mer",
           "C'est elle qui interdit aux élèves des écoles publiques le port de signes religieux ostensibles, dès son article premier"
+        ],
+        explanations: [
+          "",
+          "La neutralité pèse sur l'État et ses agents, pas sur les passants. Relisez l'article premier : quelles libertés la loi protège-t-elle ?",
+          "En Alsace-Moselle, allemande en 1905, la loi ne s'applique pas : le régime y est concordataire.",
+          "Cette interdiction date d'une autre loi, votée près d'un siècle plus tard. Celle de 1905 organise les rapports de l'État et des cultes."
         ],
         correctIndex: 0,
         answer: "Elle assure la liberté de conscience, garantit le libre exercice des cultes et ne reconnaît, ne salarie ni ne subventionne aucun culte",
@@ -2874,6 +3120,12 @@
           "La Charte de la laïcité à l'École de 2013, affichée dans tous les établissements publics",
           "L'article L. 141-5-1 du Code de l'éducation, issu de la loi du 15 mars 2004"
         ],
+        explanations: [
+          "",
+          "La loi de 1905 est fondatrice, mais c'est une loi ordinaire : elle n'a jamais reçu valeur constitutionnelle par son adoption.",
+          "La Charte est un texte pédagogique diffusé par circulaire : elle rappelle le principe, elle ne lui donne pas sa valeur.",
+          "Un article du Code de l'éducation issu d'une loi a valeur législative. Cherchez plus haut dans la hiérarchie des normes."
+        ],
         correctIndex: 0,
         answer: "L'article 1er de la Constitution de 1958, selon lequel la France est une République laïque",
         hint1: "Seul l'un de ces textes se situe au sommet de la hiérarchie des normes.",
@@ -2891,6 +3143,12 @@
           "Oui : l'obligation de neutralité ne concerne que les professeurs devant leurs élèves, pendant les heures de cours",
           "Oui, à condition que le signe soit discret, comme pour les élèves, puisqu'elle n'exerce aucune mission d'enseignement",
           "Oui : seuls les fonctionnaires titulaires sont tenus à la neutralité, pas les agents contractuels comme les assistants d'éducation recrutés par l'établissement"
+        ],
+        explanations: [
+          "",
+          "Le Conseil d'État a répondu à cette question en 2000, justement à propos d'une surveillante : enseigner n'est pas le critère.",
+          "L'autorisation des signes discrets concerne les élèves. Pour un agent, la discrétion du signe ne change rien.",
+          "Le statut, titulaire ou contractuel, n'est pas le critère : c'est la participation au service public qui compte."
         ],
         correctIndex: 0,
         answer: "Non : tout agent du service public de l'enseignement est tenu à la neutralité religieuse dans ses fonctions, qu'il enseigne ou non",
@@ -2910,6 +3168,12 @@
           "Le professeur doit interrompre l'élève et le sanctionner pour avoir parlé de religion, sujet interdit pendant un cours dans une école publique laïque",
           "Les élèves peuvent tout dire, y compris faire pression sur leurs camarades, puisqu'ils ne sont pas des agents publics"
         ],
+        explanations: [
+          "",
+          "Vous appliquez à des usagers une obligation des agents. Les élèves disposent d'une liberté d'expression, encadrée mais réelle.",
+          "La religion n'est pas un sujet interdit en classe. Sanctionner une conviction exprimée calmement porterait atteinte à une liberté de l'élève.",
+          "N'être pas agent public ne donne pas tous les droits : le prosélytisme et les pressions sur les camarades sont interdits à l'école."
+        ],
         correctIndex: 0,
         answer: "Les élèves ne sont pas tenus à la neutralité : leur liberté de conscience est protégée, dans les limites de la loi de 2004 et du respect d'autrui",
         hint1: "La neutralité est une obligation de ceux qui font fonctionner le service, pas de ceux qui l'utilisent.",
@@ -2928,6 +3192,12 @@
           "Garantir à chaque élève l'obtention d'un diplôme",
           "Transmettre à chaque élève les valeurs religieuses de sa famille"
         ],
+        explanations: [
+          "",
+          "Cet objectif ne concerne qu'une petite partie des élèves. L'article parle d'une mission pour tous, qui touche à la vie en commun.",
+          "Le Code parle d'égalité des chances, mais ne garantit pas un diplôme à chacun. La mission première citée touche à la formation du citoyen.",
+          "L'école publique est laïque : l'éducation religieuse relève des familles. Quelles valeurs, communes à tous, l'école a-t-elle à transmettre ?"
+        ],
         correctIndex: 0,
         answer: "Faire partager aux élèves les valeurs de la République",
         hint1: "C'est aussi l'intitulé de la première compétence du référentiel de 2013.",
@@ -2945,6 +3215,12 @@
           "C'est un simple manquement au règlement intérieur, sanctionné uniquement par l'établissement",
           "C'est une contravention, sans conséquence pénale lourde",
           "Il n'est puni que si l'auteur est majeur"
+        ],
+        explanations: [
+          "",
+          "La sanction interne reste possible, mais la loi de 2022 est allée plus loin : elle a modifié un code qui s'applique aussi hors de l'établissement.",
+          "La peine encourue va jusqu'à l'emprisonnement, qu'une contravention ne permet pas. À quelle catégorie d'infractions cela correspond-il ?",
+          "Un auteur mineur peut aussi répondre de ses actes, selon les règles propres à la justice des mineurs."
         ],
         correctIndex: 0,
         answer: "C'est un délit spécifique prévu par le Code pénal",
@@ -2965,6 +3241,12 @@
           "Engager aussitôt devant la classe un débat pour démontrer à l'élève, preuves à l'appui, que sa croyance est fausse",
           "Ignorer la remarque et laisser l'élève ne rien faire pendant la séance, pour ne pas créer de tension dans la classe"
         ],
+        explanations: [
+          "",
+          "Cet aménagement laisserait une conviction décider du contenu enseigné, ce que l'article 12 de la Charte de la laïcité exclut.",
+          "Juger une croyance n'est pas le rôle du professeur, tenu à la neutralité, et ce débat humilierait l'élève devant la classe.",
+          "Le silence laisse croire que le refus est admis, alors que l'élève est tenu de faire le travail demandé."
+        ],
         correctIndex: 0,
         answer: "Rappeler qu'une conviction ne permet pas de contester le programme, distinguer savoir et croyance, et faire faire l'exercice",
         hint1: "Se demander si une conviction permet d'être dispensé d'un contenu du programme, tout en distinguant savoir et croyance.",
@@ -2982,6 +3264,12 @@
           "Accepter de changer l'élève de groupe pour préserver le calme de la classe, puis en reparler avec lui en fin d'heure",
           "Laisser l'élève travailler seul pour cette séance, sans autre suite, pour éviter d'en faire une affaire devant toute la classe",
           "Exclure immédiatement l'élève du cours et l'envoyer chez le chef d'établissement, sans explication devant la classe"
+        ],
+        explanations: [
+          "",
+          "Déplacer l'élève donne raison au refus et fait porter à la camarade le poids d'une discrimination.",
+          "Sans suite, le refus devient une solution acceptée. Qui, dans la classe et dans l'établissement, doit savoir que ce propos n'est pas admis ?",
+          "Une exclusion sans un mot laisse la classe sans repère : rien n'est dit du principe en jeu, ni à l'élève visée."
         ],
         correctIndex: 0,
         answer: "Maintenir le groupe, rappeler que l'égalité filles-garçons s'impose à tous, protéger l'élève visée, puis informer le CPE",
@@ -3001,6 +3289,12 @@
           "Interpeller dès le lendemain les élèves soupçonnés devant toute la classe, pour que les messages cessent aussitôt",
           "Lui conseiller de bloquer les comptes concernés et de garder des captures, puis attendre de voir si cela continue avant d'alerter"
         ],
+        explanations: [
+          "",
+          "Garder le silence laisserait l'élève seule face aux messages, sans aucune mesure de protection. Comment lui répondre sans trahir sa confiance ?",
+          "Interpeller les élèves en public l'expose à des représailles et complique la suite. Ce n'est pas au professeur d'enquêter.",
+          "Les captures sont utiles, mais attendre prolonge le harcèlement : les messages arrivent chaque soir."
+        ],
         correctIndex: 0,
         answer: "L'écouter, lui expliquer qu'on ne peut pas promettre le secret pour la protéger, et informer sans délai le CPE et la direction",
         hint1: "Promettre le secret, c'est rester seul avec une situation qui relève d'un délit.",
@@ -3018,6 +3312,12 @@
           "Ne rien dire pour ne pas donner d'importance à ce qui n'est qu'une plaisanterie entre adolescents, dont la classe a d'ailleurs ri",
           "Demander à l'élève insulté de répondre lui-même pour régler le conflit, puis reprendre l'exercice sans autre suite",
           "Porter plainte personnellement au commissariat le soir même, sans en parler à l'établissement pour ne pas l'impliquer"
+        ],
+        explanations: [
+          "",
+          "Le rire de la classe n'excuse pas le propos : une injure visant l'orientation sexuelle est une infraction, et le silence la banalise.",
+          "Laisser la victime se défendre seule lui fait porter le problème. C'est à l'adulte d'intervenir.",
+          "Agir seul, en dehors de l'établissement, laisse de côté la réaction immédiate en classe et la suite éducative."
         ],
         correctIndex: 0,
         answer: "Faire cesser les propos, rappeler que l'injure discriminatoire est interdite, protéger l'élève visé et informer le CPE",
@@ -3037,6 +3337,12 @@
           "Annuler le devoir pour toute la classe, puisqu'on ne peut plus garantir l'égalité entre les élèves",
           "Faire comme si de rien n'était pour ne pas perturber les autres élèves, et mettre ensuite zéro à la copie"
         ],
+        explanations: [
+          "",
+          "Lire le contenu du téléphone porte atteinte à la vie privée de l'élève, et l'exposer devant la classe est une humiliation.",
+          "Ce serait une punition collective, alors qu'un seul élève est en cause. Comment traiter son cas sans pénaliser les autres ?",
+          "Ne rien dire laisse la fraude se poursuivre, et un zéro mis après coup, sans faits consignés ni échange, sera difficile à justifier."
+        ],
         correctIndex: 0,
         answer: "Faire cesser la fraude sans éclat, noter les faits, informer le CPE et la direction et appliquer le règlement intérieur",
         hint1: "Fermeté sur les faits, discrétion dans la forme, et pas de décision prise seul.",
@@ -3054,6 +3360,12 @@
           "Exclure l'élève définitivement de son cours de sa propre autorité, pour faire respecter la loi sans attendre la direction",
           "Ne rien dire, car la loi de 2004 ne s'applique qu'aux écoles et aux collèges, et non aux élèves de lycée",
           "Demander à l'élève de retirer le signe sur-le-champ, et le lui retirer soi-même si elle refuse d'obtempérer"
+        ],
+        explanations: [
+          "",
+          "Un professeur ne peut pas exclure définitivement un élève de sa propre autorité : quelle étape la loi impose-t-elle avant toute procédure ?",
+          "La loi de 2004 vise les écoles, les collèges et aussi les lycées publics.",
+          "Toucher à la tenue d'une élève est une atteinte à sa personne. Le professeur énonce une règle, il ne l'impose pas par la force."
         ],
         correctIndex: 0,
         answer: "Rappeler la règle avec calme, sans débat sur les croyances, et informer le chef d'établissement, qui organise le dialogue préalable",
@@ -3073,6 +3385,12 @@
           "Le PAP ne s'applique qu'aux examens nationaux, et non aux devoirs surveillés organisés en classe",
           "Le PAP ne peut être appliqué en devoir que si toute la classe bénéficie des mêmes aménagements, par souci d'égalité entre élèves"
         ],
+        explanations: [
+          "",
+          "Le PAP est prévu par le Code de l'éducation et mis en place après avis médical : ce n'est pas un simple conseil laissé au choix de chacun.",
+          "C'est l'inverse : le PAP organise la classe au quotidien, devoirs compris, tandis que les examens suivent une procédure distincte.",
+          "Donner la même chose à tous ne supprime pas la difficulté de l'élève concerné : l'aménagement compense un trouble, il ne crée pas un avantage."
+        ],
         correctIndex: 0,
         answer: "Les aménagements du PAP s'imposent à l'enseignant, qui les applique sans les commenter : l'équité n'est pas l'uniformité",
         hint1: "Un document qui définit des aménagements pour un élève est-il une simple suggestion ? Penser aussi à la discrétion vis-à-vis de la classe.",
@@ -3090,6 +3408,12 @@
           "Le tiers temps prévu dans le PAP s'applique automatiquement au brevet, sans aucune démarche de la famille auprès de l'établissement",
           "Le professeur de mathématiques peut lui accorder lui-même le tiers temps le jour de l'épreuve, puisqu'il connaît les besoins de l'élève",
           "Aucun aménagement n'est possible aux examens nationaux, afin de garantir une stricte égalité de traitement entre tous les candidats"
+        ],
+        explanations: [
+          "",
+          "Le PAP vaut pour la classe. Les examens suivent une procédure propre, avec un calendrier à respecter.",
+          "Un professeur ne décide pas des conditions d'un examen national, même s'il connaît bien l'élève. À qui la famille doit-elle s'adresser ?",
+          "Compenser un trouble ne rompt pas l'égalité : le Code de l'éducation prévoit des aménagements d'épreuves, dont une majoration du temps."
         ],
         correctIndex: 0,
         answer: "Rien n'est automatique : la famille dépose une demande, instruite après avis d'un médecin désigné par la CDAPH",
@@ -3110,6 +3434,12 @@
           "Modifier la note de l'élève pour apaiser la situation, puis demander au parent de retirer ses messages",
           "Ne rien faire : un fonctionnaire ne peut pas être protégé par son administration contre les propos d'un usager, même menaçants ou injurieux"
         ],
+        explanations: [
+          "",
+          "Répondre en ligne alimente le conflit et risque de dévoiler des informations sur l'élève, couvertes par la discrétion professionnelle.",
+          "Changer une note sous la pression fausserait l'évaluation et encouragerait d'autres pressions.",
+          "L'administration a au contraire le devoir de protéger un agent attaqué en raison de ses fonctions. Comment la solliciter ?"
+        ],
         correctIndex: 0,
         answer: "Informer le chef d'établissement, conserver des captures et demander par écrit la protection fonctionnelle à son administration",
         hint1: "Trois réflexes : ne pas répondre soi-même, garder une trace, et chercher ce que le statut prévoit quand un agent est attaqué en raison de ses fonctions.",
@@ -3127,6 +3457,12 @@
           "Relever la note pour éviter le conflit, en demandant au père de ne pas en parler aux autres parents",
           "Refuser toute explication : l'évaluation relève de la seule liberté pédagogique et ne regarde pas les parents",
           "Comparer devant le parent la copie de son fils avec celles d'autres élèves nommément désignés, pour objectiver la note"
+        ],
+        explanations: [
+          "",
+          "Une note modifiée sous la pression perd son sens, et le faire en secret serait injuste pour les autres élèves.",
+          "L'évaluation relève bien du professeur, mais coopérer avec les parents fait partie du métier : ils peuvent demander des explications.",
+          "Montrer les copies d'autres élèves, nommés, manque à la discrétion professionnelle. Sur quel document s'appuyer alors ?"
         ],
         correctIndex: 0,
         answer: "Rester calme, écouter, expliquer les critères à partir de la copie, et interrompre l'échange s'il devient agressif",
@@ -3146,6 +3482,12 @@
           "Lui proposer de rencontrer directement la famille de l'autre élève à la sortie du collège",
           "Refuser de lui parler de l'incident, qui ne concerne que l'établissement et l'élève sanctionné"
         ],
+        explanations: [
+          "",
+          "Être le parent de la victime n'ouvre pas de droit sur la situation disciplinaire d'un autre élève, couverte par la discrétion professionnelle.",
+          "Organiser une rencontre hors de l'établissement peut tourner à l'affrontement, et révèle en outre l'identité de l'autre famille.",
+          "Ce parent est directement concerné, puisque son fils a été bousculé. Que peut-on lui dire sans parler de l'autre élève ?"
+        ],
         correctIndex: 0,
         answer: "L'assurer que l'établissement prend la situation en charge, sans rien dire de l'autre élève, et l'orienter vers le CPE",
         hint1: "La famille de la victime a droit à une réponse, pas aux informations concernant un autre mineur.",
@@ -3163,6 +3505,12 @@
           "Accepter la demande : le parent qui a la résidence de l'enfant décide seul des informations transmises à l'autre",
           "Ne plus transmettre d'informations à aucun des deux parents, pour rester neutre dans le conflit familial",
           "Demander à l'élève lequel de ses parents il préfère voir informé, puisque la décision le concerne d'abord"
+        ],
+        explanations: [
+          "",
+          "La résidence de l'enfant ne retire rien à l'autorité de l'autre parent, et l'énoncé précise qu'aucune décision de justice ne la limite.",
+          "Rester neutre dans un conflit ne consiste pas à priver les deux parents d'informations auxquelles ils ont droit.",
+          "Demander à l'enfant de choisir le place au cœur du conflit, et l'information des parents ne dépend pas de sa préférence."
         ],
         correctIndex: 0,
         answer: "Sauf décision de justice contraire, chaque parent titulaire de l'autorité parentale doit être informé",
@@ -3182,6 +3530,12 @@
           "Donner son numéro aux seuls parents qu'il connaît déjà, en leur demandant de ne pas le diffuser",
           "Rejoindre le groupe de messagerie pour répondre aux questions des parents sur les notes, les devoirs et le travail en classe des élèves"
         ],
+        explanations: [
+          "",
+          "La coopération avec les familles est attendue, mais le référentiel ne demande pas de donner ses coordonnées privées. Par quels moyens échanger ?",
+          "Certaines familles auraient alors un accès privilégié au professeur, et rien n'empêche le numéro de circuler.",
+          "Dans un groupe privé, les échanges sont hors cadre et mêlent la situation de plusieurs élèves : y parler de notes manquerait à la discrétion."
+        ],
         correctIndex: 0,
         answer: "Décliner poliment et passer par les canaux de l'établissement, qui assurent l'égalité entre familles et protègent l'enseignant",
         hint1: "Coopérer avec les parents passe par des canaux qui traitent toutes les familles de la même façon.",
@@ -3199,6 +3553,12 @@
           "Laisser faire : un parent n'est pas un agent public et peut dire ce qu'il veut aux élèves, même pendant une sortie scolaire",
           "Annuler la suite de la visite et ramener immédiatement tous les élèves au collège, sans autre explication",
           "Répondre devant les élèves en présentant à son tour ses propres convictions, pour équilibrer les points de vue"
+        ],
+        explanations: [
+          "",
+          "Un parent n'est pas soumis à la neutralité des agents, mais il ne peut pas pour autant chercher à convaincre des élèves confiés à l'École.",
+          "Supprimer la visite pénalise tous les élèves et laisse l'incident sans explication ni suite. Quel comportement faut-il traiter ?",
+          "Exposer ses propres convictions ajouterait un second manquement : le professeur, lui, est tenu à la neutralité."
         ],
         correctIndex: 0,
         answer: "Faire cesser ce comportement, protéger la liberté de conscience des élèves et en rendre compte au chef d'établissement",
@@ -3219,6 +3579,12 @@
           "Attendre d'avoir des preuves supplémentaires, par exemple de nouvelles marques, avant d'en parler à quiconque",
           "Ne rien faire soi-même : la protection de l'enfance est l'affaire exclusive de l'infirmière et de l'assistante sociale de l'établissement"
         ],
+        explanations: [
+          "",
+          "Prévenir les parents peut mettre l'enfant en danger et faire pression sur sa parole. Vérifier les faits n'est pas le rôle du professeur.",
+          "Attendre de nouvelles marques, c'est laisser l'enfant subir de nouveaux coups. Un risque suffit : la preuve n'est pas à votre charge.",
+          "L'infirmière et l'assistante sociale sont des appuis essentiels, mais c'est à vous que l'élève a parlé : que faites-vous de ses propos ?"
+        ],
         correctIndex: 0,
         answer: "Recueillir sa parole sans insister, ne pas promettre le secret, alerter sans délai la direction et les personnels sociaux et de santé",
         hint1: "Se demander à qui revient l'enquête, et quel circuit existe pour un mineur en danger.",
@@ -3236,6 +3602,12 @@
           "Lui conseiller de dormir chez une amie ce soir et en reparler avec elle le lendemain, au calme",
           "Rédiger une information préoccupante dans la semaine et laisser l'élève rentrer chez elle comme prévu ce soir",
           "Prévenir la famille que l'élève a fait des révélations, pour qu'elle puisse donner sa version des faits"
+        ],
+        explanations: [
+          "",
+          "Une nuit chez une amie ne la protège pas et retarde l'alerte. Le danger est immédiat : qui doit être prévenu dès maintenant ?",
+          "L'élève a peur de rentrer ce soir même : une démarche étalée sur la semaine arriverait trop tard.",
+          "L'auteur des violences vit au foyer : prévenir la famille peut mettre l'élève davantage en danger."
         ],
         correctIndex: 0,
         answer: "Ne pas la laisser repartir seule et alerter aussitôt le chef d'établissement : le procureur de la République est avisé directement",
@@ -3255,6 +3627,12 @@
           "Il doit d'abord mener sa propre enquête auprès des élèves et des familles pour vérifier les faits",
           "Il ne doit signaler que les crimes, jamais les délits, et seulement s'il en a été le témoin direct"
         ],
+        explanations: [
+          "",
+          "L'obligation vise tout fonctionnaire qui a connaissance des faits dans ses fonctions : elle est personnelle, même si la direction est associée.",
+          "Enquêter n'appartient pas au professeur : cela retarde l'alerte et peut gêner la procédure.",
+          "Le texte vise aussi les délits, et il suffit d'avoir eu connaissance des faits dans ses fonctions, sans en être témoin."
+        ],
         correctIndex: 0,
         answer: "Il doit en aviser sans délai le procureur de la République (article 40 du Code de procédure pénale), en lien avec la direction",
         hint1: "Regarder à qui s'impose l'obligation d'aviser le procureur : le texte vise-t-il seulement le chef d'établissement ?",
@@ -3272,6 +3650,12 @@
           "Oui : l'avis de 1989 reste la règle applicable aux élèves, la loi de 2004 n'ayant visé que les seuls agents publics",
           "Oui, mais seulement au lycée, la loi de 2004 ne visant que les écoles et les collèges publics",
           "Non, car l'avis de 1989 interdisait déjà tout signe religieux aux élèves, discret ou non"
+        ],
+        explanations: [
+          "",
+          "La loi de 2004 porte précisément sur les élèves. Un avis antérieur peut-il l'emporter sur une loi votée ensuite ?",
+          "La loi de 2004 vise les écoles, les collèges et aussi les lycées publics : aucune exception n'est prévue pour les lycéens.",
+          "L'avis de 1989 était au contraire souple : il n'interdisait pas tout signe religieux aux élèves. Qu'est-ce qui a changé depuis ?"
         ],
         correctIndex: 0,
         answer: "Non : cet avis, qui tolérait les signes sans prosélytisme ni trouble, est dépassé par la loi du 15 mars 2004",
@@ -3291,6 +3675,12 @@
           "Refuser de répondre à la question tant qu'il n'a pas le texte exact sous les yeux",
           "Réciter le référentiel de compétences en entier pour compenser cet oubli devant le jury"
         ],
+        explanations: [
+          "",
+          "Une référence inventée se vérifie en un instant et ruine la confiance du jury. Que pouvez-vous dire d'exact sans ce numéro ?",
+          "Refuser de répondre prive le jury de l'essentiel : votre compréhension du cadre et votre raisonnement.",
+          "Une récitation ne répond pas à la question posée. Le jury évalue un raisonnement sur la situation."
+        ],
         correctIndex: 0,
         answer: "Nommer le principe et le texte sans inventer de numéro, et raisonner à partir de la situation",
         hint1: "Une référence fausse coûte plus cher qu'une référence générale exacte.",
@@ -3308,6 +3698,12 @@
           "1 heure de préparation puis 1 heure d'exposé sur une leçon de mathématiques tirée au sort, suivie d'un échange",
           "Un questionnaire écrit sur les textes réglementaires, noté sur 20, de coefficient 1 et non éliminatoire",
           "Une épreuve de 35 minutes consacrée uniquement à la motivation et au parcours du candidat, sans mise en situation"
+        ],
+        explanations: [
+          "",
+          "Vous décrivez une épreuve de leçon. L'entretien ne comporte pas d'exposé de mathématiques.",
+          "L'entretien est une épreuve orale. Cherchez aussi son coefficient et ce que devient un candidat noté $0$.",
+          "La durée est juste, mais il manque une partie entière de l'épreuve, plus longue que l'échange sur la motivation."
         ],
         correctIndex: 0,
         answer: "35 minutes sans préparation, coefficient 3, note 0 éliminatoire : 15 minutes sur la motivation, puis 20 minutes de mises en situation",
@@ -3327,6 +3723,12 @@
           "Exclusivement l'histoire du système éducatif français et de ses grandes réformes depuis le XIXe siècle",
           "Un commentaire de copie d'élève, sans lien avec les valeurs de la République ni avec la vie scolaire"
         ],
+        explanations: [
+          "",
+          "L'entretien n'est pas un exposé de mathématiques : après la motivation, il évalue la manière de se situer dans le métier et l'institution.",
+          "L'histoire du système éducatif peut nourrir une réponse, mais l'entretien ne s'y limite pas : il porte surtout sur le métier d'aujourd'hui.",
+          "L'entretien ne porte pas sur une copie, et il ne laisse pas de côté ce que l'École attend d'un agent public."
+        ],
         correctIndex: 0,
         answer: "Valeurs de la République, service public, projection dans le métier, transition écologique, épanouissement de l'élève",
         hint1: "La première partie (motivation et parcours) est commune aux deux concours ; la seconde diffère.",
@@ -3344,6 +3746,12 @@
           "Réciter les quatorze compétences du référentiel de 2013 dans l'ordre, pour montrer sa préparation",
           "Mettre en avant la sécurité de l'emploi et la durée des vacances, en toute franchise",
           "Répondre que l'on aime les mathématiques depuis toujours, sans évoquer les élèves"
+        ],
+        explanations: [
+          "",
+          "Réciter le référentiel montre un travail de mémoire, pas une motivation : où est votre expérience dans cette réponse ?",
+          "La franchise n'est pas en cause, mais cette réponse ne dit rien du métier ni des élèves.",
+          "Le goût des mathématiques est un bon point de départ, mais enseigner, c'est s'adresser à des élèves : que voulez-vous leur apporter ?"
         ],
         correctIndex: 0,
         answer: "Relier son parcours à une conception argumentée du métier, illustrée par un exemple concret vécu",
@@ -3363,6 +3771,12 @@
           "Il a été créé par la loi du 15 mars 2004, en même temps que l'interdiction des signes ostensibles",
           "Il interdit au fonctionnaire toute opinion politique, même exprimée en privé, sous peine de sanction"
         ],
+        explanations: [
+          "",
+          "La Constitution ne contient pas d'article de ce genre, et le Code général de la fonction publique ne nomme pas ce devoir : qui l'a donc dégagé, au fil des litiges ?",
+          "La loi du 15 mars 2004 concerne les signes portés par les élèves, pas l'expression publique des fonctionnaires.",
+          "La liberté d'opinion est garantie aux fonctionnaires. C'est l'expression publique qui demande de la mesure, pas les idées."
+        ],
         correctIndex: 0,
         answer: "Il vient de la jurisprudence administrative, qui encadre l'expression publique de l'agent selon ses fonctions et les circonstances",
         hint1: "Distinguer neutralité (en service, écrite dans le statut) et réserve (expression publique, d'origine jurisprudentielle).",
@@ -3380,6 +3794,12 @@
           "Faire sortir tous les élèves dans la cour, comme pour une alarme incendie, et procéder à l'appel",
           "Continuer le cours en attendant de savoir par la direction s'il s'agit d'un simple exercice",
           "Laisser chaque élève appeler sa famille pour la rassurer avant de décider quoi faire"
+        ],
+        explanations: [
+          "",
+          "Sortir est le réflexe de l'alarme incendie. Un autre signal annonce un autre danger : la cour peut être l'endroit le plus exposé.",
+          "Attendre une confirmation fait perdre les premières minutes. On réagit toujours comme si l'alerte était réelle.",
+          "La première décision revient au professeur, responsable de la classe : ces appels retardent la mise à l'abri."
         ],
         correctIndex: 0,
         answer: "Appliquer aussitôt les consignes du plan particulier de mise en sûreté, travaillées en exercice, et rassurer les élèves",
@@ -3400,6 +3820,12 @@
           "Maintenir qu'une transmission s'impose et, faute de décision rapide, la faire vous-même, avec l'appui de l'assistante sociale, en en informant la principale",
           "Attendre de nouveaux éléments, car sans marques visibles ni preuve écrite aucune transmission ne peut être engagée par un professeur"
         ],
+        explanations: [
+          "L'obéissance hiérarchique ne fait pas disparaître vos obligations envers un mineur en danger : elles vous incombent aussi personnellement.",
+          "Appeler le père mis en cause peut exposer l'élève. Recueillir sa version n'est pas votre rôle.",
+          "",
+          "La loi ne demande ni marques ni preuve écrite : un danger, ou un risque de danger, suffit. Établir les faits revient à d'autres."
+        ],
         correctIndex: 2,
         answer: "Maintenir qu'une transmission s'impose et, faute de décision rapide, la faire vous-même, avec l'appui de l'assistante sociale, en en informant la principale",
         hint1: "Se demander si l'obéissance hiérarchique peut suspendre une obligation que la loi attache à chaque agent, et ce que produirait un appel au père.",
@@ -3417,6 +3843,12 @@
           "Promettre un anonymat total, puis attendre que le camarade sorte l'objet afin de pouvoir signaler un fait que vous auriez vous-même constaté en classe",
           "Fouiller discrètement le sac du camarade à l'intercours, afin de ne pas déranger la direction pour une information qui reste encore à vérifier",
           "Exiger du témoin un écrit signé avant toute démarche, car aucune alerte ne peut être donnée sur la base d'une parole rapportée de manière orale"
+        ],
+        explanations: [
+          "",
+          "L'anonymat total ne peut pas être promis, et attendre que l'objet soit sorti laisse le danger en place.",
+          "Un professeur ne fouille pas le sac d'un élève, et une arme possible ne se traite pas seul. Qui décide des mesures à prendre ?",
+          "Une information orale suffit pour alerter. Exiger un écrit signé risque de faire taire un témoin déjà inquiet."
         ],
         correctIndex: 0,
         answer: "Alerter sans délai le chef d'établissement et réserver le nom du témoin à ceux qui doivent le connaître, en expliquant à l'élève ce que vous allez faire et pourquoi",
@@ -3436,6 +3868,12 @@
           "Il a raison pour la classe, mais le propos pouvait être condamné à la fin de l'heure, lors d'un échange individuel et discret avec l'élève concerné",
           "Il a tort, car la neutralité ne s'applique qu'aux convictions religieuses et laisse le professeur libre d'exprimer devant ses élèves ses opinions politiques personnelles"
         ],
+        explanations: [
+          "Taire ses opinions n'est pas s'abstenir de tout jugement : le rejet des discriminations n'est pas une opinion parmi d'autres.",
+          "",
+          "Différer la réaction laisserait croire à la classe, et au camarade visé, que le propos est acceptable.",
+          "La neutralité couvre aussi les opinions politiques du professeur. Sur quoi repose alors votre condamnation du propos, si ce n'est pas sur une opinion ?"
+        ],
         correctIndex: 1,
         answer: "La neutralité interdit de manifester ses opinions, pas de défendre les valeurs de la République : rappeler le respect et l'égalité relève de la mission de l'École",
         hint1: "Distinguer une opinion personnelle, sur laquelle le professeur doit se taire, d'une valeur que l'École a pour mission de faire partager.",
@@ -3453,6 +3891,12 @@
           "Ne rien faire par loyauté entre collègues, puisque la neutralité d'un agent ne concerne que l'administration et l'agent lui-même",
           "Répondre aux élèves que ce signe est toléré s'il reste discret, car seule la loi de 2004 règle cette question dans les établissements",
           "Répondre sobrement aux élèves, éviter toute interpellation publique et saisir le chef d'établissement, compétent, après un éventuel échange privé avec le collègue"
+        ],
+        explanations: [
+          "Un rappel public humilierait le collègue, et vous n'avez pas d'autorité sur lui. Qui est compétent pour traiter ce manquement ?",
+          "La loyauté ne couvre pas un manquement que des élèves ont remarqué : la situation touche le service public, pas seulement l'agent.",
+          "La loi de 2004 concerne les élèves. Pour un agent public, même un signe discret est exclu en service.",
+          ""
         ],
         correctIndex: 3,
         answer: "Répondre sobrement aux élèves, éviter toute interpellation publique et saisir le chef d'établissement, compétent, après un éventuel échange privé avec le collègue",
@@ -3472,6 +3916,12 @@
           "Transmettre comme pour tout élève au CPE et à la direction, sans traitement de faveur, et ne pas livrer à la collègue le détail du signalement",
           "Renoncer à intervenir et demander à un autre professeur de s'en charger, puisque ce lien personnel vous interdit légalement d'en connaître"
         ],
+        explanations: [
+          "La confiance envers une collègue ne remplace pas la protection de l'élève : accorderiez-vous ce délai à une autre famille ?",
+          "Taire un nom fausserait le signalement et priverait l'équipe d'une information utile. L'impartialité vaut aussi entre collègues.",
+          "",
+          "Un lien personnel ne vous interdit pas d'alerter. L'élève s'est adressée à vous : renoncer retarderait sa protection."
+        ],
         correctIndex: 2,
         answer: "Transmettre comme pour tout élève au CPE et à la direction, sans traitement de faveur, et ne pas livrer à la collègue le détail du signalement",
         hint1: "La procédure change-t-elle selon l'identité de l'auteur présumé ? Se demander aussi ce que la collègue peut apprendre, et par qui.",
@@ -3489,6 +3939,12 @@
           "Transmettre les faits au CPE et à la direction en signalant ce risque, pour organiser sa protection sans révéler son orientation à sa famille sans son accord",
           "Traiter le problème en classe en exposant la situation de l'élève, pour que ses camarades mesurent la gravité de ce qu'ils lui font subir depuis plusieurs semaines",
           "Ne rien transmettre à l'établissement puisqu'elle redoute les conséquences, et lui conseiller de changer de groupe de travail ou de place"
+        ],
+        explanations: [
+          "Cet appel révélerait à ses parents ce qu'elle redoute de leur voir apprendre. L'autorité parentale n'efface pas la vie privée de l'élève.",
+          "",
+          "Exposer sa situation à la classe porterait atteinte à sa vie privée et pourrait aggraver les insultes.",
+          "Elle accepte que l'établissement intervienne : se taire la laisserait seule. Quelle précaution prendre en alertant ?"
         ],
         correctIndex: 1,
         answer: "Transmettre les faits au CPE et à la direction en signalant ce risque, pour organiser sa protection sans révéler son orientation à sa famille sans son accord",
@@ -3508,6 +3964,12 @@
           "Envoyer un élève chercher les affaires du camarade, puis laisser ses parents décider par téléphone de la suite à donner",
           "Rester près de lui, le mettre en sécurité, appeler ou faire appeler les secours, et envoyer deux élèves prévenir la vie scolaire ou l'infirmerie"
         ],
+        explanations: [
+          "Déplacer une personne inconsciente peut aggraver son état, et la classe resterait sans adulte.",
+          "Attendre fait perdre un temps décisif. Surveiller la classe n'empêche pas d'alerter : de qui pouvez-vous vous aider ?",
+          "Les parents ne peuvent pas évaluer une urgence à distance. Qui faut-il joindre d'abord ?",
+          ""
+        ],
         correctIndex: 3,
         answer: "Rester près de lui, le mettre en sécurité, appeler ou faire appeler les secours, et envoyer deux élèves prévenir la vie scolaire ou l'infirmerie",
         hint1: "Deux devoirs entrent en conflit : secourir un élève et surveiller les autres. Quelle organisation permet de ne renoncer à aucun des deux ?",
@@ -3526,6 +3988,12 @@
           "Vous êtes libre d'écrire ce que vous voulez hors service, et pouvez la distribuer en classe puisqu'une réforme scolaire ne relève ni de la politique ni de la religion",
           "La tribune n'est licite qu'à la condition d'obtenir au préalable l'accord écrit du chef d'établissement et de l'inspecteur chargé de votre discipline"
         ],
+        explanations: [
+          "",
+          "L'obéissance porte sur l'exécution du service, pas sur les idées : la liberté d'opinion des agents publics est garantie.",
+          "Hors service, l'expression garde des limites. Et devant les élèves, une réforme scolaire est bien un sujet d'opinion : que vous impose la neutralité ?",
+          "Aucune autorisation préalable n'est prévue par les textes. La limite porte sur le ton et le contenu, que l'agent apprécie lui-même."
+        ],
         correctIndex: 0,
         answer: "Hors service, l'expression reste possible avec la mesure du devoir de réserve et sans divulgation professionnelle, mais rien devant les élèves",
         hint1: "Séparer deux lieux : l'expression hors service, avec sa limite d'origine jurisprudentielle, et la salle de classe, où une autre obligation s'applique.",
@@ -3543,6 +4011,12 @@
           "Décrire des étapes réalistes : la formation avec un tuteur, des besoins de formation précis, une place dans l'équipe et un projet pour ses élèves",
           "Affirmer que ses expériences de soutien scolaire suffisent à maîtriser le métier, de sorte que la formation après le concours sera une simple formalité",
           "Éviter de se projeter, car le jury évalue surtout la connaissance des textes, et ramener vite l'échange vers la laïcité étudiée en préparation"
+        ],
+        explanations: [
+          "Ce projet parle de votre carrière, pas de vos futurs élèves ni de vos premiers postes. Que comptez-vous apprendre la première année ?",
+          "",
+          "Le soutien scolaire est une expérience utile, mais prétendre n'avoir rien à apprendre inquiète le jury. Quels sont vos besoins de formation ?",
+          "La projection dans le métier est justement un thème de l'entretien : l'esquiver laisse la question sans réponse."
         ],
         correctIndex: 1,
         answer: "Décrire des étapes réalistes : la formation avec un tuteur, des besoins de formation précis, une place dans l'équipe et un projet pour ses élèves",

@@ -21,7 +21,7 @@ return this.makeMcq(C, 1, 'Mesure de Lebesgue d\'une réunion d\'intervalles',
 'Utiliser la mesure des intervalles et la nullité des parties dénombrables',
 `Calculer la mesure de Lebesgue de $A = ${brk()}${s1} ; ${e1}${brk2()} \\cup ${brk()}${s2} ; ${e2}${brk2()} \\cup ${extra}$.`,
 `$\\lambda(A) = ${ans}$`,
-[(e1 - s1) + (e2 - s2), ans + 5, ans + 1, inter > 0 ? ans - 1 : e2 - s1, '+\\infty'].map((v) => `$\\lambda(A) = ${v}$`),
+[[(e1 - s1) + (e2 - s2), 'Les deux longueurs ont été ajoutées, mais les intervalles se recouvrent : la partie commune est comptée deux fois.'], extra.includes('Q') ? [ans + 5, 'Les rationnels d\'un segment n\'ont pas la mesure du segment : ils forment une partie dénombrable.'] : [ans + 1, 'La troisième partie a été comptée pour une longueur $1$ : quelle est la mesure d\'une partie finie ou dénombrable ?'], inter > 0 ? [ans - inter, 'La partie commune aux deux intervalles a été retirée deux fois : elle doit être comptée une fois.'] : [e2 - s1, `C'est la longueur de $[${s1} ; ${e2}]$ : l'espace entre les deux intervalles ne fait pas partie de $A$.`], ['+\\infty', extra === '\\mathbb{N}' ? '$\\mathbb{N}$ est infini, mais dénombrable : quelle est la mesure d\'une réunion dénombrable de points ?' : '$A$ est une partie bornée de $\\mathbb{R}$ : sa mesure est donc finie.'], [e1 - s1, 'Seul le premier intervalle a été compté : le second apporte-t-il des points nouveaux ?']].map(([v, m]) => [`$\\lambda(A) = ${v}$`, m]),
 'Une partie dénombrable est de mesure nulle ; les bornes d\'un intervalle ne comptent pas.',
 inter > 0
 ? `Les deux intervalles se recouvrent entre $${lo}$ et $${hi}$ : utilise $\\lambda(I \\cup J) = \\lambda(I) + \\lambda(J) - \\lambda(I \\cap J)$.`
@@ -102,10 +102,10 @@ const al = this.randInt(1, 4), be = al + this.randInt(1, 4);
 const M = this.randInt(1, 3), Lg = M + this.randInt(1, 4);
 const left = al * M, right = Math.min(al * Lg, be * M);
 const T = (x, y) => `$\\int \\liminf f_n \\, d\\lambda = ${x}$ et $\\liminf \\int f_n \\, d\\lambda = ${y}$`;
-const cand = [[right, left], [left, left], [right, right], [0, right], [left, Math.max(al * Lg, be * M)], [al * Lg, be * M]]
+const cand = [[right, left, 'Les deux valeurs sont interverties : le lemme de Fatou donne $\\int \\liminf f_n \\le \\liminf \\int f_n$.'], [left, left, 'La première valeur est juste. Pour la seconde, calculer $\\int f_n$ pour $n$ pair, puis pour $n$ impair : l\'inégalité de Fatou peut être stricte.'], [right, right, `La seconde valeur est juste. Pour la première, regarder les points de $]${M} ; ${Lg}]$ : $f_n$ y est nulle une fois sur deux.`], [0, right, `La seconde valeur est juste, mais $\\liminf f_n$ n'est pas nulle : sur $[0 ; ${M}]$, $f_n$ alterne entre deux valeurs strictement positives.`], [left, Math.max(al * Lg, be * M), 'La première valeur est juste. La limite inférieure est la plus petite des valeurs prises une infinité de fois, pas la plus grande.'], [al * Lg, be * M, 'Ce sont les intégrales de $f_n$ pour $n$ pair et pour $n$ impair : aucune limite inférieure n\'a encore été prise.']]
 .filter(([x, y]) => !(x === left && y === right));
 const seen = new Set();
-const dist = cand.filter(([x, y]) => { const key = `${x}|${y}`; if (seen.has(key)) return false; seen.add(key); return true; }).map(([x, y]) => T(x, y));
+const dist = cand.filter(([x, y]) => { const key = `${x}|${y}`; if (seen.has(key)) return false; seen.add(key); return true; }).map(([x, y, msg]) => [T(x, y), msg]);
 return this.makeMcq(C, 4, 'Lemme de Fatou',
 'Comparer l\'intégrale de la limite inférieure et la limite inférieure des intégrales',
 `On pose $f_n = ${al === 1 ? '' : `${al}\\,`}\\mathbf{1}_{[0 ; ${Lg}]}$ si $n$ est pair et $f_n = ${be}\\,\\mathbf{1}_{[0 ; ${M}]}$ si $n$ est impair. Calculer $\\int_{\\mathbb{R}} \\liminf f_n \\, d\\lambda$ et $\\liminf \\int_{\\mathbb{R}} f_n \\, d\\lambda$.`,
@@ -122,19 +122,19 @@ let sol;
 let h2;
 if (fam === 0) {
 I = `\\int_0^{+\\infty} n \\sin\\left(\\frac{x}{n}\\right) ${ea} \\, dx`;
-ans = this.frac(1, a * a); wrong = [this.frac(1, a), '0', this.frac(2, a ** 3), '+\\infty', '1'];
+ans = this.frac(1, a * a); wrong = [[this.frac(1, a), `C'est l'intégrale de $${ea}$ seule : la limite de $n \\sin\\left(\\frac{x}{n}\\right)$ quand $n \\to +\\infty$, à $x$ fixé, a été oubliée.`], ['0', '$\\sin\\left(\\frac{x}{n}\\right)$ tend bien vers $0$, mais il est multiplié par $n$ : penser à $\\sin u \\sim u$ en $0$.'], [this.frac(2, a ** 3), `C'est l'intégrale de $x^2${ea}$ : revoir la limite de $n \\sin\\left(\\frac{x}{n}\\right)$ à $x$ fixé.`], ['+\\infty', '$n$ tend vers $+\\infty$, mais $\\sin\\left(\\frac{x}{n}\\right)$ tend vers $0$ : le produit reste majoré par $x$.'], ['1', `Le coefficient $${a}$ de l'exponentielle doit intervenir : ici, il a disparu du résultat.`]];
 h2 = `Utilise $|\\sin u| \\le |u|$ : $\\left|n \\sin\\left(\\frac{x}{n}\\right) ${ea}\\right| \\le x${ea}$, fonction intégrable sur $[0 ; +\\infty[$.`;
 sol = `Pour tout $x \\geq 0$, $n\\sin\\left(\\frac{x}{n}\\right) \\to x$ et $|n\\sin(x/n)\\, ${ea}| \\le x${ea}$, intégrable. Par convergence dominée, la limite vaut $\\int_0^{+\\infty} x${ea}\\,dx = ${ans}$.`;
 } else if (fam === 1) {
 const k = this.randInt(1, 3);
 const xk = k === 1 ? 'x' : `x^${k}`;
 I = `\\int_0^{+\\infty} \\frac{n ${xk}}{n + x} ${ea} \\, dx`;
-ans = this.frac(this._L3fact(k), a ** (k + 1)); wrong = [this.frac(this._L3fact(k), a ** k), this.frac(1, a ** (k + 1)), '0', this.frac(k, a ** (k + 1)) === ans ? this.frac(this._L3fact(k + 1), a ** (k + 1)) : this.frac(k, a ** (k + 1)), this.frac(1, a), '+\\infty', this.frac(this._L3fact(k), a ** (k + 2))];
+ans = this.frac(this._L3fact(k), a ** (k + 1)); wrong = [[this.frac(this._L3fact(k), a ** k), `Il manque un facteur $\\frac{1}{${a}}$ : chaque intégration de l'exponentielle en fournit un, y compris la toute dernière.`], [this.frac(1, a ** (k + 1)), `Les intégrations par parties dérivent $${xk}$ : les facteurs qui en sortent ont été oubliés.`], ['0', '$\\frac{n}{n + x}$ ne tend pas vers $0$ : $x$ est fixé, et c\'est $n$ qui tend vers $+\\infty$, au numérateur comme au dénominateur.'], this.frac(k, a ** (k + 1)) === ans ? [this.frac(this._L3fact(k + 1), a ** (k + 1)), `Dériver $${xk}$ jusqu'à une constante ne donne que $${k}$ facteur${k > 1 ? 's' : ''} : ici, il y en a un de trop.`] : [this.frac(k, a ** (k + 1)), `Dériver $${xk}$ jusqu'à une constante fait sortir un facteur à chaque étape, pas seulement $${k}$.`], [this.frac(1, a), `C'est l'intégrale de $${ea}$ seule : le facteur $${xk}$ a disparu.`], ['+\\infty', `$${xk}$ tend vers $+\\infty$, mais l'exponentielle l'emporte : la fonction limite est intégrable sur $[0 ; +\\infty[$.`], [this.frac(this._L3fact(k), a ** (k + 2)), `Il y a un facteur $\\frac{1}{${a}}$ de trop : compter les intégrations successives de l'exponentielle.`]];
 h2 = `Pour $x \\geq 0$, $0 \\le \\frac{n}{n + x} \\le 1$ : l'intégrande est dominé par $${xk}${ea}$, intégrable sur $[0 ; +\\infty[$.`;
 sol = `$\\frac{n}{n + x} \\to 1$ en croissant, avec $0 \\le \\frac{n}{n + x} \\le 1$ ; domination par $${xk}${ea}$, intégrable. La limite vaut $\\int_0^{+\\infty} ${xk}${ea}\\,dx = \\frac{${k}!}{${a}^{${k + 1}}} = ${ans}$.`;
 } else {
 I = `\\int_0^{+\\infty} \\frac{${ea}}{1 + \\frac{x^2}{n}} \\, dx`;
-ans = this.frac(1, a); wrong = [this.frac(1, a * a), '0', String(a), '+\\infty', this.frac(2, a)];
+ans = this.frac(1, a); wrong = [[this.frac(1, a * a), `C'est l'intégrale de $x${ea}$ : à $x$ fixé, vers quoi tend $1 + \\frac{x^2}{n}$ ?`], ['0', 'Le dénominateur ne tend pas vers $+\\infty$ : à $x$ fixé, que devient $\\frac{x^2}{n}$ quand $n \\to +\\infty$ ?'], [String(a), `Une primitive de $${ea}$ s'obtient en divisant par $-${a}$, pas en multipliant.`], ['+\\infty', `La fonction intégrée est majorée par $${ea}$, qui est intégrable sur $[0 ; +\\infty[$ : la limite est donc finie.`], [this.frac(2, a), 'D\'où viendrait le facteur $2$ ? À $x$ fixé, vers quoi tend $1 + \\frac{x^2}{n}$ ?']];
 h2 = `Comme $1 + \\frac{x^2}{n} \\geq 1$, l'intégrande est dominé par $${ea}$, intégrable sur $[0 ; +\\infty[$.`;
 sol = `L'intégrande tend vers $${ea}$ et est dominé par $${ea}$, intégrable. Par convergence dominée, la limite vaut $\\int_0^{+\\infty} ${ea}\\,dx = ${ans}$.`;
 }
@@ -142,7 +142,7 @@ return this.makeMcq(C, 4, 'Théorème de convergence dominée',
 'Calculer une limite d\'intégrales par convergence dominée',
 `Calculer $L = \\lim\\limits_{n \\to +\\infty} ${I}$.`,
 `$L = ${ans}$`,
-wrong.map((w) => `$L = ${w}$`),
+wrong.map(([w, m]) => [`$L = ${w}$`, m]),
 'Cherche la limite simple de l\'intégrande, puis une domination indépendante de $n$.',
 h2,
 sol);
@@ -191,7 +191,7 @@ return this.makeMcq('L3-MES', 1, 'Mesure d\'une réunion dénombrable disjointe'
 'Utiliser la $\\sigma$-additivité de la mesure de Lebesgue',
 `Calculer la mesure de Lebesgue de $A = \\bigcup_{n \\geq 0} \\left[n ; n + \\left(${this.frac(p, q)}\\right)^n\\right[$.`,
 `$\\lambda(A) = ${ans}$`,
-[this.frac(p, q - p), '1', this.frac(q, p), this.frac(q * q, (q - p) * (q + p))].filter((x) => x !== ans).map((x) => `$\\lambda(A) = ${x}$`),
+[[this.frac(p, q - p), 'L\'union commence à $n = 0$ : la longueur du premier intervalle est oubliée.'], ['1', 'C\'est la longueur du premier intervalle seulement : les suivants s\'y ajoutent.'], [this.frac(q, p), 'C\'est l\'inverse de la raison : la somme d\'une série géométrique de raison $r$ fait intervenir $1 - r$.'], [this.frac(q * q, (q - p) * (q + p)), 'La raison a été élevée au carré : relire la longueur de chaque intervalle.'], [p * 2 === q ? '+\\infty' : null, 'L\'ensemble n\'est pas borné, mais la série des longueurs converge : sa mesure est finie.']].filter(([x]) => x !== null && x !== ans).map(([x, m]) => [`$\\lambda(A) = ${x}$`, m]),
 `Les intervalles $\\left[n ; n + \\left(${this.frac(p, q)}\\right)^n\\right[$ sont deux à deux disjoints car $\\left(${this.frac(p, q)}\\right)^n \\leq 1$.`,
 `$\\sigma$-additivité : $\\lambda(A) = \\sum_{n \\geq 0} \\left(${this.frac(p, q)}\\right)^n$, série géométrique de raison $${this.frac(p, q)}$.`,
 `$\\lambda(A) = \\sum_{n \\geq 0} \\left(${this.frac(p, q)}\\right)^n = \\frac{1}{1 - ${this.frac(p, q)}} = ${ans}$.`
@@ -205,7 +205,7 @@ return this.makeMcq('L3-MES', 2, 'Exposant conjugué (inégalité de Hölder)',
 'Déterminer $q$ tel que $\\frac{1}{p} + \\frac{1}{q} = 1$',
 `On applique l'inégalité de Hölder $\\|fg\\|_1 \\leq \\|f\\|_p \\|g\\|_q$ avec $p = ${p}$. Quelle est la valeur de l'exposant conjugué $q$ ?`,
 `$q = ${qv}$`,
-[this.frac(b, a), this.frac(a - b, a), this.frac(a, a + b), this.frac(2 * a, a - b)].filter((x) => x !== qv).map((x) => `$q = ${x}$`),
+[[this.frac(b, a), 'C\'est $\\frac{1}{p}$, et non l\'exposant conjugué de $p$.'], [this.frac(a - b, a), 'C\'est $\\frac{1}{q}$ : il reste à en prendre l\'inverse.'], [this.frac(a, a + b), 'Erreur de signe : $\\frac{1}{p}$ a été ajouté à $1$ au lieu d\'être retranché.'], [this.frac(2 * a, a - b), 'Avec cette valeur, la somme $\\frac{1}{p} + \\frac{1}{q}$ est strictement inférieure à $1$.']].filter(([x]) => x !== qv).map(([x, m]) => [`$q = ${x}$`, m]),
 '$p$ et $q$ sont conjugués lorsque $\\frac{1}{p} + \\frac{1}{q} = 1$.',
 '$\\frac{1}{q} = 1 - \\frac{1}{p}$, d\'où $q = \\frac{p}{p - 1}$.',
 `$\\frac{1}{q} = 1 - ${this.frac(b, a)} = ${this.frac(a - b, a)}$, donc $q = ${qv}$.`
@@ -218,7 +218,7 @@ return this.makeMcq('L3-MES', 3, 'Norme $L^p$ d\'une fonction puissance',
 'Calculer $\\|f\\|_p^p = \\int |f|^p \\, d\\lambda$',
 `Sur $[0 ; 1]$ muni de la mesure de Lebesgue, soit $f(x) = ${this.coefStr(c, this.pow('x', a))}$. Calculer $\\|f\\|_{${p}}^{${p}} = \\int_0^1 |f(x)|^{${p}} \\, dx$.`,
 `$\\|f\\|_{${p}}^{${p}} = ${ans}$`,
-[this.frac(c, a + 1), this.frac(c ** p, a + p), this.frac(c ** p, a * p), this.frac(c * p, a * p + 1)].filter((x) => x !== ans).map((x) => `$\\|f\\|_{${p}}^{${p}} = ${x}$`),
+[[this.frac(c, a + 1), 'C\'est l\'intégrale de $|f|$ : la puissance $p$ de la norme n\'a pas été prise en compte.'], [this.frac(c ** p, a + p + 1), 'Les exposants ont été ajoutés : dans une puissance de puissance, ils se multiplient.'], [this.frac(c ** p, a * p), 'Le dénominateur est l\'exposant de la fonction intégrée, au lieu de celui de sa primitive.'], [this.frac(c * p, a * p + 1), 'Le coefficient de $f$ a été multiplié par $p$ au lieu d\'être élevé à la puissance $p$.'], [this.frac(c, a * p + 1), 'Le coefficient de $f$ doit lui aussi être élevé à la puissance $p$.']].filter(([x]) => x !== ans).map(([x, m]) => [`$\\|f\\|_{${p}}^{${p}} = ${x}$`, m]),
 `$|f(x)|^{${p}} = ${this.coefStr(c ** p, this.pow('x', a * p))}$.`,
 '$\\int_0^1 x^m \\, dx = \\frac{1}{m + 1}$.',
 `$\\int_0^1 ${this.coefStr(c ** p, this.pow('x', a * p))} \\, dx = ${ans}$.`
@@ -383,21 +383,28 @@ L'ensemble cherché est $${tex}$. ${t === 2 ? r`Sur $]0 ; +\infty[$, appartenir 
 };
 const mesDomination = () => {
 const a = rnd(2, 6), q = r`1 + ${a}x^2`, R = r`[0 ; +\infty[`;
-const [f, E, ok, ko, why] = pick([
-[r`n\sin\left(\dfrac{x}{n}\right)e^{-${a}x}`, R, r`x\,e^{-${a}x}`, [r`e^{-${a}x}`, r`n\,e^{-${a}x}`, 'x'], r`$|\sin u| \le |u|$ donne $\left|n\sin\frac{x}{n}\right| \le x$. La fonction $e^{-${a}x}$ est trop petite pour $x > 1$, $n\,e^{-${a}x}$ dépend de $n$, et $x$ n'est pas intégrable.`],
-[r`\dfrac{\cos(nx)}{${q}}`, R, r`\dfrac{1}{${q}}`, [r`\dfrac{|\cos(nx)|}{${q}}`, '1', r`\dfrac{1}{1 + ${a}x}`], r`$|\cos(nx)| \le 1$ suffit. Le majorant $\frac{|\cos(nx)|}{${q}}$ dépend de $n$, et les deux autres ne sont pas intégrables sur $[0 ; +\infty[$.`],
-[r`\dfrac{x^n}{${a} + x}`, '[0 ; 1]', r`\dfrac{1}{${a}}`, ['0', r`\dfrac{x^n}{${a}}`, r`\dfrac{1}{x}`], r`$x^n \le 1$ et $${a} + x \ge ${a}$. Une constante est intégrable sur un segment. La limite $0$ ne majore pas $f_n$, $\frac{x^n}{${a}}$ dépend de $n$, et $\frac{1}{x}$ n'est pas intégrable en $0$.`],
-[r`\left(1 + \dfrac{x}{n}\right)^n e^{-${a}x}`, R, a === 2 ? 'e^{-x}' : `e^{-${a - 1}x}`, [`e^{-${a}x}`, 'e^{x}', r`(1 + x)^n e^{-${a}x}`], r`$\left(1 + \frac{x}{n}\right)^n \le e^x$, d'où $f_n(x) \le e^{-${a === 2 ? '' : a - 1}x}$. La fonction $e^{-${a}x}$ est plus petite que $f_n$, $e^x$ n'est pas intégrable, et la dernière dépend de $n$.`],
-[r`\dfrac{nx}{(1 + nx)(${q})}`, R, r`\dfrac{1}{${q}}`, [r`\dfrac{nx}{${q}}`, '1', r`\dfrac{x}{${q}}`], r`$0 \le \frac{nx}{1 + nx} \le 1$. Le majorant $\frac{nx}{${q}}$ dépend de $n$, $1$ n'est pas intégrable. La fonction $\frac{x}{${q}}$ est équivalente à $\frac{1}{${a}x}$ en $+\infty$ : elle n'est pas intégrable, et elle est trop petite près de $0$.`],
-[r`\dfrac{1}{x^2 + ${a} + \sin(nx)}`, R, r`\dfrac{1}{x^2 + ${a - 1}}`, [r`\dfrac{1}{x^2 + ${a}}`, r`\dfrac{1}{x^2 + ${a + 1}}`, '1'], r`$\sin(nx) \ge -1$, donc le dénominateur est au moins $x^2 + ${a - 1}$. Les deux autres fractions sont trop petites quand $\sin(nx) < 0$, et $1$ n'est pas intégrable.`],
-[r`\dfrac{e^{-x^2/n}}{${a} + x^2}`, R, r`\dfrac{1}{${a} + x^2}`, [`e^{-x^2}`, r`\dfrac{1}{${a} + x}`, r`\dfrac{e^{-x^2/n}}{${a}}`], r`$e^{-x^2/n} \le 1$. La fonction $e^{-x^2}$ devient plus petite que $f_n$ quand $n$ est grand, $\frac{1}{${a} + x}$ n'est pas intégrable, et la dernière dépend de $n$.`]
+const [f, E, ok, ko, why, mess] = pick([
+[r`n\sin\left(\dfrac{x}{n}\right)e^{-${a}x}`, R, r`x\,e^{-${a}x}`, [r`e^{-${a}x}`, r`n\,e^{-${a}x}`, 'x'], r`$|\sin u| \le |u|$ donne $\left|n\sin\frac{x}{n}\right| \le x$. La fonction $e^{-${a}x}$ est trop petite pour $x > 1$, $n\,e^{-${a}x}$ dépend de $n$, et $x$ n'est pas intégrable.`,
+[r`Pour $x > 1$, $f_n(x)$ tend vers $x\,e^{-${a}x}$, qui est plus grand que $e^{-${a}x}$ : cette fonction est trop petite.`, r`Cette fonction dépend de $n$ : il faut une seule fonction $g$, la même pour toutes les $f_n$.`, r`Elle majore bien les $f_n$, mais $\int_0^{+\infty} x\,dx = +\infty$ : elle n'est pas intégrable.`]],
+[r`\dfrac{\cos(nx)}{${q}}`, R, r`\dfrac{1}{${q}}`, [r`\dfrac{|\cos(nx)|}{${q}}`, '1', r`\dfrac{1}{1 + ${a}x}`], r`$|\cos(nx)| \le 1$ suffit. Le majorant $\frac{|\cos(nx)|}{${q}}$ dépend de $n$, et les deux autres ne sont pas intégrables sur $[0 ; +\infty[$.`,
+[r`Cette fonction dépend de $n$ : il faut une seule fonction $g$, la même pour toutes les $f_n$.`, r`La constante $1$ majore bien les $f_n$, mais elle n'est pas intégrable sur $[0 ; +\infty[$.`, r`En $+\infty$, elle se comporte comme $\frac{1}{${a}x}$ : elle n'est pas intégrable sur $[0 ; +\infty[$.`]],
+[r`\dfrac{x^n}{${a} + x}`, '[0 ; 1]', r`\dfrac{1}{${a}}`, ['0', r`\dfrac{x^n}{${a}}`, r`\dfrac{1}{x}`], r`$x^n \le 1$ et $${a} + x \ge ${a}$. Une constante est intégrable sur un segment. La limite $0$ ne majore pas $f_n$, $\frac{x^n}{${a}}$ dépend de $n$, et $\frac{1}{x}$ n'est pas intégrable en $0$.`,
+[r`$0$ est la limite des $f_n(x)$ pour $x < 1$, mais $f_n(x) > 0$ dès que $x > 0$ : elle ne les majore pas.`, r`Cette fonction dépend de $n$ : il faut une seule fonction $g$, la même pour toutes les $f_n$.`, r`Elle majore bien les $f_n$, mais elle n'est pas intégrable près de $0$.`]],
+[r`\left(1 + \dfrac{x}{n}\right)^n e^{-${a}x}`, R, a === 2 ? 'e^{-x}' : `e^{-${a - 1}x}`, [`e^{-${a}x}`, 'e^{x}', r`(1 + x)^n e^{-${a}x}`], r`$\left(1 + \frac{x}{n}\right)^n \le e^x$, d'où $f_n(x) \le e^{-${a === 2 ? '' : a - 1}x}$. La fonction $e^{-${a}x}$ est plus petite que $f_n$, $e^x$ n'est pas intégrable, et la dernière dépend de $n$.`,
+[r`Le facteur $\left(1 + \frac{x}{n}\right)^n$ est plus grand que $1$ pour $x > 0$ : cette fonction est plus petite que $f_n$.`, r`Elle majore bien les $f_n$, mais elle tend vers $+\infty$ : elle n'est pas intégrable sur $[0 ; +\infty[$.`, r`Cette fonction dépend de $n$ : il faut une seule fonction $g$, la même pour toutes les $f_n$.`]],
+[r`\dfrac{nx}{(1 + nx)(${q})}`, R, r`\dfrac{1}{${q}}`, [r`\dfrac{nx}{${q}}`, '1', r`\dfrac{x}{${q}}`], r`$0 \le \frac{nx}{1 + nx} \le 1$. Le majorant $\frac{nx}{${q}}$ dépend de $n$, $1$ n'est pas intégrable. La fonction $\frac{x}{${q}}$ est équivalente à $\frac{1}{${a}x}$ en $+\infty$ : elle n'est pas intégrable, et elle est trop petite près de $0$.`,
+[r`Cette fonction dépend de $n$ : il faut une seule fonction $g$, la même pour toutes les $f_n$.`, r`La constante $1$ majore bien les $f_n$, mais elle n'est pas intégrable sur $[0 ; +\infty[$.`, r`En $+\infty$, elle se comporte comme $\frac{1}{${a}x}$ : elle n'est pas intégrable sur $[0 ; +\infty[$.`]],
+[r`\dfrac{1}{x^2 + ${a} + \sin(nx)}`, R, r`\dfrac{1}{x^2 + ${a - 1}}`, [r`\dfrac{1}{x^2 + ${a}}`, r`\dfrac{1}{x^2 + ${a + 1}}`, '1'], r`$\sin(nx) \ge -1$, donc le dénominateur est au moins $x^2 + ${a - 1}$. Les deux autres fractions sont trop petites quand $\sin(nx) < 0$, et $1$ n'est pas intégrable.`,
+[r`Quand $\sin(nx) < 0$, le dénominateur de $f_n(x)$ est plus petit que $x^2 + ${a}$ : la fraction $f_n(x)$ est alors plus grande que celle-ci.`, r`Le dénominateur de $f_n(x)$ est toujours au plus $x^2 + ${a + 1}$ : cette fraction minore les $f_n$, elle ne les majore pas.`, r`La constante $1$ n'est pas intégrable sur $[0 ; +\infty[$.`]],
+[r`\dfrac{e^{-x^2/n}}{${a} + x^2}`, R, r`\dfrac{1}{${a} + x^2}`, [`e^{-x^2}`, r`\dfrac{1}{${a} + x}`, r`\dfrac{e^{-x^2/n}}{${a}}`], r`$e^{-x^2/n} \le 1$. La fonction $e^{-x^2}$ devient plus petite que $f_n$ quand $n$ est grand, $\frac{1}{${a} + x}$ n'est pas intégrable, et la dernière dépend de $n$.`,
+[r`Pour $x$ fixé, $f_n(x)$ tend vers $\frac{1}{${a} + x^2}$, qui dépasse $e^{-x^2}$ quand $x$ est grand : cette fonction est trop petite.`, r`En $+\infty$, elle se comporte comme $\frac{1}{x}$ : elle n'est pas intégrable sur $[0 ; +\infty[$.`, r`Cette fonction dépend de $n$ : il faut une seule fonction $g$, la même pour toutes les $f_n$.`]]
 ]);
 return qcm({
 title: 'Trouver une fonction dominante', skill: 'Vérifier l\'hypothèse de domination',
 statement: r`Pour $n \ge 1$, on pose $f_n(x) = ${f}$ sur $${E}$. On veut appliquer le théorème de convergence dominée.
 
 **Quelle fonction $g$ peut servir de fonction dominante ?**`,
-options: [ok, ...ko].map((g) => `$g(x) = ${g}$`),
+options: [ok, ...ko].map((g) => `$g(x) = ${g}$`), explanations: ['', ...mess],
 hint1: r`Une bonne fonction $g$ remplit trois conditions. Lesquelles ?`, hint2: r`$|f_n(x)| \le g(x)$ pour tout $n$ et presque tout $x$, $g$ ne dépend pas de $n$, et $g$ est intégrable sur $${E}$.`,
 solution: r`$g(x) = ${ok}$ convient : elle majore $|f_n|$ pour tout $n$, elle ne dépend pas de $n$, et elle est intégrable sur $${E}$.
 
@@ -465,6 +472,13 @@ return qcm({
 title: 'Choisir le théorème qui s\'applique', skill: 'Choisir le bon théorème de passage à la limite ou d\'échange',
 statement: q + '\n\n**Quel résultat permet de conclure directement ?**',
 options: [ok, ...autres],
+explanations: ['', ...autres.map((x) => ({
+[M]: r`Ce théorème demande une suite croissante de fonctions positives. L'énoncé en fournit-il une ?`,
+[D]: r`Ce théorème demande une suite de fonctions et une même fonction intégrable qui les majore toutes en valeur absolue. Laquelle prendrais-tu ?`,
+[F]: r`Ce lemme demande des fonctions positives et ne donne qu'une inégalité entre une intégrale et une limite inférieure. Est-ce suffisant ici ?`,
+[T]: r`Ce théorème échange l'ordre de deux intégrales pour une fonction positive de deux variables. Y a-t-il ici deux intégrales à échanger ?`,
+[B]: r`Ce théorème échange l'ordre de deux intégrales pour une fonction intégrable de deux variables. Y a-t-il ici deux intégrales à échanger ?`
+})[x])],
 hint1: r`Relève les hypothèses : signe, monotonie, majoration, intégrabilité. Laquelle est donnée ? Laquelle manque ?`, hint2: r`Croissance et positivité : convergence monotone. Majorant intégrable : convergence dominée. Positivité seule : Fatou pour une suite, Tonelli pour deux variables.`,
 solution: `**${ok}.** ${why}`
 });
@@ -677,4 +691,4 @@ return tire(tier, {
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["L3-MES"] = "134da7";
+(window.MathsChapitres = window.MathsChapitres || {})["L3-MES"] = "5b0c22";

@@ -28,7 +28,7 @@
   };
   const exo = (o) => Object.assign({ type: 'exact' }, o);
   /** QCM : bonne réponse, puis distracteurs */
-  const qcm = (o, juste, faux) => { const list = G.shuffle([juste, ...faux]); return Object.assign({ type: 'mcq', options: list, correctIndex: list.indexOf(juste), answer: juste }, o); };
+  const qcm = (o, juste, faux, mess) => { const list = G.shuffle([juste, ...faux]); return Object.assign({ type: 'mcq', options: list, correctIndex: list.indexOf(juste), answer: juste }, mess && { explanations: list.map((x) => (x === juste ? '' : mess[faux.indexOf(x)])) }, o); };
   /** Une des familles prévues au palier demandé, ou null */
   const tire = (tier, familles) => (familles[tier] ? pick(familles[tier])() : null);
   /** Quatre propositions tirées d'une banque [texte, vrai ou faux, justification], dont une à trois justes */
@@ -599,6 +599,14 @@ Le plus petit entier est $n = ${n}$.`
   const SUI_OUTILS = {
     enc: 'Un encadrement', mono: 'Le théorème de la limite monotone', ext: 'Deux suites extraites de limites différentes', equi: 'Un équivalent usuel', adj: 'Le théorème des suites adjacentes'
   };
+  /** Pourquoi un outil ne convient pas : ce qu'il donne, et la question à se poser */
+  const SUI_MESS = {
+    enc: r`Un encadrement demande deux suites de même limite, l'une plus petite que $u_n$, l'autre plus grande. Les connais-tu ici ?`,
+    mono: r`Ce théorème demande une suite croissante ou décroissante, et il ne donne pas la valeur de la limite. Suffit-il ici ?`,
+    ext: r`Deux limites différentes prouvent qu'une suite n'a pas de limite. Est-ce ce que l'on demande ici ?`,
+    equi: r`Un équivalent usuel sert à lever une forme indéterminée, avec un logarithme, un sinus ou une exponentielle, par exemple. Y en a-t-il une ici ?`,
+    adj: r`Ce théorème demande deux suites, l'une croissante, l'autre décroissante, dont la différence tend vers $0$. Quelle serait la seconde suite ici ?`
+  };
   const outilSUI = () => {
     const a = rnd(2, 9), b = rnd(2, 5);
     const [q, bon, faux, why] = pick([
@@ -617,7 +625,7 @@ Le plus petit entier est $n = ${n}$.`
 
 **Quel est l'outil le plus direct ?**`,
       hint1: 'Regarde la forme de la suite : terme qui oscille, somme de termes positifs, forme indéterminée…', hint2: r`Demande-toi ce que l'on doit prouver : une limite connue, une convergence sans connaître la limite, ou une divergence.`, solution: why
-    }, SUI_OUTILS[bon], faux.map((f) => SUI_OUTILS[f]));
+    }, SUI_OUTILS[bon], faux.map((f) => SUI_OUTILS[f]), faux.map((f) => SUI_MESS[f]));
   };
 
   const erreurSUI = () => {
@@ -974,6 +982,15 @@ $= ${par(q)} \times ${par(a ** n)} + ${n} \times ${par(p)} \times ${par(a ** (n 
   };
 
   const CNT_TH = { tvi: 'Le théorème des valeurs intermédiaires', bij: 'Le théorème de la bijection', rolle: 'Le théorème de Rolle', iaf: 'L\'inégalité des accroissements finis', bornes: 'Le théorème des bornes atteintes', conv: 'La position d\'une courbe convexe par rapport à sa tangente' };
+  /** Pourquoi un théorème ne convient pas : ce qu'il donne, et la question à se poser */
+  const CNT_MESS = {
+    tvi: r`Ce théorème donne un point où une fonction continue prend une valeur donnée. Il ne donne ni unicité, ni inégalité, ni zéro d'une dérivée.`,
+    bij: r`Ce théorème donne une solution unique pour une fonction continue et strictement monotone. Est-ce ce que l'on demande ?`,
+    rolle: r`Ce théorème donne un zéro de la dérivée, entre deux points où la fonction prend la même valeur. Est-ce ce que l'on cherche ici ?`,
+    iaf: r`Cette inégalité majore un écart $|f(x) - f(y)|$ à partir d'une borne sur la dérivée. Est-ce un tel écart que l'on étudie ici ?`,
+    bornes: r`Ce théorème dit qu'une fonction continue sur un segment atteint un minimum et un maximum. Cela donne-t-il ce que l'on demande ici ?`,
+    conv: r`Cette idée compare une courbe convexe à l'une de ses tangentes. Est-ce une telle comparaison que l'on demande ici ?`
+  };
   const theoremeCNT = () => {
     const a = rnd(2, 9), b = rnd(1, a), m = rnd(2, 4);
     const [q, bon, faux, why] = pick([
@@ -992,19 +1009,25 @@ $= ${par(q)} \times ${par(a ** n)} + ${n} \times ${par(p)} \times ${par(a ** (n 
 
 **Quel résultat permet de conclure le plus directement ?**`,
       hint1: 'Regarde ce que l\'on demande : une existence, une unicité, une majoration, un zéro de la dérivée ?', hint2: 'Le TVI donne une existence, la stricte monotonie donne l\'unicité, une borne sur $f\'$ donne une majoration des écarts.', solution: why
-    }, CNT_TH[bon], faux.map((f) => CNT_TH[f]));
+    }, CNT_TH[bon], faux.map((f) => CNT_TH[f]), faux.map((f) => CNT_MESS[f]));
   };
 
   const hypotheseCNT = () => {
     const a = rnd(1, 9), b = rnd(1, 5), TOUT = 'Toutes les hypothèses sont vérifiées';
     const I = `[${a - b} ; ${a + b}]`, J = `]${a - b} ; ${a + b}[`;
-    const [th, f, bon, faux, why] = pick([
-      [r`le théorème des valeurs intermédiaires entre $${a - b}$ et $${a + b}$ (il existerait $c$ tel que $f(c) = 0$)`, r`la fonction $f(x) = \dfrac{1}{x - ${a}}$, qui vérifie $f(${a - b}) < 0 < f(${a + b})$`, r`$f$ est définie et continue sur $${I}$`, [r`$0$ est compris entre $f(${a - b})$ et $f(${a + b})$`, r`$${I}$ est un intervalle`, TOUT], r`$f$ n'est pas définie en $${a}$, qui appartient à $${I}$. Elle change de signe sans jamais s'annuler.`],
-      [r`le théorème de Rolle sur $${I}$ (il existerait $c$ tel que $f'(c) = 0$)`, r`la fonction $f(x) = |x - ${a}|$`, r`$f$ est dérivable sur $${J}$`, [r`$f$ est continue sur $${I}$`, r`$f(${a - b}) = f(${a + b})$`, TOUT], r`$f(${a - b}) = f(${a + b}) = ${b}$ et $f$ est continue, mais elle n'est pas dérivable en $${a}$. Ailleurs, sa dérivée vaut $-1$ ou $1$ : elle ne s'annule pas.`],
-      [r`le théorème de Rolle sur $[0 ; ${a}]$ (il existerait $c \in\ ]0 ; ${a}[$ tel que $f'(c) = 0$)`, r`la fonction définie par $f(x) = x$ si $0 \le x < ${a}$ et $f(${a}) = 0$`, r`$f$ est continue sur $[0 ; ${a}]$`, [r`$f$ est dérivable sur $]0 ; ${a}[$`, r`$f(0) = f(${a})$`, TOUT], r`$f(x) \to ${a}$ quand $x$ tend vers $${a}$ par la gauche, alors que $f(${a}) = 0$ : $f$ n'est pas continue en $${a}$. Et $f'(x) = 1$ sur $]0 ; ${a}[$.`],
-      [r`le théorème de Rolle sur $[0 ; ${a}]$ (il existerait $c \in\ ]0 ; ${a}[$ tel que $f'(c) = 0$)`, r`la fonction $f(x) = x^3 + ${b}x$`, r`$f(0) = f(${a})$`, [r`$f$ est continue sur $[0 ; ${a}]$`, r`$f$ est dérivable sur $]0 ; ${a}[$`, TOUT], r`$f$ est un polynôme : elle est continue et dérivable partout. Mais $f(0) = 0$ et $f(${a}) = ${a ** 3 + a * b}$. Et $f'(x) = 3x^2 + ${b}$ ne s'annule pas.`],
-      [r`le théorème des bornes atteintes sur $]0 ; ${a}]$ (la fonction serait bornée)`, r`la fonction $f(x) = \dfrac{${b}}{x}$`, r`L'ensemble $]0 ; ${a}]$ est un segment`, [r`$f$ est continue sur $]0 ; ${a}]$`, r`$]0 ; ${a}]$ est un intervalle`, TOUT], r`$]0 ; ${a}]$ n'est pas un segment, car $0$ n'y est pas. La fonction est continue, mais tend vers $+\infty$ en $0$ : elle n'est pas bornée.`],
-      [r`le résultat « si $f' = 0$ sur un intervalle, alors $f$ est constante »`, r`la fonction définie sur $\mathbb{R}^*$ par $f(x) = ${a}$ si $x > 0$ et $f(x) = -${a}$ si $x < 0$`, r`$f$ est définie sur un intervalle`, [r`$f$ est dérivable en tout point où elle est définie`, r`$f'(x) = 0$ en tout point où $f$ est définie`, TOUT], r`$\mathbb{R}^*$ n'est pas un intervalle : il contient $-1$ et $1$, mais pas $0$. $f$ est constante sur chacun des deux morceaux seulement.`]
+    const [th, f, bon, faux, why, mess] = pick([
+      [r`le théorème des valeurs intermédiaires entre $${a - b}$ et $${a + b}$ (il existerait $c$ tel que $f(c) = 0$)`, r`la fonction $f(x) = \dfrac{1}{x - ${a}}$, qui vérifie $f(${a - b}) < 0 < f(${a + b})$`, r`$f$ est définie et continue sur $${I}$`, [r`$0$ est compris entre $f(${a - b})$ et $f(${a + b})$`, r`$${I}$ est un intervalle`, TOUT], r`$f$ n'est pas définie en $${a}$, qui appartient à $${I}$. Elle change de signe sans jamais s'annuler.`,
+        [r`L'énoncé donne $f(${a - b}) < 0 < f(${a + b})$ : cette hypothèse est vérifiée.`, r`$${I}$ contient tous les réels compris entre ses bornes : c'est bien un intervalle. Cette hypothèse est vérifiée.`]],
+      [r`le théorème de Rolle sur $${I}$ (il existerait $c$ tel que $f'(c) = 0$)`, r`la fonction $f(x) = |x - ${a}|$`, r`$f$ est dérivable sur $${J}$`, [r`$f$ est continue sur $${I}$`, r`$f(${a - b}) = f(${a + b})$`, TOUT], r`$f(${a - b}) = f(${a + b}) = ${b}$ et $f$ est continue, mais elle n'est pas dérivable en $${a}$. Ailleurs, sa dérivée vaut $-1$ ou $1$ : elle ne s'annule pas.`,
+        [r`La valeur absolue est continue sur $\mathbb{R}$, donc $f$ l'est sur $${I}$ : cette hypothèse est vérifiée.`, r`Calcule ces deux valeurs : elles sont égales à $${b}$ toutes les deux. Cette hypothèse est vérifiée.`]],
+      [r`le théorème de Rolle sur $[0 ; ${a}]$ (il existerait $c \in\ ]0 ; ${a}[$ tel que $f'(c) = 0$)`, r`la fonction définie par $f(x) = x$ si $0 \le x < ${a}$ et $f(${a}) = 0$`, r`$f$ est continue sur $[0 ; ${a}]$`, [r`$f$ est dérivable sur $]0 ; ${a}[$`, r`$f(0) = f(${a})$`, TOUT], r`$f(x) \to ${a}$ quand $x$ tend vers $${a}$ par la gauche, alors que $f(${a}) = 0$ : $f$ n'est pas continue en $${a}$. Et $f'(x) = 1$ sur $]0 ; ${a}[$.`,
+        [r`Sur $]0 ; ${a}[$, $f(x) = x$ : la fonction y est bien dérivable, de dérivée $1$.`, r`$f(0) = 0$ et l'énoncé donne $f(${a}) = 0$ : cette hypothèse est vérifiée.`]],
+      [r`le théorème de Rolle sur $[0 ; ${a}]$ (il existerait $c \in\ ]0 ; ${a}[$ tel que $f'(c) = 0$)`, r`la fonction $f(x) = x^3 + ${b}x$`, r`$f(0) = f(${a})$`, [r`$f$ est continue sur $[0 ; ${a}]$`, r`$f$ est dérivable sur $]0 ; ${a}[$`, TOUT], r`$f$ est un polynôme : elle est continue et dérivable partout. Mais $f(0) = 0$ et $f(${a}) = ${a ** 3 + a * b}$. Et $f'(x) = 3x^2 + ${b}$ ne s'annule pas.`,
+        [r`$f$ est un polynôme : elle est continue partout. Cette hypothèse est vérifiée.`, r`$f$ est un polynôme : elle est dérivable partout. Cette hypothèse est vérifiée.`]],
+      [r`le théorème des bornes atteintes sur $]0 ; ${a}]$ (la fonction serait bornée)`, r`la fonction $f(x) = \dfrac{${b}}{x}$`, r`L'ensemble $]0 ; ${a}]$ est un segment`, [r`$f$ est continue sur $]0 ; ${a}]$`, r`$]0 ; ${a}]$ est un intervalle`, TOUT], r`$]0 ; ${a}]$ n'est pas un segment, car $0$ n'y est pas. La fonction est continue, mais tend vers $+\infty$ en $0$ : elle n'est pas bornée.`,
+        [r`$f$ est un quotient dont le dénominateur ne s'annule pas sur $]0 ; ${a}]$ : elle y est continue.`, r`$]0 ; ${a}]$ contient tous les réels compris entre deux de ses points : c'est un intervalle. Cette hypothèse est vérifiée.`]],
+      [r`le résultat « si $f' = 0$ sur un intervalle, alors $f$ est constante »`, r`la fonction définie sur $\mathbb{R}^*$ par $f(x) = ${a}$ si $x > 0$ et $f(x) = -${a}$ si $x < 0$`, r`$f$ est définie sur un intervalle`, [r`$f$ est dérivable en tout point où elle est définie`, r`$f'(x) = 0$ en tout point où $f$ est définie`, TOUT], r`$\mathbb{R}^*$ n'est pas un intervalle : il contient $-1$ et $1$, mais pas $0$. $f$ est constante sur chacun des deux morceaux seulement.`,
+        [r`Autour de chaque réel non nul, $f$ est constante : elle y est donc dérivable. Cette hypothèse est vérifiée.`, r`Autour de chaque réel non nul, $f$ est constante : sa dérivée y est nulle. Cette hypothèse est vérifiée.`]]
     ]);
     return qcm({
       title: 'Quelle hypothèse n\'est pas vérifiée ?', skill: 'Vérifier les hypothèses d\'un théorème',
@@ -1012,7 +1035,7 @@ $= ${par(q)} \times ${par(a ** n)} + ${n} \times ${par(p)} \times ${par(a ** (n 
 
 **Quelle hypothèse n'est pas vérifiée ?**`,
       hint1: 'Écris l\'énoncé complet du théorème, puis teste chaque hypothèse sur la fonction.', hint2: 'Trace rapidement l\'allure de la courbe : où pose-t-elle problème ?', solution: why
-    }, bon, faux);
+    }, bon, faux, [...mess, r`Si toutes les hypothèses étaient vérifiées, la conclusion du théorème serait vraie. Or l'énoncé dit qu'elle est fausse.`]);
   };
 
   const erreurCNT = () => {
@@ -1282,7 +1305,11 @@ Par unicité de la partie régulière, $\dfrac{${D}}{${facto(k)}} = ${fr(...cs[k
 La tangente passe aussi par $(2, ${fr(...F(a0 + 2 * a1))})$ : sa pente est $${fr(...F(a1))}$. C'est le coefficient de $x$.
 
 La courbe est ${a2 > 0 ? 'au-dessus' : 'en dessous'} de sa tangente : le terme en $x^2$ est ${a2 > 0 ? 'positif' : 'négatif'}. Le seul DL possible est ${T(a0, a1, a2)}.`
-    }, T(a0, a1, a2), [T(a0, a1, -a2), T(a0, -a1, a2), T(a1, a0, a2)]);
+    }, T(a0, a1, a2), [T(a0, a1, -a2), T(a0, -a1, a2), T(a1, a0, a2)], [
+      r`Le signe du terme en $x^2$ donne la position par rapport à la tangente : avec ce développement, la courbe serait ${a2 > 0 ? 'en dessous' : 'au-dessus'} de sa tangente.`,
+      r`Avec ce développement, la pente de la tangente serait $${fr(...F(-a1))}$. Sur la figure, la tangente ${a1 > 0 ? 'monte' : 'descend'} de gauche à droite.`,
+      r`Avec ce développement, $f(0)$ serait égal à $${fr(...F(a1))}$. Lis sur la figure l'ordonnée du point d'abscisse $0$.`
+    ]);
   };
 
   const TAY_BANQUE = [
@@ -1802,7 +1829,14 @@ Donc $(\alpha, \beta) = (${A}, ${B})$. ${A > B ? 'La borne du bas est ici la plu
 
 **Quelle est la première idée qui mène le plus directement au résultat ?**`,
       hint1: 'Observe la fonction : produit, quotient, fonction composée ? Et les bornes ?', hint2: r`Cherche d'abord une fonction $u$ dont la dérivée apparaît en facteur. Si ce n'est pas le cas, regarde la nature des facteurs.`, solution: why
-    }, T[bon], faux.map((x) => T[x]));
+    }, T[bon], faux.map((x) => T[x]), faux.map((x) => ({
+      ipp: r`Une intégration par parties est utile quand un facteur se simplifie en le dérivant. Quel facteur dériverais-tu, et l'intégrale obtenue serait-elle plus simple ?`,
+      es: r`Cette décomposition concerne les quotients de polynômes, quand on sait factoriser le dénominateur. Est-ce le chemin le plus court ici ?`,
+      comp: r`Il faut trouver une fonction $u$ dont la dérivée est en facteur, à une constante près. Quelle fonction $u$ prendrais-tu ici ?`,
+      lin: r`Linéariser, c'est transformer une puissance de sinus ou de cosinus en somme. Est-ce nécessaire ici ?`,
+      sinu: r`Ce changement de variable sert à faire disparaître la racine carrée de $1 - x^2$. Y en a-t-il une ici ?`,
+      par: r`La parité sert quand l'intervalle est symétrique par rapport à $0$. Regarde les bornes de l'intégrale.`
+    })[x]));
   };
 
   const doubleINT = () => {

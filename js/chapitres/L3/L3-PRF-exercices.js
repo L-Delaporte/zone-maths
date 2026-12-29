@@ -191,7 +191,7 @@ return this.makeMcq('L3-PRF', 3, 'Norme subordonnée d\'une matrice',
 'Calculer une norme d\'opérateur en dimension finie',
 `On munit $\\mathbb{R}^3$ de la norme $\\|\\cdot\\|_{${inf ? '\\infty' : 1}}$. Calculer la norme subordonnée $\\|A\\| = \\sup_{\\|x\\| \\leq 1} \\|Ax\\|$ de $A = ${this._L2_pm(M)}$.`,
 `$\\|A\\| = ${ans}$`,
-[other, Math.max(...M.flat().map(Math.abs)), rows.reduce((s, x) => s + x, 0), Math.min(...(inf ? rows : cols)), Math.abs(M.flat().reduce((s, x) => s + x, 0))].map((x) => `$\\|A\\| = ${x}$`),
+[[other, inf ? 'C\'est la plus grande somme prise sur les colonnes : elle correspond à la norme $\\|\\cdot\\|_1$.' : 'C\'est la plus grande somme prise sur les lignes : elle correspond à la norme $\\|\\cdot\\|_\\infty$.'], [Math.max(...M.flat().map(Math.abs)), 'C\'est le plus grand coefficient en valeur absolue : l\'image d\'un vecteur de norme $1$ peut avoir une norme plus grande.'], [rows.reduce((s, x) => s + x, 0), 'C\'est la somme des valeurs absolues de tous les coefficients : elle majore la norme subordonnée, sans être atteinte.'], [Math.min(...(inf ? rows : cols)), 'C\'est la plus petite des sommes, alors que la norme subordonnée est une borne supérieure.'], [Math.abs(M.flat().reduce((s, x) => s + x, 0)), 'Tous les coefficients ont été additionnés avec leur signe : ce sont leurs valeurs absolues qui comptent.']].map(([x, m]) => [`$\\|A\\| = ${x}$`, m]),
 `Majore chaque ${inf ? 'coordonnée de $Ax$' : 'terme de $\\|Ax\\|_1$'} par l'inégalité triangulaire.`,
 inf ? 'L\'égalité s\'obtient avec un vecteur de coordonnées $\\pm 1$ adapté à la ligne qui réalise le maximum.' : 'L\'égalité s\'obtient avec un vecteur de la base canonique adapté à la colonne qui réalise le maximum.',
 inf
@@ -292,7 +292,7 @@ const b = pick(banque);
 return qcm({
 title: 'Hypothèse manquante', skill: 'Repérer l\'hypothèse dont dépend un théorème',
 statement: `**On sait :** ${b.s}\n\n**On voudrait conclure :** ${b.c}\n\nIl manque une hypothèse. **Laquelle permet de conclure ?**`,
-options: b.h, hint1: indice, hint2: b.i || indice2, solution: `L'hypothèse à ajouter est : ${b.h[0]}\n\n${b.p}`
+options: b.h, explanations: b.f && ['', ...b.f], hint1: indice, hint2: b.i || indice2, solution: `L'hypothèse à ajouter est : ${b.h[0]}\n\n${b.p}`
 });
 };
 const erreur = (sujet, competence, b) => G._errorQuestion({ sujet, competence, intro: b.intro, lignes: b.l, fausse: b.f, pourquoi: b.p, correction: b.c, indice: b.i, indice2: b.i2 });
@@ -353,6 +353,7 @@ const b = pick(IDEES), f = melange(IDEES.filter((x, i) => x !== b && !(b[3] || [
 return qcm({
 title: 'Retrouver l\'idée d\'une démonstration', skill: 'Associer un théorème à l\'idée de sa preuve',
 statement: `On veut démontrer ${b[0]}.\n\n**Quelle est l'idée de départ ?**`, options: [b[1], ...f.slice(0, 3).map((x) => x[1])],
+explanations: ['', ...f.slice(0, 3).map((x) => `Cette idée sert à démontrer ${x[0]}. Compare avec ce que l'on cherche ici.`)],
 hint1: 'De quels objets parle l\'énoncé : des fonctions, des boules, des applications linéaires, un groupe ?', hint2: 'Pour chaque idée proposée, demande-toi quel théorème elle permet d\'appliquer, et ce que l\'on obtient à la fin.',
 solution: `L'idée est la suivante. ${b[1]}.\n\n${b[2]}`
 });
@@ -492,31 +493,55 @@ solution: r`$N = \displaystyle\prod_{j=0}^{${k - 1}} \dfrac{${n} - j}{${k} - j}$
 };
 const CONTRE = [
 [r`Si $f_n \to f$ en tout point de $[0 ; 1]$, avec des fonctions intégrables, alors $\int f_n \to \int f$.`, r`$f_n$ égale à $n$ sur $\left]0 ; \frac{1}{n}\right]$ et à $0$ ailleurs`, [r`$f_n(x) = x^n$`, r`$f_n$ égale à $1$ sur $\left]0 ; \frac{1}{n}\right]$ et à $0$ ailleurs`, r`$f_n(x) = \dfrac{\cos(nx)}{n}$`],
-r`$f_n \to 0$ en tout point, mais $\int f_n = 1$ : il manque la domination. Dans les autres exemples, les intégrales tendent bien vers $0$, et l'on peut dominer par $1$.`],
+r`$f_n \to 0$ en tout point, mais $\int f_n = 1$ : il manque la domination. Dans les autres exemples, les intégrales tendent bien vers $0$, et l'on peut dominer par $1$.`,
+[r`Les intégrales valent $\frac{1}{n + 1}$ et tendent vers $0$ : elles tendent bien vers l'intégrale de la limite.`,
+r`Les intégrales valent $\frac{1}{n}$ et tendent vers $0$, comme la suite $(f_n)$ en tout point : la conclusion est vraie.`,
+r`$|f_n| \le \frac{1}{n}$ : les intégrales tendent vers $0$, et la conclusion est vraie.`]],
 [r`Si $|f_n| \le 1$ et $f_n \to f$ en tout point de $\mathbb{R}$, avec des fonctions intégrables, alors $\int f_n \to \int f$.`, r`$f_n = \mathbf{1}_{[n ; n+1]}$`, [r`$f_n = \dfrac{1}{n^2}\mathbf{1}_{[0 ; n]}$`, r`$f_n = \mathbf{1}_{[0 ; 1/n]}$`, r`$f_n = \dfrac{1}{n}\mathbf{1}_{[0 ; 1]}$`],
-r`$f_n \to 0$ en tout point, mais $\int f_n = 1$. Une constante ne domine pas correctement sur $\mathbb{R}$ : elle n'est pas intégrable. Pour les trois autres suites, $\int f_n = \dfrac{1}{n} \to 0$.`],
+r`$f_n \to 0$ en tout point, mais $\int f_n = 1$. Une constante ne domine pas correctement sur $\mathbb{R}$ : elle n'est pas intégrable. Pour les trois autres suites, $\int f_n = \dfrac{1}{n} \to 0$.`,
+[r`L'intégrale vaut $\frac{1}{n}$ et tend vers $0$ : la conclusion est vraie, même si le support s'étale.`,
+r`L'intégrale vaut $\frac{1}{n}$ et tend vers $0$ : la conclusion est vraie pour cette suite.`,
+r`L'intégrale vaut $\frac{1}{n}$ et tend vers $0$ : la conclusion est vraie pour cette suite.`]],
 [r`Dans tout espace métrique, une intersection d'une suite d'ouverts denses est dense.`, r`$E = \mathbb{Q} = \{q_0, q_1, \dots\}$ et $U_n = \mathbb{Q} \setminus \{q_n\}$`, [r`$E = \mathbb{R}$ et $U_n = \mathbb{R} \setminus \{n\}$`, r`$E = ]0 ; 1[$ et $U_n = E \setminus \left\{\frac{1}{n + 2}\right\}$`, r`$E = \mathbb{Q}$ et $U_n = \mathbb{Q} \setminus \{n\}$`],
-r`L'intersection est vide : il manque la complétude. Dans les autres exemples, l'intersection reste dense, même quand $E$ n'est pas complet : le théorème donne une condition suffisante.`],
+r`L'intersection est vide : il manque la complétude. Dans les autres exemples, l'intersection reste dense, même quand $E$ n'est pas complet : le théorème donne une condition suffisante.`,
+[r`On retire de $\mathbb{R}$ les entiers naturels : ce qui reste est encore dense. La conclusion est vraie.`,
+r`On retire de $]0 ; 1[$ les points $\frac{1}{n + 2}$ : ce qui reste est encore dense. La conclusion est vraie.`,
+r`On retire de $\mathbb{Q}$ les entiers naturels : ce qui reste est encore dense dans $\mathbb{Q}$. La conclusion est vraie.`]],
 [r`Une famille d'applications linéaires continues bornée en chaque point d'un espace normé est bornée en norme.`, r`$E = \mathbb{R}[X]$ avec $\|P\| = \max |a_k|$, et $T_n(P) = na_n$`, [r`$E = \mathbb{R}[X]$ avec $\|P\| = \max |a_k|$, et $T_n(P) = a_n$`, r`$E = \ell^2$, et $T_n(x) = nx_n$`, r`$E = \ell^2$, et $T_n(x) = x_n$`],
-r`Pour $P$ fixé, $na_n = 0$ dès que $n > \deg P$, mais $\|T_n\| = n$ : il manque la complétude. Sur $\ell^2$, $T_n(x) = nx_n$ n'est pas bornée en chaque point : prendre $x_n = n^{-3/4}$ pour $n \ge 1$. Les deux autres familles sont bornées en norme par $1$.`],
+r`Pour $P$ fixé, $na_n = 0$ dès que $n > \deg P$, mais $\|T_n\| = n$ : il manque la complétude. Sur $\ell^2$, $T_n(x) = nx_n$ n'est pas bornée en chaque point : prendre $x_n = n^{-3/4}$ pour $n \ge 1$. Les deux autres familles sont bornées en norme par $1$.`,
+[r`Ici, $|a_n| \le \|P\|$ : la famille est bornée en norme par $1$. La conclusion est vraie.`,
+r`Cette famille n'est pas bornée en chaque point : prends $x_n = n^{-3/4}$. L'hypothèse n'est pas vérifiée.`,
+r`Ici, $|x_n| \le \|x\|$ : la famille est bornée en norme par $1$. La conclusion est vraie.`]],
 [r`Si $f : \mathbb{R}^2 \to \mathbb{R}^2$ est de classe $\mathcal{C}^{{1}}$ et si $df$ est inversible en tout point, alors $f$ est injective.`, r`$f(x, y) = (e^x\cos y ; e^x\sin y)$`, [r`$f(x, y) = (x^3 ; y)$`, r`$f(x, y) = (x + y ; x - y)$`, r`$f(x, y) = (x^2 ; y^2)$`],
-r`Son jacobien est $e^{2x} \neq 0$, mais $f(x, y + 2\pi) = f(x, y)$ : le théorème d'inversion locale est seulement local. $(x^3 ; y)$ et $(x^2 ; y^2)$ ont une différentielle non inversible en $(0 ; 0)$, et $(x + y ; x - y)$ est bijective.`],
+r`Son jacobien est $e^{2x} \neq 0$, mais $f(x, y + 2\pi) = f(x, y)$ : le théorème d'inversion locale est seulement local. $(x^3 ; y)$ et $(x^2 ; y^2)$ ont une différentielle non inversible en $(0 ; 0)$, et $(x + y ; x - y)$ est bijective.`,
+[r`La différentielle n'est pas inversible en $(0 ; 0)$, car $3x^2$ s'annule : l'hypothèse n'est pas vérifiée.`,
+r`C'est une application linéaire bijective : elle est injective. La conclusion est vraie.`,
+r`Cette application n'est pas injective, mais sa différentielle est nulle en $(0 ; 0)$ : l'hypothèse n'est pas vérifiée.`]],
 [r`Si $f : \mathbb{R} \to \mathbb{R}$ est dérivable et si $f'(0) \neq 0$, alors $f$ est injective sur un intervalle ouvert contenant $0$.`, r`$f(x) = \dfrac{x}{2} + x^2\sin\left(\dfrac{1}{x}\right)$, avec $f(0) = 0$`, [r`$f(x) = x^3$`, r`$f(x) = |x|$`, r`$f(x) = x + x^2$`],
-r`$f'(0) = \dfrac{1}{2}$, mais $f'$ change de signe aussi près de $0$ que l'on veut : il manque la continuité de $f'$. $x^3$ a une dérivée nulle en $0$, $|x|$ n'y est pas dérivable, et $x + x^2$ est injective près de $0$.`],
+r`$f'(0) = \dfrac{1}{2}$, mais $f'$ change de signe aussi près de $0$ que l'on veut : il manque la continuité de $f'$. $x^3$ a une dérivée nulle en $0$, $|x|$ n'y est pas dérivable, et $x + x^2$ est injective près de $0$.`,
+[r`$f'(0) = 0$ : l'hypothèse n'est pas vérifiée. De plus, cette fonction est injective.`,
+r`Cette fonction n'est pas dérivable en $0$ : l'hypothèse n'est pas vérifiée.`,
+r`$f'(0) = 1$ et $f$ est strictement croissante près de $0$ : la conclusion est vraie.`]],
 [r`Si $d$ divise l'ordre d'un groupe fini $G$, alors $G$ a un sous-groupe d'ordre $d$.`, r`$G = \mathfrak{A}_4$ et $d = 6$`, [r`$G = \mathfrak{S}_3$ et $d = 2$`, r`$G = \mathbb{Z}/12\mathbb{Z}$ et $d = 6$`, r`$G = \mathfrak{A}_4$ et $d = 4$`],
-r`$\mathfrak{A}_4$ est d'ordre $12$ et n'a pas de sous-groupe d'ordre $6$. Sylow ne garantit que les puissances d'un nombre premier : $\mathfrak{A}_4$ a bien un sous-groupe d'ordre $4$.`],
+r`$\mathfrak{A}_4$ est d'ordre $12$ et n'a pas de sous-groupe d'ordre $6$. Sylow ne garantit que les puissances d'un nombre premier : $\mathfrak{A}_4$ a bien un sous-groupe d'ordre $4$.`,
+[r`Une transposition engendre un sous-groupe d'ordre $2$ : la conclusion est vraie.`,
+r`Un groupe cyclique a un sous-groupe pour chaque diviseur de son ordre : la conclusion est vraie.`,
+r`Ce groupe a un sous-groupe d'ordre $4$, formé de l'identité et des doubles transpositions : la conclusion est vraie.`]],
 [r`Dans un espace métrique complet, une intersection quelconque d'ouverts denses est dense.`, r`Les ouverts $\mathbb{R} \setminus \{x\}$, pour $x \in \mathbb{R}$`, [r`Les ouverts $\mathbb{R} \setminus \{q\}$, pour $q \in \mathbb{Q}$`, r`Les ouverts $\mathbb{R} \setminus \{n\}$, pour $n \in \mathbb{N}$`, r`Les ouverts $\left]-\frac{1}{n} ; \frac{1}{n}\right[$, pour $n \ge 1$`],
-r`L'intersection est vide : le théorème de Baire ne parle que d'intersections **dénombrables**. En retirant $\mathbb{Q}$ ou $\mathbb{N}$, l'intersection reste dense. Les intervalles $\left]-\frac{1}{n} ; \frac{1}{n}\right[$ ne sont pas denses.`]
+r`L'intersection est vide : le théorème de Baire ne parle que d'intersections **dénombrables**. En retirant $\mathbb{Q}$ ou $\mathbb{N}$, l'intersection reste dense. Les intervalles $\left]-\frac{1}{n} ; \frac{1}{n}\right[$ ne sont pas denses.`,
+[r`L'intersection est l'ensemble des irrationnels, qui est dense : la conclusion est vraie.`,
+r`L'intersection est $\mathbb{R}$ privé des entiers naturels, qui est dense : la conclusion est vraie.`,
+r`Ces intervalles ne sont pas denses dans $\mathbb{R}$ : l'hypothèse n'est pas vérifiée.`]]
 ];
 const contreExemple = () => {
-const [s, b, f, p] = pick(CONTRE);
+const [s, b, f, p, mess] = pick(CONTRE);
 return qcm({
 title: 'Choisir le contre-exemple', skill: 'Montrer qu\'une hypothèse est indispensable',
 statement: r`L'énoncé suivant est **faux** : il manque une hypothèse.
 
 « ${s} »
 
-**Quel exemple le prouve ?**`, options: [b, ...f],
+**Quel exemple le prouve ?**`, options: [b, ...f], explanations: ['', ...mess],
 hint1: 'Un contre-exemple vérifie toutes les hypothèses de l\'énoncé, mais pas sa conclusion.', hint2: 'Pour chaque exemple, vérifie d\'abord les hypothèses. S\'il en manque une, il ne prouve rien. Regarde ensuite la conclusion.',
 solution: `**${b}** convient.\n\n${p}`
 });
@@ -752,4 +777,4 @@ return tire(tier, {
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["L3-PRF"] = "134da7";
+(window.MathsChapitres = window.MathsChapitres || {})["L3-PRF"] = "5b0c22";

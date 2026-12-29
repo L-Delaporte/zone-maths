@@ -810,6 +810,34 @@ Pour $n$ quelconque, soit $N$ le quotient de $n$ par $p + q$. La différence $S_
   ];
 
   (window.MATHS_COURSES = window.MATHS_COURSES || {})[id] = COURSE;
+  // ----- Explication de chaque choix faux, dans l'ordre des options (la première est la bonne) -----
+  const POURQUOI = {
+    2: [
+      r`Cette série converge absolument, car $\sum\frac{1}{n^2}$ converge : elle n'est donc pas semi-convergente.`,
+      r`Le terme général de cette série tend-il vers $0$ ?`,
+      r`Le critère des séries alternées ne s'applique pas : la valeur absolue du terme général n'est pas décroissante. Un développement limité fait apparaître $-\frac1n$.`
+    ],
+    9: [
+      r`La valeur absolue du terme général est $\frac1n$ : que dire de $\sum\frac1n$ ?`,
+      r`Pour $m^2 \leq n < (m + 1)^2$, le paquet contient $2m + 1$ termes, chacun au plus égal à $\frac{1}{m^2}$ en valeur absolue : vers quoi tend sa somme ?`,
+      r`Les paquets successifs sont de signes contraires : comparez les tailles de deux paquets consécutifs avant de conclure à une limite infinie.`
+    ],
+    10: [
+      r`C'est l'ordre de la méthode de Héron. Ici, factorisez $x_{n+1} - \sqrt a$ : quelle puissance de $x_n - \sqrt a$ apparaît ?`,
+      r`Une telle convergence demande que $\frac{x_{n+1} - \sqrt a}{x_n - \sqrt a}$ tende vers $\frac13$. Calculez la limite de ce quotient.`,
+      r`Si $a < 1$, cette raison dépasserait $1$ et la suite ne convergerait pas. Calculez plutôt la limite de $\frac{x_{n+1} - \sqrt a}{x_n - \sqrt a}$.`
+    ],
+    13: [
+      r`D'après l'argument de Cantor, il n'existe pas de surjection de $\mathbb{N}$ sur l'ensemble de toutes ses parties.`,
+      r`Avec les rationnels, qui sont dénombrables, ces nombres forment $[0 ; 1]$ tout entier. Si les irrationnels étaient dénombrables, que dirait-on de $[0 ; 1]$ ?`,
+      r`Prenez une liste de telles suites et changez le $n$-ième terme de la $n$-ième : la suite obtenue est-elle dans la liste ?`
+    ]
+  };
+  EXERCISES.forEach((e) => {
+    const m = POURQUOI[+e.id.slice(id.length + 1)];
+    if (m) e.explanations = ['', ...m];
+  });
+
   (window.MATHS_EXERCISES = window.MATHS_EXERCISES || {})[id] = EXERCISES;
   (window.MATHS_DS_BANK = window.MATHS_DS_BANK || {})[id] = DS;
 })();

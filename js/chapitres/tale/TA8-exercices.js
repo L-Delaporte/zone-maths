@@ -833,4 +833,4 @@ fautes: [{ a: String(-c), m: 'C\'est le nombre où $f$ s\'annule. Ce nombre chan
 });
 function der(t, u) { return t.K === 2 ? t.a / (2 * Math.sqrt(u)) : t.n * (t.K === 1 ? 2 * t.x0 : t.a) * u ** (t.n - 1); }
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["TA8"] = "e7edd9";
+(window.MathsChapitres = window.MathsChapitres || {})["TA8"] = "c4dcac";

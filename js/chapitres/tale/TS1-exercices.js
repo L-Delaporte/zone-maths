@@ -761,4 +761,4 @@ fautes: F.filter(([a], i) => a !== rep(k, n) && F.findIndex(([b]) => b === a) ==
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["TS1"] = "e7edd9";
+(window.MathsChapitres = window.MathsChapitres || {})["TS1"] = "c4dcac";

@@ -784,4 +784,4 @@ indice: 'Pour réfuter une équivalence, un seul nombre suffit : il est solution
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["2N4"] = "e264e4";
+(window.MathsChapitres = window.MathsChapitres || {})["2N4"] = "722aea";

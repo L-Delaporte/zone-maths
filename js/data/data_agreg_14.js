@@ -818,6 +818,29 @@ $$\tan x = \sum_{p=0}^{+\infty}E_{2p+1}\frac{x^{2p+1}}{(2p+1)!} = x + \frac{2x^3
   ];
 
   (window.MATHS_COURSES = window.MATHS_COURSES || {})[id] = COURSE;
+  // ----- Explication de chaque choix faux, dans l'ordre des options (la première est la bonne) -----
+  const POURQUOI = {
+    2: [
+      r`La limite uniforme est exacte, mais calculez $f_n'(0)$ : que devient-il quand $n \to +\infty$ ?`,
+      r`Le maximum de $|f_n|$ est atteint en $\frac{1}{\sqrt n}$ : calculez-le. Tend-il vers $0$ ?`,
+      r`À $x \neq 0$ fixé, le dénominateur $1 + nx^2$ tend vers $+\infty$ : que devient $f_n(x)$ ?`
+    ],
+    6: [
+      r`Sur $[0 ; +\infty[$, le maximum de $\frac{1}{n + x}$ vaut $\frac1n$ : la série de ces maximums converge-t-elle ?`,
+      r`À $x$ fixé, la série est alternée : majorez son reste par la valeur absolue du premier terme négligé. Peut-on se débarrasser de $x$ dans cette majoration ?`,
+      r`Majorez le reste par $\frac{1}{n + 1 + x}$ : cette quantité devient-elle grande quand $x$ augmente ? A-t-on besoin de se limiter à un segment ?`
+    ],
+    9: [
+      r`Cette condition est trop faible : $a_n = \frac{\cos\sqrt n}{\sqrt n}$ est un contre-exemple. Le théorème de Tauber demande $na_n \to 0$.`,
+      r`Essayez $a_n = (-1)^n$ : $f(x) = \frac{1}{1 + x}$ a une limite finie en $1$, mais que dire de $\sum a_n$ ?`,
+      r`Essayez $f(x) = \frac{1}{1 + x^2}$, qui est bornée sur $]-1 ; 1[$ : la série $\sum a_n$ converge-t-elle ?`
+    ]
+  };
+  EXERCISES.forEach((e) => {
+    const m = POURQUOI[+e.id.slice(id.length + 1)];
+    if (m) e.explanations = ['', ...m];
+  });
+
   (window.MATHS_EXERCISES = window.MATHS_EXERCISES || {})[id] = EXERCISES;
   (window.MATHS_DS_BANK = window.MATHS_DS_BANK || {})[id] = DS;
 })();

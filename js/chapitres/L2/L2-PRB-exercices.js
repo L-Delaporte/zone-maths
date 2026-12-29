@@ -14,7 +14,7 @@ return this.makeMcq('L2-PRB', 1, 'Espérance d\'une variable aléatoire discrèt
 'Calculer $E(X) = \\sum x_i P(X = x_i)$',
 `Une variable aléatoire $X$ suit la loi : $\\begin{array}{c|c:c:c} x_i & ${xs.join(' & ')} \\\\ \\hline P(X = x_i) & ${ps.map((p) => this.dec(p / 10)).join(' & ')} \\end{array}$. Calculer $E(X)$.`,
 `$E(X) = ${ans}$`,
-[this.dec((xs[0] + xs[1] + xs[2]) / 3, 2), this.dec(e10), this.dec(-e10 / 10), this.dec((xs[0] * p3 + xs[1] * p2 + xs[2] * p1) / 10), this.dec(e10 / 10 + 1)].map((x) => `$E(X) = ${x}$`),
+[[this.dec((xs[0] + xs[1] + xs[2]) / 3, 2), 'C\'est la moyenne simple des trois valeurs, comme si elles étaient équiprobables : chacune compte selon sa probabilité.'], [this.dec(e10), 'Les probabilités ont été comptées en dixièmes, $3$ au lieu de $0{,}3$ par exemple : il reste à diviser.'], [this.dec(-e10 / 10), 'Le signe du résultat est à revoir : reprendre la somme des produits en gardant le signe de chaque valeur.'], [this.dec((xs[0] * p3 + xs[1] * p2 + xs[2] * p1) / 10), 'Les probabilités ont été associées aux valeurs dans l\'ordre inverse : relire le tableau colonne par colonne.'], [this.dec((e10 - (xs[0] ? xs[0] * p1 : xs[2] * p3)) / 10), `Il manque un terme dans la somme : le produit de $${xs[0] || xs[2]}$ par sa probabilité.`]].map(([x, m]) => [`$E(X) = ${x}$`, m]),
 '$E(X) = \\sum_i x_i \\, P(X = x_i)$.',
 'Vérifie d\'abord que les probabilités somment à $1$.',
 `$E(X) = ${xs.map((x, i) => `${this.paren(x)} \\times ${this.dec(ps[i] / 10)}`).join(' + ')} = ${ans}$.`
@@ -62,7 +62,7 @@ return this.makeMcq('L2-PRB', 3, 'Nombre d\'échecs avant le premier succès',
 'Transférer espérance et variance par une transformation affine',
 `${ctx} On note $Y = X - 1$ le nombre d'échecs avant le premier succès. Calculer $E(Y)$ et $V(Y)$.`,
 ans,
-[T(this.frac(b, a), vY), T(eY, this.frac(b - a, a * a)), T(eY, this.frac((b - a) * (b - a), a * a)), T(this.frac(b - a, b), vY), T(this.frac(b, a), this.frac(b - a, a * a))].filter((x) => x !== ans),
+[[T(this.frac(b, a), vY), 'La variance est juste, mais cette espérance est celle de $X$ : que devient-elle quand on retranche $1$ à la variable ?'], [T(eY, this.frac(b - a, a * a)), `L'espérance est juste. Pour la variance, reprendre le quotient $\\frac{1 - p}{p^2}$ avec $p = ${pS}$ : une simplification est fausse.`], [T(eY, this.frac((b - a) * (b - a), a * a)), 'L\'espérance est juste, mais son carré n\'est pas la variance : comparer plutôt $V(X - 1)$ et $V(X)$.'], [T(this.frac(b - a, b), vY), 'La variance est juste, mais $1 - p$ est la probabilité d\'un échec, pas le nombre moyen d\'échecs.'], [T(this.frac(b, a), this.frac(b - a, a * a)), `Cette espérance est celle de $X$, pas de $Y$. Et le quotient $\\frac{1 - p}{p^2}$, avec $p = ${pS}$, est mal simplifié.`]].filter(([x]) => x !== ans),
 'Pour des réels $\\alpha$ et $\\beta$ : $E(\\alpha X + \\beta) = \\alpha E(X) + \\beta$ et $V(\\alpha X + \\beta) = \\alpha^2 V(X)$.',
 '$E(X) = \\frac{1}{p}$ et $V(X) = \\frac{1 - p}{p^2}$ ; une translation ne change pas la variance.',
 `$E(Y) = E(X) - 1 = \\frac{1}{p} - 1 = \\frac{1 - p}{p} = ${eY}$ et $V(Y) = V(X) = \\frac{1 - p}{p^2} = ${vY}$.`
@@ -76,7 +76,7 @@ return this.makeMcq('L2-PRB', 3, 'Loi géométrique : absence de mémoire',
 'Calculer $P(X > n)$ et utiliser l\'absence de mémoire',
 `${ctx} Calculer $${lab}$.`,
 `$${lab} = ${ans}$`,
-[pw(m + k), pw(m), this.frac((b - a) ** (k - 1) * a, b ** k), this.frac(b ** k - (b - a) ** k, b ** k), this.frac(a ** k, b ** k)].filter((x) => x !== ans).map((x) => `$${lab} = ${x}$`),
+[[pw(m + k), `C'est $P(X > ${m + k})$ : la condition $X > ${m}$ n'a pas été prise en compte.`], [pw(m), `C'est $P(X > ${m})$, la probabilité de la condition : ce n'est pas elle qui est demandée.`], [this.frac((b - a) ** (k - 1) * a, b ** k), `C'est la probabilité que le premier succès arrive exactement à la $${k}$-ième épreuve supplémentaire, et non après.`], [this.frac(b ** k - (b - a) ** k, b ** k), `C'est la probabilité de l'événement contraire : au moins un succès au cours des $${k}$ épreuves supplémentaires.`], [this.frac(a ** k, b ** k), `C'est la probabilité de $${k}$ succès de suite : l'événement étudié impose-t-il des succès ou des échecs ?`], ...(2 * a === b && m === k ? [[pw(1), `Une seule épreuve supplémentaire a été comptée : combien y en a-t-il entre la $${m}$-ième et la $${m + k}$-ième ?`]] : [])].filter(([x]) => x !== ans).map(([x, m]) => [`$${lab} = ${x}$`, m]),
 `L'événement $X > n$ signifie que les $n$ premières épreuves sont des échecs : $P(X > n) = (1 - p)^n$.`,
 `$P(X > ${m + k} \\mid X > ${m}) = \\frac{P(X > ${m + k})}{P(X > ${m})}$, car l'événement $X > ${m + k}$ est inclus dans $X > ${m}$.`,
 `Comme $\\{X > ${m + k}\\} \\subset \\{X > ${m}\\}$ : $${lab} = \\frac{(1 - p)^{${m + k}}}{(1 - p)^{${m}}} = (1 - p)^{${k}} = \\left(${qS}\\right)^{${k}} = ${ans}$. C'est $P(X > ${k})$ : la loi géométrique est sans mémoire.`
@@ -91,7 +91,7 @@ return this.makeMcq('L2-PRB', 4, 'Somme de variables de Poisson indépendantes',
 'Utiliser la stabilité de la loi de Poisson par somme indépendante',
 `$X$ et $Y$ sont indépendantes, $X \\sim \\mathcal{P}(${l1})$ et $Y \\sim \\mathcal{P}(${l2})$. Calculer $P(X + Y = ${k})$.`,
 ans,
-[f((l1 * l2) ** k, fact, l1 * l2), f(lam ** k, fact, l1 * l2), f(lam ** k, 1, lam), f(l1 ** k * l2 ** k, fact * fact, lam), f(lam ** (k + 1), fact * (k + 1), lam)].map((x) => `$P(X + Y = ${k}) = ${x}$`),
+[[f((l1 * l2) ** k, fact, l1 * l2), 'Les deux paramètres ont été multipliés : comment se combinent les espérances de $X$ et de $Y$ dans celle de $X + Y$ ?'], [f(lam ** k, fact, l1 * l2), 'Le même paramètre doit figurer dans la puissance et dans l\'exponentielle : ici, ce sont deux nombres différents.'], [f(lam ** k, 1, lam), `Le paramètre est juste, mais la division par $${k}!$ a été oubliée.`], [f(l1 ** k * l2 ** k, fact * fact, lam), `C'est $P(X = ${k})\\,P(Y = ${k})$ : la somme $X + Y$ vaudrait alors $${2 * k}$, et non $${k}$.`], [f(lam ** (k + 1), fact * (k + 1), lam), `C'est la probabilité que $X + Y$ soit égale à $${k + 1}$ : relire l'événement demandé.`], ...(k === 0 ? [[`1 - e^{-${lam}}`, 'C\'est la probabilité de l\'événement contraire : au moins une des deux variables n\'est pas nulle.'], [`e^{-${l1}}`, 'C\'est $P(X = 0)$ : la variable $Y$ doit être nulle elle aussi.']] : (k === 1 || k === 3) && l1 * l2 === lam ? [[f(l1 ** k, fact, l1), `C'est $P(X = ${k})$ : la variable $Y$ n'a pas été prise en compte.`], [f(2 * l1 ** k, fact, l1), `Les probabilités $P(X = ${k})$ et $P(Y = ${k})$ ont été ajoutées : si une variable vaut $${k}$, combien doit valoir l'autre ?`]] : [])].map(([x, m]) => [`$P(X + Y = ${k}) = ${x}$`, m]),
 '$X + Y \\sim \\mathcal{P}(\\lambda_1 + \\lambda_2)$ (fonctions génératrices ou produit de convolution).',
 '$P(Z = k) = e^{-\\lambda}\\frac{\\lambda^k}{k!}$.',
 `$X + Y \\sim \\mathcal{P}(${lam})$, donc $P(X + Y = ${k}) = e^{-${lam}} \\frac{${lam}^{${k}}}{${k}!} = ${f(lam ** k, fact, lam)}$.`
@@ -114,20 +114,22 @@ return this.makeMcq('L2-PRB', 1, 'Probabilité pour une loi géométrique',
 'Utiliser $P(X = k) = (1 - p)^{k-1} p$',
 `$X$ suit la loi géométrique de paramètre $p = ${this.frac(a, b)}$ (rang du premier succès). Calculer $P(X = ${k})$.`,
 `$P(X = ${k}) = ${this.frac(num, den)}$`,
-[this.frac(a ** (k - 1) * (b - a), den), this.frac((b - a) ** k * a, b ** (k + 1)), this.frac((b - a) ** (k - 1), b ** (k - 1)), this.frac(a ** k, b ** k)].filter((v) => v !== this.frac(num, den)).map((v) => `$P(X = ${k}) = ${v}$`),
+[[this.frac(a ** (k - 1) * (b - a), den), 'Les rôles sont échangés : il faut des échecs, puis un seul succès.'], [this.frac((b - a) ** k * a, b ** (k + 1)), 'Un échec est compté en trop : le succès arrive au rang demandé, et non juste après.'], [this.frac((b - a) ** (k - 1), b ** (k - 1)), 'C\'est la probabilité de n\'avoir que des échecs avant ce rang : il manque le succès qui suit.'], [this.frac(a ** k, b ** k), 'C\'est la probabilité de n\'obtenir que des succès : ici, le premier succès n\'arrive qu\'au rang demandé.'], [this.frac(b ** k - (b - a) ** k, den), 'C\'est la probabilité que le premier succès arrive à ce rang ou avant.']].filter(([v]) => v !== this.frac(num, den)).map(([v, m]) => [`$P(X = ${k}) = ${v}$`, m]),
 `$X = ${k}$ signifie : $${k - 1}$ échec${k > 2 ? 's' : ''} puis un succès.`,
 'Les épreuves sont indépendantes : multiplie les probabilités.',
 `$P(X = ${k}) = \\left(${this.frac(b - a, b)}\\right)^{${k - 1}} \\times ${this.frac(a, b)} = ${this.frac(num, den)}$.`.replace('^{1}', '')
 );
 },
 _L2PRB_total() {
-const pA = this.randInt(1, 9), u = this.randInt(1, 9), v = this.randInt(1, 9);
-const num = pA * u + (10 - pA) * v;
+let pA; let u; let v; let num;
+do {
+pA = this.randInt(1, 9); u = this.randInt(1, 9); v = this.randInt(1, 9); num = pA * u + (10 - pA) * v;
+} while (pA * (u + v) > 100 || new Set([num, pA * u, 5 * (u + v), pA * (u + v), pA * v + (10 - pA) * u]).size < 4);
 return this.makeMcq('L2-PRB', 1, 'Formule des probabilités totales',
 'Décomposer selon un système complet d\'événements',
 `On a $P(A) = ${this.dec(pA / 10)}$, $P(B \\mid A) = ${this.dec(u / 10)}$ et $P(B \\mid \\overline{A}) = ${this.dec(v / 10)}$. Calculer $P(B)$.`,
 `$P(B) = ${this.dec(num / 100)}$`,
-[this.dec(pA * u / 100), this.dec((u + v) / 20), this.dec((pA * u + pA * v) / 100), this.dec((pA * v + (10 - pA) * u) / 100)].filter((x) => x !== this.dec(num / 100)).map((x) => `$P(B) = ${x}$`),
+[[this.dec(pA * u / 100), 'C\'est $P(A \\cap B)$ : l\'événement $B$ peut aussi se produire quand $A$ n\'est pas réalisé.'], [this.dec((u + v) / 20), 'C\'est la moyenne simple des deux probabilités conditionnelles : il faut tenir compte des probabilités de $A$ et de $\\overline{A}$.'], [this.dec((pA * u + pA * v) / 100), 'Les deux probabilités conditionnelles ont été multipliées par $P(A)$ : la seconde est conditionnée par $\\overline{A}$.'], [this.dec((pA * v + (10 - pA) * u) / 100), 'Les deux branches de l\'arbre ont été échangées : associer à chaque probabilité conditionnelle l\'événement qui la conditionne.']].filter(([x]) => x !== this.dec(num / 100)).map(([x, m]) => [`$P(B) = ${x}$`, m]),
 '$(A, \\overline{A})$ est un système complet d\'événements.',
 '$P(B) = P(A)P(B \\mid A) + P(\\overline{A})P(B \\mid \\overline{A})$.',
 `$P(B) = ${this.dec(pA / 10)} \\times ${this.dec(u / 10)} + ${this.dec(1 - pA / 10)} \\times ${this.dec(v / 10)} = ${this.dec(num / 100)}$.`
@@ -147,7 +149,7 @@ return this.makeMcq('L2-PRB', 2, 'Fonction génératrice : espérance et varianc
 'Utiliser $E(X) = G_X\'(1)$ et $V(X) = G_X\'\'(1) + G_X\'(1) - G_X\'(1)^2$',
 `La variable $X$ a pour fonction génératrice $G_X(t) = ${G}$. Calculer $${lab}$.`,
 `$${lab} = ${ans}$`,
-[ask === 'E' ? this.frac(Vn, Vd) : E, this.frac(2 * p[2], S), this.frac(E2n, S), this.frac(p[1] + p[2], S)].filter((v) => v !== ans).map((v) => `$${lab} = ${v}$`),
+[ask === 'E' ? [this.frac(Vn, Vd), 'C\'est la variance de $X$, et non son espérance.'] : [E, 'C\'est l\'espérance de $X$, et non sa variance.'], [this.frac(2 * p[2], S), 'C\'est $G_X\'\'(1) = E(X(X - 1))$, qui n\'est qu\'une étape du calcul de la variance.'], [this.frac(E2n, S), 'C\'est $E(X^2)$, le moment d\'ordre $2$ de $X$.'], [this.frac(p[1] + p[2], S), 'C\'est $P(X \\geq 1)$ : les valeurs prises par $X$ n\'ont pas été multipliées par leurs probabilités.'], [this.frac(p[0] + p[1] + p[2], S), 'C\'est $G_X(1)$, la somme des probabilités, qui vaut $1$ pour toute variable.']].filter(([v]) => v !== ans).map(([v, m]) => [`$${lab} = ${v}$`, m]),
 '$G_X(t) = \\sum_k P(X = k) t^k$ : on lit la loi de $X$ sur les coefficients.',
 ask === 'E' ? '$E(X) = G_X\'(1)$.' : '$G_X\'\'(1) = E(X(X - 1))$, donc $V(X) = G_X\'\'(1) + G_X\'(1) - G_X\'(1)^2$.',
 ask === 'E'
@@ -178,7 +180,7 @@ return this.makeMcq('L2-PRB', 3, 'Loi du minimum de deux variables géométrique
 'Utiliser $P(\\min(X, Y) > k) = P(X > k)P(Y > k)$',
 `$X \\sim \\mathcal{G}\\left(${this.frac(a, b)}\\right)$ et $Y \\sim \\mathcal{G}\\left(${this.frac(c, d)}\\right)$ sont indépendantes. On admet que $Z = \\min(X, Y)$ suit une loi géométrique : calculer son paramètre $r$.`,
 `$r = ${ans}$`,
-[this.frac(a * c, b * d), this.frac(a * d + b * c, 2 * b * d), this.frac((b - a) * (d - c), b * d), this.frac(a * d + c * b, b * d)].filter((v) => v !== ans).map((v) => `$r = ${v}$`),
+[[this.frac(a * c, b * d), 'C\'est la probabilité que les deux succès tombent au même essai. Or le minimum est atteint dès que l\'un des deux arrive.'], [this.frac(a * d + b * c, 2 * b * d), 'C\'est la moyenne des deux paramètres. Or le minimum arrive plus tôt que $X$ et que $Y$ : son paramètre dépasse les deux autres.'], [this.frac((b - a) * (d - c), b * d), 'C\'est la probabilité que les deux essais échouent, $P(Z > 1)$ : il reste à passer à l\'événement contraire.'], [this.frac(a * d + c * b, b * d), 'La somme des deux paramètres compte deux fois le cas où les deux succès tombent au même essai.']].filter(([v]) => v !== ans).map(([v, m]) => [`$r = ${v}$`, m]),
 'Pour $T \\sim \\mathcal{G}(p)$ : $P(T > k) = (1 - p)^k$.',
 '$\\min(X, Y) > k \\iff (X > k \\text{ et } Y > k)$.',
 `$P(Z > k) = \\left(${this.frac(b - a, b)}\\right)^k \\left(${this.frac(d - c, d)}\\right)^k = \\left(${this.frac((b - a) * (d - c), b * d)}\\right)^k$, donc $Z \\sim \\mathcal{G}(r)$ avec $r = 1 - ${this.frac((b - a) * (d - c), b * d)} = ${ans}$.`
@@ -290,7 +292,7 @@ const b = pick(banque);
 return qcm({
 title: 'Hypothèse manquante', skill: 'Repérer l\'hypothèse dont dépend un théorème',
 statement: `**On sait :** ${b.s}\n\n**On voudrait conclure :** ${b.c}\n\nIl manque une hypothèse. **Laquelle permet de conclure ?**`,
-options: b.h, hint1: indice, hint2: b.i || indice2, solution: `L'hypothèse à ajouter est : ${b.h[0]}\n\n${b.p}`
+options: b.h, explanations: b.f && ['', ...b.f], hint1: indice, hint2: b.i || indice2, solution: `L'hypothèse à ajouter est : ${b.h[0]}\n\n${b.p}`
 });
 };
 const INK = 'var(--text-main, #0f172a)', SOFT = 'var(--text-muted, #64748b)', BLUE = 'var(--fig-bleu, #2563eb)', RED = 'var(--fig-rouge, #dc2626)';
@@ -558,22 +560,47 @@ p: r`C'est vrai pour la **somme** $X + Y$, mais pas pour $X + 2Y$.`, c: r`$V(Z) 
 ], 'À chaque ligne, demande-toi si la règle utilisée exige l\'indépendance, et si elle est vraie pour une différence, un multiple ou une fonction.', 'Teste la règle douteuse sur un cas très simple : une variable qui prend deux valeurs, ou $Y = X$.');
 const prbManque = () => manque([
 { s: r`$X$ et $Y$ ont une variance.`, c: r`$V(X + Y) = V(X) + V(Y)$.`, h: [r`$\text{Cov}(X, Y) = 0$.`, r`$X$ et $Y$ ont la même loi.`, r`$E(X) = E(Y) = 0$.`, r`$X$ et $Y$ prennent un nombre fini de valeurs.`],
+f: [
+r`Avec $Y = X$, les lois sont les mêmes, mais $V(X + Y) = V(2X) = 4V(X)$, et non $2V(X)$.`,
+r`Avec $Y = X$, de moyenne nulle, $V(X + Y) = 4V(X)$, et non $2V(X)$ : les espérances n'interviennent pas.`,
+r`Le nombre de valeurs ne compte pas : avec $Y = X$ uniforme sur $\{-1, 1\}$, $V(X + Y) = 4$, et non $2$.`
+],
 p: r`$V(X + Y) = V(X) + V(Y) + 2\,\text{Cov}(X, Y)$ : il faut exactement une covariance nulle. L'indépendance suffit, mais elle n'est pas nécessaire.
 
 Contre-exemple pour les autres : $Y = X$, avec $X$ uniforme sur $\{-1, 1\}$. On trouve $V(2X) = 4$, et non $2$.` },
 { s: r`$X$ et $Y$ sont à valeurs dans $\mathbb{N}$.`, c: r`$G_{X+Y}(t) = G_X(t)\,G_Y(t)$ pour tout $t \in [-1 ; 1]$.`, h: [r`$X$ et $Y$ sont indépendantes.`, r`$X$ et $Y$ ont la même loi.`, r`$\text{Cov}(X, Y) = 0$.`, r`$X$ et $Y$ sont bornées.`],
+f: [
+r`Avec $Y = X$, les lois sont les mêmes, mais $X + Y = 2X$ ne prend que des valeurs paires : teste avec une loi de Bernoulli.`,
+r`Une covariance nulle ne suffit pas : pense à $X$ uniforme sur $\{0, 1, 2\}$ et $Y = (X - 1)^2$. Quelle propriété donne $E(t^Xt^Y) = E(t^X)E(t^Y)$ ?`,
+r`Être bornées ne dit rien du lien entre $X$ et $Y$ : teste avec $Y = X$ de loi de Bernoulli.`
+],
 p: r`Par indépendance, $E(t^Xt^Y) = E(t^X)\,E(t^Y)$.
 
 Une covariance nulle ne suffit pas : si $X$ est uniforme sur $\{0, 1, 2\}$ et $Y = (X - 1)^2$, alors $\text{Cov}(X, Y) = 0$, mais $X + Y$ ne vaut jamais $0$ alors que $G_X(0)\,G_Y(0) = \frac{1}{9}$. Pour les deux autres, prends $Y = X$ avec $X$ de Bernoulli.` },
 { s: r`$X_1, X_2, \dots$ ont la même loi, d'espérance $m$ et de variance finie.`, c: r`La moyenne $\overline{X}_n$ tend vers $m$ en probabilité.`, h: [r`Les $X_i$ sont deux à deux indépendantes.`, r`Les $X_i$ sont bornées.`, r`Les $X_i$ sont positives.`, r`Les $X_i$ ont une fonction génératrice.`],
+f: [
+r`Si toutes les $X_i$ sont égales à une même variable de Bernoulli, elles sont bornées, mais $\overline{X}_n = X_1$ ne se rapproche pas de $m$.`,
+r`Si toutes les $X_i$ sont égales à une même variable de Bernoulli, elles sont positives, mais $\overline{X}_n = X_1$ ne se rapproche pas de $m$.`,
+r`Une fonction génératrice décrit la loi de chaque $X_i$, pas le lien entre elles : que se passe-t-il si elles sont toutes égales ?`
+],
 p: r`On a alors $V\left(\overline{X}_n\right) = \frac{V(X_1)}{n} \to 0$, et l'inégalité de Bienaymé-Tchebychev conclut.
 
 Contre-exemple pour les autres : toutes les $X_i$ sont égales à une même variable de Bernoulli de paramètre $\frac{1}{2}$. Alors $\overline{X}_n = X_1$ ne se rapproche pas de $\frac{1}{2}$.` },
 { s: r`$X$ admet une espérance et $a > 0$.`, c: r`$P(X \ge a) \le \frac{E(X)}{a}$.`, h: [r`$X$ est à valeurs positives.`, r`$X$ est bornée.`, r`$X$ a une variance.`, r`$E(X)$ est positive ou nulle.`],
+f: [
+r`$X$ uniforme sur $\{-1, 1\}$ est bornée et $E(X) = 0$, mais $P(X \ge 1) = \frac{1}{2}$.`,
+r`La variance sert dans l'inégalité de Bienaymé-Tchebychev. Ici, teste $X$ uniforme sur $\{-1, 1\}$ avec $a = 1$.`,
+r`$X$ uniforme sur $\{-1, 1\}$ a une espérance nulle, donc positive ou nulle, mais $P(X \ge 1) = \frac{1}{2}$.`
+],
 p: r`C'est l'inégalité de Markov. Sa preuve utilise $X \ge a$ sur l'événement et $X \ge 0$ ailleurs.
 
 Contre-exemple pour les autres : $X$ uniforme sur $\{-1, 1\}$, d'espérance $0$. On a $P(X \ge 1) = \frac{1}{2}$, plus grand que $0$.` },
 { s: r`$(A_1, A_2, A_3)$ sont trois événements deux à deux incompatibles, de probabilités non nulles.`, c: r`Pour tout événement $B$, $P(B) = \sum_{i=1}^{3} P(A_i)\,P(B \mid A_i)$.`, h: [r`$P(A_1) + P(A_2) + P(A_3) = 1$.`, r`$A_1$, $A_2$ et $A_3$ sont équiprobables.`, r`$B$ est indépendant de chaque $A_i$.`, r`$B$ rencontre chacun des $A_i$.`],
+f: [
+r`Sur un dé, « obtenir $1$ », « obtenir $2$ » et « obtenir $3$ » sont équiprobables, mais ils n'épuisent pas l'univers.`,
+r`Si $B$ est l'événement certain, il est indépendant de tout, et la somme de droite vaut $P(A_1) + P(A_2) + P(A_3)$ : est-ce $P(B)$ ?`,
+r`$B$ peut rencontrer chaque $A_i$ et contenir aussi des issues hors des trois : elles seraient oubliées dans la somme.`
+],
 p: r`Les $A_i$ doivent former un système complet d'événements, à un événement de probabilité nulle près.
 
 Contre-exemple pour les autres : on lance un dé équilibré à six faces, avec $A_i$ = « obtenir $i$ » et $B$ l'événement certain. $B$ est indépendant de chaque $A_i$ et la somme vaut $\frac{1}{2}$, alors que $P(B) = 1$.` }
@@ -717,4 +744,4 @@ return tire(tier, {
 });
 const pt = (a, b) => `(${a} ; ${b})`;
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["L2-PRB"] = "4ca99f";
+(window.MathsChapitres = window.MathsChapitres || {})["L2-PRB"] = "9b4ae3";

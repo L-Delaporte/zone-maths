@@ -3816,11 +3816,12 @@ const lignes = p.slice(0, 2).map((d) => `- ${calcul(d)} : il répond **$${voir(r
 return { s, regle, voir, p, lignes, calcul };
 };
 const analyser = (sujets) => {
-const { s, regle, voir, p, lignes, calcul } = casEleve(sujets);
+const { s, regle, voir, p, lignes, calcul } = casEleve(sujets), autres = s.regles.filter((x) => x !== regle);
 return qcm({
 title: 'Trouver la règle fausse d\'un élève', skill: 'Analyser l\'erreur d\'un élève à partir de ses réponses',
 statement: `${s.consigne} Voici deux réponses du même élève.\n\n${lignes}\n\n**Quelle règle fausse explique ses deux réponses ?**`,
-options: [regle.t].concat(s.regles.filter((x) => x !== regle).map((x) => x.t)),
+options: [regle.t, ...autres.map((x) => x.t)],
+explanations: ['', ...autres.map((x) => `Avec cette règle, l'élève aurait répondu $${voir(x.f(p[0]))}$, puis $${voir(x.f(p[1]))}$. Comparez avec ses réponses : $${voir(regle.f(p[0]))}$ et $${voir(regle.f(p[1]))}$.`)],
 hint1: 'Cherchez d\'abord la réponse juste, puis essayez chaque règle sur le premier calcul.', hint2: s.piste,
 solution: `**La règle de l'élève.** ${regle.t} Sur les deux calculs, elle donne bien $${voir(regle.f(p[0]))}$ puis $${voir(regle.f(p[1]))}$. Les autres règles donnent d'autres nombres.\n\n**Réponses justes.** ${p.slice(0, 2).map((d) => `${calcul(d)} : $${voir(s.juste.f(d))}$`).join(' ; ')}. ${s.juste.t}\n\n**D'où vient l'erreur, que proposer ?** ${regle.o}`
 });
@@ -4072,4 +4073,4 @@ return tire(tier, {
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["crpe-04"] = "322ec9";
+(window.MathsChapitres = window.MathsChapitres || {})["crpe-04"] = "af9d8d";

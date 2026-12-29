@@ -159,7 +159,7 @@ const b = pick(banque);
 return qcm({
 title: 'Hypothèse manquante', skill: 'Énoncer les hypothèses exactes d\'un théorème',
 statement: `**On sait :** ${b.s}\n\n**On voudrait conclure :** ${b.c}\n\n**Quelle hypothèse suffit-il d'ajouter pour pouvoir conclure ?**`,
-options: b.h, hint1: indice, hint2: indice2, solution: `L'hypothèse à ajouter est : ${b.h[0]}\n\n${b.p}`
+options: b.h, explanations: b.f && ['', ...b.f], hint1: indice, hint2: indice2, solution: `L'hypothèse à ajouter est : ${b.h[0]}\n\n${b.p}`
 });
 };
 const refuter = (banque, indice, indice2) => {
@@ -167,7 +167,7 @@ const b = pick(banque);
 return qcm({
 title: 'Choisir un contre-exemple', skill: 'Réfuter une affirmation par un contre-exemple',
 statement: `Un étudiant affirme : « ${b.a} »\n\nC'est faux. **Quel exemple le prouve ?**`,
-options: b.o, hint1: indice, hint2: indice2, solution: `Le contre-exemple est : ${b.o[0]}\n\n${b.p}`
+options: b.o, explanations: b.f && ['', ...b.f], hint1: indice, hint2: indice2, solution: `Le contre-exemple est : ${b.o[0]}\n\n${b.p}`
 });
 };
 const critique = (o) => exo(Object.assign({
@@ -376,26 +376,76 @@ Contrôle : $${a} \times ${par(u1)} ${pm(b)} = ${u2}$.`
 };
 const suManque = () => manque([
 { s: r`$(u_n)$ est une suite croissante de réels.`, c: r`$(u_n)$ converge.`, h: [r`$(u_n)$ est majorée.`, r`$(u_n)$ est minorée.`, r`$u_{n+1} - u_n \to 0$.`, r`$(u_n)$ est positive.`],
+f: [
+r`Une suite croissante est toujours minorée, par son premier terme : cela n'apporte rien.`,
+r`$u_n = \sqrt{n}$ est croissante, avec $u_{n+1} - u_n \to 0$, et elle tend vers $+\infty$.`,
+r`$u_n = n$ est croissante et positive, et elle tend vers $+\infty$. Qu'est-ce qui l'en empêcherait ?`
+],
 p: r`C'est le théorème de la limite monotone. $u_n = \sqrt{n}$ est croissante, positive, minorée, avec $u_{n+1} - u_n \to 0$, et elle tend vers $+\infty$.` },
 { s: r`$u_{n+1} = f(u_n)$ pour tout $n$, et $(u_n)$ converge vers $\ell$, où $f$ est définie sur $\mathbb{R}$.`, c: r`$f(\ell) = \ell$.`, h: [r`$f$ est continue en $\ell$.`, r`$f$ est croissante.`, r`$f$ est bornée.`, r`$(u_n)$ est monotone.`],
+f: [
+r`Une fonction croissante peut avoir un saut en $\ell$ : dans ce cas, $f(u_n)$ ne tend pas forcément vers $f(\ell)$.`,
+r`Une fonction bornée peut avoir un saut en $\ell$ : dans ce cas, $f(u_n)$ ne tend pas forcément vers $f(\ell)$.`,
+r`La monotonie de $(u_n)$ aide à prouver sa convergence, qui est déjà donnée. Quelle étape du passage à la limite dans $u_{n+1} = f(u_n)$ reste à justifier ?`
+],
 p: r`On passe à la limite dans $u_{n+1} = f(u_n)$ : cela demande $f(u_n) \to f(\ell)$. Prendre $u_0 = 1$ et $f$ égale à $-1$ pour $x \le 0$, à $\frac{x}{2}$ sur $]0 ; 1]$ et à $\frac{1}{2}$ pour $x > 1$ : $f$ est croissante et bornée, la suite est monotone et tend vers $0$, mais $f(0) = -1$.` },
 { s: r`$u_n \sim v_n$ et la série $\sum v_n$ converge.`, c: r`La série $\sum u_n$ converge.`, h: [r`$v_n$ est positif à partir d'un certain rang.`, r`$v_n$ tend vers $0$.`, r`$(u_n)$ est bornée.`, r`$u_n - v_n$ tend vers $0$.`],
+f: [
+r`C'est déjà vrai, puisque $\sum v_n$ converge : cela n'apporte rien.`,
+r`Une suite équivalente à une suite qui tend vers $0$ est déjà bornée : cela n'apporte rien.`,
+r`Avec $v_n = \frac{(-1)^n}{\sqrt{n}}$ et $u_n = v_n + \frac{1}{n}$, la différence tend vers $0$, mais $\sum u_n$ diverge.`
+],
 p: r`Sans signe constant, c'est faux : $v_n = \frac{(-1)^n}{\sqrt{n}}$ et $u_n = v_n + \frac{1}{n}$ sont équivalents, $\sum v_n$ converge et $\sum u_n$ diverge.` },
 { s: r`$(u_n)$ est géométrique de raison $q$, avec $u_0 \neq 0$.`, c: r`$\sum u_n$ converge.`, h: [r`$|q| < 1$`, r`$q < 1$`, r`$|q| \le 1$`, r`$q > 0$`],
+f: [
+r`Cette condition laisse passer $q = -2$, pour lequel la suite n'est même pas bornée.`,
+r`Cette condition laisse passer $q = 1$ et $q = -1$, pour lesquels le terme général ne tend pas vers $0$.`,
+r`Cette condition laisse passer $q = 2$, pour lequel le terme général ne tend pas vers $0$.`
+],
 p: r`$q < 1$ laisse passer $q = -2$, pour lequel $(u_n)$ n'est même pas bornée. $|q| \le 1$ laisse passer $q = 1$ et $q = -1$, pour lesquels le terme général ne tend pas vers $0$.` },
 { s: r`$(u_n)$ est positive et tend vers $0$.`, c: r`La série $\sum (-1)^nu_n$ converge.`, h: [r`$(u_n)$ est décroissante.`, r`$(u_n)$ est majorée.`, r`$u_n \le 1$ pour tout $n$.`, r`$u_n \neq 0$ pour tout $n$.`],
+f: [
+r`Une suite positive qui tend vers $0$ est déjà majorée : cela n'apporte rien.`,
+r`Avec $u_n = \frac{1}{n}$ pour $n$ pair et $\frac{1}{n^2}$ pour $n$ impair, tous les termes sont inférieurs ou égaux à $1$, et la série alternée diverge.`,
+r`Avec $u_n = \frac{1}{n}$ pour $n$ pair et $\frac{1}{n^2}$ pour $n$ impair, aucun terme n'est nul, et la série alternée diverge.`
+],
 p: r`C'est le critère des séries alternées. Avec $u_n = \frac{1}{n}$ pour $n$ pair et $u_n = \frac{1}{n^2}$ pour $n$ impair, la suite est positive, majorée, tend vers $0$, et la série diverge.` }
 ], 'Chercher une suite qui vérifie tout ce qui est donné, mais pas la conclusion.', r`Penser à $\sqrt{n}$, à $\frac{(-1)^n}{\sqrt{n}}$, et aux raisons négatives.`);
 const suRefuter = () => refuter([
 { a: 'Si le terme général d\'une série tend vers 0, la série converge.', o: [r`$u_n = \frac{1}{n}$`, r`$u_n = \frac{1}{n^2}$`, r`$u_n = \frac{n}{n + 1}$`, r`$u_n = \frac{(-1)^n}{n}$`],
+f: [
+r`$\sum \frac{1}{n^2}$ converge (série de Riemann) : cet exemple vérifie l'affirmation.`,
+r`La série diverge, mais $\frac{n}{n + 1}$ tend vers $1$, pas vers $0$ : l'hypothèse n'est pas vérifiée.`,
+r`Cette série converge, par le critère des séries alternées : cet exemple vérifie l'affirmation.`
+],
 p: r`$\frac{1}{n} \to 0$ et la série harmonique diverge. Pour $\frac{n}{n + 1}$, la série diverge aussi, mais le terme général tend vers $1$ : l'hypothèse n'est pas vérifiée.` },
 { a: 'Si f est croissante, la suite définie par u_{n+1} = f(u_n) est croissante.'.replace('u_{n+1} = f(u_n)', '$u_{n+1} = f(u_n)$'), o: [r`$f(x) = \frac{x}{2}$ et $u_0 = 1$`, r`$f(x) = x + 1$ et $u_0 = 1$`, r`$f(x) = 2x$ et $u_0 = 1$`, r`$f(x) = -x$ et $u_0 = 1$`],
+f: [
+r`$f$ est croissante, et la suite $1, 2, 3, \ldots$ aussi : cet exemple vérifie l'affirmation.`,
+r`$f$ est croissante, et la suite $1, 2, 4, \ldots$ aussi : cet exemple vérifie l'affirmation.`,
+r`La suite n'est pas croissante, mais $f(x) = -x$ ne l'est pas non plus : l'hypothèse n'est pas vérifiée.`
+],
 p: r`$f$ est croissante et $u_n = \frac{1}{2^n}$ est décroissante. La fonction $-x$ donne une suite non monotone, mais elle n'est pas croissante : elle ne contredit pas l'affirmation.` },
 { a: 'Une suite bornée converge.', o: [r`$u_n = (-1)^n$`, r`$u_n = n$`, r`$u_n = \frac{(-1)^n}{n}$`, r`$u_n = (-1)^nn$`],
+f: [
+r`Cette suite diverge, mais elle n'est pas bornée : l'hypothèse n'est pas vérifiée.`,
+r`Cette suite change de signe, mais elle est bornée et tend vers $0$ : elle vérifie l'affirmation.`,
+r`Cette suite n'a pas de limite, mais elle n'est pas bornée non plus : l'hypothèse n'est pas vérifiée.`
+],
 p: r`$(-1)^n$ reste entre $-1$ et $1$ et n'a pas de limite. $n$ et $(-1)^nn$ divergent, mais ne sont pas bornées.` },
 { a: 'Si la série de terme général u_n converge, la série de terme général u_n² converge.'.replace('u_n converge', '$u_n$ converge').replace('u_n²', '$u_n^2$'), o: [r`$u_n = \frac{(-1)^n}{\sqrt{n}}$`, r`$u_n = \frac{(-1)^n}{n}$`, r`$u_n = \frac{1}{n^2}$`, r`$u_n = \frac{1}{\sqrt{n}}$`],
+f: [
+r`Ici $u_n^2 = \frac{1}{n^2}$, et les deux séries convergent : cet exemple vérifie l'affirmation.`,
+r`Ici $u_n^2 = \frac{1}{n^4}$, et les deux séries convergent : cet exemple vérifie l'affirmation.`,
+r`$\sum \frac{1}{\sqrt{n}}$ diverge : l'hypothèse n'est pas vérifiée.`
+],
 p: r`La série converge par le critère des séries alternées, et $u_n^2 = \frac{1}{n}$ donne la série harmonique, qui diverge. L'affirmation est vraie pour des termes positifs.` },
 { a: 'Une suite qui tend vers +∞ est croissante.', o: [r`$u_n = n + 2(-1)^n$`, r`$u_n = n^2$`, r`$u_n = (-1)^nn$`, r`$u_n = -n$`],
+f: [
+r`$n^2$ tend vers $+\infty$ et la suite est croissante : cet exemple vérifie l'affirmation.`,
+r`Cette suite n'est pas croissante, mais elle ne tend pas vers $+\infty$ : ses termes de rang impair tendent vers $-\infty$.`,
+r`Cette suite tend vers $-\infty$ : l'hypothèse n'est pas vérifiée.`
+],
 p: r`$u_n \ge n - 2$, donc $u_n \to +\infty$. Mais $u_{n+1} - u_n = 1 - 4(-1)^n$ est négatif pour $n$ pair. $(-1)^nn$ n'est pas croissante, mais elle ne tend pas vers $+\infty$.` }
 ], 'L\'exemple doit vérifier l\'hypothèse, et contredire la conclusion.', 'Calculer les premiers termes de chaque suite.');
 const suJuger = (n) => juger({
@@ -445,4 +495,4 @@ return tire(tier, {
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["capes-09"] = "7dd8b0";
+(window.MathsChapitres = window.MathsChapitres || {})["capes-09"] = "4a2ea8";

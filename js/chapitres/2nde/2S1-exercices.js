@@ -1229,4 +1229,4 @@ fautes: [{ a: String(S - a - m), m: `Tu as retiré le minimum et la médiane, un
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["2S1"] = "e264e4";
+(window.MathsChapitres = window.MathsChapitres || {})["2S1"] = "722aea";

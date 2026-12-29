@@ -589,23 +589,30 @@ const [lab, formule, ex1, v1, ex2, v2] = pick([
 const r1 = pick([0.5, 1, 1.5, 2, 2.5]), r2 = ex2 ? pick([1, 2, 3]) : 0;
 const ans = rd(ex1 * r1 + ex2 * r2);
 const donnees = `$${v1}$ est mesuré à $${D(r1)}\\,\\%$ près${ex2 ? ` et $${v2}$ à $${D(r2)}\\,\\%$ près` : ''}`;
-return Q(id, t, 'Incertitude et puissance', 'Propager des incertitudes relatives avec une puissance',
+return replis(Q(id, t, 'Incertitude et puissance', 'Propager des incertitudes relatives avec une puissance',
 `${lab} $${formule}$ (constantes connues exactement). ${donnees.charAt(0).toUpperCase() + donnees.slice(1)}. Quelle est, au premier ordre, l'incertitude relative maximale (majorant) sur $${formule.split(' ')[0]}$, en $\\%$ ?`,
-`$${D(ans)}$`, distinct(ans, [rd(r1 + r2), rd(r1 ** ex1 + r2, 3), rd(ex1 * (r1 + r2)), rd(Math.abs(ex1 * r1 - r2))]).slice(0, 3).map((v) => `$${D(v)}$`),
+`$${D(ans)}$`, dits(ans, [[rd(r1 + r2), ex2 ? `Les deux incertitudes relatives ont été ajoutées telles quelles. Quel est l'effet de l'exposant de $${v1}$ ?` : `C'est l'incertitude relative sur $${v1}$. Que devient-elle quand on élève $${v1}$ à la puissance $${ex1}$ ?`],
+[rd(r1 ** ex1 + r2, 3), `L'incertitude relative sur $${v1}$ a été élevée à la puissance $${ex1}$. Au premier ordre, l'exposant agit autrement : écrire la différentielle logarithmique.`],
+[rd(ex1 * (r1 + r2)), `L'exposant $${ex1}$ ne porte que sur $${v1}$ : doit-il multiplier aussi l'incertitude sur $${v2}$ ?`],
+[rd(Math.abs(ex1 * r1 - r2)), 'Les deux contributions ont été retranchées. Dans le cas le plus défavorable, se compensent-elles ?']]),
 'Différentielle logarithmique : pour $f = k\\,x^a y^b$, $\\dfrac{\\Delta f}{f} = |a|\\dfrac{\\Delta x}{x} + |b|\\dfrac{\\Delta y}{y}$.',
 `L'exposant $${ex1}$ multiplie l'incertitude relative sur $${v1}$ : $${ex1} \\times ${D(r1)}\\,\\%$.`,
-`$\\dfrac{\\Delta ${formule.split(' ')[0]}}{${formule.split(' ')[0]}} = ${ex1} \\times ${D(r1)}\\,\\%${ex2 ? ` + ${D(r2)}\\,\\%` : ''} = ${D(ans)}\\,\\%$.`, inp(ans), 'Saisir le pourcentage sans le symbole %.');
+`$\\dfrac{\\Delta ${formule.split(' ')[0]}}{${formule.split(' ')[0]}} = ${ex1} \\times ${D(r1)}\\,\\%${ex2 ? ` + ${D(r2)}\\,\\%` : ''} = ${D(ans)}\\,\\%$.`, inp(ans), 'Saisir le pourcentage sans le symbole %.'),
+`Écrire la différentielle logarithmique : par quel nombre l'incertitude relative sur $${v1}$ est-elle multipliée ?`);
 }
 if (k === 0) {
 const r1 = pick([1, 2, 3, 4, 5]), r2 = pick([0.5, 1, 1.5, 2, 2.5]);
 const quot = Math.random() < 0.5;
 const ans = rd(r1 + r2);
-return Q(id, t, 'Incertitude relative', 'Propager des incertitudes relatives (produit, quotient)',
+return replis(Q(id, t, 'Incertitude relative', 'Propager des incertitudes relatives (produit, quotient)',
 `Une grandeur est calculée par $G = ${quot ? '\\dfrac{a}{b}' : 'a \\times b'}$. Les incertitudes relatives valent $${D(r1)}\\,\\%$ sur $a$ et $${D(r2)}\\,\\%$ sur $b$ (écarts maximaux). Quelle est, au premier ordre, l'incertitude relative maximale (majorant) sur $G$, en $\\%$ ?`,
-`$${D(ans)}$`, [`$${D(Math.abs(r1 - r2)) === D(ans) ? D(ans + 1) : D(Math.abs(r1 - r2))}$`, `$${D(r1 * r2)}$`, `$${D(Math.sqrt(r1 * r1 + r2 * r2), 2)}$`],
+`$${D(ans)}$`, [[`$${D(Math.abs(r1 - r2))}$`, 'Les deux incertitudes ont été retranchées. Dans le cas le plus défavorable, se compensent-elles ?'],
+[`$${D(r1 * r2)}$`, 'Les deux pourcentages ont été multipliés. Écrire plutôt la différentielle logarithmique de $G$ : quelle opération y apparaît ?'],
+[`$${D(Math.sqrt(r1 * r1 + r2 * r2), 2)}$`, 'La racine de la somme des carrés compose des incertitudes-types. Ici, on demande un majorant : que se passe-t-il au pire ?']],
 'Différentielle logarithmique : $\\dfrac{\\mathrm{d}G}{G} = \\dfrac{\\mathrm{d}a}{a} ' + (quot ? '-' : '+') + ' \\dfrac{\\mathrm{d}b}{b}$.',
 'Au premier ordre et dans le cas le plus défavorable, les incertitudes relatives s\'additionnent, pour un produit comme pour un quotient.',
-`$\\dfrac{\\Delta G}{G} = ${D(r1)}\\,\\% + ${D(r2)}\\,\\% = ${D(ans)}\\,\\%$.`, inp(ans), 'Saisir le pourcentage sans le symbole %.');
+`$\\dfrac{\\Delta G}{G} = ${D(r1)}\\,\\% + ${D(r2)}\\,\\% = ${D(ans)}\\,\\%$.`, inp(ans), 'Saisir le pourcentage sans le symbole %.'),
+'Écrire la différentielle logarithmique de $G$, puis se placer dans le cas le plus défavorable pour les deux erreurs.');
 }
 const rm = pick([0.5, 1, 2]), rh = pick([0.5, 1, 1.5]);
 const ans = rd(rm + 2 * rh);
@@ -617,6 +624,14 @@ return Q(id, t, 'Incertitude sur l\'IMC', 'Propager des incertitudes relatives a
 `$\\dfrac{\\Delta \\mathrm{IMC}}{\\mathrm{IMC}} = ${D(rm)}\\,\\% + 2 \\times ${D(rh)}\\,\\% = ${D(ans)}\\,\\%$.`, inp(ans), 'Saisir le pourcentage sans le symbole %.');
 }
 });
+const replis = (q, m) => {
+if (!q || !Array.isArray(q.options)) return q;
+const dits = (q.fautes || []).map((f) => f.a), reste = q.options.filter((o, i) => i !== q.correctIndex && !dits.includes(o));
+if (reste.length) q.fautes = (q.fautes || []).concat(reste.map((a) => ({ a, m })));
+return q;
+};
+const dits = (ans, paires, ecrire = D) => paires.filter(([v], i) => Number.isFinite(v) && Math.abs(v - ans) > 1e-9 && paires.findIndex(([w]) => Math.abs(w - v) < 1e-9) === i)
+.slice(0, 3).map(([v, m]) => [`$${ecrire(v)}$`, m]);
 const distinct = (ans, list) => list.filter((v, i) => Number.isFinite(v) && Math.abs(v - ans) > 1e-9 && list.findIndex((w) => Math.abs(w - v) < 1e-9) === i);
 const THEMES = {};
 const LYC_EXCLUDE = {
@@ -894,4 +909,4 @@ return tire(tier, { 1: [absDepuisRel, produitDim, affine, petiteVar], 2: [jugerD
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["pass-09"] = "ce0cfe";
+(window.MathsChapitres = window.MathsChapitres || {})["pass-09"] = "b33a1a";

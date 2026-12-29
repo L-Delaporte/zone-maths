@@ -21,7 +21,10 @@ const detN = this._L2_det2(M);
 return this.makeMcq('L2-SYM', 1, 'Matrice orthogonale 2x2',
 'Reconnaître une matrice orthogonale et sa nature (rotation ou réflexion)',
 `Soit $A = \\frac{1}{${r}}${this._L2_pm(M)}$. Que peut-on dire de $A$ ?`,
-S[kind], Object.keys(S).filter((k) => k !== kind).map((k) => S[k]),
+S[kind], Object.keys(S).filter((k) => k !== kind).map((k) => [S[k], k === 'bad' ? 'L\'égalité ${}^{t}A\\,A = I_2$ donne $\\det(A)^2 = 1$ : une matrice orthogonale peut-elle avoir un déterminant nul ?'
+: k === 'non' ? `Calcule le produit scalaire des deux colonnes, puis leurs normes, sans oublier le facteur $\\frac{1}{${r}}$.`
+: kind === 'non' ? "Calcule le produit scalaire des deux colonnes de $A$ : sont-elles orthogonales ?"
+: "La matrice est bien orthogonale. Recalcule son déterminant : une rotation et une réflexion n'ont pas le même."]),
 '$A$ est orthogonale si et seulement si ses colonnes forment une base orthonormée (${}^{t}A\\,A = I_2$).',
 'Une matrice orthogonale a un déterminant égal à $1$ (rotation) ou $-1$ (réflexion).',
 kind === 'non'
@@ -42,7 +45,12 @@ return this.makeMcq('L2-SYM', 2, "Valeurs propres d'une matrice symétrique rée
 'Appliquer le théorème spectral en dimension 2',
 `Déterminer les valeurs propres de la matrice symétrique $S = ${this._L2_pm([[a, b], [b, c]])}$.`,
 vp(l1, l2),
-[vp(a, c), vp(-l1, -l2), vp(l1 + 1, l2 + 1), 'Aucune valeur propre réelle'],
+[
+[vp(a, c), 'Ce sont les coefficients diagonaux. On lit les valeurs propres sur la diagonale seulement si la matrice est triangulaire.'],
+[vp(-l1, -l2), 'La somme des valeurs propres est égale à la trace. Est-ce le cas ici ? Vérifier les signes.'],
+[vp(l1 + 1, l2 + 1), 'Comparer la somme de ces deux nombres avec la trace de $S$, puis leur produit avec son déterminant.'],
+['Aucune valeur propre réelle', 'La matrice $S$ est symétrique réelle : que dit le théorème spectral sur ses valeurs propres ?']
+],
 'Le théorème spectral garantit des valeurs propres réelles.',
 '$\\chi_S(X) = X^2 - \\mathrm{Tr}(S)X + \\det(S)$.',
 `$\\mathrm{Tr}(S) = ${a + c}$, $\\det(S) = ${a * c - b * b}$, donc $\\chi_S(X) = ${this.polyX([1, -(a + c), a * c - b * b], 'X')} = ${this._L2_fx(Math.min(l1, l2))}${this._L2_fx(Math.max(l1, l2))}$. Valeurs propres : $${Math.min(l1, l2)}$ et $${Math.max(l1, l2)}$.`
@@ -95,7 +103,12 @@ semi: 'Positive mais non définie'
 return this.makeMcq('L2-SYM', 4, 'Nature d\'une forme quadratique (critère de Sylvester)',
 'Utiliser les mineurs principaux dominants',
 `Soit $q$ la forme quadratique sur $\\mathbb{R}^3$ de matrice $S = ${this._L2_pm(S)}$ dans la base canonique. Quelle est sa nature ?`,
-L[kind], Object.keys(L).filter((k) => k !== kind).map((k) => L[k]),
+L[kind], Object.keys(L).filter((k) => k !== kind).map((k) => [L[k], {
+pos: 'Cela demande trois mineurs principaux dominants strictement positifs. Calculer $\\Delta_1$, $\\Delta_2$ et $\\Delta_3$.',
+neg: 'Cela demande des mineurs principaux dominants de signes $-$, $+$, $-$. Calculer $\\Delta_1$, $\\Delta_2$ et $\\Delta_3$.',
+ind: 'Les signes des trois mineurs principaux dominants correspondent-ils à l\'un des deux cas du critère de Sylvester ? Les calculer.',
+semi: 'Une forme positive mais non définie est dégénérée : sa matrice a un déterminant nul. Calculer $\\det(S)$.'
+}[k]]),
 'Calcule les mineurs principaux dominants $\\Delta_1$, $\\Delta_2$, $\\Delta_3$.',
 'Définie positive : $\\Delta_1, \\Delta_2, \\Delta_3$ tous $> 0$. Définie négative : signes alternés $-, +, -$. Si $\\det(S) \\neq 0$ et qu\'on n\'est dans aucun de ces deux cas, la forme, non dégénérée, n\'est ni positive ni négative.',
 `$\\Delta_1 = ${d1}$, $\\Delta_2 = ${d2}$, $\\Delta_3 = \\det(S) = ${d3}$. ${kind === 'pos' ? 'Tous strictement positifs : $q$ est définie positive.' : kind === 'neg' ? 'Signes $-, +, -$ : $q$ est définie négative.' : 'Ni tous positifs, ni alternés $-, +, -$, et $\\det(S) \\neq 0$ : $q$ est non dégénérée sans être définie, donc ni positive ni négative.'}`
@@ -143,7 +156,7 @@ return this.makeMcq('L2-SYM', 1, "Angle d'une rotation du plan",
 'Identifier la rotation associée à une matrice de $SO_2(\\mathbb{R})$',
 `La matrice $R = ${this._L2_pm(M)}$ est celle d'une rotation d'angle $\\theta \\in \\left]-\\pi ; \\pi\\right]$. On écrit $\\theta = \\frac{k\\pi}{6}$ avec $k$ entier. Donner $k$.`,
 `$k = ${k}$`,
-[-k, k === 6 ? 3 : 6 - k, k + (k > 0 ? -1 : 1) * 3 === 0 ? 1 : k + (k > 0 ? -1 : 1) * 3, 2 * k > 6 ? 2 * k - 12 : 2 * k].map((x) => `$k = ${x}$`),
+[[-k, k === 6 ? 'L\'angle $-\\pi$ n\'est pas dans l\'intervalle $\\left]-\\pi ; \\pi\\right]$ : il faut une mesure qui s\'y trouve.' : 'Le signe de l\'angle est celui de $\\sin\\theta$, qui se lit dans la première colonne, sous $\\cos\\theta$.'], [k < 0 ? -6 - k : 6 - k, 'Cet angle a le bon sinus, mais pas le bon cosinus : $\\cos\\theta$ se lit en haut à gauche, signe compris.'], [3 - k > 6 ? -9 - k : 3 - k, 'Le cosinus et le sinus sont échangés : $\\cos\\theta$ est sur la diagonale et $\\sin\\theta$ en dessous.'], [k === 3 ? 6 : k === -3 ? 0 : null, k === 3 ? 'Cet angle est l\'angle plat : la matrice de la rotation serait $-I_2$, avec des $-1$ sur la diagonale.' : 'Cet angle est l\'angle nul : la matrice de la rotation serait $I_2$, avec des $1$ sur la diagonale.']].filter(([x]) => x !== null).map(([x, m]) => [`$k = ${x}$`, m]),
 'Une rotation d\'angle $\\theta$ a pour matrice $\\begin{pmatrix} \\cos\\theta & -\\sin\\theta \\\\ \\sin\\theta & \\cos\\theta \\end{pmatrix}$.',
 'Lis $\\cos\\theta$ dans la première colonne et $\\sin\\theta$ en dessous : le signe du sinus fixe le signe de l\'angle.',
 `$\\cos\\theta = ${c}$ et $\\sin\\theta = ${s}$, donc $\\theta = ${k === 6 ? '\\pi' : this._L2_piCoef(Math.abs(k), 6).replace(/^/, k < 0 ? '-' : '')}$ et $k = ${k}$.`
@@ -170,7 +183,7 @@ return this.makeMcq('L2-SYM', 2, 'Vecteur propre d\'une matrice symétrique',
 'Identifier la valeur propre associée à un vecteur propre',
 `Soit la matrice symétrique $S = ${this._L2_pm(D.S)}$. Le vecteur $x = ${this._L2_col(x)}$ est vecteur propre de $S$ : pour quelle valeur propre $\\lambda$ ?`,
 `$\\lambda = ${l}$`,
-[other, -l, D.S[0][0] + D.S[1][1], l + 1].map((y) => `$\\lambda = ${y}$`),
+[[other, 'C\'est bien une valeur propre de $S$, mais elle est associée à la direction orthogonale à $x$.'], [-l, 'Erreur de signe : comparer les composantes de $Sx$ à celles de $x$, signes compris.'], [D.S[0][0] + D.S[1][1], 'C\'est la trace de $S$, c\'est-à-dire la somme de ses deux valeurs propres.'], [l + 1, 'Multiplier $x$ par ce nombre ne redonne pas $Sx$ : comparer les deux vecteurs composante par composante.'], [l - 1, 'Multiplier $x$ par ce nombre ne redonne pas $Sx$ : comparer les deux vecteurs composante par composante.']].map(([y, m]) => [`$\\lambda = ${y}$`, m]),
 'Calcule $Sx$ et compare avec $x$.',
 'Les vecteurs propres associés à deux valeurs propres distinctes d\'une matrice symétrique sont orthogonaux.',
 `$Sx = ${this._L2_col([D.S[0][0] * x[0] + D.S[0][1] * x[1], D.S[1][0] * x[0] + D.S[1][1] * x[1]])} = ${l} \\cdot x$, donc $\\lambda = ${l}$. L'autre valeur propre est $${other}$, associée au vecteur orthogonal $${this._L2_tuple(useV ? D.w : D.v)}$.`
@@ -221,7 +234,7 @@ return this.makeMcq('L2-SYM', 3, 'Extremum d\'une forme quadratique sur le cercl
 'Appliquer le théorème spectral : $\\lambda_{\\min} \\|x\\|^2 \\leq q(x) \\leq \\lambda_{\\max} \\|x\\|^2$',
 `Soit $q(x, y) = ${qf}$. Déterminer la valeur ${ask === 'max' ? 'maximale' : 'minimale'} de $q$ sur le cercle unité $x^2 + y^2 = 1$.`,
 `$${ask} = ${ans}$`,
-[ask === 'max' ? D.l1 : D.l2, D.S[0][0], D.S[1][1], -ans].map((y) => `$${ask} = ${y}$`),
+[[ask === 'max' ? D.l1 : D.l2, 'C\'est bien une valeur propre de la matrice de $q$, mais elle donne l\'autre extremum de $q$ sur le cercle.'], [D.S[0][0], 'C\'est $q(1, 0)$, le coefficient de $x^2$ : à cause du terme en $xy$, l\'extremum est atteint en un autre point.'], [D.S[1][1], 'C\'est $q(0, 1)$, le coefficient de $y^2$ : à cause du terme en $xy$, l\'extremum est atteint en un autre point.'], [-ans, 'Erreur de signe : les valeurs propres sont les racines de $X^2 - \\mathrm{Tr}(S) X + \\det(S)$, où $S$ est la matrice de $q$.']].map(([y, m]) => [`$${ask} = ${y}$`, m]),
 `La matrice de $q$ est $S = ${this._L2_pm(D.S)}$ ; diagonalise-la dans une base orthonormée.`,
 'Dans une base orthonormée de vecteurs propres, $q = \\lambda_1 X^2 + \\lambda_2 Y^2$ avec $X^2 + Y^2 = 1$.',
 `$\\mathrm{Tr}(S) = ${D.l1 + D.l2}$ et $\\det(S) = ${D.l1 * D.l2}$ : les valeurs propres sont $${D.l1}$ et $${D.l2}$. Sur le cercle unité, $q$ varie entre $${D.l1}$ et $${D.l2}$, valeurs atteintes en des vecteurs propres unitaires. Le ${ask === 'max' ? 'maximum' : 'minimum'} vaut donc $${ans}$.`
@@ -268,7 +281,7 @@ return this.makeMcq('L2-SYM', 4, 'Isométrie de l\'espace de déterminant $-1$',
 'Identifier une isométrie de $\\mathbb{R}^3$ de déterminant $-1$ par sa trace',
 `La matrice $M = ${this._L2_pm(M)}$ est orthogonale de déterminant $-1$. Quelle est sa nature ?`,
 ans,
-[refl, pi2, pi3, pi23].filter((x) => x !== ans),
+[[refl, 'Une réflexion laisse fixe tout un plan et change le signe d\'une direction : sa trace vaut $1$. Que vaut celle de $M$ ?'], [pi2, 'Pour cet angle, la trace $2\\cos\\theta - 1$ vaudrait $-1$ : que vaut celle de $M$ ?'], [pi3, 'Pour cet angle, la trace $2\\cos\\theta - 1$ vaudrait $0$ : que vaut celle de $M$ ?'], [pi23, 'Pour cet angle, la trace $2\\cos\\theta - 1$ vaudrait $-2$ : que vaut celle de $M$ ?']].filter(([x]) => x !== ans),
 `Dans une base orthonormée adaptée, une isométrie de déterminant $-1$ s'écrit $\\begin{pmatrix} \\cos\\theta & -\\sin\\theta & 0 \\\\ \\sin\\theta & \\cos\\theta & 0 \\\\ 0 & 0 & -1 \\end{pmatrix}$.`,
 `Ici $\\mathrm{Tr}(M) = ${tr}$, à comparer à $2\\cos\\theta - 1$.`,
 `$\\mathrm{Tr}(M) = ${tr} = 2\\cos\\theta - 1$, donc $\\cos\\theta = ${cos}$ et ${fin}`
@@ -339,7 +352,7 @@ const b = pick(banque);
 return qcm({
 title: 'Hypothèse manquante', skill: 'Repérer l\'hypothèse dont dépend un théorème',
 statement: `**On sait :** ${b.s}\n\n**On voudrait conclure :** ${b.c}\n\nIl manque une hypothèse. **Laquelle permet de conclure ?**`,
-options: b.h, hint1: indice, hint2: b.i || indice2, solution: `L'hypothèse à ajouter est : ${b.h[0]}\n\n${b.p}`
+options: b.h, explanations: b.f && ['', ...b.f], hint1: indice, hint2: b.i || indice2, solution: `L'hypothèse à ajouter est : ${b.h[0]}\n\n${b.p}`
 });
 };
 const grand = (A) => Math.max(...A.flat().map(Math.abs));
@@ -616,6 +629,12 @@ statement: r`Dans le plan euclidien, on considère l'ensemble $\mathcal{C}$ d'é
 
 **Quelle est sa nature ?**`,
 options: [CONIQUES[cas], ...CONIQUES.filter((_, i) => i !== cas)],
+explanations: ['', ...[
+r`Avec un second membre positif, une ellipse demande deux valeurs propres strictement positives. Or ${cas === 3 ? r`la trace de la matrice, qui est leur somme, vaut $${tr}$` : r`le déterminant de la matrice, qui est leur produit, vaut $${d}$`}.`,
+r`Une hyperbole demande deux valeurs propres de signes contraires, donc un déterminant strictement négatif. Celui de la matrice vaut $${d}$.`,
+r`Deux droites parallèles demandent une valeur propre nulle, donc un déterminant nul. Celui de la matrice vaut $${d}$.`,
+cas === 1 ? r`Le déterminant de la matrice vaut $${d}$ : le premier membre prend des valeurs positives et des valeurs négatives. Peut-il être égal à $${k}$ ?` : r`Pour $y = 0$, le premier membre vaut $${lin([a], ['x^2'])}$ : il peut être égal à $${k}$, donc l'ensemble contient des points.`
+].filter((_, i) => i !== cas)],
 hint1: 'Écris la matrice de la forme quadratique et étudie le signe de ses valeurs propres.', hint2: 'Le déterminant est le produit des valeurs propres et la trace est leur somme : leurs signes suffisent. N\'oublie pas le second membre.',
 solution: r`La matrice est $${mat([[a, b], [b, c]])}$, de déterminant $${par(a)} \times ${par(c)} - ${par(b)}^2 = ${d}$ et de trace $${tr}$.
 
@@ -626,19 +645,44 @@ ${[r`Le produit et la somme des valeurs propres sont strictement positifs : $\la
 });
 };
 const manqueSym = () => manque([
-{ s: r`$A$ est une matrice symétrique de $\mathcal{M}_n(\mathbb{K})$.`, c: r`$A$ est diagonalisable.`, h: [r`Les coefficients de $A$ sont réels.`, r`$A$ est inversible.`, r`$\chi_A$ est scindé.`, r`$\text{tr}(A) = 0$.`], p: r`Le théorème spectral demande une matrice symétrique **réelle**.
+{ s: r`$A$ est une matrice symétrique de $\mathcal{M}_n(\mathbb{K})$.`, c: r`$A$ est diagonalisable.`, h: [r`Les coefficients de $A$ sont réels.`, r`$A$ est inversible.`, r`$\chi_A$ est scindé.`, r`$\text{tr}(A) = 0$.`],
+f: [
+r`$\begin{pmatrix} 2 & i \\ i & 0 \end{pmatrix}$ est symétrique, de déterminant $1$, et sa seule valeur propre est $1$ : est-elle égale à $I_2$ ?`,
+r`Sur $\mathbb{C}$, $\chi_A$ est toujours scindé. $\begin{pmatrix} 1 & i \\ i & -1 \end{pmatrix}$ est symétrique, avec $\chi_A = X^2$, mais elle n'est pas nulle.`,
+r`$\begin{pmatrix} 1 & i \\ i & -1 \end{pmatrix}$ est symétrique, de trace nulle et de carré nul, sans être nulle : elle n'est pas diagonalisable.`
+], p: r`Le théorème spectral demande une matrice symétrique **réelle**.
 
 La matrice complexe $\begin{pmatrix} 1 & i \\ i & -1 \end{pmatrix}$ est symétrique, de trace nulle, et $\chi_A = X^2$ est scindé. Pourtant elle est nilpotente et non nulle, donc non diagonalisable. En lui ajoutant $I_2$, on obtient une matrice symétrique inversible et non diagonalisable.` },
-{ s: r`Dans une base $\mathcal{B}$ d'un espace euclidien, la matrice de l'endomorphisme $u$ est symétrique.`, c: r`$u$ est un endomorphisme symétrique : $u^{\ast} = u$.`, h: [r`La base $\mathcal{B}$ est orthonormée.`, r`Cette matrice est diagonale.`, r`$u$ est diagonalisable.`, r`$u$ est bijectif.`], p: r`La matrice de $u^{\ast}$ est la transposée de celle de $u$ seulement dans une base orthonormée.
+{ s: r`Dans une base $\mathcal{B}$ d'un espace euclidien, la matrice de l'endomorphisme $u$ est symétrique.`, c: r`$u$ est un endomorphisme symétrique : $u^{\ast} = u$.`, h: [r`La base $\mathcal{B}$ est orthonormée.`, r`Cette matrice est diagonale.`, r`$u$ est diagonalisable.`, r`$u$ est bijectif.`],
+f: [
+r`Une matrice diagonale dit seulement que $\mathcal{B}$ est formée de vecteurs propres : rien n'assure qu'ils soient orthogonaux.`,
+r`$u$ peut être diagonalisable avec des sous-espaces propres qui ne sont pas orthogonaux : regarde plutôt la base $\mathcal{B}$.`,
+r`Être bijectif ne dit rien de l'adjoint. Dans quelles bases la matrice de $u^{\ast}$ est-elle la transposée de celle de $u$ ?`
+], p: r`La matrice de $u^{\ast}$ est la transposée de celle de $u$ seulement dans une base orthonormée.
 
 Contre-exemple : dans la base $\big((1, 0), (1, 1)\big)$ de $\mathbb{R}^2$, soit $u$ de matrice $\text{diag}(1, 2)$. Cette matrice est diagonale et $u$ est bijectif et diagonalisable. Mais dans la base canonique, la matrice de $u$ est $\begin{pmatrix} 1 & 1 \\ 0 & 2 \end{pmatrix}$, qui n'est pas symétrique.` },
-{ s: r`$q = \ell_1^2 + \ell_2^2 - \ell_3^2$, où $\ell_1, \ell_2, \ell_3$ sont des formes linéaires sur $\mathbb{R}^3$.`, c: r`la signature de $q$ est $(2, 1)$.`, h: [r`$(\ell_1, \ell_2, \ell_3)$ est une famille libre.`, r`Les formes $\ell_1, \ell_2, \ell_3$ sont non nulles.`, r`Les formes $\ell_1, \ell_2, \ell_3$ sont deux à deux distinctes.`, r`$q$ n'est pas nulle.`], p: r`La signature se lit sur une somme de carrés de formes **indépendantes**.
+{ s: r`$q = \ell_1^2 + \ell_2^2 - \ell_3^2$, où $\ell_1, \ell_2, \ell_3$ sont des formes linéaires sur $\mathbb{R}^3$.`, c: r`la signature de $q$ est $(2, 1)$.`, h: [r`$(\ell_1, \ell_2, \ell_3)$ est une famille libre.`, r`Les formes $\ell_1, \ell_2, \ell_3$ sont non nulles.`, r`Les formes $\ell_1, \ell_2, \ell_3$ sont deux à deux distinctes.`, r`$q$ n'est pas nulle.`],
+f: [
+r`Les formes $x$, $y$ et $x + y$ sont non nulles, mais $x^2 + y^2 - (x + y)^2 = -2xy$ est de signature $(1, 1)$.`,
+r`Les formes $x$, $y$ et $x + y$ sont deux à deux distinctes, mais $x^2 + y^2 - (x + y)^2 = -2xy$ est de signature $(1, 1)$.`,
+r`$x^2 + y^2 - (x + y)^2 = -2xy$ n'est pas nulle, et sa signature est $(1, 1)$. Quelle relation y a-t-il entre $x$, $y$ et $x + y$ ?`
+], p: r`La signature se lit sur une somme de carrés de formes **indépendantes**.
 
 Contre-exemple : $x^2 + y^2 - (x + y)^2 = -2xy$. Les trois formes sont non nulles et distinctes et $q \neq 0$, mais la signature est $(1, 1)$, car $-2xy = \frac{1}{2}(x - y)^2 - \frac{1}{2}(x + y)^2$.` },
-{ s: r`$A$ et $B$ sont deux matrices symétriques réelles de taille $n$.`, c: r`il existe $P$ inversible telle que $\,{}^tPAP$ et $\,{}^tPBP$ soient diagonales.`, h: [r`$A$ est définie positive.`, r`$A$ est inversible.`, r`$\det(A) < 0$.`, r`$A$ et $B$ sont diagonalisables.`], p: r`C'est la réduction simultanée : $A$ définit un produit scalaire, et on applique le théorème spectral à $B$ pour ce produit scalaire.
+{ s: r`$A$ et $B$ sont deux matrices symétriques réelles de taille $n$.`, c: r`il existe $P$ inversible telle que $\,{}^tPAP$ et $\,{}^tPBP$ soient diagonales.`, h: [r`$A$ est définie positive.`, r`$A$ est inversible.`, r`$\det(A) < 0$.`, r`$A$ et $B$ sont diagonalisables.`],
+f: [
+r`$\begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix}$ est inversible, mais elle ne définit pas de produit scalaire. Avec $B = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$, aucune matrice $P$ ne convient.`,
+r`$A = \begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix}$ est de déterminant $-1$, et avec $B = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$, aucune matrice $P$ ne convient.`,
+r`Deux matrices symétriques réelles sont toujours diagonalisables, mais pas forcément avec la même matrice $P$ : cela n'apporte rien.`
+], p: r`C'est la réduction simultanée : $A$ définit un produit scalaire, et on applique le théorème spectral à $B$ pour ce produit scalaire.
 
 Deux matrices symétriques réelles sont toujours diagonalisables : cela n'apporte rien. Pour $\begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix}$, inversible de déterminant $-1$, et $\begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$, une telle matrice $P$ n'existe pas.` },
-{ s: r`$A$ est une matrice symétrique réelle de taille $2$ et $\det(A) > 0$.`, c: r`$A$ est définie positive.`, h: [r`$\text{tr}(A) > 0$.`, r`$A$ est inversible.`, r`$A$ est diagonalisable dans une base orthonormée.`, r`Les deux valeurs propres de $A$ sont de même signe.`], p: r`Le produit des valeurs propres est positif, donc elles sont de même signe. Si leur somme est positive, elles sont toutes les deux strictement positives.
+{ s: r`$A$ est une matrice symétrique réelle de taille $2$ et $\det(A) > 0$.`, c: r`$A$ est définie positive.`, h: [r`$\text{tr}(A) > 0$.`, r`$A$ est inversible.`, r`$A$ est diagonalisable dans une base orthonormée.`, r`Les deux valeurs propres de $A$ sont de même signe.`],
+f: [
+r`C'est déjà vrai, puisque $\det(A) > 0$. Cela n'écarte pas $-I_2$, de déterminant $1$.`,
+r`C'est vrai pour toute matrice symétrique réelle : cela n'écarte pas $-I_2$, de déterminant $1$.`,
+r`C'est déjà donné par $\det(A) > 0$, produit des deux valeurs propres. Il reste à savoir lequel des deux signes.`
+], p: r`Le produit des valeurs propres est positif, donc elles sont de même signe. Si leur somme est positive, elles sont toutes les deux strictement positives.
 
 Les autres réponses sont déjà vraies : elles ne permettent pas d'écarter $-I_2$, dont le déterminant est $1$ et qui est définie négative.` }
 ], 'Quel théorème donne cette conclusion ? Vérifie chacune de ses hypothèses.', 'Élimine les réponses déjà vraies d\'après l\'énoncé, puis celles qui ont un contre-exemple de taille $2$.');
@@ -764,4 +808,4 @@ return tire(tier, {
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["L2-SYM"] = "4ca99f";
+(window.MathsChapitres = window.MathsChapitres || {})["L2-SYM"] = "9b4ae3";

@@ -59,7 +59,10 @@
           const n = k < 0 ? w * Math.pow(s, -k) : w, d = k < 0 ? 1 : Math.pow(s, k);
           return ask(id, t, 'Wronskien d\'une équation singulière en 0', 'Utiliser le wronskien',
             r`Soit $y_1$ et $y_2$ deux solutions sur $]0 ; +\infty[$ de $y'' ${k < 0 ? '-' : '+'} \dfrac{${Math.abs(k)}}{t}y' + ${b}y = 0$, et $W = y_1y_2' - y_1'y_2$. On suppose $W(1) = ${w}$. Calculez $W(${s})$.`,
-            `$${F(n, d)}$`, [`$${F(w * d, Math.abs(k < 0 ? Math.pow(s, -k) : 1))}$`, `$${w}$`, `$${F(-n, d)}$`, `$${w * k * s}$`],
+            `$${F(n, d)}$`, [[`$${F(w * d, Math.abs(k < 0 ? Math.pow(s, -k) : 1))}$`, r`C'est le résultat obtenu avec un signe contraire dans l'équation vérifiée par $W$. Remplacez $y_1''$ et $y_2''$ dans $W' = y_1y_2'' - y_1''y_2$.`],
+              [`$${w}$`, r`Le wronskien n'est constant que si l'équation n'a pas de terme en $y'$. Ce terme est-il absent ici ?`],
+              [`$${F(-n, d)}$`, r`Le wronskien de deux solutions indépendantes ne s'annule pas : il garde sur $]0 ; +\infty[$ le signe de $W(1)$.`],
+              [`$${w * k * s}$`, r`$W$ vérifie une équation $W' = a(t)W$ : on la résout avec l'exponentielle d'une primitive de $a$, et non en multipliant par le coefficient.`]],
             r`Le coefficient de $y$ ne joue aucun rôle : dérivez $W$ et utilisez l'équation.`,
             r`$W$ vérifie une équation linéaire du premier ordre : $W' = ${k < 0 ? '' : '-'}\dfrac{${Math.abs(k)}}{t}W$.`,
             r`$W' = y_1y_2'' - y_1''y_2 = ${k < 0 ? '' : '-'}\frac{${Math.abs(k)}}{t}W$, donc $W(t) = W(1)\,${tk} = ${U.coefStr(w, tk)}$. D'où $W(${s}) = ${F(n, d)}$.`, inp(n, d));
@@ -82,9 +85,19 @@
             : D > 0 ? r`Le discriminant $\tau^2 - 4\delta = ${D}$ est strictement positif : les valeurs propres sont réelles, distinctes et de même signe, celui de la trace.`
               : tr === 0 ? r`Les valeurs propres sont imaginaires pures : les solutions sont périodiques.`
                 : r`Le discriminant $\tau^2 - 4\delta = ${D}$ est strictement négatif : les valeurs propres sont conjuguées, de partie réelle $${F(tr, 2)}$.`;
+          /** Ce que demande la nature choisie à tort (rang i dans names) et ce qu'il faut vérifier */
+          const dit = (i) => {
+            if (i === 0) return r`Un col demande des valeurs propres réelles de signes opposés, donc $\det A < 0$. Calculez ce déterminant.`;
+            if (i === 5) return r`Un centre demande des valeurs propres imaginaires pures, donc une trace nulle et un déterminant strictement positif.`;
+            const noeud = i < 3;
+            if (goal === 0) return noeud ? r`Un nœud demande deux valeurs propres de même signe : que dit ici le signe de $\det A$ ?` : r`Un foyer demande des valeurs propres non réelles, donc $\det A > 0$. Calculez ce déterminant.`;
+            if (noeud !== (goal < 3)) return noeud ? r`Un nœud demande des valeurs propres réelles : quel est le signe de $(\operatorname{tr}A)^2 - 4\det A$ ?` : r`Un foyer demande des valeurs propres non réelles : quel est le signe de $(\operatorname{tr}A)^2 - 4\det A$ ?`;
+            if (goal === 5) return r`Les valeurs propres sont bien non réelles, mais un foyer demande une partie réelle non nulle. Calculez la trace.`;
+            return noeud ? r`Les valeurs propres sont bien réelles et de même signe, mais lequel ? La trace est leur somme.` : r`Les valeurs propres sont bien non réelles, mais la stabilité dépend du signe de leur partie réelle, qui est la moitié de la trace.`;
+          };
           return ask(id, t, 'Nature de l\'origine', 'Lire un portrait de phase',
             r`On considère le système $X' = AX$ avec $A = ${mat([[a, b], [c, d]])}$. Quelle est la nature de l'origine ?`,
-            names[goal], names.filter((_, i) => i !== goal),
+            names[goal], names.map((x, i) => [x, dit(i)]).filter((_, i) => i !== goal),
             r`La trace et le déterminant de $A$ suffisent : inutile de calculer les solutions.`,
             r`Regardez d'abord le signe de $\det A$, puis celui de $(\operatorname{tr}A)^2 - 4\det A$.`,
             r`$\tau = \operatorname{tr}A = ${tr}$ et $\delta = \det A = ${de}$. ${why} L'origine est ${names[goal].replace('Un', 'un')}.`, null);
@@ -100,7 +113,10 @@
           const lI = `${l < 0 ? '+' : '-'} ${Math.abs(l) === 1 ? '' : Math.abs(l)}I_2`;
           return ask(id, t, 'Système à valeur propre double', 'Résoudre un système différentiel linéaire',
             r`Soit $A = ${mat([[l + N[0][0], N[0][1]], [N[1][0], l + N[1][1]]])}$ et $X = (x, y)$ la solution de $X' = AX$ telle que $X(0) = (${x0}, ${y0})$. Calculez $${ex(-l * T)}\,x(${T})$.`,
-            `$${v}$`, [`$${x0}$`, `$${nx}$`, `$${x0 + nx}$`, `$${x0 - T * nx}$`],
+            `$${v}$`, [[`$${x0}$`, r`C'est $x(0)$. Ce serait le résultat si $A$ était égale à $\lambda I_2$ : que devient le terme en $N = A - \lambda I_2$ ?`],
+              [`$${nx}$`, r`C'est la première composante de $NX(0)$, avec $N = A - \lambda I_2$. Reprenez l'expression complète de $e^{tN}X(0)$.`],
+              [`$${x0 + nx}$`, r`Dans $e^{tN} = I_2 + tN$, n'oubliez pas le facteur $t$ : on se place ici à l'instant $${T}$.`],
+              [`$${x0 - T * nx}$`, r`Reprenez les signes de $N = A - \lambda I_2$, puis ceux du produit $NX(0)$.`]],
             r`Le polynôme caractéristique de $A$ a une racine double $\lambda$ : que vaut $(A - \lambda I_2)^2$ ?`,
             r`$e^{tA} = e^{${l === 1 ? '' : l === -1 ? '-' : l}t}(I_2 + tN)$ avec $N = A ${lI}$.`,
             r`$\operatorname{tr}A = ${2 * l}$ et $\det A = ${l * l}$ : $\chi_A = (X ${U.formatSign(-l)})^2$. Donc $N = A ${lI} = ${mat(N)}$ vérifie $N^2 = 0$, et $X(t) = e^{${l === 1 ? '' : l === -1 ? '-' : l}t}(X(0) + tNX(0))$. La première composante de $NX(0)$ est $${nx}$, d'où $${ex(-l * T)}\,x(${T}) = ${x0} + ${T} \times ${U.paren(nx)} = ${v}$.`, v);
@@ -159,9 +175,14 @@
           const [n, d] = sum([a, b].map((e, i) => { const c = i ? be : al; return e < 0 ? [c, Math.pow(s, -e)] : [c * Math.pow(s, e), 1]; }));
           const y1 = al * a + be * b;
           const ex = (e) => `e^{${e === 1 ? '' : e === -1 ? '-' : e}t}`;
+          /** c s^e + c2 s^e2 */
+          const enS = (c, e, c2, e2) => `$${F(...sum([[c, e], [c2, e2]].map(([k, m]) => (m < 0 ? [k, Math.pow(s, -m)] : [k * Math.pow(s, m), 1]))))}$`;
           return ask(id, t, 'Équation d\'ordre deux et conditions initiales', 'Résoudre une équation linéaire',
             r`Soit $y$ la solution de $${U.poly([[1, "y''"], [-(a + b), "y'"], [a * b, 'y']])} = 0$ telle que $y(0) = ${al + be}$ et $y'(0) = ${y1}$. Calculez $y(\ln ${s})$.`,
-            `$${F(n, d)}$`, [`$${F(n + d, d)}$`, `$${F(n - 2 * d, d)}$`, `$${F(-n, d)}$`, `$${al + be}$`],
+            `$${F(n, d)}$`, [[enS(al, b, be, a), r`Vous avez échangé les deux constantes : à quelle racine caractéristique chacune est-elle associée ? Contrôlez avec $y'(0) = ${y1}$.`],
+              [enS(al * a, a, be * b, b), r`C'est la valeur de $y'(\ln ${s})$ : l'énoncé demande celle de $y$.`],
+              [enS(al, -a, be, -b), r`Vérifiez les signes des racines caractéristiques : leur somme est l'opposé du coefficient de $y'$.`],
+              [`$${al + be}$`, r`C'est $y(0)$, la valeur à l'instant $0$ et non en $\ln ${s}$.`]],
             r`Cherchez les racines du polynôme caractéristique : elles sont entières.`,
             r`$y(t) = \alpha\,${ex(a)} + \beta\,${ex(b)}$, avec $\alpha + \beta = ${al + be}$ et $${U.poly([[a, r`\alpha`], [b, r`\beta`]])} = ${y1}$.`,
             r`Les racines caractéristiques sont $${a}$ et $${b}$. Les conditions initiales donnent $y(t) = ${U.poly([[al, ex(a)], [be, ex(b)]])}$. Comme $e^{\ln ${s}} = ${s}$, $y(\ln ${s}) = ${al} \times ${a === 1 ? s : `${s}^{${a}}`} ${be < 0 ? '-' : '+'} ${Math.abs(be)} \times ${b === 1 ? s : `${s}^{${b}}`} = ${F(n, d)}$.`, inp(n, d));
@@ -189,7 +210,11 @@
           const zp = (k) => (k === 0 ? 'z^0' : k === 1 ? 'z' : `z^{${k}}`);
           return ask(id, t, 'Résidu en un pôle multiple à l\'origine', 'Calculer un résidu',
             r`Calculez le résidu en $0$ de $f(z) = \dfrac{${num}}{z^${n}}$.`,
-            `$${F(u, d)}$`, [`$${F(p0 * Math.pow(b, n), fact(n))}$`, `$${F(u + d, d)}$`, `$${F(-u, d)}$`, `$${p0}$`],
+            `$${F(u, d)}$`, [[`$${F(p0 * Math.pow(b, n), fact(n))}$`, r`Vous avez utilisé la puissance $z^${n}$ du numérateur. Après division par $z^${n}$, laquelle donne un terme en $\frac1z$ ?`],
+              [`$${F(p0 * Math.pow(b, n - 1), fact(n - 1))}$`, r`Le terme $${U.coefStr(p1, 'z')}$ du premier facteur contribue lui aussi : par quelle puissance de l'exponentielle faut-il le multiplier ?`],
+              [`$${p0 * Math.pow(b, n - 1) + p1 * Math.pow(b, n - 2)}$`, r`Vous avez oublié les factorielles dans le développement de $${ebz}$.`],
+              [`$${F(-u, d)}$`, b < 0 ? r`Reprenez les signes : ceux des puissances de $${b}$ dans le développement de $${ebz}$, et ceux du premier facteur.` : r`Reprenez les signes du premier facteur du numérateur. Les coefficients du développement de $${ebz}$ sont tous positifs.`],
+              [`$${p0}$`, r`C'est la valeur du numérateur en $0$ : ce serait le résidu si le pôle était simple. Quel est l'ordre du pôle ici ?`]],
             r`Le résidu est un coefficient du numérateur développé en série entière : lequel ?`,
             r`Il faut le coefficient de $${zp(n - 1)}$ dans le numérateur, donc les coefficients de $${zp(n - 1)}$ et de $${zp(n - 2)}$ dans $${ebz}$.`,
             r`Dans $${ebz}$, le coefficient de $${zp(n - 1)}$ est $${c(n - 1)}$ et celui de $${zp(n - 2)}$ est $${c(n - 2)}$. Le coefficient de $${zp(n - 1)}$ dans le numérateur, qui est le résidu cherché, vaut ${p1 === 0 ? r`$${p0} \times ${U.paren(c(n - 1))} = ${F(u, d)}$` : r`$${p0} \times ${U.paren(c(n - 1))} ${p1 < 0 ? '-' : '+'} ${Math.abs(p1)} \times ${U.paren(c(n - 2))} = ${F(u, d)}$`}.`, inp(u, d));
@@ -208,7 +233,9 @@
           const den = poles.map((p) => `(z ${U.formatSign(-p)})`).join('');
           return ask(id, t, 'Intégrale sur un cercle centré en 0', 'Appliquer le théorème des résidus',
             r`Calculez $\displaystyle\frac{1}{2i\pi}\int_{|z| = \frac{${Rn}}{2}}\frac{${U.poly([[al, 'z'], [be, '']])}}{${den}}\,dz$, le cercle étant parcouru une fois dans le sens direct.`,
-            `$${F(n, d)}$`, [`$${F(all[0], all[1])}$`, `$${F(n + d, d)}$`, `$${F(-n, d)}$`, '$0$'],
+            `$${F(n, d)}$`, [[`$${F(all[0], all[1])}$`, r`C'est la somme des résidus aux pôles extérieurs au cercle. Comparez le module de chaque pôle au rayon $\frac{${Rn}}{2}$.`],
+              [`$${F(...sum(inside.map((p) => [1, res(p)[1]])))}$`, r`Le résidu en un pôle simple contient aussi la valeur du numérateur en ce pôle : l'avez-vous calculée ?`],
+              ['$0$', r`C'est la somme des résidus en tous les pôles. Sont-ils tous à l'intérieur du cercle ?`]],
             r`Tous les pôles sont simples, mais tous ne comptent pas : comparez leur module au rayon $\frac{${Rn}}{2}$.`,
             r`${inside.length === 1 ? 'Un seul pôle est' : 'Deux pôles sont'} à l'intérieur du cercle. En un pôle simple $a$, le résidu est $\lim_{z \to a}(z - a)f(z)$.`,
             r`${inside.length === 1 ? r`Seul le pôle $${inside[0]}$ est` : r`Les pôles $${inside.join('$ et $')}$ sont`} à l'intérieur du cercle. ${inside.map((p) => { const [a, b] = res(p); return r`Le résidu en $${p}$ est $\frac{${a}}{${poles.filter((q) => q !== p).map((q) => U.paren(p - q)).join(r` \times `)}} = ${F(a, b)}$.`; }).join(' ')} ${inside.length === 1 ? r`L'intégrale normalisée vaut donc $${F(n, d)}$.` : r`Leur somme vaut $${F(n, d)}$.`}`, inp(n, d));
@@ -245,7 +272,10 @@
           const n = 2 * c, d = H;
           return ask(id, t, 'Intégrale trigonométrique par les résidus', 'Appliquer le théorème des résidus',
             r`On écrit $\displaystyle\int_0^{2\pi}\frac{${c === 1 ? '' : c + r`\,`}d\theta}{${A} ${s > 0 ? '+' : '-'} ${B}${fn}\theta} = k\pi$. Donnez $k$.`,
-            `$${F(n, d)}$`, [`$${F(n, A)}$`, `$${F(c, d)}$`, `$${F(n, A + B)}$`, `$${F(2 * n, d)}$`],
+            `$${F(n, d)}$`, [[`$${F(n, A)}$`, r`Vous avez remplacé le dénominateur par sa valeur moyenne $${A}$ : la moyenne de l'inverse n'est pas l'inverse de la moyenne.`],
+              [`$${F(c, d)}$`, r`Reprenez les facteurs $2$ : celui de $2i\pi$, et celui qui vient de l'écriture du cosinus ou du sinus avec $z$ et $\frac1z$.`],
+              [`$${F(n, A + B)}$`, r`Vous avez remplacé le dénominateur par son maximum $${A + B}$ : cela donne seulement une minoration de l'intégrale.`],
+              [`$${F(2 * n, d)}$`, r`Reprenez le résidu : la dérivée d'un trinôme $\alpha z^2 + \beta z + \gamma$ en une racine vaut $\pm\sqrt{\Delta}$. Que vaut ici le discriminant ?`]],
             r`Posez $z = e^{i\theta}$ et ramenez-vous au cercle unité.`,
             r`Le dénominateur devient un trinôme du second degré en $z$, dont une seule racine est de module inférieur à $1$. Son discriminant fait apparaître $\sqrt{${A}^2 - ${B}^2} = ${H}$.`,
             (s > 0 && fn === r`\cos` ? '' : r`Par translation de $\theta$, on se ramène à $${A} + ${B}\cos\theta$. `) + r`Avec $z = e^{i\theta}$, l'intégrale est $\displaystyle\int_{|z| = 1}\frac{${2 * c}\,dz}{i(${B}z^2 + ${2 * A}z + ${B})}$. Les racines du trinôme sont $\frac{-${A} \pm ${H}}{${B}}$, de produit $1$ : seule $\frac{-${A} + ${H}}{${B}}$ est dans le disque unité, et le résidu y vaut $\frac{${2 * c}}{i \times 2 \times ${H}}$. L'intégrale vaut $2i\pi \times \frac{${c}}{${H}i} = ${P(n, d)}$.`, inp(n, d));
@@ -283,7 +313,11 @@
           const f = s === null ? r`\dfrac{e^z}{${quad}}` : r`\dfrac{e^z}{(z ${U.formatSign(-s)})(${quad})}`;
           return ask(id, t, 'Rayon de convergence par les singularités', 'Exploiter l\'analyticité',
             r`Quel est le rayon de convergence de la série de Taylor en $${z0}$ de la fonction $f(z) = ${f}$ ?`,
-            `$${v}$`, [`$${H}$`, `$${u}$`, `$${q}$`, `$${v + 1}$`, s === null ? '' : `$${Math.abs(s - z0)}$`],
+            `$${v}$`, [[`$${H}$`, r`C'est la distance de $${z0}$ aux deux pôles non réels. L'autre pôle est-il plus proche ?`],
+              s === null ? '' : [`$${Math.abs(s - z0)}$`, r`C'est la distance de $${z0}$ au pôle réel. Les pôles non réels sont-ils plus proches ?`],
+              [`$${u}$`, r`C'est l'écart entre $${z0}$ et la partie réelle des pôles non réels. La distance se mesure dans le plan complexe.`],
+              [`$${q}$`, r`C'est la partie imaginaire d'un pôle, en valeur absolue. La distance se mesure à partir de $${z0}$.`],
+              [`$${u + q}$`, r`Vous avez ajouté les écarts horizontal et vertical : dans le plan complexe, la distance est le module de la différence.`]],
             r`Où $f$ cesse-t-elle d'être holomorphe ?`,
             r`Le trinôme a pour racines $${p} \pm ${q}i$. Calculez la distance de $${z0}$ à chaque pôle.`,
             r`Les pôles de $f$ sont $${p} \pm ${q}i$${s === null ? '' : r` et $${s}$`} : $e^z$ ne s'annule pas, donc aucune simplification n'est possible. ${r`La distance de $${z0}$ aux pôles $${p} \pm ${q}i$ est $\sqrt{${u}^2 + ${q}^2} = ${H}$`}${s === null ? '' : r`, et sa distance à $${s}$ est $${Math.abs(s - z0)}$`}. La série converge sur le plus grand disque ouvert où $f$ est holomorphe, et pas au-delà, car $|f|$ tend vers l'infini en un pôle : le rayon est $${v}$.`, v);
@@ -304,7 +338,10 @@
           const N = n1[1] * p1 + n2[1] * p2;
           return ask(id, t, 'Ordre d\'annulation ou d\'explosion en 0', 'Classer une singularité isolée',
             r`Soit $f(z) = \dfrac{${num}}{${pw(dd, pd)}}$. Quel est l'entier relatif $m$ tel que $z^{-m}f(z)$ ait une limite finie et non nulle quand $z \to 0$ ?`,
-            `$${v}$`, [`$${-v}$`, `$${N}$`, `$${p1 + p2 - pd}$`, `$${v + 1}$`],
+            `$${v}$`, [[`$${-v}$`, r`Vérifiez le sens : $z^{-m}f(z)$ a une limite finie non nulle quand $f(z)$ se comporte comme $z^m$, avec $m$ positif pour un zéro et négatif pour un pôle.`],
+              [`$${N}$`, r`C'est l'ordre d'annulation du numérateur. Le dénominateur s'annule lui aussi en $0$.`],
+              [`$${p1 + p2 - pd}$`, r`Vous avez compté chaque facteur à l'ordre $1$. Un développement limité montre que l'un d'eux s'annule à un ordre plus grand.`],
+              [`$${N + pd}$`, r`Vous avez ajouté l'ordre du dénominateur : que fait un facteur qui s'annule quand il est au dénominateur ?`]],
             r`Cherchez l'ordre d'annulation en $0$ de chaque facteur.`,
             r`Un développement limité donne le premier terme non nul de chaque facteur ; les ordres s'ajoutent dans un produit et se retranchent dans un quotient.`,
             r`En $0$, ${[n1].concat(p2 ? [n2] : []).map(([s, o]) => r`$${s}$ s'annule à l'ordre $${o}$`).join(' et ')}. Le numérateur s'annule donc à l'ordre $${N}$ et le dénominateur à l'ordre $${pd}$. D'où $m = ${N} - ${pd} = ${v}$ : ${v > 0 ? r`la singularité est éliminable, et $f$ prolongée a un zéro d'ordre $${v}$.` : r`$0$ est un pôle d'ordre $${-v}$.`}`, v);
@@ -378,7 +415,10 @@
           const expr = U.poly([[be < 0 ? '-' : 1, r`\frac{${U.coefStr(Math.abs(be), 'x')}}{\pi}`], [de, '']]);
           return ask(id, t, 'Valeur de la série de Fourier en un point de discontinuité', 'Appliquer le théorème de Dirichlet',
             r`Soit $f$ une fonction $2\pi$-périodique telle que $f(x) = ${al}$ sur $]-\pi ; 0[$ et $f(x) = ${expr}$ sur $]0 ; \pi[$. Vers quelle valeur sa série de Fourier converge-t-elle au point $${at0 ? '0' : r`\pi`}$ ?`,
-            `$${F(u, 2)}$`, [`$${left}$`, `$${right}$`, `$${u}$`, `$${F(at0 ? al + be + de : al + de, 2)}$`],
+            `$${F(u, 2)}$`, [[`$${left}$`, r`C'est la limite à gauche de $f$ en ce point. Quel rôle joue la limite à droite ?`],
+              [`$${right}$`, r`C'est la limite à droite de $f$ en ce point. Quel rôle joue la limite à gauche ?`],
+              [`$${u}$`, r`C'est la somme des limites à gauche et à droite. Que dit exactement le théorème de Dirichlet ?`],
+              [`$${F(at0 ? al + be + de : al + de, 2)}$`, at0 ? r`C'est la valeur obtenue au point $\pi$ : l'énoncé demande celle en $0$.` : r`C'est la valeur obtenue au point $0$ : l'énoncé demande celle en $\pi$.`]],
             r`$f$ est de classe $\mathcal{C}^1$ par morceaux : la valeur éventuelle de $f$ au point considéré n'intervient pas.`,
             at0 ? r`Calculez les limites à gauche et à droite en $0$.` : r`Par périodicité, la limite à droite en $\pi$ est la limite à droite en $-\pi$.`,
             r`D'après le théorème de Dirichlet, la somme est la demi-somme des limites à gauche et à droite. ${at0 ? r`En $0$ : $f(0^-) = ${left}$ et $f(0^+) = ${right}$` : r`En $\pi$ : $f(\pi^-) = ${left}$ et $f(\pi^+) = f((-\pi)^+) = ${right}$`}. La limite est $\frac{${left} ${U.formatSign(right)}}{2} = ${F(u, 2)}$.`, inp(u, 2));
@@ -390,7 +430,10 @@
           const u = even ? 4 * a * sg : -2 * b * sg, d = even ? n * n : n;
           return ask(id, t, 'Coefficient de Fourier d\'un trinôme', 'Calculer un coefficient de Fourier',
             r`Soit $f$ la fonction $2\pi$-périodique telle que $f(x) = ${U.polyX([a, b, k])}$ sur $]-\pi ; \pi]$. Calculez $${even ? 'a' : 'b'}_{${n}}(f) = \dfrac{1}{\pi}\displaystyle\int_{-\pi}^{\pi}f(x)${even ? r`\cos` : r`\sin`}(${n}x)\,dx$.`,
-            `$${F(u, d)}$`, [`$${F(-u, d)}$`, `$${F(u, 2 * d)}$`, `$${F(even ? -2 * b * sg : 4 * a * sg, even ? n : n * n)}$`, `$${F(2 * u, d)}$`],
+            `$${F(u, d)}$`, [[`$${F(-u, d)}$`, r`Reprenez les signes : $\cos(n\pi) = (-1)^n$, et chaque intégration par parties apporte aussi le sien.`],
+              [`$${F(u, 2 * d)}$`, r`Par parité, l'intégrale sur $]-\pi ; \pi]$ est le double de celle sur $[0 ; \pi]$ : l'avez-vous compté ?`],
+              [`$${F(even ? -2 * b * sg : 4 * a * sg, even ? n : n * n)}$`, even ? r`C'est le coefficient $b_{${n}}(f)$ : il vient de la partie impaire de $f$.` : r`C'est le coefficient $a_{${n}}(f)$ : il vient de la partie paire de $f$.`],
+              [`$${F(2 * u, d)}$`, r`Il y a un facteur $2$ de trop : le doublement dû à la parité ne se compte qu'une fois.`]],
             even ? r`Seule la partie paire de $f$ contribue aux coefficients $a_n$.` : r`Seule la partie impaire de $f$ contribue aux coefficients $b_n$.`,
             even ? r`Il reste $\frac{2}{\pi}\int_0^\pi ${U.coefStr(a, 'x^2')}\cos(${n}x)\,dx$ : intégrez deux fois par parties.` : r`Il reste $\frac{2}{\pi}\int_0^\pi ${U.coefStr(b, 'x')}\sin(${n}x)\,dx$ : intégrez par parties.`,
             even ? r`Les termes $${U.coefStr(b, 'x')}$ et constant ne contribuent pas à $a_{${n}}$ (imparité pour l'un, orthogonalité pour l'autre). Deux intégrations par parties donnent $\frac{2}{\pi}\int_0^\pi x^2\cos(nx)\,dx = \frac{4(-1)^n}{n^2}$. Donc $a_{${n}}(f) = ${a} \times \frac{4 \times ${U.paren(sg)}}{${n * n}} = ${F(u, d)}$.`

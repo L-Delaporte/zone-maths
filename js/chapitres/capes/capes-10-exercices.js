@@ -168,7 +168,7 @@ const b = pick(banque);
 return qcm({
 title: 'Hypothèse manquante', skill: 'Énoncer les hypothèses exactes d\'un théorème',
 statement: `**On sait :** ${b.s}\n\n**On voudrait conclure :** ${b.c}\n\n**Quelle hypothèse suffit-il d'ajouter pour pouvoir conclure ?**`,
-options: b.h, hint1: indice, hint2: indice2, solution: `L'hypothèse à ajouter est : ${b.h[0]}\n\n${b.p}`
+options: b.h, explanations: b.f && ['', ...b.f], hint1: indice, hint2: indice2, solution: `L'hypothèse à ajouter est : ${b.h[0]}\n\n${b.p}`
 });
 };
 const refuter = (banque, indice, indice2) => {
@@ -176,7 +176,7 @@ const b = pick(banque);
 return qcm({
 title: 'Choisir un contre-exemple', skill: 'Réfuter une affirmation par un contre-exemple',
 statement: `Un étudiant affirme : « ${b.a} »\n\nC'est faux. **Quel exemple le prouve ?**`,
-options: b.o, hint1: indice, hint2: indice2, solution: `Le contre-exemple est : ${b.o[0]}\n\n${b.p}`
+options: b.o, explanations: b.f && ['', ...b.f], hint1: indice, hint2: indice2, solution: `Le contre-exemple est : ${b.o[0]}\n\n${b.p}`
 });
 };
 const critique = (o) => exo(Object.assign({
@@ -344,24 +344,69 @@ Les diviseurs $d$ de $${k - 1}$ sont $${divis(k - 1).join(' ; ')}$. Parmi les no
 };
 const ariManque = () => manque([
 { s: r`$a$, $b$ et $c$ sont des entiers, et $a$ divise $bc$.`, c: r`$a$ divise $c$.`, h: [r`$a$ et $b$ sont premiers entre eux.`, r`$a$ ne divise pas $b$.`, r`$b$ et $c$ sont premiers entre eux.`, r`$a$ est inférieur à $c$.`],
+f: [
+r`$6$ divise $4 \times 9$ et ne divise pas $4$, mais $6$ ne divise pas $9$ : ses facteurs se partagent entre $4$ et $9$.`,
+r`$4$ et $9$ sont premiers entre eux et $6$ divise $4 \times 9$, mais $6$ ne divise pas $9$. C'est de $a$ qu'il faut parler.`,
+r`$6$ divise $4 \times 9$ et $6 < 9$, mais $6$ ne divise pas $9$ : la taille des nombres ne suffit pas.`
+],
 p: r`C'est le théorème de Gauss. $6$ divise $4 \times 9$, ne divise pas $4$, $4$ et $9$ sont premiers entre eux et $6 < 9$, mais $6$ ne divise pas $9$.` },
 { s: r`$a$ est un entier et $n$ un entier supérieur ou égal à $2$.`, c: r`$a^{n-1} \equiv 1 \pmod{n}$.`, h: [r`$n$ est premier et ne divise pas $a$.`, r`$n$ est premier.`, r`$a$ et $n$ sont premiers entre eux.`, r`$n$ est impair et ne divise pas $a$.`],
+f: [
+r`Il reste un cas à exclure : si $n$ divise $a$, alors $a^{n-1} \equiv 0 \pmod{n}$.`,
+r`Avec $a = 2$ et $n = 9$, premiers entre eux, $2^8 = 256 \equiv 4 \pmod{9}$. Quelle propriété manque-t-il à $n$ ?`,
+r`Avec $a = 2$ et $n = 9$, impair, $2^8 = 256 \equiv 4 \pmod{9}$ : être impair ne suffit pas.`
+],
 p: r`C'est le petit théorème de Fermat. Si $n$ est premier et divise $a$, alors $a^{n-1} \equiv 0$. Si $n = 9$ et $a = 2$, premiers entre eux, $2^8 = 256 \equiv 4 \pmod{9}$.` },
 { s: r`$m$ et $n$ divisent tous les deux l'entier $N$.`, c: r`$mn$ divise $N$.`, h: [r`$m$ et $n$ sont premiers entre eux.`, r`$m$ et $n$ sont distincts.`, r`$mn \le N$.`, r`$N$ est pair.`],
+f: [
+r`$4$ et $6$ sont distincts et divisent $36$, mais $24$ ne divise pas $36$.`,
+r`$4$ et $6$ divisent $36$ et $24 \le 36$, mais $24$ ne divise pas $36$ : comparer les tailles ne suffit pas.`,
+r`$4$ et $6$ divisent $36$, qui est pair, mais $24$ ne divise pas $36$. C'est de $m$ et de $n$ qu'il faut parler.`
+],
 p: r`$4$ et $6$ divisent $36$, sont distincts, $24 \le 36$ et $36$ est pair, mais $24$ ne divise pas $36$.` },
 { s: r`$ax \equiv ay \pmod{n}$, avec $n \ge 2$.`, c: r`$x \equiv y \pmod{n}$.`, h: [r`$a$ et $n$ sont premiers entre eux.`, r`$a \not\equiv 0 \pmod{n}$.`, r`$a$ est premier.`, r`$x$ et $y$ sont premiers entre eux.`],
+f: [
+r`Modulo $6$, $2$ n'est pas nul et $2 \times 1 \equiv 2 \times 4$, mais $1 \not\equiv 4$.`,
+r`$2$ est premier et $2 \times 1 \equiv 2 \times 4 \pmod{6}$, mais $1 \not\equiv 4 \pmod{6}$.`,
+r`$1$ et $4$ sont premiers entre eux et $2 \times 1 \equiv 2 \times 4 \pmod{6}$, mais $1 \not\equiv 4 \pmod{6}$. La condition doit porter sur $a$.`
+],
 p: r`$n$ divise $a(x - y)$ : le théorème de Gauss conclut si $a \wedge n = 1$. Sinon, $2 \times 1 \equiv 2 \times 4 \pmod{6}$, avec $2$ premier et non nul modulo $6$, et $1$ et $4$ premiers entre eux, mais $1 \not\equiv 4 \pmod{6}$.` },
 { s: r`$a$, $b$ et $d$ sont des entiers strictement positifs, et il existe des entiers $u$ et $v$ tels que $au + bv = d$.`, c: r`$a \wedge b = d$.`, h: [r`$d$ divise $a$ et $b$.`, r`$d$ est inférieur à $a$ et à $b$.`, r`$u$ et $v$ sont premiers entre eux.`, r`$d$ est différent de $1$.`],
+f: [
+r`$5 \times (-1) + 7 \times 1 = 2$, avec $2 < 5$ et $2 < 7$, mais $5 \wedge 7 = 1$.`,
+r`$5 \times (-1) + 7 \times 1 = 2$, et $-1$ et $1$ sont premiers entre eux, mais $5 \wedge 7 = 1$.`,
+r`$5 \times (-1) + 7 \times 1 = 2$, avec $d = 2 \neq 1$, mais $5 \wedge 7 = 1$. Pour $d = 1$, le résultat est justement toujours vrai.`
+],
 p: r`$au + bv = d$ prouve seulement que $a \wedge b$ divise $d$. Par exemple $5 \times (-1) + 7 \times 1 = 2$, avec $2 < 5$, et $-1$ et $1$ sont premiers entre eux ; pourtant $5 \wedge 7 = 1$. Pour $d = 1$, l'hypothèse est automatique : c'est le théorème de Bézout.` }
 ], 'Chercher un contre-exemple avec de petits nombres non premiers entre eux.', r`Essayer avec $4$ et $6$, ou modulo $6$ et modulo $9$.`);
 const ariRefuter = () => refuter([
 { a: 'Si n divise un produit ab, alors n divise a ou n divise b.', o: [r`$n = 6$, $a = 4$, $b = 9$`, r`$n = 5$, $a = 10$, $b = 3$`, r`$n = 6$, $a = 12$, $b = 5$`, r`$n = 7$, $a = 2$, $b = 3$`],
+f: [
+r`$5$ divise $30$, et il divise aussi $10$ : cet exemple vérifie l'affirmation.`,
+r`$6$ divise $60$, et il divise aussi $12$ : cet exemple vérifie l'affirmation.`,
+r`$7$ ne divise pas $2 \times 3 = 6$ : l'hypothèse n'est pas vérifiée.`
+],
 p: r`$6$ divise $36$, mais ni $4$ ni $9$. Pour $n = 7$, le produit $6$ n'est pas divisible par $7$. L'affirmation est vraie si $n$ est premier (lemme d'Euclide).` },
 { a: 'Pour tout entier naturel n, le nombre n² + n + 11 est premier.', o: [r`$n = 10$`, r`$n = 4$`, r`$n = 9$`, r`$n = 1$`],
+f: [
+r`$4^2 + 4 + 11 = 31$, qui est premier : cet exemple vérifie l'affirmation.`,
+r`$9^2 + 9 + 11 = 101$, qui est premier : cet exemple vérifie l'affirmation.`,
+r`$1^2 + 1 + 11 = 13$, qui est premier : cet exemple vérifie l'affirmation.`
+],
 p: r`$10^2 + 10 + 11 = 121 = 11^2$. Pour $n = 1$, $4$ et $9$, on trouve $13$, $31$ et $101$, qui sont premiers. Des vérifications, même nombreuses, ne prouvent pas « pour tout ».` },
 { a: 'Si a et n sont deux entiers non nuls tels que n ne divise pas a, alors a est inversible modulo n.', o: [r`$a = 4$ et $n = 6$`, r`$a = 5$ et $n = 6$`, r`$a = 12$ et $n = 6$`, r`$a = 3$ et $n = 7$`],
+f: [
+r`$5 \times 5 = 25 \equiv 1 \pmod{6}$ : $5$ est inversible, l'affirmation est vérifiée.`,
+r`$6$ divise $12$ : l'hypothèse n'est pas vérifiée.`,
+r`$3 \times 5 = 15 \equiv 1 \pmod{7}$ : $3$ est inversible, l'affirmation est vérifiée.`
+],
 p: r`$4 \wedge 6 = 2 \neq 1$ : les multiples de $4$ sont pairs et ne sont jamais congrus à $1$ modulo $6$. Pour $a = 12$, $6$ divise $a$ : l'hypothèse n'est pas vérifiée.` },
 { a: 'Le produit de deux nombres premiers, augmenté de 1, est premier.', o: [r`$3$ et $5$`, r`$2$ et $3$`, r`$2$ et $5$`, r`$2$ et $11$`],
+f: [
+r`$2 \times 3 + 1 = 7$, qui est premier : cet exemple vérifie l'affirmation.`,
+r`$2 \times 5 + 1 = 11$, qui est premier : cet exemple vérifie l'affirmation.`,
+r`$2 \times 11 + 1 = 23$, qui est premier : cet exemple vérifie l'affirmation.`
+],
 p: r`$3 \times 5 + 1 = 16$ n'est pas premier. $2 \times 3 + 1 = 7$, $2 \times 5 + 1 = 11$ et $2 \times 11 + 1 = 23$ le sont.` }
 ], 'Calculer sur chaque exemple, sans chercher de théorie.', 'Un contre-exemple vérifie l\'hypothèse et pas la conclusion.');
 const ariJuger = (n) => juger({
@@ -408,4 +453,4 @@ return tire(tier, {
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["capes-10"] = "7dd8b0";
+(window.MathsChapitres = window.MathsChapitres || {})["capes-10"] = "4a2ea8";

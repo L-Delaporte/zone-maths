@@ -1061,4 +1061,4 @@ fautes: uniques([{ a: `(${c};${b})`, m: 'Tu as échangé les deux nombres. Dans 
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["1A2"] = "816ee0";
+(window.MathsChapitres = window.MathsChapitres || {})["1A2"] = "b1e55b";

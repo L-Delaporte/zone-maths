@@ -135,6 +135,8 @@ normOption(s) {
 return String(s).replace(/\s+/g, '').replace(/\\[,;!:]/g, '');
 },
 makeMcq(chapterId, tier, title, skill, statement, correctAnswer, distractors, hint1, hint2, solution) {
+const mots = new Map();
+distractors = (distractors || []).map((d) => { if (!Array.isArray(d)) return d; if (d[1] && !mots.has(d[0])) mots.set(d[0], d[1]); return d[0]; });
 const seen = new Set([U.normOption(correctAnswer)]);
 const cVal = U.numValue(correctAnswer);
 const ok = (d) => {
@@ -179,7 +181,9 @@ offset++;
 }
 const picked = U.shuffleArray(unique).slice(0, 3);
 const allOptions = U.shuffleArray([correctAnswer, ...picked]);
+const fautes = picked.filter((o) => mots.has(o)).map((o) => ({ a: o, m: mots.get(o) }));
 return {
+...(fautes.length ? { fautes } : {}),
 id: `${chapterId}-gen-${Date.now()}-${Math.floor(Math.random() * 100000)}`,
 chapterId,
 tier,
@@ -388,6 +392,12 @@ return this.generateLycee(chapterId, t);
 return null;
 }
 },
+_mcqMots(m, ...args) {
+const q = this.makeMcq(...args), dits = (q.fautes || []).map((f) => f.a);
+const reste = q.options.filter((o, i) => i !== q.correctIndex && !dits.includes(o));
+if (reste.length) q.fautes = [...(q.fautes || []), ...reste.map((a) => ({ a, m }))];
+return q;
+},
 _L2_pm(M) {
 return '\\begin{pmatrix} ' + M.map((r) => r.join(' & ')).join(' \\\\ ') + ' \\end{pmatrix}';
 },
@@ -481,4 +491,4 @@ exo.answer = options[exo.correctIndex];
 return exo;
 }
 });
-(window.MathsCommuns = window.MathsCommuns || {})["L2"] = "4ca99f";
+(window.MathsCommuns = window.MathsCommuns || {})["L2"] = "9b4ae3";

@@ -859,4 +859,4 @@ indice: 'Écris les termes de chaque suite dans un tableau, rang par rang, avant
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["1T3"] = "6dd04a";
+(window.MathsChapitres = window.MathsChapitres || {})["1T3"] = "0bdfab";

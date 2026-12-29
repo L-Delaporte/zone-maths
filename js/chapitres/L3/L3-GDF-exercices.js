@@ -16,24 +16,24 @@ let pre;
 if (fam === 0) {
 pre = 'K';
 st = `Quelle est la courbure de Gauss $K$ d'une sphère de rayon $R = ${R}$ ?`;
-ans = this.frac(q * q, p * p); wrong = [this.frac(q, p), this.frac(2 * q, p), this.frac(p * p, q * q), '0'];
+ans = this.frac(q * q, p * p); wrong = [[this.frac(q, p), 'C\'est la valeur de chacune des deux courbures principales : comment se combinent-elles dans $K$ ?'], [this.frac(2 * q, p), 'C\'est la somme des deux courbures principales : la courbure de Gauss est leur produit.'], [this.frac(p * p, q * q), 'C\'est $R^2$ : plus une sphère est grande, plus sa courbure est faible.'], ['0', 'Une courbure de Gauss nulle est celle d\'un plan ou d\'un cylindre : sur une sphère, aucune courbure principale ne s\'annule.'], [this.frac(q * q, 2 * p * p), 'Le facteur $\\frac{1}{2}$ vient de la définition de la courbure moyenne : il n\'intervient pas dans $K$.'], [this.frac(4 * q * q, p * p), 'Ce serait la courbure d\'une sphère de diamètre $R$ : ici, $R$ est le rayon.']];
 sol = `Les deux courbures principales valent $\\frac{1}{R}$ (au signe près), donc $K = \\frac{1}{R^2} = ${ans}$.`;
 } else if (fam === 1) {
 pre = '|H|';
 st = `Quelle est la valeur absolue de la courbure moyenne $H = \\frac{k_1 + k_2}{2}$ d'une sphère de rayon $R = ${R}$ ?`;
-ans = this.frac(q, p); wrong = [this.frac(q * q, p * p), this.frac(2 * q, p), this.frac(q, 2 * p), '0'];
+ans = this.frac(q, p); wrong = [[this.frac(q * q, p * p), 'C\'est la courbure de Gauss, produit des courbures principales : ici, il faut leur moyenne.'], [this.frac(2 * q, p), 'C\'est la somme des deux courbures principales : il reste à la diviser par $2$.'], [this.frac(q, 2 * p), 'Une seule courbure principale a été comptée, comme pour un cylindre : combien valent-elles l\'une et l\'autre sur une sphère ?'], ['0', 'Les deux courbures principales d\'une sphère sont de même signe : elles ne se compensent pas.'], [this.frac(q * q, 2 * p * p), 'La courbure moyenne est une moyenne de courbures, chacune inverse d\'un rayon : le carré de $R$ n\'intervient pas.'], [this.frac(4 * q, p), 'Contrôle : une moyenne est comprise entre les deux nombres dont elle est la moyenne. Que valent les deux courbures principales ?']];
 sol = `Les deux courbures principales valent $\\frac{1}{R}$ en valeur absolue (même signe), donc $|H| = \\frac{1}{R} = ${ans}$.`;
 } else {
 pre = '|H|';
 st = `Quelle est la valeur absolue de la courbure moyenne $H = \\frac{k_1 + k_2}{2}$ d'un cylindre de révolution de rayon $R = ${R}$ ?`;
-ans = this.frac(q, 2 * p); wrong = [this.frac(q, p), this.frac(q * q, p * p), '0', this.frac(2 * q, p)];
+ans = this.frac(q, 2 * p); wrong = [[this.frac(q, p), 'C\'est la courbure le long d\'un cercle : il reste à faire la moyenne avec celle le long d\'une génératrice, qui est une droite.'], [this.frac(q * q, p * p), 'C\'est la courbure de Gauss d\'une sphère de rayon $R$ : ici, la surface est un cylindre et il faut une moyenne.'], ['0', 'C\'est la courbure de Gauss du cylindre, produit des courbures principales : la courbure moyenne est leur moyenne.'], [this.frac(2 * q, p), 'Les deux courbures principales ne valent pas toutes deux $\\frac{1}{R}$ : les génératrices sont des droites. Et une moyenne se divise par $2$.'], [this.frac(q * q, 2 * p * p), 'La courbure moyenne est une moyenne de courbures, chacune inverse d\'un rayon : le carré de $R$ n\'intervient pas.'], [this.frac(4 * q, p), 'Contrôle : une moyenne est comprise entre les deux nombres dont elle est la moyenne. Que valent les deux courbures principales ?']];
 sol = `Les courbures principales sont $\\frac{1}{R}$ (le long d'un cercle) et $0$ (le long d'une génératrice), donc $|H| = \\frac{1}{2R} = ${ans}$ et $K = 0$.`;
 }
 return this.makeMcq(C, 1, 'Courbures de surfaces usuelles',
 'Relier courbures principales, courbure de Gauss et courbure moyenne',
 st,
 `$${pre} = ${ans}$`,
-[...wrong, this.frac(q * q, 2 * p * p), this.frac(4 * q, p)].map((w) => `$${pre} = ${w}$`),
+wrong.map(([w, m]) => [`$${pre} = ${w}$`, m]),
 '$K = k_1 k_2$ et $H = \\frac{k_1 + k_2}{2}$.',
 'Pour une sphère de rayon $R$, toutes les sections normales sont des grands cercles.',
 sol);
@@ -82,7 +82,7 @@ return this.makeMcq(C, 4, 'Théorème de Gauss-Bonnet global',
 'Relier courbure totale et caractéristique d\'Euler',
 `Soit $S$ une surface compacte orientable sans bord de genre $g = ${g}$${g === 0 ? ' (difféomorphe à une sphère)' : g === 1 ? ' (difféomorphe à un tore)' : ''}. Que vaut la courbure totale $\\iint_S K \\, dA$ ?`,
 `$\\iint_S K \\, dA = ${ans}$`,
-[this._L3fs(2 * (1 - g), 1, '\\pi'), this._L3fs(4 * g, 1, '\\pi'), this._L3fs(-4 * g, 1, '\\pi'), this._L3fs(2 * (2 - g), 1, '\\pi'), this._L3fs(4 * (g - 1), 1, '\\pi'), this._L3fs(8 * (1 - g) || 2, 1, '\\pi')].map((w) => `$\\iint_S K \\, dA = ${w}$`),
+[[2 * (1 - g), 'Il manque un facteur $2$ : reprendre $2\\pi\\chi(S)$ en calculant d\'abord $\\chi(S)$.'], [4 * g, g ? 'Le genre est utilisé, mais la caractéristique d\'Euler n\'est pas $2g$ : la calculer d\'abord pour une sphère ($g = 0$).' : 'Une sphère ronde a une courbure strictement positive partout : son intégrale peut-elle être nulle ?'], [-4 * g, 'La caractéristique d\'Euler ne vaut pas $-2g$ : avec cette formule, la courbure totale d\'une sphère serait nulle.'], [2 * (2 - g), 'Chaque anse ajoutée fait baisser la caractéristique d\'Euler de $2$, et non de $1$.'], [4 * (g - 1), 'La valeur est bonne au signe près : pour une sphère, la courbure totale est positive.'], [8 * (1 - g) || 2, g === 1 ? 'Pour un tore, que donne la formule $\\chi(S) = 2 - 2g$ ?' : 'Un facteur $2$ de trop : dans $2\\pi\\chi(S)$, la caractéristique d\'Euler contient déjà le facteur $2$ de $2 - 2g$.']].map(([w, m]) => [`$\\iint_S K \\, dA = ${this._L3fs(w, 1, '\\pi')}$`, m]),
 'Gauss-Bonnet : $\\iint_S K\\,dA = 2\\pi\\chi(S)$.',
 'Pour une surface orientable de genre $g$, $\\chi(S) = 2 - 2g$.',
 `$\\chi(S) = 2 - 2 \\times ${g} = ${2 - 2 * g}$, donc $\\iint_S K\\,dA = 2\\pi \\times ${this.paren(2 - 2 * g)} = ${ans}$, indépendamment de la métrique.`);
@@ -97,7 +97,7 @@ return this.makeMcq(C, 4, 'Aire d\'un triangle géodésique sphérique',
 'Appliquer Gauss-Bonnet local sur une sphère',
 `Sur une sphère de rayon $R = ${R}$, un triangle géodésique a pour angles $${ang[0]}$, $${ang[1]}$ et $${ang[2]}$. Quelle est son aire ?`,
 `$${ans}$`,
-[this._L3fs(ex, 12, '\\pi'), this._L3fs(R * R * (k[0] + k[1] + k[2]), 12, '\\pi'), this._L3fs(R * ex, 12, '\\pi'), this._L3fs(R * R * ex, 6, '\\pi'), this._L3fs(R * R * ex, 24, '\\pi'), this._L3fs(R * R * (ex + 12), 12, '\\pi'), this._L3fs(4 * R * R * ex, 12, '\\pi')].map((w) => `$${w}$`),
+[[ex, 12, `C'est l'excès angulaire, somme des angles moins $\\pi$ : ce serait l'aire sur une sphère de rayon $1$.`], [R * R * (k[0] + k[1] + k[2]), 12, 'La somme des angles a été utilisée telle quelle : sur une sphère, c\'est son excès par rapport à un triangle plan qui compte.'], [R * ex, 12, 'L\'excès angulaire est juste, mais une aire est proportionnelle au carré du rayon.'], [R * R * ex, 6, 'Un facteur $2$ de trop. Contrôle : un triangle à trois angles droits occupe un huitième de la sphère : quelle est alors son aire ?'], [R * R * ex, 24, 'Un facteur $\\frac{1}{2}$ de trop. Contrôle : un triangle à trois angles droits occupe un huitième de la sphère : quelle est alors son aire ?'], [4 * R * R * ex, 12, 'Le facteur $4$ vient de l\'aire de la sphère entière : il n\'a pas sa place ici. Contrôle : un triangle à trois angles droits occupe un huitième de la sphère.']].map(([u, v, m]) => [`$${this._L3fs(u, v, '\\pi')}$`, m]),
 'Gauss-Bonnet : $\\iint_T K\\,dA = \\alpha + \\beta + \\gamma - \\pi$ pour un triangle géodésique.',
 `Sur la sphère, $K = \\frac{1}{R^2} = ${this.frac(1, R * R)}$ est constante.`,
 `L'excès angulaire vaut $${ang.join(' + ')} - \\pi = ${this._L3fs(ex, 12, '\\pi')}$. Comme $K = \\frac{1}{R^2}$, l'aire vaut $R^2 \\times ${this._L3fs(ex, 12, '\\pi')} = ${ans}$.`);
@@ -134,7 +134,7 @@ return this._L23_mcq('L3-GDF', 1, 'Dimension d\'une sous-variété',
 'Calculer une dimension à l\'aide d\'une submersion',
 `${debut} $M = ${it.set}$ ?`,
 `$${it.d}$`,
-[...it.extra, it.d + 1, it.d + 2, it.d - 1, it.N].filter((x) => x >= 1 && x !== it.d).map((x) => `$${x}$`),
+[...it.extra, it.d + 1, it.d + 2, it.d - 1, it.N].filter((x) => x >= 1 && x !== it.d).map((x) => [`$${x}$`, x === it.N ? 'C\'est la dimension de l\'espace ambiant : les équations qui définissent $M$ font baisser la dimension.' : it.intro ? 'Un graphe est paramétré par la variable $x$ : dans quel espace varie-t-elle ?' : it.d === n - 2 && it.N === n ? 'Combien d\'équations réelles indépendantes définissent $M$ ? Chacune retire une dimension à l\'espace ambiant.' : it.d === it.N - 1 ? (it.N === n && !it.set.startsWith('SL') ? 'Une seule équation réelle définit $M$ : combien de dimensions retire-t-elle à l\'espace ambiant ?' : 'Une seule équation réelle définit $M$ dans l\'espace de toutes les matrices carrées. Quelle est la dimension de cet espace ?') : 'L\'égalité ${}^t\\!A\\,A = I$ est une égalité entre matrices symétriques : combien d\'équations indépendantes donne-t-elle ?']),
 'Si $M = f^{-1}(\\{c\\})$ où $f : \\mathbb{R}^N \\to \\mathbb{R}^k$ est une submersion aux points de $M$, alors $\\dim M = N - k$.',
 it.h,
 it.sol,
@@ -164,7 +164,7 @@ d = a * pt[0] * pt[0] + b * pt[1] * pt[1] + c * pt[2] * pt[2];
 surf = `${this.poly([[a, 'x^2'], [b, 'y^2'], [c, 'z^2']])} = ${d}`;
 G = [a * pt[0], b * pt[1], c * pt[2]];
 plan = [...G, d];
-distr = [[...G, 2 * d], [...G, 0], [...G, -d], [pt[0], pt[1], pt[2], d], [2 * G[0], 2 * G[1], 2 * G[2], d], [G[1], G[0], G[2], d]];
+distr = [[[...G, 2 * d], 'Le gradient a été divisé par $2$, mais pas l\'autre membre : le point $p$ ne vérifie pas cette équation.'], [[...G, 0], 'Ce plan passe par l\'origine, mais pas par $p$ : il est seulement parallèle au plan tangent.'], [[...G, -d], 'Erreur de signe sur le second membre : le point $p$ ne vérifie pas cette équation.'], [[pt[0], pt[1], pt[2], d], 'Les coefficients pris sont les coordonnées de $p$ : ce sont les dérivées partielles au point $p$ qu\'il faut utiliser.'], [[2 * G[0], 2 * G[1], 2 * G[2], d], 'Le second membre est à revoir : le point $p$ ne vérifie pas cette équation.'], [[G[1], G[0], G[2], d], 'Deux coordonnées du vecteur normal sont échangées : la première est la dérivée partielle par rapport à $x$.']];
 h2 = `Ici $\\nabla g(${pt[0]} ; ${pt[1]} ; ${pt[2]}) = ${this._L23_tup(G.map((t) => 2 * t))}$ : écris que le vecteur $(x ; y ; z) - p$ lui est orthogonal.`;
 calc = `Avec $g(x, y, z) = ${this.poly([[a, 'x^2'], [b, 'y^2'], [c, 'z^2']])}$, on a $\\nabla g = (${this.coefStr(2 * a, 'x')} ; ${this.coefStr(2 * b, 'y')} ; ${this.coefStr(2 * c, 'z')})$, non nul sur la surface (car $${d} \\neq 0$ impose $(x, y, z) \\neq 0$). L'équation $\\nabla g(p) \\cdot (X - p) = 0$, divisée par $2$, s'écrit ${brut(plan)}, car $p$ est sur la surface.`;
 } else {
@@ -173,13 +173,13 @@ const k = pt[0] * pt[1] * pt[2];
 surf = `xyz = ${k}`;
 G = [pt[1] * pt[2], pt[0] * pt[2], pt[0] * pt[1]];
 plan = [...G, 3 * k];
-distr = [[...G, k], [...G, 0], [...G, -3 * k], [pt[0], pt[1], pt[2], 3 * k], [G[2], G[1], G[0], 3 * k]];
+distr = [[[...G, k], 'Le second membre est celui de l\'équation de la surface : le point $p$ ne vérifie pas cette équation de plan.'], [[...G, 0], 'Ce plan passe par l\'origine, mais pas par $p$ : il est seulement parallèle au plan tangent.'], [[...G, -3 * k], 'Erreur de signe sur le second membre : le point $p$ ne vérifie pas cette équation.'], [[pt[0], pt[1], pt[2], 3 * k], 'Les coefficients pris sont les coordonnées de $p$ : ce sont les dérivées partielles au point $p$ qu\'il faut utiliser.'], [[G[2], G[1], G[0], 3 * k], 'Deux coordonnées du vecteur normal sont échangées : la première est la dérivée partielle par rapport à $x$.']];
 h2 = `Ici $\\nabla g(${pt[0]} ; ${pt[1]} ; ${pt[2]}) = ${this._L23_tup(G)}$ : le second membre de l'équation s'obtient en remplaçant $(x, y, z)$ par les coordonnées du point.`;
 calc = `Avec $g(x, y, z) = xyz$, on a $\\nabla g = (yz ; xz ; xy)$, non nul sur la surface (les trois coordonnées y sont non nulles). L'équation $\\nabla g(p) \\cdot (X - p) = 0$ s'écrit ${brut(plan)}, car chacun des trois produits vaut $${k}$ au point $p$.`;
 }
 const juste = eq(plan);
-const options = distr.map(eq).filter((x) => x !== juste);
-if (new Set(options).size < 3) return this._L3GDF_tangent();
+const options = distr.map(([v, m]) => [eq(v), m]).filter(([x]) => x !== juste);
+if (new Set(options.map(([x]) => x)).size < 3) return this._L3GDF_tangent();
 const final = brut(plan) === juste ? '' : ` Après simplification : ${juste}.`;
 return this.makeMcq('L3-GDF', 2, 'Plan tangent à une surface de niveau',
 'Déterminer l\'espace tangent à l\'aide du gradient',
@@ -259,7 +259,7 @@ return this._L23_mcq('L3-GDF', 4, 'Formule de Green-Riemann',
 'Calculer une circulation par la formule de Green-Riemann',
 `Soient ${om} et $\\gamma$ le bord du rectangle $[0 ; ${m}] \\times [0 ; ${n}]$, parcouru dans le sens ${sens}. Calculer $\\oint_\\gamma \\omega$.`,
 `$${ans}$`,
-[-ans, s * (a + b) * m * n, s * w * (m + n), 2 * ans, s * w, ans + m * n].filter((x) => x !== ans).map((x) => `$${x}$`),
+[[-ans, 'Erreur de signe : à vérifier dans la différence $\\partial_x Q - \\partial_y P$, puis dans le sens de parcours.'], [s * (a + b) * m * n, 'Les deux dérivées partielles sont ajoutées, alors que la formule contient leur différence.'], [s * w * (m + n), 'Les deux dimensions du rectangle ont été ajoutées, alors que l\'aire est leur produit.'], [2 * ans, 'Un facteur $2$ est de trop : la circulation est égale à l\'intégrale double, sans autre coefficient.'], [s * w, 'C\'est la valeur de l\'intégrande, au signe du parcours près : il reste à la multiplier par l\'aire du domaine.'], [ans + m * n, 'La différence $\\partial_x Q - \\partial_y P$ est fausse d\'une unité : relire les coefficients de $x$ et de $y$ dans $\\omega$.']].filter(([x]) => x !== ans).map(([x, t]) => [`$${x}$`, t]),
 h1, h2,
 `$\\partial_x Q - \\partial_y P = ${b} - ${this.paren(a)} = ${w}$ et le rectangle a pour aire $${m * n}$. ${fin} Donc $\\oint_\\gamma \\omega = ${s === 1 ? '' : '-'}${this.paren(w)} \\times ${m * n} = ${ans}$.`,
 String(ans), 'Saisir un nombre entier.'
@@ -271,7 +271,7 @@ return this.makeMcq('L3-GDF', 4, 'Formule de Green-Riemann',
 'Calculer une circulation par la formule de Green-Riemann',
 `Soient ${om} et $\\gamma$ le cercle de centre $O$ et de rayon $${R}$, parcouru dans le sens ${sens}. Calculer $\\oint_\\gamma \\omega$.`,
 `$${pi(c)}$`,
-[-c, s * (a + b) * R2, s * w * R, 2 * c, s * w * 2 * R].filter((x) => x !== c && x !== 0).map((x) => `$${pi(x)}$`),
+[[-c, 'Erreur de signe : à vérifier dans la différence $\\partial_x Q - \\partial_y P$, puis dans le sens de parcours.'], [s * (a + b) * R2, 'Les deux dérivées partielles sont ajoutées, alors que la formule contient leur différence.'], [s * w * R, 'Le rayon n\'a pas été élevé au carré dans l\'aire du disque.'], [2 * c, 'Un facteur $2$ est de trop : la circulation est égale à l\'intégrale double, sans autre coefficient.'], [s * w * 2 * R, 'Le périmètre du cercle a été pris à la place de l\'aire du disque.'], [R === 1 && (b === -a || b === 3 * a) ? s * b : c, 'Seule la dérivée partielle $\\partial_x Q$ est prise en compte : la formule contient aussi $\\partial_y P$.']].filter(([x]) => x !== c && x !== 0).map(([x, t]) => [`$${pi(x)}$`, t]),
 h1, h2,
 `$\\partial_x Q - \\partial_y P = ${b} - ${this.paren(a)} = ${w}$ et le disque a pour aire $${pi(R2)}$. ${fin} Donc $\\oint_\\gamma \\omega = ${s === 1 ? '' : '-'}${this.paren(w)} \\times ${pi(R2)} = ${pi(c)}$.`
 );
@@ -389,7 +389,7 @@ const b = pick(banque);
 return qcm({
 title: 'Hypothèse manquante', skill: 'Repérer l\'hypothèse dont dépend un théorème',
 statement: `**On sait :** ${b.s}\n\n**On voudrait conclure :** ${b.c}\n\nIl manque une hypothèse. **Laquelle permet de conclure ?**`,
-options: b.h, hint1: indice, hint2: b.i || indice2, solution: `L'hypothèse à ajouter est : ${b.h[0]}\n\n${b.p}`
+options: b.h, explanations: b.f && ['', ...b.f], hint1: indice, hint2: b.i || indice2, solution: `L'hypothèse à ajouter est : ${b.h[0]}\n\n${b.p}`
 });
 };
 const erreur = (sujet, competence, b) => G._errorQuestion({ sujet, competence, intro: b.intro, lignes: b.l, fausse: b.f, pourquoi: b.p, correction: b.c, indice: b.i, indice2: b.i2 });
@@ -670,18 +670,53 @@ indice: 'Teste les affirmations sur les surfaces que tu connais bien : plan, cyl
 });
 const GDF_MANQUE = [
 { s: r`$f : U \subset \mathbb{R}^n \to \mathbb{R}^k$ est de classe $\mathcal{C}^{{1}}$, avec $k \ge 2$, et $M = f^{-1}(\{0\})$ n'est pas vide.`, c: r`$M$ est une sous-variété de dimension $n - k$.`, h: [r`$df(x)$ est surjective en tout point $x$ de $M$.`, r`$df(x)$ n'est nulle en aucun point $x$ de $M$.`, r`$f$ est de classe $\mathcal{C}^\infty$.`, r`$M$ est connexe.`],
+f: [
+r`Pour $k \ge 2$, « non nulle » ne donne qu'un rang au moins égal à $1$. Quel rang faut-il pour arriver dans $\mathbb{R}^k$ tout entier ?`,
+r`$f(x, y, z) = (x ; x + y^2 - z^2)$ est de classe $\mathcal{C}^\infty$, mais $f^{-1}(\{0\})$ est formé de deux droites sécantes.`,
+r`Deux droites sécantes forment un ensemble connexe, mais ce n'est pas une sous-variété à leur point commun.`
+],
 p: r`Pour $k \ge 2$, « non nulle » ne suffit pas. $f(x, y, z) = (x ; x + y^2 - z^2)$ est de classe $\mathcal{C}^\infty$ et $df$ n'est jamais nulle, mais $f^{-1}(\{0\})$ est formé de deux droites sécantes du plan $x = 0$ : c'est connexe, et ce n'est pas une sous-variété.` },
 { s: r`$\omega$ est une $1$-forme fermée de classe $\mathcal{C}^{{1}}$ sur un ouvert $U$ de $\mathbb{R}^2$.`, c: r`$\omega$ est exacte sur $U$.`, h: [r`$U$ est étoilé.`, r`$U$ est connexe.`, r`$U$ est borné.`, r`$\omega$ ne s'annule pas sur $U$.`],
+f: [
+r`La couronne $1 < x^2 + y^2 < 4$ est connexe, et la forme $\frac{-y\,dx + x\,dy}{x^2 + y^2}$ y est fermée sans être exacte.`,
+r`La couronne $1 < x^2 + y^2 < 4$ est bornée, et la forme $\frac{-y\,dx + x\,dy}{x^2 + y^2}$ y est fermée sans être exacte.`,
+r`$\frac{-y\,dx + x\,dy}{x^2 + y^2}$ ne s'annule pas sur la couronne $1 < x^2 + y^2 < 4$, mais son intégrale sur un cercle centré en $0$ vaut $2\pi$.`
+],
 p: r`C'est le lemme de Poincaré. Sur la couronne $1 < x^2 + y^2 < 4$, connexe et bornée, $\dfrac{-y\,dx + x\,dy}{x^2 + y^2}$ est fermée et ne s'annule pas, mais son intégrale sur un cercle de centre $0$ est $2\pi$ : elle n'est pas exacte.` },
 { s: r`$F$ et $g$ sont de classe $\mathcal{C}^{{1}}$ sur $\mathbb{R}^2$, et $F$ a un minimum en $x_0$ sur la courbe $g = 0$.`, c: r`Il existe $\lambda$ tel que $\nabla F(x_0) = \lambda\nabla g(x_0)$.`, h: [r`$\nabla g(x_0) \neq 0$.`, r`$\nabla F(x_0) \neq 0$.`, r`$F$ est linéaire.`, r`$g$ est un polynôme.`],
+f: [
+r`Un gradient de $F$ non nul ne garantit rien : avec $F = x$ et $g = y^2 - x^3$ en $(0 ; 0)$, l'autre gradient est nul.`,
+r`$F(x, y) = x$ est linéaire, mais avec $g = y^2 - x^3$, le minimum est en $(0 ; 0)$, où aucun $\lambda$ ne convient.`,
+r`$g = y^2 - x^3$ est un polynôme, mais la courbe a un point de rebroussement en $(0 ; 0)$, où $\nabla g = 0$.`
+],
 p: r`C'est la qualification de la contrainte. Avec $F(x, y) = x$ et $g(x, y) = y^2 - x^3$, le minimum est en $(0 ; 0)$, où $\nabla F = (1 ; 0)$ et $\nabla g = (0 ; 0)$ : aucun $\lambda$ ne convient.` },
 { s: r`$f : \mathbb{R}^2 \to \mathbb{R}^2$ est de classe $\mathcal{C}^{{1}}$ et $a \in \mathbb{R}^2$.`, c: r`$f$ est un difféomorphisme d'un voisinage de $a$ sur un voisinage de $f(a)$.`, h: [r`$df(a)$ est inversible.`, r`$df(a)$ n'est pas nulle.`, r`$f$ est bijective.`, r`$f$ est de classe $\mathcal{C}^\infty$.`],
+f: [
+r`Non nulle ne veut pas dire inversible : la différentielle de $(x ; y^3)$ en $(0 ; 0)$ est de rang $1$.`,
+r`$(x ; y^3)$ est bijective, mais sa réciproque $(x ; \sqrt[3]{y})$ n'est pas dérivable en $(0 ; 0)$.`,
+r`$(x ; y^3)$ est de classe $\mathcal{C}^\infty$, mais sa réciproque $(x ; \sqrt[3]{y})$ n'est pas dérivable en $(0 ; 0)$.`
+],
 p: r`C'est le théorème d'inversion locale. $f(x, y) = (x ; y^3)$ est bijective, de classe $\mathcal{C}^\infty$ et $df(0, 0) \neq 0$, mais sa réciproque $(x ; \sqrt[3]{y})$ n'est pas dérivable en $(0 ; 0)$.` },
 { s: r`$f : U \to \mathbb{R}^2$ est de classe $\mathcal{C}^{{1}}$ sur un ouvert $U$ de $\mathbb{R}^2$, et $df(x)$ est inversible pour tout $x \in U$.`, c: r`$f$ est un difféomorphisme de $U$ sur $f(U)$.`, h: [r`$f$ est injective.`, r`$U$ est convexe.`, r`$U$ est borné.`, r`$f$ est de classe $\mathcal{C}^\infty$.`],
+f: [
+r`$(e^x\cos y ; e^x\sin y)$ sur le carré convexe $]-9 ; 9[^2$ prend la même valeur en $y$ et en $y + 2\pi$.`,
+r`$(e^x\cos y ; e^x\sin y)$ sur le carré borné $]-9 ; 9[^2$ prend la même valeur en $y$ et en $y + 2\pi$.`,
+r`La régularité ne règle pas le problème global : $(e^x\cos y ; e^x\sin y)$ prend la même valeur en $y$ et en $y + 2\pi$.`
+],
 p: r`L'inversion locale donne tout, sauf l'injectivité globale. $f(x, y) = (e^x\cos y ; e^x\sin y)$ sur $U = ]-9 ; 9[^2$, convexe et borné, a une différentielle toujours inversible. Pourtant, $f(x, y + 2\pi) = f(x, y)$.` },
 { s: r`$S$ est une surface compacte, connexe, orientable et sans bord de $\mathbb{R}^3$.`, c: r`$S$ est homéomorphe à une sphère.`, h: [r`$K > 0$ en tout point de $S$.`, r`$K > 0$ en au moins un point de $S$.`, r`L'aire de $S$ est $4\pi$.`, r`$S$ est de classe $\mathcal{C}^\infty$.`],
+f: [
+r`Un tore de $\mathbb{R}^3$ a aussi des points où $K > 0$, du côté extérieur. La formule de Gauss-Bonnet fait intervenir toute la surface.`,
+r`L'aire ne décide pas de la forme : on peut choisir les dimensions d'un tore pour que son aire soit $4\pi$.`,
+r`Un tore est aussi de classe $\mathcal{C}^\infty$ : la régularité ne dit rien du genre de la surface.`
+],
 p: r`Gauss-Bonnet donne alors $2 - 2g > 0$, donc $g = 0$. Un tore de $\mathbb{R}^3$ a des points où $K > 0$, du côté extérieur, et l'on peut choisir ses dimensions pour que son aire soit $4\pi$.` },
 { s: r`$M$ est une surface compacte orientée, éventuellement à bord, et $\omega$ est une $1$-forme de classe $\mathcal{C}^{{1}}$ au voisinage de $M$.`, c: r`$\displaystyle\int_M d\omega = 0$.`, h: [r`$M$ est sans bord.`, r`$M$ est connexe.`, r`$\omega$ s'annule en un point de $M$.`, r`$M$ est contenue dans un plan.`],
+f: [
+r`Le disque unité fermé est connexe, mais avec $\omega = x\,dy$, l'intégrale de $d\omega$ vaut $\pi$. Que dit le théorème de Stokes ?`,
+r`$\omega = x\,dy$ s'annule au centre du disque unité, mais l'intégrale de $d\omega$ sur ce disque vaut $\pi$.`,
+r`Le disque unité est contenu dans un plan, mais avec $\omega = x\,dy$, l'intégrale de $d\omega$ vaut $\pi$.`
+],
 p: r`D'après Stokes, l'intégrale est $\displaystyle\int_{\partial M} \omega$. Sur le disque unité fermé, plan et connexe, $\omega = x\,dy$ s'annule au centre, mais $\displaystyle\int_M dx \wedge dy = \pi$.` }
 ];
 const manqueGdf = () => manque(GDF_MANQUE, 'Quel théorème donne cette conclusion ? Récite ses hypothèses.', 'Élimine une hypothèse en cherchant un contre-exemple qui la vérifie : deux droites sécantes, une couronne, un tore.');
@@ -837,4 +872,4 @@ return tire(tier, {
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["L3-GDF"] = "134da7";
+(window.MathsChapitres = window.MathsChapitres || {})["L3-GDF"] = "5b0c22";

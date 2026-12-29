@@ -773,6 +773,29 @@ Pour $|h| > 1$, $|w(x + h) - w(x)| \leq 2\|w\|_\infty \leq 2\|w\|_\infty|h|^\alp
   ];
 
   (window.MATHS_COURSES = window.MATHS_COURSES || {})[id] = COURSE;
+  // ----- Explication de chaque choix faux, dans l'ordre des options (la première est la bonne) -----
+  const POURQUOI = {
+    2: [
+      r`C'est la valeur de $f$ au point $\pi$, mais $f$ y est discontinue : que dit alors le théorème de Dirichlet ?`,
+      r`C'est la limite à droite de $f$ en $\pi$. Quel rôle joue la limite à gauche ?`,
+      r`$f$ est de classe $\mathcal{C}^1$ par morceaux : le théorème de Dirichlet assure la convergence en tout point.`
+    ],
+    6: [
+      r`Il existe des fonctions continues dont la série de Fourier diverge en un point : la continuité seule ne suffit pas.`,
+      r`Calculez $f'(x)$ pour $x > 0$ : a-t-elle une limite finie en $0^+$ ?`,
+      r`$f$ est-elle dérivable en $0$ ? Regardez le quotient $\frac{\sqrt x}{x}$ quand $x \to 0^+$.`
+    ],
+    11: [
+      r`Cette fonction tend vers $1$ à l'infini. Que dit le lemme de Riemann-Lebesgue ?`,
+      r`La transformée de Fourier d'une fonction intégrable est continue. Est-ce le cas ici ?`,
+      r`Cette fonction n'a pas de limite à l'infini. Que dit le lemme de Riemann-Lebesgue ?`
+    ]
+  };
+  EXERCISES.forEach((e) => {
+    const m = POURQUOI[+e.id.slice(id.length + 1)];
+    if (m) e.explanations = ['', ...m];
+  });
+
   (window.MATHS_EXERCISES = window.MATHS_EXERCISES || {})[id] = EXERCISES;
   (window.MATHS_DS_BANK = window.MATHS_DS_BANK || {})[id] = DS;
 })();

@@ -771,4 +771,4 @@ fautes: err.map(([x, m]) => ({ a: dr(x), m }))
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["1S2"] = "816ee0";
+(window.MathsChapitres = window.MathsChapitres || {})["1S2"] = "b1e55b";

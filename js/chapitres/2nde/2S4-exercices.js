@@ -1589,4 +1589,4 @@ solution: `\`return\` arrête la fonction dès que le test est vrai. La fonction
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["2S4"] = "e264e4";
+(window.MathsChapitres = window.MathsChapitres || {})["2S4"] = "722aea";

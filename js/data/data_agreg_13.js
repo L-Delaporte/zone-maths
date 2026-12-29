@@ -776,6 +776,29 @@ pour $n$ assez grand. La convergence est uniforme. (On en déduit l'équirépart
   ];
 
   (window.MATHS_COURSES = window.MATHS_COURSES || {})[id] = COURSE;
+  // ----- Explication de chaque choix faux, dans l'ordre des options (la première est la bonne) -----
+  const POURQUOI = {
+    2: [
+      r`Approchez une fonction en escalier par des fonctions continues : on obtient une suite de Cauchy pour $\|\cdot\|_1$. Sa limite est-elle continue ?`,
+      r`Approchez uniformément $t \mapsto |t - \frac12|$ par des fonctions de classe $\mathcal{C}^1$ : la limite est-elle dans l'espace ?`,
+      r`D'après le théorème de Weierstrass, toute fonction continue sur $[0 ; 1]$ est limite uniforme de polynômes : la limite est-elle toujours un polynôme ?`
+    ],
+    6: [
+      r`Testez $f_n(t) = \max(0, 1 - nt)$ : $f_n(0) = 1$, mais que devient $\|f_n\|_1$ ?`,
+      r`Le poids $\frac{1}{\sqrt t}$ est intégrable, mais, pour la norme $\|\cdot\|_1$, c'est sa borne supérieure qui compte.`,
+      r`Cette forme dépend de valeurs de $f$ en des points : testez un pic de hauteur $1$ en $t = 1$, d'aire de plus en plus petite.`
+    ],
+    12: [
+      r`Dans une suite orthonormale, que vaut $\|e_n\|$ ?`,
+      r`Écrivez $u(e_n)$ avec des produits scalaires $\langle e_n, a_i\rangle$, en nombre fini : que dit d'eux l'inégalité de Bessel ?`,
+      r`Prenez $u(x) = \langle x, a\rangle a$ avec $a = \sum 2^{-n}e_n$ : $u(e_n)$ s'annule-t-il ?`
+    ]
+  };
+  EXERCISES.forEach((e) => {
+    const m = POURQUOI[+e.id.slice(id.length + 1)];
+    if (m) e.explanations = ['', ...m];
+  });
+
   (window.MATHS_EXERCISES = window.MATHS_EXERCISES || {})[id] = EXERCISES;
   (window.MATHS_DS_BANK = window.MATHS_DS_BANK || {})[id] = DS;
 })();

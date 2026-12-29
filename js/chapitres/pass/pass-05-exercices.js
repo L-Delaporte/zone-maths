@@ -46,7 +46,13 @@ const ans = kind === 'sym' ? rd(2 * ph - 1) : rd(1 - ph);
 const ev = kind === 'sup' ? `X \\geqslant ${D(hi)}` : kind === 'inf' ? `X \\leqslant ${D(lo)}` : `${D(lo)} \\leqslant X \\leqslant ${D(hi)}`;
 return Q(id, t, 'Probabilité et loi normale', 'Calculer une probabilité avec la loi normale centrée réduite',
 `${ctx} On note $X$ ${G[2]} d'une personne tirée au hasard et $\\Phi$ la fonction de répartition de la loi normale centrée réduite ; on donne $\\Phi(${D(zz)}) \\approx ${D(ph)}$. Calculer $P(${ev})$, arrondie au millième.`,
-`$${F3(ans)}$`, kind === 'sym' ? [`$${F3(ph)}$`, `$${F3(1 - ph)}$`, `$${F3(2 * (1 - ph))}$`] : [`$${F3(ph)}$`, `$${F3(2 * ph - 1)}$`, `$${F3((1 - ph) / 2)}$`],
+`$${F3(ans)}$`, kind === 'sym'
+? [[`$${F3(ph)}$`, 'C\'est la probabilité d\'être au-dessous de la borne supérieure : elle compte aussi les valeurs situées sous la borne inférieure.'],
+[`$${F3(1 - ph)}$`, 'C\'est la probabilité de dépasser une seule des deux bornes, donc d\'être hors de l\'intervalle d\'un côté.'],
+[`$${F3(2 * (1 - ph))}$`, 'C\'est la probabilité d\'être en dehors de l\'intervalle, des deux côtés. Quel est l\'événement demandé ?']]
+: [[`$${F3(ph)}$`, kind === 'sup' ? `$\\Phi(${D(zz)})$ est la probabilité d'être **au-dessous** de la borne. Est-ce l'événement demandé ?` : `$\\Phi(${D(zz)})$ est la probabilité d'avoir $Z \\leqslant ${D(zz)}$. Ici, la borne réduite est négative.`],
+[`$${F3(2 * ph - 1)}$`, `C'est la probabilité d'avoir $-${D(zz)} \\leqslant Z \\leqslant ${D(zz)}$. L'événement demandé est-il au centre de la courbe, ou sur un côté ?`],
+[`$${F3((1 - ph) / 2)}$`, 'Une division par $2$ en trop : elle sert seulement quand on part des deux côtés de la courbe à la fois.']],
 'Centrer et réduire les bornes pour se ramener à $Z = \\dfrac{X - \\mu}{\\sigma}$, de loi $\\mathcal{N}(0\\,;\\,1)$.',
 kind === 'sym' ? `L'événement s'écrit $-${D(zz)} \\leqslant Z \\leqslant ${D(zz)}$ ; utiliser la symétrie : $P(Z \\leqslant -a) = 1 - \\Phi(a)$.`
 : `L'événement s'écrit $Z ${kind === 'sup' ? '\\geqslant' : '\\leqslant'} ${kind === 'sup' ? '' : '-'}${D(zz)}$.`,
@@ -93,7 +99,9 @@ const k = pick([1, 2, 3]);
 const p = { 1: '0{,}68', 2: '0{,}95', 3: '0{,}997' }[k];
 return Q(id, t, 'Intervalles de la loi normale', 'Connaître les probabilités des intervalles $[\\mu - k\\sigma\\,;\\,\\mu + k\\sigma]$',
 `Une variable $X$ suit la loi normale $\\mathcal{N}(${D(mu)}\\,;\\,${D(s)}^2)$. Quelle est la valeur approchée de $P(${D(rd(mu - k * s))} \\leqslant X \\leqslant ${D(rd(mu + k * s))})$ ?`,
-`$${p}$`, ['$0{,}68$', '$0{,}95$', '$0{,}997$', '$0{,}5$'].filter((o) => o !== `$${p}$`),
+`$${p}$`, [['$0{,}68$', 'C\'est la probabilité d\'être à moins d\'un écart type de l\'espérance.'], ['$0{,}95$', 'C\'est la probabilité d\'être à moins de deux écarts types de l\'espérance.'],
+['$0{,}997$', 'C\'est la probabilité d\'être à moins de trois écarts types de l\'espérance.'], ['$0{,}5$', 'C\'est la probabilité d\'être d\'un seul côté de l\'espérance, par exemple au-dessous.']]
+.filter(([o]) => o !== `$${p}$`).map(([o, m]) => [o, `${m} Ici, combien d'écarts types séparent $\\mu$ de chaque borne ?`]),
 `Exprimer les bornes sous la forme $\\mu \\pm k\\sigma$.`,
 `$${D(rd(mu + k * s))} = ${D(mu)} + ${k} \\times ${D(s)}$.`,
 `L'intervalle est $[\\mu - ${k}\\sigma\\,;\\,\\mu + ${k}\\sigma]$, de probabilité environ $${p}$.`, null);
@@ -377,4 +385,4 @@ return tire(tier, { 1: [lireCloche, uniforme, symPhi, expo], 2: [jugerNormale, z
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["pass-05"] = "ce0cfe";
+(window.MathsChapitres = window.MathsChapitres || {})["pass-05"] = "b33a1a";

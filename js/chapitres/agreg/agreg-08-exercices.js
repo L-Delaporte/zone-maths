@@ -21,7 +21,10 @@ const detN = this._L2_det2(M);
 return this.makeMcq('L2-SYM', 1, 'Matrice orthogonale 2x2',
 'Reconnaître une matrice orthogonale et sa nature (rotation ou réflexion)',
 `Soit $A = \\frac{1}{${r}}${this._L2_pm(M)}$. Que peut-on dire de $A$ ?`,
-S[kind], Object.keys(S).filter((k) => k !== kind).map((k) => S[k]),
+S[kind], Object.keys(S).filter((k) => k !== kind).map((k) => [S[k], k === 'bad' ? 'L\'égalité ${}^{t}A\\,A = I_2$ donne $\\det(A)^2 = 1$ : une matrice orthogonale peut-elle avoir un déterminant nul ?'
+: k === 'non' ? `Calcule le produit scalaire des deux colonnes, puis leurs normes, sans oublier le facteur $\\frac{1}{${r}}$.`
+: kind === 'non' ? "Calcule le produit scalaire des deux colonnes de $A$ : sont-elles orthogonales ?"
+: "La matrice est bien orthogonale. Recalcule son déterminant : une rotation et une réflexion n'ont pas le même."]),
 '$A$ est orthogonale si et seulement si ses colonnes forment une base orthonormée (${}^{t}A\\,A = I_2$).',
 'Une matrice orthogonale a un déterminant égal à $1$ (rotation) ou $-1$ (réflexion).',
 kind === 'non'
@@ -42,7 +45,12 @@ return this.makeMcq('L2-SYM', 2, "Valeurs propres d'une matrice symétrique rée
 'Appliquer le théorème spectral en dimension 2',
 `Déterminer les valeurs propres de la matrice symétrique $S = ${this._L2_pm([[a, b], [b, c]])}$.`,
 vp(l1, l2),
-[vp(a, c), vp(-l1, -l2), vp(l1 + 1, l2 + 1), 'Aucune valeur propre réelle'],
+[
+[vp(a, c), 'Ce sont les coefficients diagonaux. On lit les valeurs propres sur la diagonale seulement si la matrice est triangulaire.'],
+[vp(-l1, -l2), 'La somme des valeurs propres est égale à la trace. Est-ce le cas ici ? Vérifier les signes.'],
+[vp(l1 + 1, l2 + 1), 'Comparer la somme de ces deux nombres avec la trace de $S$, puis leur produit avec son déterminant.'],
+['Aucune valeur propre réelle', 'La matrice $S$ est symétrique réelle : que dit le théorème spectral sur ses valeurs propres ?']
+],
 'Le théorème spectral garantit des valeurs propres réelles.',
 '$\\chi_S(X) = X^2 - \\mathrm{Tr}(S)X + \\det(S)$.',
 `$\\mathrm{Tr}(S) = ${a + c}$, $\\det(S) = ${a * c - b * b}$, donc $\\chi_S(X) = ${this.polyX([1, -(a + c), a * c - b * b], 'X')} = ${this._L2_fx(Math.min(l1, l2))}${this._L2_fx(Math.max(l1, l2))}$. Valeurs propres : $${Math.min(l1, l2)}$ et $${Math.max(l1, l2)}$.`
@@ -95,7 +103,12 @@ semi: 'Positive mais non définie'
 return this.makeMcq('L2-SYM', 4, 'Nature d\'une forme quadratique (critère de Sylvester)',
 'Utiliser les mineurs principaux dominants',
 `Soit $q$ la forme quadratique sur $\\mathbb{R}^3$ de matrice $S = ${this._L2_pm(S)}$ dans la base canonique. Quelle est sa nature ?`,
-L[kind], Object.keys(L).filter((k) => k !== kind).map((k) => L[k]),
+L[kind], Object.keys(L).filter((k) => k !== kind).map((k) => [L[k], {
+pos: 'Cela demande trois mineurs principaux dominants strictement positifs. Calculer $\\Delta_1$, $\\Delta_2$ et $\\Delta_3$.',
+neg: 'Cela demande des mineurs principaux dominants de signes $-$, $+$, $-$. Calculer $\\Delta_1$, $\\Delta_2$ et $\\Delta_3$.',
+ind: 'Les signes des trois mineurs principaux dominants correspondent-ils à l\'un des deux cas du critère de Sylvester ? Les calculer.',
+semi: 'Une forme positive mais non définie est dégénérée : sa matrice a un déterminant nul. Calculer $\\det(S)$.'
+}[k]]),
 'Calcule les mineurs principaux dominants $\\Delta_1$, $\\Delta_2$, $\\Delta_3$.',
 'Définie positive : $\\Delta_1, \\Delta_2, \\Delta_3$ tous $> 0$. Définie négative : signes alternés $-, +, -$. Si $\\det(S) \\neq 0$ et qu\'on n\'est dans aucun de ces deux cas, la forme, non dégénérée, n\'est ni positive ni négative.',
 `$\\Delta_1 = ${d1}$, $\\Delta_2 = ${d2}$, $\\Delta_3 = \\det(S) = ${d3}$. ${kind === 'pos' ? 'Tous strictement positifs : $q$ est définie positive.' : kind === 'neg' ? 'Signes $-, +, -$ : $q$ est définie négative.' : 'Ni tous positifs, ni alternés $-, +, -$, et $\\det(S) \\neq 0$ : $q$ est non dégénérée sans être définie, donc ni positive ni négative.'}`
@@ -146,7 +159,7 @@ return this.makeMcq('L2-SYM', 1, "Angle d'une rotation du plan",
 'Identifier la rotation associée à une matrice de $SO_2(\\mathbb{R})$',
 `La matrice $R = ${this._L2_pm(M)}$ est celle d'une rotation d'angle $\\theta \\in \\left]-\\pi ; \\pi\\right]$. On écrit $\\theta = \\frac{k\\pi}{6}$ avec $k$ entier. Donner $k$.`,
 `$k = ${k}$`,
-[-k, k === 6 ? 3 : 6 - k, k + (k > 0 ? -1 : 1) * 3 === 0 ? 1 : k + (k > 0 ? -1 : 1) * 3, 2 * k > 6 ? 2 * k - 12 : 2 * k].map((x) => `$k = ${x}$`),
+[[-k, k === 6 ? 'L\'angle $-\\pi$ n\'est pas dans l\'intervalle $\\left]-\\pi ; \\pi\\right]$ : il faut une mesure qui s\'y trouve.' : 'Le signe de l\'angle est celui de $\\sin\\theta$, qui se lit dans la première colonne, sous $\\cos\\theta$.'], [k < 0 ? -6 - k : 6 - k, 'Cet angle a le bon sinus, mais pas le bon cosinus : $\\cos\\theta$ se lit en haut à gauche, signe compris.'], [3 - k > 6 ? -9 - k : 3 - k, 'Le cosinus et le sinus sont échangés : $\\cos\\theta$ est sur la diagonale et $\\sin\\theta$ en dessous.'], [k === 3 ? 6 : k === -3 ? 0 : null, k === 3 ? 'Cet angle est l\'angle plat : la matrice de la rotation serait $-I_2$, avec des $-1$ sur la diagonale.' : 'Cet angle est l\'angle nul : la matrice de la rotation serait $I_2$, avec des $1$ sur la diagonale.']].filter(([x]) => x !== null).map(([x, m]) => [`$k = ${x}$`, m]),
 'Une rotation d\'angle $\\theta$ a pour matrice $\\begin{pmatrix} \\cos\\theta & -\\sin\\theta \\\\ \\sin\\theta & \\cos\\theta \\end{pmatrix}$.',
 'Lis $\\cos\\theta$ dans la première colonne et $\\sin\\theta$ en dessous : le signe du sinus fixe le signe de l\'angle.',
 `$\\cos\\theta = ${c}$ et $\\sin\\theta = ${s}$, donc $\\theta = ${k === 6 ? '\\pi' : this._L2_piCoef(Math.abs(k), 6).replace(/^/, k < 0 ? '-' : '')}$ et $k = ${k}$.`
@@ -173,7 +186,7 @@ return this.makeMcq('L2-SYM', 2, 'Vecteur propre d\'une matrice symétrique',
 'Identifier la valeur propre associée à un vecteur propre',
 `Soit la matrice symétrique $S = ${this._L2_pm(D.S)}$. Le vecteur $x = ${this._L2_col(x)}$ est vecteur propre de $S$ : pour quelle valeur propre $\\lambda$ ?`,
 `$\\lambda = ${l}$`,
-[other, -l, D.S[0][0] + D.S[1][1], l + 1].map((y) => `$\\lambda = ${y}$`),
+[[other, 'C\'est bien une valeur propre de $S$, mais elle est associée à la direction orthogonale à $x$.'], [-l, 'Erreur de signe : comparer les composantes de $Sx$ à celles de $x$, signes compris.'], [D.S[0][0] + D.S[1][1], 'C\'est la trace de $S$, c\'est-à-dire la somme de ses deux valeurs propres.'], [l + 1, 'Multiplier $x$ par ce nombre ne redonne pas $Sx$ : comparer les deux vecteurs composante par composante.'], [l - 1, 'Multiplier $x$ par ce nombre ne redonne pas $Sx$ : comparer les deux vecteurs composante par composante.']].map(([y, m]) => [`$\\lambda = ${y}$`, m]),
 'Calcule $Sx$ et compare avec $x$.',
 'Les vecteurs propres associés à deux valeurs propres distinctes d\'une matrice symétrique sont orthogonaux.',
 `$Sx = ${this._L2_col([D.S[0][0] * x[0] + D.S[0][1] * x[1], D.S[1][0] * x[0] + D.S[1][1] * x[1]])} = ${l} \\cdot x$, donc $\\lambda = ${l}$. L'autre valeur propre est $${other}$, associée au vecteur orthogonal $${this._L2_tuple(useV ? D.w : D.v)}$.`
@@ -224,7 +237,7 @@ return this.makeMcq('L2-SYM', 3, 'Extremum d\'une forme quadratique sur le cercl
 'Appliquer le théorème spectral : $\\lambda_{\\min} \\|x\\|^2 \\leq q(x) \\leq \\lambda_{\\max} \\|x\\|^2$',
 `Soit $q(x, y) = ${qf}$. Déterminer la valeur ${ask === 'max' ? 'maximale' : 'minimale'} de $q$ sur le cercle unité $x^2 + y^2 = 1$.`,
 `$${ask} = ${ans}$`,
-[ask === 'max' ? D.l1 : D.l2, D.S[0][0], D.S[1][1], -ans].map((y) => `$${ask} = ${y}$`),
+[[ask === 'max' ? D.l1 : D.l2, 'C\'est bien une valeur propre de la matrice de $q$, mais elle donne l\'autre extremum de $q$ sur le cercle.'], [D.S[0][0], 'C\'est $q(1, 0)$, le coefficient de $x^2$ : à cause du terme en $xy$, l\'extremum est atteint en un autre point.'], [D.S[1][1], 'C\'est $q(0, 1)$, le coefficient de $y^2$ : à cause du terme en $xy$, l\'extremum est atteint en un autre point.'], [-ans, 'Erreur de signe : les valeurs propres sont les racines de $X^2 - \\mathrm{Tr}(S) X + \\det(S)$, où $S$ est la matrice de $q$.']].map(([y, m]) => [`$${ask} = ${y}$`, m]),
 `La matrice de $q$ est $S = ${this._L2_pm(D.S)}$ ; diagonalise-la dans une base orthonormée.`,
 'Dans une base orthonormée de vecteurs propres, $q = \\lambda_1 X^2 + \\lambda_2 Y^2$ avec $X^2 + Y^2 = 1$.',
 `$\\mathrm{Tr}(S) = ${D.l1 + D.l2}$ et $\\det(S) = ${D.l1 * D.l2}$ : les valeurs propres sont $${D.l1}$ et $${D.l2}$. Sur le cercle unité, $q$ varie entre $${D.l1}$ et $${D.l2}$, valeurs atteintes en des vecteurs propres unitaires. Le ${ask === 'max' ? 'maximum' : 'minimum'} vaut donc $${ans}$.`
@@ -271,7 +284,7 @@ return this.makeMcq('L2-SYM', 4, 'Isométrie de l\'espace de déterminant $-1$',
 'Identifier une isométrie de $\\mathbb{R}^3$ de déterminant $-1$ par sa trace',
 `La matrice $M = ${this._L2_pm(M)}$ est orthogonale de déterminant $-1$. Quelle est sa nature ?`,
 ans,
-[refl, pi2, pi3, pi23].filter((x) => x !== ans),
+[[refl, 'Une réflexion laisse fixe tout un plan et change le signe d\'une direction : sa trace vaut $1$. Que vaut celle de $M$ ?'], [pi2, 'Pour cet angle, la trace $2\\cos\\theta - 1$ vaudrait $-1$ : que vaut celle de $M$ ?'], [pi3, 'Pour cet angle, la trace $2\\cos\\theta - 1$ vaudrait $0$ : que vaut celle de $M$ ?'], [pi23, 'Pour cet angle, la trace $2\\cos\\theta - 1$ vaudrait $-2$ : que vaut celle de $M$ ?']].filter(([x]) => x !== ans),
 `Dans une base orthonormée adaptée, une isométrie de déterminant $-1$ s'écrit $\\begin{pmatrix} \\cos\\theta & -\\sin\\theta & 0 \\\\ \\sin\\theta & \\cos\\theta & 0 \\\\ 0 & 0 & -1 \\end{pmatrix}$.`,
 `Ici $\\mathrm{Tr}(M) = ${tr}$, à comparer à $2\\cos\\theta - 1$.`,
 `$\\mathrm{Tr}(M) = ${tr} = 2\\cos\\theta - 1$, donc $\\cos\\theta = ${cos}$ et ${fin}`
@@ -378,9 +391,14 @@ H = k === 1 ? g[0][0] * g[1][1] - g[0][1] ** 2
 : g[0][0] * (g[1][1] * g[2][2] - g[1][2] ** 2) - g[0][1] * (g[0][1] * g[2][2] - g[1][2] * g[0][2]) + g[0][2] * (g[0][1] * g[1][2] - g[1][1] * g[0][2]);
 } while (G === 0 || H === 0 || G > 60);
 const nom = k === 1 ? r`la droite $F$ engendrée par $v = ${pt(v[0])}$` : r`le plan $F$ engendré par $v = ${pt(v[0])}$ et $w = ${pt(v[1])}$`;
+const p0 = [dot(x, v[0]), dot(v[0], v[0])], p1 = k === 1 ? null : [dot(x, v[1]), dot(v[1], v[1])];
+const faux = k === 1 ? [dot(x, x) - p0[0] ** 2, 1] : [dot(x, x) * p0[1] * p1[1] - p0[0] ** 2 * p1[1] - p1[0] ** 2 * p0[1], p0[1] * p1[1]];
 return ask(id, t, 'Carré de la distance à un sous-espace', 'Calculer une distance à un sous-espace',
 r`Dans $\mathbb{R}^${n}$ euclidien usuel, soit ${nom}. Calculez $d(u, F)^2$ pour $u = ${pt(x)}$.`,
-`$${F(H, G)}$`, [`$${dot(x, x)}$`, `$${F(dot(x, x) * G - H, G)}$`, `$${F(H, G * 2)}$`, `$${H}$`],
+`$${F(H, G)}$`, [[`$${dot(x, x)}$`, r`C'est $\|u\|^2$, le carré de la distance de $u$ à l'origine. Existe-t-il un point de $F$ plus proche ?`],
+[`$${F(dot(x, x) * G - H, G)}$`, r`C'est le carré de la norme du projeté de $u$ sur $F$. La distance se mesure entre $u$ et ce projeté.`],
+faux[0] > 0 ? [`$${F(...faux)}$`, k === 1 ? r`Dans la formule du projeté, on divise par $\|v\|^2$ : avez-vous oublié ce facteur ?` : r`Vous avez ajouté les projections sur $v$ et sur $w$ : c'est permis seulement si ces deux vecteurs sont orthogonaux.`] : '',
+[`$${H}$`, k === 1 ? r`C'est le déterminant de Gram de $(v, u)$ : il faut le comparer à celui de la base de $F$.` : r`C'est le déterminant de Gram de $(v, w, u)$ : il faut le comparer à celui de la base de $F$.`]],
 r`La distance est atteinte au projeté orthogonal de $u$ sur $F$.`,
 k === 1 ? r`$d(u, F)^2 = \|u\|^2 - \dfrac{\langle u, v \rangle^2}{\|v\|^2}$.` : r`Utilisez le quotient des déterminants de Gram $\dfrac{G(v, w, u)}{G(v, w)}$, ou calculez le projeté.`,
 k === 1 ? r`$\|u\|^2 = ${dot(x, x)}$, $\langle u, v \rangle = ${dot(x, v[0])}$ et $\|v\|^2 = ${G}$, donc $d(u, F)^2 = ${dot(x, x)} - \frac{${dot(x, v[0]) ** 2}}{${G}} = ${F(H, G)}$.`
@@ -489,17 +507,20 @@ const SKIPPED = {
 const VOUS_SURS = {
 fais: 'faites', refais: 'refaites', écris: 'écrivez', réécris: 'réécrivez', décris: 'décrivez', résous: 'résolvez', construis: 'construisez',
 reconnais: 'reconnaissez', soustrais: 'soustrayez', choisis: 'choisissez', descends: 'descendez', déduis: 'déduisez', réduis: 'réduisez',
-prends: 'prenez', mets: 'mettez', lis: 'lisez', retiens: 'retenez', dois: 'devez', peux: 'pouvez', obtiens: 'obtenez', tu: 'vous'
+prends: 'prenez', mets: 'mettez', lis: 'lisez', retiens: 'retenez', dois: 'devez', peux: 'pouvez', obtiens: 'obtenez', tu: 'vous',
+reprends: 'reprenez', relis: 'relisez', pars: 'partez', comprends: 'comprenez', vois: 'voyez', sais: 'savez', viens: 'venez', perds: 'perdez', remets: 'remettez', as: 'avez',
+ta: 'votre', ton: 'votre', tes: 'vos', toi: 'vous'
 };
 const VOUS_VERBES = Object.assign({
 essaie: 'essayez', complète: 'complétez', intègre: 'intégrez', procède: 'procédez', considère: 'considérez', sépare: 'séparez', repère: 'repérez'
 }, ...('calcule cherche commence développe utilise remplace décompose pose compte factorise divise multiplie identifie passe compare annule isole diagonalise '
 + 'étudie majore minore applique compose pense note exploite vérifie change élimine ajoute reporte trigonalise dérive additionne dresse teste regroupe '
-+ 'détermine traite regarde contrôle montre relie recommence oublie trouve simplifie').split(' ').map((v) => ({ [v]: `${v}z` })));
++ 'détermine traite regarde contrôle montre relie recommence oublie trouve simplifie recalcule recopie place garde évalue dessine trace résume rappelle distingue raisonne normalise').split(' ').map((v) => ({ [v]: `${v}z` })));
 const SUJETS = new Set('on il elle ils elles qui je nous vous ce cela ça'.split(' '));
 function vouvoyer(text) {
 const kept = [];
-const s = String(text).replace(/-tu(?!\p{L})/gu, '-vous').replace(/(^|[^\p{L}])as-vous/gu, '$1avez-vous').replace(/```[\s\S]*?```|`[^`\n]+`|\$\$[\s\S]+?\$\$|\$[^$]+?\$|<[^>]+>/g, (m) => `\uE000${kept.push(m) - 1}\uE001`);
+const s = String(text).replace(/-tu(?!\p{L})/gu, '-vous').replace(/(^|[^\p{L}])(as|es|\p{L}+es)-vous/giu, (m, a, v) => `${a}${/^as$/i.test(v) ? (v[0] === 'A' ? 'Avez' : 'avez') : /^es$/i.test(v) ? 'êtes' : v.replace(/es$/, 'ez')}-vous`)
+.replace(/(^|[^\p{L}])(tu (?:(?:ne|le|la|les|l'|n'|y|en) ?)*)(\p{L}+)es(?!\p{L})/giu, '$1$2$3ez').replace(/```[\s\S]*?```|`[^`\n]+`|\$\$[\s\S]+?\$\$|\$[^$]+?\$|<[^>]+>/g, (m) => `\uE000${kept.push(m) - 1}\uE001`);
 let start = true, link = 0, imperative = false, subject = false;
 const out = s.replace(/[\p{L}]+|\uE000\d+\uE001|[^\p{L}\uE000]+/gu, (tok) => {
 if (!/^\p{L}/u.test(tok)) {
@@ -531,6 +552,7 @@ const notation = NOTATIONS[chapterId];
 if (notation) {
 const conv = (x) => (typeof x === 'string' ? x.replace(/\$[^$]+\$/g, notation) : Array.isArray(x) ? x.map(conv) : x);
 ['statement', 'hint1', 'hint2', 'solution', 'answer', 'options', 'explanations'].forEach((k) => { if (q[k]) q[k] = conv(q[k]); });
+if (q.fautes) q.fautes = q.fautes.map((x) => ({ ...x, a: conv(x.a), m: conv(x.m) }));
 }
 ['statement', 'hint1', 'hint2', 'solution'].forEach((k) => {
 if (typeof q[k] !== 'string') return;
@@ -539,6 +561,7 @@ if (chapterId === 'agreg-08') {
 q[k] = q[k].replace(/\\,\{\}\^\{t\}\s*u/g, '\\,u^{\\mathsf T}').replace(/(signature[^.]{0,20}\(\d), (\d\))/gi, '$1 ; $2');
 }
 });
+if (q.fautes) q.fautes = q.fautes.map((x) => ({ ...x, m: vouvoyer(x.m) }));
 return q;
 }
 const STATIC_SHARE = { 1: 0.35, 2: 0.35, 3: 0.45, 4: 0.6 };
@@ -573,4 +596,4 @@ return api._agregGenerate(id, tier);
 });
 Object.assign(window.MathsGenerators, api);
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["agreg-08"] = "7a67ca";
+(window.MathsChapitres = window.MathsChapitres || {})["agreg-08"] = "a050aa";

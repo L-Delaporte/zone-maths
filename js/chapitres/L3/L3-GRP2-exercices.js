@@ -55,8 +55,8 @@ N = p ** a * m;
 const dm = this._L3divisors(m);
 const ans = dm.filter((d) => d % p === 1 % p);
 const fmt = (s) => `$n_{${p}} \\in \\{${[...new Set(s)].sort((x, y) => x - y).join(', ')}\\}$`;
-const cands = [fmt(dm), fmt([1]), fmt([...ans, p]), fmt([1, p + 1]), fmt([1, m]), fmt(this._L3divisors(N).filter((d) => d % p === 0 || d === 1))];
-if (ans.length > 1) cands.push(fmt(ans.slice(0, -1)));
+const cands = [[fmt(dm), `Ce sont tous les diviseurs de $${m}$ : la condition de congruence modulo $${p}$ n'a pas été utilisée.`], [fmt([1]), `La valeur $1$ est toujours possible, mais elle n'est pas la seule ici : tester chaque diviseur de $${m}$ modulo $${p}$.`], [fmt([...ans, p]), `$n_{${p}}$ doit être congru à $1$ modulo $${p}$ : est-ce le cas de $${p}$ ?`], [fmt([1, p + 1]), m % (p + 1) ? `$${p + 1}$ est bien congru à $1$ modulo $${p}$, mais est-ce un diviseur de $${m}$ ?` : `Ces deux valeurs conviennent, mais la liste est incomplète : tester tous les diviseurs de $${m}$.`], [fmt([1, m]), m % p === 1 ? `Ces deux valeurs conviennent, mais la liste est incomplète : tester tous les diviseurs de $${m}$.` : `$${m}$ se divise bien lui-même, mais est-il congru à $1$ modulo $${p}$ ?`], [fmt(this._L3divisors(N).filter((d) => d % p === 0 || d === 1)), `Des multiples de $${p}$ figurent dans cette liste : peuvent-ils être congrus à $1$ modulo $${p}$ ?`]];
+if (ans.length > 1) cands.push([fmt(ans.slice(0, -1)), `Ces valeurs conviennent, mais la liste est incomplète : tester tous les diviseurs de $${m}$, jusqu'au plus grand.`]);
 return this.makeMcq(C, 3, 'Théorèmes de Sylow : nombre de $p$-Sylow',
 'Appliquer les congruences et divisibilités de Sylow',
 `Soit $G$ un groupe d'ordre $${N} = ${this._L3factorTex(N)}$. D'après les théorèmes de Sylow, quelles sont les valeurs possibles du nombre $n_{${p}}$ de ${p}-sous-groupes de Sylow de $G$ ?`,
@@ -102,7 +102,7 @@ commutatif: `Or $${m} \\equiv 1 \\pmod{${s}}$ : Sylow autorise $1$ et $${m}$. Ma
 const q4 = this.makeMcq(C, 4, 'Sylow : groupes d\'ordre $pq$',
 'Exploiter les conditions de Sylow et la structure du groupe',
 `Soit $G$ un groupe d'ordre $${a * b} = ${a} \\times ${b}$${cas === 'non' ? ', **non commutatif**' : cas === 'commutatif' ? ', **commutatif**' : ''}. On note $n_{${s}}$ le nombre de sous-groupes d'ordre $${s}$ de $G$. Que peut-on affirmer ?`,
-juste, [un, tous, deux, `$n_{${s}} = ${s + 1}$`].filter((x) => x !== juste),
+juste, [[un, cas === 'non' ? `Si ce nombre valait $1$, $G$ serait produit direct de ses deux sous-groupes de Sylow, tous deux cycliques : que dit l'énoncé ?` : `$1$ est possible, mais une autre valeur vérifie aussi les conditions de Sylow : calculer $${m}$ modulo $${s}$.`], [tous, cas === 'libre' ? `Cette valeur est possible, mais rien ne l'impose : penser au groupe $\\mathbb{Z}/${a * b}\\mathbb{Z}$.` : cas === 'commutatif' ? `Cette valeur vérifie les conditions de Sylow, mais les Sylow sont conjugués : que devient un conjugué dans un groupe commutatif ?` : `$${m}$ se divise bien lui-même, mais est-il congru à $1$ modulo $${s}$ ?`], [deux, cas === 'non' || cas === 'commutatif' ? `Les conditions de Sylow autorisent ces deux valeurs, mais l'énoncé en dit plus sur $G$ : l'une des deux devient impossible.` : `Pour que les deux valeurs soient possibles, il faudrait $${m}$ congru à $1$ modulo $${s}$ : est-ce le cas ?`], [`$n_{${s}} = ${s + 1}$`, `$${s + 1}$ est bien congru à $1$ modulo $${s}$, mais $n_{${s}}$ doit aussi diviser $${m}$.`]].filter(([x]) => x !== juste),
 `$n_{${s}}$ divise $${m}$ et $n_{${s}} \\equiv 1 \\pmod{${s}}$.`,
 `Cherche toutes les valeurs que ces deux conditions autorisent. S'il en reste plusieurs : regarde ce que l'énoncé dit de $G$. Cherche un exemple pour chaque valeur.`,
 cong + raison);
@@ -113,7 +113,7 @@ return this.makeMcq(C, 4, 'Sylow : classification des groupes d\'ordre $pq$',
 'Conclure à la cyclicité par les théorèmes de Sylow',
 `Soit $G$ un groupe d'ordre $${p * q} = ${p} \\times ${q}$. À quel groupe $G$ est-il nécessairement isomorphe ?`,
 `$\\mathbb{Z}/${p * q}\\mathbb{Z}$`,
-[`$\\mathbb{Z}/${p}\\mathbb{Z} \\times \\mathbb{Z}/${p}\\mathbb{Z}$`, `$D_{${(p * q) / 2 === Math.floor((p * q) / 2) ? (p * q) / 2 : q}}$`, `$\\mathfrak{S}_{${p}}$`, `$\\mathbb{Z}/${q}\\mathbb{Z}$`],
+[[`$\\mathbb{Z}/${p}\\mathbb{Z} \\times \\mathbb{Z}/${p}\\mathbb{Z}$`, `Ce groupe est d'ordre $${p}^2$ : comparer avec l'ordre de $G$.`], [`$D_{${(p * q) / 2 === Math.floor((p * q) / 2) ? (p * q) / 2 : q}}$`, `Le groupe des isométries d'un polygone régulier est d'ordre pair (il contient des réflexions) : est-ce le cas de $G$ ?`], [`$\\mathfrak{S}_{${p}}$`, `$\\mathfrak{S}_{${p}}$ est d'ordre $${p}!$, un nombre pair : comparer avec l'ordre de $G$.`], [`$\\mathbb{Z}/${q}\\mathbb{Z}$`, `Ce groupe est d'ordre $${q}$ : c'est l'ordre d'un sous-groupe de Sylow de $G$, pas celui de $G$.`]],
 `Compte les ${p}-Sylow et les ${q}-Sylow.`,
 'Deux sous-groupes distingués d\'intersection triviale dont le produit des ordres vaut $|G|$ donnent un produit direct.',
 `On a $n_{${q}} \\mid ${p}$ et $n_{${q}} \\equiv 1 \\pmod{${q}}$, donc $n_{${q}} = 1$ ; et $n_{${p}} \\mid ${q}$ avec $n_{${p}} \\equiv 1 \\pmod{${p}}$ et $${q} \\not\\equiv 1 \\pmod{${p}}$, donc $n_{${p}} = 1$. Les deux Sylow $P$ et $Q$ sont distingués, $P \\cap Q = \\{e\\}$, donc $G \\simeq P \\times Q \\simeq \\mathbb{Z}/${p}\\mathbb{Z} \\times \\mathbb{Z}/${q}\\mathbb{Z} \\simeq \\mathbb{Z}/${p * q}\\mathbb{Z}$ (lemme chinois).`);
@@ -184,7 +184,7 @@ return this.makeMcq('L3-GRP2', 2, 'Signature d\'une permutation',
 'Décomposer en cycles disjoints et calculer la signature',
 `Calculer la signature $\\varepsilon(\\sigma)$ de la permutation $\\sigma = \\begin{pmatrix} ${Array.from({ length: n }, (_, i) => i + 1).join(' & ')} \\\\ ${s.join(' & ')} \\end{pmatrix}$ de $\\mathfrak{S}_{${n}}$.`,
 `$\\varepsilon(\\sigma) = ${eps}$`,
-[`$\\varepsilon(\\sigma) = ${-eps}$`, '$\\varepsilon(\\sigma) = 0$', `$\\varepsilon(\\sigma) = ${inv}$`],
+[[`$\\varepsilon(\\sigma) = ${-eps}$`, 'Contrôler la décomposition en cycles : un cycle de longueur paire a pour signature $-1$, un cycle de longueur impaire a pour signature $1$.'], ['$\\varepsilon(\\sigma) = 0$', 'La signature est un morphisme de $\\mathfrak{S}_n$ dans $\\{-1 ; 1\\}$ : elle ne prend que ces deux valeurs.'], [`$\\varepsilon(\\sigma) = ${inv}$`, 'C\'est le nombre d\'inversions de $\\sigma$ : seule sa parité intervient dans la signature.']],
 'Décompose $\\sigma$ en produit de cycles à supports disjoints.',
 'Un cycle de longueur $\\ell$ a pour signature $(-1)^{\\ell - 1}$ ; on peut aussi compter les inversions.',
 `${methode} Vérification : $\\sigma$ présente $${inv}$ inversion${inv > 1 ? 's' : ''} (couples $i < j$ avec $\\sigma(i) > \\sigma(j)$), ${inv === 1 ? `et une transposition a pour signature $-1$` : `et $(-1)^{${inv}} = ${eps}$`}.`
@@ -673,4 +673,4 @@ return tire(tier, {
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["L3-GRP2"] = "134da7";
+(window.MathsChapitres = window.MathsChapitres || {})["L3-GRP2"] = "5b0c22";

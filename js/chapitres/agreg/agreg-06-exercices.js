@@ -56,9 +56,14 @@ const k = { 1: R(2, 3), 2: R(3, 4), 3: R(4, 5), 4: R(5, 6) }[t];
 const s = [3, s1, s1 * s1 - 2 * s2];
 for (let i = 3; i <= k; i++) s.push(s1 * s[i - 1] - s2 * s[i - 2] + s3 * s[i - 3]);
 const v = s[k];
+const avec = (e2, e3, s0) => { const z = [s0, s1, s1 * s1 - 2 * e2]; for (let i = 3; i <= k; i++) z.push(s1 * z[i - 1] - e2 * z[i - 2] + e3 * z[i - 3]); return `$${z[k]}$`; };
 return ask(id, t, 'Somme de puissances des racines', 'Exprimer une fonction symétrique des racines',
 r`Soit $x_1, x_2, x_3$ les racines complexes, répétées selon leur multiplicité, de $P = ${U.polyX([1, -s1, s2, -s3], 'X')}$. Calculez $x_1^{${k}} + x_2^{${k}} + x_3^{${k}}$.`,
-`$${v}$`, [`$${-v}$`, `$${Math.pow(s1, k)}$`, `$${v + s1}$`, `$${v - 2 * s2}$`, `$${v + 3 * s3}$`],
+`$${v}$`, [[`$${Math.pow(s1, k)}$`, r`C'est $(x_1 + x_2 + x_3)^{${k}}$ : la puissance d'une somme n'est pas la somme des puissances.`],
+[avec(-s2, s3, 3), r`Reprenez le signe devant $\sigma_2$ : $x_1^2 + x_2^2 + x_3^2 = \sigma_1^2 - 2\sigma_2$, et ce signe revient dans la récurrence.`],
+[avec(s2, -s3, 3), r`Reprenez le signe de $\sigma_3$ : pour un polynôme unitaire de degré $3$, le terme constant est $-x_1x_2x_3$.`],
+[avec(s2, s3, 1), r`Dans la récurrence, la somme des puissances d'exposant $0$ compte les racines : combien y en a-t-il ?`],
+[`$${-v}$`, r`Reprenez les signes : le coefficient de $X^2$ est $-(x_1 + x_2 + x_3)$ et le terme constant est $-x_1x_2x_3$.`]],
 r`Lisez les fonctions symétriques élémentaires sur les coefficients, en faisant attention aux signes.`,
 r`$\sigma_1 = ${s1}$, $\sigma_2 = ${s2}$, $\sigma_3 = ${s3}$. ${k === 2 ? r`Développez $\sigma_1^2$.` : r`Sommez les égalités $x_i^{m} = \sigma_1x_i^{m-1} - \sigma_2x_i^{m-2} + \sigma_3x_i^{m-3}$.`}`,
 r`$\sigma_1 = ${s1}$, $\sigma_2 = ${s2}$, $\sigma_3 = ${s3}$. Notons $s_m$ la somme des puissances $m$-ièmes : $s_0 = 3$, $s_1 = ${s1}$, $s_2 = \sigma_1^2 - 2\sigma_2 = ${s[2]}$${k > 2 ? r`, puis $s_m = \sigma_1s_{m-1} - \sigma_2s_{m-2} + \sigma_3s_{m-3}$ pour $m \geq 3$, d'où ${s.slice(3).map((x, i) => `$s_${i + 3} = ${x}$`).join(', ')}` : ''}. La réponse est $${v}$.`, v);
@@ -97,7 +102,11 @@ const divs = plus ? divisors(2 * n).filter((d) => n % d !== 0) : divisors(n);
 const v = divs.length;
 return ask(id, t, 'Nombre de facteurs irréductibles sur les rationnels', 'Utiliser les polynômes cyclotomiques',
 r`Combien de facteurs irréductibles unitaires la décomposition de $X^{${n}} ${plus ? '+' : '-'} 1$ dans $\mathbb{Q}[X]$ comporte-t-elle ?`,
-`$${v}$`, [`$${n}$`, `$${phi(n)}$`, `$${v + 1}$`, `$${v > 1 ? v - 1 : 3}$`, '$2$'],
+`$${v}$`, [[`$${n}$`, r`C'est le degré, donc le nombre de facteurs sur $\mathbb{C}$. Sur $\mathbb{Q}$, plusieurs racines se regroupent dans un même facteur.`],
+[`$${phi(n)}$`, r`C'est $\varphi(${n})$, le degré du polynôme cyclotomique $\Phi_{${n}}$ : un degré, et non un nombre de facteurs.`],
+plus ? [`$${divisors(2 * n).length}$`, r`C'est le nombre de facteurs de $X^{${2 * n}} - 1$ : tous ne divisent pas $X^{${n}} + 1$.`] : [`$${v - 1}$`, r`Il manque un facteur : avez-vous compté tous les diviseurs de $${n}$, y compris $1$ et $${n}$ ?`],
+plus ? [`$${divisors(n).length}$`, r`C'est le nombre de facteurs de $X^{${n}} - 1$, et non de $X^{${n}} + 1$.`] : ['$2$', r`La factorisation par $X - 1$ donne deux facteurs, mais le second se décompose encore.`],
+[`$${plus ? Math.ceil(n / 2) : Math.floor(n / 2) + 1}$`, r`C'est le nombre de facteurs sur $\mathbb{R}$. Les trinômes obtenus sont-ils tous à coefficients rationnels ?`]],
 plus ? r`$X^{${n}} + 1 = \dfrac{X^{${2 * n}} - 1}{X^{${n}} - 1}$.` : r`Classez les racines de $X^{${n}} - 1$ selon leur ordre.`,
 plus ? r`On obtient le produit des $\Phi_d$ pour $d$ divisant $${2 * n}$ mais ne divisant pas $${n}$.` : r`$X^{${n}} - 1 = \prod_{d \mid ${n}}\Phi_d$ et chaque $\Phi_d$ est irréductible sur $\mathbb{Q}$.`,
 r`${plus ? r`$X^{${n}} + 1 = \frac{X^{${2 * n}} - 1}{X^{${n}} - 1}$ est le produit des $\Phi_d$ pour $d$ divisant $${2 * n}$ sans diviser $${n}$` : r`$X^{${n}} - 1$ est le produit des $\Phi_d$ pour $d$ divisant $${n}$`}, et ces polynômes sont irréductibles et distincts. Ici $d \in \{${divs.join(' ; ')}\}$ : il y a $${v}$ facteur${v > 1 ? 's' : ''}.`, v);
@@ -209,17 +218,20 @@ const SKIPPED = {};
 const VOUS_SURS = {
 fais: 'faites', refais: 'refaites', écris: 'écrivez', réécris: 'réécrivez', décris: 'décrivez', résous: 'résolvez', construis: 'construisez',
 reconnais: 'reconnaissez', soustrais: 'soustrayez', choisis: 'choisissez', descends: 'descendez', déduis: 'déduisez', réduis: 'réduisez',
-prends: 'prenez', mets: 'mettez', lis: 'lisez', retiens: 'retenez', dois: 'devez', peux: 'pouvez', obtiens: 'obtenez', tu: 'vous'
+prends: 'prenez', mets: 'mettez', lis: 'lisez', retiens: 'retenez', dois: 'devez', peux: 'pouvez', obtiens: 'obtenez', tu: 'vous',
+reprends: 'reprenez', relis: 'relisez', pars: 'partez', comprends: 'comprenez', vois: 'voyez', sais: 'savez', viens: 'venez', perds: 'perdez', remets: 'remettez', as: 'avez',
+ta: 'votre', ton: 'votre', tes: 'vos', toi: 'vous'
 };
 const VOUS_VERBES = Object.assign({
 essaie: 'essayez', complète: 'complétez', intègre: 'intégrez', procède: 'procédez', considère: 'considérez', sépare: 'séparez', repère: 'repérez'
 }, ...('calcule cherche commence développe utilise remplace décompose pose compte factorise divise multiplie identifie passe compare annule isole diagonalise '
 + 'étudie majore minore applique compose pense note exploite vérifie change élimine ajoute reporte trigonalise dérive additionne dresse teste regroupe '
-+ 'détermine traite regarde contrôle montre relie recommence oublie trouve simplifie').split(' ').map((v) => ({ [v]: `${v}z` })));
++ 'détermine traite regarde contrôle montre relie recommence oublie trouve simplifie recalcule recopie place garde évalue dessine trace résume rappelle distingue raisonne normalise').split(' ').map((v) => ({ [v]: `${v}z` })));
 const SUJETS = new Set('on il elle ils elles qui je nous vous ce cela ça'.split(' '));
 function vouvoyer(text) {
 const kept = [];
-const s = String(text).replace(/-tu(?!\p{L})/gu, '-vous').replace(/(^|[^\p{L}])as-vous/gu, '$1avez-vous').replace(/```[\s\S]*?```|`[^`\n]+`|\$\$[\s\S]+?\$\$|\$[^$]+?\$|<[^>]+>/g, (m) => `\uE000${kept.push(m) - 1}\uE001`);
+const s = String(text).replace(/-tu(?!\p{L})/gu, '-vous').replace(/(^|[^\p{L}])(as|es|\p{L}+es)-vous/giu, (m, a, v) => `${a}${/^as$/i.test(v) ? (v[0] === 'A' ? 'Avez' : 'avez') : /^es$/i.test(v) ? 'êtes' : v.replace(/es$/, 'ez')}-vous`)
+.replace(/(^|[^\p{L}])(tu (?:(?:ne|le|la|les|l'|n'|y|en) ?)*)(\p{L}+)es(?!\p{L})/giu, '$1$2$3ez').replace(/```[\s\S]*?```|`[^`\n]+`|\$\$[\s\S]+?\$\$|\$[^$]+?\$|<[^>]+>/g, (m) => `\uE000${kept.push(m) - 1}\uE001`);
 let start = true, link = 0, imperative = false, subject = false;
 const out = s.replace(/[\p{L}]+|\uE000\d+\uE001|[^\p{L}\uE000]+/gu, (tok) => {
 if (!/^\p{L}/u.test(tok)) {
@@ -251,6 +263,7 @@ const notation = NOTATIONS[chapterId];
 if (notation) {
 const conv = (x) => (typeof x === 'string' ? x.replace(/\$[^$]+\$/g, notation) : Array.isArray(x) ? x.map(conv) : x);
 ['statement', 'hint1', 'hint2', 'solution', 'answer', 'options', 'explanations'].forEach((k) => { if (q[k]) q[k] = conv(q[k]); });
+if (q.fautes) q.fautes = q.fautes.map((x) => ({ ...x, a: conv(x.a), m: conv(x.m) }));
 }
 ['statement', 'hint1', 'hint2', 'solution'].forEach((k) => {
 if (typeof q[k] !== 'string') return;
@@ -259,6 +272,7 @@ if (chapterId === 'agreg-08') {
 q[k] = q[k].replace(/\\,\{\}\^\{t\}\s*u/g, '\\,u^{\\mathsf T}').replace(/(signature[^.]{0,20}\(\d), (\d\))/gi, '$1 ; $2');
 }
 });
+if (q.fautes) q.fautes = q.fautes.map((x) => ({ ...x, m: vouvoyer(x.m) }));
 return q;
 }
 const STATIC_SHARE = { 1: 0.35, 2: 0.35, 3: 0.45, 4: 0.6 };
@@ -293,4 +307,4 @@ return api._agregGenerate(id, tier);
 });
 Object.assign(window.MathsGenerators, api);
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["agreg-06"] = "7a67ca";
+(window.MathsChapitres = window.MathsChapitres || {})["agreg-06"] = "a050aa";

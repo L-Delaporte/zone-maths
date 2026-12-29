@@ -826,6 +826,29 @@ Donc $PGP^{-1} \subset O_n(\mathbb{R})$. Autrement dit, $G$ conserve le produit 
   ];
 
   (window.MATHS_COURSES = window.MATHS_COURSES || {})[id] = COURSE;
+  // ----- Explication de chaque choix faux, dans l'ordre des options (la première est la bonne) -----
+  const POURQUOI = {
+    2: [
+      r`Avec trois valeurs propres strictement positives, quel serait le signe de la trace ?`,
+      r`Avec une seule valeur propre strictement négative, quel serait le signe du déterminant ?`,
+      r`Trois valeurs propres strictement négatives donnent bien une trace négative, mais quel serait le signe du déterminant ?`
+    ],
+    6: [
+      r`$A^{\mathsf T}A$ est une matrice de taille $k$ et $x^{\mathsf T}A^{\mathsf T}Ax = \|Ax\|^2$ : à quelle condition sur $\ker A$ est-elle définie positive ?`,
+      r`Avec $A = \begin{pmatrix} 1 & 0 \end{pmatrix}$, on trouve $A^{\mathsf T}A = \operatorname{diag}(1, 0)$ : est-elle définie positive ?`,
+      r`Pour toute colonne $x$, $x^{\mathsf T}A^{\mathsf T}Ax = \|Ax\|^2$ : de quel signe est ce nombre ?`
+    ],
+    9: [
+      r`Les valeurs propres réelles d'une matrice antisymétrique réelle sont nulles : si $A$ était diagonalisable sur $\mathbb{R}$, que vaudrait-elle ?`,
+      r`C'est vrai quand $n$ est impair. Essayez avec $\begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}$.`,
+      r`On a $\exp(A)^{\mathsf T} = \exp(-A)$ : est-ce toujours égal à $\exp(A)$ ? Essayez avec $A = \begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}$.`
+    ]
+  };
+  EXERCISES.forEach((e) => {
+    const m = POURQUOI[+e.id.slice(id.length + 1)];
+    if (m) e.explanations = ['', ...m];
+  });
+
   (window.MATHS_EXERCISES = window.MATHS_EXERCISES || {})[id] = EXERCISES;
   (window.MATHS_DS_BANK = window.MATHS_DS_BANK || {})[id] = DS;
 })();

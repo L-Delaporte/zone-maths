@@ -12,7 +12,7 @@ return this.makeMcq('L2-PAR', 1, 'Dérivation sous le signe intégrale',
 'Appliquer le théorème de dérivation d\'une intégrale à paramètre',
 `Soit $F(x) = \\int_0^1 (${at} + x)^${n} \\, dt$. Calculer $F'(${x0})$ en dérivant sous le signe intégrale.`,
 `$F'(${x0}) = ${ans}$`,
-[this.frac(num, 1), this.frac(n * num, a), this.frac((a + x0) ** n, a), this.frac(-num, a), this.frac(n * (a + x0) ** (n - 1), 1)].map((x) => `$F'(${x0}) = ${x}$`),
+[[this.frac(num, 1), `Une primitive en $t$ de $${this.pow(`(${at} + x)`, n - 1)}$ demande de diviser par le coefficient de $t$ : c'est cette division qui manque.`], [this.frac(n * num, a), `Le facteur $${n}$ venu de la dérivation se simplifie avec celui de la primitive en $t$ : ici, il est resté.`], ...(x0 === 0 ? [[this.frac(num, n * a), `Le facteur $${n}$ venu de la dérivation par rapport à $x$ a été oublié.`]] : []), [this.frac((a + x0) ** n, a), `Seule la borne $t = 1$ a été prise en compte. Que vaut la primitive en $t = 0$ ?`], [this.frac(-num, a), `Le signe est inversé : c'est la valeur de la primitive en $t = 1$ moins sa valeur en $t = 0$.`], [this.frac(n * (a + x0) ** (n - 1), 1), `C'est la dérivée de la fonction intégrée, prise en $t = 1$ : il reste à l'intégrer par rapport à $t$ sur $[0 ; 1]$.`], ...(num === 0 ? [[this.frac((a + x0) ** n + x0 ** n, a), `Les valeurs de la primitive aux deux bornes ont été ajoutées : il faut les soustraire.`]] : [])].map(([x, m]) => [`$F'(${x0}) = ${x}$`, m]),
 `L'intégrande est de classe $\\mathcal{C}^1$ sur $[0 ; 1] \\times \\mathbb{R}$ : $F'(x) = \\int_0^1 ${n}${this.pow(`(${at} + x)`, n - 1)} \\, dt$.`,
 `Une primitive en $t$ de $${this.pow(`(${at} + x)`, n - 1)}$ est $\\frac{(${at} + x)^${n}}{${n * a}}$.`,
 `$F'(x) = ${a === 1 ? `\\left[(t + x)^${n}\\right]_0^1 = (1 + x)^${n} - x^${n}` : `\\left[\\frac{(${at} + x)^${n}}{${a}}\\right]_0^1 = \\frac{(${a} + x)^${n} - x^${n}}{${a}}`}$, donc $F'(${x0}) = ${ans}$.`
@@ -43,7 +43,7 @@ return this.makeMcq('L2-PAR', 3, 'Théorème de convergence dominée',
 'Passer à la limite sous l\'intégrale',
 `Calculer $L = \\lim_{n \\to +\\infty} \\int_0^1 \\frac{${numer}}{1 + x^n} \\, dx$.`,
 `$L = ${ans}$`,
-[this.frac(a, 2 * (p + 1)), this.frac(a, p + 2), '0', p === 0 ? this.frac(a, 3) : this.frac(a, p), String(a + 1)].map((x) => `$L = ${x}$`),
+[[this.frac(a, 2 * (p + 1)), `Le facteur $\\frac{1}{2}$ est la limite de $\\frac{1}{1 + x^n}$ au seul point $x = 1$. Et pour $0 \\le x < 1$ ?`], [this.frac(a, p + 2), `Contrôler la primitive de $${this.pow('x', p)}$ en la dérivant : de combien l'exposant doit-il augmenter ?`], ['0', `$x^n$ tend bien vers $0$ sur $[0 ; 1[$, mais il est ajouté à $1$ au dénominateur : la fonction intégrée ne tend donc pas vers $0$.`], p === 0 ? [this.coefStr(a, '\\ln 2'), `C'est la valeur de l'intégrale pour $n = 1$. Vers quoi tend $x^n$ quand $n \\to +\\infty$, pour $0 \\le x < 1$ ?`] : [this.frac(a, p), `Pour une primitive de $${this.pow('x', p)}$, on divise par le nouvel exposant, pas par l'ancien.`], [String(a + 1), `Sur $[0 ; 1]$, la fonction intégrée reste comprise entre $0$ et $${a}$ : son intégrale peut-elle valoir $${a + 1}$ ?`]].map(([x, m]) => [`$L = ${x}$`, m]),
 'Pour $x \\in [0 ; 1[$, $x^n \\to 0$ : étudie la limite simple de l\'intégrande.',
 `Domination : $\\left|\\frac{${numer}}{1 + x^n}\\right| \\leq ${numer}$, intégrable sur $[0 ; 1]$.`,
 `L'intégrande tend vers $${numer}$ pour $x \\in [0 ; 1[$ et vers $${this.frac(a, 2)}$ en $x = 1$ : il converge simplement vers une fonction continue par morceaux. Il est dominé par $${numer}$, intégrable et indépendant de $n$. La valeur au seul point $1$ ne change pas l'intégrale : par convergence dominée, $L = \\int_0^1 ${numer} \\, dx = ${ans}$.`
@@ -74,7 +74,7 @@ return this.makeMcq('L2-PAR', 4, 'Fonction Gamma aux demi-entiers',
 'Utiliser $\\Gamma(x + 1) = x\\Gamma(x)$ et $\\Gamma\\left(\\frac{1}{2}\\right) = \\sqrt{\\pi}$',
 `Sachant que $\\Gamma\\left(\\frac{1}{2}\\right) = \\sqrt{\\pi}$, calculer $\\Gamma\\left(\\frac{${2 * k + 1}}{2}\\right)$.`,
 `$\\Gamma\\left(\\frac{${2 * k + 1}}{2}\\right) = ${ans}$`,
-[`${coef(num, den * 2)}\\sqrt{\\pi}`, `${coef(num * (2 * k + 1), den * 2)}\\sqrt{\\pi}`, `${coef(num, 1)}\\sqrt{\\pi}`, `${coef(num, den)}\\pi`].map((x) => `$\\Gamma\\left(\\frac{${2 * k + 1}}{2}\\right) = ${x}$`),
+[[`${coef(num, den * 2)}\\sqrt{\\pi}`, `Un facteur $\\frac{1}{2}$ de trop : combien de fois faut-il appliquer $\\Gamma(x + 1) = x\\Gamma(x)$ pour descendre jusqu'à $\\frac{1}{2}$ ?`], [`${coef(num * (2 * k + 1), den * 2)}\\sqrt{\\pi}`, `C'est la valeur de $\\Gamma\\left(\\frac{${2 * k + 3}}{2}\\right)$. Dans $\\Gamma(x + 1) = x\\Gamma(x)$, le facteur est $x$, pas $x + 1$.`], [`${coef(num, 1)}\\sqrt{\\pi}`, `Les facteurs successifs sont des demi-entiers, pas des entiers : leurs dénominateurs ont été oubliés.`], [`${coef(num, den)}\\pi`, `Les facteurs sont justes, mais relire la valeur donnée de $\\Gamma\\left(\\frac{1}{2}\\right)$.`]].map(([x, m]) => [`$\\Gamma\\left(\\frac{${2 * k + 1}}{2}\\right) = ${x}$`, m]),
 '$\\Gamma(x + 1) = x\\Gamma(x)$ pour $x > 0$.',
 `Descends jusqu'à $\\Gamma\\left(\\frac{1}{2}\\right)$ : $\\Gamma\\left(\\frac{${2 * k + 1}}{2}\\right) = ${Array.from({ length: k }, (_, j) => `\\frac{${2 * (k - j) - 1}}{2}`).join(' \\times ')} \\times \\Gamma\\left(\\frac{1}{2}\\right)$.`,
 `$\\Gamma\\left(\\frac{${2 * k + 1}}{2}\\right) = ${Array.from({ length: k }, (_, j) => `\\frac{${2 * (k - j) - 1}}{2}`).join(' \\times ')} \\sqrt{\\pi}${k === 1 ? '' : ` = ${ans}`}$.`
@@ -107,7 +107,7 @@ return this.makeMcq('L2-MUL', 1, 'Théorème de Fubini sur un rectangle',
 'Séparer les variables dans une intégrale double',
 `Calculer $I = \\iint_{[0 ; ${a}] \\times [0 ; ${b}]} ${integ} \\, dx \\, dy$.`,
 `$I = ${ans}$`,
-[this.frac(num, (p + 2) * (q + 2)), this.frac(a ** p * b ** q, 1), this.frac(num, p + q + 2), this.frac(a ** (p + 1) * b ** (q + 1), 1), this.frac(num, 2 * den)].map((x) => `$I = ${x}$`),
+[[this.frac(num, (p + 2) * (q + 2)), 'Les primitives sont à revoir : en intégrant $t^k$, l\'exposant augmente de $1$, et c\'est ce nouvel exposant qui divise.'], [this.frac(a ** p * b ** q, 1), `C'est la valeur de la fonction au coin $(${a}, ${b})$ du rectangle : elle n'a pas été intégrée.`], [this.frac(num, p + q + 2), 'L\'intégrale double est ici un produit de deux intégrales simples : leurs dénominateurs se multiplient, ils ne s\'ajoutent pas.'], [this.frac(a ** (p + 1) * b ** (q + 1), 1), 'Les puissances sont justes, mais les dénominateurs des deux primitives ont été oubliés.'], [this.frac(num, 2 * den), 'D\'où vient le facteur $\\frac{1}{2}$ ? Le domaine est le rectangle entier, pas un triangle.']].map(([x, m]) => [`$I = ${x}$`, m]),
 'Fubini : l\'intégrande est un produit $f(x)g(y)$, l\'intégrale double est le produit des intégrales simples.',
 '$\\int_0^{c} t^k \\, dt = \\frac{c^{k+1}}{k + 1}$.',
 `$I = \\left(\\int_0^{${a}} ${p ? this.pow('x', p) : '1'} \\, dx\\right)\\left(\\int_0^{${b}} ${q ? this.pow('y', q) : '1'} \\, dy\\right) = ${this.frac(a ** (p + 1), p + 1)} \\times ${this.frac(b ** (q + 1), q + 1)} = ${ans}$.`
@@ -142,7 +142,7 @@ return this.makeMcq('L2-MUL', 3, 'Passage en coordonnées polaires',
 'Utiliser $dx \\, dy = r \\, dr \\, d\\theta$',
 `Calculer $I = \\iint_{D} ${integ} \\, dx \\, dy$ où $${dom}$.`,
 `$I = ${ans}$`,
-[this._L2_piCoef(2 * (R2 ** (e - 1) - R1 ** (e - 1)), e - 1), this._L2_piCoef(2 * num, k + 1), this._L2_piCoef(num, 2 * (k + 1)), this._L2_piCoef(num + 1, k + 1), this._L2_piCoef(4 * num, k + 1), this.frac(num, k + 1)].map((x) => `$I = ${x}$`),
+[[this._L2_piCoef(2 * (R2 ** (e - 1) - R1 ** (e - 1)), e - 1), 'Le facteur $r$ de $dx \\, dy = r \\, dr \\, d\\theta$ a été oublié.'], [this._L2_piCoef(2 * num, k + 1), k === 0 ? 'La primitive de $r$ n\'a pas été divisée par le nouvel exposant.' : `La primitive de $${this.pow('r', e - 1)}$ est à revoir : ici, elle a été divisée par $${k + 1}$, et non par le nouvel exposant.`], [this._L2_piCoef(num, 2 * (k + 1)), 'L\'angle n\'a parcouru qu\'un demi-tour : entre quelles valeurs $\\theta$ varie-t-il pour décrire tout le domaine ?'], ann ? [this._L2_piCoef(R2 ** e, k + 1), 'C\'est l\'intégrale sur le disque entier : à partir de quelle valeur de $r$ est-on dans le domaine ?'] : [this._L2_piCoef(R2 ** (2 * e), k + 1), `La condition porte sur $r^2$ : $r^2 \\leq ${R2 * R2}$. Ici, $${R2 * R2}$ a été pris pour le rayon.`], [this._L2_piCoef(2 * num, 1), `La primitive de $${this.pow('r', e - 1)}$ n'a pas été divisée par le nouvel exposant.`], [this.frac(num, k + 1), 'Le nombre $\\pi$ a disparu : sur quelle longueur l\'angle $\\theta$ varie-t-il ?']].map(([x, m]) => [`$I = ${x}$`, m]),
 'En polaires : $x^2 + y^2 = r^2$ et $dx \\, dy = r \\, dr \\, d\\theta$.',
 `$I = \\int_0^{2\\pi} \\int_{${R1}}^{${R2}} r^{${2 * k}} \\cdot r \\, dr \\, d\\theta$.`.replace('r^{0} \\cdot ', '').replace('r^{2} \\cdot r', 'r^2 \\cdot r'),
 `$I = 2\\pi \\int_{${R1}}^{${R2}} ${this.pow('r', 2 * k + 1)} \\, dr = 2\\pi \\left[\\frac{r^{${e}}}{${e}}\\right]_{${R1}}^{${R2}} = ${ans}$.`.replace('r^{2}}', 'r^2}')
@@ -188,7 +188,7 @@ return this.makeMcq('L2-PAR', 1, 'Continuité d\'une intégrale à paramètre',
 'Passer à la limite grâce à la continuité de $F$',
 `Soit $F(x) = \\int_0^1 (${g}) e^{${this.coefStr(c, 'xt')}} \\, dt$. Calculer $\\lim_{x \\to 0} F(x)$.`,
 `$\\lim_{x \\to 0} F(x) = ${ans}$`,
-[String(a + b), this.frac(a, 2), '0', this.frac(a + 2 * b, 2 * c)].filter((x) => x !== ans).map((x) => `$\\lim_{x \\to 0} F(x) = ${x}$`),
+[[String(a + b), 'C\'est la valeur du facteur polynomial en $t = 1$ : il reste à intégrer sur $[0 ; 1]$.'], [this.frac(a, 2), 'L\'intégrale du terme constant du polynôme est oubliée.'], ['0', 'Quand $x$ tend vers $0$, l\'exponentielle tend vers $1$, et non vers $0$.'], [this.frac(a + 2 * b, 2 * c), 'Le coefficient de l\'exponentielle n\'intervient plus à la limite, puisque l\'exponentielle tend vers $1$.'], [String(b), 'C\'est la valeur du facteur polynomial en $t = 0$. C\'est $x$ qui tend vers $0$ : $t$ reste la variable d\'intégration.']].filter(([x]) => x !== ans).map(([x, m]) => [`$\\lim_{x \\to 0} F(x) = ${x}$`, m]),
 'L\'intégrande est continu sur $\\mathbb{R} \\times [0 ; 1]$ et $[0 ; 1]$ est un segment : $F$ est continue.',
 'Donc $\\lim_{x \\to 0} F(x) = F(0)$.',
 `$F$ est continue (domination sur $[-1 ; 1] \\times [0 ; 1]$ par une constante), donc la limite vaut $F(0) = \\int_0^1 (${g}) \\, dt = ${ans}$.`
@@ -213,9 +213,9 @@ const a = this.randInt(1, 4), x0 = this.randInt(-3, 3);
 const ans = this.frac(a, a * a + x0 * x0);
 return this.makeMcq('L2-PAR', 2, 'Intégrale à paramètre calculée explicitement',
 'Calculer $\\int_0^{+\\infty} e^{-at}\\cos(xt) \\, dt$',
-`On admet que $F(x) = \\int_0^{+\\infty} e^{${this.coefStr(-a, 't')}} \\cos(xt) \\, dt$ vaut $\\frac{${a}}{${a * a} + x^2}$ (deux intégrations par parties, ou partie réelle de $\\int_0^{+\\infty} e^{(-${a === 1 ? '' : a} + ix)t} dt$). Calculer $F(${x0})$, puis vérifier le résultat.`.replace('(-1 +', '(-1 +'),
+`On admet que $F(x) = \\int_0^{+\\infty} e^{${this.coefStr(-a, 't')}} \\cos(xt) \\, dt$ vaut $\\frac{${a}}{${a * a} + x^2}$ (deux intégrations par parties, ou partie réelle de $\\int_0^{+\\infty} e^{(-${a} + ix)t} dt$). Calculer $F(${x0})$, puis vérifier le résultat.`.replace('(-1 +', '(-1 +'),
 `$F(${x0}) = ${ans}$`,
-[this.frac(1, a * a + x0 * x0), this.frac(x0, a * a + x0 * x0) === ans ? this.frac(a, a * a) : this.frac(x0, a * a + x0 * x0), this.frac(a, a * a - x0 * x0 || 1), this.frac(a, a + x0 * x0)].filter((x) => x !== ans).map((x) => `$F(${x0}) = ${x}$`),
+[[this.frac(1, a * a + x0 * x0), 'Le dénominateur est juste, mais le numérateur de $F$ a été oublié.'], x0 === a ? [this.frac(1, a), 'C\'est $F(0)$ : il faut remplacer $x$ par la valeur demandée.'] : [this.frac(x0, a * a + x0 * x0), 'Le numérateur est $x$ au lieu du coefficient constant : ce serait l\'intégrale avec un sinus à la place du cosinus.'], [a * a === x0 * x0 ? null : this.frac(a, a * a - x0 * x0), 'Le carré de $x$ est retranché au dénominateur, alors qu\'il doit être ajouté.'], [this.frac(a, a + x0 * x0), 'Le terme constant du dénominateur est à revoir : c\'est un carré.'], [a + x0 === 0 ? null : this.frac(a, (a + x0) ** 2), 'Le dénominateur est une somme de deux carrés, et non le carré d\'une somme.'], [this.frac(2 * a, a * a + x0 * x0), 'Un facteur $2$ est de trop au numérateur : il suffit de remplacer $x$ dans l\'expression donnée.']].filter(([x]) => x !== null && x !== ans).map(([x, m]) => [`$F(${x0}) = ${x}$`, m]),
 `La domination $|e^{${this.coefStr(-a, 't')}} \\cos(xt)| \\leq e^{${this.coefStr(-a, 't')}}$ assure l'existence de $F(x)$.`,
 'Remplace $x$ par sa valeur dans l\'expression de $F$.',
 `$F(${x0}) = \\frac{${a}}{${a * a} + ${x0 * x0}} = ${ans}$.${x0 === 0 ? ` Vérification directe : $\\int_0^{+\\infty} e^{${this.coefStr(-a, 't')}} \\, dt = ${this.frac(1, a)}$.` : ''}`
@@ -243,7 +243,7 @@ return this.makeMcq('L2-PAR', 3, 'Convergence dominée sur un intervalle non bor
 'Majorer $\\left(1 + \\frac{x}{n}\\right)^n \\leq e^x$ pour dominer',
 `Calculer $L = \\lim_{n \\to +\\infty} \\int_0^{+\\infty} \\left(1 + \\frac{x}{n}\\right)^n e^{${this.coefStr(-a, 'x')}} \\, dx$.`,
 `$L = ${ans}$`,
-[this.frac(1, a), this.frac(1, a + 1), '1', this.frac(a, a - 1)].filter((x) => x !== ans).map((x) => `$L = ${x}$`),
+[[this.frac(1, a), 'Le facteur $\\left(1 + \\frac{x}{n}\\right)^n$ ne tend pas vers $1$ : quelle est sa limite quand $x$ est fixé ?'], [this.frac(1, a + 1), 'Erreur de signe en réunissant les exponentielles : la limite de $\\left(1 + \\frac{x}{n}\\right)^n$ est une fonction croissante de $x$.'], ['1', 'C\'est la valeur de l\'intégrande en $x = 0$ : l\'intégrale dépend du coefficient de l\'exponentielle.'], [this.frac(a, a - 1), 'Le numérateur est de trop : pour $c > 0$, $\\int_0^{+\\infty} e^{-cx} \\, dx = \\frac{1}{c}$.']].filter(([x]) => x !== ans).map(([x, m]) => [`$L = ${x}$`, m]),
 'Pour $x \\geq 0$, $\\left(1 + \\frac{x}{n}\\right)^n \\to e^x$ et $\\ln(1 + u) \\leq u$.',
 `Domination : $\\left(1 + \\frac{x}{n}\\right)^n e^{${this.coefStr(-a, 'x')}} \\leq e^{${this.coefStr(1 - a, 'x')}}$, intégrable sur $[0 ; +\\infty[$.`,
 `Par convergence dominée, $L = \\int_0^{+\\infty} e^{${this.coefStr(1 - a, 'x')}} \\, dx = ${ans}$.`
@@ -259,7 +259,7 @@ return this.makeMcq('L2-PAR', 2, 'Quotient de valeurs de la fonction Gamma',
 'Utiliser $\\Gamma(x + 1) = x\\Gamma(x)$',
 `Calculer $Q = \\frac{\\Gamma\\left(${A}\\right)}{\\Gamma\\left(${B}\\right)}$.`,
 `$Q = ${ans}$`,
-[this.frac(num * (2 * (k + m) + 1), den * 2), this.frac(2 * k + 1, 2), this.frac(2 * (k + m) + 1, 2 * k + 1), this.frac(num, den * 2)].filter((x) => x !== ans).map((x) => `$Q = ${x}$`),
+[[this.frac(num * (2 * (k + m) + 1), den * 2), 'Un facteur est de trop : dans $\\Gamma(x + 1) = x\\Gamma(x)$, le facteur est $x$, et non $x + 1$.'], [this.frac(2 * k + 1, 2), 'Un seul facteur est pris en compte : de combien d\'unités les deux arguments diffèrent-ils ?'], [this.frac(2 * (k + m) + 1, 2 * k + 1), 'C\'est le quotient des arguments : les valeurs de $\\Gamma$ ne sont pas proportionnelles à leurs arguments.'], [this.frac(num, den * 2), 'Une division par $2$ est de trop : compter le nombre de facteurs donnés par $\\Gamma(x + 1) = x\\Gamma(x)$.']].filter(([x]) => x !== ans).map(([x, t]) => [`$Q = ${x}$`, t]),
 '$\\Gamma(x + 1) = x \\, \\Gamma(x)$ pour tout $x > 0$.',
 `Applique la relation ${m === 1 ? 'une fois' : 'deux fois'} en partant de $\\Gamma\\left(${A}\\right)$.`,
 `$\\Gamma\\left(${A}\\right) = ${Array.from({ length: m }, (_, j) => `\\frac{${2 * (k + m - 1 - j) + 1}}{2}`).join(' \\times ')} \\times \\Gamma\\left(${B}\\right)$, donc $Q = ${ans}$ (inutile de connaître $\\Gamma\\left(\\frac{1}{2}\\right) = \\sqrt{\\pi}$).`
@@ -289,7 +289,7 @@ return this.makeMcq('L2-PAR', 4, 'Transformée de Laplace',
 'Calculer $\\mathcal{L}f(s) = \\int_0^{+\\infty} f(t) e^{-st} \\, dt$',
 `Pour $f(t) = ${g}$, calculer $\\mathcal{L}f(${s}) = \\int_0^{+\\infty} f(t) e^{-${s === 1 ? '' : s}t} \\, dt$.`,
 `$\\mathcal{L}f(${s}) = ${ans}$`,
-[this.frac(f, s ** (n + 1)), this.frac(f, (s - b) ** n), this.frac(f, (s - b + 1) ** (n + 1)), this.frac(n + 1, (s - b) ** (n + 1))].filter((x) => x !== ans).map((x) => `$\\mathcal{L}f(${s}) = ${x}$`),
+[[this.frac(f, s ** (n + 1)), 'Le facteur exponentiel de $f$ n\'est pas pris en compte : il se réunit avec $e^{-st}$.'], [this.frac(f, (s - b) ** n), 'L\'exposant du dénominateur est trop petit d\'une unité : la primitive de l\'exponentielle seule donne déjà une division.'], [this.frac(f, (s - b + 1) ** (n + 1)), 'Le coefficient de l\'exponentielle est décalé d\'une unité : réunir de nouveau les exponentielles de l\'intégrande.'], [this.frac(n + 1, (s - b) ** (n + 1)), 'Le numérateur est à revoir : des intégrations par parties successives font apparaître une factorielle.'], [this.frac(-f, (s - b) ** (n + 1)), 'La fonction intégrée est positive sur $[0 ; +\\infty[$ : l\'intégrale ne peut pas être négative.'], [this.frac(2 * f, (s - b) ** (n + 1)), 'Un facteur $2$ est de trop : chaque intégration par parties apporte l\'exposant du moment, et rien d\'autre.']].filter(([x]) => x !== ans).map(([x, m]) => [`$\\mathcal{L}f(${s}) = ${x}$`, m]),
 `${b === 0 ? 'L\'intégrande est' : 'Regroupe les exponentielles : l\'intégrande est'} $${n === 0 ? '' : this.pow('t', n) + ' '}e^{-${this.coefStr(s - b, 't')}}$.`,
 'Pour $c > 0$ et $k$ entier naturel, $\\int_0^{+\\infty} t^k e^{-ct} \\, dt = \\frac{k!}{c^{k+1}}$ (dérivations successives par rapport à $c$). Identifie ici $c$ et $k$.',
 `Ici $k = ${n}$ et $c = ${b === 0 ? s : `${s} ${this.formatSign(-b)} = ${s - b}`} > 0$, donc $\\mathcal{L}f(${s}) = \\frac{${n}!}{${s - b}^{${n + 1}}} = ${ans}$.`
@@ -311,7 +311,7 @@ return this.makeMcq('L2-MUL', 1, 'Intégrale double d\'une fonction affine sur u
 'Appliquer le théorème de Fubini sur un rectangle',
 `Calculer $I = \\iint_{[0 ; ${a}] \\times [0 ; ${b}]} (${this.poly([[al, 'x'], [be, 'y']])}) \\, dx \\, dy$.`,
 `$I = ${ans}$`,
-[this.frac(al * a * a + be * b * b, 2), this.frac(al * a + be * b, 1), String(num), this.frac(al * a * a * b + be * a * b * b, 4)].map((x) => `$I = ${x}$`),
+[[this.frac(al * a * a + be * b * b, 2), 'Chaque intégrale simple doit encore être multipliée par la longueur de l\'autre côté du rectangle.'], [this.frac(al * a + be * b, 1), 'C\'est la valeur de la fonction au sommet opposé à l\'origine, et non une intégrale.'], [String(num), 'Le facteur $\\frac{1}{2}$ des primitives de $x$ et de $y$ est oublié.'], [this.frac(al * a * a * b + be * a * b * b, 4), 'Le facteur $\\frac{1}{2}$ est appliqué deux fois : une seule des deux intégrations fait apparaître un carré.'], [this.frac(al * a * a * b - be * a * b * b, 2), 'Erreur de signe sur le terme en $y$ : par linéarité, chaque terme garde le signe de son coefficient.'], [this.frac(al * a * a * b, 2), 'L\'intégrale du terme en $y$ est oubliée : elle s\'ajoute à celle du terme en $x$.']].map(([x, m]) => [`$I = ${x}$`, m]),
 'Par linéarité, sépare l\'intégrale de $x$ et celle de $y$.',
 `$\\iint_{[0 ; ${a}] \\times [0 ; ${b}]} x \\, dx \\, dy = \\left(\\int_0^{${a}} x \\, dx\\right) \\times ${b}$.`,
 `$I = ${this.paren(al)} \\times ${this.frac(a * a, 2)} \\times ${b} + ${this.paren(be)} \\times ${a} \\times ${this.frac(b * b, 2)} = ${ans}$.`
@@ -324,7 +324,7 @@ return this.makeMcq('L2-MUL', 1, 'Aire d\'un domaine plan',
 'Calculer une aire comme intégrale double $\\iint_D dx \\, dy$',
 `Calculer l'aire du domaine $D = \\{(x, y) \\in \\mathbb{R}^2 : x^2 \\leq y \\leq ${this.coefStr(k, 'x')}\\}$.`,
 `$\\mathcal{A}(D) = ${ans}$`,
-[this.frac(k ** 3, 3), this.frac(k ** 3, 2), this.frac(k ** 2, 6), this.frac(k ** 3, 12)].map((x) => `$\\mathcal{A}(D) = ${x}$`),
+[[this.frac(k ** 3, 3), 'C\'est l\'aire située sous la parabole : le domaine est compris entre la parabole et la droite.'], [this.frac(k ** 3, 2), 'C\'est l\'aire située sous la droite : il reste à retirer l\'aire sous la parabole.'], [this.frac(k ** 2, 6), 'La puissance est à revoir : une primitive de $x^2$ fait apparaître un cube.'], [this.frac(k ** 3, 12), 'Une division par $2$ est de trop : l\'aire est l\'intégrale de la différence des deux fonctions, sans autre facteur.'], [this.frac(5 * k ** 3, 6), 'Les deux aires sont additionnées : le domaine est compris entre les deux courbes.']].map(([x, m]) => [`$\\mathcal{A}(D) = ${x}$`, m]),
 `Les deux courbes se coupent en $x = 0$ et $x = ${k}$.`,
 `$\\mathcal{A}(D) = \\int_0^{${k}} \\left(\\int_{x^2}^{${this.coefStr(k, 'x')}} dy\\right) dx$.`,
 `$\\mathcal{A}(D) = \\int_0^{${k}} (${this.poly([[k, 'x'], [-1, 'x^2']])}) \\, dx = ${this.frac(k ** 3, 2)} - ${this.frac(k ** 3, 3)} = ${ans}$.`
@@ -338,7 +338,7 @@ return this.makeMcq('L2-MUL', 2, 'Inversion de l\'ordre d\'intégration',
 'Réécrire le domaine pour intervertir les intégrales (Fubini)',
 `Calculer $I = \\int_0^${a} \\left(\\int_y^${a} ${fx} \\, dx\\right) dy$ en intervertissant l'ordre d'intégration.`,
 `$I = ${ans}$`,
-[this.frac(c * a ** (n + 1), n + 1), this.frac(c * a ** (n + 2), (n + 1) * (n + 2)), this.frac(c * a ** (n + 2), n + 1), this.frac(c * a ** (n + 1), n + 2)].filter((x) => x !== ans).map((x) => `$I = ${x}$`),
+[[this.frac(c * a ** (n + 1), n + 1), 'La longueur de l\'intervalle décrit par $y$ est oubliée : pour $x$ fixé, $y$ varie de $0$ à $x$.'], [this.frac(c * a ** (n + 2), (n + 1) * (n + 2)), 'C\'est l\'intégrale sur l\'autre triangle, celui où $x \\leq y$ : bien regarder les bornes de $x$ dans l\'énoncé.'], [this.frac(c * a ** (n + 2), n + 1), 'C\'est l\'intégrale sur le carré entier : pour $x$ fixé, $y$ ne va pas jusqu\'à la borne supérieure du carré.'], [this.frac(c * a ** (n + 1), n + 2), 'La puissance est à revoir : une primitive de $x^p$ est $\\frac{x^{p+1}}{p+1}$, avec le même nombre $p + 1$ aux deux endroits.']].filter(([x]) => x !== ans).map(([x, m]) => [`$I = ${x}$`, m]),
 `Le domaine est $\\{(x, y) : 0 \\leq y \\leq x \\leq ${a}\\}$ : décris-le avec $x$ à l'extérieur.`,
 `Pour $x \\in [0 ; ${a}]$ fixé, $y$ varie de $0$ à $x$ : l'intégrale intérieure en $y$ vaut $x \\times ${fx}$.`,
 `$I = \\int_0^{${a}} \\left(\\int_0^{x} dy\\right) ${fx} \\, dx = \\int_0^{${a}} ${this.coefStr(c, this.pow('x', n + 1))} \\, dx = ${ans}$.`
@@ -351,7 +351,7 @@ return this._L23_mcq('L2-MUL', 2, 'Volume sous un paraboloïde',
 'Calculer un volume en coordonnées polaires',
 `Calculer le volume $V$ du solide $\\{(x, y, z) : x^2 + y^2 \\leq ${R * R}, \\ 0 \\leq z \\leq ${h}\\left(1 - \\frac{x^2 + y^2}{${R * R}}\\right)\\}$. On écrit $V = \\alpha\\pi$ ; donner $\\alpha$.`.replace('\\frac{x^2 + y^2}{1}', '(x^2 + y^2)'),
 `$\\alpha = ${al}$`,
-[this.frac(h * R * R, 1), this.frac(h * R * R, 4), this.frac(h * R * R, 3), this.frac(h * R, 2)].filter((x) => x !== al).map((x) => `$\\alpha = ${x}$`),
+[[this.frac(h * R * R, 1), 'C\'est le volume du cylindre de même base et de même hauteur : le solide n\'en occupe qu\'une partie.'], [this.frac(h * R * R, 4), 'Il manque un facteur $2$ : l\'angle $\\theta$ décrit un tour complet, de $0$ à $2\\pi$.'], [this.frac(h * R * R, 3), 'C\'est le volume du cône de même base et de même hauteur : le paraboloïde est plus bombé.'], [this.frac(h * R, 2), 'Le rayon doit intervenir au carré, comme dans l\'aire de la base.']].filter(([x]) => x !== al).map(([x, m]) => [`$\\alpha = ${x}$`, m]),
 `$V = \\iint_{x^2 + y^2 \\leq ${R * R}} ${h}\\left(1 - \\frac{x^2 + y^2}{${R * R}}\\right) dx \\, dy$ ; passe en polaires.`.replace('\\frac{x^2 + y^2}{1}', '(x^2 + y^2)'),
 '$dx \\, dy = r \\, dr \\, d\\theta$.',
 `$V = 2\\pi \\int_0^{${R}} ${h}\\left(1 - \\frac{r^2}{${R * R}}\\right) r \\, dr = 2\\pi \\times ${h} \\times \\left(${this.frac(R * R, 2)} - ${this.frac(R * R, 4)}\\right) = ${al === '1' ? '' : al}\\pi$, donc $\\alpha = ${al}$.`.replace('\\frac{r^2}{1}', 'r^2')
@@ -368,7 +368,7 @@ return this._L23_mcq('L2-MUL', 3, 'Centre de gravité d\'une plaque homogène',
 'Calculer un centre de gravité par intégrales doubles',
 `Déterminer le centre de gravité $G = (x_G, y_G)$ de la plaque homogène $D = \\{(x, y) : 0 \\leq x \\leq ${a}, \\ 0 \\leq y \\leq ${fx}\\}$. Donner $(x_G ; y_G)$.`,
 T(xg, yg),
-[T(this.frac(a, 2), yg), T(xg, this.frac(ygN, 2 * ygD)), T(yg, xg), T(this.frac(a * (n + 1), n + 2), this.frac(k * a ** n, 2))].filter((x) => x !== T(xg, yg)),
+[[T(this.frac(a, 2), yg), 'L\'abscisse prise est le milieu de la base : ce serait juste pour une hauteur constante, mais la plaque est plus haute à droite.'], [T(xg, this.frac(ygN, 2 * ygD)), 'L\'ordonnée est divisée par $2$ une fois de trop : l\'intégrale intérieure de $y$ ne fait apparaître ce facteur qu\'une fois.'], [T(yg, xg), 'Les deux coordonnées sont échangées : $x_G$ se calcule avec l\'intégrale double de $x$, et $y_G$ avec celle de $y$.'], [T(this.frac(a * (n + 1), n + 2), this.frac(k * a ** n, 2)), 'L\'ordonnée prise est la moitié de la hauteur maximale : ce serait juste pour un rectangle, mais la plaque est moins haute à gauche.'], [T(this.frac(a, 2), this.frac(k * a ** n, 2)), 'C\'est le centre du rectangle qui contient la plaque, et non celui de la plaque.']],
 '$x_G = \\frac{1}{\\mathcal{A}(D)} \\iint_D x \\, dx \\, dy$ et $y_G = \\frac{1}{\\mathcal{A}(D)} \\iint_D y \\, dx \\, dy$.',
 `$\\mathcal{A}(D) = \\int_0^{${a}} ${fx} \\, dx$ ; pour $y_G$, l'intégrale intérieure $\\int_0^{${fx}} y \\, dy$ vaut $\\frac{(${fx})^2}{2}$.`,
 `$\\mathcal{A}(D) = ${this.frac(k * a ** (n + 1), n + 1)}$, $\\iint_D x = ${this.frac(k * a ** (n + 2), n + 2)}$, $\\iint_D y = ${this.frac(k * k * a ** (2 * n + 1), 2 * (2 * n + 1))}$. Donc $x_G = ${xg}$ et $y_G = ${yg}$.`,
@@ -398,12 +398,12 @@ const xg = this.frac(xN, xD), yg = this.frac(yN, yD);
 const T = (u, v) => `$(x_G ; y_G) = ${this._L23_tup([u, v])}$`;
 const gx = `${this.coefStr(k, this.pow('x', n))} + ${d}`;
 const good = T(xg, yg);
-const distr = [T(this.frac(a, 2), yg), T(xg, this.frac(yN, 2 * yD)), T(yg, xg), T(this.frac((n + 1) * a, n + 2), yg), T(xg, this.frac(k * a ** n + d, 2))];
+const distr = [[T(this.frac(a, 2), yg), 'L\'abscisse prise est le milieu de la base : ce serait juste pour une hauteur constante, mais la plaque est plus haute à droite.'], [T(xg, this.frac(yN, 2 * yD)), 'L\'ordonnée est divisée par $2$ une fois de trop : l\'intégrale intérieure de $y$ ne fait apparaître ce facteur qu\'une fois.'], [T(yg, xg), 'Les deux coordonnées sont échangées : $x_G$ se calcule avec l\'intégrale double de $x$, et $y_G$ avec celle de $y$.'], [T(this.frac((n + 1) * a, n + 2), yg), 'L\'abscisse est celle d\'une plaque dont le bord supérieur partirait de l\'origine : la constante de ce bord a été oubliée.'], [T(xg, this.frac(k * a ** n + d, 2)), 'L\'ordonnée prise est la moitié de la hauteur maximale : ce serait juste pour un rectangle, mais la plaque est moins haute à gauche.']];
 return this._L23_mcq('L2-MUL', 3, 'Centre de gravité d\'une plaque homogène',
 'Calculer un centre de gravité par intégrales doubles',
 `Déterminer le centre de gravité $G = (x_G, y_G)$ de la plaque homogène $D = \\{(x, y) : 0 \\leq x \\leq ${a}, \\ 0 \\leq y \\leq ${gx}\\}$. Donner $(x_G ; y_G)$.`,
 good,
-[...new Set(distr)].filter((x) => x !== good),
+distr.filter(([x]) => x !== good),
 '$x_G = \\frac{1}{\\mathcal{A}(D)} \\iint_D x \\, dx \\, dy$ et $y_G = \\frac{1}{\\mathcal{A}(D)} \\iint_D y \\, dx \\, dy$.',
 `L'intégrale intérieure $\\int_0^{${gx}} y \\, dy$ vaut $\\frac{(${gx})^2}{2}$ : développe ce carré avant d'intégrer en $x$.`,
 `$\\mathcal{A}(D) = \\int_0^{${a}} (${gx}) \\, dx = ${this.frac(An, n + 1)}$, $\\iint_D x = ${this.frac(2 * k * a ** (n + 2) + d * a * a * (n + 2), 2 * (n + 2))}$, $\\iint_D y = ${this.frac(yN, 2 * (2 * n + 1) * (n + 1))}$. Donc $x_G = ${xg}$ et $y_G = ${yg}$.`,
@@ -502,7 +502,11 @@ const a = R(1, 3), b = R(1, 3), p = R(0, 3), q = R(p === 0 ? 1 : 0, 3);
 const N = Math.pow(a, p + 1) * Math.pow(b, q + 1) * fact(p) * fact(q), D = fact(p + q + 2);
 return ask(id, t, 'Intégrale sur un triangle', 'Calculer une intégrale multiple',
 r`Soit $T$ le triangle de sommets $(0 ; 0)$, $(${a} ; 0)$ et $(0 ; ${b})$. Calculez $\displaystyle\iint_T ${pw('x', p)}${pw('y', q)}\,dx\,dy$.`,
-F(N, D), [F(Math.pow(a, p + 1) * Math.pow(b, q + 1), (p + 1) * (q + 1)), F(Math.pow(a, p + 1) * Math.pow(b, q + 1), 2 * (p + 1) * (q + 1)), F(N, fact(p + q + 1)), F(N * 2, D), F(N, 2 * D)],
+F(N, D), [[F(Math.pow(a, p + 1) * Math.pow(b, q + 1), (p + 1) * (q + 1)), r`C'est l'intégrale sur le rectangle $[0 ; ${a}] \times [0 ; ${b}]$. Dans le triangle, la borne supérieure pour $y$ dépend de $x$.`],
+[F(Math.pow(a, p + 1) * Math.pow(b, q + 1), 2 * (p + 1) * (q + 1)), r`Vous avez pris la moitié de l'intégrale sur le rectangle : c'est permis pour une fonction constante, pas pour celle-ci.`],
+[F(N, fact(p + q + 1)), r`Reprenez l'exposant après l'intégration en $y$ : $y^{${q}}$ se primitive en $\frac{y^{${q + 1}}}{${q + 1}}$, à prendre entre $0$ et une borne qui dépend de $x$.`],
+[F(N, D * a * b), r`Dans le changement de variables $x = ${co(a, 'u')}$, $y = ${co(b, 'v')}$, avez-vous tenu compte du jacobien ?`],
+[F(N, 2 * D), r`Vous avez divisé par $2$ en trop : les bornes de l'intégrale tiennent déjà compte de la forme du triangle.`]],
 r`À $x$ fixé dans $[0 ; ${a}]$, entre quelles valeurs $y$ varie-t-il ?`,
 r`Le changement de variables $x = ${co(a, 'u')}$, $y = ${co(b, 'v')}$ ramène au triangle $u, v \geq 0$, $u + v \leq 1$.`,
 r`Avec $x = ${co(a, 'u')}$ et $y = ${co(b, 'v')}$, l'intégrale vaut $${a}^{${p + 1}} \times ${b}^{${q + 1}}\iint_{u + v \leq 1} ${pw('u', p)}${pw('v', q)}\,du\,dv$. En intégrant d'abord en $v$ de $0$ à $1 - u$, on obtient $\int_0^1 ${pw('u', p)}\frac{(1 - u)^{${q + 1}}}{${q + 1}}\,du = \frac{${p}!\,${q}!}{${p + q + 2}!}$ (fonction bêta). Le résultat est $${U.frac(N, D)}$.`, inp(N, D));
@@ -559,7 +563,12 @@ const ind = (k, u, v) => r`${k === 1 ? '' : k}\mathbf{1}_{[${u} ; ${v}]}`;
 const x = U.frac(x2, 2);
 return ask(id, t, 'Convolution de deux fonctions en escalier', 'Calculer un produit de convolution',
 r`Soit $f = ${ind(h, a, b)}$ et $g = ${ind(g, c, d)}$ sur $\mathbb{R}$. Calculez $(f * g)\left(${x}\right)$.`,
-F(N, 2), [F(h * g * 2 * (b - a), 2), F(h * g * 2 * (d - c), 2), F(hi - lo, 2), F(N + 1, 2), F(h * g * (b - a) * (d - c), 1)],
+F(N, 2), [[F(h * g * 2 * (b - a), 2), r`Vous avez intégré sur tout $[${a} ; ${b}]$ : pour certains de ces $y$, $g(x - y)$ est nul.`],
+[F(h * g * 2 * (d - c), 2), r`Vous avez pris toute la longueur du support de $g$ : pour certaines de ces valeurs, $f(y)$ est nul.`],
+[F(hi - lo, 2), r`C'est la longueur de l'intervalle où les deux facteurs sont non nuls. Quelle est la valeur du produit sur cet intervalle ?`],
+[F(h * g * Math.max(0, Math.min(b, d) - Math.max(a, c)), 1), r`Vous avez croisé les supports de $f$ et de $g$. Or il faut $g(x - y) \neq 0$, et non $g(y) \neq 0$ : quels sont les $y$ possibles ?`],
+[F(h * g * (b - a) * (d - c), 1), r`C'est le produit des intégrales de $f$ et de $g$, donc l'intégrale de $f * g$ sur $\mathbb{R}$, et non sa valeur en un point.`],
+[F((h + g) * (hi - lo), 2), r`Vous avez ajouté les valeurs de $f$ et de $g$ : l'intégrale porte sur leur produit.`]],
 r`$(f * g)(x) = \int_{\mathbb{R}} f(y)g(x - y)\,dy$ : pour quels $y$ l'intégrande est-il non nul ?`,
 r`$g(x - y) \neq 0$ équivaut à $${U.poly([[1, 'x'], [-d, '']])} \leq y \leq ${U.poly([[1, 'x'], [-c, '']])}$. Intersectez avec $[${a} ; ${b}]$.`,
 r`$f(y)g\left(${x} - y\right)$ vaut $${h * g}$ si $y \in [${a} ; ${b}] \cap \left[${U.frac(x2 - 2 * d, 2)} ; ${U.frac(x2 - 2 * c, 2)}\right]$, et $0$ sinon. Cette intersection est $\left[${U.frac(lo, 2)} ; ${U.frac(hi, 2)}\right]$, de longueur $${U.frac(hi - lo, 2)}$. Donc $(f * g)\left(${x}\right) = ${U.frac(N, 2)}$.`, inp(N, 2));
@@ -607,17 +616,20 @@ const SKIPPED = {
 const VOUS_SURS = {
 fais: 'faites', refais: 'refaites', écris: 'écrivez', réécris: 'réécrivez', décris: 'décrivez', résous: 'résolvez', construis: 'construisez',
 reconnais: 'reconnaissez', soustrais: 'soustrayez', choisis: 'choisissez', descends: 'descendez', déduis: 'déduisez', réduis: 'réduisez',
-prends: 'prenez', mets: 'mettez', lis: 'lisez', retiens: 'retenez', dois: 'devez', peux: 'pouvez', obtiens: 'obtenez', tu: 'vous'
+prends: 'prenez', mets: 'mettez', lis: 'lisez', retiens: 'retenez', dois: 'devez', peux: 'pouvez', obtiens: 'obtenez', tu: 'vous',
+reprends: 'reprenez', relis: 'relisez', pars: 'partez', comprends: 'comprenez', vois: 'voyez', sais: 'savez', viens: 'venez', perds: 'perdez', remets: 'remettez', as: 'avez',
+ta: 'votre', ton: 'votre', tes: 'vos', toi: 'vous'
 };
 const VOUS_VERBES = Object.assign({
 essaie: 'essayez', complète: 'complétez', intègre: 'intégrez', procède: 'procédez', considère: 'considérez', sépare: 'séparez', repère: 'repérez'
 }, ...('calcule cherche commence développe utilise remplace décompose pose compte factorise divise multiplie identifie passe compare annule isole diagonalise '
 + 'étudie majore minore applique compose pense note exploite vérifie change élimine ajoute reporte trigonalise dérive additionne dresse teste regroupe '
-+ 'détermine traite regarde contrôle montre relie recommence oublie trouve simplifie').split(' ').map((v) => ({ [v]: `${v}z` })));
++ 'détermine traite regarde contrôle montre relie recommence oublie trouve simplifie recalcule recopie place garde évalue dessine trace résume rappelle distingue raisonne normalise').split(' ').map((v) => ({ [v]: `${v}z` })));
 const SUJETS = new Set('on il elle ils elles qui je nous vous ce cela ça'.split(' '));
 function vouvoyer(text) {
 const kept = [];
-const s = String(text).replace(/-tu(?!\p{L})/gu, '-vous').replace(/(^|[^\p{L}])as-vous/gu, '$1avez-vous').replace(/```[\s\S]*?```|`[^`\n]+`|\$\$[\s\S]+?\$\$|\$[^$]+?\$|<[^>]+>/g, (m) => `\uE000${kept.push(m) - 1}\uE001`);
+const s = String(text).replace(/-tu(?!\p{L})/gu, '-vous').replace(/(^|[^\p{L}])(as|es|\p{L}+es)-vous/giu, (m, a, v) => `${a}${/^as$/i.test(v) ? (v[0] === 'A' ? 'Avez' : 'avez') : /^es$/i.test(v) ? 'êtes' : v.replace(/es$/, 'ez')}-vous`)
+.replace(/(^|[^\p{L}])(tu (?:(?:ne|le|la|les|l'|n'|y|en) ?)*)(\p{L}+)es(?!\p{L})/giu, '$1$2$3ez').replace(/```[\s\S]*?```|`[^`\n]+`|\$\$[\s\S]+?\$\$|\$[^$]+?\$|<[^>]+>/g, (m) => `\uE000${kept.push(m) - 1}\uE001`);
 let start = true, link = 0, imperative = false, subject = false;
 const out = s.replace(/[\p{L}]+|\uE000\d+\uE001|[^\p{L}\uE000]+/gu, (tok) => {
 if (!/^\p{L}/u.test(tok)) {
@@ -649,6 +661,7 @@ const notation = NOTATIONS[chapterId];
 if (notation) {
 const conv = (x) => (typeof x === 'string' ? x.replace(/\$[^$]+\$/g, notation) : Array.isArray(x) ? x.map(conv) : x);
 ['statement', 'hint1', 'hint2', 'solution', 'answer', 'options', 'explanations'].forEach((k) => { if (q[k]) q[k] = conv(q[k]); });
+if (q.fautes) q.fautes = q.fautes.map((x) => ({ ...x, a: conv(x.a), m: conv(x.m) }));
 }
 ['statement', 'hint1', 'hint2', 'solution'].forEach((k) => {
 if (typeof q[k] !== 'string') return;
@@ -657,6 +670,7 @@ if (chapterId === 'agreg-08') {
 q[k] = q[k].replace(/\\,\{\}\^\{t\}\s*u/g, '\\,u^{\\mathsf T}').replace(/(signature[^.]{0,20}\(\d), (\d\))/gi, '$1 ; $2');
 }
 });
+if (q.fautes) q.fautes = q.fautes.map((x) => ({ ...x, m: vouvoyer(x.m) }));
 return q;
 }
 const STATIC_SHARE = { 1: 0.35, 2: 0.35, 3: 0.45, 4: 0.6 };
@@ -691,4 +705,4 @@ return api._agregGenerate(id, tier);
 });
 Object.assign(window.MathsGenerators, api);
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["agreg-17"] = "7a67ca";
+(window.MathsChapitres = window.MathsChapitres || {})["agreg-17"] = "a050aa";

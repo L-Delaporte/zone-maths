@@ -270,7 +270,7 @@ const b = pick(banque);
 return qcm({
 title: 'Hypothèse manquante', skill: 'Énoncer les hypothèses exactes d\'un théorème',
 statement: `**On sait :** ${b.s}\n\n**On voudrait conclure :** ${b.c}\n\n**Quelle hypothèse suffit-il d'ajouter pour pouvoir conclure ?**`,
-options: b.h, hint1: indice, hint2: indice2, solution: `L'hypothèse à ajouter est : ${b.h[0]}\n\n${b.p}`
+options: b.h, explanations: b.f && ['', ...b.f], hint1: indice, hint2: indice2, solution: `L'hypothèse à ajouter est : ${b.h[0]}\n\n${b.p}`
 });
 };
 const refuter = (banque, indice, indice2) => {
@@ -278,7 +278,7 @@ const b = pick(banque);
 return qcm({
 title: 'Choisir un contre-exemple', skill: 'Réfuter une affirmation par un contre-exemple',
 statement: `Un étudiant affirme : « ${b.a} »\n\nC'est faux. **Quel exemple le prouve ?**`,
-options: b.o, hint1: indice, hint2: indice2, solution: `Le contre-exemple est : ${b.o[0]}\n\n${b.p}`
+options: b.o, explanations: b.f && ['', ...b.f], hint1: indice, hint2: indice2, solution: `Le contre-exemple est : ${b.o[0]}\n\n${b.p}`
 });
 };
 const critique = (o) => exo(Object.assign({
@@ -480,22 +480,62 @@ Le nombre de colliers est $\frac{${nb(k ** p)} + ${p - 1} \times ${k}}{${p}} = $
 };
 const grpManque = () => manque([
 { s: r`$G$ est un groupe, $x$ et $y$ sont deux éléments de $G$.`, c: r`$(xy)^n = x^ny^n$ pour tout $n \in \mathbb{N}$.`, h: [r`$x$ et $y$ commutent.`, r`$x$ et $y$ ont le même ordre.`, r`$G$ est fini.`, r`$x$ est d'ordre $2$.`],
+f: [
+r`Dans $\mathcal{S}_3$, les transpositions $(1\ 2)$ et $(2\ 3)$ ont le même ordre, et pourtant $(xy)^2 \neq x^2y^2$.`,
+r`$\mathcal{S}_3$ est fini. Avec $x = (1\ 2)$ et $y = (2\ 3)$, $x^2y^2 = e$, alors que $xy$ est d'ordre $3$.`,
+r`Avec $x = (1\ 2)$, d'ordre $2$, et $y = (2\ 3)$, $x^2y^2 = e$, alors que $xy$ est d'ordre $3$.`
+],
 p: r`Si $xy = yx$, on réordonne les facteurs. Dans $\mathcal{S}_3$, qui est fini, $x = (1\ 2)$ et $y = (2\ 3)$ ont le même ordre $2$, mais $(xy)^2 \neq x^2y^2 = e$, car $xy$ est un cycle de longueur $3$.` },
 { s: r`$H$ est une partie non vide d'un groupe $G$, stable par la loi de $G$.`, c: r`$H$ est un sous-groupe de $G$.`, h: [r`$H$ est finie.`, r`$G$ est commutatif.`, r`$H$ contient l'élément neutre.`, r`$G$ n'est pas fini.`],
+f: [
+r`$\mathbb{N}$ dans $(\mathbb{Z}, +)$ est stable et le groupe est commutatif, mais $1$ n'a pas d'opposé dans $\mathbb{N}$.`,
+r`Il reste à garantir les inverses : $\mathbb{N}$ dans $(\mathbb{Z}, +)$ est stable et contient $0$, sans être un sous-groupe.`,
+r`$\mathbb{Z}$ n'est pas fini, et $\mathbb{N}$ y est stable sans être un sous-groupe. Sur quoi doit porter la condition pour faire apparaître les inverses ?`
+],
 p: r`Si $H$ est finie et $x \in H$, les puissances de $x$ se répètent, donc une puissance de $x$ est égale à $x^{-1}$. Sinon, $\mathbb{N}$ dans $(\mathbb{Z}, +)$ est stable et contient $0$, mais n'est pas un sous-groupe.` },
 { s: r`$x$ et $y$ commutent, sont d'ordres $m$ et $n$.`, c: r`$xy$ est d'ordre $mn$.`, h: [r`$m$ et $n$ sont premiers entre eux.`, r`$m$ et $n$ sont différents.`, r`$x$ et $y$ sont différents.`, r`$m$ et $n$ sont premiers.`],
+f: [
+r`Dans $\mathbb{Z}/4\mathbb{Z}$, $\overline{1}$ est d'ordre $4$ et $\overline{2}$ d'ordre $2$, mais leur somme est d'ordre $4$, et non $8$.`,
+r`Avec $x$ d'ordre $5$ et $y = x^{-1}$, on a $x \neq y$, mais $xy = e$ est d'ordre $1$.`,
+r`Avec $x$ d'ordre $5$ et $y = x^{-1}$, les deux ordres sont le nombre premier $5$, mais $xy = e$.`
+],
 p: r`Avec $y = x^{-1}$, on a $xy = e$, d'ordre $1$. Si $x$ est d'ordre $5$, les ordres $m = n = 5$ sont des nombres premiers, et $x \neq y$. Des ordres différents ne suffisent pas non plus : dans $\mathbb{Z}/4\mathbb{Z}$, $\overline{1}$ est d'ordre $4$, $\overline{2}$ d'ordre $2$, et leur somme est d'ordre $4$.` },
 { s: r`$G$ est un groupe fini d'ordre $n$.`, c: r`Pour tout diviseur $d$ de $n$, $G$ a un sous-groupe d'ordre $d$.`, h: [r`$G$ est cyclique.`, r`$n$ est pair.`, r`$d$ est différent de $1$ et de $n$.`, r`$G$ n'est pas commutatif.`],
+f: [
+r`$\mathcal{A}_4$ est d'ordre $12$, un nombre pair, et il n'a pas de sous-groupe d'ordre $6$.`,
+r`Les cas $d = 1$ et $d = n$ sont évidents, mais les autres posent problème : $\mathcal{A}_4$, d'ordre $12$, n'a pas de sous-groupe d'ordre $6$.`,
+r`$\mathcal{A}_4$ n'est pas commutatif, et il n'a pas de sous-groupe d'ordre $6$ alors que $6$ divise $12$.`
+],
 p: r`Le théorème de Lagrange dit seulement que l'ordre d'un sous-groupe **divise** $n$. Sa réciproque est fausse en général : $\mathcal{A}_4$, d'ordre $12$, n'a pas de sous-groupe d'ordre $6$.` }
 ], 'Tester la conclusion dans un petit groupe : $\\mathcal{S}_3$, $\\mathbb{Z}/4\\mathbb{Z}$, ou $\\mathbb{Z}$.', 'Deux transpositions de $\\mathcal{S}_3$, ou un élément et son inverse, sont de bons candidats.');
 const grpRefuter = () => refuter([
 { a: 'Tous les groupes à quatre éléments sont isomorphes.', o: [r`$\mathbb{Z}/4\mathbb{Z}$ et $\mathbb{Z}/2\mathbb{Z} \times \mathbb{Z}/2\mathbb{Z}$`, r`$\mathbb{Z}/4\mathbb{Z}$ et les rotations du plan qui conservent un carré`, r`$\mathbb{Z}/4\mathbb{Z}$ et les racines quatrièmes de l'unité`, r`$\mathbb{Z}/4\mathbb{Z}$ et $\mathbb{Z}/3\mathbb{Z}$`],
+f: [
+r`Ces rotations sont les puissances de la rotation d'angle $\frac{\pi}{2}$ : ce groupe est cyclique, isomorphe au premier.`,
+r`Les racines quatrièmes de l'unité sont les puissances de $i$ : ce groupe est cyclique, isomorphe au premier.`,
+r`$\mathbb{Z}/3\mathbb{Z}$ n'a que trois éléments : l'hypothèse n'est pas vérifiée.`
+],
 p: r`Le premier a un élément d'ordre $4$. Dans le second, tout élément $x$ vérifie $2x = 0$. Les rotations du carré et les racines quatrièmes de l'unité forment, eux, des groupes cycliques d'ordre $4$.` },
 { a: 'Un groupe dont tous les sous-groupes stricts sont commutatifs est commutatif.', o: [r`$\mathcal{S}_3$`, r`$\mathcal{S}_4$`, r`$\mathbb{Z}/6\mathbb{Z}$`, r`$\mathbb{Z}/2\mathbb{Z} \times \mathbb{Z}/2\mathbb{Z}$`],
+f: [
+r`$\mathcal{S}_4$ n'est pas commutatif, mais il a des sous-groupes stricts qui ne le sont pas non plus : l'hypothèse n'est pas vérifiée.`,
+r`Ce groupe est commutatif : il vérifie l'affirmation au lieu de la contredire.`,
+r`Ce groupe est commutatif, même s'il n'est pas cyclique : il vérifie l'affirmation.`
+],
 p: r`Par le théorème de Lagrange, un sous-groupe strict de $\mathcal{S}_3$ a $1$, $2$ ou $3$ éléments : il est cyclique, donc commutatif. Pourtant $\mathcal{S}_3$ ne l'est pas. $\mathcal{S}_4$ ne convient pas : il contient une copie de $\mathcal{S}_3$.` },
 { a: 'Le produit de deux éléments d\'ordre 2 est d\'ordre 2 ou 1.', o: [r`$(1\ 2)$ et $(2\ 3)$ dans $\mathcal{S}_3$`, r`$(1\ 2)$ et $(3\ 4)$ dans $\mathcal{S}_4$`, r`$(1\ 2)$ et $(1\ 2)$ dans $\mathcal{S}_3$`, r`$(1\ 2\ 3)$ et $(1\ 2)$ dans $\mathcal{S}_3$`],
+f: [
+r`Ces deux transpositions n'ont aucun élément commun, elles commutent : leur produit est d'ordre $2$.`,
+r`Le produit d'une transposition par elle-même est l'identité, d'ordre $1$ : l'affirmation est vérifiée.`,
+r`$(1\ 2\ 3)$ est d'ordre $3$ : l'hypothèse demande deux éléments d'ordre $2$.`
+],
 p: r`$(1\ 2)(2\ 3) = (1\ 2\ 3)$ est d'ordre $3$. Pour $(1\ 2)$ et $(3\ 4)$, qui commutent, le produit est d'ordre $2$. Enfin, $(1\ 2\ 3)$ n'est pas d'ordre $2$ : l'hypothèse n'est pas vérifiée.` },
 { a: 'La réunion de deux sous-groupes est un sous-groupe.', o: [r`$2\mathbb{Z}$ et $3\mathbb{Z}$ dans $(\mathbb{Z}, +)$`, r`$2\mathbb{Z}$ et $4\mathbb{Z}$ dans $(\mathbb{Z}, +)$`, r`$\{0\}$ et $5\mathbb{Z}$ dans $(\mathbb{Z}, +)$`, r`$\mathbb{Z}$ et $3\mathbb{Z}$ dans $(\mathbb{Z}, +)$`],
+f: [
+r`$4\mathbb{Z}$ est contenu dans $2\mathbb{Z}$ : la réunion est $2\mathbb{Z}$, qui est un sous-groupe.`,
+r`La réunion est $5\mathbb{Z}$, qui est un sous-groupe. Il faut deux sous-groupes dont aucun ne contient l'autre.`,
+r`$3\mathbb{Z}$ est contenu dans $\mathbb{Z}$ : la réunion est $\mathbb{Z}$ tout entier, qui est un sous-groupe.`
+],
 p: r`$2$ et $3$ sont dans la réunion, mais $2 + 3 = 5$ n'y est pas. Dans les autres exemples, l'un des sous-groupes contient l'autre : la réunion est le plus grand des deux.` }
 ], 'Vérifier l\'hypothèse de l\'affirmation sur chaque exemple.', 'Calculer ensuite l\'ordre des éléments, ou chercher deux éléments dont le produit sort de l\'ensemble.');
 const grpJuger = (n) => juger({
@@ -541,4 +581,4 @@ return tire(tier, {
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["capes-07"] = "7dd8b0";
+(window.MathsChapitres = window.MathsChapitres || {})["capes-07"] = "4a2ea8";

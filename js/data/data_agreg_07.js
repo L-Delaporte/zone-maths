@@ -807,6 +807,29 @@ Dans $\mathbb{F}_3$, $3^2 \equiv 1 \pmod 8$ et $r = 2$ : il y a deux facteurs de
   ];
 
   (window.MATHS_COURSES = window.MATHS_COURSES || {})[id] = COURSE;
+  // ----- Explication de chaque choix faux, dans l'ordre des options (la première est la bonne) -----
+  const POURQUOI = {
+    3: [
+      r`Sur $\mathbb{F}_2$, $X^2 + 1 = (X + 1)^2$ : que dire de la classe de $X + 1$ dans le quotient ?`,
+      r`Sur $\mathbb{F}_3$, $X^2 + 2 = X^2 - 1$ : ce polynôme a-t-il des racines ?`,
+      r`Sur $\mathbb{F}_5$, calculez $2^2 + 1$ : ce polynôme est-il irréductible ?`
+    ],
+    9: [
+      r`$\Phi_{15}$ est irréductible sur $\mathbb{Q}$, mais pas forcément modulo $2$ : cherchez le plus petit $r$ tel que $15$ divise $2^r - 1$.`,
+      r`Un facteur de degré $2$ aurait ses racines dans $\mathbb{F}_4$, dont le groupe multiplicatif a $3$ éléments : y trouve-t-on un élément d'ordre $15$ ?`,
+      r`Les racines seraient dans $\mathbb{F}_2$, dont le seul élément non nul est $1$. Or une racine de $\Phi_{15}$ modulo $2$ est d'ordre $15$.`
+    ],
+    12: [
+      r`$17 = 2^4 + 1$ est un nombre premier de Fermat. Que dit alors le théorème de Gauss-Wantzel ?`,
+      r`$15 = 3 \times 5$ est le produit de deux nombres premiers de Fermat distincts. Que dit alors le théorème de Gauss-Wantzel ?`,
+      r`$24 = 2^3 \times 3$ : on part d'un triangle équilatéral et on trace des bissectrices.`
+    ]
+  };
+  EXERCISES.forEach((e) => {
+    const m = POURQUOI[+e.id.slice(id.length + 1)];
+    if (m) e.explanations = ['', ...m];
+  });
+
   (window.MATHS_EXERCISES = window.MATHS_EXERCISES || {})[id] = EXERCISES;
   (window.MATHS_DS_BANK = window.MATHS_DS_BANK || {})[id] = DS;
 })();

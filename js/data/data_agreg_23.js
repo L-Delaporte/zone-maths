@@ -917,6 +917,29 @@ contient $Y_0$ avec la probabilité $0{,}95$. Quand $n \to +\infty$ avec des $x_
   ];
 
   (window.MATHS_COURSES = window.MATHS_COURSES || {})[id] = COURSE;
+  // ----- Explication de chaque choix faux, dans l'ordre des options (la première est la bonne) -----
+  const POURQUOI = {
+    2: [
+      r`Pour savoir si $S_n = 5$ pour la première fois à l'instant $n$, il suffit de connaître la marche jusqu'à cet instant.`,
+      r`Compter les retours en $0$ jusqu'à l'instant $n$ ne demande que le passé de la marche.`,
+      r`Une constante est un temps d'arrêt, un premier passage aussi : que dire du plus petit des deux ?`
+    ],
+    7: [
+      r`C'est la loi du premier saut quand on ne sait rien. Elle donne une probabilité non nulle aux instants après $1$ : est-ce compatible avec l'information donnée ?`,
+      r`Ce conditionnement impose seulement un saut avant l'instant $1$. Que sait-on de plus ici sur la suite de l'intervalle ?`,
+      r`Une densité proportionnelle à $xe^{-\lambda x}$ est celle du deuxième saut. Calculez plutôt $\mathbb{P}(T_1 \leq s \mid N_1 = 1)$.`
+    ],
+    10: [
+      r`Vous avez compté les trois variables explicatives, mais pas la constante $\beta_0$. Quel est le rang de la matrice ?`,
+      r`On retranche $1$ quand on estime seulement une moyenne. Combien de coefficients le modèle a-t-il ici ?`,
+      r`Une loi de Student apparaît pour un quotient. Ici, on a le carré de la norme d'un vecteur gaussien projeté, divisé par $\sigma^2$.`
+    ]
+  };
+  EXERCISES.forEach((e) => {
+    const m = POURQUOI[+e.id.slice(id.length + 1)];
+    if (m) e.explanations = ['', ...m];
+  });
+
   (window.MATHS_EXERCISES = window.MATHS_EXERCISES || {})[id] = EXERCISES;
   (window.MATHS_DS_BANK = window.MATHS_DS_BANK || {})[id] = DS;
 })();

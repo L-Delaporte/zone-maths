@@ -827,4 +827,4 @@ return multi({ titre: 'Vrai ou faux sur les deux familles de suites', competence
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["1A6"] = "816ee0";
+(window.MathsChapitres = window.MathsChapitres || {})["1A6"] = "b1e55b";

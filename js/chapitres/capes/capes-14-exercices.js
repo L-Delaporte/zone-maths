@@ -171,7 +171,7 @@ const b = pick(banque);
 return qcm({
 title: 'Hypothèse manquante', skill: 'Énoncer les hypothèses exactes d\'un théorème',
 statement: `**On sait :** ${b.s}\n\n**On voudrait conclure :** ${b.c}\n\n**Quelle hypothèse suffit-il d'ajouter pour pouvoir conclure ?**`,
-options: b.h, hint1: indice, hint2: indice2, solution: `L'hypothèse à ajouter est : ${b.h[0]}\n\n${b.p}`
+options: b.h, explanations: b.f && ['', ...b.f], hint1: indice, hint2: indice2, solution: `L'hypothèse à ajouter est : ${b.h[0]}\n\n${b.p}`
 });
 };
 const refuter = (banque, indice, indice2) => {
@@ -179,7 +179,7 @@ const b = pick(banque);
 return qcm({
 title: 'Choisir un contre-exemple', skill: 'Réfuter une affirmation par un contre-exemple',
 statement: `Un étudiant affirme : « ${b.a} »\n\nC'est faux. **Quel exemple le prouve ?**`,
-options: b.o, hint1: indice, hint2: indice2, solution: `Le contre-exemple est : ${b.o[0]}\n\n${b.p}`
+options: b.o, explanations: b.f && ['', ...b.f], hint1: indice, hint2: indice2, solution: `Le contre-exemple est : ${b.o[0]}\n\n${b.p}`
 });
 };
 const critique = (o) => exo(Object.assign({
@@ -384,17 +384,57 @@ Comme $x < y$, le couple est $${cpl([x, y])}$.`
 });
 };
 const stManque = () => manque([
-{ s: r`On réunit deux séries, de moyennes $\bar x$ et $\bar y$.`, c: r`La moyenne de la série réunie est $\frac{\bar x + \bar y}{2}$.`, h: ['Les deux séries ont le même effectif.', 'Les deux séries ont la même étendue.', 'Les deux séries ont la même variance.', 'Les deux séries n\'ont aucune valeur commune.'], p: r`La moyenne réunie est $\frac{n\bar x + p\bar y}{n + p}$. Elle est égale à la demi-somme si $n = p$, ou si les deux moyennes sont égales.` },
-{ s: r`$(x_i ; y_i)$ est une série double de $n$ points, avec $n \ge 2$.`, c: r`La droite des moindres carrés de $y$ en $x$ existe et a pour pente $a = \frac{\mathrm{cov}(x, y)}{V(x)}$.`, h: [r`Les $x_i$ ne sont pas tous égaux.`, r`Les $y_i$ ne sont pas tous égaux.`, r`Les $x_i$ sont tous positifs.`, r`Les points sont presque alignés.`], p: r`Il faut $V(x) \neq 0$ pour diviser. Si les $y_i$ sont tous égaux, la droite existe et elle est horizontale. Le calcul est possible même si les points ne sont pas alignés, mais l'ajustement est alors mauvais.` },
-{ s: r`On remplace la plus grande valeur d'une série de $n$ valeurs distinctes par une valeur encore plus grande.`, c: r`La médiane ne change pas.`, h: [r`$n \ge 3$`, r`La moyenne est positive.`, r`$n \le 2$`, r`La nouvelle valeur est entière.`], p: r`Pour $n \ge 3$, la plus grande valeur n'intervient pas dans la médiane. Pour $n = 1$ ou $n = 2$, elle intervient, et la médiane augmente.` },
-{ s: r`$z_i = ax_i + b$ pour tout $i$.`, c: r`Les séries $(x_i)$ et $(z_i)$ ont le même écart type, non nul.`, h: [r`$|a| = 1$ et les $x_i$ ne sont pas tous égaux.`, r`$b = 0$ et les $x_i$ ne sont pas tous égaux.`, r`$a = 1$ et $b = 0$`, r`$a > 0$ et $b > 0$`], p: r`$\sigma(z) = |a|\sigma(x)$ : la constante $b$ ne change pas la dispersion. Avec seulement $a = 1$ et $b = 0$, l'écart type peut encore être nul.` }
+{ s: r`On réunit deux séries, de moyennes $\bar x$ et $\bar y$.`, c: r`La moyenne de la série réunie est $\frac{\bar x + \bar y}{2}$.`, h: ['Les deux séries ont le même effectif.', 'Les deux séries ont la même étendue.', 'Les deux séries ont la même variance.', 'Les deux séries n\'ont aucune valeur commune.'],
+f: [
+r`L'étendue ne dit pas combien il y a de valeurs : la série la plus nombreuse pèse davantage dans la moyenne réunie.`,
+r`La variance mesure la dispersion, pas le poids de chaque série. Testez avec $0 ; 2$ et $10 ; 12 ; 10 ; 12$, de même variance.`,
+r`Des valeurs toutes différentes n'équilibrent pas les séries : testez $1$ et $4 ; 5 ; 6$, dont la moyenne réunie est $4$.`
+], p: r`La moyenne réunie est $\frac{n\bar x + p\bar y}{n + p}$. Elle est égale à la demi-somme si $n = p$, ou si les deux moyennes sont égales.` },
+{ s: r`$(x_i ; y_i)$ est une série double de $n$ points, avec $n \ge 2$.`, c: r`La droite des moindres carrés de $y$ en $x$ existe et a pour pente $a = \frac{\mathrm{cov}(x, y)}{V(x)}$.`, h: [r`Les $x_i$ ne sont pas tous égaux.`, r`Les $y_i$ ne sont pas tous égaux.`, r`Les $x_i$ sont tous positifs.`, r`Les points sont presque alignés.`],
+f: [
+r`Si les $y_i$ sont tous égaux, la droite existe quand même : elle est horizontale. Par quel nombre divise-t-on dans la formule ?`,
+r`Des $x_i$ positifs peuvent être tous égaux : les points sont alors sur une droite verticale.`,
+r`L'alignement rend l'ajustement bon, mais la formule a un sens sans cela. Et des points alignés verticalement posent problème.`
+], p: r`Il faut $V(x) \neq 0$ pour diviser. Si les $y_i$ sont tous égaux, la droite existe et elle est horizontale. Le calcul est possible même si les points ne sont pas alignés, mais l'ajustement est alors mauvais.` },
+{ s: r`On remplace la plus grande valeur d'une série de $n$ valeurs distinctes par une valeur encore plus grande.`, c: r`La médiane ne change pas.`, h: [r`$n \ge 3$`, r`La moyenne est positive.`, r`$n \le 2$`, r`La nouvelle valeur est entière.`],
+f: [
+r`Le signe de la moyenne n'intervient pas dans la médiane, qui ne dépend que du rang des valeurs.`,
+r`Pour $n = 1$ ou $n = 2$, la plus grande valeur sert à calculer la médiane, qui augmente donc.`,
+r`Que la valeur soit entière ou non, seul compte son rang : la plus grande valeur intervient-elle dans la médiane ?`
+], p: r`Pour $n \ge 3$, la plus grande valeur n'intervient pas dans la médiane. Pour $n = 1$ ou $n = 2$, elle intervient, et la médiane augmente.` },
+{ s: r`$z_i = ax_i + b$ pour tout $i$.`, c: r`Les séries $(x_i)$ et $(z_i)$ ont le même écart type, non nul.`, h: [r`$|a| = 1$ et les $x_i$ ne sont pas tous égaux.`, r`$b = 0$ et les $x_i$ ne sont pas tous égaux.`, r`$a = 1$ et $b = 0$`, r`$a > 0$ et $b > 0$`],
+f: [
+r`$b$ n'a aucun effet sur l'écart type : avec $b = 0$ et $a = 2$, il est doublé.`,
+r`Les deux séries sont alors identiques, mais leur écart type peut être nul. La condition est aussi plus forte que nécessaire.`,
+r`Avec $a = 2$ et $b = 1$, l'écart type est doublé. Quel effet ont séparément $a$ et $b$ ?`
+], p: r`$\sigma(z) = |a|\sigma(x)$ : la constante $b$ ne change pas la dispersion. Avec seulement $a = 1$ et $b = 0$, l'écart type peut encore être nul.` }
 ], 'Écrire la formule générale, puis chercher à quelle condition elle donne la conclusion.', 'Tester avec deux ou trois valeurs simples.');
 const stRefuter = () => {
 const F = [
-{ a: 'Deux séries qui ont la même moyenne et la même étendue ont le même écart type.', o: [r`$0 ; 5 ; 5 ; 10$ et $0 ; 0 ; 10 ; 10$`, r`$0 ; 5 ; 5 ; 10$ et $10 ; 5 ; 0 ; 5$`, r`$0 ; 2 ; 4$ et $0 ; 5 ; 10$`, r`$0 ; 2 ; 8 ; 10$ et $0 ; 0 ; 10 ; 10$`.replace('0 ; 2 ; 8 ; 10$ et $0 ; 0 ; 10 ; 10', '1 ; 3 ; 5$ et $3 ; 5 ; 7')], p: r`Les deux séries ont pour moyenne $5$ et pour étendue $10$. Leurs variances sont $12{,}5$ et $25$. Dans les autres propositions, les séries sont les mêmes à l'ordre près, ou bien la moyenne diffère.` },
-{ a: 'La moyenne d\'une série est toujours supérieure ou égale à sa médiane.', o: [r`$0 ; 9 ; 10$`, r`$1 ; 2 ; 3$`, r`$1 ; 2 ; 12$`, r`$4 ; 4 ; 4$`], p: r`La médiane est $9$ et la moyenne $\frac{19}{3} \approx 6{,}3$. Une valeur très petite fait baisser la moyenne, pas la médiane.` },
-{ a: 'Dans toute série, au moins la moitié des valeurs sont supérieures ou égales à la moyenne.', o: [r`$1 ; 1 ; 1 ; 9$`, r`$1 ; 2 ; 3 ; 4$`, r`$0 ; 8 ; 8 ; 8$`, r`$5 ; 5 ; 5 ; 5$`], p: r`La moyenne est $3$ et une seule valeur sur quatre l'atteint. La propriété est vraie pour la **médiane**.` },
-{ a: 'Si la covariance de x et y est nulle, il n\'y a aucun lien entre x et y.', o: [r`Les points $(-1 ; 1)$, $(0 ; 0)$ et $(1 ; 1)$`, r`Les points $(-1 ; -1)$, $(0 ; 0)$ et $(1 ; 1)$`, r`Les points $(-1 ; 2)$, $(0 ; 0)$ et $(1 ; -2)$`, r`Les points $(0 ; 0)$, $(1 ; 1)$ et $(2 ; 4)$`], p: r`Ces points vérifient $y = x^2$, et pourtant $\mathrm{cov}(x, y) = 0$. La covariance ne mesure qu'un lien **affine**. Pour les trois autres séries, elle n'est pas nulle.` }
+{ a: 'Deux séries qui ont la même moyenne et la même étendue ont le même écart type.', o: [r`$0 ; 5 ; 5 ; 10$ et $0 ; 0 ; 10 ; 10$`, r`$0 ; 5 ; 5 ; 10$ et $10 ; 5 ; 0 ; 5$`, r`$0 ; 2 ; 4$ et $0 ; 5 ; 10$`, r`$0 ; 2 ; 8 ; 10$ et $0 ; 0 ; 10 ; 10$`.replace('0 ; 2 ; 8 ; 10$ et $0 ; 0 ; 10 ; 10', '1 ; 3 ; 5$ et $3 ; 5 ; 7')],
+f: [
+r`La seconde série contient les mêmes valeurs dans un autre ordre : l'écart type est le même.`,
+r`Les moyennes sont $2$ et $5$, les étendues $4$ et $10$ : l'hypothèse n'est pas vérifiée.`,
+r`Les moyennes sont $3$ et $5$ : l'hypothèse n'est pas vérifiée.`
+], p: r`Les deux séries ont pour moyenne $5$ et pour étendue $10$. Leurs variances sont $12{,}5$ et $25$. Dans les autres propositions, les séries sont les mêmes à l'ordre près, ou bien la moyenne diffère.` },
+{ a: 'La moyenne d\'une série est toujours supérieure ou égale à sa médiane.', o: [r`$0 ; 9 ; 10$`, r`$1 ; 2 ; 3$`, r`$1 ; 2 ; 12$`, r`$4 ; 4 ; 4$`],
+f: [
+r`La moyenne et la médiane valent $2$ toutes les deux : l'affirmation est vérifiée.`,
+r`La moyenne vaut $5$ et la médiane $2$ : l'affirmation est vérifiée. Dans quel sens faut-il placer la valeur extrême ?`,
+r`La moyenne et la médiane valent $4$ toutes les deux : l'affirmation est vérifiée.`
+], p: r`La médiane est $9$ et la moyenne $\frac{19}{3} \approx 6{,}3$. Une valeur très petite fait baisser la moyenne, pas la médiane.` },
+{ a: 'Dans toute série, au moins la moitié des valeurs sont supérieures ou égales à la moyenne.', o: [r`$1 ; 1 ; 1 ; 9$`, r`$1 ; 2 ; 3 ; 4$`, r`$0 ; 8 ; 8 ; 8$`, r`$5 ; 5 ; 5 ; 5$`],
+f: [
+r`La moyenne est $2{,}5$, et deux valeurs sur quatre la dépassent : l'affirmation est vérifiée.`,
+r`La moyenne est $6$, et trois valeurs sur quatre la dépassent : l'affirmation est vérifiée.`,
+r`Toutes les valeurs sont égales à la moyenne : l'affirmation est vérifiée.`
+], p: r`La moyenne est $3$ et une seule valeur sur quatre l'atteint. La propriété est vraie pour la **médiane**.` },
+{ a: 'Si la covariance de x et y est nulle, il n\'y a aucun lien entre x et y.', o: [r`Les points $(-1 ; 1)$, $(0 ; 0)$ et $(1 ; 1)$`, r`Les points $(-1 ; -1)$, $(0 ; 0)$ et $(1 ; 1)$`, r`Les points $(-1 ; 2)$, $(0 ; 0)$ et $(1 ; -2)$`, r`Les points $(0 ; 0)$, $(1 ; 1)$ et $(2 ; 4)$`],
+f: [
+r`Ces points sont alignés et la covariance vaut $\frac{2}{3}$ : l'hypothèse n'est pas vérifiée.`,
+r`Ces points sont alignés sur une droite descendante, et la covariance est négative : l'hypothèse n'est pas vérifiée.`,
+r`Ces points sont sur la parabole $y = x^2$, mais la covariance vaut $\frac{4}{3}$ : l'hypothèse n'est pas vérifiée.`
+], p: r`Ces points vérifient $y = x^2$, et pourtant $\mathrm{cov}(x, y) = 0$. La covariance ne mesure qu'un lien **affine**. Pour les trois autres séries, elle n'est pas nulle.` }
 ];
 return refuter(F, 'Calculer les indicateurs de chaque proposition : les séries sont courtes.', 'L\'exemple doit vérifier l\'hypothèse, puis contredire la conclusion.');
 };
@@ -437,4 +477,4 @@ return tire(tier, {
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["capes-14"] = "7dd8b0";
+(window.MathsChapitres = window.MathsChapitres || {})["capes-14"] = "4a2ea8";

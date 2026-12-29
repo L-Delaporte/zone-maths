@@ -1277,7 +1277,7 @@ V['3Org2.hist'] = v => {
 // ---------- Org3 ----------
 V['3Org3.read'] = v => `${v.ask === 'a' ? v.a : v.b}`;
 V['3Org3.lin'] = v => `${r10(v.q / v.p)}`;
-V['3Org3.point'] = v => (v.a * v.x + v.b === v.y ? 'oui' : 'non');
+V['3Org3.point'] = v => { const h = v.y - v.b - v.a * v.x; return h > 0 ? 'au-dessus de la droite' : h < 0 ? 'au-dessous de la droite' : 'sur la droite'; };
 V['3Org3.pointb'] = (v, q) => {
   const image = (t, x) => { const [, a, s, b] = t.match(/f\(x\) = (-?\d*)x(?: ([+-]) (\d+))?\$/); return +(/\d/.test(a) ? a : `${a}1`) * x + +(b ? s + b : 0); };
   const pt = t => t.match(/\((-?\d+) ; (-?\d+)\)/).slice(1).map(Number);

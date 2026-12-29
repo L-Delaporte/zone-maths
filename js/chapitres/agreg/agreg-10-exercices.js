@@ -18,7 +18,13 @@ return this.makeMcq('L2-SER', 1, 'Somme d\'une série géométrique',
 'Calculer $\\sum_{n \\geq k} q^n$ pour $|q| < 1$',
 `Calculer $S = \\sum_{n=${k}}^{+\\infty} ${qs(p, r)}^n$.`,
 `$S = ${this.frac(num, den)}$`,
-[this.frac(r, r - p), this.frac(r, r + p), this.frac(p, r - p), this.frac(p ** (k + 1) * r, r ** (k + 1) * (r - p)), this.frac(-num, den)].map((x) => `$S = ${x}$`),
+[
+[this.frac(r, r - p), `C'est la somme prise à partir de $n = 0$. Ici, le premier indice est $${k}$.`],
+[this.frac(r, r + p), "C'est la valeur de $\\frac{1}{1 + q}$. Vérifie le signe au dénominateur, et le premier terme de la somme."],
+[this.frac(p, r - p), `C'est la somme prise à partir de $n = 1$. Ici, le premier indice est $${k}$.`],
+[this.frac(p ** (k + 1) * r, r ** (k + 1) * (r - p)), `Le premier terme de cette somme serait $q^{${k + 1}}$. Quel est le premier terme de $S$ ?`],
+[this.frac(-num, den), "Vérifie le signe de $1 - q$ : avec $|q| < 1$, il est toujours positif."]
+].map(([x, m]) => [`$S = ${x}$`, m]),
 'La raison $q$ de cette série géométrique vérifie $|q| < 1$ : elle converge.',
 '$\\sum_{n=k}^{+\\infty} q^n = \\frac{q^k}{1 - q}$.',
 `$S = \\frac{${k === 0 ? '1' : k === 1 ? qs(p, r) : `${qs(p, r)}^{${k}}`}}{1 - ${qs(p, r)}} = \\frac{${this.frac(p ** k, r ** k)}}{${this.frac(r - p, r)}} = ${this.frac(num, den)}$.`
@@ -33,7 +39,7 @@ const numer = a === 0 ? '1' : this.pow('n', a);
 const eq = d === 0 ? '1' : `\\frac{1}{${this.pow('n', d)}}`;
 const S = {
 conv: `Converge : $u_n \\sim ${eq}$, série de Riemann d'exposant $> 1$`,
-div: `Diverge : $u_n \\sim ${eq}$, série de Riemann d'exposant $\\leq 1$`,
+div: d === 0 ? 'Converge car la suite $(u_n)$ a une limite finie' : `Diverge : $u_n \\sim ${eq}$, série de Riemann d'exposant $\\leq 1$`,
 gross: 'Diverge grossièrement : $u_n$ ne tend pas vers $0$',
 fake: 'Converge car $u_n \\to 0$'
 };
@@ -41,7 +47,12 @@ const kind = d >= 2 ? 'conv' : d === 1 ? 'div' : 'gross';
 return this.makeMcq('L2-SER', 2, 'Nature d\'une série à termes positifs',
 'Comparer à une série de Riemann par équivalent',
 `Quelle est la nature de la série $\\sum_{n \\geq 1} u_n$ avec $u_n = \\frac{${numer}}{${this.pow('n', b)} + ${c}}$ ?`,
-S[kind], Object.keys(S).filter((k) => k !== kind).map((k) => S[k]),
+S[kind], Object.keys(S).filter((k) => k !== kind).map((k) => [S[k], {
+conv: d === 0 ? 'Avec cet équivalent, le terme général ne tend pas vers $0$ : la série peut-elle converger ?' : 'L\'équivalent est juste. Quel est l\'exposant de $n$ ? Le comparer avec $1$.',
+div: d === 0 ? 'Une limite finie de $(u_n)$ ne suffit pas pour la série : combien doit valoir cette limite ?' : 'L\'équivalent est juste. Quel est l\'exposant de $n$ ? Le comparer avec $1$.',
+gross: 'Le degré du dénominateur dépasse celui du numérateur : quelle est la limite de $u_n$ ?',
+fake: d === 0 ? 'Calculer la limite de $u_n$ : est-ce bien $0$ ? Et même un terme général qui tend vers $0$ ne suffirait pas.' : 'Un terme général qui tend vers $0$ ne suffit pas : la série de terme général $\\frac{1}{n}$ diverge.'
+}[k]]),
 'Cherche un équivalent simple de $u_n$ quand $n \\to +\\infty$.',
 '$\\sum \\frac{1}{n^{\\alpha}}$ converge si et seulement si $\\alpha > 1$ (et les séries à termes positifs équivalents ont même nature).',
 d === 0
@@ -99,7 +110,7 @@ return this.makeMcq('L2-SER', 1, 'Série télescopique simple',
 'Calculer la somme d\'une série télescopique',
 `Calculer $S = \\sum_{n=${p}}^{+\\infty} \\left(${term}\\right)$.`,
 `$S = ${this.frac(a, p + b)}$`,
-[this.frac(a, p + b + 1), String(a), this.frac(a, p + b - 1 || 1), '0', this.frac(-a, p + b)].map((x) => `$S = ${x}$`),
+[[this.frac(a, p + b + 1), 'C\'est le second terme de la première différence : il se simplifie avec la différence suivante.'], [String(a), 'Le numérateur est juste, mais à l\'indice de départ, le dénominateur n\'est pas égal à $1$.'], [this.frac(a, p + b - 1 || 1), 'L\'indice est décalé d\'une unité : que vaut le premier dénominateur pour l\'indice de départ de la somme ?'], ['0', 'Le terme général tend vers $0$, mais pas la somme : tous ses termes sont strictement positifs.'], [this.frac(-a, p + b), 'Tous les termes de la série sont strictement positifs : la somme ne peut pas être négative.']].map(([x, m]) => [`$S = ${x}$`, m]),
 `Les sommes partielles se simplifient : écris $S_N$ pour quelques valeurs de $N$.`,
 'Pour une série télescopique $\\sum (u_n - u_{n+1})$ avec $u_n \\to 0$, la somme vaut le premier terme $u_{n_0}$.',
 `Avec $u_n = \\frac{${a}}{n + ${b}}$ (qui tend vers $0$) : $S_N = \\sum_{n=${p}}^{N} (u_n - u_{n+1}) = u_{${p}} - u_{N+1} \\to u_{${p}}$, donc $S = ${this.frac(a, p + b)}$.`.replace(/n \+ 0/g, 'n')
@@ -116,7 +127,7 @@ return this.makeMcq('L2-SER', 1, 'Règle de d\'Alembert',
 'Calculer la limite du rapport $\\frac{u_{n+1}}{u_n}$',
 `Soit $u_n = ${this.pow('n', k)} \\left(${this.frac(c, d)}\\right)^n$. Calculer $\\ell = \\lim_{n \\to +\\infty} \\frac{u_{n+1}}{u_n}$.`,
 `$\\ell = ${L}$`,
-[this.frac(d, c), '1', '0', this.frac(c * (k + 1), d)].map((x) => `$\\ell = ${x}$`),
+[[this.frac(d, c), 'Le quotient est inversé : dans $\\frac{u_{n+1}}{u_n}$, c\'est le terme suivant qui est au numérateur.'], ['1', `C'est la limite du seul facteur polynomial $${k === 1 ? '\\frac{n + 1}{n}' : `\\left(\\frac{n + 1}{n}\\right)^${k}`}$ : le facteur géométrique a été oublié.`], ['0', 'On cherche la limite d\'un quotient, pas celle de $u_n$ : d\'un terme au suivant, par quoi le facteur géométrique est-il multiplié ?'], [this.frac(c * (k + 1), d), 'Quand $n$ devient grand, $\\frac{n + 1}{n}$ s\'approche de $1$ : une puissance de ce quotient ne fait pas apparaître un nouveau facteur.']].map(([x, m]) => [`$\\ell = ${x}$`, m]),
 `Écris $\\frac{u_{n+1}}{u_n}$ en séparant le facteur polynomial et le facteur géométrique.`,
 '$\\left(\\frac{n + 1}{n}\\right)^k \\to 1$ quand $n \\to +\\infty$.',
 `$\\frac{u_{n+1}}{u_n} = \\left(\\frac{n + 1}{n}\\right)^{${k}} \\times ${this.frac(c, d)} \\to ${L}$. Comme $\\ell ${c < d ? '< 1' : '> 1'}$, la série $\\sum u_n$ ${c < d ? 'converge' : 'diverge'} (règle de d'Alembert).`.replace('^{1}', '')
@@ -127,7 +138,7 @@ return this.makeMcq('L2-SER', 1, 'Règle de d\'Alembert',
 'Calculer la limite du rapport $\\frac{u_{n+1}}{u_n}$',
 `Soit $u_n = \\frac{${this.pow(String(c), 'n')}}{${k === 1 ? 'n!' : '(2n)!'}}$. Calculer $\\ell = \\lim_{n \\to +\\infty} \\frac{u_{n+1}}{u_n}$.`,
 '$\\ell = 0$',
-[String(c), '1', this.frac(1, c), this.frac(c, 2)].map((x) => `$\\ell = ${x}$`),
+[[String(c), 'C\'est le facteur apporté par la puissance. La factorielle du dénominateur change elle aussi d\'un terme au suivant.'], ['1', 'Une limite égale à $1$ demanderait que la puissance et la factorielle se compensent : simplifier d\'abord le quotient des factorielles.'], [this.frac(1, c), 'Le quotient des puissances est inversé, et la factorielle du dénominateur a été oubliée.'], [this.frac(c, 2), 'Le quotient des factorielles ne tend pas vers une constante non nulle : l\'écrire en fonction de $n$, puis faire tendre $n$ vers $+\\infty$.']].map(([x, m]) => [`$\\ell = ${x}$`, m]),
 `Simplifie $\\frac{${k === 1 ? '(n + 1)!' : '(2n + 2)!'}}{${k === 1 ? 'n!' : '(2n)!'}}$.`,
 'Le numérosur reste constant alors que le dénominateur tend vers $+\\infty$.'.replace('numérosur', 'numérateur'),
 `$\\frac{u_{n+1}}{u_n} = \\frac{${c}}{${k === 1 ? 'n + 1' : '(2n + 1)(2n + 2)'}} \\to 0 < 1$ : la série $\\sum u_n$ converge (règle de d'Alembert).`
@@ -141,7 +152,7 @@ return this._L23_mcq('L2-SER', 2, 'Série alternée : majoration du reste',
 'Appliquer le critère spécial des séries alternées',
 `Soit $S = \\sum_{n=0}^{+\\infty} \\frac{(-1)^n}{${den}${b === 0 ? ' + 1' : ''}}$ et $R_{${N}} = \\sum_{n=${N + 1}}^{+\\infty} \\frac{(-1)^n}{${den}${b === 0 ? ' + 1' : ''}}$ son reste d'ordre $${N}$. Donner le majorant de $|R_{${N}}|$ fourni par le critère spécial des séries alternées.`,
 `$|R_{${N}}| \\leq ${this.frac(1, nxt + (b === 0 ? 1 : 0))}$`,
-[this.frac(1, a * N + b + (b === 0 ? 1 : 0)), this.frac(1, a * (N + 2) + b + (b === 0 ? 1 : 0)), this.frac(1, N + 1), this.frac(2, nxt + (b === 0 ? 1 : 0))].map((x) => `$|R_{${N}}| \\leq ${x}$`),
+[[this.frac(1, a * N + b + (b === 0 ? 1 : 0)), 'C\'est la valeur absolue du dernier terme de la somme partielle : le reste commence au terme suivant.'], [this.frac(1, a * (N + 2) + b + (b === 0 ? 1 : 0)), 'C\'est la valeur absolue du deuxième terme du reste : le critère fait intervenir le premier terme négligé.'], [this.frac(1, N + 1), 'Ce dénominateur est l\'indice du premier terme négligé : il faut le remplacer dans l\'expression complète du terme général.'], [this.frac(2, nxt + (b === 0 ? 1 : 0)), 'Le facteur $2$ est de trop : les termes du reste se compensent en partie, un seul terme suffit à le majorer.']].map(([x, m]) => [`$|R_{${N}}| \\leq ${x}$`, m]),
 'La suite $\\left(\\frac{1}{an + b}\\right)$ est décroissante et tend vers $0$ : le critère spécial s\'applique.',
 'Le reste est majoré en valeur absolue par la valeur absolue de son premier terme.',
 `Le premier terme du reste est obtenu pour $n = ${N + 1}$ : $|R_{${N}}| \\leq \\frac{1}{${a === 1 ? '' : a + ' \\times '}${N + 1}${b === 0 ? ' + 1' : ` + ${b}`}} = ${this.frac(1, nxt + (b === 0 ? 1 : 0))}$, et $R_{${N}}$ est du signe de $(-1)^{${N + 1}}$.`,
@@ -186,7 +197,7 @@ return this.makeMcq('L2-SER', 3, 'Série alternée : rang garantissant une préc
 'Utiliser la majoration du reste d\'une série alternée',
 `Soit $S = \\sum_{n=0}^{+\\infty} \\frac{(-1)^n}{${this.poly([[a, 'n'], [b, '']])}}$ et $S_N$ sa somme partielle d'indice $N$. Quel est le plus petit entier $N$ pour lequel le critère spécial des séries alternées garantit $|S - S_N| \\leq ${this.frac(1, M)}$ ?`,
 `$N = ${N}$`,
-[N + 1, N - 1, M, Math.ceil(M / a)].filter((x) => x >= 0 && x !== N).map((x) => `$N = ${x}$`),
+[[N + 1, 'Cette valeur convient, mais ce n\'est pas la plus petite : le premier terme négligé est celui d\'indice $N + 1$, et non $N$.'], [N - 1, 'Pour cette valeur, le premier terme négligé est encore plus grand que la précision demandée.'], [M, 'C\'est l\'inverse de la précision : le dénominateur du premier terme négligé n\'est pas $N$ lui-même.'], [Math.ceil(M / a), 'La constante du dénominateur et le décalage d\'indice sont oubliés : le premier terme négligé est celui d\'indice $N + 1$.']].filter(([x]) => x >= 0 && x !== N).map(([x, m]) => [`$N = ${x}$`, m]),
 '$|S - S_N| = |R_N|$ est majoré par le premier terme négligé.',
 `Cherche le plus petit $N$ tel que $\\frac{1}{${this.poly([[a, '(N + 1)'], [b, '']])}} \\leq ${this.frac(1, M)}$.`,
 `$|R_N| \\leq \\frac{1}{${this.poly([[a, '(N + 1)'], [b, '']])}}$, qui est $\\leq ${this.frac(1, M)}$ si et seulement si $${this.poly([[a, '(N + 1)'], [b, '']])} \\geq ${M}$, soit $N \\geq ${this.frac(M - b, a)} - 1$. Le plus petit entier convenable est $N = ${N}$.`
@@ -271,7 +282,12 @@ const v = trig === 'cos' ? Math.floor(N / 2) + 1 : N % 2 === 1 ? N : N % 4 === 0
 const arg = r`\frac{${p === 1 ? '' : p}n\pi}{${q}}`;
 return ask(id, t, 'Nombre de valeurs d\'adhérence', 'Déterminer des valeurs d\'adhérence',
 r`Pour $n \geq 1$, soit $u_n = ${`\\${trig}`}\Big(${arg}\Big) ${b < 0 ? '-' : '+'} \frac{${Math.abs(b)}}{n}$. Combien la suite $(u_n)$ a-t-elle de valeurs d'adhérence ?`,
-`$${v}$`, [`$${N}$`, `$${v + 1}$`, `$${Math.max(1, v - 1)}$`, `$${q}$`, `$${2 * q}$`],
+`$${v}$`, [[`$${N}$`, r`C'est la période. Au cours d'une période, certaines valeurs sont prises plusieurs fois.`],
+[`$${q}$`, r`C'est le dénominateur de l'angle, et non le nombre de valeurs prises : cherchez la période, puis les symétries.`],
+[`$${2 * q}$`, r`Au bout de $${2 * q}$ termes, l'angle a fait un nombre entier de tours, mais certaines valeurs ont été prises plusieurs fois.`],
+['$1$', r`Une suite bornée qui a une seule valeur d'adhérence converge. Est-ce le cas de celle-ci ?`],
+[`$${v + 1}$`, r`Le terme $\frac{${Math.abs(b)}}{n}$ tend vers $0$ : il n'ajoute pas de valeur d'adhérence.`],
+[`$${Math.max(1, v - 1)}$`, r`Il manque une valeur : dressez la liste sur une période entière, sans oublier $0$, $1$ et $-1$ quand ils sont atteints.`]],
 r`Le second terme tend vers $0$ : il ne change pas les valeurs d'adhérence.`,
 r`La suite $${`\\${trig}`}\big(${arg}\big)$ est périodique, de période $${N}$ : comptez ses valeurs distinctes, sans oublier les symétries.`,
 r`La suite $v_n = ${`\\${trig}`}\big(${arg}\big)$ est périodique de période $${N}$, et $u_n - v_n \to 0$ : les valeurs d'adhérence de $(u_n)$ sont les valeurs prises par $(v_n)$. Quand $n$ varie, $${arg}$ parcourt, à $2\pi$ près, les angles $\frac{2k\pi}{${N}}$ pour $0 \leq k < ${N}$. ${trig === 'cos' ? r`Deux angles opposés ont le même cosinus, et ce sont les seules coïncidences` : r`Deux angles de somme $\pi$ ont le même sinus, et ce sont les seules coïncidences`} : il y a $${v}$ valeurs distinctes.`, v);
@@ -285,7 +301,10 @@ const v = rat(b * u1 - a * u0, b - a);
 const rel = U.poly([[U.frac(a + b, b), 'u_{n+1}'], [U.frac(-a, b), 'u_n']]);
 return ask(id, t, 'Limite d\'une récurrence linéaire d\'ordre deux', 'Étudier une suite récurrente',
 r`Soit $(u_n)$ définie par $u_0 = ${u0}$, $u_1 = ${u1}$ et $u_{n+2} = ${rel}$ pour tout $n \in \mathbb{N}$. Calculez la limite de $(u_n)$.`,
-`$${v.tex}$`, [`$${U.frac(b * u1 + a * u0, b + a || 1)}$`, `$${U.frac(u0 + u1, 2)}$`, `$${U.frac(b * u0 - a * u1, b - a)}$`, `$${u1}$`],
+`$${v.tex}$`, [[`$${U.frac(b * u1 + a * u0, b + a || 1)}$`, r`Reprenez le signe de la seconde racine caractéristique : le produit des deux racines vaut $${U.frac(a, b)}$.`],
+[`$${U.frac(b * u0 - a * u1, b - a)}$`, r`Vous avez échangé les rôles de $u_0$ et de $u_1$ dans la quantité $u_{n+1} - \lambda u_n$, où $\lambda$ est la seconde racine.`],
+[`$${U.frac(u0 + u1, 2)}$`, r`La limite n'est pas la moyenne des deux premiers termes : cherchez une quantité conservée par la récurrence.`],
+[`$${u1}$`, r`Calculez $u_2$ : la suite n'est pas constante à partir du rang $1$.`]],
 r`Écrivez l'équation caractéristique : l'une de ses racines est évidente.`,
 r`Les racines sont $1$ et $${U.frac(a, b)}$, donc $u_n = \alpha + \beta\big(${U.frac(a, b)}\big)^n$ : la limite est $\alpha$.`,
 r`Le polynôme caractéristique a pour racines $1$ et $${U.frac(a, b)}$, donc $u_n = \alpha + \beta\big(${U.frac(a, b)}\big)^n$ et $u_n \to \alpha$. La quantité $u_{n+1} ${a > 0 ? '-' : '+'} ${U.frac(Math.abs(a), b)}u_n$ est constante : elle vaut $${U.frac(b * u1 - a * u0, b)}$ pour $n = 0$ et tend vers $${U.frac(b - a, b)}\alpha$. Donc $\alpha = ${v.tex}$.`, v.input);
@@ -309,7 +328,10 @@ const v = rat(2 * a * d - a * a * b, 2);
 const ex = U.poly([[b, 'n'], [d, '']]);
 return ask(id, t, 'Développement asymptotique d\'une puissance', 'Obtenir un développement asymptotique',
 r`On écrit $\Big(1 ${a < 0 ? '-' : '+'} \dfrac{${Math.abs(a)}}{n}\Big)^{${ex}} = e^{${a * b}}\Big(1 + \dfrac cn + o\Big(\dfrac1n\Big)\Big)$ quand $n \to +\infty$. Calculez $c$.`,
-`$${v.tex}$`, [`$${U.frac(-a * a * b, 2)}$`, `$${U.frac(2 * a * d + a * a * b, 2)}$`, `$${a * d}$`, `$${U.frac(-v.n, v.d)}$`],
+`$${v.tex}$`, [[`$${U.frac(-a * a * b, 2)}$`, r`Le terme constant de l'exposant contribue lui aussi, multiplié par le terme en $\frac1n$ du logarithme.`],
+[`$${U.frac(2 * a * d + a * a * b, 2)}$`, r`Reprenez le signe du terme d'ordre $2$ dans le développement de $\ln(1 + u)$.`],
+[`$${a * d}$`, r`Le développement du logarithme doit aller jusqu'au terme en $\frac{1}{n^2}$, car on le multiplie ensuite par un terme en $n$.`],
+[`$${a * d - a * a * b}$`, r`Reprenez le coefficient de $u^2$ dans le développement de $\ln(1 + u)$ : est-ce bien $-1$ ?`]],
 r`Prenez le logarithme et développez-le jusqu'au terme en $\frac1n$ inclus.`,
 r`$\ln\big(1 ${a < 0 ? '-' : '+'} \frac{${Math.abs(a)}}{n}\big) = ${a < 0 ? '-' : ''}\frac{${Math.abs(a)}}{n} - \frac{${a * a}}{2n^2} + o\big(\frac{1}{n^2}\big)$ : multipliez par $${ex}$.`,
 r`Le logarithme vaut $(${ex})\Big(${a < 0 ? '-' : ''}\frac{${Math.abs(a)}}{n} - \frac{${a * a}}{2n^2} + o\big(\frac{1}{n^2}\big)\Big) = ${a * b} + \frac cn + o\big(\frac1n\big)$, avec $c = ${d} \times ${U.paren(a)} - ${b} \times \frac{${a * a}}{2} = ${v.tex}$. On prend l'exponentielle : $e^{c/n + o(1/n)} = 1 + \frac cn + o\big(\frac1n\big)$.`, v.input);
@@ -374,7 +396,9 @@ while (q === p) q = R(1, 7);
 const v = rat(4 * p, q);
 return ask(id, t, 'Série harmonique alternée réarrangée', 'Étudier une série semi-convergente',
 r`On réordonne la série $\displaystyle\sum_{n \geq 1}\frac{(-1)^{n-1}}{n}$ en prenant alternativement $${p}$ ${p > 1 ? 'termes positifs' : 'terme positif'}, puis $${q}$ ${q > 1 ? 'termes négatifs' : 'terme négatif'}, dans leur ordre naturel. La série obtenue converge et sa somme s'écrit $\dfrac12\ln a$. Calculez $a$.`,
-`$${v.tex}$`, [`$${U.frac(4 * q, p)}$`, `$${U.frac(2 * p, q)}$`, `$${U.frac(p, q)}$`, '$4$', `$${U.frac(16 * p, q)}$`],
+`$${v.tex}$`, [[`$${U.frac(4 * q, p)}$`, r`Prendre davantage de termes positifs par paquet doit augmenter la somme : votre résultat varie-t-il dans ce sens ?`],
+['$4$', r`Cela donne $\ln 2$, la somme dans l'ordre habituel. Une série semi-convergente peut changer de somme quand on la réordonne.`],
+...[[2 * p, q], [p, q], [16 * p, q]].map(([x, y]) => [`$${U.frac(x, y)}$`, r`Contrôlez votre formule quand il y a autant de termes positifs que de négatifs par paquet : on doit retrouver $\ln 2$.`])],
 r`Exprimez la somme des $${p + q}N$ premiers termes avec $H_n = \sum_{k=1}^n\frac1k$.`,
 r`$\sum_{k=1}^m\frac{1}{2k-1} = H_{2m} - \frac12H_m$ et $H_n = \ln n + \gamma + o(1)$.`,
 r`La somme des $${p + q}N$ premiers termes est $H_{${2 * p}N} - \frac12H_{${p === 1 ? '' : p}N} - \frac12H_{${q === 1 ? '' : q}N}$, qui tend vers $\ln ${2 * p} - \frac12\ln ${p} - \frac12\ln ${q} = \frac12\ln\frac{${2 * p}^2}{${p} \times ${q}}$. Donc $a = ${v.tex}$. Le terme général tend vers $0$, donc toute la suite des sommes partielles a cette limite.`, v.input);
@@ -409,17 +433,20 @@ const SKIPPED = {};
 const VOUS_SURS = {
 fais: 'faites', refais: 'refaites', écris: 'écrivez', réécris: 'réécrivez', décris: 'décrivez', résous: 'résolvez', construis: 'construisez',
 reconnais: 'reconnaissez', soustrais: 'soustrayez', choisis: 'choisissez', descends: 'descendez', déduis: 'déduisez', réduis: 'réduisez',
-prends: 'prenez', mets: 'mettez', lis: 'lisez', retiens: 'retenez', dois: 'devez', peux: 'pouvez', obtiens: 'obtenez', tu: 'vous'
+prends: 'prenez', mets: 'mettez', lis: 'lisez', retiens: 'retenez', dois: 'devez', peux: 'pouvez', obtiens: 'obtenez', tu: 'vous',
+reprends: 'reprenez', relis: 'relisez', pars: 'partez', comprends: 'comprenez', vois: 'voyez', sais: 'savez', viens: 'venez', perds: 'perdez', remets: 'remettez', as: 'avez',
+ta: 'votre', ton: 'votre', tes: 'vos', toi: 'vous'
 };
 const VOUS_VERBES = Object.assign({
 essaie: 'essayez', complète: 'complétez', intègre: 'intégrez', procède: 'procédez', considère: 'considérez', sépare: 'séparez', repère: 'repérez'
 }, ...('calcule cherche commence développe utilise remplace décompose pose compte factorise divise multiplie identifie passe compare annule isole diagonalise '
 + 'étudie majore minore applique compose pense note exploite vérifie change élimine ajoute reporte trigonalise dérive additionne dresse teste regroupe '
-+ 'détermine traite regarde contrôle montre relie recommence oublie trouve simplifie').split(' ').map((v) => ({ [v]: `${v}z` })));
++ 'détermine traite regarde contrôle montre relie recommence oublie trouve simplifie recalcule recopie place garde évalue dessine trace résume rappelle distingue raisonne normalise').split(' ').map((v) => ({ [v]: `${v}z` })));
 const SUJETS = new Set('on il elle ils elles qui je nous vous ce cela ça'.split(' '));
 function vouvoyer(text) {
 const kept = [];
-const s = String(text).replace(/-tu(?!\p{L})/gu, '-vous').replace(/(^|[^\p{L}])as-vous/gu, '$1avez-vous').replace(/```[\s\S]*?```|`[^`\n]+`|\$\$[\s\S]+?\$\$|\$[^$]+?\$|<[^>]+>/g, (m) => `\uE000${kept.push(m) - 1}\uE001`);
+const s = String(text).replace(/-tu(?!\p{L})/gu, '-vous').replace(/(^|[^\p{L}])(as|es|\p{L}+es)-vous/giu, (m, a, v) => `${a}${/^as$/i.test(v) ? (v[0] === 'A' ? 'Avez' : 'avez') : /^es$/i.test(v) ? 'êtes' : v.replace(/es$/, 'ez')}-vous`)
+.replace(/(^|[^\p{L}])(tu (?:(?:ne|le|la|les|l'|n'|y|en) ?)*)(\p{L}+)es(?!\p{L})/giu, '$1$2$3ez').replace(/```[\s\S]*?```|`[^`\n]+`|\$\$[\s\S]+?\$\$|\$[^$]+?\$|<[^>]+>/g, (m) => `\uE000${kept.push(m) - 1}\uE001`);
 let start = true, link = 0, imperative = false, subject = false;
 const out = s.replace(/[\p{L}]+|\uE000\d+\uE001|[^\p{L}\uE000]+/gu, (tok) => {
 if (!/^\p{L}/u.test(tok)) {
@@ -451,6 +478,7 @@ const notation = NOTATIONS[chapterId];
 if (notation) {
 const conv = (x) => (typeof x === 'string' ? x.replace(/\$[^$]+\$/g, notation) : Array.isArray(x) ? x.map(conv) : x);
 ['statement', 'hint1', 'hint2', 'solution', 'answer', 'options', 'explanations'].forEach((k) => { if (q[k]) q[k] = conv(q[k]); });
+if (q.fautes) q.fautes = q.fautes.map((x) => ({ ...x, a: conv(x.a), m: conv(x.m) }));
 }
 ['statement', 'hint1', 'hint2', 'solution'].forEach((k) => {
 if (typeof q[k] !== 'string') return;
@@ -459,6 +487,7 @@ if (chapterId === 'agreg-08') {
 q[k] = q[k].replace(/\\,\{\}\^\{t\}\s*u/g, '\\,u^{\\mathsf T}').replace(/(signature[^.]{0,20}\(\d), (\d\))/gi, '$1 ; $2');
 }
 });
+if (q.fautes) q.fautes = q.fautes.map((x) => ({ ...x, m: vouvoyer(x.m) }));
 return q;
 }
 const STATIC_SHARE = { 1: 0.35, 2: 0.35, 3: 0.45, 4: 0.6 };
@@ -493,4 +522,4 @@ return api._agregGenerate(id, tier);
 });
 Object.assign(window.MathsGenerators, api);
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["agreg-10"] = "7a67ca";
+(window.MathsChapitres = window.MathsChapitres || {})["agreg-10"] = "a050aa";

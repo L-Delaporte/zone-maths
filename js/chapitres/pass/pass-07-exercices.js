@@ -77,7 +77,10 @@ const fo = rd(k / nn);
 const [lab, ref] = pick([['ont présenté un effet indésirable', 'la fréquence habituelle de cet effet'], ['sont guéris à un mois', 'le taux de guérison habituel'], ['sont porteurs du germe', 'la prévalence de référence']]);
 return Q(id, t, 'Test sur une proportion', 'Calculer la statistique d\'un test de comparaison d\'une proportion à une référence',
 `Sur $${NB(nn)}$ patients, $${NB(k)}$ ${lab}. On teste $H_0 : p = ${D(p0)}$, où $${D(p0)}$ est ${ref}. Calculer $Z = \\dfrac{f - p_0}{\\sqrt{p_0(1 - p_0)/n}}$.`,
-`$${D(zz)}$`, distinct(zz, [-zz, rd((fo - p0) / Math.sqrt(fo * (1 - fo) / nn), 2), rd((fo - p0) / Math.sqrt(p0 * (1 - p0)), 3)]).map((v) => `$${D(v)}$`),
+`$${D(zz)}$`, dits(zz, [[-zz, 'Le signe est inversé : quelle valeur retranche-t-on à l\'autre dans la formule ? La valeur observée est-elle au-dessus ou au-dessous de la référence ?'],
+[rd((fo - p0) / Math.sqrt(fo * (1 - fo) / nn), 2), 'L\'erreur standard a été calculée avec la fréquence observée $f$. Quelle proportion suppose-t-on vraie sous $H_0$ ?'],
+[rd((fo - p0) / Math.sqrt(p0 * (1 - p0)), 3), 'L\'effectif $n$ a été oublié sous la racine carrée.'],
+[rd((fo - p0) * nn / Math.sqrt(p0 * (1 - p0)), 2), 'On a divisé par $n$ en dehors de la racine carrée, au lieu de le garder dessous.']]),
 'Calculer la fréquence observée $f = \\dfrac{k}{n}$, puis l\'erreur standard sous $H_0$, calculée avec $p_0$ et non avec $f$.',
 `$f = \\dfrac{${NB(k)}}{${NB(nn)}} = ${D(fo)}$ et $\\sqrt{\\dfrac{${D(p0)} \\times ${D(rd(1 - p0))}}{${NB(nn)}}} = ${D(es)}$.`,
 `$f = ${D(fo)}$, $ES = ${D(es)}$, donc $Z = \\dfrac{${D(fo)} - ${D(p0)}}{${D(es)}} = ${D(zz)}$. Conditions : $np_0 = ${D(rd(nn * p0))}$ et $n(1 - p_0) = ${D(rd(nn * (1 - p0)))}$ sont au moins égaux à $5$.`, inp(zz));
@@ -89,7 +92,9 @@ const mu0 = pick([115, 120, 125, 130, 135, 140]);
 const hw = rd(1.96 * ess, 4), ans = rd(mu0 + (up ? hw : -hw), 4);
 return Q(id, t, 'Seuil de rejet', 'Déterminer la région de rejet d\'un test bilatéral sur une moyenne',
 `On teste $H_0 : \\mu = ${mu0}$ (pression artérielle systolique, en mmHg) sur un échantillon de $${ns}$ patients, l'écart type étant supposé connu, $\\sigma = ${ss}$, au risque $5\\,\\%$ en bilatéral. On rejette $H_0$ lorsque $|Z| > 1{,}96$, avec $Z = \\dfrac{\\bar x - \\mu_0}{\\sigma / \\sqrt n}$. À partir de quelle valeur de $\\bar x$, ${up ? 'au-dessus' : 'au-dessous'} de $${mu0}$, rejette-t-on $H_0$ ?`,
-`$${D(ans)}$`, distinct(ans, [rd(mu0 + (up ? 1 : -1) * 1.96 * ss, 4), rd(mu0 + (up ? 1 : -1) * ess, 4), rd(mu0 + (up ? 1 : -1) * 1.96 * ss / ns, 4)]).map((v) => `$${D(v)}$`),
+`$${D(ans)}$`, dits(ans, [[rd(mu0 + (up ? 1 : -1) * 1.96 * ss, 4), 'L\'écart type $\\sigma$ a été utilisé tel quel. Or la moyenne d\'un échantillon varie moins que les valeurs individuelles.'],
+[rd(mu0 + (up ? 1 : -1) * ess, 4), 'Cette valeur n\'est qu\'à une erreur standard de $\\mu_0$ : on y trouve $|Z| = 1$. Où se trouve la limite de rejet ?'],
+[rd(mu0 + (up ? 1 : -1) * 1.96 * ss / ns, 4), 'L\'écart type a été divisé par $n$, et non par $\\sqrt n$ : cette limite est trop proche de $\\mu_0$.']]),
 `La limite de rejet correspond à $Z = ${up ? '' : '-'}1{,}96$ : $\\bar x = \\mu_0 ${up ? '+' : '-'} 1{,}96\\,\\dfrac{\\sigma}{\\sqrt n}$.`,
 `$\\dfrac{\\sigma}{\\sqrt n} = \\dfrac{${ss}}{${Math.sqrt(ns)}} = ${D(ess)}$.`,
 `$\\dfrac{\\sigma}{\\sqrt n} = ${D(ess)}$ et $1{,}96 \\times ${D(ess)} = ${D(hw)}$, donc on rejette $H_0$ dès que $\\bar x ${up ? '>' : '<'} ${mu0} ${up ? '+' : '-'} ${D(hw)} = ${D(ans)}$ mmHg.`, inp(ans), 'Saisir le nombre seul, en mmHg.');
@@ -97,7 +102,9 @@ return Q(id, t, 'Seuil de rejet', 'Déterminer la région de rejet d\'un test bi
 if (t <= 2 || Math.random() < 0.5) {
 return Q(id, t, 'Statistique de test', 'Calculer la statistique d\'un test de comparaison d\'une moyenne à une norme',
 `Sur $${n}$ patients, la pression artérielle systolique moyenne vaut $\\bar x = ${D(xb)}$ mmHg. On teste $H_0 : \\mu = ${mu0}$, l'écart type étant supposé connu, $\\sigma = ${s}$. Calculer $Z = \\dfrac{\\bar x - \\mu_0}{\\sigma / \\sqrt n}$.`,
-`$${D(z)}$`, [`$${D(-z)}$`, `$${D((xb - mu0) / s, 3)}$`, `$${D((xb - mu0) / (s / n), 3)}$`],
+`$${D(z)}$`, [[`$${D(-z)}$`, 'Le signe est inversé : quelle valeur retranche-t-on à l\'autre dans la formule ? La valeur observée est-elle au-dessus ou au-dessous de la référence ?'],
+[`$${D((xb - mu0) / s, 3)}$`, 'L\'écart a été divisé par l\'écart type $\\sigma$. Par quoi divise-t-on quand il s\'agit d\'une moyenne de $n$ valeurs ?'],
+[`$${D((xb - mu0) / (s / n), 3)}$`, 'Au dénominateur, $\\sigma$ a été divisé par $n$, et non par $\\sqrt n$.']],
 'Calculer d\'abord l\'erreur standard de la moyenne $\\sigma / \\sqrt n$, puis diviser l\'écart $\\bar x - \\mu_0$ par cette erreur standard.',
 `$\\dfrac{\\sigma}{\\sqrt n} = \\dfrac{${s}}{\\sqrt{${n}}} = \\dfrac{${s}}{${Math.sqrt(n)}} = ${D(se, 4)}$.`,
 `$\\dfrac{\\sigma}{\\sqrt n} = ${D(se, 4)}$ et $\\bar x - \\mu_0 = ${D(xb)} - ${mu0} = ${D(rd(xb - mu0))}$, donc $Z = \\dfrac{${D(rd(xb - mu0))}}{${D(se, 4)}} = ${D(z)}$.`, inp(z));
@@ -122,7 +129,8 @@ return q3;
 }
 });
 const NB = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\\,');
-const distinct = (ans, list) => list.filter((v, i) => Number.isFinite(v) && Math.abs(v - ans) > 1e-9 && list.findIndex((w) => Math.abs(w - v) < 1e-9) === i);
+const dits = (ans, paires, ecrire = D) => paires.filter(([v], i) => Number.isFinite(v) && Math.abs(v - ans) > 1e-9 && paires.findIndex(([w]) => Math.abs(w - v) < 1e-9) === i)
+.slice(0, 3).map(([v, m]) => [`$${ecrire(v)}$`, m]);
 const THEMES = {};
 const LYC_EXCLUDE = {};
 const LYC_ONLY = {};
@@ -435,4 +443,4 @@ return tire(tier, { 1: [manqueEffet, fauxAttendus, ddlTable, caseAttendue], 2: [
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["pass-07"] = "ce0cfe";
+(window.MathsChapitres = window.MathsChapitres || {})["pass-07"] = "b33a1a";

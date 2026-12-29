@@ -844,6 +844,29 @@ Montrons $\Phi_n \in \mathbb{Z}[X]$ par récurrence forte. $\Phi_1 = X - 1$. Pou
   ];
 
   (window.MATHS_COURSES = window.MATHS_COURSES || {})[id] = COURSE;
+  // ----- Explication de chaque choix faux, dans l'ordre des options (la première est la bonne) -----
+  const POURQUOI = {
+    3: [
+      r`En degré $4$, l'absence de racine rationnelle ne suffit pas : écrivez $X^4 + 4 = (X^2 + 2)^2 - (2X)^2$.`,
+      r`Calculez la valeur de ce polynôme en $1$ : que peut-on en déduire ?`,
+      r`En degré $4$, l'absence de racine rationnelle ne suffit pas : écrivez $X^4 + X^2 + 1 = (X^2 + 1)^2 - X^2$.`
+    ],
+    8: [
+      r`Comme $P$ est unitaire, une racine rationnelle serait entière, et donnerait une racine modulo $3$. Est-ce compatible avec la seconde réduction ?`,
+      r`Deux facteurs unitaires de degré $2$ garderaient ce degré modulo $2$. Est-ce compatible avec la première réduction ?`,
+      r`Chaque réduction limite les degrés possibles des facteurs de $P$ : comparez les deux listes.`
+    ],
+    12: [
+      r`$X^n - 1$ est divisible par $X - 1$ : est-il irréductible quand $n \geq 2$ ?`,
+      r`Le produit des racines vaut $\pm P(0)$, qui est un entier non nul. Est-ce possible si tous les modules sont strictement inférieurs à $1$ ?`,
+      r`Les coefficients sont, au signe près, les fonctions symétriques élémentaires de racines de module au plus $1$ : à degré fixé, ils sont bornés.`
+    ]
+  };
+  EXERCISES.forEach((e) => {
+    const m = POURQUOI[+e.id.slice(id.length + 1)];
+    if (m) e.explanations = ['', ...m];
+  });
+
   (window.MATHS_EXERCISES = window.MATHS_EXERCISES || {})[id] = EXERCISES;
   (window.MATHS_DS_BANK = window.MATHS_DS_BANK || {})[id] = DS;
 })();

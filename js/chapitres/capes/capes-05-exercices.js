@@ -172,7 +172,7 @@ const b = pick(banque);
 return qcm({
 title: 'Hypothèse manquante', skill: 'Énoncer les hypothèses exactes d\'un théorème',
 statement: `**On sait :** ${b.s}\n\n**On voudrait conclure :** ${b.c}\n\n**Quelle hypothèse suffit-il d'ajouter pour pouvoir conclure ?**`,
-options: b.h, hint1: indice, hint2: indice2, solution: `L'hypothèse à ajouter est : ${b.h[0]}\n\n${b.p}`
+options: b.h, explanations: b.f && ['', ...b.f], hint1: indice, hint2: indice2, solution: `L'hypothèse à ajouter est : ${b.h[0]}\n\n${b.p}`
 });
 };
 const critique = (o) => exo(Object.assign({
@@ -381,12 +381,32 @@ juste: juste === true ? { demande: r`**Donner les coordonnées exactes de $p(x)$
 const eucRectifier = () => eucCritique(true);
 const eucManque = () => manque([
 { s: r`$(u_1, \ldots, u_p)$ est une famille orthogonale d'un espace préhilbertien.`, c: 'Cette famille est libre.', h: [r`Aucun des vecteurs $u_i$ n'est nul.`, r`Les vecteurs $u_i$ sont deux à deux distincts.`, r`$p$ est inférieur à la dimension de l'espace.`, r`La somme des $u_i$ n'est pas nulle.`],
+f: [
+r`La famille $(0, u)$, avec $u \neq 0$, est orthogonale et formée de vecteurs distincts : est-elle libre ?`,
+r`Dans un espace de dimension $3$, la famille $(0, u)$ a moins de $3$ vecteurs et elle est orthogonale : est-elle libre ?`,
+r`La famille $(0, u)$, avec $u \neq 0$, est orthogonale et de somme $u \neq 0$ : est-elle libre ?`
+],
 p: r`La famille $(0, u)$ avec $u \neq 0$ est orthogonale, formée de vecteurs distincts, de somme non nulle, et elle est liée.` },
 { s: r`$F$ est un sous-espace vectoriel d'un espace préhilbertien $E$, de dimension quelconque.`, c: r`$E = F \oplus F^\perp$.`, h: [r`$F$ est de dimension finie.`, r`$F$ est différent de $\{0\}$ et de $E$.`, r`$E$ n'est pas de dimension finie.`, r`$F^\perp$ est différent de $\{0\}$.`],
+f: [
+r`Dans l'espace des fonctions continues sur $[0 ; 1]$, le sous-espace des fonctions nulles en $0$ n'est ni $\{0\}$ ni $E$, et son orthogonal est réduit à $0$.`,
+r`C'est au contraire quand $E$ n'est pas de dimension finie que le résultat peut tomber en défaut : la somme $F + F^\perp$ peut être plus petite que $E$.`,
+r`Même si $F^\perp$ n'est pas nul, il peut être trop petit pour compléter $F$. Que faut-il pour projeter tout vecteur sur $F$ ?`
+],
 p: r`Avec une base orthonormée finie de $F$, on construit le projeté orthogonal, donc la décomposition. En dimension infinie, $F$ et $F^\perp$ sont toujours en somme directe, mais leur somme peut être différente de $E$.` },
 { s: r`$A \in \mathcal{M}_2(\mathbb{R})$ vérifie $A^{\top}A = I$.`, c: r`$A$ est la matrice d'une rotation dans toute base orthonormée directe.`, h: [r`$\det A = 1$.`, r`$\det A \neq 0$.`, r`$A$ est inversible et $A^{-1} = A^{\top}$.`, r`$A$ est symétrique.`],
+f: [
+r`C'est déjà vrai : $A^{\top}A = I$ donne $(\det A)^2 = 1$. Une réflexion vérifie aussi cette condition.`,
+r`C'est une autre écriture de $A^{\top}A = I$ : elle est vraie aussi pour une réflexion.`,
+r`La matrice $\begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix}$ est orthogonale et symétrique : quelle transformation représente-t-elle ?`
+],
 p: r`$A^{\top}A = I$ donne déjà $\det A = \pm 1$ et $A^{-1} = A^{\top}$ : ces conditions n'apportent rien. Une réflexion les vérifie, avec $\det A = -1$.` },
 { s: r`$\varphi$ est une forme bilinéaire symétrique sur $E$, avec $\varphi(x, x) \ge 0$ pour tout $x$.`, c: r`$\varphi$ est un produit scalaire.`, h: [r`$\varphi(x, x) = 0$ seulement si $x = 0$.`, r`$\varphi(0, 0) = 0$.`, r`$\varphi(x, y) = \varphi(y, x)$ pour tous $x$ et $y$.`, r`$\varphi$ n'est pas la forme nulle.`],
+f: [
+r`C'est vrai pour toute forme bilinéaire : cela n'apporte rien. Que se passe-t-il si $\varphi(x, x) = 0$ avec $x \neq 0$ ?`,
+r`C'est la symétrie, déjà donnée dans l'énoncé. Quelle propriété d'un produit scalaire manque encore ?`,
+r`Sur $\mathbb{R}^2$, $\varphi(x, y) = x_1y_1$ n'est pas nulle, mais $\varphi(e_2, e_2) = 0$ avec $e_2 = (0 ; 1)$.`
+],
 p: r`Sur $\mathbb{R}^2$, $\varphi(x, y) = x_1y_1$ est bilinéaire, symétrique, positive et non nulle, mais $\varphi(e_2, e_2) = 0$ avec $e_2 = (0 ; 1)$.` }
 ], 'Certaines propositions se déduisent déjà de ce qu\'on sait : elles n\'apportent rien.', 'Pour les autres, chercher un cas où le vecteur nul ou une réflexion fait échouer la conclusion.');
 const eucJuger = (n) => juger({
@@ -429,4 +449,4 @@ return tire(tier, {
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["capes-05"] = "7dd8b0";
+(window.MathsChapitres = window.MathsChapitres || {})["capes-05"] = "4a2ea8";

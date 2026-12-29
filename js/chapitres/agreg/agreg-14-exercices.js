@@ -44,24 +44,24 @@ let sol;
 if (fam === 0) {
 f = `${ax}e^{-nx}`;
 ans = `\\frac{${a}}{ne}`;
-wrong = [`\\frac{${a}}{n}`, `\\frac{${a}}{e}`, `\\frac{${a === 1 ? '' : a}e}{n}`, `\\frac{${a}}{2n}`];
+wrong = [[`\\frac{${a}}{n}`, 'Le maximum est bien cherché en $x = \\frac{1}{n}$, mais que vaut $e^{-nx}$ en ce point ?'], [`\\frac{${a}}{e}`, `L'exponentielle est juste, mais le facteur $${ax}$ dépend aussi du point où le maximum est atteint, donc de $n$.`], [`\\frac{${a === 1 ? '' : a}e}{n}`, 'Au point où le maximum est atteint, l\'exposant de $e$ est négatif : relire $e^{-nx}$.'], [`\\frac{${a}}{2n}`, 'D\'où vient le facteur $\\frac{1}{2}$ ? Calculer $e^{-nx}$ au point où la dérivée s\'annule.']];
 sol = `$f_n'(x) = ${a === 1 ? '' : a}(1 - nx)e^{-nx}$ s'annule en $x = \\frac{1}{n}$ (maximum). Donc $\\|f_n\\|_\\infty = f_n\\left(\\frac{1}{n}\\right) = \\frac{${a}}{ne} \\to 0$ : convergence uniforme vers $0$ sur $[0 ; +\\infty[$.`;
 } else if (fam === 1) {
 f = `\\frac{${ax}}{1 + n^2x^2}`;
 ans = a % 2 === 0 ? (a === 2 ? '\\frac{1}{n}' : `\\frac{${a / 2}}{n}`) : `\\frac{${a}}{2n}`;
-wrong = [a === 1 ? '\\frac{1}{n}' : `\\frac{${a}}{n}`, `\\frac{${a}}{n^2}`, this.frac(a, 2), a % 2 === 0 ? `\\frac{${a / 2}}{n^2}` : `\\frac{${a}}{2n^2}`];
+wrong = [[a === 1 ? '\\frac{1}{n}' : `\\frac{${a}}{n}`, 'Le numérateur est juste au point où le maximum est atteint, mais le dénominateur $1 + n^2x^2$ n\'y vaut pas $1$.'], [`\\frac{${a}}{n^2}`, 'La dérivée s\'annule quand $n^2x^2 = 1$ : en tirer $x$, puis le reporter au numérateur et au dénominateur.'], [this.frac(a, 2), `Le dénominateur est juste au point où le maximum est atteint, mais le numérateur $${ax}$ y dépend encore de $n$.`], [a % 2 === 0 ? `\\frac{${a / 2}}{n^2}` : `\\frac{${a}}{2n^2}`, 'Le dénominateur est juste, mais la dérivée s\'annule quand $n^2x^2 = 1$ : que vaut alors $x$, et non $x^2$ ?']];
 sol = `$f_n$ est maximale en $x = \\frac{1}{n}$ (car $1 + n^2x^2 \\ge 2nx$, égalité en $x = \\frac{1}{n}$). Donc $\\|f_n\\|_\\infty = f_n\\left(\\frac{1}{n}\\right) = ${ans} \\to 0$ : convergence uniforme vers $0$.`;
 } else {
 f = `\\frac{${a === 1 ? '' : a}nx}{1 + n^2x^2}`;
 ans = this.frac(a, 2);
-wrong = [`\\frac{${a}}{2n}`, String(a), '0', `\\frac{${a}}{n}`];
+wrong = [[`\\frac{${a}}{2n}`, `Au point où le maximum est atteint, on a $nx = 1$ : le numérateur $${a === 1 ? '' : a}nx$ dépend-il encore de $n$ ?`], [String(a), 'Le numérateur est juste au point où le maximum est atteint, mais le dénominateur $1 + n^2x^2$ n\'y vaut pas $1$.'], ['0', 'C\'est la limite de $f_n(x)$ à $x$ fixé. Ici $n$ est fixé, et c\'est $x$ qui varie : $f_n$ n\'est pas nulle.'], [`\\frac{${a}}{n}`, `Au point où le maximum est atteint, on a $nx = 1$ : reporter cette égalité au numérateur et au dénominateur.`]];
 sol = `Le maximum est atteint en $x = \\frac{1}{n}$ et vaut $${ans}$, indépendant de $n$. La suite converge simplement vers $0$ mais pas uniformément sur $[0 ; +\\infty[$.`;
 }
 return this.makeMcq(C, 2, 'Norme uniforme et convergence uniforme',
 'Calculer $\\|f_n\\|_\\infty$ par étude de fonction',
 `On pose $f_n(x) = ${f}$ pour $x \\in [0 ; +\\infty[$. Que vaut $\\|f_n\\|_\\infty = \\sup_{x \\geq 0} |f_n(x)|$ ?`,
 `$\\|f_n\\|_\\infty = ${ans}$`,
-wrong.map((w) => `$\\|f_n\\|_\\infty = ${w}$`),
+wrong.map(([w, m]) => [`$\\|f_n\\|_\\infty = ${w}$`, m]),
 'Étudie les variations de $f_n$ sur $[0 ; +\\infty[$.',
 'Le maximum est atteint en un point qui dépend de $n$.',
 sol);
@@ -81,7 +81,7 @@ return this.makeMcq(C, 3, 'Convergence normale d\'une série de fonctions',
 'Calculer $\\|f_n\\|_\\infty$ et comparer à une série de Riemann',
 `On considère la série de fonctions $\\sum_{n \\geq 1} f_n$ avec $f_n(x) = ${f}$ sur $\\mathbb{R}$ (ici $\\alpha = ${atex}$). Quelle affirmation est exacte ?`,
 `$\\|f_n\\|_\\infty = ${sup}$ et ${ok ? yes : no}`,
-[`$\\|f_n\\|_\\infty = ${sup}$ et ${ok ? no : yes}`, `$\\|f_n\\|_\\infty = ${wsup}$ et ${ok ? no : yes}`, `$\\|f_n\\|_\\infty = ${wsup}$ et ${ok ? yes : no}`],
+[[`$\\|f_n\\|_\\infty = ${sup}$ et ${ok ? no : yes}`, 'La norme est juste. Reste à comparer l\'exposant de $n$ à $1$ : la série de Riemann obtenue converge-t-elle ?'], [`$\\|f_n\\|_\\infty = ${wsup}$ et ${ok ? no : yes}`, `La norme et la conclusion sont à revoir : ${['que vaut $\\cos(nx)$ en $x = 0$', 'pour quel $x$ le dénominateur est-il le plus petit', 'quel est le maximum de $\\frac{x}{1 + x^2}$'][fam]} ? Comparer ensuite l'exposant de $n$ à $1$.`], [`$\\|f_n\\|_\\infty = ${wsup}$ et ${ok ? yes : no}`, `La conclusion est juste, car un facteur constant ne change pas la nature de la série. Pour la norme : ${['que vaut $\\cos(nx)$ en $x = 0$', 'pour quel $x$ le dénominateur est-il le plus petit', 'quel est le maximum de $\\frac{x}{1 + x^2}$'][fam]} ?`]],
 'La convergence normale signifie que $\\sum \\|f_n\\|_\\infty$ converge.',
 '$\\sum \\frac{1}{n^\\alpha}$ converge si et seulement si $\\alpha > 1$ (Riemann).',
 `${['$|\\cos(nx)| \\le 1$ avec égalité en $x = 0$', '$n^\\alpha + x^2 \\ge n^\\alpha$ avec égalité en $x = 0$', '$\\frac{|x|}{1 + x^2} \\le \\frac{1}{2}$ avec égalité en $x = 1$'][fam]}, donc $\\|f_n\\|_\\infty = ${sup}$. Avec $\\alpha = ${atex}$, la série de Riemann $\\sum \\|f_n\\|_\\infty$ ${ok ? 'converge' : 'diverge'} : ${ok ? yes : no}.`);
@@ -97,14 +97,14 @@ const Eabs = this.pow('e', cb);
 const divc = (u) => (c === 1 ? u : `\\frac{${u}}{${c}}`), mulc = (u) => (c === 1 ? u : `${c}(${u})`);
 const ans = plus ? divc(`${E} - 1`) : divc(`1 - ${E}`);
 const wrong = (plus
-? [`${Eabs} - 1`, divc(Eabs), Eabs, '+\\infty', String(b), mulc(`${Eabs} - 1`)]
-: [`1 - ${E}`, divc(E), '0', String(b), mulc(`1 - ${E}`), divc(`${Eabs} - 1`)])
-.filter((w, i, arr) => w !== ans && arr.indexOf(w) === i);
+? [[`${Eabs} - 1`, `Une primitive de $e^{${cx}}$ s'obtient en divisant par le coefficient de $x$ : cette division manque.`], [divc(Eabs), 'La primitive doit être prise aux deux bornes : que vaut-elle en $x = 0$ ?'], [Eabs, `C'est la valeur de la fonction limite en $x = ${b}$ : elle n'a pas été intégrée.`], ['+\\infty', `À $x$ fixé, $1 + \\frac{${cx}}{n}$ tend vers $1$ quand $n \\to +\\infty$ : la puissance $n$-ième a une limite finie, à calculer avec le logarithme.`], [String(b), `Ici, la fonction limite a été prise égale à $1$. Mais $1^{\\infty}$ est une forme indéterminée : passer par le logarithme.`], [mulc(`${Eabs} - 1`), `Pour une primitive de $e^{${cx}}$, on divise par le coefficient de $x$, on ne multiplie pas.`]]
+: [[`1 - ${E}`, `Une primitive de $e^{-${cx}}$ s'obtient en divisant par le coefficient de $x$ : cette division manque.`], [divc(E), 'La primitive doit être prise aux deux bornes, avec son signe : que vaut-elle en $x = 0$ ?'], ['0', `À $x$ fixé, $1 - \\frac{${cx}}{n}$ tend vers $1$ : sa puissance $n$-ième ne tend pas vers $0$. Passer par le logarithme.`], [String(b), `Ici, la fonction limite a été prise égale à $1$. Mais $1^{\\infty}$ est une forme indéterminée : passer par le logarithme.`], [mulc(`1 - ${E}`), `Pour une primitive de $e^{-${cx}}$, on divise par le coefficient de $x$, on ne multiplie pas.`], [divc(`${Eabs} - 1`), `C'est l'intégrale de $e^{${cx}}$ : contrôler le signe de l'exposant dans la fonction limite.`]])
+.filter(([w], i, arr) => w !== ans && arr.findIndex(([u]) => u === w) === i);
 return this.makeMcq(C, 4, 'Interversion limite-intégrale par convergence uniforme',
 'Justifier la convergence uniforme sur un segment puis intervertir',
 `Calculer $L = \\lim\\limits_{n \\to +\\infty} \\int_0^{${b}} ${integrand} \\, dx$.`,
 `$L = ${ans}$`,
-wrong.map((w) => `$L = ${w}$`),
+wrong.map(([w, m]) => [`$L = ${w}$`, m]),
 `Pour $x$ fixé, $${integrand} \\to e^{${plus ? '' : '-'}${cx}}$.`,
 `La convergence est uniforme sur le segment $[0 ; ${b}]$, ce qui permet d'intervertir limite et intégrale.`,
 `Sur $[0 ; ${b}]$, $${integrand}$ converge uniformément vers $e^{${plus ? '' : '-'}${cx}}$ (développement de $n\\ln(1 ${plus ? '+' : '-'} u/n)$ uniforme pour $u$ borné). Donc la limite vaut $\\int_0^{${b}} e^{${plus ? '' : '-'}${cx}}\\,dx = ${ans}$.`);
@@ -135,7 +135,7 @@ return this.makeMcq(C, 1, 'Rayon de convergence par la règle de d\'Alembert',
 'Calculer un rayon de convergence',
 `Quel est le rayon de convergence $R$ de la série entière $\\sum_{n \\geq 1} ${coef}\\, z^n$ ?`,
 `$R = ${R}$`,
-[ell && ell !== R ? `$R = ${ell}$` : `$R = ${a}$`, `$R = ${this.frac(1, a)}$`, '$R = 1$', '$R = +\\infty$', '$R = 0$', `$R = ${a * a}$`],
+[[ell && ell !== R ? ell : String(a), ell && 'C\'est la limite $\\ell$ du rapport $\\left|\\frac{a_{n+1}}{a_n}\\right|$ : le rayon de convergence en est l\'inverse.'], [this.frac(1, a), ell && `Le facteur $${a}^n$ est pris en compte, mais pas l'autre puissance $n$-ième du coefficient.`], ['1', 'Ce serait le rayon si les coefficients ne contenaient que des puissances de $n$ : ici, un autre facteur l\'emporte.'], ['+\\infty', 'Un rayon infini suppose que le rapport $\\left|\\frac{a_{n+1}}{a_n}\\right|$ tende vers $0$ : calculer sa limite.'], ['0', 'Un rayon nul suppose que le rapport $\\left|\\frac{a_{n+1}}{a_n}\\right|$ tende vers $+\\infty$ : calculer sa limite.'], [String(a * a), ell && `D'un coefficient au suivant, $${a}$ n'apparaît qu'une fois de plus : d'où viendrait son carré ?`]].map(([v, m]) => [`$R = ${v}$`, m || 'Une factorielle figure dans le coefficient : le rapport $\\left|\\frac{a_{n+1}}{a_n}\\right|$ a-t-il alors une limite finie et non nulle ?']),
 'Règle de d\'Alembert : si $\\left|\\frac{a_{n+1}}{a_n}\\right| \\to \\ell$, alors $R = \\frac{1}{\\ell}$ (rayon infini si le rapport tend vers $0$, nul s\'il tend vers l\'infini).',
 'Les facteurs polynomiaux en $n$ ne modifient pas le rayon. Compare ce qui reste : puissances $n$-ièmes et factorielle.',
 `${fam === 2 ? 'Le rapport $\\left|\\frac{a_{n+1}}{a_n}\\right|$ tend vers $0$ (la factorielle du dénominateur l\'emporte)' : fam === 5 ? 'Le rapport $\\left|\\frac{a_{n+1}}{a_n}\\right|$ tend vers $+\\infty$ (la factorielle du numérateur l\'emporte)' : `Le rapport $\\left|\\frac{a_{n+1}}{a_n}\\right|$ tend vers $${ell}$`}, donc $R = ${R}$.`);
@@ -152,7 +152,7 @@ return this.makeMcq(C, 2, 'Rayon de convergence d\'une série lacunaire',
 'Se ramener à une série géométrique en $z^k$',
 `Quel est le rayon de convergence de la série entière $\\sum_{n \\geq 0} ${coef}$ ?`,
 `$R = ${R}$`,
-[`$R = ${A}$`, `$R = ${this.frac(1, A)}$`, `$R = ${inv ? this.frac(1, m) : m}$`, '$R = 1$', `$R = ${this.frac(1, k)}$`],
+[[A, inv ? `C'est la condition sur $w = z^{${k}}$ : il reste à revenir à $|z|$.` : `Tester $z = 1$ : la série $\\sum ${A}^n$ converge-t-elle ? Le rayon peut-il alors dépasser $1$ ?`], [this.frac(1, A), inv ? `Tester $z = 1$ : la série $\\sum \\frac{1}{${A}^n}$ converge, donc le rayon est au moins égal à $1$.` : `C'est la condition sur $w = z^{${k}}$ : il reste à revenir à $|z|$.`], [inv ? this.frac(1, m) : m, inv ? `Le rayon est inversé. Tester $z = 1$ : la série $\\sum \\frac{1}{${A}^n}$ converge, donc le rayon est au moins égal à $1$.` : `Le rayon est inversé. Tester $z = 1$ : la série $\\sum ${A}^n$ diverge, donc le rayon est au plus égal à $1$.`], ['1', `Ce serait le rayon de $\\sum z^{${k}n}$ : le facteur ${inv ? `$\\frac{1}{${A}^n}$` : `$${A}^n$`} change la condition de convergence.`], [this.frac(1, k), `L'exposant $${k}$ de $z^{${k}n}$ se traduit par une racine ${k === 2 ? 'carrée' : 'cubique'}, pas par une division par $${k}$.`]].map(([v, msg]) => [`$R = ${v}$`, msg]),
 `Pose $w = z^{${k}}$ : la série devient géométrique en $w$.`,
 `Elle converge si et seulement si $|${inv ? `\\frac{z^{${k}}}{${A}}` : `${A}z^{${k}}`}| < 1$.`,
 `La série converge si et seulement si $${inv ? `|z|^{${k}} < ${A}` : `|z|^{${k}} < ${this.frac(1, A)}`}$, c'est-à-dire $|z| < ${R}$ (car $${A} = ${m}^{${k}}$). Donc $R = ${R}$.`);
@@ -166,29 +166,29 @@ let wrong;
 let sol;
 if (fam === 0) {
 S = `\\sum_{n \\geq 0} \\frac{n + 1}{${a}^n}`; ans = this.frac(a * a, (a - 1) ** 2);
-wrong = [this.frac(a, (a - 1) ** 2), this.frac(a, a - 1), this.frac(1, (a - 1) ** 2), this.frac(a * a, a - 1), this.frac(a + 1, a - 1), this.frac(1, a - 1), this.frac(a * a, (a + 1) ** 2)];
+wrong = [[this.frac(a, (a - 1) ** 2), `C'est la somme $\\sum \\frac{n}{${a}^n}$ : le numérateur donné est $n + 1$.`], [this.frac(a, a - 1), `C'est la somme géométrique $\\sum \\frac{1}{${a}^n}$ : le facteur $n + 1$ a été oublié.`], [this.frac(1, (a - 1) ** 2), `Dans $\\frac{1}{(1 - x)^2}$, on a $1 - x = ${this.frac(a - 1, a)}$ : son dénominateur doit être élevé au carré lui aussi.`], [this.frac(a * a, a - 1), 'Dériver $\\frac{1}{1 - x}$ donne un carré au dénominateur : ici, il porte seulement sur le numérateur.'], [a === 2 ? '2\\ln 2' : `${a}\\ln\\left(${this.frac(a, a - 1)}\\right)`, 'C\'est la somme obtenue en divisant par $n + 1$ : pour multiplier par $n + 1$, il faut dériver la série géométrique, pas l\'intégrer.'], [this.frac(1, a - 1), `C'est la somme $\\sum_{n \\geq 1} \\frac{1}{${a}^n}$ : il manque le premier terme et le facteur $n + 1$.`], [this.frac(a * a, (a + 1) ** 2), `C'est la valeur de $\\frac{1}{(1 + x)^2}$, donc d'une somme à signes alternés : ici, tous les termes sont positifs.`]];
 sol = `On dérive $\\sum x^n = \\frac{1}{1 - x}$ : $\\sum_{n \\geq 0} (n + 1)x^n = \\frac{1}{(1 - x)^2}$ pour $|x| < 1$. En $x = ${this.frac(1, a)}$ : $\\frac{1}{(1 - ${this.frac(1, a)})^2} = ${ans}$.`;
 } else if (fam === 1) {
 S = `\\sum_{n \\geq 1} \\frac{n}{${a}^n}`; ans = this.frac(a, (a - 1) ** 2);
-wrong = [this.frac(a * a, (a - 1) ** 2), this.frac(1, a - 1), this.frac(a, a - 1), this.frac(1, (a - 1) ** 2), this.frac(a + 1, (a - 1) ** 2), this.frac(a, (a + 1) ** 2), this.frac(2 * a, (a - 1) ** 2)];
+wrong = [[this.frac(a * a, (a - 1) ** 2), `C'est la somme $\\sum_{n \\geq 0} \\frac{n + 1}{${a}^n}$ : le numérateur donné est $n$.`], [this.frac(1, a - 1), `C'est la somme géométrique $\\sum_{n \\geq 1} \\frac{1}{${a}^n}$ : le facteur $n$ a été oublié.`], [this.frac(a, a - 1), `C'est la somme géométrique $\\sum_{n \\geq 0} \\frac{1}{${a}^n}$ : le facteur $n$ a été oublié.`], [this.frac(1, (a - 1) ** 2), `Avec $x = \\frac{1}{${a}}$, reprendre la simplification de $\\frac{x}{(1 - x)^2}$ : une puissance de $${a}$ a disparu.`], [a === 2 ? '\\ln 2' : `\\ln\\left(${this.frac(a, a - 1)}\\right)`, 'C\'est la somme obtenue en divisant par $n$ : pour multiplier par $n$, il faut dériver la série géométrique, pas l\'intégrer.'], [this.frac(a, (a + 1) ** 2), 'C\'est la valeur de $\\frac{x}{(1 + x)^2}$, donc d\'une somme à signes alternés : ici, tous les termes sont positifs.'], [this.frac(a * (a + 1), (a - 1) ** 3), `C'est la somme $\\sum \\frac{n^2}{${a}^n}$ : une dérivation de trop.`]];
 sol = `On a $\\sum_{n \\geq 1} nx^n = \\frac{x}{(1 - x)^2}$ pour $|x| < 1$. En $x = ${this.frac(1, a)}$ : $${ans}$.`;
 } else if (fam === 2) {
 S = `\\sum_{n \\geq 1} \\frac{1}{n\\, ${a}^n}`; ans = `\\ln\\left(${this.frac(a, a - 1)}\\right)`;
-wrong = [`\\ln(${a})`, `\\ln\\left(${this.frac(a - 1, a)}\\right)`, this.frac(1, a - 1), `e^{${this.frac(1, a)}}`];
+wrong = [...(a === 2 ? [] : [[`\\ln(${a})`, `Dans $-\\ln(1 - x)$ avec $x = \\frac{1}{${a}}$, le nombre $1 - x$ a été remplacé par $x$.`]]), [`\\ln\\left(${this.frac(a - 1, a)}\\right)`, 'Ce logarithme est négatif, alors que tous les termes de la somme sont positifs : un signe a été perdu.'], [this.frac(1, a - 1), `C'est la somme géométrique $\\sum_{n \\geq 1} \\frac{1}{${a}^n}$ : le facteur $\\frac{1}{n}$ a été oublié.`], [`e^{${this.frac(1, a)}}`, 'L\'exponentielle correspond à des coefficients $\\frac{1}{n!}$ : ici, ce sont des $\\frac{1}{n}$.']];
 sol = `On a $\\sum_{n \\geq 1} \\frac{x^n}{n} = -\\ln(1 - x)$ pour $|x| < 1$. En $x = ${this.frac(1, a)}$ : $-\\ln\\left(${this.frac(a - 1, a)}\\right) = ${ans}$.`;
 } else {
 const c = this.randInt(2, 6);
 const alt = Math.random() < 0.5;
 S = alt ? `\\sum_{n \\geq 0} \\frac{(-${c})^n}{n!}` : `\\sum_{n \\geq 0} \\frac{${c}^n}{n!}`;
 ans = `e^{${alt ? '-' : ''}${c}}`;
-wrong = [`e^{${alt ? '' : '-'}${c}}`, `${c}e`, `e^{${c * c}}`, `\\frac{1}{1 ${alt ? '+' : '-'} ${c}}`];
+wrong = [[`e^{${alt ? '' : '-'}${c}}`, alt ? `La série de l'exponentielle est reconnue, mais en quel nombre ? Le signe est à l'intérieur de la puissance $(-${c})^n$.` : 'La série de l\'exponentielle est reconnue, mais tous les termes sont positifs : la somme dépasse son premier terme, $1$.'], [`${c}e`, `C'est la somme $\\sum \\frac{${c}}{n!}$ : ici, le nombre est élevé à la puissance $n$, il ne sort pas en facteur.`], [`e^{${c * c}}`, `La série de l'exponentielle est reconnue, mais $${c * c}$ n'est pas le nombre élevé à la puissance $n$.`], [`\\frac{1}{1 ${alt ? '+' : '-'} ${c}}`, 'C\'est la formule de la série géométrique, qui diverge ici : la factorielle du dénominateur a été oubliée.']];
 sol = `C'est la série exponentielle $\\sum \\frac{x^n}{n!} = e^x$ (rayon infini) évaluée en $x = ${alt ? '-' : ''}${c}$ : la somme vaut $${ans}$.`;
 }
 return this.makeMcq(C, 3, 'Calcul de la somme d\'une série par les séries entières',
 'Dériver ou intégrer terme à terme une série entière usuelle',
 `Calculer la somme $S = ${S}$.`,
 `$S = ${ans}$`,
-wrong.map((w) => `$S = ${w}$`),
+wrong.map(([w, m]) => [`$S = ${w}$`, m]),
 'Reconnais une série entière usuelle évaluée en un point de son disque de convergence.',
 'On peut dériver ou intégrer terme à terme à l\'intérieur du disque de convergence.',
 sol);
@@ -239,7 +239,7 @@ return this._L23_mcq('L3-SDF', 2, 'Norme uniforme d\'une fonction',
 'Calculer $\\|f\\|_\\infty$ par étude de fonction',
 `Calculer $\\|f\\|_\\infty = \\sup_{x \\in [0 ; 1]} |f(x)|$ pour $f(x) = ${fx}$.`,
 `$\\|f\\|_\\infty = ${ans}$`,
-[this.frac(1, n + m), this.frac(n, n + m), this.frac(num, (n + m) ** n), this.frac(1, 4), this.frac(m, n + m)].filter((x) => x !== ans).map((x) => `$\\|f\\|_\\infty = ${x}$`),
+[[this.frac(n, n + m), 'C\'est l\'abscisse du maximum : il reste à calculer la valeur de $f$ en ce point.'], [this.frac(num, (n + m) ** n), 'Au point critique, $1 - x$ est aussi une fraction : son dénominateur a été oublié.'], [this.frac(1, 4), 'C\'est le maximum de $x(1 - x)$ : les exposants de $f$ ne sont pas tous les deux égaux à $1$.'], [this.frac(1, 2 ** (n + m)), 'C\'est $f\\left(\\frac{1}{2}\\right)$ : le maximum n\'est au milieu de l\'intervalle que si les deux exposants sont égaux.'], [this.frac(m, n + m), 'C\'est la valeur de $1 - x$ au point critique, et non celle de $f$.'], [n === m ? '1' : null, 'Sur $[0 ; 1]$, $x$ et $1 - x$ ne peuvent pas valoir $1$ en même temps : leur produit reste plus petit.'], [n === m ? '0' : null, 'La fonction est nulle aux deux bornes, mais strictement positive entre les deux.']].filter(([x]) => x !== null && x !== ans).map(([x, t]) => [`$\\|f\\|_\\infty = ${x}$`, t]),
 '$f$ est positive sur $[0 ; 1]$ et nulle aux bornes : son maximum est atteint en un point critique intérieur.',
 `$f'(x) = ${der}$.`,
 `$f'$ s'annule sur $]0 ; 1[$ en $x = ${this.frac(n, n + m)}$, d'où $\\|f\\|_\\infty = f\\left(${this.frac(n, n + m)}\\right) = ${ans}$.`,
@@ -261,12 +261,12 @@ const ans = this.frac(N, D);
 const fx = this.poly([[a, 'x^2'], [b, 'x'], [c, '']]);
 const xs = this.frac(-b, 2 * a);
 const F = (v) => this.frac(v[0], v[1]);
-const wrong = [this.frac(Math.max(Math.abs(c), Math.abs(a + b + c)), 1), this.frac(Math.abs(vs[0]), vs[1]), F([Math.max(c, a + b + c), 1]), String(Math.abs(a) + Math.abs(b) + Math.abs(c)), this.frac(Math.abs(c), 1)];
+const wrong = [[this.frac(Math.max(Math.abs(c), Math.abs(a + b + c)), 1), 'Seules les valeurs aux deux bornes sont comparées, alors que le sommet de la parabole est ici dans l\'intervalle.'], [this.frac(Math.abs(vs[0]), vs[1]), inside ? 'C\'est la valeur de $|f|$ au sommet de la parabole : à l\'une des bornes, $|f|$ est plus grande.' : 'C\'est la valeur de $|f|$ au sommet de la parabole, mais ce sommet n\'est pas à l\'intérieur de l\'intervalle.'], [F([Math.max(c, a + b + c), 1]), 'C\'est la plus grande des valeurs de $f$ aux bornes : la norme uniforme compare les valeurs de $|f|$.'], [String(Math.abs(a) + Math.abs(b) + Math.abs(c)), 'C\'est un majorant donné par l\'inégalité triangulaire, mais $|f|$ ne l\'atteint pas sur l\'intervalle.'], [this.frac(Math.abs(c), 1), 'C\'est $|f(0)|$ : en un autre point de l\'intervalle, $|f|$ est plus grande.'], [this.frac(Math.abs(a + b + c), 1), 'C\'est $|f(1)|$ : en un autre point de l\'intervalle, $|f|$ est plus grande.'], [this.frac(-N, D), 'Une norme n\'est jamais négative : la valeur absolue se prend avant de comparer.']];
 return this._L23_mcq('L3-SDF', 2, 'Norme uniforme d\'une fonction',
 'Calculer $\\|f\\|_\\infty$ en comparant extrémités et sommet',
 `Calculer $\\|f\\|_\\infty = \\sup_{x \\in [0 ; 1]} |f(x)|$ pour $f(x) = ${fx}$.`,
 `$\\|f\\|_\\infty = ${ans}$`,
-[...new Set(wrong)].filter((x) => x !== ans).map((x) => `$\\|f\\|_\\infty = ${x}$`),
+wrong.filter(([x]) => x !== ans).map(([x, m]) => [`$\\|f\\|_\\infty = ${x}$`, m]),
 'Une fonction continue sur un segment atteint ses bornes : aux extrémités ou en un point critique intérieur.',
 `Le sommet de la parabole a pour abscisse $-\\frac{b}{2a}$ (ici $a = ${a}$ et $b = ${b}$) : vérifie s'il appartient à $]0 ; 1[$.`,
 `$f(0) = ${c}$, $f(1) = ${a + b + c}$${inside ? ` et $f\\left(${xs}\\right) = ${F(vs)}$` : ''}. Donc $\\|f\\|_\\infty = \\max\\left(${cand.map((v) => this.frac(Math.abs(v[0]), v[1])).join(', ')}\\right) = ${ans}$.`,
@@ -339,7 +339,7 @@ return this.makeMcq('L3-SER', 1, 'Rayon de convergence (Cauchy-Hadamard)',
 'Calculer $R = 1/\\limsup |a_n|^{1/n}$',
 `Déterminer le rayon de convergence de la série entière $\\sum_{n \\geq 1} ${k === 0 ? '' : this.pow('n', k) + ' '}${base} z^n$.`,
 `$R = ${R}$`,
-[this.frac(p, q), '1', this.frac(q, p * (k + 1)), String(q)].filter((x) => x !== R).map((x) => `$R = ${x}$`),
+[[this.frac(p, q), 'C\'est la limite de $|a_n|^{1/n}$ : la formule de Cauchy-Hadamard en prend l\'inverse.'], ['1', 'Ce serait le rayon si $|a_n|^{1/n}$ tendait vers $1$ : le facteur géométrique de $a_n$ change cette limite.'], [this.frac(q, p * (k + 1)), 'Le facteur polynomial ne modifie pas le rayon : sa racine $n$-ième tend vers $1$.'], [String(q), 'Seul le dénominateur de la raison est pris en compte : son numérateur intervient aussi.'], [q === 1 || p === 1 ? '+\\infty' : null, 'Le rayon ne serait infini que si $|a_n|^{1/n}$ tendait vers $0$.'], [q === 1 || p === 1 ? '0' : null, 'Le rayon ne serait nul que si la suite $\\left(|a_n|^{1/n}\\right)$ n\'était pas bornée.']].filter(([x]) => x !== null && x !== R).map(([x, m]) => [`$R = ${x}$`, m]),
 `Applique la formule de Cauchy-Hadamard : $R = \\frac{1}{\\limsup |a_n|^{1/n}}$, avec ici $a_n = ${k === 0 ? '' : this.pow('n', k) + ' '}${base}$.`,
 k === 0
 ? `Ici $|a_n|^{1/n} = ${this.frac(p, q)}$ pour tout $n \\geq 1$ : il reste à en prendre l'inverse.`
@@ -591,7 +591,10 @@ const [a, b] = pick([[1, 1], [2, 1], [1, 2], [3, 1], [1, 3], [2, 2], [3, 2], [2,
 const v = rat(c * a ** a * b ** b, (a + b) ** (a + b));
 return ask(id, t, 'Norme uniforme d\'une suite de fonctions', 'Distinguer les modes de convergence',
 r`Pour $n \geq 1$ et $x \in [0 ; 1]$, soit $f_n(x) = ${c === 1 ? '' : c}x^{${a === 1 ? '' : a}n}(1 - x^n)${b > 1 ? `^${b}` : ''}$. Calculez $\displaystyle\lim_{n \to +\infty}\|f_n\|_\infty$, où $\|f_n\|_\infty = \displaystyle\sup_{[0 ; 1]}|f_n|$.`,
-`$${v.tex}$`, ['$0$', `$${c}$`, `$${U.frac(c, 4)}$`, `$${U.frac(c * a, a + b)}$`, `$${U.frac(v.n * 2, v.d)}$`],
+`$${v.tex}$`, [['$0$', r`C'est la limite simple. Le maximum de $f_n$ est atteint en un point qui dépend de $n$ : que vaut $f_n$ en ce point ?`],
+[`$${c}$`, r`C'est une majoration de $f_n$, mais cette valeur est-elle approchée ? Les deux facteurs ne sont pas proches de $1$ en même temps.`],
+[`$${U.frac(c, 4)}$`, r`Ce serait le maximum de $${c === 1 ? '' : c}u(1 - u)$. Avez-vous tenu compte des exposants ?`],
+[`$${U.frac(c * a, a + b)}$`, r`Vous avez utilisé la valeur de $x^n$ où le maximum est atteint, sans y calculer $f_n$ en entier.`]],
 r`La suite converge simplement vers $0$, mais cela ne donne pas la limite de $\|f_n\|_\infty$.`,
 r`Posez $u = x^n$ : quand $x$ décrit $[0 ; 1]$, $u$ décrit $[0 ; 1]$, et la norme ne dépend plus de $n$.`,
 r`Avec $u = x^n$, $\|f_n\|_\infty = \sup_{u \in [0 ; 1]}${c === 1 ? '' : c}u${a > 1 ? `^${a}` : ''}(1 - u)${b > 1 ? `^${b}` : ''}$. La dérivée s'annule en $u = ${U.frac(a, a + b)}$, et le maximum vaut $${v.tex}$ pour tout $n$. La convergence simple vers $0$ n'est donc pas uniforme.`, v.input);
@@ -691,17 +694,20 @@ const SKIPPED = {};
 const VOUS_SURS = {
 fais: 'faites', refais: 'refaites', écris: 'écrivez', réécris: 'réécrivez', décris: 'décrivez', résous: 'résolvez', construis: 'construisez',
 reconnais: 'reconnaissez', soustrais: 'soustrayez', choisis: 'choisissez', descends: 'descendez', déduis: 'déduisez', réduis: 'réduisez',
-prends: 'prenez', mets: 'mettez', lis: 'lisez', retiens: 'retenez', dois: 'devez', peux: 'pouvez', obtiens: 'obtenez', tu: 'vous'
+prends: 'prenez', mets: 'mettez', lis: 'lisez', retiens: 'retenez', dois: 'devez', peux: 'pouvez', obtiens: 'obtenez', tu: 'vous',
+reprends: 'reprenez', relis: 'relisez', pars: 'partez', comprends: 'comprenez', vois: 'voyez', sais: 'savez', viens: 'venez', perds: 'perdez', remets: 'remettez', as: 'avez',
+ta: 'votre', ton: 'votre', tes: 'vos', toi: 'vous'
 };
 const VOUS_VERBES = Object.assign({
 essaie: 'essayez', complète: 'complétez', intègre: 'intégrez', procède: 'procédez', considère: 'considérez', sépare: 'séparez', repère: 'repérez'
 }, ...('calcule cherche commence développe utilise remplace décompose pose compte factorise divise multiplie identifie passe compare annule isole diagonalise '
 + 'étudie majore minore applique compose pense note exploite vérifie change élimine ajoute reporte trigonalise dérive additionne dresse teste regroupe '
-+ 'détermine traite regarde contrôle montre relie recommence oublie trouve simplifie').split(' ').map((v) => ({ [v]: `${v}z` })));
++ 'détermine traite regarde contrôle montre relie recommence oublie trouve simplifie recalcule recopie place garde évalue dessine trace résume rappelle distingue raisonne normalise').split(' ').map((v) => ({ [v]: `${v}z` })));
 const SUJETS = new Set('on il elle ils elles qui je nous vous ce cela ça'.split(' '));
 function vouvoyer(text) {
 const kept = [];
-const s = String(text).replace(/-tu(?!\p{L})/gu, '-vous').replace(/(^|[^\p{L}])as-vous/gu, '$1avez-vous').replace(/```[\s\S]*?```|`[^`\n]+`|\$\$[\s\S]+?\$\$|\$[^$]+?\$|<[^>]+>/g, (m) => `\uE000${kept.push(m) - 1}\uE001`);
+const s = String(text).replace(/-tu(?!\p{L})/gu, '-vous').replace(/(^|[^\p{L}])(as|es|\p{L}+es)-vous/giu, (m, a, v) => `${a}${/^as$/i.test(v) ? (v[0] === 'A' ? 'Avez' : 'avez') : /^es$/i.test(v) ? 'êtes' : v.replace(/es$/, 'ez')}-vous`)
+.replace(/(^|[^\p{L}])(tu (?:(?:ne|le|la|les|l'|n'|y|en) ?)*)(\p{L}+)es(?!\p{L})/giu, '$1$2$3ez').replace(/```[\s\S]*?```|`[^`\n]+`|\$\$[\s\S]+?\$\$|\$[^$]+?\$|<[^>]+>/g, (m) => `\uE000${kept.push(m) - 1}\uE001`);
 let start = true, link = 0, imperative = false, subject = false;
 const out = s.replace(/[\p{L}]+|\uE000\d+\uE001|[^\p{L}\uE000]+/gu, (tok) => {
 if (!/^\p{L}/u.test(tok)) {
@@ -733,6 +739,7 @@ const notation = NOTATIONS[chapterId];
 if (notation) {
 const conv = (x) => (typeof x === 'string' ? x.replace(/\$[^$]+\$/g, notation) : Array.isArray(x) ? x.map(conv) : x);
 ['statement', 'hint1', 'hint2', 'solution', 'answer', 'options', 'explanations'].forEach((k) => { if (q[k]) q[k] = conv(q[k]); });
+if (q.fautes) q.fautes = q.fautes.map((x) => ({ ...x, a: conv(x.a), m: conv(x.m) }));
 }
 ['statement', 'hint1', 'hint2', 'solution'].forEach((k) => {
 if (typeof q[k] !== 'string') return;
@@ -741,6 +748,7 @@ if (chapterId === 'agreg-08') {
 q[k] = q[k].replace(/\\,\{\}\^\{t\}\s*u/g, '\\,u^{\\mathsf T}').replace(/(signature[^.]{0,20}\(\d), (\d\))/gi, '$1 ; $2');
 }
 });
+if (q.fautes) q.fautes = q.fautes.map((x) => ({ ...x, m: vouvoyer(x.m) }));
 return q;
 }
 const STATIC_SHARE = { 1: 0.35, 2: 0.35, 3: 0.45, 4: 0.6 };
@@ -775,4 +783,4 @@ return api._agregGenerate(id, tier);
 });
 Object.assign(window.MathsGenerators, api);
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["agreg-14"] = "7a67ca";
+(window.MathsChapitres = window.MathsChapitres || {})["agreg-14"] = "a050aa";

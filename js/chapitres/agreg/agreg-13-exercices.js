@@ -37,7 +37,7 @@ return this.makeMcq(C, 1, 'Constante de Lipschitz sur un segment',
 'Majorer la dérivée sur un segment',
 `Quelle est la plus petite constante $k$ telle que $f : x \\mapsto \\frac{x^2}{${a}}$ soit $k$-lipschitzienne sur $[0 ; ${m}]$ ?`,
 `$k = ${this.frac(2 * m, a)}$`,
-[`$k = ${this.frac(m, a)}$`, `$k = ${this.frac(m * m, a)}$`, `$k = ${this.frac(2, a)}$`, `$k = ${2 * m}$`, `$k = ${this.frac(m * m, 2 * a)}$`, `$k = ${this.frac(2 * m, a * a)}$`, `$k = ${this.frac(4 * m, a)}$`],
+[[this.frac(m, a), 'Le facteur $2$ de la dérivée de $x^2$ a été oublié.'], [this.frac(m * m, a), `C'est la valeur de $f$ en $${m}$ : la constante dépend des valeurs de la dérivée, pas de celles de $f$.`], [this.frac(2, a), `C'est la valeur de la dérivée en $x = 1$ : est-elle maximale en ce point sur $[0 ; ${m}]$ ?`], [String(2 * m), `La dérivée de $x^2$ est bien utilisée, mais le coefficient $\\frac{1}{${a}}$ a disparu.`], [this.frac(m * m, 2 * a), 'La dérivée de $x^2$ est à revoir : ce choix utilise $\\frac{x^2}{2}$.'], [this.frac(2 * m, a * a), `Le coefficient $\\frac{1}{${a}}$ a été compté deux fois : il reste simplement en facteur quand on dérive.`], [this.frac(4 * m, a), 'L\'inégalité est vraie avec cette constante, mais le facteur $2$ de la dérivée est compté deux fois : une constante plus petite convient.']].map(([v, msg]) => [`$k = ${v}$`, msg]),
 `La meilleure constante est $\\sup_{[0 ; ${m}]} |f'|$.`,
 `$f'(x) = \\frac{2x}{${a}}$ est croissante sur $[0 ; ${m}]$.`,
 `$\\sup_{[0 ; ${m}]} |f'| = f'(${m}) = ${this.frac(2 * m, a)}$, d'où $k = ${this.frac(2 * m, a)}$ ; $f$ ${2 * m < a ? 'est' : 'n\'est pas'} contractante sur ce segment.`);
@@ -50,15 +50,15 @@ let f;
 let num;
 let den;
 let wrong;
-if (fam === 0) { f = `\\frac{x}{${a}} ${this.formatSign(b)}`; num = a * b; den = a - 1; wrong = [this.frac(a * b, a + 1), String(b), this.frac(b, a - 1), String(a * b)]; }
-else if (fam === 1) { f = `-\\frac{x}{${a}} ${this.formatSign(b)}`; num = a * b; den = a + 1; wrong = [this.frac(a * b, a - 1), String(b), this.frac(-a * b, a + 1), this.frac(b, a + 1)]; }
-else { f = `\\frac{x ${this.formatSign(b)}}{${a}}`; num = b; den = a - 1; wrong = [this.frac(b, a), this.frac(b, a + 1), String(b), this.frac(-b, a - 1)]; }
+if (fam === 0) { f = `\\frac{x}{${a}} ${this.formatSign(b)}`; num = a * b; den = a - 1; wrong = [[this.frac(a * b, a + 1), 'Une erreur de signe en regroupant les termes en $x$ : passer $\\frac{x}{' + a + '}$ dans l\'autre membre donne une soustraction.'], [String(b), 'C\'est $f(0)$, pas un point fixe : que vaut $f$ en ce nombre ?'], [this.frac(b, a - 1), `En multipliant l'équation par $${a}$, tous les termes sont concernés, y compris $${b}$.`], [String(a * b), 'Après réduction, il reste un coefficient devant $x$ : la dernière division a été oubliée.']]; }
+else if (fam === 1) { f = `-\\frac{x}{${a}} ${this.formatSign(b)}`; num = a * b; den = a + 1; wrong = [[this.frac(a * b, a - 1), 'Une erreur de signe en regroupant les termes en $x$ : passer $-\\frac{x}{' + a + '}$ dans l\'autre membre donne une addition.'], [String(b), 'C\'est $f(0)$, pas un point fixe : que vaut $f$ en ce nombre ?'], [this.frac(-a * b, a + 1), 'La valeur est bonne au signe près : reprendre l\'équation $f(x) = x$ en suivant le signe du terme constant.'], [this.frac(b, a + 1), `En multipliant l'équation par $${a}$, tous les termes sont concernés, y compris $${b}$.`]]; }
+else { f = `\\frac{x ${this.formatSign(b)}}{${a}}`; num = b; den = a - 1; wrong = [[this.frac(b, a), 'C\'est $f(0)$, pas un point fixe : que vaut $f$ en ce nombre ?'], [this.frac(b, a + 1), `Une erreur de signe en regroupant les termes en $x$ : partir de $${a}x = x ${this.formatSign(b)}$.`], [String(b), 'Après réduction, il reste un coefficient devant $x$ : la dernière division a été oubliée.'], [this.frac(-b, a - 1), 'La valeur est bonne au signe près : reprendre l\'équation $f(x) = x$ en suivant le signe du terme constant.']]; }
 const ans = this.frac(num, den);
 return this.makeMcq(C, 2, 'Point fixe d\'une contraction affine',
 'Appliquer le théorème de Picard et calculer le point fixe',
 `L'application $f : x \\mapsto ${f}$ est contractante sur $\\mathbb{R}$ complet. Quelle est la limite de toute suite définie par $x_{n+1} = f(x_n)$ ?`,
 `$x^* = ${ans}$`,
-[...wrong, this.frac(num + den, den), this.frac(num, den + 1), this.frac(-num, den)].map((w) => `$x^* = ${w}$`),
+[...wrong, [this.frac(num + den, den), 'Contrôle : remplacer $x$ par cette valeur dans $f(x)$. Retrouve-t-on la même valeur ?'], [this.frac(num, den + 1), 'Contrôle : remplacer $x$ par cette valeur dans $f(x)$. Retrouve-t-on la même valeur ?'], [this.frac(-num, den), 'La valeur est bonne au signe près : reprendre l\'équation $f(x) = x$ en suivant le signe du terme constant.']].map(([w, msg]) => [`$x^* = ${w}$`, msg]),
 'D\'après le théorème de Picard, la suite converge vers l\'unique point fixe de $f$.',
 'Résous l\'équation $f(x) = x$.',
 `$f$ est $${this.frac(1, a)}$-lipschitzienne avec $${this.frac(1, a)} < 1$, et $\\mathbb{R}$ est complet : la suite converge vers l'unique point fixe. L'équation $f(x) = x$ donne $x = ${ans}$.`);
@@ -89,7 +89,7 @@ return this.makeMcq(C, 4, 'Itérées de Picard pour une équation différentiell
 'Calculer les itérées $y_{k+1}(t) = y_0 + \\int_0^t F(s, y_k(s))\\,ds$',
 `On considère le problème de Cauchy $y' = ${this.coefStr(a, 'y')}$, $y(0) = ${b}$. Les itérées de Picard sont $y_0(t) = ${b}$ et $y_{k+1}(t) = ${b} + \\int_0^t ${a === 1 ? '' : a === -1 ? '-' : a + '\\,'}y_k(s)\\,ds$. Que vaut $y_{${k}}(t)$ ?`,
 `$y_{${k}}(t) = ${ans}$`,
-[`$y_{${k}}(t) = ${it(k, a, false)}$`, `$y_{${k}}(t) = ${it(k - 1, a, true)}$`, `$y_{${k}}(t) = ${it(k + 1, a, true)}$`, `$y_{${k}}(t) = ${it(k, -a, true)}$`],
+[[`$y_{${k}}(t) = ${it(k, a, false)}$`, 'Les puissances de $t$ sont justes, mais intégrer $s^j$ donne $\\frac{t^{j+1}}{j+1}$ : ces dénominateurs ont été oubliés.'], [`$y_{${k}}(t) = ${it(k - 1, a, true)}$`, `C'est $y_{${k - 1}}(t)$ : il reste une intégration à effectuer.`], [`$y_{${k}}(t) = ${it(k + 1, a, true)}$`, `C'est $y_{${k + 1}}(t)$ : une itération de trop. Le degré en $t$ augmente de $1$ à chaque étape, à partir de $y_0$ constante.`], [`$y_{${k}}(t) = ${it(k, -a, true)}$`, `Cette itérée correspond à l'équation $y' = ${this.coefStr(-a, 'y')}$ : contrôler le signe devant l'intégrale.`]],
 'Intègre terme à terme : $\\int_0^t s^j\\,ds = \\frac{t^{j+1}}{j+1}$.',
 `Les itérées sont les sommes partielles du développement de la solution $${b === 1 ? '' : b === -1 ? '-' : b}e^{${this.coefStr(a, 't')}}$.`,
 `$y_1(t) = ${it(1, a, true)}$${k >= 2 ? `, $y_2(t) = ${it(2, a, true)}$` : ''}${k >= 3 ? `, $y_3(t) = ${it(3, a, true)}$` : ''}. En général $y_k(t) = ${b === 1 ? '' : b === -1 ? '-' : b}\\sum_{j=0}^{k} \\frac{(${this.coefStr(a, 't')})^j}{j!}$, qui converge vers la solution $y(t) = ${b === 1 ? '' : b === -1 ? '-' : b}e^{${this.coefStr(a, 't')}}$.`);
@@ -154,7 +154,7 @@ return this.makeMcq('L3-BAN', 3, 'Nombre d\'itérations pour une précision donn
 'Utiliser l\'estimation a priori $|x_n - \\ell| \\leq \\frac{k^n}{1 - k}|x_1 - x_0|$',
 `Une application $${this.frac(1, k)}$-contractante d'un espace complet vérifie $|x_1 - x_0| = ${d0}$. Quel est le plus petit $n$ pour lequel l'estimation a priori garantit $|x_n - \\ell| \\leq 10^{-${m}}$ ?`,
 `$n = ${n}$`,
-[n - 1, n + 1, m, n + 2].filter((x) => x >= 0 && x !== n).map((x) => `$n = ${x}$`),
+[[n - 1, 'Pour ce rang, le majorant dépasse encore la précision demandée : ne pas oublier le facteur $\\frac{1}{1 - k}$, où $k$ est le rapport de contraction.'], [n + 1, 'La précision est garantie pour ce rang, mais elle l\'est déjà pour un rang plus petit.'], [m, 'C\'est l\'exposant de la précision demandée : le majorant dépend aussi du rapport de contraction et de $|x_1 - x_0|$.'], [n + 2, 'La précision est garantie pour ce rang, mais elle l\'est déjà pour un rang plus petit.']].filter(([x]) => x >= 0 && x !== n).map(([x, t]) => [`$n = ${x}$`, t]),
 `Écris $\\frac{k^n}{1 - k} \\times ${d0} \\leq 10^{-${m}}$ avec $k = ${this.frac(1, k)}$.`,
 `$1 - k = ${this.frac(k - 1, k)}$ : il s'agit de trouver le plus petit $n$ tel que $${k}^n \\geq ${this.frac(d0 * k * 10 ** m, k - 1)}$.`,
 `L'inégalité équivaut à $${k}^n \\geq ${this.frac(d0 * k * 10 ** m, k - 1)}$. On a $${k}^{${n - 1}} = ${k ** (n - 1)}$ (insuffisant) et $${k}^{${n}} = ${k ** n}$ (suffisant), donc $n = ${n}$.`
@@ -172,7 +172,7 @@ return this.makeMcq('L3-BAN', 4, 'Solution maximale d\'un problème de Cauchy',
 'Déterminer l\'intervalle de définition d\'une solution maximale',
 `On considère le problème de Cauchy $y' = ${cs}y^2$, $y(0) = ${a}$. La fonction $(t, y) \\mapsto ${cs}y^2$ étant de classe $\\mathcal{C}^1$ sur $\\mathbb{R}^2$, ce problème admet une unique solution maximale. Sur quel intervalle est-elle définie ?`,
 `$${good}$`,
-[a > 0 ? right(T) : left(T), '\\mathbb{R}', a > 0 ? left(Tm) : right(Tm), a > 0 ? `]${Tm} ; ${T}[` : `]${T} ; ${Tm}[`].map((x) => `$${x}$`),
+[[a > 0 ? right(T) : left(T), 'Cet intervalle ne contient pas $0$, où la condition initiale est donnée.'], ['\\mathbb{R}', 'Le théorème de Cauchy-Lipschitz ne garantit qu\'une solution locale : ici, $\\frac{1}{y(t)}$ s\'annule en un point, et $y$ y explose.'], [a > 0 ? left(Tm) : right(Tm), 'Erreur de signe sur la borne : cet intervalle ne contient pas $0$, où la condition initiale est donnée.'], [a > 0 ? `]${Tm} ; ${T}[` : `]${T} ; ${Tm}[`, 'Rien n\'impose un intervalle symétrique : $\\frac{1}{y(t)}$ est ici une fonction affine de $t$, qui ne s\'annule qu\'une fois.']].map(([x, m]) => [`$${x}$`, m]),
 'La fonction nulle est solution, donc par unicité $y$ ne s\'annule pas. Divise par $y^2$ et intègre, en remarquant que $\\left(-\\frac{1}{y}\\right)\' = \\frac{y\'}{y^2}$.',
 `Tu dois obtenir $\\frac{1}{y(t)} = ${inv}$ : cherche en quel point cette expression s'annule.`,
 `On obtient $\\frac{1}{y(t)} = ${inv}$, soit $y(t) = ${a < 0 ? '-' : ''}\\frac{${Math.abs(a)}}{${den}}$. Le dénominateur s'annule en $t = ${T}$ et $|y(t)| \\to +\\infty$ en ce point, donc la solution ne se prolonge pas au-delà. Comme l'intervalle contient $0$, la solution maximale est définie sur $${good}$.`
@@ -305,7 +305,10 @@ if (un) {
 const v = Math.max(n, m * L - n);
 return ask(id, t, 'Norme d\'une forme linéaire définie par un poids', 'Calculer une norme subordonnée',
 r`Sur $\mathcal{C}([0 ; ${L}], \mathbb{R})$ muni de la norme $\|f\|_1 = \int_0^{${L}} |f(t)|\,dt$, soit $\varphi(f) = \displaystyle\int_0^{${L}} (${g})f(t)\,dt$. Quelle est la norme de $\varphi$ ?`,
-`$${v}$`, [F(n * n + (m * L - n) * (m * L - n), 2 * m), F(Math.abs(m * L * L - 2 * n * L), 2), `$${m * L}$`, `$${v + 1}$`],
+`$${v}$`, [[F(n * n + (m * L - n) * (m * L - n), 2 * m), r`C'est $\int_0^{${L}}|g|$, où $g$ est le poids : ce serait la norme de $\varphi$ si l'espace était muni de la norme uniforme.`],
+[F(Math.abs(m * L * L - 2 * n * L), 2), r`C'est $|\varphi(1)|$, la valeur en une seule fonction, dont la norme $\|1\|_1$ vaut $${L}$. Cherchez plutôt la borne supérieure de $|\varphi(f)|$ quand $\|f\|_1 = 1$.`],
+[`$${m * L}$`, r`C'est l'écart entre les valeurs du poids aux deux extrémités. Cherchez plutôt où sa valeur absolue est maximale.`],
+[`$${m * L + n}$`, r`C'est une majoration trop grossière du poids, $${m * L} + ${n}$ : cette valeur est-elle atteinte sur $[0 ; ${L}]$ ?`]],
 r`Pour la norme $\|\cdot\|_1$, comparez $|\varphi(f)|$ à $\max|g| \times \|f\|_1$, où $g$ est le poids.`,
 r`Testez $\varphi$ sur des fonctions positives d'intégrale $1$ concentrées près d'un point où $|g|$ est maximal.`,
 r`$|\varphi(f)| \leq \max_{[0 ; ${L}]}|g|\,\|f\|_1$ avec $g(t) = ${g}$. Des fonctions continues positives, d'intégrale $1$, concentrées près d'un point où $|g|$ est maximal montrent que cette constante est optimale. Comme $g$ est affine, avec $g(0) = ${-n}$ et $g(${L}) = ${m * L - n}$, la norme vaut $${v}$.`, v);
@@ -313,7 +316,10 @@ r`$|\varphi(f)| \leq \max_{[0 ; ${L}]}|g|\,\|f\|_1$ avec $g(t) = ${g}$. Des fonc
 const N = n * n + (m * L - n) * (m * L - n);
 return ask(id, t, 'Norme d\'une forme linéaire définie par un poids', 'Calculer une norme subordonnée',
 r`Sur $\mathcal{C}([0 ; ${L}], \mathbb{R})$ muni de la norme uniforme, soit $\varphi(f) = \displaystyle\int_0^{${L}} (${g})f(t)\,dt$. Quelle est la norme de $\varphi$ ?`,
-F(N, 2 * m), [F(Math.abs(m * L * L - 2 * n * L), 2), `$${Math.max(n, m * L - n)}$`, F(m * L * L + 2 * n * L, 2), `$${m * L}$`],
+F(N, 2 * m), [[F(Math.abs(m * L * L - 2 * n * L), 2), r`C'est $|\varphi(1)|$. Le poids change de signe : une fonction qui change de signe en même temps que lui donne davantage.`],
+[`$${Math.max(n, m * L - n)}$`, r`C'est le maximum de la valeur absolue du poids : ce serait la norme de $\varphi$ si l'espace était muni de $\|\cdot\|_1$.`],
+[F(m * L * L + 2 * n * L, 2), r`C'est $\int_0^{${L}}(${U.polyX([m, n], 't')})\,dt$ : cette majoration est trop grossière, car $|${g}| < ${U.polyX([m, n], 't')}$ dès que $t > 0$.`],
+[`$${m * L}$`, r`C'est l'écart entre les valeurs du poids aux deux extrémités. Pour la norme uniforme, c'est une intégrale qu'il faut calculer.`]],
 r`La norme est $\int_0^{${L}} |${g}|\,dt$ : où le poids change-t-il de signe ?`,
 r`Le poids s'annule en $t = ${U.frac(n, m)}$ : calculez l'aire de deux triangles.`,
 r`$\|\varphi\| = \int_0^{${L}} |${g}|\,dt$ : on approche le signe du poids par des fonctions continues. Le poids s'annule en $${U.frac(n, m)}$. Les deux triangles ont pour aires $\frac12 \times ${U.frac(n, m)} \times ${n} = ${U.frac(n * n, 2 * m)}$ et $\frac12 \times ${U.frac(m * L - n, m)} \times ${m * L - n} = ${U.frac((m * L - n) * (m * L - n), 2 * m)}$. La norme vaut $${U.frac(N, 2 * m)}$ ; elle n'est pas atteinte.`, inp(N, 2 * m));
@@ -376,7 +382,10 @@ if (a * d === b * c) return fam.diagonal();
 const top = first >= lim, N = top ? Math.abs(b) : Math.abs(a), D = top ? d : c;
 return ask(id, t, 'Norme d\'un opérateur diagonal', 'Calculer une norme subordonnée',
 r`Sur $\ell^2(\mathbb{N})$, soit $u$ l'opérateur défini par $(u(x))_n = \lambda_n x_n$, avec $\lambda_n = \dfrac{${U.polyX([a, b], 'n')}}{${U.polyX([c, d], 'n')}}$ pour $n \in \mathbb{N}$. Quelle est la norme de $u$ ?`,
-F(N, D), [top ? F(Math.abs(a), c) : F(Math.abs(b), d), F(Math.abs(a) + Math.abs(b), c + d), F(N * 2, D), F(N + D, D)],
+F(N, D), [top ? [F(Math.abs(a), c), r`C'est la limite de $|\lambda_n|$. Comparez-la avec le premier coefficient.`] : [F(Math.abs(b), d), r`C'est $|\lambda_0|$. Comparez ce nombre avec la limite de $|\lambda_n|$.`],
+[F(Math.abs(a + b), c + d), r`C'est $|\lambda_1|$ : la norme est la borne supérieure de tous les $|\lambda_n|$.`],
+[F(Math.abs(a) + Math.abs(b), c + d), r`Vous avez ajouté des valeurs absolues au numérateur : $\lambda_1$ a pour module $\frac{|${a} ${U.formatSign(b)}|}{${c + d}}$. Et la norme tient compte de tous les $\lambda_n$.`],
+[F(Math.abs(a) * d + Math.abs(b) * c, c * d), r`Vous avez ajouté $|\lambda_0|$ et la limite de $|\lambda_n|$ : la norme est une borne supérieure, et non une somme.`]],
 r`La norme d'un opérateur diagonal est la borne supérieure des modules de ses coefficients.`,
 r`La suite $(\lambda_n)$ est monotone : comparez $|\lambda_0|$ et la limite de $|\lambda_n|$.`,
 r`$\|u\| = \sup_n|\lambda_n|$ : majoration immédiate, et $\|u(e_n)\| = |\lambda_n|$. La suite $(\lambda_n)$ est monotone, comprise entre $\lambda_0 = ${U.frac(b, d)}$ et sa limite $${U.frac(a, c)}$. La borne supérieure de $|\lambda_n|$ est donc le plus grand des modules de ces deux nombres : $\|u\| = ${U.frac(N, D)}$. ${top ? r`Elle est atteinte sur $e_0$.` : r`C'est la limite de $|\lambda_n|$ : elle n'est pas atteinte.`}`, inp(N, D));
@@ -411,17 +420,20 @@ const SKIPPED = {};
 const VOUS_SURS = {
 fais: 'faites', refais: 'refaites', écris: 'écrivez', réécris: 'réécrivez', décris: 'décrivez', résous: 'résolvez', construis: 'construisez',
 reconnais: 'reconnaissez', soustrais: 'soustrayez', choisis: 'choisissez', descends: 'descendez', déduis: 'déduisez', réduis: 'réduisez',
-prends: 'prenez', mets: 'mettez', lis: 'lisez', retiens: 'retenez', dois: 'devez', peux: 'pouvez', obtiens: 'obtenez', tu: 'vous'
+prends: 'prenez', mets: 'mettez', lis: 'lisez', retiens: 'retenez', dois: 'devez', peux: 'pouvez', obtiens: 'obtenez', tu: 'vous',
+reprends: 'reprenez', relis: 'relisez', pars: 'partez', comprends: 'comprenez', vois: 'voyez', sais: 'savez', viens: 'venez', perds: 'perdez', remets: 'remettez', as: 'avez',
+ta: 'votre', ton: 'votre', tes: 'vos', toi: 'vous'
 };
 const VOUS_VERBES = Object.assign({
 essaie: 'essayez', complète: 'complétez', intègre: 'intégrez', procède: 'procédez', considère: 'considérez', sépare: 'séparez', repère: 'repérez'
 }, ...('calcule cherche commence développe utilise remplace décompose pose compte factorise divise multiplie identifie passe compare annule isole diagonalise '
 + 'étudie majore minore applique compose pense note exploite vérifie change élimine ajoute reporte trigonalise dérive additionne dresse teste regroupe '
-+ 'détermine traite regarde contrôle montre relie recommence oublie trouve simplifie').split(' ').map((v) => ({ [v]: `${v}z` })));
++ 'détermine traite regarde contrôle montre relie recommence oublie trouve simplifie recalcule recopie place garde évalue dessine trace résume rappelle distingue raisonne normalise').split(' ').map((v) => ({ [v]: `${v}z` })));
 const SUJETS = new Set('on il elle ils elles qui je nous vous ce cela ça'.split(' '));
 function vouvoyer(text) {
 const kept = [];
-const s = String(text).replace(/-tu(?!\p{L})/gu, '-vous').replace(/(^|[^\p{L}])as-vous/gu, '$1avez-vous').replace(/```[\s\S]*?```|`[^`\n]+`|\$\$[\s\S]+?\$\$|\$[^$]+?\$|<[^>]+>/g, (m) => `\uE000${kept.push(m) - 1}\uE001`);
+const s = String(text).replace(/-tu(?!\p{L})/gu, '-vous').replace(/(^|[^\p{L}])(as|es|\p{L}+es)-vous/giu, (m, a, v) => `${a}${/^as$/i.test(v) ? (v[0] === 'A' ? 'Avez' : 'avez') : /^es$/i.test(v) ? 'êtes' : v.replace(/es$/, 'ez')}-vous`)
+.replace(/(^|[^\p{L}])(tu (?:(?:ne|le|la|les|l'|n'|y|en) ?)*)(\p{L}+)es(?!\p{L})/giu, '$1$2$3ez').replace(/```[\s\S]*?```|`[^`\n]+`|\$\$[\s\S]+?\$\$|\$[^$]+?\$|<[^>]+>/g, (m) => `\uE000${kept.push(m) - 1}\uE001`);
 let start = true, link = 0, imperative = false, subject = false;
 const out = s.replace(/[\p{L}]+|\uE000\d+\uE001|[^\p{L}\uE000]+/gu, (tok) => {
 if (!/^\p{L}/u.test(tok)) {
@@ -453,6 +465,7 @@ const notation = NOTATIONS[chapterId];
 if (notation) {
 const conv = (x) => (typeof x === 'string' ? x.replace(/\$[^$]+\$/g, notation) : Array.isArray(x) ? x.map(conv) : x);
 ['statement', 'hint1', 'hint2', 'solution', 'answer', 'options', 'explanations'].forEach((k) => { if (q[k]) q[k] = conv(q[k]); });
+if (q.fautes) q.fautes = q.fautes.map((x) => ({ ...x, a: conv(x.a), m: conv(x.m) }));
 }
 ['statement', 'hint1', 'hint2', 'solution'].forEach((k) => {
 if (typeof q[k] !== 'string') return;
@@ -461,6 +474,7 @@ if (chapterId === 'agreg-08') {
 q[k] = q[k].replace(/\\,\{\}\^\{t\}\s*u/g, '\\,u^{\\mathsf T}').replace(/(signature[^.]{0,20}\(\d), (\d\))/gi, '$1 ; $2');
 }
 });
+if (q.fautes) q.fautes = q.fautes.map((x) => ({ ...x, m: vouvoyer(x.m) }));
 return q;
 }
 const STATIC_SHARE = { 1: 0.35, 2: 0.35, 3: 0.45, 4: 0.6 };
@@ -495,4 +509,4 @@ return api._agregGenerate(id, tier);
 });
 Object.assign(window.MathsGenerators, api);
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["agreg-13"] = "7a67ca";
+(window.MathsChapitres = window.MathsChapitres || {})["agreg-13"] = "a050aa";

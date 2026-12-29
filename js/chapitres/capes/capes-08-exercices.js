@@ -146,7 +146,7 @@ const b = pick(banque);
 return qcm({
 title: 'Hypothèse manquante', skill: 'Énoncer les hypothèses exactes d\'un théorème',
 statement: `**On sait :** ${b.s}\n\n**On voudrait conclure :** ${b.c}\n\n**Quelle hypothèse suffit-il d'ajouter pour pouvoir conclure ?**`,
-options: b.h, hint1: indice, hint2: indice2, solution: `L'hypothèse à ajouter est : ${b.h[0]}\n\n${b.p}`
+options: b.h, explanations: b.f && ['', ...b.f], hint1: indice, hint2: indice2, solution: `L'hypothèse à ajouter est : ${b.h[0]}\n\n${b.p}`
 });
 };
 const refuter = (banque, indice, indice2) => {
@@ -154,7 +154,7 @@ const b = pick(banque);
 return qcm({
 title: 'Choisir un contre-exemple', skill: 'Réfuter une affirmation par un contre-exemple',
 statement: `Un étudiant affirme : « ${b.a} »\n\nC'est faux. **Quel exemple le prouve ?**`,
-options: b.o, hint1: indice, hint2: indice2, solution: `Le contre-exemple est : ${b.o[0]}\n\n${b.p}`
+options: b.o, explanations: b.f && ['', ...b.f], hint1: indice, hint2: indice2, solution: `Le contre-exemple est : ${b.o[0]}\n\n${b.p}`
 });
 };
 const critique = (o) => exo(Object.assign({
@@ -330,22 +330,62 @@ Donc $${v} \le f(${b}) \le ${m + (k + 2) * (b - a)}$. On ne peut pas faire mieux
 };
 const cvxManque = () => manque([
 { s: r`$f$ est dérivable sur un intervalle ouvert $I$ et $f'(c) = 0$, avec $c \in I$.`, c: r`$f$ a un minimum en $c$ sur $I$.`, h: [r`$f$ est convexe sur $I$.`, r`$f$ est concave sur $I$.`, r`$f$ est bornée sur $I$.`, r`$f$ est deux fois dérivable sur $I$.`],
+f: [
+r`Une fonction concave est au-dessous de ses tangentes : en $c$, elle aurait un maximum.`,
+r`$f(x) = x^3$ sur $]-1 ; 1[$ est bornée et $f'(0) = 0$, mais $0$ n'est pas un minimum.`,
+r`$f(x) = x^3$ est deux fois dérivable et $f'(0) = 0$, mais $0$ n'est pas un minimum : la régularité ne suffit pas.`
+],
 p: r`Une fonction convexe est au-dessus de sa tangente en $c$, qui est horizontale. Sans convexité, $f(x) = x^3$ sur $]-1 ; 1[$ est bornée, deux fois dérivable, et $f'(0) = 0$ sans minimum.` },
 { s: r`$f$ et $g$ sont convexes sur $\mathbb{R}$.`, c: r`$g \circ f$ est convexe sur $\mathbb{R}$.`, h: [r`$g$ est croissante.`, r`$f$ est croissante.`, r`$f$ et $g$ sont positives.`, r`$f$ et $g$ sont dérivables.`],
+f: [
+r`Avec $f(x) = e^x$, croissante, et $g(x) = -x$, $g \circ f(x) = -e^x$ n'est pas convexe. Laquelle des deux fonctions conserve l'inégalité ?`,
+r`Avec $f(x) = x^2$ et $g(x) = (x - 1)^2$, positives, la composée $(x^2 - 1)^2$ a deux minimums et une bosse en $0$.`,
+r`Avec $f(x) = x^2$ et $g(x) = (x - 1)^2$, dérivables, la composée $(x^2 - 1)^2$ n'est pas convexe : regardez-la près de $0$.`
+],
 p: r`$g(f((1 - t)x + ty)) \le g((1 - t)f(x) + tf(y))$ demande que $g$ soit croissante. Avec $f(x) = x^2$ et $g(x) = (x - 1)^2$, positives et dérivables, $g \circ f(x) = (x^2 - 1)^2$ n'est pas convexe. Avec $f(x) = e^x$, croissante, et $g(x) = -x$, $g \circ f(x) = -e^x$ n'est pas convexe non plus.` },
 { s: r`$f$ est convexe sur l'intervalle $I$.`, c: r`$f$ est continue sur $I$.`, h: [r`$I$ est ouvert.`, r`$I$ est borné.`, r`$f$ est positive.`, r`$f$ est croissante.`],
+f: [
+r`Sur $[0 ; 1]$, intervalle borné, la fonction égale à $0$ sur $[0 ; 1[$ et à $1$ en $1$ est convexe, avec un saut.`,
+r`La fonction égale à $0$ sur $[0 ; 1[$ et à $1$ en $1$ est convexe et positive, et elle a un saut en $1$.`,
+r`La fonction égale à $0$ sur $[0 ; 1[$ et à $1$ en $1$ est convexe et croissante, et elle a un saut en $1$.`
+],
 p: r`Une fonction convexe peut avoir un saut au bord : la fonction égale à $0$ sur $[0 ; 1[$ et à $1$ en $1$ est convexe, positive et croissante sur $[0 ; 1]$, et elle n'est pas continue en $1$.` },
 { s: r`$f$ est deux fois dérivable sur un intervalle ouvert contenant $c$, et $f''(c) = 0$.`, c: r`Le point d'abscisse $c$ est un point d'inflexion.`, h: [r`$f''$ change de signe en $c$.`, r`$f'(c) = 0$.`, r`$f''$ est continue.`, r`$f$ est croissante.`],
+f: [
+r`Avec $f(x) = x^4$, $f'(0) = f''(0) = 0$, mais la courbe reste au-dessus de sa tangente.`,
+r`Avec $f(x) = x^4$, $f''$ est continue et $f''(0) = 0$, mais la courbe ne traverse pas sa tangente.`,
+r`Une fonction croissante peut être convexe des deux côtés de $c$ : pensez à $x^4 + x$ près de $0$.`
+],
 p: r`Pour $f(x) = x^4$, on a $f''(0) = f'(0) = 0$ et $f''$ est continue, mais $f$ est convexe : pas de point d'inflexion. De même pour $x \mapsto x^4 + x$ sur l'intervalle $\left]-\frac{1}{2} ; \frac{1}{2}\right[$, où cette fonction est croissante.` }
 ], 'Tester la conclusion sur $x^2$, $x^3$ et $x^4$.', 'Faire une figure : où la courbe est-elle par rapport à ses tangentes ?');
 const cvxRefuter = () => refuter([
 { a: 'Le produit de deux fonctions convexes est convexe.', o: [r`$f(x) = x^2$ et $g(x) = x$ sur $\mathbb{R}$`, r`$f(x) = x^2$ et $g(x) = x^2$ sur $\mathbb{R}$`, r`$f(x) = x$ et $g(x) = x$ sur $\mathbb{R}$`, r`$f(x) = e^x$ et $g(x) = e^x$ sur $\mathbb{R}$`],
+f: [
+r`Le produit est $x^4$, qui est convexe : cet exemple vérifie l'affirmation.`,
+r`Le produit est $x^2$, qui est convexe : cet exemple vérifie l'affirmation.`,
+r`Le produit est $e^{2x}$, qui est convexe : cet exemple vérifie l'affirmation.`
+],
 p: r`$f$ et $g$ sont convexes ($g$ est affine), et leur produit $x^3$ est concave sur $]-\infty ; 0]$. Les autres produits, $x^4$, $x^2$ et $e^{2x}$, sont convexes.` },
 { a: 'Une fonction convexe sur ℝ a un minimum.', o: [r`$f(x) = e^x$`, r`$f(x) = x^2 - 3x$`, r`$f(x) = |x|$`, r`$f(x) = x^3$`],
+f: [
+r`Cette fonction du second degré est convexe et a un minimum, en $\frac{3}{2}$ : elle vérifie l'affirmation.`,
+r`Cette fonction est convexe et a un minimum en $0$ : elle vérifie l'affirmation.`,
+r`Cette fonction n'a pas de minimum, mais elle n'est pas convexe sur $\mathbb{R}$ : l'hypothèse n'est pas vérifiée.`
+],
 p: r`$e^x$ est convexe, de limite $0$ en $-\infty$, et ne prend jamais la valeur $0$ : pas de minimum. $x^3$ n'a pas de minimum non plus, mais elle n'est pas convexe sur $\mathbb{R}$.` },
 { a: 'Une fonction convexe est dérivable.', o: [r`$f(x) = |x|$`, r`$f(x) = x^2$`, r`$f(x) = \sqrt{|x|}$`, r`$f(x) = e^{x}$`],
+f: [
+r`Cette fonction est convexe et dérivable partout : elle vérifie l'affirmation.`,
+r`Cette fonction n'est pas dérivable en $0$, mais elle n'est pas convexe non plus : l'hypothèse n'est pas vérifiée.`,
+r`L'exponentielle est convexe et dérivable partout : elle vérifie l'affirmation.`
+],
 p: r`$|x|$ est convexe (inégalité triangulaire) et n'est pas dérivable en $0$. $\sqrt{|x|}$ ne l'est pas non plus, mais elle n'est pas convexe.` },
 { a: 'Si f est convexe, alors son carré f² est convexe.', o: [r`$f(x) = x^2 - 1$`, r`$f(x) = x^2 + 1$`, r`$f(x) = e^x$`, r`$f(x) = x$`],
+f: [
+r`Ici $f$ est positive : son carré $x^4 + 2x^2 + 1$ est convexe. Que faut-il changer pour créer une bosse ?`,
+r`Le carré est $e^{2x}$, qui est convexe : cet exemple vérifie l'affirmation.`,
+r`Le carré est $x^2$, qui est convexe : cet exemple vérifie l'affirmation.`
+],
 p: r`$f(x)^2 = (x^2 - 1)^2$ a pour dérivée seconde $12x^2 - 4$, négative en $0$. L'affirmation est vraie si $f$ est convexe **et positive**.` }
 ], 'Vérifier d\'abord que l\'exemple satisfait l\'hypothèse.', 'Calculer la dérivée seconde quand elle existe, ou esquisser la courbe.');
 const cvxJuger = (n) => juger({
@@ -393,4 +433,4 @@ return tire(tier, {
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["capes-08"] = "7dd8b0";
+(window.MathsChapitres = window.MathsChapitres || {})["capes-08"] = "4a2ea8";

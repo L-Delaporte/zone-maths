@@ -269,7 +269,7 @@ const b = pick(banque);
 return qcm({
 title: 'Hypothèse manquante', skill: 'Énoncer les hypothèses exactes d\'un théorème',
 statement: `**On sait :** ${b.s}\n\n**On voudrait conclure :** ${b.c}\n\n**Quelle hypothèse suffit-il d'ajouter pour pouvoir conclure ?**`,
-options: b.h, hint1: indice, hint2: indice2, solution: `L'hypothèse à ajouter est : ${b.h[0]}\n\n${b.p}`
+options: b.h, explanations: b.f && ['', ...b.f], hint1: indice, hint2: indice2, solution: `L'hypothèse à ajouter est : ${b.h[0]}\n\n${b.p}`
 });
 };
 const refuter = (banque, indice, indice2) => {
@@ -277,7 +277,7 @@ const b = pick(banque);
 return qcm({
 title: 'Choisir un contre-exemple', skill: 'Réfuter une affirmation par un contre-exemple',
 statement: `Un étudiant affirme : « ${b.a} »\n\nC'est faux. **Quel exemple le prouve ?**`,
-options: b.o, hint1: indice, hint2: indice2, solution: `Le contre-exemple est : ${b.o[0]}\n\n${b.p}`
+options: b.o, explanations: b.f && ['', ...b.f], hint1: indice, hint2: indice2, solution: `Le contre-exemple est : ${b.o[0]}\n\n${b.p}`
 });
 };
 const critique = (o) => exo(Object.assign({
@@ -460,22 +460,62 @@ Par linéarité, $E(N) = ${k} \times \left(\frac{${k - 1}}{${k}}\right)^${n} = $
 };
 const probManque = () => manque([
 { s: r`$X$ et $Y$ ont une variance.`, c: r`$V(X + Y) = V(X) + V(Y)$.`, h: [r`$\mathrm{Cov}(X, Y) = 0$.`, r`$X$ et $Y$ ont la même loi.`, r`$E(X) = E(Y)$.`, r`$X$ et $Y$ sont positives.`],
+f: [
+r`Avec $Y = X$, les lois sont les mêmes, mais $V(X + Y) = V(2X) = 4V(X)$, et non $2V(X)$.`,
+r`Avec $Y = X$, les espérances sont égales, mais $V(X + Y) = 4V(X)$, et non $2V(X)$.`,
+r`Le signe ne suffit pas : avec $Y = X$ positive, $V(X + Y) = 4V(X)$, et non $2V(X)$.`
+],
 p: r`$V(X + Y) = V(X) + V(Y) + 2\,\mathrm{Cov}(X, Y)$. L'indépendance suffit, mais elle n'est pas nécessaire. Avec $Y = X$, les deux variables ont la même loi et $V(2X) = 4V(X)$.` },
 { s: r`$X$ et $Y$ ont une espérance.`, c: r`$E(XY) = E(X)E(Y)$.`, h: [r`$X$ et $Y$ sont indépendantes.`, r`$X$ et $Y$ ont la même loi.`, r`$X$ et $Y$ sont bornées.`, r`$X$ et $Y$ sont positives.`],
+f: [
+r`Avec $Y = X$ de loi $\mathcal{B}(0{,}5)$, les lois sont les mêmes, mais $E(XY) = 0{,}5$ et $E(X)E(Y) = 0{,}25$.`,
+r`Être bornées assure que $E(XY)$ existe, pas l'égalité : testez $Y = X$ de loi $\mathcal{B}(0{,}5)$.`,
+r`Le signe ne suffit pas : avec $Y = X$ de loi $\mathcal{B}(0{,}5)$, $E(XY) = 0{,}5$ et $E(X)E(Y) = 0{,}25$.`
+],
 p: r`Avec $X = Y$ suivant la loi $\mathcal{B}(0{,}5)$ : même loi, bornées, positives, mais $E(XY) = 0{,}5$ et $E(X)E(Y) = 0{,}25$.` },
 { s: r`$X$ a une espérance et $a > 0$.`, c: r`$P(X \ge a) \le \frac{E(X)}{a}$.`, h: [r`$X$ est à valeurs positives.`, r`$X$ a une variance.`, r`$X$ est bornée.`, r`$a > E(X)$.`],
+f: [
+r`La variance sert dans l'inégalité de Bienaymé-Tchebychev. Ici, testez $X$ égale à $-1$ ou $1$ avec probabilité $0{,}5$, et $a = 1$.`,
+r`Prenez $X$ égale à $-1$ ou $1$ avec probabilité $0{,}5$ : elle est bornée, $E(X) = 0$, et pourtant $P(X \ge 1) = 0{,}5$.`,
+r`Prenez $X$ égale à $-1$ ou $1$ avec probabilité $0{,}5$, et $a = 1$ : on a bien $a > E(X) = 0$, mais $P(X \ge 1) = 0{,}5$.`
+],
 p: r`C'est l'inégalité de Markov. Si $X$ vaut $-1$ ou $1$ avec probabilité $0{,}5$, elle est bornée et a une variance, mais $E(X) = 0$ et $P(X \ge 1) = 0{,}5$.` },
 { s: r`$X_1, \ldots, X_n$ suivent la même loi de Bernoulli de paramètre $p$, et $S = X_1 + \ldots + X_n$.`, c: r`$S$ suit la loi $\mathcal{B}(n, p)$.`, h: [r`Les $X_i$ sont mutuellement indépendantes.`, r`$n$ est assez grand.`, r`$E(S) = np$.`, r`$p$ est différent de $0$ et de $1$.`],
+f: [
+r`Si toutes les $X_i$ sont égales, $S$ ne prend que les valeurs $0$ et $n$, même pour $n$ très grand.`,
+r`Cette égalité est toujours vraie, par linéarité de l'espérance : elle n'apporte rien sur la loi de $S$.`,
+r`Si toutes les $X_i$ sont égales, avec $p = \frac{1}{2}$, $S$ ne prend que les valeurs $0$ et $n$.`
+],
 p: r`Si toutes les $X_i$ sont égales, $S$ vaut $0$ ou $n$ : ce n'est pas une loi binomiale dès que $n \ge 2$. L'égalité $E(S) = np$ est toujours vraie, par linéarité : elle n'apporte rien.` }
 ], 'Construire un cas extrême, par exemple $Y = X$, et voir si la conclusion reste vraie.', 'Distinguer ce qui est toujours vrai (la linéarité de l\'espérance) de ce qui demande une hypothèse.');
 const probRefuter = () => refuter([
 { a: 'Si la covariance de X et Y est nulle, alors X et Y sont indépendantes.', o: [r`$X$ uniforme sur $\{-1 ; 0 ; 1\}$ et $Y = X^2$`, r`$X$ uniforme sur $\{1 ; 2 ; 3\}$ et $Y = X^2$`, r`$X$ et $Y$, résultats de deux lancers successifs d'un dé`, r`$X$ uniforme sur $\{-1 ; 0 ; 1\}$ et $Y = 2X$`],
+f: [
+r`Ici, $X$ et $Y$ ne sont pas indépendantes, mais $E(XY) = 12$ et $E(X)E(Y) = \frac{28}{3}$ : la covariance n'est pas nulle.`,
+r`Deux lancers successifs sont indépendants : cet exemple vérifie l'affirmation au lieu de la réfuter.`,
+r`$\mathrm{Cov}(X, 2X) = 2V(X)$ n'est pas nulle : l'hypothèse n'est pas vérifiée.`
+],
 p: r`$E(XY) = E(X^3) = 0$ et $E(X) = 0$, donc la covariance est nulle. Mais $Y$ se déduit de $X$ : $P(X = 0 \text{ et } Y = 1) = 0$ alors que $P(X = 0)P(Y = 1) = \frac{2}{9}$.` },
 { a: 'Si deux variables ont la même loi, elles sont égales.', o: [r`$X$ : nombre de « pile » en un lancer d'une pièce équilibrée ; $Y = 1 - X$`, r`$X$ : nombre de « pile » en un lancer d'une pièce équilibrée ; $Y = 2X$`, r`$X$ : résultat d'un dé ; $Y$ : le même résultat, relu une seconde fois`, r`$X$ : résultat d'un dé ; $Y = X + 1$`],
+f: [
+r`$2X$ prend la valeur $2$, que $X$ ne prend jamais : les deux lois sont différentes.`,
+r`Relire le même résultat donne $Y = X$ : les deux variables sont égales, il n'y a pas de contre-exemple.`,
+r`$X + 1$ peut valoir $7$, pas $X$ : les deux lois sont différentes.`
+],
 p: r`$X$ et $1 - X$ suivent toutes les deux la loi $\mathcal{B}(0{,}5)$, et pourtant elles ne sont jamais égales. Pour $Y = 2X$ et $Y = X + 1$, les lois sont différentes.` },
 { a: 'Pour toute variable X, l\'espérance de X² est le carré de l\'espérance de X.', o: [r`$X$ qui vaut $-1$ ou $1$ avec la même probabilité`, r`$X$ constante égale à $3$`, r`$X$ constante égale à $-1$`, r`$X$ constante égale à $0$`],
+f: [
+r`Pour une constante, $E(X^2) = 9 = E(X)^2$ : l'égalité est vraie pour cet exemple.`,
+r`Pour une constante, $E(X^2) = 1 = E(X)^2$ : l'égalité est vraie, même si la valeur est négative.`,
+r`Pour la constante $0$, les deux nombres sont nuls : l'égalité est vraie. À quelle condition la variance est-elle nulle ?`
+],
 p: r`$E(X^2) = 1$ et $E(X)^2 = 0$. La différence $E(X^2) - E(X)^2$ est la variance : elle est nulle seulement pour une variable presque sûrement constante.` },
 { a: 'Une variable aléatoire qui a une espérance finie prend un nombre fini de valeurs.', o: [r`une variable de loi géométrique $\mathcal{G}(0{,}5)$`, r`une variable de loi binomiale $\mathcal{B}(100 ; 0{,}5)$`, r`une variable uniforme sur $\{1 ; 2 ; \ldots ; 1\,000\}$`, r`une variable constante`],
+f: [
+r`Cette variable ne prend que les $101$ valeurs de $0$ à $100$ : elle ne contredit pas l'affirmation.`,
+r`Cette variable prend $1\,000$ valeurs : c'est beaucoup, mais c'est un nombre fini.`,
+r`Une constante a une espérance et ne prend qu'une valeur : elle vérifie l'affirmation.`
+],
 p: r`Elle peut prendre toutes les valeurs $1, 2, 3, \ldots$, et son espérance est $\frac{1}{0{,}5} = 2$.` }
 ], 'Un contre-exemple doit vérifier l\'hypothèse et contredire la conclusion.', 'Vérifier les deux points sur chaque proposition, par un calcul court.');
 const probJuger = (n) => juger({
@@ -521,4 +561,4 @@ return tire(tier, {
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["capes-04"] = "7dd8b0";
+(window.MathsChapitres = window.MathsChapitres || {})["capes-04"] = "4a2ea8";

@@ -24,7 +24,13 @@ return this.makeMcq(C, 1, 'Distances usuelles dans $\\mathbb{R}^2$',
 'Calculer les distances associées aux normes $N_1$, $N_2$, $N_\\infty$',
 `Dans $\\mathbb{R}^2$, on considère $A = (${ax}, ${ay})$ et $B = (${bx}, ${by})$. Calculer $d_{${which}}(A, B)$, distance associée à la norme $N_{${which}}$.`,
 ans,
-[d1, d2, dinf, `${pre}${dx * dx + dy * dy}$`, `${pre}${Math.min(dx, dy)}$`],
+[
+[d1, "C'est la somme des écarts entre les coordonnées : elle est associée à $N_1$."],
+[d2, "C'est la racine carrée de la somme des carrés des écarts : elle est associée à $N_2$."],
+[dinf, "C'est le plus grand des deux écarts entre les coordonnées : il est associé à $N_\\infty$."],
+[`${pre}${dx * dx + dy * dy}$`, "C'est la somme des carrés des écarts, donc le carré de la distance euclidienne."],
+[`${pre}${Math.min(dx, dy)}$`, "C'est le plus petit des deux écarts entre les coordonnées : aucune des trois normes ne le donne."]
+],
 '$N_1(x, y) = |x| + |y|$, $N_2(x, y) = \\sqrt{x^2 + y^2}$, $N_\\infty(x, y) = \\max(|x|, |y|)$.',
 `Calcule d'abord $B - A = (${bx - ax}, ${by - ay})$.`,
 `On a $B - A = (${bx - ax}, ${by - ay})$. Donc $d_1(A, B) = ${dx} + ${dy} = ${dx + dy}$, $d_2(A, B) = \\sqrt{${dx * dx} + ${dy * dy}} = ${this._L3sqrt(dx * dx + dy * dy)}$ et $d_\\infty(A, B) = \\max(${dx}, ${dy}) = ${Math.max(dx, dy)}$.`);
@@ -52,7 +58,7 @@ return this.makeMcq(C, 2, 'Boules fermées pour les normes usuelles',
 'Comparer $N_1$, $N_2$ et $N_\\infty$ sur un exemple',
 `Dans $\\mathbb{R}^2$, pour quelle(s) norme(s) le vecteur $u = (${a}, ${b})$ appartient-il à la boule fermée $\\overline{B}(0, ${r})$ ?`,
 opts[kase],
-opts.filter((o, i) => i !== kase),
+opts.map((o, i) => [o, `Le vecteur est dans la boule quand sa norme est inférieure ou égale à $${r}$. Vérifier en particulier ${[`$N_1(u) = |${a}| + |${b}|$`, `$N_2(u) = \\sqrt{${a * a} + ${b * b}}$`, `$N_\\infty(u) = \\max(|${a}|, |${b}|)$`][[0, kase ? 1 : 0, kase === 3 ? 2 : 1, 2][i]]}.`]).filter((o, i) => i !== kase),
 'Calcule $N_1(u)$, $N_2(u)$ et $N_\\infty(u)$ puis compare-les au rayon.',
 'On a toujours $N_\\infty \\le N_2 \\le N_1$.',
 `$N_1(u) = ${Math.abs(a) + Math.abs(b)}$, $N_2(u) = ${n2s}$ et $N_\\infty(u) = ${Math.max(Math.abs(a), Math.abs(b))}$. Le vecteur est dans $\\overline{B}(0, ${r})$ pour une norme $N$ si et seulement si $N(u) \\le ${r}$ : ${['les trois normes conviennent', 'seules $N_2$ et $N_\\infty$ conviennent', 'seule $N_\\infty$ convient', 'aucune ne convient'][kase]}.`);
@@ -70,7 +76,7 @@ return this.makeMcq(C, 3, 'Constantes d\'équivalence des normes',
 'Déterminer la meilleure constante entre deux normes usuelles de $\\mathbb{R}^n$',
 `Dans $\\mathbb{R}^{${n}}$, quelle est la plus petite constante $c > 0$ telle que pour tout $x$, $${P[0]}(x) \\le c\\, ${P[1]}(x)$ ?`,
 `$c = ${P[2]}$`,
-[n, this._L3sqrt(n), '1', n * n, this._L3fs(1, n), 2 * n].map((v) => `$c = ${v}$`),
+[[n, n], [this._L3sqrt(n), Math.sqrt(n)], ['1', 1], [n * n, n * n], [this._L3fs(1, n), 1 / n], [2 * n, 2 * n]].map(([v, x]) => [`$c = ${v}$`, x < [n, Math.sqrt(n), Math.sqrt(n), 1][fam] ? `Cette constante est trop petite : comparer $${P[0]}(x)$ et $${P[1]}(x)$ pour le vecteur ${fam === 3 ? '$x = (1, 0, \\dots, 0)$' : '$x = (1, \\dots, 1)$'}.` : 'L\'inégalité est vraie avec cette constante, mais une plus petite convient encore : chercher un vecteur pour lequel il y a égalité.']),
 'Majore chaque $|x_i|$ par $N_\\infty(x)$, ou utilise l\'inégalité de Cauchy-Schwarz.',
 'Cherche un vecteur pour lequel l\'inégalité est une égalité.',
 `On a $${P[0]}(x) \\le ${P[2] === '1' ? '' : P[2] + '\\, '}${P[1]}(x)$ pour tout $x \\in \\mathbb{R}^{${n}}$, et la constante est optimale (${P[3]}). Donc $c = ${P[2]}$.`);
@@ -93,7 +99,14 @@ return this.makeMcq(C, 4, 'Adhérence, intérieur et frontière dans $\\mathbb{R
 'Déterminer la topologie d\'une partie de $\\mathbb{R}$ (densité de $\\mathbb{Q}$, points isolés)',
 `Dans $\\mathbb{R}$ muni de la distance usuelle, on pose $A = ${A}$. Déterminer ${nm}.`,
 `$${ans}$`,
-dist.map((s) => `$${s}$`),
+dist.map((s, i) => [`$${s}$`, [
+[`Le point $${b}$ n'est pas dans $A$, mais existe-t-il une suite de points de $A$ qui tend vers lui ?`, `Le point $${c}$ appartient à $A$. Une partie est-elle contenue dans son adhérence ?`,
+`Entre $${d}$ et $${e}$, un irrationnel est-il limite d'une suite de rationnels ? Pense à la densité de $\\mathbb{Q}$.`, `Un réel strictement compris entre $${b}$ et $${c}$ est-il limite d'une suite de points de $A$ ?`],
+[`Un intervalle ouvert contenu dans $]${d} ; ${e}[$ contient des irrationnels, qui ne sont pas dans $A$. Ces points sont-ils intérieurs ?`, `Existe-t-il un intervalle ouvert contenant $${c}$ et inclus dans $A$ ?`,
+`Existe-t-il un intervalle ouvert contenant $${a}$ et inclus dans $A$ ? Regarde à gauche de $${a}$.`, `Prends un réel strictement compris entre $${a}$ et $${b}$ : existe-t-il un intervalle ouvert qui le contient et qui est inclus dans $A$ ?`],
+[`Un réel strictement compris entre $${d}$ et $${e}$ est-il adhérent à $A$ ? Est-il intérieur à $A$ ?`, `As-tu étudié le point isolé $${c}$ et les rationnels compris entre $${d}$ et $${e}$ ? Sont-ils intérieurs à $A$ ?`,
+`Un réel compris entre $${d}$ et $${e}$ est-il adhérent à $A$ ? Est-il intérieur à $A$ ?`, `Le point $${c}$ est dans $A$. Est-il intérieur à $A$ ?`]
+][kind][i]]),
 '$\\mathbb{Q}$ et $\\mathbb{R} \\setminus \\mathbb{Q}$ sont denses dans $\\mathbb{R}$.',
 `Le point $${c}$ est isolé ; aucun intervalle ouvert n'est inclus dans $]${d} ; ${e}[ \\cap \\mathbb{Q}$.`,
 `Par densité de $\\mathbb{Q}$, $\\overline{]${d} ; ${e}[ \\cap \\mathbb{Q}} = [${d} ; ${e}]$ et cette partie est d'intérieur vide (densité des irrationnels). Le point $${c}$ est isolé : il est adhérent mais non intérieur. Ainsi $\\overline{A} = [${a} ; ${b}] \\cup \\{${c}\\} \\cup [${d} ; ${e}]$, $\\mathring{A} = ]${a} ; ${b}[$ et $\\partial A = \\{${a}, ${b}, ${c}\\} \\cup [${d} ; ${e}]$.`);
@@ -166,7 +179,7 @@ return this.makeMcq('L3-MET', 2, 'Diamètre d\'une partie pour une norme',
 'Calculer $\\mathrm{diam}(A) = \\sup_{x, y \\in A} \\|x - y\\|$',
 `Dans $\\mathbb{R}^2$ muni de la norme $\\|\\cdot\\|_{${nrm}}$, calculer le diamètre du rectangle $A = [0 ; ${a}] \\times [0 ; ${b}]$.`,
 `$\\mathrm{diam}(A) = ${ans}$`,
-[nrm === '1' ? Math.max(a, b) : a + b, a * b, Math.min(a, b), a * a + b * b].filter((x) => x !== ans).map((x) => `$\\mathrm{diam}(A) = ${x}$`),
+[nrm === '1' ? [Math.max(a, b), 'C\'est le diamètre pour la norme $\\|\\cdot\\|_{\\infty}$. Pour la norme $\\|\\cdot\\|_{1}$, les écarts sur les deux coordonnées s\'ajoutent.'] : [a + b, 'C\'est le diamètre pour la norme $\\|\\cdot\\|_{1}$. Pour la norme $\\|\\cdot\\|_{\\infty}$, seul compte le plus grand des deux écarts.'], [a * b, 'C\'est l\'aire du rectangle, et non une distance entre deux points.'], [Math.min(a, b), 'C\'est la longueur du plus petit côté : deux points du rectangle peuvent être plus éloignés.'], [a * a + b * b, 'C\'est le carré de la diagonale pour la norme euclidienne, qui n\'est pas la norme choisie ici.']].filter(([x]) => x !== ans).map(([x, m]) => [`$\\mathrm{diam}(A) = ${x}$`, m]),
 'Pour $x, y \\in A$, $|x_1 - y_1| \\leq ' + a + '$ et $|x_2 - y_2| \\leq ' + b + '$.',
 'Le diamètre est atteint entre deux sommets opposés du rectangle.',
 `Pour $x, y \\in A$ : $\\|x - y\\|_{${nrm}} \\leq ${nrm === '1' ? `${a} + ${b}` : `\\max(${a}, ${b})`} = ${ans}$, avec égalité pour $x = (0 ; 0)$ et $y = (${a} ; ${b})$. Donc $\\mathrm{diam}(A) = ${ans}$.`
@@ -183,7 +196,7 @@ return this.makeMcq('L3-MET', 3, 'Norme subordonnée d\'une matrice',
 'Calculer une norme d\'opérateur sur $\\mathbb{R}^2$',
 `Calculer la norme subordonnée $\\|A\\|_{${nrm}} = \\sup_{x \\neq 0} \\frac{\\|Ax\\|_{${nrm}}}{\\|x\\|_{${nrm}}}$ de $A = ${this._L3pm(M)}$.`,
 `$\\|A\\|_{${nrm}} = ${ans}$`,
-[nrm === '1' ? Math.max(...rows) : Math.max(...cols), M.flat().reduce((s, x) => s + Math.abs(x), 0), Math.max(...M.flat().map(Math.abs))].filter((x) => x !== ans).map((x) => `$\\|A\\|_{${nrm}} = ${x}$`),
+[nrm === '1' ? [Math.max(...rows), 'C\'est la plus grande somme prise sur les lignes : elle correspond à la norme $\\|\\cdot\\|_\\infty$.'] : [Math.max(...cols), 'C\'est la plus grande somme prise sur les colonnes : elle correspond à la norme $\\|\\cdot\\|_1$.'], [M.flat().reduce((s, x) => s + Math.abs(x), 0), 'C\'est la somme des valeurs absolues de tous les coefficients : elle majore la norme subordonnée, sans être atteinte.'], [Math.max(...M.flat().map(Math.abs)), 'C\'est le plus grand coefficient en valeur absolue : l\'image d\'un vecteur de norme $1$ peut avoir une norme plus grande.'], [Math.min(...(nrm === '1' ? cols : rows)), 'C\'est la plus petite des deux sommes, alors que la norme subordonnée est une borne supérieure.'], [Math.max(...(nrm === '1' ? [0, 1].map((j) => Math.abs(M[0][j] + M[1][j])) : M.map((r) => Math.abs(r[0] + r[1])))), 'Les coefficients sont additionnés avec leur signe : la valeur absolue doit porter sur chacun d\'eux.']].filter(([x]) => x !== ans).map(([x, m]) => [`$\\|A\\|_{${nrm}} = ${x}$`, m]),
 nrm === '1' ? 'La norme subordonnée à $\\|\\cdot\\|_1$ est le maximum des sommes des valeurs absolues sur les colonnes.' : 'La norme subordonnée à $\\|\\cdot\\|_\\infty$ est le maximum des sommes des valeurs absolues sur les lignes.',
 'La borne est atteinte : pour $\\|\\cdot\\|_1$ en un vecteur de base, pour $\\|\\cdot\\|_\\infty$ en un vecteur de coordonnées $\\pm 1$.',
 nrm === '1' ? `Sommes par colonne : $${cols.join('$ et $')}$, d'où $\\|A\\|_1 = ${ans}$.` : `Sommes par ligne : $${rows.join('$ et $')}$, d'où $\\|A\\|_\\infty = ${ans}$.`
@@ -300,7 +313,7 @@ const b = pick(banque);
 return qcm({
 title: 'Hypothèse manquante', skill: 'Repérer l\'hypothèse dont dépend un théorème',
 statement: `**On sait :** ${b.s}\n\n**On voudrait conclure :** ${b.c}\n\nIl manque une hypothèse. **Laquelle permet de conclure ?**`,
-options: b.h, hint1: indice, hint2: b.i || indice2, solution: `L'hypothèse à ajouter est : ${b.h[0]}\n\n${b.p}`
+options: b.h, explanations: b.f && ['', ...b.f], hint1: indice, hint2: b.i || indice2, solution: `L'hypothèse à ajouter est : ${b.h[0]}\n\n${b.p}`
 });
 };
 const erreur = (sujet, competence, b) => G._errorQuestion({ sujet, competence, intro: b.intro, lignes: b.l, fausse: b.f, pourquoi: b.p, correction: b.c, indice: b.i, indice2: b.i2 });
@@ -549,20 +562,60 @@ indice: r`Teste chaque affirmation sur $\mathbb{R}$, sur $[0 ; 1[$ et sur $\math
 });
 const MET_MANQUE = [
 { s: r`$A$ est une partie fermée d'un espace métrique $E$.`, c: r`$A$ est complète.`, h: [r`$E$ est complet.`, r`$E$ est borné.`, r`$A$ est bornée.`, r`$A$ n'est pas ouverte.`],
+f: [
+r`$E = {]0 ; 1]}$ est borné et fermé dans lui-même, mais la suite $\left(\frac{1}{n}\right)$ y est de Cauchy sans limite.`,
+r`Dans $E = {]0 ; 1]}$, l'ensemble des $\frac{1}{n}$ est fermé et borné, mais la suite de Cauchy $\left(\frac{1}{n}\right)$ n'y a pas de limite.`,
+r`Ne pas être ouverte ne donne aucune limite : dans $E = {]0 ; 1]}$, l'ensemble des $\frac{1}{n}$ est fermé, non ouvert et non complet.`
+],
 p: r`Une suite de Cauchy de $A$ converge alors dans $E$, et sa limite est dans $A$ car $A$ est fermée. Sans cette hypothèse, c'est faux : dans l'espace $E = {]0 ; 1]}$, $A = \left\{\frac{1}{n} \mid n \ge 1\right\}$ est fermée, bornée et n'est pas ouverte, mais la suite de Cauchy $\left(\frac{1}{n}\right)$ n'a pas de limite dans $A$.` },
 { s: r`$(x_n)$ est une suite de Cauchy de $E$.`, c: r`$(x_n)$ converge dans $E$.`, h: [r`$(x_n)$ a une suite extraite qui converge dans $E$.`, r`$(x_n)$ est bornée.`, r`$d(x_n, x_{n+1}) \to 0$.`, r`$E$ est borné.`],
+f: [
+r`Une suite de Cauchy est toujours bornée : cela n'apporte rien. Pense à $\left(\frac{1}{n}\right)$ dans $]0 ; 1]$.`,
+r`C'est une conséquence de la définition d'une suite de Cauchy : cela n'apporte rien.`,
+r`$]0 ; 1]$ est borné, et $\left(\frac{1}{n}\right)$ y est de Cauchy sans limite. D'où pourrait venir la limite ?`
+],
 p: r`Une suite de Cauchy qui a une valeur d'adhérence converge vers elle. Les trois autres propriétés sont insuffisantes : elles sont vraies pour $\left(\frac{1}{n}\right)$ dans $]0 ; 1]$, qui ne converge pas dans cet espace.` },
 { s: r`$u : E \to F$ est linéaire, entre deux espaces normés.`, c: r`$u$ est continue.`, h: [r`$E$ est de dimension finie.`, r`$F$ est de dimension finie.`, r`$F$ est complet.`, r`$u$ est surjective.`],
+f: [
+r`Sur $\mathcal{C}([0 ; 1])$ muni de $\|\cdot\|_1$, $u(f) = f(0)$ est à valeurs dans $\mathbb{R}$, mais n'est pas continue. Regarde l'autre espace.`,
+r`$\mathbb{R}$ est complet, mais $u(f) = f(0)$, sur $\mathcal{C}([0 ; 1])$ muni de $\|\cdot\|_1$, n'est pas continue.`,
+r`$u(f) = f(0)$ est surjective de $\mathcal{C}([0 ; 1])$ sur $\mathbb{R}$, mais n'est pas continue pour $\|\cdot\|_1$.`
+],
 p: r`C'est la dimension de l'espace de départ qui compte. Sur $E = \mathcal{C}([0 ; 1])$ muni de $\|\cdot\|_1$, $u(f) = f(0)$ est linéaire, surjective, à valeurs dans $\mathbb{R}$ qui est complet et de dimension $1$, mais elle n'est pas continue.` },
 { s: r`$f, g : E \to F$ sont continues, et $f(x) = g(x)$ pour tout $x$ dans une partie $A$ de $E$.`, c: r`$f = g$ sur $E$.`, h: [r`$A$ est dense dans $E$.`, r`$A$ est infinie.`, r`$A$ est fermée dans $E$.`, r`$A$ est ouverte et non vide.`],
+f: [
+r`Une partie infinie peut laisser de côté toute une région : $0$ et $\max(0, x)$ sont égales sur $]-\infty ; 0]$, mais pas sur $\mathbb{R}$.`,
+r`$]-\infty ; 0]$ est fermée, et $0$ et $\max(0, x)$ y sont égales sans l'être sur $\mathbb{R}$. Il faut pouvoir approcher tout point de $E$.`,
+r`$]-\infty ; 0[$ est ouverte, et $0$ et $\max(0, x)$ y sont égales sans l'être sur $\mathbb{R}$. Il faut pouvoir approcher tout point de $E$.`
+],
 p: r`Tout $x \in E$ est alors limite d'une suite $(a_n)$ de $A$, et $f(x) = \lim f(a_n) = \lim g(a_n) = g(x)$. Avec $f(x) = 0$ et $g(x) = \max(0, x)$, l'égalité est vraie sur $]-\infty ; 0]$ et sur $]-\infty ; 0[$, mais pas sur $\mathbb{R}$.` },
 { s: r`$(U_i)_{i \in I}$ est une famille d'ouverts de $E$.`, c: r`$\displaystyle\bigcap_{i \in I} U_i$ est un ouvert.`, h: [r`$I$ est un ensemble fini.`, r`$I$ est un ensemble dénombrable.`, r`Chaque $U_i$ est borné.`, r`L'intersection n'est pas vide.`],
+f: [
+r`Les ouverts $\left]-\frac{1}{n} ; \frac{1}{n}\right[$ forment une famille dénombrable, d'intersection $\{0\}$, qui n'est pas ouverte.`,
+r`Les ouverts $\left]-\frac{1}{n} ; \frac{1}{n}\right[$ sont bornés, et leur intersection est $\{0\}$, qui n'est pas ouverte.`,
+r`L'intersection des $\left]-\frac{1}{n} ; \frac{1}{n}\right[$ est $\{0\}$ : elle n'est pas vide, et elle n'est pas ouverte.`
+],
 p: r`Avec un nombre fini d'ouverts, on prend le plus petit des rayons, qui reste strictement positif. Les ouverts bornés $\left]-\frac{1}{n} ; \frac{1}{n}\right[$ ont pour intersection $\{0\}$, qui n'est ni vide ni ouverte.` },
 { s: r`$N_1$ et $N_2$ sont deux normes sur un même espace vectoriel $E$.`, c: r`$N_1$ et $N_2$ sont équivalentes.`, h: [r`$E$ est de dimension finie.`, r`$N_1(x) \le N_2(x)$ pour tout $x \in E$.`, r`$E$ est un espace de fonctions continues.`, r`$E$ est complet pour $N_1$.`],
+f: [
+r`C'est une seule des deux inégalités : $\|f\|_1 \le \|f\|_\infty$ sur $\mathcal{C}([0 ; 1])$, mais ces normes ne sont pas équivalentes.`,
+r`C'est justement dans un tel espace que l'on trouve deux normes non équivalentes, comme $\|\cdot\|_1$ et $\|\cdot\|_\infty$ sur $\mathcal{C}([0 ; 1])$.`,
+r`$\mathcal{C}([0 ; 1])$ est complet pour $\|\cdot\|_\infty$, et cette norme n'est pas équivalente à $\|\cdot\|_1$.`
+],
 p: r`C'est un théorème en dimension finie. Sur $\mathcal{C}([0 ; 1])$, $\|f\|_1 \le \|f\|_\infty$, l'espace est complet pour $\|\cdot\|_\infty$, et pourtant ces deux normes ne sont pas équivalentes.` },
 { s: r`$A$ est une partie non vide de $E$, $x \in E$ et $d(x, A) = 0$.`, c: r`$x \in A$.`, h: [r`$A$ est fermée.`, r`$A$ est ouverte.`, r`$A$ est bornée.`, r`$E$ est complet.`],
+f: [
+r`Avec $A = {]0 ; 1[}$, ouverte, et $x = 0$, $d(x, A) = 0$, mais $x \notin A$.`,
+r`Avec $A = {]0 ; 1[}$, bornée, et $x = 0$, $d(x, A) = 0$, mais $x \notin A$.`,
+r`$\mathbb{R}$ est complet, mais avec $A = {]0 ; 1[}$ et $x = 0$, $d(x, A) = 0$ et $x \notin A$. La condition doit porter sur $A$.`
+],
 p: r`$d(x, A) = 0$ signifie $x \in \overline{A}$. Si $A$ est fermée, $\overline{A} = A$. Avec $A = {]0 ; 1[}$ et $x = 0$ dans $\mathbb{R}$, les trois autres hypothèses sont vraies, mais $x \notin A$.` },
 { s: r`$f : E \to F$ est continue et $(x_n)$ est une suite de Cauchy de $E$.`, c: r`$(f(x_n))$ est une suite de Cauchy de $F$.`, h: [r`$f$ est uniformément continue.`, r`$f$ est bijective.`, r`$F$ est complet.`, r`$(x_n)$ est bornée.`],
+f: [
+r`$x \mapsto \frac{1}{x}$ est bijective de $]0 ; +\infty[$ sur lui-même, mais l'image de $\left(\frac{1}{n}\right)$ est $(n)$.`,
+r`Avec $f(x) = \frac{1}{x}$ de $]0 ; +\infty[$ dans $\mathbb{R}$, complet, l'image de la suite de Cauchy $\left(\frac{1}{n}\right)$ est $(n)$.`,
+r`Une suite de Cauchy est toujours bornée : cela n'apporte rien. Teste $f(x) = \frac{1}{x}$ sur $\left(\frac{1}{n}\right)$.`
+],
 p: r`Le même $\eta$ sert alors pour tous les points. Avec $f(x) = \dfrac{1}{x}$ de $]0 ; +\infty[$ dans $]0 ; +\infty[$, bijective, la suite $\left(\frac{1}{n}\right)$ est de Cauchy et bornée, mais son image $(n)$ n'est pas de Cauchy. C'est encore vrai si l'on prend pour espace d'arrivée $\mathbb{R}$, qui est complet.` }
 ];
 const manqueMet = () => manque(MET_MANQUE, 'Cherche dans quelle démonstration du cours cette conclusion apparaît, et ce qui la rend possible.', r`Essaie chaque hypothèse sur un exemple simple : $]0 ; 1]$, $\mathbb{R}$, ou $\mathcal{C}([0 ; 1])$ avec $\|\cdot\|_1$.`);
@@ -709,4 +762,4 @@ return tire(tier, {
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["L3-MET"] = "134da7";
+(window.MathsChapitres = window.MathsChapitres || {})["L3-MET"] = "5b0c22";

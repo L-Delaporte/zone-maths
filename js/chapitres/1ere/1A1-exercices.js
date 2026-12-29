@@ -1271,4 +1271,4 @@ fautes: [{ a: String(n + b), m: F }, { a: String(-n - b), m: 'C\'est une solutio
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["1A1"] = "816ee0";
+(window.MathsChapitres = window.MathsChapitres || {})["1A1"] = "b1e55b";

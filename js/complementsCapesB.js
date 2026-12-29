@@ -50,22 +50,22 @@
     });
   };
   const preuve = (titre, sujet, etapes, retenir, indice) => G._orderQuestion({ titre: 'Ordonner une preuve : ' + titre, sujet, etapes, retenir, indice, competence: 'Organiser une démonstration' });
-  /** Hypothèse manquante : { s: ce qu'on sait, c: ce qu'on veut conclure, h: [bonne hypothèse, trois autres], p: raison et contre-exemple } */
+  /** Hypothèse manquante : { s: ce qu'on sait, c: ce qu'on veut conclure, h: [bonne hypothèse, trois autres], f: [ce qui ne va pas dans chacune des trois autres], p: raison et contre-exemple } */
   const manque = (banque, indice, indice2) => {
     const b = pick(banque);
     return qcm({
       title: 'Hypothèse manquante', skill: 'Énoncer les hypothèses exactes d\'un théorème',
       statement: `**On sait :** ${b.s}\n\n**On voudrait conclure :** ${b.c}\n\n**Quelle hypothèse suffit-il d'ajouter pour pouvoir conclure ?**`,
-      options: b.h, hint1: indice, hint2: indice2, solution: `L'hypothèse à ajouter est : ${b.h[0]}\n\n${b.p}`
+      options: b.h, explanations: b.f && ['', ...b.f], hint1: indice, hint2: indice2, solution: `L'hypothèse à ajouter est : ${b.h[0]}\n\n${b.p}`
     });
   };
-  /** Contre-exemple à choisir : { a: affirmation fausse, o: [contre-exemple, trois autres objets], p: pourquoi } */
+  /** Contre-exemple à choisir : { a: affirmation fausse, o: [contre-exemple, trois autres objets], f: [pourquoi chacun des trois autres ne convient pas], p: pourquoi } */
   const refuter = (banque, indice, indice2) => {
     const b = pick(banque);
     return qcm({
       title: 'Choisir un contre-exemple', skill: 'Réfuter une affirmation par un contre-exemple',
       statement: `Un étudiant affirme : « ${b.a} »\n\nC'est faux. **Quel exemple le prouve ?**`,
-      options: b.o, hint1: indice, hint2: indice2, solution: `Le contre-exemple est : ${b.o[0]}\n\n${b.p}`
+      options: b.o, explanations: b.f && ['', ...b.f], hint1: indice, hint2: indice2, solution: `Le contre-exemple est : ${b.o[0]}\n\n${b.p}`
     });
   };
   /**
@@ -260,23 +260,63 @@ Donc $${v} \le f(${b}) \le ${m + (k + 2) * (b - a)}$. On ne peut pas faire mieux
 
   const cvxManque = () => manque([
     { s: r`$f$ est dérivable sur un intervalle ouvert $I$ et $f'(c) = 0$, avec $c \in I$.`, c: r`$f$ a un minimum en $c$ sur $I$.`, h: [r`$f$ est convexe sur $I$.`, r`$f$ est concave sur $I$.`, r`$f$ est bornée sur $I$.`, r`$f$ est deux fois dérivable sur $I$.`],
+      f: [
+        r`Une fonction concave est au-dessous de ses tangentes : en $c$, elle aurait un maximum.`,
+        r`$f(x) = x^3$ sur $]-1 ; 1[$ est bornée et $f'(0) = 0$, mais $0$ n'est pas un minimum.`,
+        r`$f(x) = x^3$ est deux fois dérivable et $f'(0) = 0$, mais $0$ n'est pas un minimum : la régularité ne suffit pas.`
+      ],
       p: r`Une fonction convexe est au-dessus de sa tangente en $c$, qui est horizontale. Sans convexité, $f(x) = x^3$ sur $]-1 ; 1[$ est bornée, deux fois dérivable, et $f'(0) = 0$ sans minimum.` },
     { s: r`$f$ et $g$ sont convexes sur $\mathbb{R}$.`, c: r`$g \circ f$ est convexe sur $\mathbb{R}$.`, h: [r`$g$ est croissante.`, r`$f$ est croissante.`, r`$f$ et $g$ sont positives.`, r`$f$ et $g$ sont dérivables.`],
+      f: [
+        r`Avec $f(x) = e^x$, croissante, et $g(x) = -x$, $g \circ f(x) = -e^x$ n'est pas convexe. Laquelle des deux fonctions conserve l'inégalité ?`,
+        r`Avec $f(x) = x^2$ et $g(x) = (x - 1)^2$, positives, la composée $(x^2 - 1)^2$ a deux minimums et une bosse en $0$.`,
+        r`Avec $f(x) = x^2$ et $g(x) = (x - 1)^2$, dérivables, la composée $(x^2 - 1)^2$ n'est pas convexe : regardez-la près de $0$.`
+      ],
       p: r`$g(f((1 - t)x + ty)) \le g((1 - t)f(x) + tf(y))$ demande que $g$ soit croissante. Avec $f(x) = x^2$ et $g(x) = (x - 1)^2$, positives et dérivables, $g \circ f(x) = (x^2 - 1)^2$ n'est pas convexe. Avec $f(x) = e^x$, croissante, et $g(x) = -x$, $g \circ f(x) = -e^x$ n'est pas convexe non plus.` },
     { s: r`$f$ est convexe sur l'intervalle $I$.`, c: r`$f$ est continue sur $I$.`, h: [r`$I$ est ouvert.`, r`$I$ est borné.`, r`$f$ est positive.`, r`$f$ est croissante.`],
+      f: [
+        r`Sur $[0 ; 1]$, intervalle borné, la fonction égale à $0$ sur $[0 ; 1[$ et à $1$ en $1$ est convexe, avec un saut.`,
+        r`La fonction égale à $0$ sur $[0 ; 1[$ et à $1$ en $1$ est convexe et positive, et elle a un saut en $1$.`,
+        r`La fonction égale à $0$ sur $[0 ; 1[$ et à $1$ en $1$ est convexe et croissante, et elle a un saut en $1$.`
+      ],
       p: r`Une fonction convexe peut avoir un saut au bord : la fonction égale à $0$ sur $[0 ; 1[$ et à $1$ en $1$ est convexe, positive et croissante sur $[0 ; 1]$, et elle n'est pas continue en $1$.` },
     { s: r`$f$ est deux fois dérivable sur un intervalle ouvert contenant $c$, et $f''(c) = 0$.`, c: r`Le point d'abscisse $c$ est un point d'inflexion.`, h: [r`$f''$ change de signe en $c$.`, r`$f'(c) = 0$.`, r`$f''$ est continue.`, r`$f$ est croissante.`],
+      f: [
+        r`Avec $f(x) = x^4$, $f'(0) = f''(0) = 0$, mais la courbe reste au-dessus de sa tangente.`,
+        r`Avec $f(x) = x^4$, $f''$ est continue et $f''(0) = 0$, mais la courbe ne traverse pas sa tangente.`,
+        r`Une fonction croissante peut être convexe des deux côtés de $c$ : pensez à $x^4 + x$ près de $0$.`
+      ],
       p: r`Pour $f(x) = x^4$, on a $f''(0) = f'(0) = 0$ et $f''$ est continue, mais $f$ est convexe : pas de point d'inflexion. De même pour $x \mapsto x^4 + x$ sur l'intervalle $\left]-\frac{1}{2} ; \frac{1}{2}\right[$, où cette fonction est croissante.` }
   ], 'Tester la conclusion sur $x^2$, $x^3$ et $x^4$.', 'Faire une figure : où la courbe est-elle par rapport à ses tangentes ?');
 
   const cvxRefuter = () => refuter([
     { a: 'Le produit de deux fonctions convexes est convexe.', o: [r`$f(x) = x^2$ et $g(x) = x$ sur $\mathbb{R}$`, r`$f(x) = x^2$ et $g(x) = x^2$ sur $\mathbb{R}$`, r`$f(x) = x$ et $g(x) = x$ sur $\mathbb{R}$`, r`$f(x) = e^x$ et $g(x) = e^x$ sur $\mathbb{R}$`],
+      f: [
+        r`Le produit est $x^4$, qui est convexe : cet exemple vérifie l'affirmation.`,
+        r`Le produit est $x^2$, qui est convexe : cet exemple vérifie l'affirmation.`,
+        r`Le produit est $e^{2x}$, qui est convexe : cet exemple vérifie l'affirmation.`
+      ],
       p: r`$f$ et $g$ sont convexes ($g$ est affine), et leur produit $x^3$ est concave sur $]-\infty ; 0]$. Les autres produits, $x^4$, $x^2$ et $e^{2x}$, sont convexes.` },
     { a: 'Une fonction convexe sur ℝ a un minimum.', o: [r`$f(x) = e^x$`, r`$f(x) = x^2 - 3x$`, r`$f(x) = |x|$`, r`$f(x) = x^3$`],
+      f: [
+        r`Cette fonction du second degré est convexe et a un minimum, en $\frac{3}{2}$ : elle vérifie l'affirmation.`,
+        r`Cette fonction est convexe et a un minimum en $0$ : elle vérifie l'affirmation.`,
+        r`Cette fonction n'a pas de minimum, mais elle n'est pas convexe sur $\mathbb{R}$ : l'hypothèse n'est pas vérifiée.`
+      ],
       p: r`$e^x$ est convexe, de limite $0$ en $-\infty$, et ne prend jamais la valeur $0$ : pas de minimum. $x^3$ n'a pas de minimum non plus, mais elle n'est pas convexe sur $\mathbb{R}$.` },
     { a: 'Une fonction convexe est dérivable.', o: [r`$f(x) = |x|$`, r`$f(x) = x^2$`, r`$f(x) = \sqrt{|x|}$`, r`$f(x) = e^{x}$`],
+      f: [
+        r`Cette fonction est convexe et dérivable partout : elle vérifie l'affirmation.`,
+        r`Cette fonction n'est pas dérivable en $0$, mais elle n'est pas convexe non plus : l'hypothèse n'est pas vérifiée.`,
+        r`L'exponentielle est convexe et dérivable partout : elle vérifie l'affirmation.`
+      ],
       p: r`$|x|$ est convexe (inégalité triangulaire) et n'est pas dérivable en $0$. $\sqrt{|x|}$ ne l'est pas non plus, mais elle n'est pas convexe.` },
     { a: 'Si f est convexe, alors son carré f² est convexe.', o: [r`$f(x) = x^2 - 1$`, r`$f(x) = x^2 + 1$`, r`$f(x) = e^x$`, r`$f(x) = x$`],
+      f: [
+        r`Ici $f$ est positive : son carré $x^4 + 2x^2 + 1$ est convexe. Que faut-il changer pour créer une bosse ?`,
+        r`Le carré est $e^{2x}$, qui est convexe : cet exemple vérifie l'affirmation.`,
+        r`Le carré est $x^2$, qui est convexe : cet exemple vérifie l'affirmation.`
+      ],
       p: r`$f(x)^2 = (x^2 - 1)^2$ a pour dérivée seconde $12x^2 - 4$, négative en $0$. L'affirmation est vraie si $f$ est convexe **et positive**.` }
   ], 'Vérifier d\'abord que l\'exemple satisfait l\'hypothèse.', 'Calculer la dérivée seconde quand elle existe, ou esquisser la courbe.');
 
@@ -515,27 +555,77 @@ Contrôle : $${a} \times ${par(u1)} ${pm(b)} = ${u2}$.`
 
   const suManque = () => manque([
     { s: r`$(u_n)$ est une suite croissante de réels.`, c: r`$(u_n)$ converge.`, h: [r`$(u_n)$ est majorée.`, r`$(u_n)$ est minorée.`, r`$u_{n+1} - u_n \to 0$.`, r`$(u_n)$ est positive.`],
+      f: [
+        r`Une suite croissante est toujours minorée, par son premier terme : cela n'apporte rien.`,
+        r`$u_n = \sqrt{n}$ est croissante, avec $u_{n+1} - u_n \to 0$, et elle tend vers $+\infty$.`,
+        r`$u_n = n$ est croissante et positive, et elle tend vers $+\infty$. Qu'est-ce qui l'en empêcherait ?`
+      ],
       p: r`C'est le théorème de la limite monotone. $u_n = \sqrt{n}$ est croissante, positive, minorée, avec $u_{n+1} - u_n \to 0$, et elle tend vers $+\infty$.` },
     { s: r`$u_{n+1} = f(u_n)$ pour tout $n$, et $(u_n)$ converge vers $\ell$, où $f$ est définie sur $\mathbb{R}$.`, c: r`$f(\ell) = \ell$.`, h: [r`$f$ est continue en $\ell$.`, r`$f$ est croissante.`, r`$f$ est bornée.`, r`$(u_n)$ est monotone.`],
+      f: [
+        r`Une fonction croissante peut avoir un saut en $\ell$ : dans ce cas, $f(u_n)$ ne tend pas forcément vers $f(\ell)$.`,
+        r`Une fonction bornée peut avoir un saut en $\ell$ : dans ce cas, $f(u_n)$ ne tend pas forcément vers $f(\ell)$.`,
+        r`La monotonie de $(u_n)$ aide à prouver sa convergence, qui est déjà donnée. Quelle étape du passage à la limite dans $u_{n+1} = f(u_n)$ reste à justifier ?`
+      ],
       p: r`On passe à la limite dans $u_{n+1} = f(u_n)$ : cela demande $f(u_n) \to f(\ell)$. Prendre $u_0 = 1$ et $f$ égale à $-1$ pour $x \le 0$, à $\frac{x}{2}$ sur $]0 ; 1]$ et à $\frac{1}{2}$ pour $x > 1$ : $f$ est croissante et bornée, la suite est monotone et tend vers $0$, mais $f(0) = -1$.` },
     { s: r`$u_n \sim v_n$ et la série $\sum v_n$ converge.`, c: r`La série $\sum u_n$ converge.`, h: [r`$v_n$ est positif à partir d'un certain rang.`, r`$v_n$ tend vers $0$.`, r`$(u_n)$ est bornée.`, r`$u_n - v_n$ tend vers $0$.`],
+      f: [
+        r`C'est déjà vrai, puisque $\sum v_n$ converge : cela n'apporte rien.`,
+        r`Une suite équivalente à une suite qui tend vers $0$ est déjà bornée : cela n'apporte rien.`,
+        r`Avec $v_n = \frac{(-1)^n}{\sqrt{n}}$ et $u_n = v_n + \frac{1}{n}$, la différence tend vers $0$, mais $\sum u_n$ diverge.`
+      ],
       p: r`Sans signe constant, c'est faux : $v_n = \frac{(-1)^n}{\sqrt{n}}$ et $u_n = v_n + \frac{1}{n}$ sont équivalents, $\sum v_n$ converge et $\sum u_n$ diverge.` },
     { s: r`$(u_n)$ est géométrique de raison $q$, avec $u_0 \neq 0$.`, c: r`$\sum u_n$ converge.`, h: [r`$|q| < 1$`, r`$q < 1$`, r`$|q| \le 1$`, r`$q > 0$`],
+      f: [
+        r`Cette condition laisse passer $q = -2$, pour lequel la suite n'est même pas bornée.`,
+        r`Cette condition laisse passer $q = 1$ et $q = -1$, pour lesquels le terme général ne tend pas vers $0$.`,
+        r`Cette condition laisse passer $q = 2$, pour lequel le terme général ne tend pas vers $0$.`
+      ],
       p: r`$q < 1$ laisse passer $q = -2$, pour lequel $(u_n)$ n'est même pas bornée. $|q| \le 1$ laisse passer $q = 1$ et $q = -1$, pour lesquels le terme général ne tend pas vers $0$.` },
     { s: r`$(u_n)$ est positive et tend vers $0$.`, c: r`La série $\sum (-1)^nu_n$ converge.`, h: [r`$(u_n)$ est décroissante.`, r`$(u_n)$ est majorée.`, r`$u_n \le 1$ pour tout $n$.`, r`$u_n \neq 0$ pour tout $n$.`],
+      f: [
+        r`Une suite positive qui tend vers $0$ est déjà majorée : cela n'apporte rien.`,
+        r`Avec $u_n = \frac{1}{n}$ pour $n$ pair et $\frac{1}{n^2}$ pour $n$ impair, tous les termes sont inférieurs ou égaux à $1$, et la série alternée diverge.`,
+        r`Avec $u_n = \frac{1}{n}$ pour $n$ pair et $\frac{1}{n^2}$ pour $n$ impair, aucun terme n'est nul, et la série alternée diverge.`
+      ],
       p: r`C'est le critère des séries alternées. Avec $u_n = \frac{1}{n}$ pour $n$ pair et $u_n = \frac{1}{n^2}$ pour $n$ impair, la suite est positive, majorée, tend vers $0$, et la série diverge.` }
   ], 'Chercher une suite qui vérifie tout ce qui est donné, mais pas la conclusion.', r`Penser à $\sqrt{n}$, à $\frac{(-1)^n}{\sqrt{n}}$, et aux raisons négatives.`);
 
   const suRefuter = () => refuter([
     { a: 'Si le terme général d\'une série tend vers 0, la série converge.', o: [r`$u_n = \frac{1}{n}$`, r`$u_n = \frac{1}{n^2}$`, r`$u_n = \frac{n}{n + 1}$`, r`$u_n = \frac{(-1)^n}{n}$`],
+      f: [
+        r`$\sum \frac{1}{n^2}$ converge (série de Riemann) : cet exemple vérifie l'affirmation.`,
+        r`La série diverge, mais $\frac{n}{n + 1}$ tend vers $1$, pas vers $0$ : l'hypothèse n'est pas vérifiée.`,
+        r`Cette série converge, par le critère des séries alternées : cet exemple vérifie l'affirmation.`
+      ],
       p: r`$\frac{1}{n} \to 0$ et la série harmonique diverge. Pour $\frac{n}{n + 1}$, la série diverge aussi, mais le terme général tend vers $1$ : l'hypothèse n'est pas vérifiée.` },
     { a: 'Si f est croissante, la suite définie par u_{n+1} = f(u_n) est croissante.'.replace('u_{n+1} = f(u_n)', '$u_{n+1} = f(u_n)$'), o: [r`$f(x) = \frac{x}{2}$ et $u_0 = 1$`, r`$f(x) = x + 1$ et $u_0 = 1$`, r`$f(x) = 2x$ et $u_0 = 1$`, r`$f(x) = -x$ et $u_0 = 1$`],
+      f: [
+        r`$f$ est croissante, et la suite $1, 2, 3, \ldots$ aussi : cet exemple vérifie l'affirmation.`,
+        r`$f$ est croissante, et la suite $1, 2, 4, \ldots$ aussi : cet exemple vérifie l'affirmation.`,
+        r`La suite n'est pas croissante, mais $f(x) = -x$ ne l'est pas non plus : l'hypothèse n'est pas vérifiée.`
+      ],
       p: r`$f$ est croissante et $u_n = \frac{1}{2^n}$ est décroissante. La fonction $-x$ donne une suite non monotone, mais elle n'est pas croissante : elle ne contredit pas l'affirmation.` },
     { a: 'Une suite bornée converge.', o: [r`$u_n = (-1)^n$`, r`$u_n = n$`, r`$u_n = \frac{(-1)^n}{n}$`, r`$u_n = (-1)^nn$`],
+      f: [
+        r`Cette suite diverge, mais elle n'est pas bornée : l'hypothèse n'est pas vérifiée.`,
+        r`Cette suite change de signe, mais elle est bornée et tend vers $0$ : elle vérifie l'affirmation.`,
+        r`Cette suite n'a pas de limite, mais elle n'est pas bornée non plus : l'hypothèse n'est pas vérifiée.`
+      ],
       p: r`$(-1)^n$ reste entre $-1$ et $1$ et n'a pas de limite. $n$ et $(-1)^nn$ divergent, mais ne sont pas bornées.` },
     { a: 'Si la série de terme général u_n converge, la série de terme général u_n² converge.'.replace('u_n converge', '$u_n$ converge').replace('u_n²', '$u_n^2$'), o: [r`$u_n = \frac{(-1)^n}{\sqrt{n}}$`, r`$u_n = \frac{(-1)^n}{n}$`, r`$u_n = \frac{1}{n^2}$`, r`$u_n = \frac{1}{\sqrt{n}}$`],
+      f: [
+        r`Ici $u_n^2 = \frac{1}{n^2}$, et les deux séries convergent : cet exemple vérifie l'affirmation.`,
+        r`Ici $u_n^2 = \frac{1}{n^4}$, et les deux séries convergent : cet exemple vérifie l'affirmation.`,
+        r`$\sum \frac{1}{\sqrt{n}}$ diverge : l'hypothèse n'est pas vérifiée.`
+      ],
       p: r`La série converge par le critère des séries alternées, et $u_n^2 = \frac{1}{n}$ donne la série harmonique, qui diverge. L'affirmation est vraie pour des termes positifs.` },
     { a: 'Une suite qui tend vers +∞ est croissante.', o: [r`$u_n = n + 2(-1)^n$`, r`$u_n = n^2$`, r`$u_n = (-1)^nn$`, r`$u_n = -n$`],
+      f: [
+        r`$n^2$ tend vers $+\infty$ et la suite est croissante : cet exemple vérifie l'affirmation.`,
+        r`Cette suite n'est pas croissante, mais elle ne tend pas vers $+\infty$ : ses termes de rang impair tendent vers $-\infty$.`,
+        r`Cette suite tend vers $-\infty$ : l'hypothèse n'est pas vérifiée.`
+      ],
       p: r`$u_n \ge n - 2$, donc $u_n \to +\infty$. Mais $u_{n+1} - u_n = 1 - 4(-1)^n$ est négatif pour $n$ pair. $(-1)^nn$ n'est pas croissante, mais elle ne tend pas vers $+\infty$.` }
   ], 'L\'exemple doit vérifier l\'hypothèse, et contredire la conclusion.', 'Calculer les premiers termes de chaque suite.');
 
@@ -735,25 +825,70 @@ Les diviseurs $d$ de $${k - 1}$ sont $${divis(k - 1).join(' ; ')}$. Parmi les no
 
   const ariManque = () => manque([
     { s: r`$a$, $b$ et $c$ sont des entiers, et $a$ divise $bc$.`, c: r`$a$ divise $c$.`, h: [r`$a$ et $b$ sont premiers entre eux.`, r`$a$ ne divise pas $b$.`, r`$b$ et $c$ sont premiers entre eux.`, r`$a$ est inférieur à $c$.`],
+      f: [
+        r`$6$ divise $4 \times 9$ et ne divise pas $4$, mais $6$ ne divise pas $9$ : ses facteurs se partagent entre $4$ et $9$.`,
+        r`$4$ et $9$ sont premiers entre eux et $6$ divise $4 \times 9$, mais $6$ ne divise pas $9$. C'est de $a$ qu'il faut parler.`,
+        r`$6$ divise $4 \times 9$ et $6 < 9$, mais $6$ ne divise pas $9$ : la taille des nombres ne suffit pas.`
+      ],
       p: r`C'est le théorème de Gauss. $6$ divise $4 \times 9$, ne divise pas $4$, $4$ et $9$ sont premiers entre eux et $6 < 9$, mais $6$ ne divise pas $9$.` },
     { s: r`$a$ est un entier et $n$ un entier supérieur ou égal à $2$.`, c: r`$a^{n-1} \equiv 1 \pmod{n}$.`, h: [r`$n$ est premier et ne divise pas $a$.`, r`$n$ est premier.`, r`$a$ et $n$ sont premiers entre eux.`, r`$n$ est impair et ne divise pas $a$.`],
+      f: [
+        r`Il reste un cas à exclure : si $n$ divise $a$, alors $a^{n-1} \equiv 0 \pmod{n}$.`,
+        r`Avec $a = 2$ et $n = 9$, premiers entre eux, $2^8 = 256 \equiv 4 \pmod{9}$. Quelle propriété manque-t-il à $n$ ?`,
+        r`Avec $a = 2$ et $n = 9$, impair, $2^8 = 256 \equiv 4 \pmod{9}$ : être impair ne suffit pas.`
+      ],
       p: r`C'est le petit théorème de Fermat. Si $n$ est premier et divise $a$, alors $a^{n-1} \equiv 0$. Si $n = 9$ et $a = 2$, premiers entre eux, $2^8 = 256 \equiv 4 \pmod{9}$.` },
     { s: r`$m$ et $n$ divisent tous les deux l'entier $N$.`, c: r`$mn$ divise $N$.`, h: [r`$m$ et $n$ sont premiers entre eux.`, r`$m$ et $n$ sont distincts.`, r`$mn \le N$.`, r`$N$ est pair.`],
+      f: [
+        r`$4$ et $6$ sont distincts et divisent $36$, mais $24$ ne divise pas $36$.`,
+        r`$4$ et $6$ divisent $36$ et $24 \le 36$, mais $24$ ne divise pas $36$ : comparer les tailles ne suffit pas.`,
+        r`$4$ et $6$ divisent $36$, qui est pair, mais $24$ ne divise pas $36$. C'est de $m$ et de $n$ qu'il faut parler.`
+      ],
       p: r`$4$ et $6$ divisent $36$, sont distincts, $24 \le 36$ et $36$ est pair, mais $24$ ne divise pas $36$.` },
     { s: r`$ax \equiv ay \pmod{n}$, avec $n \ge 2$.`, c: r`$x \equiv y \pmod{n}$.`, h: [r`$a$ et $n$ sont premiers entre eux.`, r`$a \not\equiv 0 \pmod{n}$.`, r`$a$ est premier.`, r`$x$ et $y$ sont premiers entre eux.`],
+      f: [
+        r`Modulo $6$, $2$ n'est pas nul et $2 \times 1 \equiv 2 \times 4$, mais $1 \not\equiv 4$.`,
+        r`$2$ est premier et $2 \times 1 \equiv 2 \times 4 \pmod{6}$, mais $1 \not\equiv 4 \pmod{6}$.`,
+        r`$1$ et $4$ sont premiers entre eux et $2 \times 1 \equiv 2 \times 4 \pmod{6}$, mais $1 \not\equiv 4 \pmod{6}$. La condition doit porter sur $a$.`
+      ],
       p: r`$n$ divise $a(x - y)$ : le théorème de Gauss conclut si $a \wedge n = 1$. Sinon, $2 \times 1 \equiv 2 \times 4 \pmod{6}$, avec $2$ premier et non nul modulo $6$, et $1$ et $4$ premiers entre eux, mais $1 \not\equiv 4 \pmod{6}$.` },
     { s: r`$a$, $b$ et $d$ sont des entiers strictement positifs, et il existe des entiers $u$ et $v$ tels que $au + bv = d$.`, c: r`$a \wedge b = d$.`, h: [r`$d$ divise $a$ et $b$.`, r`$d$ est inférieur à $a$ et à $b$.`, r`$u$ et $v$ sont premiers entre eux.`, r`$d$ est différent de $1$.`],
+      f: [
+        r`$5 \times (-1) + 7 \times 1 = 2$, avec $2 < 5$ et $2 < 7$, mais $5 \wedge 7 = 1$.`,
+        r`$5 \times (-1) + 7 \times 1 = 2$, et $-1$ et $1$ sont premiers entre eux, mais $5 \wedge 7 = 1$.`,
+        r`$5 \times (-1) + 7 \times 1 = 2$, avec $d = 2 \neq 1$, mais $5 \wedge 7 = 1$. Pour $d = 1$, le résultat est justement toujours vrai.`
+      ],
       p: r`$au + bv = d$ prouve seulement que $a \wedge b$ divise $d$. Par exemple $5 \times (-1) + 7 \times 1 = 2$, avec $2 < 5$, et $-1$ et $1$ sont premiers entre eux ; pourtant $5 \wedge 7 = 1$. Pour $d = 1$, l'hypothèse est automatique : c'est le théorème de Bézout.` }
   ], 'Chercher un contre-exemple avec de petits nombres non premiers entre eux.', r`Essayer avec $4$ et $6$, ou modulo $6$ et modulo $9$.`);
 
   const ariRefuter = () => refuter([
     { a: 'Si n divise un produit ab, alors n divise a ou n divise b.', o: [r`$n = 6$, $a = 4$, $b = 9$`, r`$n = 5$, $a = 10$, $b = 3$`, r`$n = 6$, $a = 12$, $b = 5$`, r`$n = 7$, $a = 2$, $b = 3$`],
+      f: [
+        r`$5$ divise $30$, et il divise aussi $10$ : cet exemple vérifie l'affirmation.`,
+        r`$6$ divise $60$, et il divise aussi $12$ : cet exemple vérifie l'affirmation.`,
+        r`$7$ ne divise pas $2 \times 3 = 6$ : l'hypothèse n'est pas vérifiée.`
+      ],
       p: r`$6$ divise $36$, mais ni $4$ ni $9$. Pour $n = 7$, le produit $6$ n'est pas divisible par $7$. L'affirmation est vraie si $n$ est premier (lemme d'Euclide).` },
     { a: 'Pour tout entier naturel n, le nombre n² + n + 11 est premier.', o: [r`$n = 10$`, r`$n = 4$`, r`$n = 9$`, r`$n = 1$`],
+      f: [
+        r`$4^2 + 4 + 11 = 31$, qui est premier : cet exemple vérifie l'affirmation.`,
+        r`$9^2 + 9 + 11 = 101$, qui est premier : cet exemple vérifie l'affirmation.`,
+        r`$1^2 + 1 + 11 = 13$, qui est premier : cet exemple vérifie l'affirmation.`
+      ],
       p: r`$10^2 + 10 + 11 = 121 = 11^2$. Pour $n = 1$, $4$ et $9$, on trouve $13$, $31$ et $101$, qui sont premiers. Des vérifications, même nombreuses, ne prouvent pas « pour tout ».` },
     { a: 'Si a et n sont deux entiers non nuls tels que n ne divise pas a, alors a est inversible modulo n.', o: [r`$a = 4$ et $n = 6$`, r`$a = 5$ et $n = 6$`, r`$a = 12$ et $n = 6$`, r`$a = 3$ et $n = 7$`],
+      f: [
+        r`$5 \times 5 = 25 \equiv 1 \pmod{6}$ : $5$ est inversible, l'affirmation est vérifiée.`,
+        r`$6$ divise $12$ : l'hypothèse n'est pas vérifiée.`,
+        r`$3 \times 5 = 15 \equiv 1 \pmod{7}$ : $3$ est inversible, l'affirmation est vérifiée.`
+      ],
       p: r`$4 \wedge 6 = 2 \neq 1$ : les multiples de $4$ sont pairs et ne sont jamais congrus à $1$ modulo $6$. Pour $a = 12$, $6$ divise $a$ : l'hypothèse n'est pas vérifiée.` },
     { a: 'Le produit de deux nombres premiers, augmenté de 1, est premier.', o: [r`$3$ et $5$`, r`$2$ et $3$`, r`$2$ et $5$`, r`$2$ et $11$`],
+      f: [
+        r`$2 \times 3 + 1 = 7$, qui est premier : cet exemple vérifie l'affirmation.`,
+        r`$2 \times 5 + 1 = 11$, qui est premier : cet exemple vérifie l'affirmation.`,
+        r`$2 \times 11 + 1 = 23$, qui est premier : cet exemple vérifie l'affirmation.`
+      ],
       p: r`$3 \times 5 + 1 = 16$ n'est pas premier. $2 \times 3 + 1 = 7$, $2 \times 5 + 1 = 11$ et $2 \times 11 + 1 = 23$ le sont.` }
   ], 'Calculer sur chaque exemple, sans chercher de théorie.', 'Un contre-exemple vérifie l\'hypothèse et pas la conclusion.');
 
@@ -960,18 +1095,63 @@ Ce système a une seule solution, $(a ; b) = ${cpl([a[0], b[0]])}$. Un seul vect
   };
 
   const geoManque = () => manque([
-    { s: r`$ABC$ est un triangle, $I \in [AB]$, $J \in [AC]$ et $AI = IB$.`, c: r`$IJ = \frac{BC}{2}$.`, h: [r`$J$ est le milieu de $[AC]$.`, r`$ABC$ est isocèle en $A$.`, r`$J$ est distinct de $A$ et de $C$.`, r`$ABC$ est rectangle.`], p: r`C'est le théorème des milieux. Si $J$ est ailleurs sur $[AC]$, la longueur $IJ$ varie, même dans un triangle isocèle ou rectangle.` },
-    { s: r`$A$, $B$ et $M$ sont trois points distincts d'un cercle.`, c: r`Le triangle $AMB$ est rectangle en $M$.`, h: [r`$[AB]$ est un diamètre du cercle.`, r`$MA = MB$.`, r`$[AM]$ est un diamètre du cercle.`, r`$AB$ est égal au rayon du cercle.`], p: r`L'angle au centre est alors plat, donc l'angle inscrit est droit. Si $[AM]$ est un diamètre, l'angle droit est en $B$.` },
-    { s: r`Une droite $(d)$ est orthogonale à une droite $(d_1)$ d'un plan $P$.`, c: r`$(d)$ est orthogonale au plan $P$.`, h: [r`$(d)$ est orthogonale à une autre droite de $P$, sécante à $(d_1)$.`, r`$(d)$ est orthogonale à une autre droite de $P$, parallèle à $(d_1)$.`, r`$(d)$ coupe le plan $P$.`, r`$(d)$ et $(d_1)$ sont sécantes.`], p: r`Il faut deux directions différentes dans le plan. Deux droites parallèles ne donnent qu'une seule direction : $(d)$ peut alors être oblique, ou même contenue dans $P$.` },
-    { s: r`$P$ est l'ensemble des points $M(x ; y ; z)$ de l'espace tels que $ax + by + cz + d = 0$.`, c: r`$P$ est un plan.`, h: [r`$(a ; b ; c) \neq (0 ; 0 ; 0)$`, r`$d \neq 0$`, r`$a + b + c = 0$`, r`$d = 0$`], p: r`Si $a = b = c = 0$, l'ensemble est vide (si $d \neq 0$) ou égal à tout l'espace (si $d = 0$). Dès qu'un coefficient est non nul, $\vec{n}\,(a ; b ; c)$ est un vecteur normal.` },
-    { s: r`$D$ est un point du plan du triangle $ABC$ et $DA = DB$.`, c: r`$D$ est le centre du cercle circonscrit à $ABC$.`, h: [r`$DB = DC$`, r`$D$ est à l'intérieur du triangle.`, r`$ABC$ est isocèle en $C$.`, r`$D$ est sur la médiane issue de $C$.`], p: r`$DA = DB$ signifie seulement que $D$ est sur la médiatrice de $[AB]$. Il faut une seconde médiatrice.` }
+    { s: r`$ABC$ est un triangle, $I \in [AB]$, $J \in [AC]$ et $AI = IB$.`, c: r`$IJ = \frac{BC}{2}$.`, h: [r`$J$ est le milieu de $[AC]$.`, r`$ABC$ est isocèle en $A$.`, r`$J$ est distinct de $A$ et de $C$.`, r`$ABC$ est rectangle.`],
+      f: [
+        r`Dans un triangle isocèle, $J$ peut encore se déplacer sur $[AC]$, et la longueur $IJ$ varie. Où faut-il placer $J$ ?`,
+        r`Entre $A$ et $C$, il reste une infinité de positions pour $J$, et la longueur $IJ$ varie.`,
+        r`Dans un triangle rectangle, $J$ peut encore se déplacer sur $[AC]$, et la longueur $IJ$ varie.`
+      ], p: r`C'est le théorème des milieux. Si $J$ est ailleurs sur $[AC]$, la longueur $IJ$ varie, même dans un triangle isocèle ou rectangle.` },
+    { s: r`$A$, $B$ et $M$ sont trois points distincts d'un cercle.`, c: r`Le triangle $AMB$ est rectangle en $M$.`, h: [r`$[AB]$ est un diamètre du cercle.`, r`$MA = MB$.`, r`$[AM]$ est un diamètre du cercle.`, r`$AB$ est égal au rayon du cercle.`],
+      f: [
+        r`$MA = MB$ dit seulement que $AMB$ est isocèle : sur un cercle, l'angle en $M$ peut alors être aigu, droit ou obtus.`,
+        r`Avec ce diamètre, l'angle droit est en $B$, et non en $M$ : l'angle inscrit droit est celui qui n'a pas son sommet sur le diamètre.`,
+        r`L'angle au centre mesure alors $60^\circ$ : que vaut l'angle inscrit en $M$ ?`
+      ], p: r`L'angle au centre est alors plat, donc l'angle inscrit est droit. Si $[AM]$ est un diamètre, l'angle droit est en $B$.` },
+    { s: r`Une droite $(d)$ est orthogonale à une droite $(d_1)$ d'un plan $P$.`, c: r`$(d)$ est orthogonale au plan $P$.`, h: [r`$(d)$ est orthogonale à une autre droite de $P$, sécante à $(d_1)$.`, r`$(d)$ est orthogonale à une autre droite de $P$, parallèle à $(d_1)$.`, r`$(d)$ coupe le plan $P$.`, r`$(d)$ et $(d_1)$ sont sécantes.`],
+      f: [
+        r`Deux droites parallèles ne donnent qu'une direction : $(d)$ peut encore être oblique, ou même contenue dans $P$.`,
+        r`Une droite oblique coupe aussi le plan : cela ne donne aucune nouvelle direction orthogonale à $(d)$.`,
+        r`$(d)$ peut couper $(d_1)$ à angle droit et être contenue dans $P$, ou inclinée. Combien de directions du plan faut-il contrôler ?`
+      ], p: r`Il faut deux directions différentes dans le plan. Deux droites parallèles ne donnent qu'une seule direction : $(d)$ peut alors être oblique, ou même contenue dans $P$.` },
+    { s: r`$P$ est l'ensemble des points $M(x ; y ; z)$ de l'espace tels que $ax + by + cz + d = 0$.`, c: r`$P$ est un plan.`, h: [r`$(a ; b ; c) \neq (0 ; 0 ; 0)$`, r`$d \neq 0$`, r`$a + b + c = 0$`, r`$d = 0$`],
+      f: [
+        r`Si $a = b = c = 0$ et $d \neq 0$, l'équation devient $d = 0$ : aucun point ne la vérifie.`,
+        r`Cette condition laisse passer $a = b = c = 0$ : l'ensemble est alors vide, ou égal à tout l'espace.`,
+        r`Si $a = b = c = 0$ et $d = 0$, tous les points de l'espace vérifient l'équation.`
+      ], p: r`Si $a = b = c = 0$, l'ensemble est vide (si $d \neq 0$) ou égal à tout l'espace (si $d = 0$). Dès qu'un coefficient est non nul, $\vec{n}\,(a ; b ; c)$ est un vecteur normal.` },
+    { s: r`$D$ est un point du plan du triangle $ABC$ et $DA = DB$.`, c: r`$D$ est le centre du cercle circonscrit à $ABC$.`, h: [r`$DB = DC$`, r`$D$ est à l'intérieur du triangle.`, r`$ABC$ est isocèle en $C$.`, r`$D$ est sur la médiane issue de $C$.`],
+      f: [
+        r`$D$ peut se déplacer sur la médiatrice de $[AB]$ tout en restant à l'intérieur : sa position n'est pas fixée.`,
+        r`Dans ce triangle, la médiatrice de $[AB]$ passe par $C$, mais $D$ peut être n'importe où dessus.`,
+        r`Dans un triangle non isocèle en $C$, cette condition place $D$ au milieu de $[AB]$, dont la distance à $C$ est en général différente.`
+      ], p: r`$DA = DB$ signifie seulement que $D$ est sur la médiatrice de $[AB]$. Il faut une seconde médiatrice.` }
   ], 'Faire une figure où tout est vérifié, sauf la conclusion.', 'Se demander combien de positions restent possibles avec les seules données de l\'énoncé.');
 
   const geoRefuter = () => refuter([
-    { a: 'Le centre du cercle circonscrit est toujours à l\'intérieur du triangle.', o: ['Un triangle dont les angles mesurent 120°, 30° et 30°', 'Un triangle équilatéral', 'Un triangle dont les angles mesurent 80°, 60° et 40°', 'Un triangle dont les angles mesurent 70°, 70° et 40°'], p: r`Dans un triangle qui a un angle obtus, le centre du cercle circonscrit est à l'extérieur, de l'autre côté du plus grand côté. Les trois autres triangles ont tous leurs angles aigus.` },
-    { a: 'Si deux côtés et un angle d\'un triangle sont égaux à deux côtés et un angle d\'un autre, les triangles sont égaux.', o: ['AB = 10, AC = 6 et un angle de 30° en B', 'AB = 10, AC = 6 et un angle de 30° en A', 'AB = 10, AC = 6 et un angle de 90° en A', 'AB = 10, AC = 6 et un angle de 60° en A'], p: r`L'angle de $30^\circ$ en $B$ n'est pas compris entre les deux côtés. La distance de $A$ à la droite $(BC)$ vaut $10\sin 30^\circ = 5$, inférieure à $6$ : deux positions de $C$ sont possibles. Quand l'angle est en $A$, entre les deux côtés, le triangle est déterminé.` },
-    { a: 'Dans l\'espace, deux droites qui ne se coupent pas sont parallèles.', o: [r`Dans un cube $ABCDEFGH$ (faces $ABCD$ et $EFGH$, arêtes $[AE]$, $[BF]$, $[CG]$, $[DH]$) : $(AB)$ et $(CG)$`, r`Dans un cube $ABCDEFGH$ (faces $ABCD$ et $EFGH$, arêtes $[AE]$, $[BF]$, $[CG]$, $[DH]$) : $(AB)$ et $(HG)$`, r`Dans un cube $ABCDEFGH$ (faces $ABCD$ et $EFGH$, arêtes $[AE]$, $[BF]$, $[CG]$, $[DH]$) : $(AB)$ et $(BC)$`, r`Dans un cube $ABCDEFGH$ (faces $ABCD$ et $EFGH$, arêtes $[AE]$, $[BF]$, $[CG]$, $[DH]$) : $(AE)$ et $(CG)$`], p: r`$(AB)$ et $(CG)$ ne sont pas coplanaires : elles ne se coupent pas et ne sont pas parallèles. $(AB)$ et $(HG)$ sont parallèles, comme $(AE)$ et $(CG)$. $(AB)$ et $(BC)$ se coupent en $B$.` },
-    { a: 'Si le produit scalaire de deux vecteurs est nul, l\'un des deux vecteurs est nul.', o: [r`$\vec{u}\,(2 ; 3)$ et $\vec{v}\,(-3 ; 2)$`, r`$\vec{u}\,(2 ; 3)$ et $\vec{v}\,(3 ; 2)$`, r`$\vec{u}\,(0 ; 0)$ et $\vec{v}\,(1 ; 4)$`, r`$\vec{u}\,(2 ; 3)$ et $\vec{v}\,(4 ; 6)$`], p: r`$2 \times (-3) + 3 \times 2 = 0$ et les deux vecteurs sont non nuls : ils sont orthogonaux. Dans le troisième cas, un vecteur est nul : l'affirmation y est vérifiée.`.replace('Dans le troisième cas, un vecteur est nul', r`Avec $\vec{u}\,(0 ; 0)$, un vecteur est nul`) }
+    { a: 'Le centre du cercle circonscrit est toujours à l\'intérieur du triangle.', o: ['Un triangle dont les angles mesurent 120°, 30° et 30°', 'Un triangle équilatéral', 'Un triangle dont les angles mesurent 80°, 60° et 40°', 'Un triangle dont les angles mesurent 70°, 70° et 40°'],
+      f: [
+        r`Dans un triangle équilatéral, ce centre est aussi le centre de gravité : il est à l'intérieur.`,
+        r`Les trois angles sont aigus : le centre du cercle circonscrit est à l'intérieur du triangle.`,
+        r`Les trois angles sont aigus : le centre du cercle circonscrit est à l'intérieur. De quoi dépend la position de ce centre ?`
+      ], p: r`Dans un triangle qui a un angle obtus, le centre du cercle circonscrit est à l'extérieur, de l'autre côté du plus grand côté. Les trois autres triangles ont tous leurs angles aigus.` },
+    { a: 'Si deux côtés et un angle d\'un triangle sont égaux à deux côtés et un angle d\'un autre, les triangles sont égaux.', o: ['AB = 10, AC = 6 et un angle de 30° en B', 'AB = 10, AC = 6 et un angle de 30° en A', 'AB = 10, AC = 6 et un angle de 90° en A', 'AB = 10, AC = 6 et un angle de 60° en A'],
+      f: [
+        r`L'angle est compris entre les deux côtés connus : le triangle est déterminé, il n'y a pas de contre-exemple.`,
+        r`L'angle droit est compris entre les deux côtés connus : le triangle est déterminé.`,
+        r`L'angle de $60^\circ$ est compris entre les deux côtés connus : le triangle est déterminé. Où faut-il placer l'angle pour avoir deux triangles possibles ?`
+      ], p: r`L'angle de $30^\circ$ en $B$ n'est pas compris entre les deux côtés. La distance de $A$ à la droite $(BC)$ vaut $10\sin 30^\circ = 5$, inférieure à $6$ : deux positions de $C$ sont possibles. Quand l'angle est en $A$, entre les deux côtés, le triangle est déterminé.` },
+    { a: 'Dans l\'espace, deux droites qui ne se coupent pas sont parallèles.', o: [r`Dans un cube $ABCDEFGH$ (faces $ABCD$ et $EFGH$, arêtes $[AE]$, $[BF]$, $[CG]$, $[DH]$) : $(AB)$ et $(CG)$`, r`Dans un cube $ABCDEFGH$ (faces $ABCD$ et $EFGH$, arêtes $[AE]$, $[BF]$, $[CG]$, $[DH]$) : $(AB)$ et $(HG)$`, r`Dans un cube $ABCDEFGH$ (faces $ABCD$ et $EFGH$, arêtes $[AE]$, $[BF]$, $[CG]$, $[DH]$) : $(AB)$ et $(BC)$`, r`Dans un cube $ABCDEFGH$ (faces $ABCD$ et $EFGH$, arêtes $[AE]$, $[BF]$, $[CG]$, $[DH]$) : $(AE)$ et $(CG)$`],
+      f: [
+        r`Ces deux droites ne se coupent pas, mais elles sont parallèles : elles vérifient l'affirmation.`,
+        r`Ces deux droites se coupent en $B$ : l'hypothèse n'est pas vérifiée.`,
+        r`Ces deux arêtes ne se coupent pas, mais elles sont parallèles : elles vérifient l'affirmation.`
+      ], p: r`$(AB)$ et $(CG)$ ne sont pas coplanaires : elles ne se coupent pas et ne sont pas parallèles. $(AB)$ et $(HG)$ sont parallèles, comme $(AE)$ et $(CG)$. $(AB)$ et $(BC)$ se coupent en $B$.` },
+    { a: 'Si le produit scalaire de deux vecteurs est nul, l\'un des deux vecteurs est nul.', o: [r`$\vec{u}\,(2 ; 3)$ et $\vec{v}\,(-3 ; 2)$`, r`$\vec{u}\,(2 ; 3)$ et $\vec{v}\,(3 ; 2)$`, r`$\vec{u}\,(0 ; 0)$ et $\vec{v}\,(1 ; 4)$`, r`$\vec{u}\,(2 ; 3)$ et $\vec{v}\,(4 ; 6)$`],
+      f: [
+        r`Le produit scalaire vaut $2 \times 3 + 3 \times 2 = 12$ : l'hypothèse n'est pas vérifiée.`,
+        r`Le produit scalaire est nul, mais $\vec{u}$ est le vecteur nul : cet exemple vérifie l'affirmation.`,
+        r`Ces vecteurs sont colinéaires, et leur produit scalaire vaut $8 + 18 = 26$ : l'hypothèse n'est pas vérifiée.`
+      ], p: r`$2 \times (-3) + 3 \times 2 = 0$ et les deux vecteurs sont non nuls : ils sont orthogonaux. Dans le troisième cas, un vecteur est nul : l'affirmation y est vérifiée.`.replace('Dans le troisième cas, un vecteur est nul', r`Avec $\vec{u}\,(0 ; 0)$, un vecteur est nul`) }
   ], 'Faire une figure à main levée pour chaque proposition.', 'L\'exemple doit vérifier l\'hypothèse et rendre la conclusion fausse.');
 
   const geoJuger = (n) => juger({
@@ -1191,17 +1371,57 @@ L'équation a donc $${n + 1 + (z ? 1 : 0)}$ solutions. Le degré seul ne permet 
   };
 
   const cxManque = () => manque([
-    { s: r`$P$ est un polynôme de degré supérieur ou égal à $1$, et $\alpha \in \mathbb{C}$ est une racine de $P$.`, c: r`$\bar\alpha$ est aussi une racine de $P$.`, h: [r`Les coefficients de $P$ sont réels.`, r`$P$ est de degré $2$.`, r`$\alpha$ n'est pas réel.`, r`$|\alpha| = 1$`], p: r`On conjugue $P(\alpha) = 0$ : les coefficients doivent être égaux à leurs conjugués. $z^2 - iz$ est de degré $2$ et a pour racine $i$, de module $1$, mais pas $-i$.` },
-    { s: r`$z$ et $z'$ sont deux nombres complexes non nuls.`, c: r`$|z + z'| = |z| + |z'|$.`, h: [r`$\frac{z}{z'}$ est un réel strictement positif.`, r`$\frac{z}{z'}$ est un réel.`, r`$|z| = |z'|$`, r`$z$ et $z'$ sont conjugués.`], p: r`C'est le cas d'égalité de l'inégalité triangulaire : les deux vecteurs doivent être colinéaires **et de même sens**. $z' = -z$ exclut l'hypothèse « réel » et l'hypothèse sur les modules ; $i$ et $-i$ excluent la conjugaison.` },
-    { s: r`$z$ est un nombre complexe non nul.`, c: r`$\bar z = \frac{1}{z}$.`, h: [r`$|z| = 1$`, r`$z$ est réel.`, r`$z$ est imaginaire pur.`, r`$\mathrm{Re}(z) = 1$`], p: r`$z\bar z = |z|^2$, donc l'égalité équivaut à $|z| = 1$. Le réel $2$, l'imaginaire $2i$ et $1 + i$ réfutent les trois autres propositions.` },
-    { s: r`$A$, $B$ et $C$ sont trois points distincts d'affixes $a$, $b$ et $c$, et $AB = AC$.`, c: r`$\frac{c - a}{b - a} = i$ ou $\frac{c - a}{b - a} = -i$.`, h: [r`$ABC$ est rectangle en $A$.`, r`$ABC$ est rectangle.`.replace('rectangle.', 'équilatéral.'), r`$a = 0$`, r`$A$ est le milieu de $[BC]$.`], p: r`$AB = AC$ donne un quotient de module $1$. Son argument est l'angle $(\overrightarrow{AB}, \overrightarrow{AC})$, qui doit valoir $\pm\frac{\pi}{2}$.` }
+    { s: r`$P$ est un polynôme de degré supérieur ou égal à $1$, et $\alpha \in \mathbb{C}$ est une racine de $P$.`, c: r`$\bar\alpha$ est aussi une racine de $P$.`, h: [r`Les coefficients de $P$ sont réels.`, r`$P$ est de degré $2$.`, r`$\alpha$ n'est pas réel.`, r`$|\alpha| = 1$`],
+      f: [
+        r`$z^2 - iz$ est de degré $2$ et a pour racine $i$, mais pas $-i$.`,
+        r`$z^2 - iz$ a pour racine $i$, qui n'est pas réel, mais $-i$ n'est pas racine : cette condition ne suffit pas.`,
+        r`$z^2 - iz$ a pour racine $i$, de module $1$, mais $-i$ n'est pas racine.`
+      ], p: r`On conjugue $P(\alpha) = 0$ : les coefficients doivent être égaux à leurs conjugués. $z^2 - iz$ est de degré $2$ et a pour racine $i$, de module $1$, mais pas $-i$.` },
+    { s: r`$z$ et $z'$ sont deux nombres complexes non nuls.`, c: r`$|z + z'| = |z| + |z'|$.`, h: [r`$\frac{z}{z'}$ est un réel strictement positif.`, r`$\frac{z}{z'}$ est un réel.`, r`$|z| = |z'|$`, r`$z$ et $z'$ sont conjugués.`],
+      f: [
+        r`Avec $z' = -z$, le quotient est réel, mais $|z + z'| = 0$ : les deux vecteurs sont de sens contraires.`,
+        r`Avec $z' = -z$, les modules sont égaux, mais $|z + z'| = 0$. Quelle position des deux vecteurs donne l'égalité ?`,
+        r`$i$ et $-i$ sont conjugués, et leur somme est nulle, alors que $|i| + |-i| = 2$.`
+      ], p: r`C'est le cas d'égalité de l'inégalité triangulaire : les deux vecteurs doivent être colinéaires **et de même sens**. $z' = -z$ exclut l'hypothèse « réel » et l'hypothèse sur les modules ; $i$ et $-i$ excluent la conjugaison.` },
+    { s: r`$z$ est un nombre complexe non nul.`, c: r`$\bar z = \frac{1}{z}$.`, h: [r`$|z| = 1$`, r`$z$ est réel.`, r`$z$ est imaginaire pur.`, r`$\mathrm{Re}(z) = 1$`],
+      f: [
+        r`$2$ est réel, mais son conjugué est $2$ et son inverse est $\frac{1}{2}$.`,
+        r`$2i$ est imaginaire pur, mais son conjugué est $-2i$ et son inverse est $-\frac{i}{2}$.`,
+        r`Pour $z = 1 + i$, le conjugué est $1 - i$ et l'inverse est $\frac{1 - i}{2}$.`
+      ], p: r`$z\bar z = |z|^2$, donc l'égalité équivaut à $|z| = 1$. Le réel $2$, l'imaginaire $2i$ et $1 + i$ réfutent les trois autres propositions.` },
+    { s: r`$A$, $B$ et $C$ sont trois points distincts d'affixes $a$, $b$ et $c$, et $AB = AC$.`, c: r`$\frac{c - a}{b - a} = i$ ou $\frac{c - a}{b - a} = -i$.`, h: [r`$ABC$ est rectangle en $A$.`, r`$ABC$ est rectangle.`.replace('rectangle.', 'équilatéral.'), r`$a = 0$`, r`$A$ est le milieu de $[BC]$.`],
+      f: [
+        r`Dans un triangle équilatéral, le quotient a bien pour module $1$, mais son argument est $\pm\frac{\pi}{3}$.`,
+        r`Placer $A$ à l'origine ne change pas l'angle en $A$ : le quotient peut avoir n'importe quel argument.`,
+        r`Dans ce cas, $c - a = -(b - a)$ : que vaut alors le quotient ?`
+      ], p: r`$AB = AC$ donne un quotient de module $1$. Son argument est l'angle $(\overrightarrow{AB}, \overrightarrow{AC})$, qui doit valoir $\pm\frac{\pi}{2}$.` }
   ], 'Traduire géométriquement : modules et distances, arguments et angles.', r`Tester les propositions avec $i$, $-i$, $1 + i$ et $2$.`);
 
   const cxRefuter = () => refuter([
-    { a: 'Deux nombres complexes de même module sont égaux ou opposés.', o: [r`$3 + 4i$ et $5i$`, r`$3 + 4i$ et $-3 - 4i$`, r`$3 + 4i$ et $3 + 5i$`, r`$2i$ et $-2i$`], p: r`$|3 + 4i| = 5 = |5i|$, et ces nombres ne sont ni égaux ni opposés. Pour $3 + 5i$, le module est $\sqrt{34}$ : l'hypothèse n'est pas vérifiée.` },
-    { a: 'Pour tout nombre complexe z, |z|² = z².', o: [r`$z = i$`, r`$z = 3$`, r`$z = -2$`, r`$z = 0$`], p: r`$|i|^2 = 1$ et $i^2 = -1$. L'égalité $|z|^2 = z^2$ est vraie pour les réels. La formule juste est $|z|^2 = z\bar z$.` },
-    { a: 'La somme de deux nombres complexes non réels est un nombre non réel.', o: [r`$2 + i$ et $5 - i$`, r`$2 + i$ et $5 + i$`, r`$i$ et $3i$`, r`$4$ et $-1$`], p: r`$(2 + i) + (5 - i) = 7$ est réel. $4$ et $-1$ ont une somme réelle, mais ils sont réels : l'hypothèse n'est pas vérifiée.` },
-    { a: 'Si z³ = 1, alors z = 1.', o: [r`$z = -\frac{1}{2} + i\frac{\sqrt{3}}{2}$`, r`$z = 1$`, r`$z = -1$`, r`$z = i$`], p: r`Ce nombre est $e^{2i\pi/3}$, et son cube vaut $1$. $(-1)^3 = -1$ et $i^3 = -i$ : l'hypothèse n'est pas vérifiée. L'affirmation est vraie dans $\mathbb{R}$.` }
+    { a: 'Deux nombres complexes de même module sont égaux ou opposés.', o: [r`$3 + 4i$ et $5i$`, r`$3 + 4i$ et $-3 - 4i$`, r`$3 + 4i$ et $3 + 5i$`, r`$2i$ et $-2i$`],
+      f: [
+        r`Ces deux nombres sont opposés : cet exemple vérifie l'affirmation.`,
+        r`Les modules sont $5$ et $\sqrt{34}$ : l'hypothèse n'est pas vérifiée.`,
+        r`$2i$ et $-2i$ sont conjugués, mais aussi opposés : cet exemple vérifie l'affirmation.`
+      ], p: r`$|3 + 4i| = 5 = |5i|$, et ces nombres ne sont ni égaux ni opposés. Pour $3 + 5i$, le module est $\sqrt{34}$ : l'hypothèse n'est pas vérifiée.` },
+    { a: 'Pour tout nombre complexe z, |z|² = z².', o: [r`$z = i$`, r`$z = 3$`, r`$z = -2$`, r`$z = 0$`],
+      f: [
+        r`Pour $z = 3$, les deux nombres valent $9$ : l'égalité est vraie pour les réels.`,
+        r`Pour $z = -2$, les deux nombres valent $4$ : l'égalité est vraie pour les réels, même négatifs.`,
+        r`Pour $z = 0$, les deux nombres sont nuls : l'égalité est vraie.`
+      ], p: r`$|i|^2 = 1$ et $i^2 = -1$. L'égalité $|z|^2 = z^2$ est vraie pour les réels. La formule juste est $|z|^2 = z\bar z$.` },
+    { a: 'La somme de deux nombres complexes non réels est un nombre non réel.', o: [r`$2 + i$ et $5 - i$`, r`$2 + i$ et $5 + i$`, r`$i$ et $3i$`, r`$4$ et $-1$`],
+      f: [
+        r`La somme est $7 + 2i$, qui n'est pas réelle : cet exemple vérifie l'affirmation.`,
+        r`La somme est $4i$, qui n'est pas réelle : cet exemple vérifie l'affirmation.`,
+        r`La somme est réelle, mais $4$ et $-1$ sont eux-mêmes réels : l'hypothèse n'est pas vérifiée.`
+      ], p: r`$(2 + i) + (5 - i) = 7$ est réel. $4$ et $-1$ ont une somme réelle, mais ils sont réels : l'hypothèse n'est pas vérifiée.` },
+    { a: 'Si z³ = 1, alors z = 1.', o: [r`$z = -\frac{1}{2} + i\frac{\sqrt{3}}{2}$`, r`$z = 1$`, r`$z = -1$`, r`$z = i$`],
+      f: [
+        r`Ce nombre vérifie l'hypothèse et la conclusion : il ne contredit rien.`,
+        r`$(-1)^3 = -1$, pas $1$ : l'hypothèse n'est pas vérifiée.`,
+        r`$i^3 = -i$, pas $1$ : l'hypothèse n'est pas vérifiée.`
+      ], p: r`Ce nombre est $e^{2i\pi/3}$, et son cube vaut $1$. $(-1)^3 = -1$ et $i^3 = -i$ : l'hypothèse n'est pas vérifiée. L'affirmation est vraie dans $\mathbb{R}$.` }
   ], 'Vérifier d\'abord l\'hypothèse, puis la conclusion.', r`Rappel : $|a + ib| = \sqrt{a^2 + b^2}$.`);
 
   const cxJuger = (n) => juger({
@@ -1443,17 +1663,57 @@ La proportion de tests positifs ($${nb(pt)}$) n'est donc pas la proportion de pe
   };
 
   const pbManque = () => manque([
-    { s: r`$A$ et $B$ sont deux événements de probabilité strictement positive.`, c: r`$P(A \cap B) = P(A)P(B)$.`, h: [r`$A$ et $B$ sont indépendants.`, r`$A$ et $B$ sont incompatibles.`, r`$A \cup B$ est l'univers.`, r`$P(A) = P(B)$`], p: r`C'est la définition de l'indépendance. Si $A$ et $B$ sont incompatibles, $P(A \cap B) = 0$ alors que $P(A)P(B) > 0$.` },
-    { s: r`$A_1, A_2, A_3$ sont trois événements de probabilité non nulle, et leur réunion est l'univers.`, c: r`Pour tout événement $B$ : $P(B) = \sum_{i=1}^{3} P(A_i)P_{A_i}(B)$.`, h: [r`$A_1$, $A_2$ et $A_3$ sont deux à deux incompatibles.`, r`$A_1$, $A_2$ et $A_3$ sont deux à deux indépendants.`, r`$A_1$, $A_2$ et $A_3$ ont la même probabilité.`, r`$B$ est inclus dans $A_1$.`], p: r`Il faut un système complet d'événements : la réunion est l'univers, **et** les événements sont deux à deux incompatibles. Sinon, certaines issues sont comptées plusieurs fois.` },
-    { s: r`$A$ et $B$ sont deux événements de probabilité strictement positive.`, c: r`$P_A(B) = P_B(A)$.`, h: [r`$P(A) = P(B)$`, r`$A$ et $B$ sont indépendants.`, r`$A \cup B$ est l'univers.`, r`$A$ est inclus dans $B$.`], p: r`$P_A(B) = \frac{P(A \cap B)}{P(A)}$ et $P_B(A) = \frac{P(A \cap B)}{P(B)}$ : l'égalité est vraie si $P(A) = P(B)$. Si $A$ et $B$ sont indépendants, ces deux nombres valent $P(B)$ et $P(A)$, en général différents.` },
-    { s: r`$X$ compte les succès dans $n$ répétitions d'une épreuve de Bernoulli de paramètre $p$.`, c: r`$X$ suit la loi binomiale $\mathcal{B}(n ; p)$.`, h: [r`Les répétitions sont indépendantes.`, r`$n$ est grand.`, r`$p = \frac{1}{2}$`, r`Au moins un succès est obtenu.`], p: r`Il faut citer les trois points : $n$ répétitions, identiques, **indépendantes**. Des tirages sans remise sont des épreuves de même paramètre, mais pas indépendantes.` }
+    { s: r`$A$ et $B$ sont deux événements de probabilité strictement positive.`, c: r`$P(A \cap B) = P(A)P(B)$.`, h: [r`$A$ et $B$ sont indépendants.`, r`$A$ et $B$ sont incompatibles.`, r`$A \cup B$ est l'univers.`, r`$P(A) = P(B)$`],
+      f: [
+        r`Si $A$ et $B$ sont incompatibles, $P(A \cap B) = 0$, alors que $P(A)P(B) > 0$.`,
+        r`Prenez un dé, $A$ « au plus $4$ » et $B$ « au moins $3$ » : $P(A \cap B) = \frac{1}{3}$ et $P(A)P(B) = \frac{4}{9}$.`,
+        r`Avec $B = A$ et $P(A) = \frac{1}{2}$, $P(A \cap B) = \frac{1}{2}$ et $P(A)P(B) = \frac{1}{4}$.`
+      ], p: r`C'est la définition de l'indépendance. Si $A$ et $B$ sont incompatibles, $P(A \cap B) = 0$ alors que $P(A)P(B) > 0$.` },
+    { s: r`$A_1, A_2, A_3$ sont trois événements de probabilité non nulle, et leur réunion est l'univers.`, c: r`Pour tout événement $B$ : $P(B) = \sum_{i=1}^{3} P(A_i)P_{A_i}(B)$.`, h: [r`$A_1$, $A_2$ et $A_3$ sont deux à deux incompatibles.`, r`$A_1$, $A_2$ et $A_3$ sont deux à deux indépendants.`, r`$A_1$, $A_2$ et $A_3$ ont la même probabilité.`, r`$B$ est inclus dans $A_1$.`],
+      f: [
+        r`Des événements indépendants de probabilité non nulle ont des issues communes : elles seraient comptées plusieurs fois.`,
+        r`L'égalité des probabilités n'empêche pas les $A_i$ d'avoir des issues communes, qui seraient comptées plusieurs fois.`,
+        r`Même si $B$ est inclus dans $A_1$, une partie de $B$ peut aussi être dans $A_2$ : elle serait comptée deux fois.`
+      ], p: r`Il faut un système complet d'événements : la réunion est l'univers, **et** les événements sont deux à deux incompatibles. Sinon, certaines issues sont comptées plusieurs fois.` },
+    { s: r`$A$ et $B$ sont deux événements de probabilité strictement positive.`, c: r`$P_A(B) = P_B(A)$.`, h: [r`$P(A) = P(B)$`, r`$A$ et $B$ sont indépendants.`, r`$A \cup B$ est l'univers.`, r`$A$ est inclus dans $B$.`],
+      f: [
+        r`Si $A$ et $B$ sont indépendants, $P_A(B) = P(B)$ et $P_B(A) = P(A)$ : ces deux nombres peuvent être différents.`,
+        r`Avec un dé, $A$ « au plus $5$ » et $B$ « au moins $4$ », $P_A(B) = \frac{2}{5}$ et $P_B(A) = \frac{2}{3}$.`,
+        r`Si $A$ est inclus dans $B$, $P_A(B) = 1$, mais $P_B(A)$ est en général plus petit.`
+      ], p: r`$P_A(B) = \frac{P(A \cap B)}{P(A)}$ et $P_B(A) = \frac{P(A \cap B)}{P(B)}$ : l'égalité est vraie si $P(A) = P(B)$. Si $A$ et $B$ sont indépendants, ces deux nombres valent $P(B)$ et $P(A)$, en général différents.` },
+    { s: r`$X$ compte les succès dans $n$ répétitions d'une épreuve de Bernoulli de paramètre $p$.`, c: r`$X$ suit la loi binomiale $\mathcal{B}(n ; p)$.`, h: [r`Les répétitions sont indépendantes.`, r`$n$ est grand.`, r`$p = \frac{1}{2}$`, r`Au moins un succès est obtenu.`],
+      f: [
+        r`Un grand nombre de tirages sans remise reste un cas où les épreuves s'influencent : la loi n'est pas binomiale.`,
+        r`La loi binomiale existe pour tout $p$ : cette valeur particulière n'apporte rien. Quel lien y a-t-il entre les épreuves ?`,
+        r`Au contraire, une variable binomiale peut valoir $0$. Citez les conditions sur les répétitions.`
+      ], p: r`Il faut citer les trois points : $n$ répétitions, identiques, **indépendantes**. Des tirages sans remise sont des épreuves de même paramètre, mais pas indépendantes.` }
   ], 'Écrire la définition ou le théorème complet, puis repérer ce qui manque.', 'Tester avec un lancer de dé équilibré et des événements simples.');
 
   const pbRefuter = () => refuter([
-    { a: 'Deux événements incompatibles sont indépendants.', o: [r`Un dé équilibré : $A$ « obtenir $1$ », $B$ « obtenir $2$ »`, r`Un dé équilibré : $A$ « obtenir un nombre pair », $B$ « obtenir un multiple de $3$ »`, r`Un dé équilibré : $A$ « obtenir $7$ », $B$ « obtenir $1$ »`, r`Un dé équilibré : $A$ « obtenir au moins $3$ », $B$ « obtenir un nombre pair »`], p: r`$P(A \cap B) = 0$ et $P(A)P(B) = \frac{1}{36}$. Quand $A$ est « obtenir $7$ », événement impossible, les deux membres sont nuls. Dans les deux autres cas, les événements ne sont pas incompatibles.` },
-    { a: 'Pour tous événements A et B de probabilité non nulle, la probabilité de B sachant A est égale à celle de A sachant B.', o: [r`Un dé équilibré : $A$ « obtenir $6$ », $B$ « obtenir un nombre pair »`, r`Un dé équilibré : $A$ « obtenir un nombre pair », $B$ « obtenir au plus $3$ »`, r`Un dé équilibré : $A$ « obtenir $1$ », $B$ « obtenir $2$ »`, r`Un dé équilibré : $A$ « obtenir au moins $5$ », $B$ « obtenir un multiple de $3$ »`], p: r`$P_A(B) = 1$, car $6$ est pair, et $P_B(A) = \frac{1}{3}$. Dans les trois autres cas, $P(A) = P(B)$ : les deux probabilités sont égales.` },
-    { a: 'Si deux événements ont la même probabilité, ils sont égaux.', o: [r`Un dé équilibré : $A$ « obtenir un nombre pair », $B$ « obtenir un nombre impair »`, r`Un dé équilibré : $A$ « obtenir $6$ », $B$ « obtenir un nombre pair »`, r`Un dé équilibré : $A$ « obtenir au moins $5$ », $B$ « obtenir $5$ ou $6$ »`, r`Un dé équilibré : $A$ « obtenir au plus $2$ », $B$ « obtenir au plus $3$ »`], p: r`Ces deux événements ont la probabilité $\frac{1}{2}$ et n'ont aucune issue commune. « Obtenir au moins $5$ » et « obtenir $5$ ou $6$ » sont le même événement.` },
-    { a: 'Connaître la réalisation de A augmente toujours la probabilité de B.', o: [r`Un dé équilibré : $A$ « obtenir un nombre impair », $B$ « obtenir $6$ »`, r`Un dé équilibré : $A$ « obtenir un nombre pair », $B$ « obtenir $6$ »`, r`Un dé équilibré : $A$ « obtenir au moins $4$ », $B$ « obtenir au moins $5$ »`, r`Un dé équilibré : $A$ « obtenir au plus $2$ », $B$ « obtenir $1$ »`], p: r`$P_A(B) = 0$ et $P(B) = \frac{1}{6}$ : la probabilité diminue. Dans les autres cas, elle passe de $\frac{1}{6}$ à $\frac{1}{3}$, de $\frac{1}{3}$ à $\frac{2}{3}$ et de $\frac{1}{6}$ à $\frac{1}{2}$.` }
+    { a: 'Deux événements incompatibles sont indépendants.', o: [r`Un dé équilibré : $A$ « obtenir $1$ », $B$ « obtenir $2$ »`, r`Un dé équilibré : $A$ « obtenir un nombre pair », $B$ « obtenir un multiple de $3$ »`, r`Un dé équilibré : $A$ « obtenir $7$ », $B$ « obtenir $1$ »`, r`Un dé équilibré : $A$ « obtenir au moins $3$ », $B$ « obtenir un nombre pair »`],
+      f: [
+        r`Le nombre $6$ réalise les deux événements : ils ne sont pas incompatibles.`,
+        r`$A$ est impossible : $P(A \cap B)$ et $P(A)P(B)$ sont nuls tous les deux, donc l'affirmation est vérifiée.`,
+        r`Les nombres $4$ et $6$ réalisent les deux événements : ils ne sont pas incompatibles.`
+      ], p: r`$P(A \cap B) = 0$ et $P(A)P(B) = \frac{1}{36}$. Quand $A$ est « obtenir $7$ », événement impossible, les deux membres sont nuls. Dans les deux autres cas, les événements ne sont pas incompatibles.` },
+    { a: 'Pour tous événements A et B de probabilité non nulle, la probabilité de B sachant A est égale à celle de A sachant B.', o: [r`Un dé équilibré : $A$ « obtenir $6$ », $B$ « obtenir un nombre pair »`, r`Un dé équilibré : $A$ « obtenir un nombre pair », $B$ « obtenir au plus $3$ »`, r`Un dé équilibré : $A$ « obtenir $1$ », $B$ « obtenir $2$ »`, r`Un dé équilibré : $A$ « obtenir au moins $5$ », $B$ « obtenir un multiple de $3$ »`],
+      f: [
+        r`$P(A) = P(B) = \frac{1}{2}$ : les deux probabilités conditionnelles sont égales, à $\frac{1}{3}$.`,
+        r`Les événements sont incompatibles : les deux probabilités conditionnelles sont nulles, donc égales.`,
+        r`$P(A) = P(B) = \frac{1}{3}$ : les deux probabilités conditionnelles sont égales, à $\frac{1}{2}$.`
+      ], p: r`$P_A(B) = 1$, car $6$ est pair, et $P_B(A) = \frac{1}{3}$. Dans les trois autres cas, $P(A) = P(B)$ : les deux probabilités sont égales.` },
+    { a: 'Si deux événements ont la même probabilité, ils sont égaux.', o: [r`Un dé équilibré : $A$ « obtenir un nombre pair », $B$ « obtenir un nombre impair »`, r`Un dé équilibré : $A$ « obtenir $6$ », $B$ « obtenir un nombre pair »`, r`Un dé équilibré : $A$ « obtenir au moins $5$ », $B$ « obtenir $5$ ou $6$ »`, r`Un dé équilibré : $A$ « obtenir au plus $2$ », $B$ « obtenir au plus $3$ »`],
+      f: [
+        r`Les probabilités sont $\frac{1}{6}$ et $\frac{1}{2}$ : l'hypothèse n'est pas vérifiée.`,
+        r`Ces deux phrases décrivent le même événement, $\{5 ; 6\}$ : l'affirmation est vérifiée.`,
+        r`Les probabilités sont $\frac{1}{3}$ et $\frac{1}{2}$ : l'hypothèse n'est pas vérifiée.`
+      ], p: r`Ces deux événements ont la probabilité $\frac{1}{2}$ et n'ont aucune issue commune. « Obtenir au moins $5$ » et « obtenir $5$ ou $6$ » sont le même événement.` },
+    { a: 'Connaître la réalisation de A augmente toujours la probabilité de B.', o: [r`Un dé équilibré : $A$ « obtenir un nombre impair », $B$ « obtenir $6$ »`, r`Un dé équilibré : $A$ « obtenir un nombre pair », $B$ « obtenir $6$ »`, r`Un dé équilibré : $A$ « obtenir au moins $4$ », $B$ « obtenir au moins $5$ »`, r`Un dé équilibré : $A$ « obtenir au plus $2$ », $B$ « obtenir $1$ »`],
+      f: [
+        r`La probabilité passe de $\frac{1}{6}$ à $\frac{1}{3}$ : elle augmente, comme le dit l'affirmation.`,
+        r`La probabilité passe de $\frac{1}{3}$ à $\frac{2}{3}$ : elle augmente, comme le dit l'affirmation.`,
+        r`La probabilité passe de $\frac{1}{6}$ à $\frac{1}{2}$ : elle augmente, comme le dit l'affirmation.`
+      ], p: r`$P_A(B) = 0$ et $P(B) = \frac{1}{6}$ : la probabilité diminue. Dans les autres cas, elle passe de $\frac{1}{6}$ à $\frac{1}{3}$, de $\frac{1}{3}$ à $\frac{2}{3}$ et de $\frac{1}{6}$ à $\frac{1}{2}$.` }
   ], 'Écrire la liste des issues de chaque événement.', r`Sur un dé équilibré, $P_A(B)$ est la proportion d'issues de $A$ qui sont aussi dans $B$.`);
 
   const pbJuger = (n) => juger({
@@ -1676,18 +1936,58 @@ Comme $x < y$, le couple est $${cpl([x, y])}$.`
   };
 
   const stManque = () => manque([
-    { s: r`On réunit deux séries, de moyennes $\bar x$ et $\bar y$.`, c: r`La moyenne de la série réunie est $\frac{\bar x + \bar y}{2}$.`, h: ['Les deux séries ont le même effectif.', 'Les deux séries ont la même étendue.', 'Les deux séries ont la même variance.', 'Les deux séries n\'ont aucune valeur commune.'], p: r`La moyenne réunie est $\frac{n\bar x + p\bar y}{n + p}$. Elle est égale à la demi-somme si $n = p$, ou si les deux moyennes sont égales.` },
-    { s: r`$(x_i ; y_i)$ est une série double de $n$ points, avec $n \ge 2$.`, c: r`La droite des moindres carrés de $y$ en $x$ existe et a pour pente $a = \frac{\mathrm{cov}(x, y)}{V(x)}$.`, h: [r`Les $x_i$ ne sont pas tous égaux.`, r`Les $y_i$ ne sont pas tous égaux.`, r`Les $x_i$ sont tous positifs.`, r`Les points sont presque alignés.`], p: r`Il faut $V(x) \neq 0$ pour diviser. Si les $y_i$ sont tous égaux, la droite existe et elle est horizontale. Le calcul est possible même si les points ne sont pas alignés, mais l'ajustement est alors mauvais.` },
-    { s: r`On remplace la plus grande valeur d'une série de $n$ valeurs distinctes par une valeur encore plus grande.`, c: r`La médiane ne change pas.`, h: [r`$n \ge 3$`, r`La moyenne est positive.`, r`$n \le 2$`, r`La nouvelle valeur est entière.`], p: r`Pour $n \ge 3$, la plus grande valeur n'intervient pas dans la médiane. Pour $n = 1$ ou $n = 2$, elle intervient, et la médiane augmente.` },
-    { s: r`$z_i = ax_i + b$ pour tout $i$.`, c: r`Les séries $(x_i)$ et $(z_i)$ ont le même écart type, non nul.`, h: [r`$|a| = 1$ et les $x_i$ ne sont pas tous égaux.`, r`$b = 0$ et les $x_i$ ne sont pas tous égaux.`, r`$a = 1$ et $b = 0$`, r`$a > 0$ et $b > 0$`], p: r`$\sigma(z) = |a|\sigma(x)$ : la constante $b$ ne change pas la dispersion. Avec seulement $a = 1$ et $b = 0$, l'écart type peut encore être nul.` }
+    { s: r`On réunit deux séries, de moyennes $\bar x$ et $\bar y$.`, c: r`La moyenne de la série réunie est $\frac{\bar x + \bar y}{2}$.`, h: ['Les deux séries ont le même effectif.', 'Les deux séries ont la même étendue.', 'Les deux séries ont la même variance.', 'Les deux séries n\'ont aucune valeur commune.'],
+      f: [
+        r`L'étendue ne dit pas combien il y a de valeurs : la série la plus nombreuse pèse davantage dans la moyenne réunie.`,
+        r`La variance mesure la dispersion, pas le poids de chaque série. Testez avec $0 ; 2$ et $10 ; 12 ; 10 ; 12$, de même variance.`,
+        r`Des valeurs toutes différentes n'équilibrent pas les séries : testez $1$ et $4 ; 5 ; 6$, dont la moyenne réunie est $4$.`
+      ], p: r`La moyenne réunie est $\frac{n\bar x + p\bar y}{n + p}$. Elle est égale à la demi-somme si $n = p$, ou si les deux moyennes sont égales.` },
+    { s: r`$(x_i ; y_i)$ est une série double de $n$ points, avec $n \ge 2$.`, c: r`La droite des moindres carrés de $y$ en $x$ existe et a pour pente $a = \frac{\mathrm{cov}(x, y)}{V(x)}$.`, h: [r`Les $x_i$ ne sont pas tous égaux.`, r`Les $y_i$ ne sont pas tous égaux.`, r`Les $x_i$ sont tous positifs.`, r`Les points sont presque alignés.`],
+      f: [
+        r`Si les $y_i$ sont tous égaux, la droite existe quand même : elle est horizontale. Par quel nombre divise-t-on dans la formule ?`,
+        r`Des $x_i$ positifs peuvent être tous égaux : les points sont alors sur une droite verticale.`,
+        r`L'alignement rend l'ajustement bon, mais la formule a un sens sans cela. Et des points alignés verticalement posent problème.`
+      ], p: r`Il faut $V(x) \neq 0$ pour diviser. Si les $y_i$ sont tous égaux, la droite existe et elle est horizontale. Le calcul est possible même si les points ne sont pas alignés, mais l'ajustement est alors mauvais.` },
+    { s: r`On remplace la plus grande valeur d'une série de $n$ valeurs distinctes par une valeur encore plus grande.`, c: r`La médiane ne change pas.`, h: [r`$n \ge 3$`, r`La moyenne est positive.`, r`$n \le 2$`, r`La nouvelle valeur est entière.`],
+      f: [
+        r`Le signe de la moyenne n'intervient pas dans la médiane, qui ne dépend que du rang des valeurs.`,
+        r`Pour $n = 1$ ou $n = 2$, la plus grande valeur sert à calculer la médiane, qui augmente donc.`,
+        r`Que la valeur soit entière ou non, seul compte son rang : la plus grande valeur intervient-elle dans la médiane ?`
+      ], p: r`Pour $n \ge 3$, la plus grande valeur n'intervient pas dans la médiane. Pour $n = 1$ ou $n = 2$, elle intervient, et la médiane augmente.` },
+    { s: r`$z_i = ax_i + b$ pour tout $i$.`, c: r`Les séries $(x_i)$ et $(z_i)$ ont le même écart type, non nul.`, h: [r`$|a| = 1$ et les $x_i$ ne sont pas tous égaux.`, r`$b = 0$ et les $x_i$ ne sont pas tous égaux.`, r`$a = 1$ et $b = 0$`, r`$a > 0$ et $b > 0$`],
+      f: [
+        r`$b$ n'a aucun effet sur l'écart type : avec $b = 0$ et $a = 2$, il est doublé.`,
+        r`Les deux séries sont alors identiques, mais leur écart type peut être nul. La condition est aussi plus forte que nécessaire.`,
+        r`Avec $a = 2$ et $b = 1$, l'écart type est doublé. Quel effet ont séparément $a$ et $b$ ?`
+      ], p: r`$\sigma(z) = |a|\sigma(x)$ : la constante $b$ ne change pas la dispersion. Avec seulement $a = 1$ et $b = 0$, l'écart type peut encore être nul.` }
   ], 'Écrire la formule générale, puis chercher à quelle condition elle donne la conclusion.', 'Tester avec deux ou trois valeurs simples.');
 
   const stRefuter = () => {
     const F = [
-      { a: 'Deux séries qui ont la même moyenne et la même étendue ont le même écart type.', o: [r`$0 ; 5 ; 5 ; 10$ et $0 ; 0 ; 10 ; 10$`, r`$0 ; 5 ; 5 ; 10$ et $10 ; 5 ; 0 ; 5$`, r`$0 ; 2 ; 4$ et $0 ; 5 ; 10$`, r`$0 ; 2 ; 8 ; 10$ et $0 ; 0 ; 10 ; 10$`.replace('0 ; 2 ; 8 ; 10$ et $0 ; 0 ; 10 ; 10', '1 ; 3 ; 5$ et $3 ; 5 ; 7')], p: r`Les deux séries ont pour moyenne $5$ et pour étendue $10$. Leurs variances sont $12{,}5$ et $25$. Dans les autres propositions, les séries sont les mêmes à l'ordre près, ou bien la moyenne diffère.` },
-      { a: 'La moyenne d\'une série est toujours supérieure ou égale à sa médiane.', o: [r`$0 ; 9 ; 10$`, r`$1 ; 2 ; 3$`, r`$1 ; 2 ; 12$`, r`$4 ; 4 ; 4$`], p: r`La médiane est $9$ et la moyenne $\frac{19}{3} \approx 6{,}3$. Une valeur très petite fait baisser la moyenne, pas la médiane.` },
-      { a: 'Dans toute série, au moins la moitié des valeurs sont supérieures ou égales à la moyenne.', o: [r`$1 ; 1 ; 1 ; 9$`, r`$1 ; 2 ; 3 ; 4$`, r`$0 ; 8 ; 8 ; 8$`, r`$5 ; 5 ; 5 ; 5$`], p: r`La moyenne est $3$ et une seule valeur sur quatre l'atteint. La propriété est vraie pour la **médiane**.` },
-      { a: 'Si la covariance de x et y est nulle, il n\'y a aucun lien entre x et y.', o: [r`Les points $(-1 ; 1)$, $(0 ; 0)$ et $(1 ; 1)$`, r`Les points $(-1 ; -1)$, $(0 ; 0)$ et $(1 ; 1)$`, r`Les points $(-1 ; 2)$, $(0 ; 0)$ et $(1 ; -2)$`, r`Les points $(0 ; 0)$, $(1 ; 1)$ et $(2 ; 4)$`], p: r`Ces points vérifient $y = x^2$, et pourtant $\mathrm{cov}(x, y) = 0$. La covariance ne mesure qu'un lien **affine**. Pour les trois autres séries, elle n'est pas nulle.` }
+      { a: 'Deux séries qui ont la même moyenne et la même étendue ont le même écart type.', o: [r`$0 ; 5 ; 5 ; 10$ et $0 ; 0 ; 10 ; 10$`, r`$0 ; 5 ; 5 ; 10$ et $10 ; 5 ; 0 ; 5$`, r`$0 ; 2 ; 4$ et $0 ; 5 ; 10$`, r`$0 ; 2 ; 8 ; 10$ et $0 ; 0 ; 10 ; 10$`.replace('0 ; 2 ; 8 ; 10$ et $0 ; 0 ; 10 ; 10', '1 ; 3 ; 5$ et $3 ; 5 ; 7')],
+      f: [
+        r`La seconde série contient les mêmes valeurs dans un autre ordre : l'écart type est le même.`,
+        r`Les moyennes sont $2$ et $5$, les étendues $4$ et $10$ : l'hypothèse n'est pas vérifiée.`,
+        r`Les moyennes sont $3$ et $5$ : l'hypothèse n'est pas vérifiée.`
+      ], p: r`Les deux séries ont pour moyenne $5$ et pour étendue $10$. Leurs variances sont $12{,}5$ et $25$. Dans les autres propositions, les séries sont les mêmes à l'ordre près, ou bien la moyenne diffère.` },
+      { a: 'La moyenne d\'une série est toujours supérieure ou égale à sa médiane.', o: [r`$0 ; 9 ; 10$`, r`$1 ; 2 ; 3$`, r`$1 ; 2 ; 12$`, r`$4 ; 4 ; 4$`],
+      f: [
+        r`La moyenne et la médiane valent $2$ toutes les deux : l'affirmation est vérifiée.`,
+        r`La moyenne vaut $5$ et la médiane $2$ : l'affirmation est vérifiée. Dans quel sens faut-il placer la valeur extrême ?`,
+        r`La moyenne et la médiane valent $4$ toutes les deux : l'affirmation est vérifiée.`
+      ], p: r`La médiane est $9$ et la moyenne $\frac{19}{3} \approx 6{,}3$. Une valeur très petite fait baisser la moyenne, pas la médiane.` },
+      { a: 'Dans toute série, au moins la moitié des valeurs sont supérieures ou égales à la moyenne.', o: [r`$1 ; 1 ; 1 ; 9$`, r`$1 ; 2 ; 3 ; 4$`, r`$0 ; 8 ; 8 ; 8$`, r`$5 ; 5 ; 5 ; 5$`],
+      f: [
+        r`La moyenne est $2{,}5$, et deux valeurs sur quatre la dépassent : l'affirmation est vérifiée.`,
+        r`La moyenne est $6$, et trois valeurs sur quatre la dépassent : l'affirmation est vérifiée.`,
+        r`Toutes les valeurs sont égales à la moyenne : l'affirmation est vérifiée.`
+      ], p: r`La moyenne est $3$ et une seule valeur sur quatre l'atteint. La propriété est vraie pour la **médiane**.` },
+      { a: 'Si la covariance de x et y est nulle, il n\'y a aucun lien entre x et y.', o: [r`Les points $(-1 ; 1)$, $(0 ; 0)$ et $(1 ; 1)$`, r`Les points $(-1 ; -1)$, $(0 ; 0)$ et $(1 ; 1)$`, r`Les points $(-1 ; 2)$, $(0 ; 0)$ et $(1 ; -2)$`, r`Les points $(0 ; 0)$, $(1 ; 1)$ et $(2 ; 4)$`],
+      f: [
+        r`Ces points sont alignés et la covariance vaut $\frac{2}{3}$ : l'hypothèse n'est pas vérifiée.`,
+        r`Ces points sont alignés sur une droite descendante, et la covariance est négative : l'hypothèse n'est pas vérifiée.`,
+        r`Ces points sont sur la parabole $y = x^2$, mais la covariance vaut $\frac{4}{3}$ : l'hypothèse n'est pas vérifiée.`
+      ], p: r`Ces points vérifient $y = x^2$, et pourtant $\mathrm{cov}(x, y) = 0$. La covariance ne mesure qu'un lien **affine**. Pour les trois autres séries, elle n'est pas nulle.` }
     ];
     return refuter(F, 'Calculer les indicateurs de chaque proposition : les séries sont courtes.', 'L\'exemple doit vérifier l\'hypothèse, puis contredire la conclusion.');
   };
@@ -1954,17 +2254,57 @@ Il y a $${bn(n - k + 1, k)} = ${bino(n - k + 1, k)}$ choix.`
   };
 
   const dnManque = () => manque([
-    { s: r`$A$ et $B$ sont deux ensembles finis non vides.`, c: r`$\mathrm{card}(A \cup B) = \mathrm{card}(A) + \mathrm{card}(B)$.`, h: [r`$A \cap B = \emptyset$`, r`$A \neq B$`, r`$A$ n'est pas inclus dans $B$.`, r`$\mathrm{card}(A) = \mathrm{card}(B)$`], p: r`$\mathrm{card}(A \cup B) = \mathrm{card}(A) + \mathrm{card}(B) - \mathrm{card}(A \cap B)$. Avec $A = \{1 ; 2\}$ et $B = \{2 ; 3\}$, les trois autres conditions sont vérifiées, et la réunion a $3$ éléments.` },
-    { s: r`$E$ et $F$ sont deux ensembles finis et $f : E \to F$ est injective.`, c: r`$f$ est bijective.`, h: [r`$\mathrm{card}(E) = \mathrm{card}(F)$`, r`$\mathrm{card}(E) \le \mathrm{card}(F)$`, r`$E$ est inclus dans $F$.`, r`$f$ est croissante.`], p: r`L'image de $f$ a $\mathrm{card}(E)$ éléments : c'est $F$ tout entier si et seulement si les deux cardinaux sont égaux. $\mathrm{card}(E) \le \mathrm{card}(F)$ est une conséquence de l'injectivité, elle n'apporte rien.` },
-    { s: r`$n$ et $k$ sont deux entiers tels que $1 \le k \le n$. On range $k$ boules dans $n$ boîtes numérotées, avec au plus une boule par boîte.`, c: r`Il y a $\binom{n}{k}$ rangements.`, h: [r`Les boules sont indiscernables.`, r`Les boules sont numérotées.`, r`$k < n$`, r`Les boîtes sont toutes de même taille.`], p: r`Un rangement est alors déterminé par l'ensemble des $k$ boîtes occupées. Avec des boules numérotées, on obtient $n(n - 1) \cdots (n - k + 1)$ rangements.` },
-    { s: r`Une expérience a un nombre fini d'issues, et $A$ est un événement.`, c: r`$P(A) = \frac{\mathrm{card}(A)}{\mathrm{card}(\Omega)}$.`, h: ['Les issues sont équiprobables.', 'Les issues sont incompatibles.', r`$A$ est non vide.`, 'L\'expérience peut être répétée.'], p: r`Compter ne donne une probabilité que si toutes les issues ont la même. Pour la somme de deux dés, les valeurs $2$ à $12$ ne sont pas équiprobables.` }
+    { s: r`$A$ et $B$ sont deux ensembles finis non vides.`, c: r`$\mathrm{card}(A \cup B) = \mathrm{card}(A) + \mathrm{card}(B)$.`, h: [r`$A \cap B = \emptyset$`, r`$A \neq B$`, r`$A$ n'est pas inclus dans $B$.`, r`$\mathrm{card}(A) = \mathrm{card}(B)$`],
+      f: [
+        r`$\{1 ; 2\}$ et $\{2 ; 3\}$ sont différents, mais leur réunion a $3$ éléments : $2$ serait compté deux fois.`,
+        r`$\{1 ; 2\}$ n'est pas inclus dans $\{2 ; 3\}$, mais leur réunion a $3$ éléments, et non $4$.`,
+        r`$\{1 ; 2\}$ et $\{2 ; 3\}$ ont le même cardinal, mais leur réunion a $3$ éléments, et non $4$.`
+      ], p: r`$\mathrm{card}(A \cup B) = \mathrm{card}(A) + \mathrm{card}(B) - \mathrm{card}(A \cap B)$. Avec $A = \{1 ; 2\}$ et $B = \{2 ; 3\}$, les trois autres conditions sont vérifiées, et la réunion a $3$ éléments.` },
+    { s: r`$E$ et $F$ sont deux ensembles finis et $f : E \to F$ est injective.`, c: r`$f$ est bijective.`, h: [r`$\mathrm{card}(E) = \mathrm{card}(F)$`, r`$\mathrm{card}(E) \le \mathrm{card}(F)$`, r`$E$ est inclus dans $F$.`, r`$f$ est croissante.`],
+      f: [
+        r`C'est déjà une conséquence de l'injectivité : cela n'apporte rien. Combien d'éléments l'image de $f$ a-t-elle ?`,
+        r`L'inclusion laisse la place à des éléments de $F$ sans antécédent : prenez $E = \{1\}$ et $F = \{1 ; 2\}$.`,
+        r`La croissance ne garantit pas que tout élément de $F$ est atteint. Comparez le nombre d'éléments de l'image et celui de $F$.`
+      ], p: r`L'image de $f$ a $\mathrm{card}(E)$ éléments : c'est $F$ tout entier si et seulement si les deux cardinaux sont égaux. $\mathrm{card}(E) \le \mathrm{card}(F)$ est une conséquence de l'injectivité, elle n'apporte rien.` },
+    { s: r`$n$ et $k$ sont deux entiers tels que $1 \le k \le n$. On range $k$ boules dans $n$ boîtes numérotées, avec au plus une boule par boîte.`, c: r`Il y a $\binom{n}{k}$ rangements.`, h: [r`Les boules sont indiscernables.`, r`Les boules sont numérotées.`, r`$k < n$`, r`Les boîtes sont toutes de même taille.`],
+      f: [
+        r`Avec des boules numérotées, échanger deux boules donne un autre rangement : on en compte $k!$ fois plus.`,
+        r`La formule vaut aussi pour $k = n$. La question est de savoir si échanger deux boules change le rangement.`,
+        r`La taille des boîtes ne change pas le nombre de rangements. Que se passe-t-il si l'on échange deux boules ?`
+      ], p: r`Un rangement est alors déterminé par l'ensemble des $k$ boîtes occupées. Avec des boules numérotées, on obtient $n(n - 1) \cdots (n - k + 1)$ rangements.` },
+    { s: r`Une expérience a un nombre fini d'issues, et $A$ est un événement.`, c: r`$P(A) = \frac{\mathrm{card}(A)}{\mathrm{card}(\Omega)}$.`, h: ['Les issues sont équiprobables.', 'Les issues sont incompatibles.', r`$A$ est non vide.`, 'L\'expérience peut être répétée.'],
+      f: [
+        r`Les issues d'une expérience sont toujours incompatibles deux à deux : cela n'apporte rien.`,
+        r`Avec la somme de deux dés, « obtenir $2$ » n'est pas vide, mais sa probabilité n'est pas $\frac{1}{11}$.`,
+        r`Pouvoir répéter l'expérience permet d'observer des fréquences, mais ne donne pas la même probabilité à chaque issue.`
+      ], p: r`Compter ne donne une probabilité que si toutes les issues ont la même. Pour la somme de deux dés, les valeurs $2$ à $12$ ne sont pas équiprobables.` }
   ], 'Chercher un petit exemple où la conclusion est fausse.', 'Se demander ce qui serait compté deux fois, ou oublié.');
 
   const dnRefuter = () => refuter([
-    { a: 'Pour tous entiers n et k avec 0 ≤ k ≤ n, le nombre de parties à k éléments augmente avec k.', o: [r`$n = 4$ : $k = 2$ et $k = 3$`, r`$n = 5$ : $k = 1$ et $k = 2$`, r`$n = 7$ : $k = 2$ et $k = 3$`, r`$n = 6$ : $k = 2$ et $k = 3$`], p: r`$\binom{4}{2} = 6$ et $\binom{4}{3} = 4$. Les coefficients d'une ligne augmentent jusqu'au milieu, puis diminuent, par symétrie.` },
-    { a: 'Si n divise le nombre de parties à k éléments d\'un ensemble à n éléments, alors n et k sont premiers entre eux.', o: [r`$n = 10$ et $k = 4$`, r`$n = 6$ et $k = 2$`, r`$n = 6$ et $k = 3$`, r`$n = 7$ et $k = 3$`], p: r`$\binom{10}{4} = 210$ est divisible par $10$, et pourtant $10$ et $4$ ne sont pas premiers entre eux. $\binom{6}{2} = 15$ et $\binom{6}{3} = 20$ ne sont pas divisibles par $6$ : l'hypothèse n'est pas vérifiée. $7$ et $3$ sont premiers entre eux.` },
-    { a: 'Dans un ensemble à n éléments, il y a autant de listes de k éléments distincts que de parties à k éléments.', o: [r`$n = 3$ et $k = 2$`, r`$n = 3$ et $k = 1$`, r`$n = 8$ et $k = 1$`, r`$n = 5$ et $k = 1$`], p: r`Il y a $3 \times 2 = 6$ listes et $\binom{3}{2} = 3$ parties. Il y a $k!$ fois plus de listes que de parties : l'égalité est vraie pour $k = 1$.` },
-    { a: 'Pour tout entier n, le nombre de parties d\'un ensemble à n éléments est supérieur à n².', o: [r`$n = 3$`, r`$n = 5$`, r`$n = 0$`, r`$n = 10$`], p: r`$2^3 = 8 < 9 = 3^2$. Pour $n = 5$, $32 > 25$ ; pour $n = 0$, $1 > 0$ ; pour $n = 10$, $1024 > 100$.` }
+    { a: 'Pour tous entiers n et k avec 0 ≤ k ≤ n, le nombre de parties à k éléments augmente avec k.', o: [r`$n = 4$ : $k = 2$ et $k = 3$`, r`$n = 5$ : $k = 1$ et $k = 2$`, r`$n = 7$ : $k = 2$ et $k = 3$`, r`$n = 6$ : $k = 2$ et $k = 3$`],
+      f: [
+        r`$\binom{5}{1} = 5$ et $\binom{5}{2} = 10$ : le nombre augmente, l'affirmation est vérifiée.`,
+        r`$\binom{7}{2} = 21$ et $\binom{7}{3} = 35$ : le nombre augmente, l'affirmation est vérifiée.`,
+        r`$\binom{6}{2} = 15$ et $\binom{6}{3} = 20$ : le nombre augmente, l'affirmation est vérifiée. Que se passe-t-il après le milieu de la ligne ?`
+      ], p: r`$\binom{4}{2} = 6$ et $\binom{4}{3} = 4$. Les coefficients d'une ligne augmentent jusqu'au milieu, puis diminuent, par symétrie.` },
+    { a: 'Si n divise le nombre de parties à k éléments d\'un ensemble à n éléments, alors n et k sont premiers entre eux.', o: [r`$n = 10$ et $k = 4$`, r`$n = 6$ et $k = 2$`, r`$n = 6$ et $k = 3$`, r`$n = 7$ et $k = 3$`],
+      f: [
+        r`$\binom{6}{2} = 15$ n'est pas divisible par $6$ : l'hypothèse n'est pas vérifiée.`,
+        r`$\binom{6}{3} = 20$ n'est pas divisible par $6$ : l'hypothèse n'est pas vérifiée.`,
+        r`$7$ divise $\binom{7}{3} = 35$, et $7$ et $3$ sont premiers entre eux : l'affirmation est vérifiée.`
+      ], p: r`$\binom{10}{4} = 210$ est divisible par $10$, et pourtant $10$ et $4$ ne sont pas premiers entre eux. $\binom{6}{2} = 15$ et $\binom{6}{3} = 20$ ne sont pas divisibles par $6$ : l'hypothèse n'est pas vérifiée. $7$ et $3$ sont premiers entre eux.` },
+    { a: 'Dans un ensemble à n éléments, il y a autant de listes de k éléments distincts que de parties à k éléments.', o: [r`$n = 3$ et $k = 2$`, r`$n = 3$ et $k = 1$`, r`$n = 8$ et $k = 1$`, r`$n = 5$ et $k = 1$`],
+      f: [
+        r`Pour $k = 1$, il y a $3$ listes et $3$ parties : les deux nombres sont égaux.`,
+        r`Pour $k = 1$, il y a $8$ listes et $8$ parties : les deux nombres sont égaux.`,
+        r`Pour $k = 1$, il y a $5$ listes et $5$ parties : l'affirmation est vérifiée.`
+      ], p: r`Il y a $3 \times 2 = 6$ listes et $\binom{3}{2} = 3$ parties. Il y a $k!$ fois plus de listes que de parties : l'égalité est vraie pour $k = 1$.` },
+    { a: 'Pour tout entier n, le nombre de parties d\'un ensemble à n éléments est supérieur à n².', o: [r`$n = 3$`, r`$n = 5$`, r`$n = 0$`, r`$n = 10$`],
+      f: [
+        r`$2^5 = 32$ est supérieur à $5^2 = 25$ : l'affirmation est vérifiée.`,
+        r`$2^0 = 1$ est supérieur à $0^2 = 0$ : l'affirmation est vérifiée.`,
+        r`$2^{10} = 1\,024$ est supérieur à $10^2 = 100$ : l'affirmation est vérifiée.`
+      ], p: r`$2^3 = 8 < 9 = 3^2$. Pour $n = 5$, $32 > 25$ ; pour $n = 0$, $1 > 0$ ; pour $n = 10$, $1024 > 100$.` }
   ], 'Calculer les deux nombres pour chaque proposition.', r`$\binom{n}{k} = \frac{n!}{k!(n - k)!}$.`);
 
   const dnJuger = (n) => juger({

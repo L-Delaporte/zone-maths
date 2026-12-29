@@ -122,6 +122,8 @@ const melange = (list) => G.shuffle(list.slice());
 const pgcd = (a, b) => (b ? pgcd(b, a % b) : Math.abs(a));
 const nb = (x) => { const [e, d] = String(Math.abs(+x.toFixed(9))).split('.'); return `${x < 0 ? '-' : ''}${e.length > 4 ? e.replace(/\B(?=(\d{3})+$)/g, '\\,') : e}${d ? `{,}${d}` : ''}`; };
 const par = (n) => (n < 0 ? `(${nb(n)})` : nb(n));
+const red = (a, b) => { const g = pgcd(a, b) * (b < 0 ? -1 : 1); return [a / g + 0, b / g]; };
+const fr = (a, b = 1) => { const [p, q] = red(a, b); return q === 1 ? nb(p) : r`${p < 0 ? '-' : ''}\frac{${nb(Math.abs(p))}}{${nb(q)}}`; };
 const exo = (o) => Object.assign({ type: 'exact' }, o);
 const qcm = (o) => Object.assign({ type: 'mcq', correctIndex: 0, answer: o.options[0] }, o);
 const tire = (tier, familles) => (familles[tier] ? pick(familles[tier])() : null);
@@ -138,7 +140,7 @@ const b = pick(banque);
 return qcm({
 title: 'Hypothèse manquante', skill: 'Énoncer les hypothèses exactes d\'un théorème',
 statement: `**On sait :** ${b.s}\n\n**On voudrait conclure :** ${b.c}\n\n**Quelle hypothèse suffit-il d'ajouter pour pouvoir conclure ?**`,
-options: b.h, hint1: indice, hint2: indice2, solution: `L'hypothèse à ajouter est : ${b.h[0]}\n\n${b.p}`
+options: b.h, explanations: b.f && ['', ...b.f], hint1: indice, hint2: indice2, solution: `L'hypothèse à ajouter est : ${b.h[0]}\n\n${b.p}`
 });
 };
 const refuter = (banque, indice, indice2) => {
@@ -146,7 +148,7 @@ const b = pick(banque);
 return qcm({
 title: 'Choisir un contre-exemple', skill: 'Réfuter une affirmation par un contre-exemple',
 statement: `Un étudiant affirme : « ${b.a} »\n\nC'est faux. **Quel exemple le prouve ?**`,
-options: b.o, hint1: indice, hint2: indice2, solution: `Le contre-exemple est : ${b.o[0]}\n\n${b.p}`
+options: b.o, explanations: b.f && ['', ...b.f], hint1: indice, hint2: indice2, solution: `Le contre-exemple est : ${b.o[0]}\n\n${b.p}`
 });
 };
 const critique = (o) => exo(Object.assign({
@@ -385,16 +387,56 @@ Il y a $${bn(n - k + 1, k)} = ${bino(n - k + 1, k)}$ choix.`
 });
 };
 const dnManque = () => manque([
-{ s: r`$A$ et $B$ sont deux ensembles finis non vides.`, c: r`$\mathrm{card}(A \cup B) = \mathrm{card}(A) + \mathrm{card}(B)$.`, h: [r`$A \cap B = \emptyset$`, r`$A \neq B$`, r`$A$ n'est pas inclus dans $B$.`, r`$\mathrm{card}(A) = \mathrm{card}(B)$`], p: r`$\mathrm{card}(A \cup B) = \mathrm{card}(A) + \mathrm{card}(B) - \mathrm{card}(A \cap B)$. Avec $A = \{1 ; 2\}$ et $B = \{2 ; 3\}$, les trois autres conditions sont vérifiées, et la réunion a $3$ éléments.` },
-{ s: r`$E$ et $F$ sont deux ensembles finis et $f : E \to F$ est injective.`, c: r`$f$ est bijective.`, h: [r`$\mathrm{card}(E) = \mathrm{card}(F)$`, r`$\mathrm{card}(E) \le \mathrm{card}(F)$`, r`$E$ est inclus dans $F$.`, r`$f$ est croissante.`], p: r`L'image de $f$ a $\mathrm{card}(E)$ éléments : c'est $F$ tout entier si et seulement si les deux cardinaux sont égaux. $\mathrm{card}(E) \le \mathrm{card}(F)$ est une conséquence de l'injectivité, elle n'apporte rien.` },
-{ s: r`$n$ et $k$ sont deux entiers tels que $1 \le k \le n$. On range $k$ boules dans $n$ boîtes numérotées, avec au plus une boule par boîte.`, c: r`Il y a $\binom{n}{k}$ rangements.`, h: [r`Les boules sont indiscernables.`, r`Les boules sont numérotées.`, r`$k < n$`, r`Les boîtes sont toutes de même taille.`], p: r`Un rangement est alors déterminé par l'ensemble des $k$ boîtes occupées. Avec des boules numérotées, on obtient $n(n - 1) \cdots (n - k + 1)$ rangements.` },
-{ s: r`Une expérience a un nombre fini d'issues, et $A$ est un événement.`, c: r`$P(A) = \frac{\mathrm{card}(A)}{\mathrm{card}(\Omega)}$.`, h: ['Les issues sont équiprobables.', 'Les issues sont incompatibles.', r`$A$ est non vide.`, 'L\'expérience peut être répétée.'], p: r`Compter ne donne une probabilité que si toutes les issues ont la même. Pour la somme de deux dés, les valeurs $2$ à $12$ ne sont pas équiprobables.` }
+{ s: r`$A$ et $B$ sont deux ensembles finis non vides.`, c: r`$\mathrm{card}(A \cup B) = \mathrm{card}(A) + \mathrm{card}(B)$.`, h: [r`$A \cap B = \emptyset$`, r`$A \neq B$`, r`$A$ n'est pas inclus dans $B$.`, r`$\mathrm{card}(A) = \mathrm{card}(B)$`],
+f: [
+r`$\{1 ; 2\}$ et $\{2 ; 3\}$ sont différents, mais leur réunion a $3$ éléments : $2$ serait compté deux fois.`,
+r`$\{1 ; 2\}$ n'est pas inclus dans $\{2 ; 3\}$, mais leur réunion a $3$ éléments, et non $4$.`,
+r`$\{1 ; 2\}$ et $\{2 ; 3\}$ ont le même cardinal, mais leur réunion a $3$ éléments, et non $4$.`
+], p: r`$\mathrm{card}(A \cup B) = \mathrm{card}(A) + \mathrm{card}(B) - \mathrm{card}(A \cap B)$. Avec $A = \{1 ; 2\}$ et $B = \{2 ; 3\}$, les trois autres conditions sont vérifiées, et la réunion a $3$ éléments.` },
+{ s: r`$E$ et $F$ sont deux ensembles finis et $f : E \to F$ est injective.`, c: r`$f$ est bijective.`, h: [r`$\mathrm{card}(E) = \mathrm{card}(F)$`, r`$\mathrm{card}(E) \le \mathrm{card}(F)$`, r`$E$ est inclus dans $F$.`, r`$f$ est croissante.`],
+f: [
+r`C'est déjà une conséquence de l'injectivité : cela n'apporte rien. Combien d'éléments l'image de $f$ a-t-elle ?`,
+r`L'inclusion laisse la place à des éléments de $F$ sans antécédent : prenez $E = \{1\}$ et $F = \{1 ; 2\}$.`,
+r`La croissance ne garantit pas que tout élément de $F$ est atteint. Comparez le nombre d'éléments de l'image et celui de $F$.`
+], p: r`L'image de $f$ a $\mathrm{card}(E)$ éléments : c'est $F$ tout entier si et seulement si les deux cardinaux sont égaux. $\mathrm{card}(E) \le \mathrm{card}(F)$ est une conséquence de l'injectivité, elle n'apporte rien.` },
+{ s: r`$n$ et $k$ sont deux entiers tels que $1 \le k \le n$. On range $k$ boules dans $n$ boîtes numérotées, avec au plus une boule par boîte.`, c: r`Il y a $\binom{n}{k}$ rangements.`, h: [r`Les boules sont indiscernables.`, r`Les boules sont numérotées.`, r`$k < n$`, r`Les boîtes sont toutes de même taille.`],
+f: [
+r`Avec des boules numérotées, échanger deux boules donne un autre rangement : on en compte $k!$ fois plus.`,
+r`La formule vaut aussi pour $k = n$. La question est de savoir si échanger deux boules change le rangement.`,
+r`La taille des boîtes ne change pas le nombre de rangements. Que se passe-t-il si l'on échange deux boules ?`
+], p: r`Un rangement est alors déterminé par l'ensemble des $k$ boîtes occupées. Avec des boules numérotées, on obtient $n(n - 1) \cdots (n - k + 1)$ rangements.` },
+{ s: r`Une expérience a un nombre fini d'issues, et $A$ est un événement.`, c: r`$P(A) = \frac{\mathrm{card}(A)}{\mathrm{card}(\Omega)}$.`, h: ['Les issues sont équiprobables.', 'Les issues sont incompatibles.', r`$A$ est non vide.`, 'L\'expérience peut être répétée.'],
+f: [
+r`Les issues d'une expérience sont toujours incompatibles deux à deux : cela n'apporte rien.`,
+r`Avec la somme de deux dés, « obtenir $2$ » n'est pas vide, mais sa probabilité n'est pas $\frac{1}{11}$.`,
+r`Pouvoir répéter l'expérience permet d'observer des fréquences, mais ne donne pas la même probabilité à chaque issue.`
+], p: r`Compter ne donne une probabilité que si toutes les issues ont la même. Pour la somme de deux dés, les valeurs $2$ à $12$ ne sont pas équiprobables.` }
 ], 'Chercher un petit exemple où la conclusion est fausse.', 'Se demander ce qui serait compté deux fois, ou oublié.');
 const dnRefuter = () => refuter([
-{ a: 'Pour tous entiers n et k avec 0 ≤ k ≤ n, le nombre de parties à k éléments augmente avec k.', o: [r`$n = 4$ : $k = 2$ et $k = 3$`, r`$n = 5$ : $k = 1$ et $k = 2$`, r`$n = 7$ : $k = 2$ et $k = 3$`, r`$n = 6$ : $k = 2$ et $k = 3$`], p: r`$\binom{4}{2} = 6$ et $\binom{4}{3} = 4$. Les coefficients d'une ligne augmentent jusqu'au milieu, puis diminuent, par symétrie.` },
-{ a: 'Si n divise le nombre de parties à k éléments d\'un ensemble à n éléments, alors n et k sont premiers entre eux.', o: [r`$n = 10$ et $k = 4$`, r`$n = 6$ et $k = 2$`, r`$n = 6$ et $k = 3$`, r`$n = 7$ et $k = 3$`], p: r`$\binom{10}{4} = 210$ est divisible par $10$, et pourtant $10$ et $4$ ne sont pas premiers entre eux. $\binom{6}{2} = 15$ et $\binom{6}{3} = 20$ ne sont pas divisibles par $6$ : l'hypothèse n'est pas vérifiée. $7$ et $3$ sont premiers entre eux.` },
-{ a: 'Dans un ensemble à n éléments, il y a autant de listes de k éléments distincts que de parties à k éléments.', o: [r`$n = 3$ et $k = 2$`, r`$n = 3$ et $k = 1$`, r`$n = 8$ et $k = 1$`, r`$n = 5$ et $k = 1$`], p: r`Il y a $3 \times 2 = 6$ listes et $\binom{3}{2} = 3$ parties. Il y a $k!$ fois plus de listes que de parties : l'égalité est vraie pour $k = 1$.` },
-{ a: 'Pour tout entier n, le nombre de parties d\'un ensemble à n éléments est supérieur à n².', o: [r`$n = 3$`, r`$n = 5$`, r`$n = 0$`, r`$n = 10$`], p: r`$2^3 = 8 < 9 = 3^2$. Pour $n = 5$, $32 > 25$ ; pour $n = 0$, $1 > 0$ ; pour $n = 10$, $1024 > 100$.` }
+{ a: 'Pour tous entiers n et k avec 0 ≤ k ≤ n, le nombre de parties à k éléments augmente avec k.', o: [r`$n = 4$ : $k = 2$ et $k = 3$`, r`$n = 5$ : $k = 1$ et $k = 2$`, r`$n = 7$ : $k = 2$ et $k = 3$`, r`$n = 6$ : $k = 2$ et $k = 3$`],
+f: [
+r`$\binom{5}{1} = 5$ et $\binom{5}{2} = 10$ : le nombre augmente, l'affirmation est vérifiée.`,
+r`$\binom{7}{2} = 21$ et $\binom{7}{3} = 35$ : le nombre augmente, l'affirmation est vérifiée.`,
+r`$\binom{6}{2} = 15$ et $\binom{6}{3} = 20$ : le nombre augmente, l'affirmation est vérifiée. Que se passe-t-il après le milieu de la ligne ?`
+], p: r`$\binom{4}{2} = 6$ et $\binom{4}{3} = 4$. Les coefficients d'une ligne augmentent jusqu'au milieu, puis diminuent, par symétrie.` },
+{ a: 'Si n divise le nombre de parties à k éléments d\'un ensemble à n éléments, alors n et k sont premiers entre eux.', o: [r`$n = 10$ et $k = 4$`, r`$n = 6$ et $k = 2$`, r`$n = 6$ et $k = 3$`, r`$n = 7$ et $k = 3$`],
+f: [
+r`$\binom{6}{2} = 15$ n'est pas divisible par $6$ : l'hypothèse n'est pas vérifiée.`,
+r`$\binom{6}{3} = 20$ n'est pas divisible par $6$ : l'hypothèse n'est pas vérifiée.`,
+r`$7$ divise $\binom{7}{3} = 35$, et $7$ et $3$ sont premiers entre eux : l'affirmation est vérifiée.`
+], p: r`$\binom{10}{4} = 210$ est divisible par $10$, et pourtant $10$ et $4$ ne sont pas premiers entre eux. $\binom{6}{2} = 15$ et $\binom{6}{3} = 20$ ne sont pas divisibles par $6$ : l'hypothèse n'est pas vérifiée. $7$ et $3$ sont premiers entre eux.` },
+{ a: 'Dans un ensemble à n éléments, il y a autant de listes de k éléments distincts que de parties à k éléments.', o: [r`$n = 3$ et $k = 2$`, r`$n = 3$ et $k = 1$`, r`$n = 8$ et $k = 1$`, r`$n = 5$ et $k = 1$`],
+f: [
+r`Pour $k = 1$, il y a $3$ listes et $3$ parties : les deux nombres sont égaux.`,
+r`Pour $k = 1$, il y a $8$ listes et $8$ parties : les deux nombres sont égaux.`,
+r`Pour $k = 1$, il y a $5$ listes et $5$ parties : l'affirmation est vérifiée.`
+], p: r`Il y a $3 \times 2 = 6$ listes et $\binom{3}{2} = 3$ parties. Il y a $k!$ fois plus de listes que de parties : l'égalité est vraie pour $k = 1$.` },
+{ a: 'Pour tout entier n, le nombre de parties d\'un ensemble à n éléments est supérieur à n².', o: [r`$n = 3$`, r`$n = 5$`, r`$n = 0$`, r`$n = 10$`],
+f: [
+r`$2^5 = 32$ est supérieur à $5^2 = 25$ : l'affirmation est vérifiée.`,
+r`$2^0 = 1$ est supérieur à $0^2 = 0$ : l'affirmation est vérifiée.`,
+r`$2^{10} = 1\,024$ est supérieur à $10^2 = 100$ : l'affirmation est vérifiée.`
+], p: r`$2^3 = 8 < 9 = 3^2$. Pour $n = 5$, $32 > 25$ ; pour $n = 0$, $1 > 0$ ; pour $n = 10$, $1024 > 100$.` }
 ], 'Calculer les deux nombres pour chaque proposition.', r`$\binom{n}{k} = \frac{n!}{k!(n - k)!}$.`);
 const dnJuger = (n) => juger({
 titre: 'Dénombrement : juger des affirmations', sujet: r`$E$ est un ensemble fini à $n$ éléments, avec $n \ge 3$.`, indice: r`Tester avec $n = 3$ ou $n = 4$, en écrivant la liste.`, indice2: r`Formules : $2^n$ parties, $\binom{n}{k}$ parties à $k$ éléments, $n!$ permutations, $n^k$ listes de $k$ éléments.`
@@ -438,4 +480,4 @@ return tire(tier, {
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["capes-15"] = "7dd8b0";
+(window.MathsChapitres = window.MathsChapitres || {})["capes-15"] = "4a2ea8";

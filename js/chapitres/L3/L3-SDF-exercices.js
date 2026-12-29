@@ -44,24 +44,24 @@ let sol;
 if (fam === 0) {
 f = `${ax}e^{-nx}`;
 ans = `\\frac{${a}}{ne}`;
-wrong = [`\\frac{${a}}{n}`, `\\frac{${a}}{e}`, `\\frac{${a === 1 ? '' : a}e}{n}`, `\\frac{${a}}{2n}`];
+wrong = [[`\\frac{${a}}{n}`, 'Le maximum est bien cherché en $x = \\frac{1}{n}$, mais que vaut $e^{-nx}$ en ce point ?'], [`\\frac{${a}}{e}`, `L'exponentielle est juste, mais le facteur $${ax}$ dépend aussi du point où le maximum est atteint, donc de $n$.`], [`\\frac{${a === 1 ? '' : a}e}{n}`, 'Au point où le maximum est atteint, l\'exposant de $e$ est négatif : relire $e^{-nx}$.'], [`\\frac{${a}}{2n}`, 'D\'où vient le facteur $\\frac{1}{2}$ ? Calculer $e^{-nx}$ au point où la dérivée s\'annule.']];
 sol = `$f_n'(x) = ${a === 1 ? '' : a}(1 - nx)e^{-nx}$ s'annule en $x = \\frac{1}{n}$ (maximum). Donc $\\|f_n\\|_\\infty = f_n\\left(\\frac{1}{n}\\right) = \\frac{${a}}{ne} \\to 0$ : convergence uniforme vers $0$ sur $[0 ; +\\infty[$.`;
 } else if (fam === 1) {
 f = `\\frac{${ax}}{1 + n^2x^2}`;
 ans = a % 2 === 0 ? (a === 2 ? '\\frac{1}{n}' : `\\frac{${a / 2}}{n}`) : `\\frac{${a}}{2n}`;
-wrong = [a === 1 ? '\\frac{1}{n}' : `\\frac{${a}}{n}`, `\\frac{${a}}{n^2}`, this.frac(a, 2), a % 2 === 0 ? `\\frac{${a / 2}}{n^2}` : `\\frac{${a}}{2n^2}`];
+wrong = [[a === 1 ? '\\frac{1}{n}' : `\\frac{${a}}{n}`, 'Le numérateur est juste au point où le maximum est atteint, mais le dénominateur $1 + n^2x^2$ n\'y vaut pas $1$.'], [`\\frac{${a}}{n^2}`, 'La dérivée s\'annule quand $n^2x^2 = 1$ : en tirer $x$, puis le reporter au numérateur et au dénominateur.'], [this.frac(a, 2), `Le dénominateur est juste au point où le maximum est atteint, mais le numérateur $${ax}$ y dépend encore de $n$.`], [a % 2 === 0 ? `\\frac{${a / 2}}{n^2}` : `\\frac{${a}}{2n^2}`, 'Le dénominateur est juste, mais la dérivée s\'annule quand $n^2x^2 = 1$ : que vaut alors $x$, et non $x^2$ ?']];
 sol = `$f_n$ est maximale en $x = \\frac{1}{n}$ (car $1 + n^2x^2 \\ge 2nx$, égalité en $x = \\frac{1}{n}$). Donc $\\|f_n\\|_\\infty = f_n\\left(\\frac{1}{n}\\right) = ${ans} \\to 0$ : convergence uniforme vers $0$.`;
 } else {
 f = `\\frac{${a === 1 ? '' : a}nx}{1 + n^2x^2}`;
 ans = this.frac(a, 2);
-wrong = [`\\frac{${a}}{2n}`, String(a), '0', `\\frac{${a}}{n}`];
+wrong = [[`\\frac{${a}}{2n}`, `Au point où le maximum est atteint, on a $nx = 1$ : le numérateur $${a === 1 ? '' : a}nx$ dépend-il encore de $n$ ?`], [String(a), 'Le numérateur est juste au point où le maximum est atteint, mais le dénominateur $1 + n^2x^2$ n\'y vaut pas $1$.'], ['0', 'C\'est la limite de $f_n(x)$ à $x$ fixé. Ici $n$ est fixé, et c\'est $x$ qui varie : $f_n$ n\'est pas nulle.'], [`\\frac{${a}}{n}`, `Au point où le maximum est atteint, on a $nx = 1$ : reporter cette égalité au numérateur et au dénominateur.`]];
 sol = `Le maximum est atteint en $x = \\frac{1}{n}$ et vaut $${ans}$, indépendant de $n$. La suite converge simplement vers $0$ mais pas uniformément sur $[0 ; +\\infty[$.`;
 }
 return this.makeMcq(C, 2, 'Norme uniforme et convergence uniforme',
 'Calculer $\\|f_n\\|_\\infty$ par étude de fonction',
 `On pose $f_n(x) = ${f}$ pour $x \\in [0 ; +\\infty[$. Que vaut $\\|f_n\\|_\\infty = \\sup_{x \\geq 0} |f_n(x)|$ ?`,
 `$\\|f_n\\|_\\infty = ${ans}$`,
-wrong.map((w) => `$\\|f_n\\|_\\infty = ${w}$`),
+wrong.map(([w, m]) => [`$\\|f_n\\|_\\infty = ${w}$`, m]),
 'Étudie les variations de $f_n$ sur $[0 ; +\\infty[$.',
 'Le maximum est atteint en un point qui dépend de $n$.',
 sol);
@@ -81,7 +81,7 @@ return this.makeMcq(C, 3, 'Convergence normale d\'une série de fonctions',
 'Calculer $\\|f_n\\|_\\infty$ et comparer à une série de Riemann',
 `On considère la série de fonctions $\\sum_{n \\geq 1} f_n$ avec $f_n(x) = ${f}$ sur $\\mathbb{R}$ (ici $\\alpha = ${atex}$). Quelle affirmation est exacte ?`,
 `$\\|f_n\\|_\\infty = ${sup}$ et ${ok ? yes : no}`,
-[`$\\|f_n\\|_\\infty = ${sup}$ et ${ok ? no : yes}`, `$\\|f_n\\|_\\infty = ${wsup}$ et ${ok ? no : yes}`, `$\\|f_n\\|_\\infty = ${wsup}$ et ${ok ? yes : no}`],
+[[`$\\|f_n\\|_\\infty = ${sup}$ et ${ok ? no : yes}`, 'La norme est juste. Reste à comparer l\'exposant de $n$ à $1$ : la série de Riemann obtenue converge-t-elle ?'], [`$\\|f_n\\|_\\infty = ${wsup}$ et ${ok ? no : yes}`, `La norme et la conclusion sont à revoir : ${['que vaut $\\cos(nx)$ en $x = 0$', 'pour quel $x$ le dénominateur est-il le plus petit', 'quel est le maximum de $\\frac{x}{1 + x^2}$'][fam]} ? Comparer ensuite l'exposant de $n$ à $1$.`], [`$\\|f_n\\|_\\infty = ${wsup}$ et ${ok ? yes : no}`, `La conclusion est juste, car un facteur constant ne change pas la nature de la série. Pour la norme : ${['que vaut $\\cos(nx)$ en $x = 0$', 'pour quel $x$ le dénominateur est-il le plus petit', 'quel est le maximum de $\\frac{x}{1 + x^2}$'][fam]} ?`]],
 'La convergence normale signifie que $\\sum \\|f_n\\|_\\infty$ converge.',
 '$\\sum \\frac{1}{n^\\alpha}$ converge si et seulement si $\\alpha > 1$ (Riemann).',
 `${['$|\\cos(nx)| \\le 1$ avec égalité en $x = 0$', '$n^\\alpha + x^2 \\ge n^\\alpha$ avec égalité en $x = 0$', '$\\frac{|x|}{1 + x^2} \\le \\frac{1}{2}$ avec égalité en $x = 1$'][fam]}, donc $\\|f_n\\|_\\infty = ${sup}$. Avec $\\alpha = ${atex}$, la série de Riemann $\\sum \\|f_n\\|_\\infty$ ${ok ? 'converge' : 'diverge'} : ${ok ? yes : no}.`);
@@ -97,14 +97,14 @@ const Eabs = this.pow('e', cb);
 const divc = (u) => (c === 1 ? u : `\\frac{${u}}{${c}}`), mulc = (u) => (c === 1 ? u : `${c}(${u})`);
 const ans = plus ? divc(`${E} - 1`) : divc(`1 - ${E}`);
 const wrong = (plus
-? [`${Eabs} - 1`, divc(Eabs), Eabs, '+\\infty', String(b), mulc(`${Eabs} - 1`)]
-: [`1 - ${E}`, divc(E), '0', String(b), mulc(`1 - ${E}`), divc(`${Eabs} - 1`)])
-.filter((w, i, arr) => w !== ans && arr.indexOf(w) === i);
+? [[`${Eabs} - 1`, `Une primitive de $e^{${cx}}$ s'obtient en divisant par le coefficient de $x$ : cette division manque.`], [divc(Eabs), 'La primitive doit être prise aux deux bornes : que vaut-elle en $x = 0$ ?'], [Eabs, `C'est la valeur de la fonction limite en $x = ${b}$ : elle n'a pas été intégrée.`], ['+\\infty', `À $x$ fixé, $1 + \\frac{${cx}}{n}$ tend vers $1$ quand $n \\to +\\infty$ : la puissance $n$-ième a une limite finie, à calculer avec le logarithme.`], [String(b), `Ici, la fonction limite a été prise égale à $1$. Mais $1^{\\infty}$ est une forme indéterminée : passer par le logarithme.`], [mulc(`${Eabs} - 1`), `Pour une primitive de $e^{${cx}}$, on divise par le coefficient de $x$, on ne multiplie pas.`]]
+: [[`1 - ${E}`, `Une primitive de $e^{-${cx}}$ s'obtient en divisant par le coefficient de $x$ : cette division manque.`], [divc(E), 'La primitive doit être prise aux deux bornes, avec son signe : que vaut-elle en $x = 0$ ?'], ['0', `À $x$ fixé, $1 - \\frac{${cx}}{n}$ tend vers $1$ : sa puissance $n$-ième ne tend pas vers $0$. Passer par le logarithme.`], [String(b), `Ici, la fonction limite a été prise égale à $1$. Mais $1^{\\infty}$ est une forme indéterminée : passer par le logarithme.`], [mulc(`1 - ${E}`), `Pour une primitive de $e^{-${cx}}$, on divise par le coefficient de $x$, on ne multiplie pas.`], [divc(`${Eabs} - 1`), `C'est l'intégrale de $e^{${cx}}$ : contrôler le signe de l'exposant dans la fonction limite.`]])
+.filter(([w], i, arr) => w !== ans && arr.findIndex(([u]) => u === w) === i);
 return this.makeMcq(C, 4, 'Interversion limite-intégrale par convergence uniforme',
 'Justifier la convergence uniforme sur un segment puis intervertir',
 `Calculer $L = \\lim\\limits_{n \\to +\\infty} \\int_0^{${b}} ${integrand} \\, dx$.`,
 `$L = ${ans}$`,
-wrong.map((w) => `$L = ${w}$`),
+wrong.map(([w, m]) => [`$L = ${w}$`, m]),
 `Pour $x$ fixé, $${integrand} \\to e^{${plus ? '' : '-'}${cx}}$.`,
 `La convergence est uniforme sur le segment $[0 ; ${b}]$, ce qui permet d'intervertir limite et intégrale.`,
 `Sur $[0 ; ${b}]$, $${integrand}$ converge uniformément vers $e^{${plus ? '' : '-'}${cx}}$ (développement de $n\\ln(1 ${plus ? '+' : '-'} u/n)$ uniforme pour $u$ borné). Donc la limite vaut $\\int_0^{${b}} e^{${plus ? '' : '-'}${cx}}\\,dx = ${ans}$.`);
@@ -128,7 +128,7 @@ return this._L23_mcq('L3-SDF', 2, 'Norme uniforme d\'une fonction',
 'Calculer $\\|f\\|_\\infty$ par étude de fonction',
 `Calculer $\\|f\\|_\\infty = \\sup_{x \\in [0 ; 1]} |f(x)|$ pour $f(x) = ${fx}$.`,
 `$\\|f\\|_\\infty = ${ans}$`,
-[this.frac(1, n + m), this.frac(n, n + m), this.frac(num, (n + m) ** n), this.frac(1, 4), this.frac(m, n + m)].filter((x) => x !== ans).map((x) => `$\\|f\\|_\\infty = ${x}$`),
+[[this.frac(n, n + m), 'C\'est l\'abscisse du maximum : il reste à calculer la valeur de $f$ en ce point.'], [this.frac(num, (n + m) ** n), 'Au point critique, $1 - x$ est aussi une fraction : son dénominateur a été oublié.'], [this.frac(1, 4), 'C\'est le maximum de $x(1 - x)$ : les exposants de $f$ ne sont pas tous les deux égaux à $1$.'], [this.frac(1, 2 ** (n + m)), 'C\'est $f\\left(\\frac{1}{2}\\right)$ : le maximum n\'est au milieu de l\'intervalle que si les deux exposants sont égaux.'], [this.frac(m, n + m), 'C\'est la valeur de $1 - x$ au point critique, et non celle de $f$.'], [n === m ? '1' : null, 'Sur $[0 ; 1]$, $x$ et $1 - x$ ne peuvent pas valoir $1$ en même temps : leur produit reste plus petit.'], [n === m ? '0' : null, 'La fonction est nulle aux deux bornes, mais strictement positive entre les deux.']].filter(([x]) => x !== null && x !== ans).map(([x, t]) => [`$\\|f\\|_\\infty = ${x}$`, t]),
 '$f$ est positive sur $[0 ; 1]$ et nulle aux bornes : son maximum est atteint en un point critique intérieur.',
 `$f'(x) = ${der}$.`,
 `$f'$ s'annule sur $]0 ; 1[$ en $x = ${this.frac(n, n + m)}$, d'où $\\|f\\|_\\infty = f\\left(${this.frac(n, n + m)}\\right) = ${ans}$.`,
@@ -150,12 +150,12 @@ const ans = this.frac(N, D);
 const fx = this.poly([[a, 'x^2'], [b, 'x'], [c, '']]);
 const xs = this.frac(-b, 2 * a);
 const F = (v) => this.frac(v[0], v[1]);
-const wrong = [this.frac(Math.max(Math.abs(c), Math.abs(a + b + c)), 1), this.frac(Math.abs(vs[0]), vs[1]), F([Math.max(c, a + b + c), 1]), String(Math.abs(a) + Math.abs(b) + Math.abs(c)), this.frac(Math.abs(c), 1)];
+const wrong = [[this.frac(Math.max(Math.abs(c), Math.abs(a + b + c)), 1), 'Seules les valeurs aux deux bornes sont comparées, alors que le sommet de la parabole est ici dans l\'intervalle.'], [this.frac(Math.abs(vs[0]), vs[1]), inside ? 'C\'est la valeur de $|f|$ au sommet de la parabole : à l\'une des bornes, $|f|$ est plus grande.' : 'C\'est la valeur de $|f|$ au sommet de la parabole, mais ce sommet n\'est pas à l\'intérieur de l\'intervalle.'], [F([Math.max(c, a + b + c), 1]), 'C\'est la plus grande des valeurs de $f$ aux bornes : la norme uniforme compare les valeurs de $|f|$.'], [String(Math.abs(a) + Math.abs(b) + Math.abs(c)), 'C\'est un majorant donné par l\'inégalité triangulaire, mais $|f|$ ne l\'atteint pas sur l\'intervalle.'], [this.frac(Math.abs(c), 1), 'C\'est $|f(0)|$ : en un autre point de l\'intervalle, $|f|$ est plus grande.'], [this.frac(Math.abs(a + b + c), 1), 'C\'est $|f(1)|$ : en un autre point de l\'intervalle, $|f|$ est plus grande.'], [this.frac(-N, D), 'Une norme n\'est jamais négative : la valeur absolue se prend avant de comparer.']];
 return this._L23_mcq('L3-SDF', 2, 'Norme uniforme d\'une fonction',
 'Calculer $\\|f\\|_\\infty$ en comparant extrémités et sommet',
 `Calculer $\\|f\\|_\\infty = \\sup_{x \\in [0 ; 1]} |f(x)|$ pour $f(x) = ${fx}$.`,
 `$\\|f\\|_\\infty = ${ans}$`,
-[...new Set(wrong)].filter((x) => x !== ans).map((x) => `$\\|f\\|_\\infty = ${x}$`),
+wrong.filter(([x]) => x !== ans).map(([x, m]) => [`$\\|f\\|_\\infty = ${x}$`, m]),
 'Une fonction continue sur un segment atteint ses bornes : aux extrémités ou en un point critique intérieur.',
 `Le sommet de la parabole a pour abscisse $-\\frac{b}{2a}$ (ici $a = ${a}$ et $b = ${b}$) : vérifie s'il appartient à $]0 ; 1[$.`,
 `$f(0) = ${c}$, $f(1) = ${a + b + c}$${inside ? ` et $f\\left(${xs}\\right) = ${F(vs)}$` : ''}. Donc $\\|f\\|_\\infty = \\max\\left(${cand.map((v) => this.frac(Math.abs(v[0]), v[1])).join(', ')}\\right) = ${ans}$.`,
@@ -510,6 +510,12 @@ statement: r`On pose $f_n(x) = ${f}$ pour $x \in ${I}$ et $n \ge 1$.
 
 **Quelle affirmation décrit correctement le comportement de la suite $(f_n)$ sur cet ensemble ?**`,
 options: [ok, ...[U, D, P, N].filter((x) => x !== ok)],
+explanations: ['', ...[
+[U, r`Il faudrait un majorant de $|f_n(x) - f(x)|$ qui ne dépend pas de $x$ et qui tend vers $0$. Existe-t-il sur tout l'ensemble donné ?`],
+[D, r`Calcule la limite simple en chaque point de l'ensemble, et seulement là. Existe-t-elle partout, et a-t-elle vraiment un saut ?`],
+[P, ok === U ? r`Cherche le plus grand écart $|f_n(x) - f(x)|$ sur l'ensemble : s'il tend vers $0$, aucun choix des points $x_n$ ne peut convenir.` : r`Cet argument suppose que la limite simple existe partout et qu'elle est continue. Vérifie-le aux bornes de l'ensemble.`],
+[N, r`Fixe $x$ dans l'ensemble, puis fais tendre $n$ vers $+\infty$. Trouves-tu une valeur de $x$ pour laquelle $f_n(x)$ n'a pas de limite ?`]
+].filter(([x]) => x !== ok).map(([, m]) => m)],
 hint1: r`Commence par la limite simple, sans oublier les bornes de l'ensemble. Existe-t-elle partout ? Est-elle continue ?`, hint2: r`Si la limite est continue, cherche où l'écart est le plus grand : près d'une borne, ou en un point qui dépend de $n$.`,
 solution: `${ok}\n\n${why}`
 });
@@ -649,4 +655,4 @@ return tire(tier, {
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["L3-SDF"] = "134da7";
+(window.MathsChapitres = window.MathsChapitres || {})["L3-SDF"] = "5b0c22";

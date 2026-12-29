@@ -231,6 +231,9 @@ La probabilité est $${frac(n, t)}${simp(n, t)}$.`
     return qcm({
       title: 'Tableur : fixer une cellule avec le symbole dollar', skill: 'Distinguer référence relative et référence absolue',
       statement: `Voici une feuille de calcul.\n\n${tab}\n\nOn veut calculer toutes les fréquences avec une seule formule, écrite dans la cellule ${h ? 'B3, puis étirée vers la droite jusqu\'à E3' : 'C2, puis étirée vers le bas jusqu\'à C5'}.\n\n**Quelle formule convient ?**`, options: o.map(cellule),
+      explanations: ['', `Dans la cellule suivante, cette formule devient ${cellule(h ? '=C2/G2' : '=B3/B7')}. Que contient la cellule ${h ? 'G2' : 'B7'} ?`,
+        `Dans la cellule suivante, cette formule devient ${cellule(h ? '=C2/G$2' : '=B3/$B7')}. Le symbole ${cellule('$')} fixe-t-il ce qui change quand on étire vers ${h ? 'la droite' : 'le bas'} ?`,
+        `Ici, le symbole ${cellule("$")} fixe aussi l'effectif : la formule ne change pas quand on l'étire, et toutes les fréquences seraient égales. Quel nombre doit changer à chaque recopie ?`],
       hint1: 'Écrivez la formule obtenue dans la cellule suivante, pour chaque proposition.', hint2: `Le symbole ${cellule('$')} fixe ce qui est écrit juste après lui : une colonne ou une ligne. Quand on étire vers ${h ? 'la droite, ce sont les lettres' : 'le bas, ce sont les numéros de ligne'} qui changent.`,
       solution: `La formule ${cellule(o[0])} convient. L'effectif change à chaque recopie, mais le total doit rester le même : il faut fixer ${h ? 'la colonne F' : 'la ligne 6'}.\n\nAvec ${cellule(o[1])}, ${h ? 'la cellule C3 contiendrait ' + cellule('=C2/G2') : 'la cellule C3 contiendrait ' + cellule('=B3/B7')} : la cellule du total est vide à cet endroit, et le tableur signale une division par zéro. ${cellule(o[2])} a le même défaut, car le symbole ne fixe pas ce qui change. ${cellule(o[3])} donne partout la même fréquence, puisque l'effectif est fixé lui aussi.`
     });
@@ -668,6 +671,9 @@ $x$ va de $${Math.abs(a - b) + 1}$ à $${a + b - 1}$ : il y a $${a + b - 1} - ${
     ];
     return qcm({
       title: 'Parallèles ou non : choisir la justification', skill: 'Distinguer réciproque et contraposée de Thalès', statement: r`$M$ est un point de $[AB]$ et $N$ un point de $[AC]$. On donne $AM = ${nb(am)}$, $AB = ${nb(ab)}$, $AN = ${nb(an)}$ et $AC = ${nb(ac)}$, en centimètres. La figure n'est pas à l'échelle.${g}**Quelle justification est juste ?**`, options: op,
+      explanations: ['', r`Vérifiez la comparaison des quotients avec les produits en croix : $${nb(am)} \times ${nb(ac)}$ et $${nb(ab)} \times ${nb(an)}$.`,
+        eg ? r`La contraposée part de quotients différents et sert à prouver que des droites ne sont pas parallèles. Est-ce le cas ici ?` : r`La réciproque part de quotients égaux et sert à prouver que des droites sont parallèles. Est-ce le cas ici ?`,
+        r`Quelles longueurs interviennent dans $\dfrac{AM}{AB}$ et $\dfrac{AN}{AC}$ ? Elles sont toutes données dans l'énoncé.`],
       hint1: 'Calculez séparément les deux quotients, sans supposer que les droites sont parallèles.', hint2: r`Comparez les produits en croix : $${nb(am)} \times ${nb(ac)}$ et $${nb(ab)} \times ${nb(an)}$.`,
       solution: r`Produits en croix : $${nb(am)} \times ${nb(ac)} = ${nb(am * ac)}$ et $${nb(ab)} \times ${nb(an)} = ${nb(ab * an)}$. ${eg ? r`Ils sont égaux, donc $\dfrac{AM}{AB} = \dfrac{AN}{AC}$. Les points $A$, $M$, $B$ et $A$, $N$, $C$ sont alignés dans le même ordre : les droites sont parallèles, d'après la réciproque du théorème de Thalès.` : r`Ils sont différents, donc $\dfrac{AM}{AB} \neq \dfrac{AN}{AC}$. Si les droites étaient parallèles, ces quotients seraient égaux : elles ne le sont donc pas. C'est la contraposée du théorème de Thalès.`}
 
@@ -1008,7 +1014,9 @@ ${cellule(c)}
     return qcm({
       title: 'Écrire le contraire d\'une condition', skill: 'Nier une condition composée', statement: r`Un élève a écrit « si ${cellule(dep)} alors ». Pour traiter les autres cas, il cherche la condition contraire, vraie exactement quand la première est fausse.
 
-**Quelle condition convient ?**`, options: o.map(cellule), hint1: r`Testez les nombres $${a}$ et $${b}$, puis un nombre entre les deux et un nombre au-delà.`, hint2: 'Le contraire de « A et B » est « non A ou non B ». Le contraire de « A ou B » est « non A et non B ».',
+**Quelle condition convient ?**`, options: o.map(cellule),
+      explanations: ['', r`Testez $n = ${a}$ : la première condition est fausse, et celle-ci est fausse aussi. Que devient la borne quand on prend le contraire ?`,
+        ...['Que devient ce mot', 'Que deviennent ce mot et les bornes'].map((q) => m ? r`Testez $n = ${b + 1}$ : la première condition est vraie, et celle-ci aussi, à cause du mot « ou ». ${q} dans le contraire ?` : r`Testez $n = ${a - 1}$ : la première condition est fausse, et celle-ci aussi, à cause du mot « et ». ${q} dans le contraire ?`)], hint1: r`Testez les nombres $${a}$ et $${b}$, puis un nombre entre les deux et un nombre au-delà.`, hint2: 'Le contraire de « A et B » est « non A ou non B ». Le contraire de « A ou B » est « non A et non B ».',
       solution: `La condition ${cellule(o[0])} convient. Le contraire d'une condition avec « ${m ? 'ou' : 'et'} » s'écrit avec « ${m ? 'et' : 'ou'} », et le contraire de « $>$ » est « $\\leq$ », celui de « $<$ » est « $\\geq$ ».\n\n**Contrôle.** Pour $n = ${a}$, la première condition est fausse : son contraire doit être vrai. C'est ce qui élimine ${cellule(o[1])}. Quant à ${cellule(o[2])} et ${cellule(o[3])}, elles sont ${m ? 'vraies pour tous les nombres' : 'fausses pour tous les nombres'}.`
     });
   };

@@ -78,13 +78,13 @@
     });
   };
   const preuve = (titre, sujet, etapes, retenir, indice) => G._orderQuestion({ titre: 'Ordonner une preuve : ' + titre, sujet, etapes, retenir, indice, competence: 'Organiser une démonstration' });
-  /** Hypothèse manquante : { s: ce qu'on sait, c: ce qu'on veut conclure, h: [bonne hypothèse, trois autres], p: raison et contre-exemple } */
+  /** Hypothèse manquante : { s: ce qu'on sait, c: ce qu'on veut conclure, h: [bonne hypothèse, trois autres], f: [ce qui ne va pas dans chacune des trois autres], p: raison et contre-exemple } */
   const manque = (banque, indice, indice2) => {
     const b = pick(banque);
     return qcm({
       title: 'Hypothèse manquante', skill: 'Repérer l\'hypothèse dont dépend un théorème',
       statement: `**On sait :** ${b.s}\n\n**On voudrait conclure :** ${b.c}\n\nIl manque une hypothèse. **Laquelle permet de conclure ?**`,
-      options: b.h, hint1: indice, hint2: b.i || indice2, solution: `L'hypothèse à ajouter est : ${b.h[0]}\n\n${b.p}`
+      options: b.h, explanations: b.f && ['', ...b.f], hint1: indice, hint2: b.i || indice2, solution: `L'hypothèse à ajouter est : ${b.h[0]}\n\n${b.p}`
     });
   };
 
@@ -386,22 +386,52 @@ On obtient ainsi une valeur approchée du reste avec une erreur connue : l'écar
   };
 
   const serManque = () => manque([
-    { s: r`$u_n \sim v_n$ et $\sum v_n$ converge.`, c: r`$\sum u_n$ converge.`, h: [r`$v_n$ garde un signe constant à partir d'un certain rang.`, r`$v_n \to 0$.`, r`La suite $(u_n)$ est bornée.`, r`$u_n \neq 0$ pour tout $n$.`], p: r`Le critère d'équivalence compare des séries de signe constant.
+    { s: r`$u_n \sim v_n$ et $\sum v_n$ converge.`, c: r`$\sum u_n$ converge.`, h: [r`$v_n$ garde un signe constant à partir d'un certain rang.`, r`$v_n \to 0$.`, r`La suite $(u_n)$ est bornée.`, r`$u_n \neq 0$ pour tout $n$.`],
+      f: [
+        r`C'est déjà vrai, puisque $\sum v_n$ converge : cela n'apporte rien.`,
+        r`$v_n \to 0$ et $u_n \sim v_n$, donc $u_n \to 0$ : la suite est déjà bornée, cela n'apporte rien.`,
+        r`Pour $n \ge 2$, $u_n = \frac{(-1)^n}{\sqrt{n}} + \frac{1}{n}$ n'est jamais nul et $u_n \sim \frac{(-1)^n}{\sqrt{n}}$, mais $\sum u_n$ diverge.`
+      ], p: r`Le critère d'équivalence compare des séries de signe constant.
 
 Les autres hypothèses ne suffisent pas : pour $n \ge 2$, $v_n = \frac{(-1)^n}{\sqrt{n}}$ et $u_n = \frac{(-1)^n}{\sqrt{n}} + \frac{1}{n}$ les vérifient toutes. Pourtant, $\sum v_n$ converge et $\sum u_n$ diverge.` },
-    { s: r`$a_n \ge 0$ pour tout $n$ et $a_n \to 0$.`, c: r`$\sum (-1)^n a_n$ converge.`, h: [r`La suite $(a_n)$ est décroissante.`, r`La suite $(a_n)$ est bornée.`, r`$a_n \sim \frac{1}{\sqrt{n}}$.`, r`$a_n \le \frac{2}{\sqrt{n}}$ pour tout $n \ge 1$.`], p: r`C'est le critère spécial des séries alternées : décroissance et limite nulle.
+    { s: r`$a_n \ge 0$ pour tout $n$ et $a_n \to 0$.`, c: r`$\sum (-1)^n a_n$ converge.`, h: [r`La suite $(a_n)$ est décroissante.`, r`La suite $(a_n)$ est bornée.`, r`$a_n \sim \frac{1}{\sqrt{n}}$.`, r`$a_n \le \frac{2}{\sqrt{n}}$ pour tout $n \ge 1$.`],
+      f: [
+        r`Une suite qui tend vers $0$ est déjà bornée : cela n'apporte rien.`,
+        r`Un équivalent ne donne pas les variations : $a_n = \frac{1}{\sqrt{n}} + \frac{(-1)^n}{n}$ a cet équivalent, et $\sum (-1)^na_n$ diverge.`,
+        r`Une majoration ne donne pas les variations : $a_n = \frac{1}{\sqrt{n}} + \frac{(-1)^n}{n}$ la vérifie, et $\sum (-1)^na_n$ diverge.`
+      ], p: r`C'est le critère spécial des séries alternées : décroissance et limite nulle.
 
 Les autres hypothèses ne suffisent pas : $a_n = \frac{1}{\sqrt{n}} + \frac{(-1)^n}{n}$ les vérifie toutes, mais $\sum (-1)^n a_n = \sum \left(\frac{(-1)^n}{\sqrt{n}} + \frac{1}{n}\right)$ diverge.` },
-    { s: r`$u_n > 0$ et $\frac{u_{n+1}}{u_n} < 1$ pour tout $n$.`, c: r`$\sum u_n$ converge.`, h: [r`Il existe $q < 1$ tel que $\frac{u_{n+1}}{u_n} \le q$ pour tout $n$.`, r`La suite $(u_n)$ est décroissante.`, r`$u_n \to 0$.`, r`$\frac{u_{n+1}}{u_n}$ a une limite finie.`], p: r`Avec un tel $q$, on a $u_n \le u_0\,q^n$ : on compare à une série géométrique convergente.
+    { s: r`$u_n > 0$ et $\frac{u_{n+1}}{u_n} < 1$ pour tout $n$.`, c: r`$\sum u_n$ converge.`, h: [r`Il existe $q < 1$ tel que $\frac{u_{n+1}}{u_n} \le q$ pour tout $n$.`, r`La suite $(u_n)$ est décroissante.`, r`$u_n \to 0$.`, r`$\frac{u_{n+1}}{u_n}$ a une limite finie.`],
+      f: [
+        r`C'est déjà vrai, puisque le quotient est inférieur à $1$ et $u_n > 0$ : cela n'apporte rien.`,
+        r`C'est nécessaire, mais pas suffisant : $\frac{1}{n + 1}$ tend vers $0$ et sa série diverge.`,
+        r`Cette limite peut être égale à $1$ : pour $u_n = \frac{1}{n + 1}$, le quotient tend vers $1$ et la série diverge.`
+      ], p: r`Avec un tel $q$, on a $u_n \le u_0\,q^n$ : on compare à une série géométrique convergente.
 
 Les autres hypothèses ne suffisent pas : $u_n = \frac{1}{n + 1}$ les vérifie toutes, et sa série diverge. Le quotient reste sous $1$, mais il s'en approche autant qu'on veut.` },
-    { s: r`$f$ est continue et positive sur $[1 ; +\infty[$, et $\int_1^{+\infty} f(t)\, dt$ converge.`, c: r`$\sum f(n)$ converge.`, h: [r`$f$ est décroissante.`, r`$f$ est bornée.`, r`$f(n) \to 0$ quand l'entier $n$ tend vers $+\infty$.`, r`$f$ est de classe $\mathcal{C}^1$.`], p: r`La comparaison série-intégrale demande une fonction **décroissante** : c'est ce qui permet d'encadrer $f(n)$ par deux intégrales.
+    { s: r`$f$ est continue et positive sur $[1 ; +\infty[$, et $\int_1^{+\infty} f(t)\, dt$ converge.`, c: r`$\sum f(n)$ converge.`, h: [r`$f$ est décroissante.`, r`$f$ est bornée.`, r`$f(n) \to 0$ quand l'entier $n$ tend vers $+\infty$.`, r`$f$ est de classe $\mathcal{C}^1$.`],
+      f: [
+        r`Une fonction bornée peut avoir des pics de plus en plus étroits autour des entiers : l'intégrale converge, et $\sum f(n)$ diverge.`,
+        r`Avec $f(n) = \frac{1}{n}$ et des pics très étroits autour des entiers, $f(n) \to 0$, l'intégrale converge et $\sum f(n)$ diverge.`,
+        r`Des pics étroits peuvent être lisses : la régularité de $f$ ne relie pas $f(n)$ à l'aire sous la courbe.`
+      ], p: r`La comparaison série-intégrale demande une fonction **décroissante** : c'est ce qui permet d'encadrer $f(n)$ par deux intégrales.
 
 Les autres hypothèses ne suffisent pas. On prend une fonction nulle, sauf un pic lisse autour de chaque entier $n$, de hauteur $\frac{1}{n}$ et de largeur $\frac{1}{2^n}$. Son intégrale converge, mais $\sum f(n) = \sum \frac{1}{n}$ diverge.` },
-    { s: r`$\sum u_n$ et $\sum v_n$ sont deux séries réelles convergentes.`, c: r`$\sum u_n v_n$ converge.`, h: [r`$u_n \ge 0$ et $v_n \ge 0$ pour tout $n$.`, r`$u_n \to 0$ et $v_n \to 0$.`, r`$|u_n| \le 1$ et $|v_n| \le 1$ pour tout $n$.`, r`$u_n = v_n$ pour tout $n$.`], p: r`Si les termes sont positifs, $v_n \le 1$ à partir d'un certain rang (car $v_n \to 0$), donc $0 \le u_n v_n \le u_n$ : on conclut par comparaison.
+    { s: r`$\sum u_n$ et $\sum v_n$ sont deux séries réelles convergentes.`, c: r`$\sum u_n v_n$ converge.`, h: [r`$u_n \ge 0$ et $v_n \ge 0$ pour tout $n$.`, r`$u_n \to 0$ et $v_n \to 0$.`, r`$|u_n| \le 1$ et $|v_n| \le 1$ pour tout $n$.`, r`$u_n = v_n$ pour tout $n$.`],
+      f: [
+        r`C'est déjà vrai, puisque les deux séries convergent : cela n'apporte rien.`,
+        r`Avec $u_n = v_n = \frac{(-1)^n}{\sqrt{n}}$, les termes sont bien entre $-1$ et $1$, mais $\sum u_nv_n = \sum \frac{1}{n}$.`,
+        r`Avec $u_n = v_n = \frac{(-1)^n}{\sqrt{n}}$, $\sum u_n$ converge, mais $\sum u_n^2 = \sum \frac{1}{n}$ diverge.`
+      ], p: r`Si les termes sont positifs, $v_n \le 1$ à partir d'un certain rang (car $v_n \to 0$), donc $0 \le u_n v_n \le u_n$ : on conclut par comparaison.
 
 Les autres hypothèses ne suffisent pas : pour $n \ge 1$, $u_n = v_n = \frac{(-1)^n}{\sqrt{n}}$ les vérifient toutes, mais $\sum u_n v_n = \sum \frac{1}{n}$ diverge.` },
-    { s: r`$\sum u_n$ est une série réelle convergente.`, c: r`On peut additionner ses termes dans n'importe quel ordre sans changer la somme.`, h: [r`$\sum |u_n|$ converge.`, r`La suite $(|u_n|)$ est décroissante.`, r`Les sommes partielles sont bornées.`, r`$u_n \to 0$.`], p: r`La convergence absolue rend la famille $(u_n)$ sommable : l'ordre n'a plus d'importance.
+    { s: r`$\sum u_n$ est une série réelle convergente.`, c: r`On peut additionner ses termes dans n'importe quel ordre sans changer la somme.`, h: [r`$\sum |u_n|$ converge.`, r`La suite $(|u_n|)$ est décroissante.`, r`Les sommes partielles sont bornées.`, r`$u_n \to 0$.`],
+      f: [
+        r`$\sum \frac{(-1)^{n-1}}{n}$ a des termes décroissants en valeur absolue, et changer l'ordre peut pourtant changer sa somme.`,
+        r`Les sommes partielles d'une série convergente sont toujours bornées : cela n'apporte rien.`,
+        r`Le terme général d'une série convergente tend toujours vers $0$ : cela n'apporte rien.`
+      ], p: r`La convergence absolue rend la famille $(u_n)$ sommable : l'ordre n'a plus d'importance.
 
 Les autres hypothèses ne suffisent pas : la série $\sum \frac{(-1)^{n-1}}{n}$ les vérifie toutes, et on peut changer sa somme en changeant l'ordre de ses termes.` }
   ], 'Quel théorème donne cette conclusion ? Récite ses hypothèses et compare avec ce qu\'on sait.', r`Élimine les hypothèses déjà vraies. Pense ensuite aux contre-exemples habituels : $\frac{1}{n}$ et $\frac{(-1)^n}{\sqrt{n}}$.`);
@@ -814,19 +844,44 @@ Cette majoration est souvent pessimiste : en pratique, l'erreur est plus petite.
   };
 
   const rieManque = () => manque([
-    { s: r`$f$ est continue sur $[a ; b]$ et $\int_a^b f = 0$.`, c: r`$f$ est nulle sur $[a ; b]$.`, h: [r`$f$ est positive sur $[a ; b]$.`, r`$f(a) = f(b) = 0$.`, r`$f$ est bornée.`, r`$f$ est dérivable.`], p: r`Une fonction continue, positive et d'intégrale nulle est nulle : une seule valeur strictement positive donnerait une aire strictement positive.
+    { s: r`$f$ est continue sur $[a ; b]$ et $\int_a^b f = 0$.`, c: r`$f$ est nulle sur $[a ; b]$.`, h: [r`$f$ est positive sur $[a ; b]$.`, r`$f(a) = f(b) = 0$.`, r`$f$ est bornée.`, r`$f$ est dérivable.`],
+      f: [
+        r`La fonction sinus sur $[0 ; 2\pi]$ est nulle aux deux bornes et son intégrale est nulle, sans être la fonction nulle.`,
+        r`Une fonction continue sur un segment est toujours bornée : cela n'apporte rien.`,
+        r`La fonction sinus sur $[0 ; 2\pi]$ est dérivable et son intégrale est nulle : les aires positives et négatives se compensent.`
+      ], p: r`Une fonction continue, positive et d'intégrale nulle est nulle : une seule valeur strictement positive donnerait une aire strictement positive.
 
 Les autres hypothèses ne suffisent pas : la fonction sinus sur $[0 ; 2\pi]$ les vérifie toutes, et son intégrale est nulle.` },
-    { s: r`$f$ est réglée et positive sur $[a ; b]$, et $\int_a^b f = 0$.`, c: r`$f$ est nulle sur $[a ; b]$.`, h: [r`$f$ est continue.`, r`$f$ est bornée.`, r`$f$ est en escalier.`, r`$f(a) = f(b) = 0$.`], p: r`C'est la continuité qui propage une valeur strictement positive à tout un petit intervalle.
+    { s: r`$f$ est réglée et positive sur $[a ; b]$, et $\int_a^b f = 0$.`, c: r`$f$ est nulle sur $[a ; b]$.`, h: [r`$f$ est continue.`, r`$f$ est bornée.`, r`$f$ est en escalier.`, r`$f(a) = f(b) = 0$.`],
+      f: [
+        r`Une fonction réglée est toujours bornée : cela n'apporte rien.`,
+        r`Une fonction en escalier peut valoir $1$ en un seul point et $0$ ailleurs : son intégrale est nulle.`,
+        r`Contrôler les bornes ne suffit pas : $f$ peut valoir $1$ au milieu du segment et $0$ partout ailleurs.`
+      ], p: r`C'est la continuité qui propage une valeur strictement positive à tout un petit intervalle.
 
 Les autres hypothèses ne suffisent pas : la fonction nulle partout, sauf en $\frac{a + b}{2}$ où elle vaut $1$, les vérifie toutes.` },
-    { s: r`$(f_n)$ est une suite de fonctions continues qui converge simplement vers $f$ continue sur $[a ; b]$.`, c: r`$\int_a^b f_n \to \int_a^b f$.`, h: [r`$\|f_n - f\|_\infty \to 0$.`, r`Les fonctions $f_n$ sont positives.`, r`Chaque fonction $f_n$ est bornée.`, r`$f_n(a) = f(a)$ et $f_n(b) = f(b)$ pour tout $n$.`], p: r`$\left|\int_a^b f_n - \int_a^b f\right| \le (b - a)\|f_n - f\|_\infty$ : la convergence uniforme suffit.
+    { s: r`$(f_n)$ est une suite de fonctions continues qui converge simplement vers $f$ continue sur $[a ; b]$.`, c: r`$\int_a^b f_n \to \int_a^b f$.`, h: [r`$\|f_n - f\|_\infty \to 0$.`, r`Les fonctions $f_n$ sont positives.`, r`Chaque fonction $f_n$ est bornée.`, r`$f_n(a) = f(a)$ et $f_n(b) = f(b)$ pour tout $n$.`],
+      f: [
+        r`Sur $[0 ; 1]$, $f_n(x) = n^2x(1 - x)^n$ est positive et converge simplement vers $0$, mais son intégrale tend vers $1$.`,
+        r`Une fonction continue sur un segment est toujours bornée : cela n'apporte rien. Il faudrait un contrôle commun à toutes les $f_n$.`,
+        r`Sur $[0 ; 1]$, $f_n(x) = n^2x(1 - x)^n$ est nulle aux deux bornes et converge simplement vers $0$, mais son intégrale tend vers $1$.`
+      ], p: r`$\left|\int_a^b f_n - \int_a^b f\right| \le (b - a)\|f_n - f\|_\infty$ : la convergence uniforme suffit.
 
 Les autres hypothèses ne suffisent pas : sur $[0 ; 1]$, $f_n(x) = n^2x(1 - x)^n$ converge simplement vers $0$ et les vérifie toutes, mais son intégrale tend vers $1$.` },
-    { s: r`$f$ est réglée sur $[a ; b]$, $F(x) = \int_a^x f(t)\, dt$ et $x_0 \in {]a ; b[}$.`, c: r`$F$ est dérivable en $x_0$ et $F'(x_0) = f(x_0)$.`, h: [r`$f$ est continue en $x_0$.`, r`$F$ est continue en $x_0$.`, r`$f$ est croissante.`, r`$f$ est positive.`], p: r`La continuité de $f$ en $x_0$ donne la limite du taux d'accroissement de $F$. La continuité de $F$, elle, est toujours vraie.
+    { s: r`$f$ est réglée sur $[a ; b]$, $F(x) = \int_a^x f(t)\, dt$ et $x_0 \in {]a ; b[}$.`, c: r`$F$ est dérivable en $x_0$ et $F'(x_0) = f(x_0)$.`, h: [r`$f$ est continue en $x_0$.`, r`$F$ est continue en $x_0$.`, r`$f$ est croissante.`, r`$f$ est positive.`],
+      f: [
+        r`$F$ est toujours continue, même si $f$ a un saut en $x_0$ : cela n'apporte rien.`,
+        r`Une fonction croissante peut avoir un saut en $x_0$ : $F$ a alors deux pentes différentes à gauche et à droite.`,
+        r`Une fonction positive peut avoir un saut en $x_0$ : $F$ a alors deux pentes différentes à gauche et à droite.`
+      ], p: r`La continuité de $f$ en $x_0$ donne la limite du taux d'accroissement de $F$. La continuité de $F$, elle, est toujours vraie.
 
 Les autres hypothèses ne suffisent pas : si $f$ vaut $0$ avant $x_0$ et $1$ à partir de $x_0$, elles sont vraies, mais $F$ a une pente $0$ à gauche et une pente $1$ à droite de $x_0$.` },
-    { s: r`$f$ et $g$ sont continues sur $[a ; b]$.`, c: r`Il existe $c \in [a ; b]$ tel que $\int_a^b fg = f(c)\int_a^b g$.`, h: [r`$g$ garde un signe constant sur $[a ; b]$.`, r`$f$ garde un signe constant sur $[a ; b]$.`, r`$\int_a^b g \neq 0$.`, r`$f$ est croissante sur $[a ; b]$.`], p: r`C'est la première formule de la moyenne : le signe de $g$ permet d'intégrer $m\,g \le fg \le M\,g$.
+    { s: r`$f$ et $g$ sont continues sur $[a ; b]$.`, c: r`Il existe $c \in [a ; b]$ tel que $\int_a^b fg = f(c)\int_a^b g$.`, h: [r`$g$ garde un signe constant sur $[a ; b]$.`, r`$f$ garde un signe constant sur $[a ; b]$.`, r`$\int_a^b g \neq 0$.`, r`$f$ est croissante sur $[a ; b]$.`],
+      f: [
+        r`Le signe utile est celui de la fonction par laquelle on multiplie l'inégalité $m \le f \le M$. Est-ce $f$ ?`,
+        r`Pouvoir diviser par $\int_a^b g$ ne suffit pas : avec $f(t) = t$ et $g(t) = t - \frac{2}{5}$ sur $[0 ; 1]$, il faudrait $f(c) = \frac{4}{3}$.`,
+        r`$f(t) = t$ est croissante sur $[0 ; 1]$, mais avec $g(t) = t - \frac{2}{5}$, il faudrait $f(c) = \frac{4}{3}$, ce qui est impossible.`
+      ], p: r`C'est la première formule de la moyenne : le signe de $g$ permet d'intégrer $m\,g \le fg \le M\,g$.
 
 Les autres hypothèses ne suffisent pas : sur $[0 ; 1]$, avec $f(t) = t$ et $g(t) = t - \frac{2}{5}$, on trouve $\int fg = \frac{2}{15}$ et $\int g = \frac{1}{10}$. Il faudrait $f(c) = \frac{4}{3}$, ce qui est impossible.` }
   ], 'Quel théorème donne cette conclusion ? Récite ses hypothèses et compare avec ce qu\'on sait.', 'Élimine les hypothèses déjà vraies ou inutiles, puis cherche un contre-exemple simple : sinus, une fonction en escalier, une bosse qui se resserre.');
@@ -1239,22 +1294,47 @@ La fonction est positive : ces deux conditions sont nécessaires et suffisantes.
 
   const ingManque = () => manque([
     { s: r`$f$ et $g$ sont continues sur $[1 ; +\infty[$, $f(t) \sim g(t)$ en $+\infty$ et $\int_1^{+\infty} g$ converge.`, c: r`$\int_1^{+\infty} f$ converge.`, h: [r`$g$ est de signe constant au voisinage de $+\infty$.`, r`$f(t) \to 0$ en $+\infty$.`, r`$f$ et $g$ sont bornées.`, r`$f$ et $g$ sont dérivables.`],
+      f: [
+        r`Tendre vers $0$ ne dit rien de la convergence : $\frac{\sin(t)}{\sqrt{t}} + \frac{\sin^2(t)}{t}$ tend vers $0$ et son intégrale diverge.`,
+        r`$g(t) = \frac{\sin(t)}{\sqrt{t}}$ et $f(t) = g(t) + \frac{\sin^2(t)}{t}$ sont bornées et équivalentes, mais $\int f$ diverge alors que $\int g$ converge.`,
+        r`$g(t) = \frac{\sin(t)}{\sqrt{t}}$ et $f(t) = g(t) + \frac{\sin^2(t)}{t}$ sont dérivables et équivalentes, mais $\int f$ diverge alors que $\int g$ converge.`
+      ],
       p: r`Le critère d'équivalence ne vaut que pour des fonctions de signe constant.
 
 Contre-exemple pour les autres : $g(t) = \frac{\sin(t)}{\sqrt{t}}$ et $f(t) = g(t)\left(1 + \frac{\sin(t)}{\sqrt{t}}\right) = \frac{\sin(t)}{\sqrt{t}} + \frac{\sin^2(t)}{t}$. Ici $\int g$ converge, mais $\int f$ diverge.` },
     { s: r`$f$ est continue sur $[0 ; +\infty[$ et $\int_0^{+\infty} f$ converge.`, c: r`$f(t) \to 0$ quand $t \to +\infty$.`, h: [r`$f$ a une limite, finie ou infinie, en $+\infty$.`, r`$f$ est positive.`, r`$f$ est bornée.`, r`$f$ est de classe $\mathcal{C}^1$.`],
+      f: [
+        r`Une fonction positive peut avoir des bosses de hauteur $1$ de plus en plus étroites : l'intégrale converge, mais $f$ ne tend pas vers $0$.`,
+        r`Des bosses de hauteur $1$ de plus en plus étroites donnent une fonction bornée, d'intégrale convergente, qui ne tend pas vers $0$.`,
+        r`Des bosses étroites peuvent être lisses : une fonction de classe $\mathcal{C}^1$ peut ne pas tendre vers $0$ avec une intégrale convergente.`
+      ],
       p: r`Si $f$ avait une limite non nulle, l'intégrale divergerait. Donc, si la limite existe, elle est nulle.
 
 Contre-exemple pour les autres : une fonction nulle, sauf près de chaque entier $n \ge 1$, où elle fait une bosse lisse de hauteur $1$ et de largeur $\frac{1}{2n^2}$. Elle est positive, bornée et de classe $\mathcal{C}^1$, son intégrale converge, et pourtant elle ne tend pas vers $0$.` },
     { s: r`$f$ est continue et décroissante sur $[2 ; +\infty[$, et $t\,f(t) \to 0$ en $+\infty$.`, c: r`$\int_2^{+\infty} f$ converge.`, h: [r`Il existe $\gamma > 1$ tel que $t^\gamma f(t)$ soit bornée.`, r`$f$ est positive.`, r`$f(t) \to 0$ en $+\infty$.`, r`$\sqrt{t}\,f(t) \to 0$ en $+\infty$.`],
+      f: [
+        r`$f(t) = \frac{1}{t\ln(t)}$ est positive et vérifie les conditions de l'énoncé, mais son intégrale diverge.`,
+        r`C'est déjà vrai, puisque $t\,f(t) \to 0$ : cela n'apporte rien.`,
+        r`C'est moins fort que $t\,f(t) \to 0$, déjà connu : cela n'apporte rien. Il faut au contraire une puissance de $t$ plus grande.`
+      ],
       p: r`Avec un tel $\gamma$, $f(t) = O\left(\frac{1}{t^\gamma}\right)$ : on conclut par comparaison à une intégrale de Riemann.
 
 Contre-exemple pour les autres : $f(t) = \frac{1}{t\ln(t)}$, dont une primitive est $\ln(\ln(t))$. Elle vérifie toutes les autres conditions, et son intégrale diverge.` },
     { s: r`$f$ est continue sur $[1 ; +\infty[$ et la fonction $X \mapsto \int_1^X f(t)\, dt$ est bornée.`, c: r`$\int_1^{+\infty} f$ converge.`, h: [r`$f$ est positive.`, r`$f(t) \to 0$ en $+\infty$.`, r`$f$ est bornée.`, r`$f$ est dérivable.`],
+      f: [
+        r`$f(t) = \frac{\cos(\ln(t))}{t}$ tend vers $0$, mais $\int_1^X f = \sin(\ln(X))$ n'a pas de limite.`,
+        r`$f(t) = \frac{\cos(\ln(t))}{t}$ est bornée, mais $\int_1^X f = \sin(\ln(X))$ n'a pas de limite.`,
+        r`$f(t) = \frac{\cos(\ln(t))}{t}$ est dérivable, mais $\int_1^X f = \sin(\ln(X))$ n'a pas de limite.`
+      ],
       p: r`Si $f \ge 0$, la fonction $X \mapsto \int_1^X f$ est croissante. Croissante et majorée, elle a une limite finie.
 
 Contre-exemple pour les autres : $f(t) = \frac{\cos(\ln(t))}{t}$. Alors $\int_1^X f = \sin(\ln(X))$ est bornée, mais n'a pas de limite.` },
     { s: r`$f$ est continue sur $]0 ; 1]$ et $t\,f(t) \to 0$ quand $t \to 0$.`, c: r`$\int_0^1 f$ converge.`, h: [r`$\sqrt{t}\,f(t)$ a une limite finie en $0$.`, r`$f$ est positive.`, r`$f$ est décroissante.`, r`$t^2 f(t) \to 0$ quand $t \to 0$.`],
+      f: [
+        r`$f(t) = \frac{1}{t(1 - \ln(t))}$ est positive et $t\,f(t) \to 0$, mais son intégrale diverge en $0$.`,
+        r`$f(t) = \frac{1}{t(1 - \ln(t))}$ est décroissante et $t\,f(t) \to 0$, mais son intégrale diverge en $0$.`,
+        r`C'est déjà vrai, puisque $t\,f(t) \to 0$ : près de $0$, il faut une puissance de $t$ plus petite, pas plus grande.`
+      ],
       p: r`Si $\sqrt{t}\,f(t)$ a une limite finie, alors $f(t) = O\left(\frac{1}{\sqrt{t}}\right)$ en $0$ : on conclut par comparaison, car $\frac{1}{2} < 1$.
 
 Contre-exemple pour les autres : $f(t) = \frac{1}{t(1 - \ln(t))}$, positive et décroissante sur $]0 ; 1]$. Une primitive est $-\ln(1 - \ln(t))$, qui tend vers $-\infty$ en $0$ : l'intégrale diverge.` }
@@ -1679,22 +1759,47 @@ Ainsi $\theta(${n * tau}) = ${a} + ${Tn - a} = ${Tn}$. C'est l'**écart** qui es
 
   const edoManque = () => manque([
     { s: r`$a$ est continue sur un ensemble $D$, réunion d'intervalles ouverts. $y$ est solution de $y' + a(t)\,y = 0$ sur $D$ et $y(1) = 0$, avec $1 \in D$.`, c: r`$y$ est nulle sur $D$.`, h: [r`$D$ est un intervalle.`, r`$a$ est bornée sur $D$.`, r`$y$ est de classe $\mathcal{C}^1$.`, r`$a$ est constante.`],
+      f: [
+        r`Avec $a = 0$, bornée, sur $]-\infty ; 0[ \cup ]0 ; +\infty[$, une solution peut valoir $0$ d'un côté et $1$ de l'autre.`,
+        r`C'est déjà vrai : $y' = -a(t)\,y$ est continue. Cela n'apporte rien.`,
+        r`Avec $a = 0$, constante, sur $]-\infty ; 0[ \cup ]0 ; +\infty[$, une solution peut valoir $0$ d'un côté et $1$ de l'autre.`
+      ],
       p: r`Sur un intervalle, $y\,e^A$ est de dérivée nulle, donc constante.
 
 Contre-exemple pour les autres : $D = {]-\infty ; 0[} \cup {]0 ; +\infty[}$ et $a = 0$. La fonction qui vaut $0$ pour $t > 0$ et $1$ pour $t < 0$ est solution.` },
     { s: r`$y_1$ et $y_2$ sont deux solutions de $y'' + a(t)\,y' + b(t)\,y = 0$ sur un intervalle $I$, avec $a$ et $b$ continues.`, c: r`$(y_1, y_2)$ est une base de l'espace des solutions.`, h: [r`Il existe $t_0 \in I$ tel que $y_1(t_0)y_2'(t_0) - y_1'(t_0)y_2(t_0) \neq 0$.`, r`$y_1$ et $y_2$ ne sont pas égales.`, r`$y_1$ et $y_2$ ne s'annulent pas sur $I$.`, r`Il existe $t_0 \in I$ tel que $y_1(t_0) \neq y_2(t_0)$.`],
+      f: [
+        r`$e^t$ et $2e^t$ sont deux solutions différentes de $y'' - y = 0$, mais elles sont proportionnelles.`,
+        r`$e^t$ et $2e^t$ sont solutions de $y'' - y = 0$ et ne s'annulent jamais, mais elles sont proportionnelles.`,
+        r`Cela dit seulement que les deux fonctions sont différentes : $e^t$ et $2e^t$ le sont, mais elles sont proportionnelles.`
+      ],
       p: r`Le wronskien non nul en **un** point suffit : si $\lambda y_1 + \mu y_2 = 0$, en dérivant on obtient un système en $t_0$ dont la seule solution est $\lambda = \mu = 0$. L'espace étant de dimension $2$, c'est une base.
 
 Contre-exemple pour les autres : $y_1(t) = e^t$ et $y_2(t) = 2e^t$, solutions de $y'' - y = 0$.` },
     { s: r`$g$ est continue sur $\mathbb{R}$, $g(0) = 0$, et $y$ est solution de $y' = g(y)$ avec $y(0) = 0$.`, c: r`$y$ est la fonction nulle.`, h: [r`$g$ est de classe $\mathcal{C}^1$.`, r`$g$ est positive.`, r`$g$ est croissante.`, r`$g$ est bornée.`],
+      f: [
+        r`Une fonction $g$ positive peut faire décoller une solution : $y' = 2\sqrt{|y|}$ avec $y(0) = 0$ a aussi pour solution $t^2$ sur $[0 ; +\infty[$.`,
+        r`La fonction $g$ égale à $2\sqrt{y}$ pour $y \ge 0$ et à $0$ pour $y < 0$ est croissante, et $y' = g(y)$ avec $y(0) = 0$ a plusieurs solutions.`,
+        r`Borner $g$ empêche une solution de croître trop vite, pas de quitter $0$ : le plus petit des nombres $2\sqrt{|y|}$ et $2$ est borné, et laisse plusieurs solutions.`
+      ],
       p: r`Si $g$ est de classe $\mathcal{C}^1$, le théorème de Cauchy-Lipschitz donne l'unicité, et la fonction nulle est solution.
 
 Contre-exemple pour les autres : $g(y) = 0$ si $y \le 0$, $g(y) = 2\sqrt{y}$ si $0 \le y \le 1$ et $g(y) = 2$ si $y \ge 1$. Elle est positive, croissante et bornée. La fonction nulle est solution, mais aussi celle qui vaut $0$ pour $t \le 0$ et $t^2$ pour $0 \le t \le 1$ (puis $2t - 1$).` },
     { s: r`$A$ est une matrice réelle $2 \times 2$ dont les valeurs propres sont réelles et distinctes.`, c: r`Toutes les solutions de $X' = AX$ tendent vers $0$ quand $t \to +\infty$.`, h: [r`Les valeurs propres de $A$ sont strictement négatives.`, r`La trace de $A$ est strictement négative.`, r`$A$ est inversible.`, r`$A$ est symétrique.`],
+      f: [
+        r`$\begin{pmatrix} 1 & 0 \\ 0 & -2 \end{pmatrix}$ a pour trace $-1$, mais la solution $\begin{pmatrix} e^t \\ 0 \end{pmatrix}$ ne tend pas vers $0$.`,
+        r`$\begin{pmatrix} 1 & 0 \\ 0 & -2 \end{pmatrix}$ est inversible, mais la solution $\begin{pmatrix} e^t \\ 0 \end{pmatrix}$ ne tend pas vers $0$.`,
+        r`$\begin{pmatrix} 1 & 0 \\ 0 & -2 \end{pmatrix}$ est symétrique, mais la solution $\begin{pmatrix} e^t \\ 0 \end{pmatrix}$ ne tend pas vers $0$.`
+      ],
       p: r`Les solutions sont des combinaisons de $e^{\lambda_1 t}V_1$ et $e^{\lambda_2 t}V_2$ : elles tendent toutes vers $0$ si et seulement si $\lambda_1 < 0$ et $\lambda_2 < 0$.
 
 Contre-exemple pour les autres : $A = \begin{pmatrix} 1 & 0 \\ 0 & -2 \end{pmatrix}$, avec la solution $\begin{pmatrix} e^t \\ 0 \end{pmatrix}$.` },
     { s: r`$y_1$ et $y_2$ sont deux solutions de $y' + a(t)\,y = b(t)$ sur $\mathbb{R}$, avec $a$ et $b$ continues.`, c: r`$y_1 = y_2$.`, h: [r`Il existe $t_0$ tel que $y_1(t_0) = y_2(t_0)$.`, r`$y_1$ et $y_2$ ont la même limite en $+\infty$.`, r`$b$ est la fonction nulle.`, r`$a$ est constante.`],
+      f: [
+        r`Pour $y' + y = 0$, $e^{-t}$ et $2e^{-t}$ ont la même limite en $+\infty$ et sont différentes.`,
+        r`Même une équation homogène a une infinité de solutions : $e^{-t}$ et $2e^{-t}$ pour $y' + y = 0$.`,
+        r`Des coefficients constants ne rendent pas la solution unique : $e^{-t}$ et $2e^{-t}$ sont solutions de $y' + y = 0$.`
+      ],
       p: r`$y_1 - y_2$ est solution de l'équation homogène et s'annule en $t_0$ : elle est nulle.
 
 Contre-exemple pour les autres : $a = 1$, $b = 0$, $y_1(t) = e^{-t}$ et $y_2(t) = 2e^{-t}$.` }
@@ -2056,18 +2161,38 @@ On passe d'un paramètre réel à une suite en prenant une suite $(x_n)$ quelcon
 
   const parManque = () => manque([
     { s: r`Les $f_n$ sont continues et intégrables sur $[0 ; +\infty[$ et $(f_n)$ converge simplement vers une fonction continue intégrable $f$.`, c: r`$\int_0^{+\infty} f_n \to \int_0^{+\infty} f$.`, h: [r`Il existe $\varphi$ intégrable telle que $|f_n(t)| \le \varphi(t)$ pour tous $n$ et $t$.`, r`$(f_n)$ converge uniformément vers $f$ sur $[0 ; +\infty[$.`, r`Les $f_n$ sont positives.`, r`Pour tous $n$ et $t$, $|f_n(t)| \le 1$.`],
+      f: [
+        r`Sur $[0 ; +\infty[$, une aire peut s'étaler : $\frac{1}{n}e^{-t/n}$ converge uniformément vers $0$, mais son intégrale vaut toujours $1$.`,
+        r`$\frac{1}{n}e^{-t/n}$ est positive et converge vers $0$, mais son intégrale vaut toujours $1$.`,
+        r`La constante $1$ n'est pas intégrable sur $[0 ; +\infty[$. Teste avec $\frac{1}{n}e^{-t/n}$, dont l'intégrale vaut toujours $1$.`
+      ],
       p: r`C'est exactement l'hypothèse du théorème de convergence dominée.
 
 Contre-exemple pour les autres : $f_n(t) = \frac{1}{n}e^{-t/n}$, pour $n \ge 1$. Elle est positive, majorée par $1$ et converge uniformément vers $0$, mais son intégrale vaut toujours $1$.` },
     { s: r`$f$ est continue sur $\mathbb{R} \times [0 ; +\infty[$ et, pour chaque $x$, $t \mapsto f(x, t)$ est intégrable. On pose $F(x) = \int_0^{+\infty} f(x, t)\, dt$.`, c: r`$F$ est continue sur $\mathbb{R}$.`, h: [r`Sur chaque segment $[a ; b]$ de valeurs de $x$, $|f(x, t)|$ est majoré par une fonction intégrable de $t$ seul.`, r`$f$ est bornée.`, r`$f$ est positive.`, r`$f$ est de classe $\mathcal{C}^1$.`],
+      f: [
+        r`Une constante n'est pas intégrable sur $[0 ; +\infty[$ : borner $f$ ne permet pas d'appliquer le théorème de convergence dominée.`,
+        r`Le signe de $f$ ne contrôle pas la façon dont l'aire s'étale quand $x$ varie : teste avec $f(x, t) = x^2e^{-x^2(t + 1)}$ en $0$.`,
+        r`La régularité de $f$ ne suffit pas : $f(x, t) = x^2e^{-x^2(t + 1)}$ est de classe $\mathcal{C}^1$, mais $F(0) = 0$ et $F(x) = e^{-x^2}$ sinon.`
+      ],
       p: r`C'est la domination locale : elle donne la continuité sur chaque segment, donc sur $\mathbb{R}$.
 
 Contre-exemple pour les autres : $f(x, t) = x^2e^{-x^2(t + 1)}$, positive, bornée et de classe $\mathcal{C}^1$. On trouve $F(0) = 0$ et $F(x) = e^{-x^2}$ si $x \neq 0$ : $F$ n'est pas continue en $0$.` },
     { s: r`$f$ et $\frac{\partial f}{\partial x}$ sont continues sur $\mathbb{R} \times [0 ; +\infty[$, et $F(x) = \int_0^{+\infty} f(x, t)\, dt$ existe pour tout $x$.`, c: r`$F'(x) = \int_0^{+\infty} \frac{\partial f}{\partial x}(x, t)\, dt$ pour tout $x$.`, h: [r`Sur chaque segment de valeurs de $x$, $\left|\frac{\partial f}{\partial x}(x, t)\right|$ est majoré par une fonction intégrable de $t$ seul.`, r`Sur chaque segment de valeurs de $x$, $|f(x, t)|$ est majoré par une fonction intégrable de $t$ seul.`, r`Pour chaque $x$, $t \mapsto \frac{\partial f}{\partial x}(x, t)$ est intégrable.`, r`$F$ est dérivable.`],
+      f: [
+        r`Cette domination donne la continuité de $F$. Pour dériver, quelle fonction passe sous l'intégrale ?`,
+        r`Cela permet seulement d'écrire l'intégrale de droite. Avec $f(x, t) = x^3e^{-x^2t}$, elle vaut $0$ en $x = 0$, alors que $F'(0) = 1$.`,
+        r`$F$ peut être dérivable sans que la formule soit vraie : pour $f(x, t) = x^3e^{-x^2t}$, $F(x) = x$, mais l'intégrale de droite vaut $0$ en $x = 0$.`
+      ],
       p: r`Pour dériver, c'est la **dérivée partielle** qu'il faut dominer.
 
 Contre-exemple pour les autres : $f(x, t) = x^3e^{-x^2t}$. On trouve $F(x) = x$, donc $F'(0) = 1$. Mais $\frac{\partial f}{\partial x}(0, t) = 0$ pour tout $t$, et l'intégrale de droite vaut $0$ en $x = 0$.` },
     { s: r`Les $u_n$ sont continues sur $[0 ; 1]$ et la série $\sum u_n(t)$ converge pour chaque $t$ vers $S(t)$.`, c: r`$\int_0^1 S = \sum_{n=0}^{+\infty} \int_0^1 u_n$.`, h: [r`La série $\sum \int_0^1 |u_n|$ converge et $S$ est continue.`, r`$S$ est continue.`, r`La série $\sum \int_0^1 u_n$ converge et $S$ est continue.`, r`Chaque $u_n$ est bornée et $S$ est continue.`],
+      f: [
+        r`La continuité de $S$ assure que son intégrale existe, pas qu'elle est égale à la somme des intégrales.`,
+        r`Avec $u_n = f_{n+1} - f_n$ et $f_n(t) = n^2t(1 - t)^n$, on a $S = 0$ sur $[0 ; 1]$, mais la somme des intégrales vaut $1$.`,
+        r`Une fonction continue sur $[0 ; 1]$ est toujours bornée : cela n'apporte rien. Il faut un contrôle sur toute la série.`
+      ],
       p: r`C'est le théorème d'intégration terme à terme : il demande la convergence de la série des intégrales des **valeurs absolues**.
 
 Contre-exemple pour les autres : $u_n = f_{n+1} - f_n$ avec $f_n(t) = n^2t(1 - t)^n$. La somme $S$ est nulle, mais $\sum \int_0^1 u_n = \lim \int_0^1 f_n = 1$.` }
@@ -2447,18 +2572,38 @@ Donc $c = ${fq(c)}$.`
 
   const mulManque = () => manque([
     { s: r`$f$ est continue sur $[1 ; +\infty[^2$ et les deux intégrales itérées de $f$, « d'abord en $x$ » et « d'abord en $y$ », existent.`, c: r`Ces deux intégrales itérées sont égales.`, h: [r`$f$ est positive.`, r`$f$ est bornée.`, r`$f$ est de classe $\mathcal{C}^1$.`, r`$f(x, y)$ tend vers $0$ quand $x^2 + y^2 \to +\infty$.`],
+      f: [
+        r`$\frac{x^2 - y^2}{(x^2 + y^2)^2}$ est bornée sur $[1 ; +\infty[^2$, mais ses deux intégrales itérées sont opposées.`,
+        r`$\frac{x^2 - y^2}{(x^2 + y^2)^2}$ est de classe $\mathcal{C}^1$ sur $[1 ; +\infty[^2$, mais ses deux intégrales itérées sont opposées.`,
+        r`$\frac{x^2 - y^2}{(x^2 + y^2)^2}$ tend vers $0$ à l'infini, mais ses deux intégrales itérées sont opposées : les parties positives et négatives se compensent mal.`
+      ],
       p: r`C'est le théorème de Fubini-Tonelli : pour une fonction positive, l'ordre ne compte pas.
 
 Contre-exemple pour les autres : $f(x, y) = \frac{x^2 - y^2}{(x^2 + y^2)^2}$. Une primitive en $y$ est $\frac{y}{x^2 + y^2}$. En intégrant d'abord en $y$, on trouve $-\frac{\pi}{4}$ ; dans l'autre ordre, $\frac{\pi}{4}$.` },
     { s: r`$\varphi$ est de classe $\mathcal{C}^1$ sur un ouvert $U$ du plan et son jacobien ne s'annule pas.`, c: r`L'aire de $\varphi(U)$ vaut $\iint_U |\det J_\varphi|$.`, h: [r`$\varphi$ est injective.`, r`$U$ est borné.`, r`$U$ est connexe.`, r`$\det J_\varphi$ est positif.`],
+      f: [
+        r`Un ouvert borné peut recouvrir deux fois la même région : en coordonnées polaires, prends $\theta$ dans $]0 ; 4\pi[$.`,
+        r`Un ouvert d'un seul tenant peut recouvrir deux fois la même région : en coordonnées polaires, prends $\theta$ dans $]0 ; 4\pi[$.`,
+        r`Le signe du jacobien n'empêche pas de compter une région deux fois : en coordonnées polaires, il vaut $r > 0$, même si $\theta$ parcourt $]0 ; 4\pi[$.`
+      ],
       p: r`Il faut que chaque point de $\varphi(U)$ soit atteint une seule fois.
 
 Contre-exemple pour les autres : $\varphi(r, \theta) = (r\cos(\theta), r\sin(\theta))$ sur $U = {]1 ; 2[} \times {]0 ; 4\pi[}$. La couronne est parcourue deux fois : l'intégrale donne $6\pi$ au lieu de $3\pi$.` },
     { s: r`$f$ est continue sur un disque $D$ et $\iint_D f = 0$.`, c: r`$f$ est nulle sur $D$.`, h: [r`$f$ est positive sur $D$.`, r`$f$ s'annule au centre de $D$.`, r`$f$ est de classe $\mathcal{C}^1$.`, r`$f$ est bornée.`],
+      f: [
+        r`$f(x, y) = x$ s'annule au centre du disque unité et son intégrale est nulle, sans être la fonction nulle.`,
+        r`$f(x, y) = x$ est de classe $\mathcal{C}^1$, et son intégrale sur le disque unité est nulle : les deux moitiés se compensent.`,
+        r`Une fonction continue sur un disque fermé est déjà bornée. $f(x, y) = x$ sur le disque unité montre que cela ne suffit pas.`
+      ],
       p: r`Si $f$ est positive et strictement positive en un point, elle l'est, par continuité, sur tout un petit disque : l'intégrale serait strictement positive.
 
 Contre-exemple pour les autres : $f(x, y) = x$ sur le disque unité.` },
     { s: r`$f(x, y) = g(x)\,h(y)$, avec $g$ et $h$ continues, et $D$ est un domaine contenu dans $[a ; b] \times [c ; d]$.`, c: r`$\iint_D f = \int_a^b g(x)\, dx \times \int_c^d h(y)\, dy$.`, h: [r`$D = [a ; b] \times [c ; d]$.`, r`$D$ est convexe.`, r`$g$ et $h$ sont positives.`, r`$D$ touche les quatre côtés du rectangle.`],
+      f: [
+        r`Le triangle $0 \le y \le x \le 1$ est convexe, mais avec $g = h = 1$, l'aire vaut $\frac{1}{2}$ et le produit vaut $1$.`,
+        r`Le signe des fonctions ne change pas la forme du domaine : avec $g = h = 1$ sur le triangle $0 \le y \le x \le 1$, on trouve $\frac{1}{2}$ et $1$.`,
+        r`Le triangle $0 \le y \le x \le 1$ touche les quatre côtés du carré, mais son aire n'en est que la moitié.`
+      ],
       p: r`On ne sépare les variables que si les bornes de l'une ne dépendent pas de l'autre.
 
 Contre-exemple pour les autres : $D$ est le triangle $0 \le y \le x \le 1$, contenu dans $[0 ; 1]^2$, avec $g = h = 1$. L'aire vaut $\frac{1}{2}$, et le produit vaut $1$.` }
@@ -2863,22 +3008,47 @@ La linéarité de l'espérance est vraie même si les indicatrices ne sont pas i
 
   const prbManque = () => manque([
     { s: r`$X$ et $Y$ ont une variance.`, c: r`$V(X + Y) = V(X) + V(Y)$.`, h: [r`$\text{Cov}(X, Y) = 0$.`, r`$X$ et $Y$ ont la même loi.`, r`$E(X) = E(Y) = 0$.`, r`$X$ et $Y$ prennent un nombre fini de valeurs.`],
+      f: [
+        r`Avec $Y = X$, les lois sont les mêmes, mais $V(X + Y) = V(2X) = 4V(X)$, et non $2V(X)$.`,
+        r`Avec $Y = X$, de moyenne nulle, $V(X + Y) = 4V(X)$, et non $2V(X)$ : les espérances n'interviennent pas.`,
+        r`Le nombre de valeurs ne compte pas : avec $Y = X$ uniforme sur $\{-1, 1\}$, $V(X + Y) = 4$, et non $2$.`
+      ],
       p: r`$V(X + Y) = V(X) + V(Y) + 2\,\text{Cov}(X, Y)$ : il faut exactement une covariance nulle. L'indépendance suffit, mais elle n'est pas nécessaire.
 
 Contre-exemple pour les autres : $Y = X$, avec $X$ uniforme sur $\{-1, 1\}$. On trouve $V(2X) = 4$, et non $2$.` },
     { s: r`$X$ et $Y$ sont à valeurs dans $\mathbb{N}$.`, c: r`$G_{X+Y}(t) = G_X(t)\,G_Y(t)$ pour tout $t \in [-1 ; 1]$.`, h: [r`$X$ et $Y$ sont indépendantes.`, r`$X$ et $Y$ ont la même loi.`, r`$\text{Cov}(X, Y) = 0$.`, r`$X$ et $Y$ sont bornées.`],
+      f: [
+        r`Avec $Y = X$, les lois sont les mêmes, mais $X + Y = 2X$ ne prend que des valeurs paires : teste avec une loi de Bernoulli.`,
+        r`Une covariance nulle ne suffit pas : pense à $X$ uniforme sur $\{0, 1, 2\}$ et $Y = (X - 1)^2$. Quelle propriété donne $E(t^Xt^Y) = E(t^X)E(t^Y)$ ?`,
+        r`Être bornées ne dit rien du lien entre $X$ et $Y$ : teste avec $Y = X$ de loi de Bernoulli.`
+      ],
       p: r`Par indépendance, $E(t^Xt^Y) = E(t^X)\,E(t^Y)$.
 
 Une covariance nulle ne suffit pas : si $X$ est uniforme sur $\{0, 1, 2\}$ et $Y = (X - 1)^2$, alors $\text{Cov}(X, Y) = 0$, mais $X + Y$ ne vaut jamais $0$ alors que $G_X(0)\,G_Y(0) = \frac{1}{9}$. Pour les deux autres, prends $Y = X$ avec $X$ de Bernoulli.` },
     { s: r`$X_1, X_2, \dots$ ont la même loi, d'espérance $m$ et de variance finie.`, c: r`La moyenne $\overline{X}_n$ tend vers $m$ en probabilité.`, h: [r`Les $X_i$ sont deux à deux indépendantes.`, r`Les $X_i$ sont bornées.`, r`Les $X_i$ sont positives.`, r`Les $X_i$ ont une fonction génératrice.`],
+      f: [
+        r`Si toutes les $X_i$ sont égales à une même variable de Bernoulli, elles sont bornées, mais $\overline{X}_n = X_1$ ne se rapproche pas de $m$.`,
+        r`Si toutes les $X_i$ sont égales à une même variable de Bernoulli, elles sont positives, mais $\overline{X}_n = X_1$ ne se rapproche pas de $m$.`,
+        r`Une fonction génératrice décrit la loi de chaque $X_i$, pas le lien entre elles : que se passe-t-il si elles sont toutes égales ?`
+      ],
       p: r`On a alors $V\left(\overline{X}_n\right) = \frac{V(X_1)}{n} \to 0$, et l'inégalité de Bienaymé-Tchebychev conclut.
 
 Contre-exemple pour les autres : toutes les $X_i$ sont égales à une même variable de Bernoulli de paramètre $\frac{1}{2}$. Alors $\overline{X}_n = X_1$ ne se rapproche pas de $\frac{1}{2}$.` },
     { s: r`$X$ admet une espérance et $a > 0$.`, c: r`$P(X \ge a) \le \frac{E(X)}{a}$.`, h: [r`$X$ est à valeurs positives.`, r`$X$ est bornée.`, r`$X$ a une variance.`, r`$E(X)$ est positive ou nulle.`],
+      f: [
+        r`$X$ uniforme sur $\{-1, 1\}$ est bornée et $E(X) = 0$, mais $P(X \ge 1) = \frac{1}{2}$.`,
+        r`La variance sert dans l'inégalité de Bienaymé-Tchebychev. Ici, teste $X$ uniforme sur $\{-1, 1\}$ avec $a = 1$.`,
+        r`$X$ uniforme sur $\{-1, 1\}$ a une espérance nulle, donc positive ou nulle, mais $P(X \ge 1) = \frac{1}{2}$.`
+      ],
       p: r`C'est l'inégalité de Markov. Sa preuve utilise $X \ge a$ sur l'événement et $X \ge 0$ ailleurs.
 
 Contre-exemple pour les autres : $X$ uniforme sur $\{-1, 1\}$, d'espérance $0$. On a $P(X \ge 1) = \frac{1}{2}$, plus grand que $0$.` },
     { s: r`$(A_1, A_2, A_3)$ sont trois événements deux à deux incompatibles, de probabilités non nulles.`, c: r`Pour tout événement $B$, $P(B) = \sum_{i=1}^{3} P(A_i)\,P(B \mid A_i)$.`, h: [r`$P(A_1) + P(A_2) + P(A_3) = 1$.`, r`$A_1$, $A_2$ et $A_3$ sont équiprobables.`, r`$B$ est indépendant de chaque $A_i$.`, r`$B$ rencontre chacun des $A_i$.`],
+      f: [
+        r`Sur un dé, « obtenir $1$ », « obtenir $2$ » et « obtenir $3$ » sont équiprobables, mais ils n'épuisent pas l'univers.`,
+        r`Si $B$ est l'événement certain, il est indépendant de tout, et la somme de droite vaut $P(A_1) + P(A_2) + P(A_3)$ : est-ce $P(B)$ ?`,
+        r`$B$ peut rencontrer chaque $A_i$ et contenir aussi des issues hors des trois : elles seraient oubliées dans la somme.`
+      ],
       p: r`Les $A_i$ doivent former un système complet d'événements, à un événement de probabilité nulle près.
 
 Contre-exemple pour les autres : on lance un dé équilibré à six faces, avec $A_i$ = « obtenir $i$ » et $B$ l'événement certain. $B$ est indépendant de chaque $A_i$ et la somme vaut $\frac{1}{2}$, alors que $P(B) = 1$.` }
@@ -3294,22 +3464,47 @@ Le résultat est valable quelle que soit la façon de s'approcher de $(0, 0)$, p
 
   const calManque = () => manque([
     { s: r`$f : \mathbb{R}^2 \to \mathbb{R}$ admet des dérivées partielles en tout point.`, c: r`$f$ est différentiable en tout point.`, h: [r`Les dérivées partielles sont continues sur $\mathbb{R}^2$.`, r`$f$ est continue sur $\mathbb{R}^2$.`, r`$f$ admet en tout point une dérivée selon tout vecteur.`, r`$f$ est bornée.`],
+      f: [
+        r`$f(x, y) = \frac{x^3}{x^2 + y^2}$, prolongée par $0$, est continue et a des dérivées partielles, mais n'est pas différentiable en $(0, 0)$.`,
+        r`Ces dérivées doivent aussi dépendre linéairement du vecteur : pour $\frac{x^3}{x^2 + y^2}$ en $(0, 0)$, la dérivée selon $(u ; v)$ est $\frac{u^3}{u^2 + v^2}$.`,
+        r`$f(x, y) = \frac{xy}{x^2 + y^2}$, prolongée par $0$, est bornée et a des dérivées partielles, mais elle n'est même pas continue en $(0, 0)$.`
+      ],
       p: r`C'est le théorème « $\mathcal{C}^1$ implique différentiable ».
 
 Contre-exemple pour les autres : $f(x, y) = \frac{x^3}{(x^2 + y^2)(1 + x^2)}$, avec $f(0, 0) = 0$. Elle est continue, bornée, et sa dérivée en $(0, 0)$ selon $(u ; v)$ vaut $\frac{u^3}{u^2 + v^2}$. Cette expression n'est pas linéaire en $(u ; v)$ : $f$ n'est pas différentiable en $(0, 0)$.` },
     { s: r`$f$ est de classe $\mathcal{C}^2$ sur $\mathbb{R}^2$ et $(0, 0)$ est un point critique. On note $r$, $s$ et $t$ ses dérivées secondes en ce point.`, c: r`$f$ a un minimum local strict en $(0, 0)$.`, h: [r`$rt - s^2 > 0$ et $r > 0$.`, r`$r > 0$ et $t > 0$.`, r`$rt - s^2 \ge 0$ et $r > 0$.`, r`$rt - s^2 > 0$.`],
+      f: [
+        r`$x^2 + 3xy + y^2$ a $r > 0$ et $t > 0$, mais elle est négative en $(1, -1)$ : le terme croisé compte.`,
+        r`Le cas $rt - s^2 = 0$ ne permet pas de conclure : pour $x^2 - y^4$, $r > 0$ et $(0, 0)$ est un col.`,
+        r`Cela assure un extremum, mais pas lequel : pour $-x^2 - y^2$, $rt - s^2 > 0$ et c'est un maximum.`
+      ],
       p: r`Ces deux conditions disent ensemble que la hessienne est définie positive.
 
 Contre-exemples : $x^2 + 3xy + y^2$ a $r > 0$ et $t > 0$, mais c'est un col ; $x^2 - y^4$ vérifie $rt - s^2 = 0$ et $r > 0$, et c'est un col ; $-x^2 - y^2$ a $rt - s^2 > 0$, et c'est un maximum.` },
     { s: r`$f$ est de classe $\mathcal{C}^1$ sur $\mathbb{R}^2$ et sa restriction à un ensemble $K$ a un maximum en $a$.`, c: r`$\nabla f(a) = 0$.`, h: [r`$a$ est un point intérieur à $K$.`, r`$K$ est fermé et borné.`, r`$K$ est convexe.`, r`Ce maximum est strict.`],
+      f: [
+        r`Le disque unité est fermé et borné, et $f(x, y) = x$ y a son maximum en $(1, 0)$, mais $\nabla f = (1 ; 0)$.`,
+        r`Le disque unité est convexe, et $f(x, y) = x$ y a son maximum en $(1, 0)$, sur le bord, mais $\nabla f = (1 ; 0)$.`,
+        r`Sur le disque unité, le maximum de $f(x, y) = x$ est strict, en $(1, 0)$, mais $\nabla f = (1 ; 0)$. Où se trouve ce point ?`
+      ],
       p: r`À l'intérieur, on peut bouger dans toutes les directions : les dérivées partielles doivent s'annuler.
 
 Contre-exemple pour les autres : $f(x, y) = x$ sur le disque unité fermé. Le maximum est strict, en $(1, 0)$, mais $\nabla f = (1 ; 0)$.` },
     { s: r`$f$ est continue sur une partie $K$ non vide de $\mathbb{R}^2$.`, c: r`$f$ atteint un maximum sur $K$.`, h: [r`$K$ est fermée et bornée.`, r`$K$ est fermée.`, r`$K$ est bornée.`, r`$f$ est bornée sur $K$.`],
+      f: [
+        r`$\mathbb{R}^2$ est fermé, et $f(x, y) = x$ n'y a pas de maximum. Que manque-t-il à $K$ ?`,
+        r`La boule unité ouverte est bornée, et $f(x, y) = x$ s'y approche de $1$ sans l'atteindre. Que manque-t-il à $K$ ?`,
+        r`Une fonction bornée a une borne supérieure, mais elle peut ne pas l'atteindre : prends $f(x, y) = x$ sur la boule unité ouverte.`
+      ],
       p: r`C'est le théorème des bornes atteintes sur un compact.
 
 Contre-exemples : $f(x, y) = x$ sur $\mathbb{R}^2$ (fermé) ; $f(x, y) = x$ sur la boule unité ouverte (bornée), où $f$ est bornée elle aussi, mais ne prend pas la valeur $1$.` },
     { s: r`$f$ est de classe $\mathcal{C}^1$ sur un ouvert $U$ non vide et $\nabla f = 0$ en tout point de $U$.`, c: r`$f$ est constante sur $U$.`, h: [r`Deux points quelconques de $U$ sont joints par une ligne brisée contenue dans $U$.`, r`$U$ est borné.`, r`$f$ est de classe $\mathcal{C}^2$.`, r`$f$ est bornée.`],
+      f: [
+        r`La réunion de deux disques ouverts disjoints est bornée, et $f$ peut valoir $0$ sur l'un et $1$ sur l'autre.`,
+        r`Une fonction qui vaut $0$ sur un disque ouvert et $1$ sur un autre, disjoint, est de classe $\mathcal{C}^2$ sur leur réunion.`,
+        r`Une fonction qui vaut $0$ sur un disque ouvert et $1$ sur un autre, disjoint, est bornée, de gradient nul, et n'est pas constante.`
+      ],
       p: r`Le long d'un segment contenu dans $U$, la dérivée de $f$ est nulle : $f$ y est constante. De segment en segment, elle est constante sur $U$ : c'est ce que permet un ouvert connexe.
 
 Contre-exemple pour les autres : $U$ est la réunion de deux disques ouverts disjoints, $f$ vaut $0$ sur l'un et $1$ sur l'autre.` }

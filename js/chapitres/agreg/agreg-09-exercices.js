@@ -20,7 +20,7 @@ return this.makeMcq(C, 1, 'Image d\'un point par une homothétie',
 'Utiliser $\\overrightarrow{\\Omega M\'} = k\\,\\overrightarrow{\\Omega M}$',
 `Dans le plan rapporté à un repère, on considère l'homothétie $h$ de centre $\\Omega${pt(ox, oy)}$ et de rapport $k = ${ktex}$. Quelles sont les coordonnées de l'image $M'$ du point $M${pt(mx, my)}$ ?`,
 `$M'${img(k)}$`,
-[`$M'${pt(k * mx, k * my)}$`, `$M'${img(-k)}$`, `$M'${pt(mx + k * (mx - ox), my + k * (my - oy))}$`, `$M'${pt(ox + k * mx, oy + k * my)}$`, `$M'${img(k + 1)}$`],
+[[pt(k * mx, k * my), 'Les coordonnées de $M$ ont été multipliées par le rapport, comme si le centre était l\'origine du repère.'], [img(-k), 'Ce point correspond au rapport opposé : il est de l\'autre côté du centre. Contrôler le signe de $k$.'], [pt(mx + k * (mx - ox), my + k * (my - oy)), 'Le vecteur $k\\,\\overrightarrow{\\Omega M}$ a été reporté à partir de $M$ : de quel point faut-il partir ?'], [pt(ox + k * mx, oy + k * my), 'Ce sont les coordonnées de $M$ qui ont été multipliées par $k$, et non celles du vecteur $\\overrightarrow{\\Omega M}$.'], ...(ox === 0 && oy === 0 ? [[pt(mx + k, my + k), 'Le rapport a été ajouté aux coordonnées de $M$ : il doit multiplier le vecteur $\\overrightarrow{\\Omega M}$.'], [pt(k * mx, my), 'Seule l\'abscisse a été multipliée par le rapport : l\'homothétie agit sur les deux coordonnées.'], [pt(mx, k * my), 'Seule l\'ordonnée a été multipliée par le rapport : l\'homothétie agit sur les deux coordonnées.']] : [])].map(([w, m]) => [`$M'${w}$`, m]),
 "Par définition, $\\overrightarrow{\\Omega M'} = k\\,\\overrightarrow{\\Omega M}$.",
 `Calcule $\\overrightarrow{\\Omega M} = ${pt(mx - ox, my - oy)}$.`,
 `$\\overrightarrow{\\Omega M} = ${pt(mx - ox, my - oy)}$ donc $\\overrightarrow{\\Omega M'} = ${pt(k * (mx - ox), k * (my - oy))}$ et $M'${img(k)}$.`);
@@ -38,7 +38,13 @@ return this.makeMcq(C, 2, 'Barycentre de trois points pondérés',
 'Calculer les coordonnées d\'un barycentre',
 `On considère $A${pt(...P[0])}$, $B${pt(...P[1])}$ et $C${pt(...P[2])}$. Quelles sont les coordonnées du barycentre $G$ de $(A, ${w[0]})$, $(B, ${w[1]})$, $(C, ${w[2]})$ ?`,
 ans,
-[`$G${pt(sx, sy)}$`, `$G${pt(this.frac(P[0][0] + P[1][0] + P[2][0], 3), this.frac(P[0][1] + P[1][1] + P[2][1], 3))}$`, `$G${pt(this.frac(sx, 3), this.frac(sy, 3))}$`, `$G${pt(this.frac(sy, s), this.frac(sx, s))}$`, `$G${pt(this.frac(-sx, s), this.frac(-sy, s))}$`],
+[
+[`$G${pt(sx, sy)}$`, 'Ces sommes pondérées sont justes, mais il reste une division à faire. Par quel nombre ?'],
+[`$G${pt(this.frac(P[0][0] + P[1][0] + P[2][0], 3), this.frac(P[0][1] + P[1][1] + P[2][1], 3))}$`, 'C\'est l\'isobarycentre, obtenu avec trois poids égaux. Ici, chaque point a son propre poids.'],
+[`$G${pt(this.frac(sx, 3), this.frac(sy, 3))}$`, 'La division est faite par le nombre de points. Par quoi faut-il diviser quand les points ont des poids ?'],
+[`$G${pt(this.frac(sy, s), this.frac(sx, s))}$`, 'L\'abscisse et l\'ordonnée de $G$ ont été échangées.'],
+[`$G${pt(this.frac(-sx, s), this.frac(-sy, s))}$`, 'Vérifier les signes, en particulier celui de la somme des poids au dénominateur.']
+],
 `La somme des poids vaut $${s} \\neq 0$, donc le barycentre existe.`,
 '$x_G = \\frac{\\alpha x_A + \\beta x_B + \\gamma x_C}{\\alpha + \\beta + \\gamma}$, de même pour $y_G$.',
 `$x_G = \\frac{${names.map((n, i) => `${this.paren(w[i])} \\times ${this.paren(P[i][0])}`).join(' + ')}}{${s}} = ${this.frac(sx, s)}$ et $y_G = \\frac{${names.map((n, i) => `${this.paren(w[i])} \\times ${this.paren(P[i][1])}`).join(' + ')}}{${s}} = ${this.frac(sy, s)}$.`);
@@ -105,7 +111,7 @@ return this.makeMcq('L3-GPR', 1, 'Composée de deux homothéties',
 'Composer des homothéties de centres distincts',
 `Soit $h_1$ l'homothétie de centre $A$ et de rapport $${k1}$, et $h_2$ celle de centre $B \\neq A$ et de rapport $${k2}$. La composée $h_1 \\circ h_2$ est ici une homothétie : quel est son rapport $k$ ?`,
 `$k = ${ans}$`,
-[this.frac(2 * k1 + Math.round(2 * k2v), 2), String(k1), String(-k1), this.frac(-Math.round(2 * r), 2), this.frac(Math.round(2 * r) + 2, 2), this.frac(Math.round(2 * r) - 2, 2)].filter((x) => x !== ans).map((x) => `$k = ${x}$`),
+[[this.frac(2 * k1 + Math.round(2 * k2v), 2), 'Les deux rapports sont additionnés : que devient un vecteur multiplié par le second rapport, puis par le premier ?'], [String(k1), 'Seul le rapport de $h_1$ est pris en compte : $h_2$ agit aussi sur les vecteurs.'], [String(k2), 'Seul le rapport de $h_2$ est pris en compte : $h_1$ agit aussi sur les vecteurs.'], [this.frac(-Math.round(2 * r), 2), 'Erreur de signe : les signes des deux rapports se combinent selon la règle des signes.'], [this.frac(Math.round(2 * r) + 2, 2), 'Aucune constante ne s\'ajoute : la distance entre les centres joue sur le centre de la composée, pas sur son rapport.'], [this.frac(Math.round(2 * r) - 2, 2), 'Aucune constante ne se retranche : la distance entre les centres joue sur le centre de la composée, pas sur son rapport.']].filter(([x]) => x !== ans).map(([x, m]) => [`$k = ${x}$`, m]),
 'La partie linéaire d\'une homothétie de rapport $k$ est $k \\, \\mathrm{Id}$.',
 'La partie linéaire d\'une composée est la composée des parties linéaires.',
 `La partie linéaire de $h_1 \\circ h_2$ est $${k1} \\times ${this.paren(k2)} \\, \\mathrm{Id} = ${ans} \\, \\mathrm{Id}$ avec $${ans} \\neq 1$ : c'est une homothétie de rapport $${ans}$.`
@@ -192,7 +198,7 @@ const g = w.map((x) => this.frac(x, s));
 return this._L23_mcq('L3-GPR', 2, 'Coordonnées barycentriques d\'un point',
 'Résoudre $P = \\alpha A + \\beta B + \\gamma C$ avec $\\alpha + \\beta + \\gamma = 1$',
 `Dans le plan, soit $A(${A.join(' ; ')})$, $B(${B.join(' ; ')})$, $C(${Cc.join(' ; ')})$ et $P\\left(${P.join(' ; ')}\\right)$. Déterminer les coordonnées barycentriques normalisées $(\\alpha ; \\beta ; \\gamma)$ de $P$ dans le repère $(A, B, C)$.`,
-T(g), [T([g[1], g[0], g[2]]), T([g[2], g[1], g[0]]), T(w), T([g[0], g[2], g[1]])].filter((x) => x !== T(g)),
+T(g), [[T([g[1], g[0], g[2]]), 'Les poids de $A$ et de $B$ sont échangés : $\\alpha$ est le poids de $A$, et $\\beta$ celui de $B$.'], [T([g[2], g[1], g[0]]), 'Les poids de $A$ et de $C$ sont échangés : $\\alpha$ est le poids de $A$, et $\\gamma$ celui de $C$.'], [T(w), 'La somme de ces trois poids n\'est pas égale à $1$ : les coordonnées demandées sont normalisées.'], [T([g[0], g[2], g[1]]), 'Les poids de $B$ et de $C$ sont échangés : $\\beta$ est le poids de $B$, et $\\gamma$ celui de $C$.'], [T([this.frac(1, 3), this.frac(1, 3), this.frac(1, 3)]), 'Trois poids égaux donnent le centre de gravité du triangle : est-ce bien le point $P$ ?'], [T([g[0], g[1], 0]), 'La somme de ces trois poids n\'est pas égale à $1$ : le poids de $C$ est oublié.']],
 '$P = \\alpha A + \\beta B + \\gamma C$ avec $\\alpha + \\beta + \\gamma = 1$, soit $\\overrightarrow{AP} = \\beta \\overrightarrow{AB} + \\gamma \\overrightarrow{AC}$.',
 'Résous le système $2 \\times 2$ en $(\\beta, \\gamma)$, puis $\\alpha = 1 - \\beta - \\gamma$.',
 `$\\overrightarrow{AB} = (${B[0] - A[0]} ; ${B[1] - A[1]})$, $\\overrightarrow{AC} = (${Cc[0] - A[0]} ; ${Cc[1] - A[1]})$ ; la résolution donne $\\beta = ${g[1]}$, $\\gamma = ${g[2]}$ et $\\alpha = ${g[0]}$.`,
@@ -277,6 +283,18 @@ return U.applyExactPolicy(q, t);
 }
 const CONIQUES = ['Une ellipse', 'Une hyperbole', 'Une parabole', 'Un point', 'L\'ensemble vide', 'La réunion de deux droites sécantes', 'La réunion de deux droites parallèles'];
 const QUADRIQUES = ['Un ellipsoïde', 'Un hyperboloïde à une nappe', 'Un hyperboloïde à deux nappes', 'Un cône', 'Un paraboloïde elliptique', 'Un paraboloïde hyperbolique'];
+const conique = (i, vrai) => {
+const demande = [r`Une ellipse demande deux carrés indépendants de même signe.`, r`Une hyperbole demande deux carrés de signes contraires et une constante non nulle.`, r`Une parabole demande un seul carré et une forme affine indépendante.`,
+r`On obtient un point quand une somme de deux carrés indépendants est nulle.`, r`L'ensemble est vide quand une somme de carrés est égale à un nombre strictement négatif.`, r`On obtient deux droites sécantes quand une différence de deux carrés est nulle.`, r`On obtient deux droites parallèles quand un seul carré est égal à une constante strictement positive.`][i];
+const forme = [0, 1, 2, 0, 0, 1, 2];
+return `${demande} ${forme[i] !== forme[vrai] ? 'Combien de carrés trouvez-vous ici, et de quels signes ?' : forme[i] === 2 ? 'Reste-t-il ici un terme du premier degré indépendant du carré ?' : 'Quelle constante reste-t-il ici, une fois les carrés formés ?'}`;
+};
+const quadrique = (i, vrai) => {
+const demande = [r`Un ellipsoïde demande trois carrés de même signe.`, r`Un hyperboloïde à une nappe demande, avec un second membre strictement positif, deux carrés positifs et un négatif.`, r`Un hyperboloïde à deux nappes demande, avec un second membre strictement positif, un carré positif et deux négatifs.`,
+r`Un cône demande un second membre nul et trois carrés qui ne sont pas tous de même signe.`, r`Un paraboloïde elliptique demande deux carrés de même signe et une variable du premier degré.`, r`Un paraboloïde hyperbolique demande deux carrés de signes contraires et une variable du premier degré.`][i];
+const suite = (i > 3) !== (vrai > 3) ? 'Combien de carrés trouvez-vous ici ?' : i > 3 ? 'Comparez ici les signes des deux carrés.' : i === 3 || vrai === 3 ? 'Que vaut ici le second membre ?' : 'Comptez ici les signes, après avoir rendu le second membre positif.';
+return `${demande} ${suite}`;
+};
 const DEDICATED = {
 'agreg-09'(t, id) {
 const area = (P, Q, S) => (Q[0] - P[0]) * (S[1] - P[1]) - (Q[1] - P[1]) * (S[0] - P[0]);
@@ -307,7 +325,10 @@ do { D = [R(-4, 4), R(-4, 4)]; } while (T.some((p) => p[0] === D[0] && p[1] === 
 const v = f(D)[0], I = T.map(f);
 return ask(id, t, 'Image d\'un point par une application affine', 'Utiliser les applications affines',
 r`Une application affine $f$ du plan dans lui-même envoie $A${pt(T[0])}$ sur $A'${pt(I[0])}$, $B${pt(T[1])}$ sur $B'${pt(I[1])}$ et $C${pt(T[2])}$ sur $C'${pt(I[2])}$. Quelle est l'abscisse de l'image du point $D${pt(D)}$ ?`,
-`$${v}$`, [`$${v - b[0]}$`, `$${f(D)[1]}$`, `$${v + 1}$`, `$${I[0][0] + I[1][0] + I[2][0]}$`],
+`$${v}$`, [[`$${v - b[0]}$`, r`C'est l'abscisse de l'image par la partie linéaire seule : une application affine peut déplacer l'origine.`],
+[`$${f(D)[1]}$`, r`C'est l'ordonnée de l'image de $D$ : l'énoncé demande l'abscisse.`],
+[`$${A[0][0] * D[1] + A[0][1] * D[0] + b[0]}$`, r`Vous avez échangé les coefficients de $x$ et de $y$ dans l'abscisse $ax + by + c$. Contrôlez avec les images de $A$, $B$ et $C$.`],
+[`$${I[0][0] + I[1][0] + I[2][0]}$`, r`Vous avez ajouté les abscisses de $A'$, $B'$ et $C'$. Écrivez d'abord $D$ comme barycentre de $A$, $B$ et $C$, avec des coefficients de somme $1$.`]],
 r`Une application affine est déterminée par l'image d'un repère affine et conserve les barycentres.`,
 r`Cherchez l'abscisse de $f(x, y)$ sous la forme $ax + by + c$ : les trois points donnent trois équations.`,
 r`L'abscisse de $f(x, y)$ est de la forme $ax + by + c$. Les trois images donnent un système de solution $a = ${A[0][0]}$, $b = ${A[0][1]}$, $c = ${b[0]}$. Pour $D${pt(D)}$, on obtient $${U.paren(A[0][0])} \times ${U.paren(D[0])} + ${U.paren(A[0][1])} \times ${U.paren(D[1])} ${U.formatSign(b[0])} = ${v}$.`, v);
@@ -317,9 +338,13 @@ const T = triangle(4), a = R(-2, 2), b = R(-2, 2), p = R(1, 3), q = R(1, 3);
 const f = (P) => p * (P[0] - a) ** 2 + q * (P[1] - b) ** 2;
 const vals = T.map(f), v = Math.max(...vals);
 const sq = (x, m) => (m === 0 ? `${x}^2` : `(${x} ${U.formatSign(-m)})^2`);
+const separe = p * Math.max(...T.map((P) => (P[0] - a) ** 2)) + q * Math.max(...T.map((P) => (P[1] - b) ** 2));
 return ask(id, t, 'Maximum d\'une fonction convexe sur un triangle', 'Utiliser la convexité',
 r`Soit $K$ le triangle plein de sommets ${names(T, 'ABC')}. Quel est le maximum sur $K$ de $f(x, y) = ${U.poly([[p, sq('x', a)], [q, sq('y', b)]])}$ ?`,
-`$${v}$`, [`$${Math.min(...vals)}$`, `$${vals[0] + vals[1] + vals[2] - v - Math.min(...vals)}$`, `$${v + p}$`, '$0$'],
+`$${v}$`, [[`$${Math.min(...vals)}$`, r`C'est la valeur en un sommet, mais $f$ est plus grande ailleurs : calculez-la aux trois sommets.`],
+[`$${vals[0] + vals[1] + vals[2] - v - Math.min(...vals)}$`, r`C'est la valeur en un sommet, mais $f$ est plus grande ailleurs : calculez-la aux trois sommets.`],
+[`$${separe}$`, r`Vous avez rendu maximal chaque carré séparément : les deux maximums sont-ils atteints au même point du triangle ?`],
+['$0$', r`C'est le minimum de $f$ sur le plan, atteint en $(${a} ; ${b})$. L'énoncé demande le maximum sur $K$.`]],
 r`$f$ est convexe : où une fonction convexe atteint-elle son maximum sur un polygone ?`,
 r`Tout point de $K$ est barycentre à coefficients positifs des sommets : utilisez l'inégalité de Jensen.`,
 r`$f$ est convexe et tout point de $K$ est barycentre à coefficients positifs de $A$, $B$, $C$ : par l'inégalité de Jensen, $f \leq \max(f(A), f(B), f(C))$. Or $f(A) = ${vals[0]}$, $f(B) = ${vals[1]}$ et $f(C) = ${vals[2]}$. Le maximum est $${v}$.`, v);
@@ -342,7 +367,7 @@ else { add(p, u); cst(-e * k); red = r`${squares([[p, u]])} = ${e * k}`; why = '
 const eq = U.poly([[c.xx || 0, 'x^2'], [c.xy || 0, 'xy'], [c.yy || 0, 'y^2'], [c.x || 0, 'x'], [c.y || 0, 'y'], [c.k || 0, '']]);
 return ask(id, t, 'Nature d\'une courbe du second degré', 'Reconnaître une conique',
 r`Dans un repère orthonormé du plan, quelle est la nature de l'ensemble d'équation $${eq} = 0$ ?`,
-CONIQUES[kind], CONIQUES.filter((x, i) => i !== kind),
+CONIQUES[kind], CONIQUES.map((x, i) => [x, conique(i, kind)]).filter((x, i) => i !== kind),
 r`Écrivez le premier membre à l'aide de carrés de formes affines, en commençant par les termes en $x$.`,
 r`Regroupez les termes en $x$ dans le carré de $${lin(u)}$, puis examinez ce qui reste.`,
 r`L'équation équivaut à $${red}$. C'est ${why}. (La réduction de Gauss suffit pour la nature ; elle ne donne pas les longueurs des axes.)`, null);
@@ -391,7 +416,7 @@ const right = parab ? U.poly([[m, 'z']]) : String(e * rhs);
 const terms = co.map((x, j) => [x, l[j]]).filter((x) => x[0] !== 0);
 return ask(id, t, 'Nature d\'une quadrique donnée par son équation', 'Reconnaître une quadrique',
 r`Dans un repère orthonormé de l'espace, quelle est la nature de la surface d'équation $${quad(c)} = ${right}$ ?`,
-QUADRIQUES[kind], QUADRIQUES.filter((x, j) => j !== kind),
+QUADRIQUES[kind], QUADRIQUES.map((x, j) => [x, quadrique(j, kind)]).filter((x, j) => j !== kind),
 r`Déterminez la signature de la partie quadratique par la méthode de Gauss.`,
 r`Le premier carré est $${squares([[co[0], l[0]]])}$. Tenez compte ensuite du second membre.`,
 r`La méthode de Gauss donne $${squares(terms)} = ${right}$. On reconnaît ${why}. C'est ${QUADRIQUES[kind].toLowerCase()}. La nature affine se lit ainsi ; les axes demandent une réduction en base orthonormée.`, null);
@@ -439,17 +464,20 @@ const SKIPPED = {};
 const VOUS_SURS = {
 fais: 'faites', refais: 'refaites', écris: 'écrivez', réécris: 'réécrivez', décris: 'décrivez', résous: 'résolvez', construis: 'construisez',
 reconnais: 'reconnaissez', soustrais: 'soustrayez', choisis: 'choisissez', descends: 'descendez', déduis: 'déduisez', réduis: 'réduisez',
-prends: 'prenez', mets: 'mettez', lis: 'lisez', retiens: 'retenez', dois: 'devez', peux: 'pouvez', obtiens: 'obtenez', tu: 'vous'
+prends: 'prenez', mets: 'mettez', lis: 'lisez', retiens: 'retenez', dois: 'devez', peux: 'pouvez', obtiens: 'obtenez', tu: 'vous',
+reprends: 'reprenez', relis: 'relisez', pars: 'partez', comprends: 'comprenez', vois: 'voyez', sais: 'savez', viens: 'venez', perds: 'perdez', remets: 'remettez', as: 'avez',
+ta: 'votre', ton: 'votre', tes: 'vos', toi: 'vous'
 };
 const VOUS_VERBES = Object.assign({
 essaie: 'essayez', complète: 'complétez', intègre: 'intégrez', procède: 'procédez', considère: 'considérez', sépare: 'séparez', repère: 'repérez'
 }, ...('calcule cherche commence développe utilise remplace décompose pose compte factorise divise multiplie identifie passe compare annule isole diagonalise '
 + 'étudie majore minore applique compose pense note exploite vérifie change élimine ajoute reporte trigonalise dérive additionne dresse teste regroupe '
-+ 'détermine traite regarde contrôle montre relie recommence oublie trouve simplifie').split(' ').map((v) => ({ [v]: `${v}z` })));
++ 'détermine traite regarde contrôle montre relie recommence oublie trouve simplifie recalcule recopie place garde évalue dessine trace résume rappelle distingue raisonne normalise').split(' ').map((v) => ({ [v]: `${v}z` })));
 const SUJETS = new Set('on il elle ils elles qui je nous vous ce cela ça'.split(' '));
 function vouvoyer(text) {
 const kept = [];
-const s = String(text).replace(/-tu(?!\p{L})/gu, '-vous').replace(/(^|[^\p{L}])as-vous/gu, '$1avez-vous').replace(/```[\s\S]*?```|`[^`\n]+`|\$\$[\s\S]+?\$\$|\$[^$]+?\$|<[^>]+>/g, (m) => `\uE000${kept.push(m) - 1}\uE001`);
+const s = String(text).replace(/-tu(?!\p{L})/gu, '-vous').replace(/(^|[^\p{L}])(as|es|\p{L}+es)-vous/giu, (m, a, v) => `${a}${/^as$/i.test(v) ? (v[0] === 'A' ? 'Avez' : 'avez') : /^es$/i.test(v) ? 'êtes' : v.replace(/es$/, 'ez')}-vous`)
+.replace(/(^|[^\p{L}])(tu (?:(?:ne|le|la|les|l'|n'|y|en) ?)*)(\p{L}+)es(?!\p{L})/giu, '$1$2$3ez').replace(/```[\s\S]*?```|`[^`\n]+`|\$\$[\s\S]+?\$\$|\$[^$]+?\$|<[^>]+>/g, (m) => `\uE000${kept.push(m) - 1}\uE001`);
 let start = true, link = 0, imperative = false, subject = false;
 const out = s.replace(/[\p{L}]+|\uE000\d+\uE001|[^\p{L}\uE000]+/gu, (tok) => {
 if (!/^\p{L}/u.test(tok)) {
@@ -481,6 +509,7 @@ const notation = NOTATIONS[chapterId];
 if (notation) {
 const conv = (x) => (typeof x === 'string' ? x.replace(/\$[^$]+\$/g, notation) : Array.isArray(x) ? x.map(conv) : x);
 ['statement', 'hint1', 'hint2', 'solution', 'answer', 'options', 'explanations'].forEach((k) => { if (q[k]) q[k] = conv(q[k]); });
+if (q.fautes) q.fautes = q.fautes.map((x) => ({ ...x, a: conv(x.a), m: conv(x.m) }));
 }
 ['statement', 'hint1', 'hint2', 'solution'].forEach((k) => {
 if (typeof q[k] !== 'string') return;
@@ -489,6 +518,7 @@ if (chapterId === 'agreg-08') {
 q[k] = q[k].replace(/\\,\{\}\^\{t\}\s*u/g, '\\,u^{\\mathsf T}').replace(/(signature[^.]{0,20}\(\d), (\d\))/gi, '$1 ; $2');
 }
 });
+if (q.fautes) q.fautes = q.fautes.map((x) => ({ ...x, m: vouvoyer(x.m) }));
 return q;
 }
 const STATIC_SHARE = { 1: 0.35, 2: 0.35, 3: 0.45, 4: 0.6 };
@@ -523,4 +553,4 @@ return api._agregGenerate(id, tier);
 });
 Object.assign(window.MathsGenerators, api);
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["agreg-09"] = "7a67ca";
+(window.MathsChapitres = window.MathsChapitres || {})["agreg-09"] = "a050aa";

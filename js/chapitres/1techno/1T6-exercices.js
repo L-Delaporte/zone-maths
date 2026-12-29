@@ -1014,4 +1014,4 @@ fautes: [{ a: String(s), m: `Ce pourcentage porte sur les ${g1}. La question por
 }
 ];
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["1T6"] = "6dd04a";
+(window.MathsChapitres = window.MathsChapitres || {})["1T6"] = "0bdfab";

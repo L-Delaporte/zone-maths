@@ -57,13 +57,13 @@
     });
   };
   const preuve = (titre, sujet, etapes, retenir, indice) => G._orderQuestion({ titre: 'Ordonner une preuve : ' + titre, sujet, etapes, retenir, indice, competence: 'Organiser une démonstration' });
-  /** Hypothèse manquante : { s: ce qu'on sait, c: ce qu'on veut conclure, h: [bonne hypothèse, trois autres], p: raison et contre-exemple } */
+  /** Hypothèse manquante : { s: ce qu'on sait, c: ce qu'on veut conclure, h: [bonne hypothèse, trois autres], f: [ce qui ne va pas dans chacune des trois autres], p: raison et contre-exemple } */
   const manque = (banque, indice, indice2) => {
     const b = pick(banque);
     return qcm({
       title: 'Hypothèse manquante', skill: 'Repérer l\'hypothèse dont dépend un théorème',
       statement: `**On sait :** ${b.s}\n\n**On voudrait conclure :** ${b.c}\n\nIl manque une hypothèse. **Laquelle permet de conclure ?**`,
-      options: b.h, hint1: indice, hint2: b.i || indice2, solution: `L'hypothèse à ajouter est : ${b.h[0]}\n\n${b.p}`
+      options: b.h, explanations: b.f && ['', ...b.f], hint1: indice, hint2: b.i || indice2, solution: `L'hypothèse à ajouter est : ${b.h[0]}\n\n${b.p}`
     });
   };
   /** Raisonnement faux : { intro, l: lignes, f: rang de la première ligne fausse, p: pourquoi, c: correction, i, i2: indices } */
@@ -1577,20 +1577,60 @@ Calculer $\left|\displaystyle\int_0^{\,1} (${lin([al, be], ['t', ''])})\,dt\righ
 
   const MET_MANQUE = [
     { s: r`$A$ est une partie fermée d'un espace métrique $E$.`, c: r`$A$ est complète.`, h: [r`$E$ est complet.`, r`$E$ est borné.`, r`$A$ est bornée.`, r`$A$ n'est pas ouverte.`],
+      f: [
+        r`$E = {]0 ; 1]}$ est borné et fermé dans lui-même, mais la suite $\left(\frac{1}{n}\right)$ y est de Cauchy sans limite.`,
+        r`Dans $E = {]0 ; 1]}$, l'ensemble des $\frac{1}{n}$ est fermé et borné, mais la suite de Cauchy $\left(\frac{1}{n}\right)$ n'y a pas de limite.`,
+        r`Ne pas être ouverte ne donne aucune limite : dans $E = {]0 ; 1]}$, l'ensemble des $\frac{1}{n}$ est fermé, non ouvert et non complet.`
+      ],
       p: r`Une suite de Cauchy de $A$ converge alors dans $E$, et sa limite est dans $A$ car $A$ est fermée. Sans cette hypothèse, c'est faux : dans l'espace $E = {]0 ; 1]}$, $A = \left\{\frac{1}{n} \mid n \ge 1\right\}$ est fermée, bornée et n'est pas ouverte, mais la suite de Cauchy $\left(\frac{1}{n}\right)$ n'a pas de limite dans $A$.` },
     { s: r`$(x_n)$ est une suite de Cauchy de $E$.`, c: r`$(x_n)$ converge dans $E$.`, h: [r`$(x_n)$ a une suite extraite qui converge dans $E$.`, r`$(x_n)$ est bornée.`, r`$d(x_n, x_{n+1}) \to 0$.`, r`$E$ est borné.`],
+      f: [
+        r`Une suite de Cauchy est toujours bornée : cela n'apporte rien. Pense à $\left(\frac{1}{n}\right)$ dans $]0 ; 1]$.`,
+        r`C'est une conséquence de la définition d'une suite de Cauchy : cela n'apporte rien.`,
+        r`$]0 ; 1]$ est borné, et $\left(\frac{1}{n}\right)$ y est de Cauchy sans limite. D'où pourrait venir la limite ?`
+      ],
       p: r`Une suite de Cauchy qui a une valeur d'adhérence converge vers elle. Les trois autres propriétés sont insuffisantes : elles sont vraies pour $\left(\frac{1}{n}\right)$ dans $]0 ; 1]$, qui ne converge pas dans cet espace.` },
     { s: r`$u : E \to F$ est linéaire, entre deux espaces normés.`, c: r`$u$ est continue.`, h: [r`$E$ est de dimension finie.`, r`$F$ est de dimension finie.`, r`$F$ est complet.`, r`$u$ est surjective.`],
+      f: [
+        r`Sur $\mathcal{C}([0 ; 1])$ muni de $\|\cdot\|_1$, $u(f) = f(0)$ est à valeurs dans $\mathbb{R}$, mais n'est pas continue. Regarde l'autre espace.`,
+        r`$\mathbb{R}$ est complet, mais $u(f) = f(0)$, sur $\mathcal{C}([0 ; 1])$ muni de $\|\cdot\|_1$, n'est pas continue.`,
+        r`$u(f) = f(0)$ est surjective de $\mathcal{C}([0 ; 1])$ sur $\mathbb{R}$, mais n'est pas continue pour $\|\cdot\|_1$.`
+      ],
       p: r`C'est la dimension de l'espace de départ qui compte. Sur $E = \mathcal{C}([0 ; 1])$ muni de $\|\cdot\|_1$, $u(f) = f(0)$ est linéaire, surjective, à valeurs dans $\mathbb{R}$ qui est complet et de dimension $1$, mais elle n'est pas continue.` },
     { s: r`$f, g : E \to F$ sont continues, et $f(x) = g(x)$ pour tout $x$ dans une partie $A$ de $E$.`, c: r`$f = g$ sur $E$.`, h: [r`$A$ est dense dans $E$.`, r`$A$ est infinie.`, r`$A$ est fermée dans $E$.`, r`$A$ est ouverte et non vide.`],
+      f: [
+        r`Une partie infinie peut laisser de côté toute une région : $0$ et $\max(0, x)$ sont égales sur $]-\infty ; 0]$, mais pas sur $\mathbb{R}$.`,
+        r`$]-\infty ; 0]$ est fermée, et $0$ et $\max(0, x)$ y sont égales sans l'être sur $\mathbb{R}$. Il faut pouvoir approcher tout point de $E$.`,
+        r`$]-\infty ; 0[$ est ouverte, et $0$ et $\max(0, x)$ y sont égales sans l'être sur $\mathbb{R}$. Il faut pouvoir approcher tout point de $E$.`
+      ],
       p: r`Tout $x \in E$ est alors limite d'une suite $(a_n)$ de $A$, et $f(x) = \lim f(a_n) = \lim g(a_n) = g(x)$. Avec $f(x) = 0$ et $g(x) = \max(0, x)$, l'égalité est vraie sur $]-\infty ; 0]$ et sur $]-\infty ; 0[$, mais pas sur $\mathbb{R}$.` },
     { s: r`$(U_i)_{i \in I}$ est une famille d'ouverts de $E$.`, c: r`$\displaystyle\bigcap_{i \in I} U_i$ est un ouvert.`, h: [r`$I$ est un ensemble fini.`, r`$I$ est un ensemble dénombrable.`, r`Chaque $U_i$ est borné.`, r`L'intersection n'est pas vide.`],
+      f: [
+        r`Les ouverts $\left]-\frac{1}{n} ; \frac{1}{n}\right[$ forment une famille dénombrable, d'intersection $\{0\}$, qui n'est pas ouverte.`,
+        r`Les ouverts $\left]-\frac{1}{n} ; \frac{1}{n}\right[$ sont bornés, et leur intersection est $\{0\}$, qui n'est pas ouverte.`,
+        r`L'intersection des $\left]-\frac{1}{n} ; \frac{1}{n}\right[$ est $\{0\}$ : elle n'est pas vide, et elle n'est pas ouverte.`
+      ],
       p: r`Avec un nombre fini d'ouverts, on prend le plus petit des rayons, qui reste strictement positif. Les ouverts bornés $\left]-\frac{1}{n} ; \frac{1}{n}\right[$ ont pour intersection $\{0\}$, qui n'est ni vide ni ouverte.` },
     { s: r`$N_1$ et $N_2$ sont deux normes sur un même espace vectoriel $E$.`, c: r`$N_1$ et $N_2$ sont équivalentes.`, h: [r`$E$ est de dimension finie.`, r`$N_1(x) \le N_2(x)$ pour tout $x \in E$.`, r`$E$ est un espace de fonctions continues.`, r`$E$ est complet pour $N_1$.`],
+      f: [
+        r`C'est une seule des deux inégalités : $\|f\|_1 \le \|f\|_\infty$ sur $\mathcal{C}([0 ; 1])$, mais ces normes ne sont pas équivalentes.`,
+        r`C'est justement dans un tel espace que l'on trouve deux normes non équivalentes, comme $\|\cdot\|_1$ et $\|\cdot\|_\infty$ sur $\mathcal{C}([0 ; 1])$.`,
+        r`$\mathcal{C}([0 ; 1])$ est complet pour $\|\cdot\|_\infty$, et cette norme n'est pas équivalente à $\|\cdot\|_1$.`
+      ],
       p: r`C'est un théorème en dimension finie. Sur $\mathcal{C}([0 ; 1])$, $\|f\|_1 \le \|f\|_\infty$, l'espace est complet pour $\|\cdot\|_\infty$, et pourtant ces deux normes ne sont pas équivalentes.` },
     { s: r`$A$ est une partie non vide de $E$, $x \in E$ et $d(x, A) = 0$.`, c: r`$x \in A$.`, h: [r`$A$ est fermée.`, r`$A$ est ouverte.`, r`$A$ est bornée.`, r`$E$ est complet.`],
+      f: [
+        r`Avec $A = {]0 ; 1[}$, ouverte, et $x = 0$, $d(x, A) = 0$, mais $x \notin A$.`,
+        r`Avec $A = {]0 ; 1[}$, bornée, et $x = 0$, $d(x, A) = 0$, mais $x \notin A$.`,
+        r`$\mathbb{R}$ est complet, mais avec $A = {]0 ; 1[}$ et $x = 0$, $d(x, A) = 0$ et $x \notin A$. La condition doit porter sur $A$.`
+      ],
       p: r`$d(x, A) = 0$ signifie $x \in \overline{A}$. Si $A$ est fermée, $\overline{A} = A$. Avec $A = {]0 ; 1[}$ et $x = 0$ dans $\mathbb{R}$, les trois autres hypothèses sont vraies, mais $x \notin A$.` },
     { s: r`$f : E \to F$ est continue et $(x_n)$ est une suite de Cauchy de $E$.`, c: r`$(f(x_n))$ est une suite de Cauchy de $F$.`, h: [r`$f$ est uniformément continue.`, r`$f$ est bijective.`, r`$F$ est complet.`, r`$(x_n)$ est bornée.`],
+      f: [
+        r`$x \mapsto \frac{1}{x}$ est bijective de $]0 ; +\infty[$ sur lui-même, mais l'image de $\left(\frac{1}{n}\right)$ est $(n)$.`,
+        r`Avec $f(x) = \frac{1}{x}$ de $]0 ; +\infty[$ dans $\mathbb{R}$, complet, l'image de la suite de Cauchy $\left(\frac{1}{n}\right)$ est $(n)$.`,
+        r`Une suite de Cauchy est toujours bornée : cela n'apporte rien. Teste $f(x) = \frac{1}{x}$ sur $\left(\frac{1}{n}\right)$.`
+      ],
       p: r`Le même $\eta$ sert alors pour tous les points. Avec $f(x) = \dfrac{1}{x}$ de $]0 ; +\infty[$ dans $]0 ; +\infty[$, bijective, la suite $\left(\frac{1}{n}\right)$ est de Cauchy et bornée, mais son image $(n)$ n'est pas de Cauchy. C'est encore vrai si l'on prend pour espace d'arrivée $\mathbb{R}$, qui est complet.` }
   ];
   const manqueMet = () => manque(MET_MANQUE, 'Cherche dans quelle démonstration du cours cette conclusion apparaît, et ce qui la rend possible.', r`Essaie chaque hypothèse sur un exemple simple : $]0 ; 1]$, $\mathbb{R}$, ou $\mathcal{C}([0 ; 1])$ avec $\|\cdot\|_1$.`);
@@ -1969,6 +2009,18 @@ On retire la moitié de la première égalité à la seconde : $${ff(...m1)} - $
     pic: 'Le théorème du point fixe de Picard', bai: 'Le théorème de Baire', bs: 'Le théorème de Banach-Steinhaus', ao: 'Le théorème de l\'application ouverte', rie: 'Le théorème de représentation de Riesz',
     pro: 'Le théorème de prolongement des applications uniformément continues', hil: 'Le théorème de projection sur un convexe fermé', ser: 'Le critère des séries absolument convergentes', cl: 'Le théorème de Cauchy-Lipschitz'
   };
+  /** Pourquoi un théorème ne convient pas : ce qu'il donne, et la question à se poser */
+  const TH_MESS = {
+    pic: r`Ce théorème donne l'existence et l'unicité d'un point fixe pour une application contractante. Y a-t-il ici une contraction ?`,
+    bai: r`Ce théorème dit qu'un espace complet n'est pas une réunion dénombrable de fermés d'intérieur vide. Quels fermés prendrais-tu ici ?`,
+    bs: r`Ce théorème part d'une famille d'applications linéaires continues, bornée en chaque point, et donne une borne sur les normes. Est-ce ce que l'on cherche ?`,
+    ao: r`Ce théorème dit qu'une application linéaire continue et surjective entre deux espaces de Banach est ouverte. Est-ce utile pour ce que l'on cherche ici ?`,
+    rie: r`Ce théorème écrit une forme linéaire continue sur un espace de Hilbert comme un produit scalaire. Est-ce ce que l'on cherche ici ?`,
+    pro: r`Ce théorème étend une application uniformément continue, définie sur une partie dense. Qu'y aurait-il à prolonger ici ?`,
+    hil: r`Ce théorème donne le point d'un convexe fermé le plus proche d'un point donné. Cherche-t-on ici une distance minimale ?`,
+    ser: r`Ce critère prouve la convergence d'une série dans un espace complet. Y a-t-il ici une série dont on étudie la convergence ?`,
+    cl: r`Ce théorème concerne les équations différentielles $y' = F(t, y)$. L'inconnue vérifie-t-elle ici une équation de ce type ?`
+  };
   const CHOIX_TH = [
     [r`$E$ est complet pour deux normes $N_1$ et $N_2$, et $N_2 \le 5N_1$. On veut montrer qu'il existe $C$ tel que $N_1 \le CN_2$.`, 'ao', ['bs', 'bai', 'pro'], r`L'application $x \mapsto x$ de $(E, N_1)$ dans $(E, N_2)$ est linéaire, continue et bijective entre deux espaces de Banach. Sa réciproque est donc continue.`],
     [r`$(T_n)$ est une suite d'applications linéaires continues sur un espace de Banach, et $(T_n(x))$ converge pour chaque $x$. On veut montrer que la suite $(\|T_n\|)$ est bornée.`, 'bs', ['ao', 'ser', 'pic'], r`Pour chaque $x$, la suite convergente $(T_n(x))$ est bornée. Le théorème passe d'une borne en chaque point à une borne sur les normes.`],
@@ -1985,7 +2037,7 @@ On retire la moitié de la première égalité à la seconde : $${ff(...m1)} - $
     const [s, b, f, p] = pick(CHOIX_TH);
     return qcm({
       title: 'Choisir le théorème à utiliser', skill: 'Reconnaître la situation où un grand théorème s\'applique',
-      statement: s + '\n\n**Quel théorème donne le résultat le plus directement ?**', options: [b, ...f].map((k) => TH[k]),
+      statement: s + '\n\n**Quel théorème donne le résultat le plus directement ?**', options: [b, ...f].map((k) => TH[k]), explanations: ['', ...f.map((k) => TH_MESS[k])],
       hint1: 'Repère ce que l\'on cherche à prouver : une existence, une unicité, une borne, une continuité, ou qu\'un ensemble est assez gros.', hint2: 'Repère ensuite les hypothèses données : espace complet, espace de Hilbert, partie dense, contraction, famille d\'applications linéaires.',
       solution: `**${TH[b]}** convient. ${p}`
     });
@@ -2013,20 +2065,60 @@ On retire la moitié de la première égalité à la seconde : $${ff(...m1)} - $
 
   const BAN_MANQUE = [
     { s: r`$f : X \to X$ est contractante, et $X$ est un espace métrique non vide.`, c: r`$f$ a un point fixe.`, h: [r`$X$ est complet.`, r`$X$ est borné.`, r`$X$ est connexe.`, r`$f$ est injective.`],
+      f: [
+        r`$x \mapsto \frac{x}{2}$ est contractante sur $]0 ; 1]$, qui est borné, mais n'y a pas de point fixe.`,
+        r`$x \mapsto \frac{x}{2}$ est contractante sur $]0 ; 1]$, qui est connexe, mais n'y a pas de point fixe.`,
+        r`$x \mapsto \frac{x}{2}$ est contractante et injective sur $]0 ; 1]$, mais n'y a pas de point fixe.`
+      ],
       p: r`La suite des itérées est toujours de Cauchy : il faut qu'elle converge dans $X$. Sur $]0 ; 1]$, borné et connexe, $f(x) = \dfrac{x}{2}$ est contractante et injective, sans point fixe.` },
     { s: r`$A$ est une partie dense de $E$, $f : A \to F$ est continue et $F$ est complet.`, c: r`$f$ se prolonge en une application continue sur $E$.`, h: [r`$f$ est uniformément continue.`, r`$f$ est bornée.`, r`$A$ est ouverte dans $E$.`, r`$E$ est complet.`],
+      f: [
+        r`$\sin\left(\frac{1}{x}\right)$ est continue et bornée sur $]0 ; 1]$, mais n'a pas de limite en $0$.`,
+        r`$]0 ; 1]$ est ouvert dans $[0 ; 1]$, et $\sin\left(\frac{1}{x}\right)$ n'a pas de limite en $0$. La condition doit porter sur $f$.`,
+        r`$[0 ; 1]$ est complet, mais $\sin\left(\frac{1}{x}\right)$, continue sur $]0 ; 1]$, n'a pas de limite en $0$.`
+      ],
       p: r`La continuité uniforme transforme les suites de Cauchy en suites de Cauchy. Sur $A = {]0 ; 1]}$, ouvert dans $E = [0 ; 1]$ qui est complet, $f(x) = \sin\left(\frac{1}{x}\right)$ est bornée, mais n'a pas de limite en $0$.` },
     { s: r`$F$ est un sous-espace vectoriel d'un espace de Hilbert $H$.`, c: r`$H = F \oplus F^\perp$.`, h: [r`$F$ est fermé.`, r`$F$ est dense dans $H$.`, r`$F$ est de dimension infinie.`, r`$F$ n'est pas réduit à $\{0\}$.`],
+      f: [
+        r`Si $F$ est dense, $F^\perp = \{0\}$ : la somme se réduit à $F$, qui peut être différent de $H$.`,
+        r`Dans $\ell^2$, les suites à support fini forment un sous-espace de dimension infinie, d'orthogonal nul, différent de $\ell^2$.`,
+        r`Dans $\ell^2$, les suites à support fini forment un sous-espace non nul, d'orthogonal nul, différent de $\ell^2$.`
+      ],
       p: r`On peut alors projeter tout vecteur de $H$ sur $F$. Dans $\ell^2$, les suites à support fini forment un sous-espace dense, de dimension infinie, avec $F^\perp = \{0\}$, mais $F \neq \ell^2$.` },
     { s: r`$C$ est une partie fermée non vide d'un espace de Hilbert $H$, et $x \in H$.`, c: r`Il existe un unique point de $C$ à distance minimale de $x$.`, h: [r`$C$ est convexe.`, r`$C$ est bornée.`, r`$C$ est connexe.`, r`$x \notin C$.`],
+      f: [
+        r`Le cercle unité est borné et fermé, mais tous ses points sont à la même distance du centre : où est l'unicité ?`,
+        r`Le cercle unité est connexe et fermé, mais tous ses points sont à la même distance du centre : où est l'unicité ?`,
+        r`Le centre du cercle unité n'est pas sur le cercle, et tous les points du cercle en sont à distance $1$ : où est l'unicité ?`
+      ],
       p: r`La convexité permet d'utiliser le milieu de deux points de $C$. Dans $\mathbb{R}^2$, le cercle unité est fermé, borné et connexe, et son centre n'y est pas : pourtant, tous les points du cercle sont à distance $1$ du centre.` },
     { s: r`$E$ et $F$ sont deux espaces normés non réduits à $\{0\}$.`, c: r`$\mathcal{L}_c(E, F)$ est un espace de Banach.`, h: [r`$F$ est complet.`, r`$E$ est complet.`, r`$E$ est de dimension finie.`, r`$F$ est de dimension infinie.`],
+      f: [
+        r`Avec $E = \mathbb{R}$, complet, $\mathcal{L}_c(E, F)$ s'identifie à $F$, qui n'est pas toujours complet.`,
+        r`Avec $E = \mathbb{R}$, de dimension $1$, $\mathcal{L}_c(E, F)$ s'identifie à $F$, qui n'est pas toujours complet.`,
+        r`La dimension de $F$ ne donne pas de limite aux suites de Cauchy : avec $E = \mathbb{R}$, $\mathcal{L}_c(E, F)$ s'identifie à $F$.`
+      ],
       p: r`On construit la limite en chaque point $x$, dans $F$. Avec $E = \mathbb{R}$, complet et de dimension $1$, $\mathcal{L}_c(E, F)$ est isomorphe à $F$ : il n'est complet que si $F$ l'est.` },
     { s: r`$(u_n)$ est une suite d'applications linéaires continues de $E$ dans $F$, et $\sup_n \|u_n(x)\| < +\infty$ pour chaque $x \in E$.`, c: r`$\sup_n \|u_n\| < +\infty$.`, h: [r`$E$ est complet.`, r`$F$ est complet.`, r`$E$ est de dimension infinie.`, r`Chaque $u_n$ est surjective.`],
+      f: [
+        r`$\mathbb{R}$ est complet, mais sur les suites à support fini, $u_n(x) = nx_n$ est bornée en chaque $x$ avec $\|u_n\| = n$. Regarde l'autre espace.`,
+        r`L'espace des suites à support fini est de dimension infinie, et $u_n(x) = nx_n$ y est bornée en chaque $x$ avec $\|u_n\| = n$.`,
+        r`Sur les suites à support fini, $u_n(x) = nx_n$ est surjective sur $\mathbb{R}$ et bornée en chaque $x$, mais $\|u_n\| = n$.`
+      ],
       p: r`C'est le théorème de Banach-Steinhaus, qui repose sur le théorème de Baire dans $E$. Sur l'espace $E$ des suites à support fini, muni de $\|\cdot\|_\infty$, $u_n(x) = nx_n$ (avec $n \ge 1$) est surjective sur $\mathbb{R}$. La suite $(u_n(x))$ est bornée pour chaque $x$, mais $\|u_n\| = n$.` },
     { s: r`$E$ est un espace métrique non vide, réunion d'une suite de fermés $(F_n)$.`, c: r`L'un des $F_n$ est d'intérieur non vide.`, h: [r`$E$ est complet.`, r`$E$ est borné.`, r`Les $F_n$ sont deux à deux disjoints.`, r`Les $F_n$ ne sont pas vides.`],
+      f: [
+        r`$\mathbb{Q} \cap [0 ; 1]$ est borné, et c'est la réunion dénombrable de ses points, tous d'intérieur vide.`,
+        r`Les singletons de $\mathbb{Q} \cap [0 ; 1]$ sont fermés et disjoints, et tous d'intérieur vide.`,
+        r`Les singletons de $\mathbb{Q} \cap [0 ; 1]$ sont fermés et non vides, et tous d'intérieur vide.`
+      ],
       p: r`C'est une conséquence du théorème de Baire. L'espace $E = \mathbb{Q} \cap [0 ; 1]$ est borné, et c'est la réunion dénombrable de ses singletons, fermés, non vides, disjoints et d'intérieur vide.` },
     { s: r`$\varphi$ est une forme linéaire sur un espace de Hilbert $H$.`, c: r`Il existe $y \in H$ tel que $\varphi(x) = \langle x, y \rangle$ pour tout $x \in H$.`, h: [r`$\varphi$ est continue.`, r`$\varphi$ est surjective.`, r`$\text{Ker}\,\varphi$ est dense dans $H$.`, r`$H$ est de dimension infinie.`],
+      f: [
+        r`Toute forme linéaire non nulle est surjective sur le corps des scalaires : cela n'apporte presque rien.`,
+        r`Un noyau dense, pour une forme non nulle, empêche au contraire la représentation : $x \mapsto \langle x, y \rangle$ a un noyau fermé.`,
+        r`En dimension finie, le résultat est toujours vrai : c'est en dimension infinie qu'une condition sur $\varphi$ devient nécessaire.`
+      ],
       p: r`C'est nécessaire : d'après l'inégalité de Cauchy-Schwarz, $x \mapsto \langle x, y \rangle$ est continue. C'est aussi suffisant : c'est le théorème de Riesz. Une forme linéaire non nulle dont le noyau est dense n'est jamais continue.` }
   ];
   const manqueBan = () => manque(BAN_MANQUE, 'Cherche quel grand théorème donne cette conclusion, et récite toutes ses hypothèses.', r`Où la démonstration a-t-elle besoin d'une limite, d'un milieu ou d'une projection ? C'est là que l'hypothèse sert.`);
@@ -2385,18 +2477,53 @@ Le total est $1 + ${S.length} = ${n}$.
 
   const CMP_MANQUE = [
     { s: r`$f : E \to \mathbb{R}$ est continue sur l'espace métrique non vide $E$.`, c: r`$f$ atteint son maximum.`, h: [r`$E$ est compact.`, r`$E$ est complet.`, r`$E$ est connexe.`, r`$f$ est bornée.`],
+      f: [
+        r`$\mathbb{R}$ est complet, et $\arctan$ y est continue sans atteindre $\frac{\pi}{2}$.`,
+        r`$\mathbb{R}$ est connexe, et $\arctan$ y est continue sans atteindre $\frac{\pi}{2}$.`,
+        r`$\arctan$ est bornée sur $\mathbb{R}$ : sa borne supérieure $\frac{\pi}{2}$ existe, mais elle n'est pas atteinte.`
+      ],
       p: r`C'est le théorème des bornes atteintes. Sur $E = \mathbb{R}$, complet et connexe, $f(x) = \arctan(x)$ est bornée, mais n'atteint pas la borne $\dfrac{\pi}{2}$.` },
     { s: r`$f : E \to F$ est continue entre deux espaces métriques.`, c: r`$f$ est uniformément continue.`, h: [r`$E$ est compact.`, r`$f$ est bornée.`, r`$F$ est compact.`, r`$E$ est complet.`],
+      f: [
+        r`$x \mapsto \sin(x^2)$ est bornée sur $\mathbb{R}$, mais elle oscille de plus en plus vite.`,
+        r`$x \mapsto \sin(x^2)$ va de $\mathbb{R}$ dans le compact $[-1 ; 1]$, mais elle oscille de plus en plus vite. Regarde l'autre espace.`,
+        r`$\mathbb{R}$ est complet, et $x \mapsto \sin(x^2)$ y oscille de plus en plus vite : elle n'est pas uniformément continue.`
+      ],
       p: r`C'est le théorème de Heine. $f(x) = \sin(x^2)$ de $\mathbb{R}$, complet, dans le compact $[-1 ; 1]$ est bornée, mais n'est pas uniformément continue.` },
     { s: r`$f : E \to \mathbb{R}$ est continue et prend une valeur négative et une valeur positive.`, c: r`$f$ s'annule sur $E$.`, h: [r`$E$ est connexe.`, r`$E$ est compact.`, r`$f$ est bornée.`, r`$E$ est complet.`],
+      f: [
+        r`$[-2 ; -1] \cup [1 ; 2]$ est compact, et $f(x) = x$ n'y prend jamais la valeur $0$.`,
+        r`$f(x) = x$ est bornée sur $[-2 ; -1] \cup [1 ; 2]$ et n'y prend jamais la valeur $0$.`,
+        r`$[-2 ; -1] \cup [1 ; 2]$ est complet, et $f(x) = x$ n'y prend jamais la valeur $0$.`
+      ],
       p: r`L'image d'un connexe est un intervalle. Sur $E = [-2 ; -1] \cup [1 ; 2]$, compact, donc complet, $f(x) = x$ est bornée et ne s'annule pas.` },
     { s: r`$F$ est une partie fermée et bornée d'un espace normé $E$.`, c: r`$F$ est compacte.`, h: [r`$E$ est de dimension finie.`, r`$E$ est complet.`, r`$F$ est convexe.`, r`$F$ est connexe.`],
+      f: [
+        r`$\ell^2$ est complet, mais sa boule unité fermée n'est pas compacte : les vecteurs $e_n$ restent à distance $\sqrt{2}$ les uns des autres.`,
+        r`La boule unité fermée de $\ell^2$ est convexe, mais les vecteurs $e_n$ y restent à distance $\sqrt{2}$ les uns des autres.`,
+        r`La boule unité fermée de $\ell^2$ est connexe, mais les vecteurs $e_n$ y restent à distance $\sqrt{2}$ les uns des autres.`
+      ],
       p: r`Dans $\ell^2$, espace complet, la boule unité fermée est fermée, bornée, convexe et connexe, mais elle n'est pas compacte.` },
     { s: r`$f : E \to F$ est continue et bijective entre deux espaces métriques.`, c: r`$f$ est un homéomorphisme.`, h: [r`$E$ est compact.`, r`$F$ est compact.`, r`$F$ est complet.`, r`$E$ est connexe.`],
+      f: [
+        r`Le cercle est compact, et $t \mapsto (\cos(t) ; \sin(t))$ de $[0 ; 2\pi[$ dans le cercle est bijective, mais sa réciproque a un saut. Regarde l'autre espace.`,
+        r`Le cercle est complet, et $t \mapsto (\cos(t) ; \sin(t))$ de $[0 ; 2\pi[$ dans le cercle est bijective, mais sa réciproque a un saut.`,
+        r`$[0 ; 2\pi[$ est connexe, et $t \mapsto (\cos(t) ; \sin(t))$ est une bijection sur le cercle dont la réciproque a un saut.`
+      ],
       p: r`$f(t) = (\cos(t) ; \sin(t))$ va de $[0 ; 2\pi[$, connexe, dans le cercle, compact et complet. Elle est continue et bijective, mais $f^{-1}$ n'est pas continue en $(1 ; 0)$.` },
     { s: r`$A$ est une partie connexe d'un espace normé $E$.`, c: r`$A$ est connexe par arcs.`, h: [r`$A$ est ouverte.`, r`$A$ est fermée.`, r`$A$ est bornée.`, r`$E$ est de dimension finie.`],
+      f: [
+        r`L'adhérence du graphe de $\sin\left(\frac{1}{x}\right)$ sur $]0 ; 1]$ est connexe et fermée, mais pas connexe par arcs.`,
+        r`L'adhérence du graphe de $\sin\left(\frac{1}{x}\right)$ sur $]0 ; 1]$ est connexe et bornée, mais pas connexe par arcs.`,
+        r`Même dans $\mathbb{R}^2$, une partie connexe peut ne pas être connexe par arcs : pense au graphe de $\sin\left(\frac{1}{x}\right)$ et à son adhérence.`
+      ],
       p: r`L'adhérence du graphe de $\sin\left(\frac{1}{x}\right)$ sur $]0 ; 1]$ est connexe, fermée et bornée dans $\mathbb{R}^2$. Elle n'est pas connexe par arcs.` },
     { s: r`$(K_n)$ est une suite décroissante de parties fermées et non vides d'un espace métrique $E$.`, c: r`$\bigcap_n K_n$ n'est pas vide.`, h: [r`$K_0$ est compacte.`, r`$K_0$ est bornée.`, r`Les $K_n$ sont connexes.`, r`$E$ est complet.`],
+      f: [
+        r`Dans $E = {]0 ; 1]}$, les ensembles $\left]0 ; \frac{1}{n + 1}\right]$ sont fermés et bornés, et leur intersection est vide.`,
+        r`Les intervalles $[n ; +\infty[$ sont fermés et connexes, et leur intersection est vide.`,
+        r`$\mathbb{R}$ est complet, mais les fermés $[n ; +\infty[$ ont une intersection vide : ils s'échappent à l'infini.`
+      ],
       p: r`On choisit $x_n \in K_n$ et l'on extrait une suite qui converge. Dans $\mathbb{R}$, complet, $K_n = [n ; +\infty[$ donne une intersection vide, avec des connexes. Dans $E = ]0 ; 1]$, borné, $K_n = \left]0 ; \frac{1}{n + 1}\right]$ aussi.` }
   ];
   const manqueCmp = () => manque(CMP_MANQUE, 'Quel grand théorème donne cette conclusion ? Récite ses hypothèses.', r`Pour éliminer une hypothèse, cherche un contre-exemple simple qui la vérifie : $\mathbb{R}$, un intervalle, une réunion de deux intervalles, la boule unité de $\ell^2$.`);
@@ -2834,18 +2961,53 @@ La trace est $${a + c}$ et le déterminant est $${a * c - b * b}$. Les valeurs p
 
   const GDF_MANQUE = [
     { s: r`$f : U \subset \mathbb{R}^n \to \mathbb{R}^k$ est de classe $\mathcal{C}^{{1}}$, avec $k \ge 2$, et $M = f^{-1}(\{0\})$ n'est pas vide.`, c: r`$M$ est une sous-variété de dimension $n - k$.`, h: [r`$df(x)$ est surjective en tout point $x$ de $M$.`, r`$df(x)$ n'est nulle en aucun point $x$ de $M$.`, r`$f$ est de classe $\mathcal{C}^\infty$.`, r`$M$ est connexe.`],
+      f: [
+        r`Pour $k \ge 2$, « non nulle » ne donne qu'un rang au moins égal à $1$. Quel rang faut-il pour arriver dans $\mathbb{R}^k$ tout entier ?`,
+        r`$f(x, y, z) = (x ; x + y^2 - z^2)$ est de classe $\mathcal{C}^\infty$, mais $f^{-1}(\{0\})$ est formé de deux droites sécantes.`,
+        r`Deux droites sécantes forment un ensemble connexe, mais ce n'est pas une sous-variété à leur point commun.`
+      ],
       p: r`Pour $k \ge 2$, « non nulle » ne suffit pas. $f(x, y, z) = (x ; x + y^2 - z^2)$ est de classe $\mathcal{C}^\infty$ et $df$ n'est jamais nulle, mais $f^{-1}(\{0\})$ est formé de deux droites sécantes du plan $x = 0$ : c'est connexe, et ce n'est pas une sous-variété.` },
     { s: r`$\omega$ est une $1$-forme fermée de classe $\mathcal{C}^{{1}}$ sur un ouvert $U$ de $\mathbb{R}^2$.`, c: r`$\omega$ est exacte sur $U$.`, h: [r`$U$ est étoilé.`, r`$U$ est connexe.`, r`$U$ est borné.`, r`$\omega$ ne s'annule pas sur $U$.`],
+      f: [
+        r`La couronne $1 < x^2 + y^2 < 4$ est connexe, et la forme $\frac{-y\,dx + x\,dy}{x^2 + y^2}$ y est fermée sans être exacte.`,
+        r`La couronne $1 < x^2 + y^2 < 4$ est bornée, et la forme $\frac{-y\,dx + x\,dy}{x^2 + y^2}$ y est fermée sans être exacte.`,
+        r`$\frac{-y\,dx + x\,dy}{x^2 + y^2}$ ne s'annule pas sur la couronne $1 < x^2 + y^2 < 4$, mais son intégrale sur un cercle centré en $0$ vaut $2\pi$.`
+      ],
       p: r`C'est le lemme de Poincaré. Sur la couronne $1 < x^2 + y^2 < 4$, connexe et bornée, $\dfrac{-y\,dx + x\,dy}{x^2 + y^2}$ est fermée et ne s'annule pas, mais son intégrale sur un cercle de centre $0$ est $2\pi$ : elle n'est pas exacte.` },
     { s: r`$F$ et $g$ sont de classe $\mathcal{C}^{{1}}$ sur $\mathbb{R}^2$, et $F$ a un minimum en $x_0$ sur la courbe $g = 0$.`, c: r`Il existe $\lambda$ tel que $\nabla F(x_0) = \lambda\nabla g(x_0)$.`, h: [r`$\nabla g(x_0) \neq 0$.`, r`$\nabla F(x_0) \neq 0$.`, r`$F$ est linéaire.`, r`$g$ est un polynôme.`],
+      f: [
+        r`Un gradient de $F$ non nul ne garantit rien : avec $F = x$ et $g = y^2 - x^3$ en $(0 ; 0)$, l'autre gradient est nul.`,
+        r`$F(x, y) = x$ est linéaire, mais avec $g = y^2 - x^3$, le minimum est en $(0 ; 0)$, où aucun $\lambda$ ne convient.`,
+        r`$g = y^2 - x^3$ est un polynôme, mais la courbe a un point de rebroussement en $(0 ; 0)$, où $\nabla g = 0$.`
+      ],
       p: r`C'est la qualification de la contrainte. Avec $F(x, y) = x$ et $g(x, y) = y^2 - x^3$, le minimum est en $(0 ; 0)$, où $\nabla F = (1 ; 0)$ et $\nabla g = (0 ; 0)$ : aucun $\lambda$ ne convient.` },
     { s: r`$f : \mathbb{R}^2 \to \mathbb{R}^2$ est de classe $\mathcal{C}^{{1}}$ et $a \in \mathbb{R}^2$.`, c: r`$f$ est un difféomorphisme d'un voisinage de $a$ sur un voisinage de $f(a)$.`, h: [r`$df(a)$ est inversible.`, r`$df(a)$ n'est pas nulle.`, r`$f$ est bijective.`, r`$f$ est de classe $\mathcal{C}^\infty$.`],
+      f: [
+        r`Non nulle ne veut pas dire inversible : la différentielle de $(x ; y^3)$ en $(0 ; 0)$ est de rang $1$.`,
+        r`$(x ; y^3)$ est bijective, mais sa réciproque $(x ; \sqrt[3]{y})$ n'est pas dérivable en $(0 ; 0)$.`,
+        r`$(x ; y^3)$ est de classe $\mathcal{C}^\infty$, mais sa réciproque $(x ; \sqrt[3]{y})$ n'est pas dérivable en $(0 ; 0)$.`
+      ],
       p: r`C'est le théorème d'inversion locale. $f(x, y) = (x ; y^3)$ est bijective, de classe $\mathcal{C}^\infty$ et $df(0, 0) \neq 0$, mais sa réciproque $(x ; \sqrt[3]{y})$ n'est pas dérivable en $(0 ; 0)$.` },
     { s: r`$f : U \to \mathbb{R}^2$ est de classe $\mathcal{C}^{{1}}$ sur un ouvert $U$ de $\mathbb{R}^2$, et $df(x)$ est inversible pour tout $x \in U$.`, c: r`$f$ est un difféomorphisme de $U$ sur $f(U)$.`, h: [r`$f$ est injective.`, r`$U$ est convexe.`, r`$U$ est borné.`, r`$f$ est de classe $\mathcal{C}^\infty$.`],
+      f: [
+        r`$(e^x\cos y ; e^x\sin y)$ sur le carré convexe $]-9 ; 9[^2$ prend la même valeur en $y$ et en $y + 2\pi$.`,
+        r`$(e^x\cos y ; e^x\sin y)$ sur le carré borné $]-9 ; 9[^2$ prend la même valeur en $y$ et en $y + 2\pi$.`,
+        r`La régularité ne règle pas le problème global : $(e^x\cos y ; e^x\sin y)$ prend la même valeur en $y$ et en $y + 2\pi$.`
+      ],
       p: r`L'inversion locale donne tout, sauf l'injectivité globale. $f(x, y) = (e^x\cos y ; e^x\sin y)$ sur $U = ]-9 ; 9[^2$, convexe et borné, a une différentielle toujours inversible. Pourtant, $f(x, y + 2\pi) = f(x, y)$.` },
     { s: r`$S$ est une surface compacte, connexe, orientable et sans bord de $\mathbb{R}^3$.`, c: r`$S$ est homéomorphe à une sphère.`, h: [r`$K > 0$ en tout point de $S$.`, r`$K > 0$ en au moins un point de $S$.`, r`L'aire de $S$ est $4\pi$.`, r`$S$ est de classe $\mathcal{C}^\infty$.`],
+      f: [
+        r`Un tore de $\mathbb{R}^3$ a aussi des points où $K > 0$, du côté extérieur. La formule de Gauss-Bonnet fait intervenir toute la surface.`,
+        r`L'aire ne décide pas de la forme : on peut choisir les dimensions d'un tore pour que son aire soit $4\pi$.`,
+        r`Un tore est aussi de classe $\mathcal{C}^\infty$ : la régularité ne dit rien du genre de la surface.`
+      ],
       p: r`Gauss-Bonnet donne alors $2 - 2g > 0$, donc $g = 0$. Un tore de $\mathbb{R}^3$ a des points où $K > 0$, du côté extérieur, et l'on peut choisir ses dimensions pour que son aire soit $4\pi$.` },
     { s: r`$M$ est une surface compacte orientée, éventuellement à bord, et $\omega$ est une $1$-forme de classe $\mathcal{C}^{{1}}$ au voisinage de $M$.`, c: r`$\displaystyle\int_M d\omega = 0$.`, h: [r`$M$ est sans bord.`, r`$M$ est connexe.`, r`$\omega$ s'annule en un point de $M$.`, r`$M$ est contenue dans un plan.`],
+      f: [
+        r`Le disque unité fermé est connexe, mais avec $\omega = x\,dy$, l'intégrale de $d\omega$ vaut $\pi$. Que dit le théorème de Stokes ?`,
+        r`$\omega = x\,dy$ s'annule au centre du disque unité, mais l'intégrale de $d\omega$ sur ce disque vaut $\pi$.`,
+        r`Le disque unité est contenu dans un plan, mais avec $\omega = x\,dy$, l'intégrale de $d\omega$ vaut $\pi$.`
+      ],
       p: r`D'après Stokes, l'intégrale est $\displaystyle\int_{\partial M} \omega$. Sur le disque unité fermé, plan et connexe, $\omega = x\,dy$ s'annule au centre, mais $\displaystyle\int_M dx \wedge dy = \pi$.` }
   ];
   const manqueGdf = () => manque(GDF_MANQUE, 'Quel théorème donne cette conclusion ? Récite ses hypothèses.', 'Élimine une hypothèse en cherchant un contre-exemple qui la vérifie : deux droites sécantes, une couronne, un tore.');
@@ -3054,6 +3216,7 @@ Comme $xyz \neq 0$, $\lambda \neq 0$, et donc $${lin([a], ['x'])} = ${lin([b], [
     return qcm({
       title: 'Retrouver l\'idée d\'une démonstration', skill: 'Associer un théorème à l\'idée de sa preuve',
       statement: `On veut démontrer ${b[0]}.\n\n**Quelle est l'idée de départ ?**`, options: [b[1], ...f.slice(0, 3).map((x) => x[1])],
+      explanations: ['', ...f.slice(0, 3).map((x) => `Cette idée sert à démontrer ${x[0]}. Compare avec ce que l'on cherche ici.`)],
       hint1: 'De quels objets parle l\'énoncé : des fonctions, des boules, des applications linéaires, un groupe ?', hint2: 'Pour chaque idée proposée, demande-toi quel théorème elle permet d\'appliquer, et ce que l\'on obtient à la fin.',
       solution: `L'idée est la suivante. ${b[1]}.\n\n${b[2]}`
     });
@@ -3200,31 +3363,55 @@ $${b}${n > 2 ? `^{${n - 1}}` : ''} = ${g3(b ** (n - 1))}$ ne suffit pas, et $${b
 
   const CONTRE = [
     [r`Si $f_n \to f$ en tout point de $[0 ; 1]$, avec des fonctions intégrables, alors $\int f_n \to \int f$.`, r`$f_n$ égale à $n$ sur $\left]0 ; \frac{1}{n}\right]$ et à $0$ ailleurs`, [r`$f_n(x) = x^n$`, r`$f_n$ égale à $1$ sur $\left]0 ; \frac{1}{n}\right]$ et à $0$ ailleurs`, r`$f_n(x) = \dfrac{\cos(nx)}{n}$`],
-      r`$f_n \to 0$ en tout point, mais $\int f_n = 1$ : il manque la domination. Dans les autres exemples, les intégrales tendent bien vers $0$, et l'on peut dominer par $1$.`],
+      r`$f_n \to 0$ en tout point, mais $\int f_n = 1$ : il manque la domination. Dans les autres exemples, les intégrales tendent bien vers $0$, et l'on peut dominer par $1$.`,
+      [r`Les intégrales valent $\frac{1}{n + 1}$ et tendent vers $0$ : elles tendent bien vers l'intégrale de la limite.`,
+        r`Les intégrales valent $\frac{1}{n}$ et tendent vers $0$, comme la suite $(f_n)$ en tout point : la conclusion est vraie.`,
+        r`$|f_n| \le \frac{1}{n}$ : les intégrales tendent vers $0$, et la conclusion est vraie.`]],
     [r`Si $|f_n| \le 1$ et $f_n \to f$ en tout point de $\mathbb{R}$, avec des fonctions intégrables, alors $\int f_n \to \int f$.`, r`$f_n = \mathbf{1}_{[n ; n+1]}$`, [r`$f_n = \dfrac{1}{n^2}\mathbf{1}_{[0 ; n]}$`, r`$f_n = \mathbf{1}_{[0 ; 1/n]}$`, r`$f_n = \dfrac{1}{n}\mathbf{1}_{[0 ; 1]}$`],
-      r`$f_n \to 0$ en tout point, mais $\int f_n = 1$. Une constante ne domine pas correctement sur $\mathbb{R}$ : elle n'est pas intégrable. Pour les trois autres suites, $\int f_n = \dfrac{1}{n} \to 0$.`],
+      r`$f_n \to 0$ en tout point, mais $\int f_n = 1$. Une constante ne domine pas correctement sur $\mathbb{R}$ : elle n'est pas intégrable. Pour les trois autres suites, $\int f_n = \dfrac{1}{n} \to 0$.`,
+      [r`L'intégrale vaut $\frac{1}{n}$ et tend vers $0$ : la conclusion est vraie, même si le support s'étale.`,
+        r`L'intégrale vaut $\frac{1}{n}$ et tend vers $0$ : la conclusion est vraie pour cette suite.`,
+        r`L'intégrale vaut $\frac{1}{n}$ et tend vers $0$ : la conclusion est vraie pour cette suite.`]],
     [r`Dans tout espace métrique, une intersection d'une suite d'ouverts denses est dense.`, r`$E = \mathbb{Q} = \{q_0, q_1, \dots\}$ et $U_n = \mathbb{Q} \setminus \{q_n\}$`, [r`$E = \mathbb{R}$ et $U_n = \mathbb{R} \setminus \{n\}$`, r`$E = ]0 ; 1[$ et $U_n = E \setminus \left\{\frac{1}{n + 2}\right\}$`, r`$E = \mathbb{Q}$ et $U_n = \mathbb{Q} \setminus \{n\}$`],
-      r`L'intersection est vide : il manque la complétude. Dans les autres exemples, l'intersection reste dense, même quand $E$ n'est pas complet : le théorème donne une condition suffisante.`],
+      r`L'intersection est vide : il manque la complétude. Dans les autres exemples, l'intersection reste dense, même quand $E$ n'est pas complet : le théorème donne une condition suffisante.`,
+      [r`On retire de $\mathbb{R}$ les entiers naturels : ce qui reste est encore dense. La conclusion est vraie.`,
+        r`On retire de $]0 ; 1[$ les points $\frac{1}{n + 2}$ : ce qui reste est encore dense. La conclusion est vraie.`,
+        r`On retire de $\mathbb{Q}$ les entiers naturels : ce qui reste est encore dense dans $\mathbb{Q}$. La conclusion est vraie.`]],
     [r`Une famille d'applications linéaires continues bornée en chaque point d'un espace normé est bornée en norme.`, r`$E = \mathbb{R}[X]$ avec $\|P\| = \max |a_k|$, et $T_n(P) = na_n$`, [r`$E = \mathbb{R}[X]$ avec $\|P\| = \max |a_k|$, et $T_n(P) = a_n$`, r`$E = \ell^2$, et $T_n(x) = nx_n$`, r`$E = \ell^2$, et $T_n(x) = x_n$`],
-      r`Pour $P$ fixé, $na_n = 0$ dès que $n > \deg P$, mais $\|T_n\| = n$ : il manque la complétude. Sur $\ell^2$, $T_n(x) = nx_n$ n'est pas bornée en chaque point : prendre $x_n = n^{-3/4}$ pour $n \ge 1$. Les deux autres familles sont bornées en norme par $1$.`],
+      r`Pour $P$ fixé, $na_n = 0$ dès que $n > \deg P$, mais $\|T_n\| = n$ : il manque la complétude. Sur $\ell^2$, $T_n(x) = nx_n$ n'est pas bornée en chaque point : prendre $x_n = n^{-3/4}$ pour $n \ge 1$. Les deux autres familles sont bornées en norme par $1$.`,
+      [r`Ici, $|a_n| \le \|P\|$ : la famille est bornée en norme par $1$. La conclusion est vraie.`,
+        r`Cette famille n'est pas bornée en chaque point : prends $x_n = n^{-3/4}$. L'hypothèse n'est pas vérifiée.`,
+        r`Ici, $|x_n| \le \|x\|$ : la famille est bornée en norme par $1$. La conclusion est vraie.`]],
     [r`Si $f : \mathbb{R}^2 \to \mathbb{R}^2$ est de classe $\mathcal{C}^{{1}}$ et si $df$ est inversible en tout point, alors $f$ est injective.`, r`$f(x, y) = (e^x\cos y ; e^x\sin y)$`, [r`$f(x, y) = (x^3 ; y)$`, r`$f(x, y) = (x + y ; x - y)$`, r`$f(x, y) = (x^2 ; y^2)$`],
-      r`Son jacobien est $e^{2x} \neq 0$, mais $f(x, y + 2\pi) = f(x, y)$ : le théorème d'inversion locale est seulement local. $(x^3 ; y)$ et $(x^2 ; y^2)$ ont une différentielle non inversible en $(0 ; 0)$, et $(x + y ; x - y)$ est bijective.`],
+      r`Son jacobien est $e^{2x} \neq 0$, mais $f(x, y + 2\pi) = f(x, y)$ : le théorème d'inversion locale est seulement local. $(x^3 ; y)$ et $(x^2 ; y^2)$ ont une différentielle non inversible en $(0 ; 0)$, et $(x + y ; x - y)$ est bijective.`,
+      [r`La différentielle n'est pas inversible en $(0 ; 0)$, car $3x^2$ s'annule : l'hypothèse n'est pas vérifiée.`,
+        r`C'est une application linéaire bijective : elle est injective. La conclusion est vraie.`,
+        r`Cette application n'est pas injective, mais sa différentielle est nulle en $(0 ; 0)$ : l'hypothèse n'est pas vérifiée.`]],
     [r`Si $f : \mathbb{R} \to \mathbb{R}$ est dérivable et si $f'(0) \neq 0$, alors $f$ est injective sur un intervalle ouvert contenant $0$.`, r`$f(x) = \dfrac{x}{2} + x^2\sin\left(\dfrac{1}{x}\right)$, avec $f(0) = 0$`, [r`$f(x) = x^3$`, r`$f(x) = |x|$`, r`$f(x) = x + x^2$`],
-      r`$f'(0) = \dfrac{1}{2}$, mais $f'$ change de signe aussi près de $0$ que l'on veut : il manque la continuité de $f'$. $x^3$ a une dérivée nulle en $0$, $|x|$ n'y est pas dérivable, et $x + x^2$ est injective près de $0$.`],
+      r`$f'(0) = \dfrac{1}{2}$, mais $f'$ change de signe aussi près de $0$ que l'on veut : il manque la continuité de $f'$. $x^3$ a une dérivée nulle en $0$, $|x|$ n'y est pas dérivable, et $x + x^2$ est injective près de $0$.`,
+      [r`$f'(0) = 0$ : l'hypothèse n'est pas vérifiée. De plus, cette fonction est injective.`,
+        r`Cette fonction n'est pas dérivable en $0$ : l'hypothèse n'est pas vérifiée.`,
+        r`$f'(0) = 1$ et $f$ est strictement croissante près de $0$ : la conclusion est vraie.`]],
     [r`Si $d$ divise l'ordre d'un groupe fini $G$, alors $G$ a un sous-groupe d'ordre $d$.`, r`$G = \mathfrak{A}_4$ et $d = 6$`, [r`$G = \mathfrak{S}_3$ et $d = 2$`, r`$G = \mathbb{Z}/12\mathbb{Z}$ et $d = 6$`, r`$G = \mathfrak{A}_4$ et $d = 4$`],
-      r`$\mathfrak{A}_4$ est d'ordre $12$ et n'a pas de sous-groupe d'ordre $6$. Sylow ne garantit que les puissances d'un nombre premier : $\mathfrak{A}_4$ a bien un sous-groupe d'ordre $4$.`],
+      r`$\mathfrak{A}_4$ est d'ordre $12$ et n'a pas de sous-groupe d'ordre $6$. Sylow ne garantit que les puissances d'un nombre premier : $\mathfrak{A}_4$ a bien un sous-groupe d'ordre $4$.`,
+      [r`Une transposition engendre un sous-groupe d'ordre $2$ : la conclusion est vraie.`,
+        r`Un groupe cyclique a un sous-groupe pour chaque diviseur de son ordre : la conclusion est vraie.`,
+        r`Ce groupe a un sous-groupe d'ordre $4$, formé de l'identité et des doubles transpositions : la conclusion est vraie.`]],
     [r`Dans un espace métrique complet, une intersection quelconque d'ouverts denses est dense.`, r`Les ouverts $\mathbb{R} \setminus \{x\}$, pour $x \in \mathbb{R}$`, [r`Les ouverts $\mathbb{R} \setminus \{q\}$, pour $q \in \mathbb{Q}$`, r`Les ouverts $\mathbb{R} \setminus \{n\}$, pour $n \in \mathbb{N}$`, r`Les ouverts $\left]-\frac{1}{n} ; \frac{1}{n}\right[$, pour $n \ge 1$`],
-      r`L'intersection est vide : le théorème de Baire ne parle que d'intersections **dénombrables**. En retirant $\mathbb{Q}$ ou $\mathbb{N}$, l'intersection reste dense. Les intervalles $\left]-\frac{1}{n} ; \frac{1}{n}\right[$ ne sont pas denses.`]
+      r`L'intersection est vide : le théorème de Baire ne parle que d'intersections **dénombrables**. En retirant $\mathbb{Q}$ ou $\mathbb{N}$, l'intersection reste dense. Les intervalles $\left]-\frac{1}{n} ; \frac{1}{n}\right[$ ne sont pas denses.`,
+      [r`L'intersection est l'ensemble des irrationnels, qui est dense : la conclusion est vraie.`,
+        r`L'intersection est $\mathbb{R}$ privé des entiers naturels, qui est dense : la conclusion est vraie.`,
+        r`Ces intervalles ne sont pas denses dans $\mathbb{R}$ : l'hypothèse n'est pas vérifiée.`]]
   ];
   const contreExemple = () => {
-    const [s, b, f, p] = pick(CONTRE);
+    const [s, b, f, p, mess] = pick(CONTRE);
     return qcm({
       title: 'Choisir le contre-exemple', skill: 'Montrer qu\'une hypothèse est indispensable',
       statement: r`L'énoncé suivant est **faux** : il manque une hypothèse.
 
 « ${s} »
 
-**Quel exemple le prouve ?**`, options: [b, ...f],
+**Quel exemple le prouve ?**`, options: [b, ...f], explanations: ['', ...mess],
       hint1: 'Un contre-exemple vérifie toutes les hypothèses de l\'énoncé, mais pas sa conclusion.', hint2: 'Pour chaque exemple, vérifie d\'abord les hypothèses. S\'il en manque une, il ne prouve rien. Regarde ensuite la conclusion.',
       solution: `**${b}** convient.\n\n${p}`
     });

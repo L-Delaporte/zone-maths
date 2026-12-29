@@ -4713,6 +4713,9 @@ const o = h ? ['=B2/$F2', '=B2/F2', '=B2/F$2', '=$B2/$F2'] : ['=B2/B$6', '=B2/B6
 return qcm({
 title: 'Tableur : fixer une cellule avec le symbole dollar', skill: 'Distinguer référence relative et référence absolue',
 statement: `Voici une feuille de calcul.\n\n${tab}\n\nOn veut calculer toutes les fréquences avec une seule formule, écrite dans la cellule ${h ? 'B3, puis étirée vers la droite jusqu\'à E3' : 'C2, puis étirée vers le bas jusqu\'à C5'}.\n\n**Quelle formule convient ?**`, options: o.map(cellule),
+explanations: ['', `Dans la cellule suivante, cette formule devient ${cellule(h ? '=C2/G2' : '=B3/B7')}. Que contient la cellule ${h ? 'G2' : 'B7'} ?`,
+`Dans la cellule suivante, cette formule devient ${cellule(h ? '=C2/G$2' : '=B3/$B7')}. Le symbole ${cellule('$')} fixe-t-il ce qui change quand on étire vers ${h ? 'la droite' : 'le bas'} ?`,
+`Ici, le symbole ${cellule("$")} fixe aussi l'effectif : la formule ne change pas quand on l'étire, et toutes les fréquences seraient égales. Quel nombre doit changer à chaque recopie ?`],
 hint1: 'Écrivez la formule obtenue dans la cellule suivante, pour chaque proposition.', hint2: `Le symbole ${cellule('$')} fixe ce qui est écrit juste après lui : une colonne ou une ligne. Quand on étire vers ${h ? 'la droite, ce sont les lettres' : 'le bas, ce sont les numéros de ligne'} qui changent.`,
 solution: `La formule ${cellule(o[0])} convient. L'effectif change à chaque recopie, mais le total doit rester le même : il faut fixer ${h ? 'la colonne F' : 'la ligne 6'}.\n\nAvec ${cellule(o[1])}, ${h ? 'la cellule C3 contiendrait ' + cellule('=C2/G2') : 'la cellule C3 contiendrait ' + cellule('=B3/B7')} : la cellule du total est vide à cet endroit, et le tableur signale une division par zéro. ${cellule(o[2])} a le même défaut, car le symbole ne fixe pas ce qui change. ${cellule(o[3])} donne partout la même fréquence, puisque l'effectif est fixé lui aussi.`
 });
@@ -4786,4 +4789,4 @@ return tire(tier, {
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["crpe-07"] = "322ec9";
+(window.MathsChapitres = window.MathsChapitres || {})["crpe-07"] = "af9d8d";

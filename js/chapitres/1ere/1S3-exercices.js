@@ -1054,4 +1054,4 @@ fautes: [{ a: String(L[n - 1]), m: 'C\'est le nombre de façons de monter une ma
 function o3(x) { return rep(Math.round(x / 3 * 100) / 100); }
 function fibo(n) { let a = 1, b = 1; for (let i = 1; i < n; i++) [a, b] = [b, a + b]; return b; }
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["1S3"] = "816ee0";
+(window.MathsChapitres = window.MathsChapitres || {})["1S3"] = "b1e55b";

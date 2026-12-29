@@ -32,9 +32,9 @@
     return U.applyExactPolicy(q, t);
   }
   const FRAC = 'Donnez un entier ou une fraction irréductible.';
-  /** Réponse rationnelle n/d */
+  /** Réponse rationnelle n/d ; distracteurs [n, d] ou [n, d, message] */
   const askFrac = (id, t, title, skill, statement, n, d, distractors, h1, h2, sol) =>
-    ask(id, t, title, skill, statement, $(U.frac(n, d)), distractors.map((x) => $(Array.isArray(x) ? U.frac(x[0], x[1]) : x)), h1, h2, sol, txt(n, d), FRAC);
+    ask(id, t, title, skill, statement, $(U.frac(n, d)), distractors.map((x) => (Array.isArray(x) ? (x[2] ? [$(U.frac(x[0], x[1])), x[2]] : $(U.frac(x[0], x[1]))) : $(x))), h1, h2, sol, txt(n, d), FRAC);
 
   const isPrime = (n) => {
     if (n < 2) return false;
@@ -108,7 +108,10 @@
           const l2 = [0, 1, 2].map((j) => A[1][j] - L[1][0] * A[0][j]), l3 = [0, 1, 2].map((j) => A[2][j] - L[2][0] * A[0][j]);
           return ask(id, t, 'Dernier pivot d\'une factorisation LU', 'Factoriser une matrice',
             r`Soit $A = ${mat(A)} = LU$, avec $L$ triangulaire inférieure à diagonale unité et $U$ triangulaire supérieure. Calculez $u_{33}$.`,
-            $(u), [$(A[2][2]), $(-u), $(u + 2), $(l3[2])],
+            $(u), [[$(A[2][2]), r`C'est le coefficient $a_{33}$ de départ : l'élimination l'a modifié.`],
+              [$(l3[2]), r`C'est la valeur après la première étape de l'élimination. Il reste à utiliser la deuxième ligne.`],
+              [$(l3[2] + L[2][1] * l2[2]), r`À la seconde étape, reprenez les signes : on retranche un multiple de la deuxième ligne.`],
+              [$(V[0][0] * V[1][1] * u), r`C'est $\det A$, le produit des trois pivots. L'énoncé demande seulement le dernier.`]],
             r`Appliquez l'élimination de Gauss sans échange de lignes.`,
             r`On peut aussi remarquer que $u_{33}$ est le quotient de $\det A$ par le mineur principal d'ordre $2$.`,
             r`On retranche à la ligne $2$ la ligne $1$ multipliée par $${L[1][0]}$, et à la ligne $3$ la ligne $1$ multipliée par $${L[2][0]}$ : on obtient $(${l2.join(' ; ')})$ et $(${l3.join(' ; ')})$. On retranche enfin à la troisième la deuxième multipliée par $${L[2][1]}$ : il reste $(0 ; 0 ; ${u})$, donc $u_{33} = ${u}$.`, u);
@@ -138,7 +141,11 @@
           const N = Y[0] * D + d1[0] * dd * (x - X[0]) + nn * d1[1] * (x - X[0]) * (x - X[1]);
           return askFrac(id, t, 'Extrapoler avec trois mesures', 'Interpoler une fonction',
             r`On a mesuré $f(${X[0]}) = ${Y[0]}$, $f(${X[1]}) = ${Y[1]}$ et $f(${X[2]}) = ${Y[2]}$. Soit $P$ le polynôme de degré au plus $2$ qui interpole ces valeurs. Calculez $P(${x})$.`,
-            N, D, [[N + D, D], [N - 2 * D, D], [Y[0] * d1[1] + d1[0] * (x - X[0]), d1[1]], [-N, D]],
+            N, D, [[Y[0] * d1[1] + d1[0] * (x - X[0]), d1[1], r`C'est la valeur en $${x}$ de la droite qui passe par les deux premières mesures : la troisième n'est pas utilisée.`],
+              [Y[1] * d2[1] + d2[0] * (x - X[1]), d2[1], r`C'est la valeur en $${x}$ de la droite qui passe par les deux dernières mesures : la première n'est pas utilisée.`],
+              [Y[0] * D + d1[0] * dd * (x - X[0]) + nn * d1[1] * (X[2] - X[0]) * (x - X[0]) * (x - X[1]), D, r`Pour la différence divisée d'ordre $2$, il faut diviser par $${X[2] - X[0]}$, l'écart entre les abscisses extrêmes.`],
+              [Y[0] * D + d1[0] * dd * (x - X[0]) + nn * d1[1] * (x - X[0]) * (x - X[2]), D, r`Dans la base de Newton, le dernier produit s'annule aux deux premiers points de mesure, pas au troisième.`],
+              [-N, D, r`Reprenez les signes des différences divisées, puis contrôlez votre polynôme aux trois points de mesure.`]],
             r`Écrivez $P$ dans la base de Newton : $P = \alpha + \beta(X ${U.formatSign(-X[0])}) + \gamma(X ${U.formatSign(-X[0])})(X ${U.formatSign(-X[1])})$.`.replace(/\(X \+ 0\)/g, ' X'),
             r`$\alpha = ${Y[0]}$ et $\beta = ${U.frac(...d1)}$. La troisième mesure donne $\gamma$.`,
             r`Avec les différences divisées : $\alpha = ${Y[0]}$, $\beta = ${U.frac(...d1)}$ et $\gamma = ${U.frac(nn, dd)}$. Donc $P(${x}) = ${Y[0]} + ${U.paren(U.frac(...d1))} \times ${U.paren(x - X[0])} + ${U.paren(U.frac(nn, dd))} \times ${U.paren(x - X[0])} \times ${U.paren(x - X[1])} = ${U.frac(N, D)}$.`);
@@ -214,7 +221,10 @@
           const h = m === 1 ? '1' : r`\frac{1}{${m}}`;
           return ask(id, t, 'Refroidissement par un schéma implicite', 'Mettre en œuvre un schéma en temps',
             r`La température d'un objet vérifie $T' = -${la === 1 ? '' : la}(T - ${s})$ avec $T(0) = ${T0}$. On applique deux pas du schéma d'Euler **implicite** avec $\Delta t = ${h}$. Quelle valeur $T_2$ obtient-on ?`,
-            $(T2), [$(s + k * p * q), $(T2 + k), $(T2 - 1), $(s + k * (p * p + q * p) / 2)],
+            $(T2), [[$(s + k * p * q), r`C'est $T_1$ : il reste un pas à effectuer.`],
+              [$(U.frac(s * p * p + k * q * q * (2 * p - q) ** 2, p * p)), r`C'est le résultat du schéma d'Euler **explicite**, où le second membre est pris à l'instant $t_n$.`],
+              [$(k * p * p), r`C'est l'écart entre $T_2$ et la température extérieure, et non la température elle-même.`],
+              [$(U.frac(T0 * p * p, q * q)), r`Le facteur de réduction s'applique à l'écart $T - ${s}$ avec la température extérieure, et non à $T$.`]],
             r`Le schéma s'écrit $T_{n+1} = T_n - ${la === 1 ? '' : r`${la}`}\Delta t\,(T_{n+1} - ${s})$.`,
             r`Posez $\theta_n = T_n - ${s}$ : alors $\theta_{n+1} = \frac{\theta_n}{1 + ${la === 1 ? '' : la}\Delta t}$.`,
             r`Avec $\theta_n = T_n - ${s}$, on a $\theta_{n+1} = \frac{\theta_n}{1 + ${U.frac(la, m)}} = ${U.frac(p, q)}\,\theta_n$. Donc $\theta_2 = \big(${U.frac(p, q)}\big)^2 \times ${T0 - s} = ${k * p * p}$ et $T_2 = ${s} + ${k * p * p} = ${T2}$.`, T2);
@@ -226,9 +236,14 @@
             [r`résoudre un système triangulaire inférieur de taille $${n}$ à diagonale **unité** par descente`, n * (n - 1), r`$0 + 2 + 4 + \cdots + 2(n - 1) = n(n - 1)$`, r`Le calcul de $x_i$ demande $i - 1$ multiplications et $i - 1$ soustractions, sans division.`],
             [r`calculer le produit d'une matrice pleine de taille $${n} \times ${n}$ par un vecteur`, n * (2 * n - 1), r`$n(n + (n - 1)) = n(2n - 1)$`, r`Chaque coordonnée demande $n$ multiplications et $n - 1$ additions.`]
           ]);
+          const sys = v[1] !== n * (2 * n - 1), unite = v[1] === n * (n - 1);
           return ask(id, t, 'Compter les opérations d\'un algorithme', 'Estimer le coût d\'un algorithme',
             r`Combien d'opérations élémentaires (additions, soustractions, multiplications, divisions) faut-il pour ${v[0]} ?`,
-            $(v[1]), [$(n * n), $(n * (n - 1)), $(n * (2 * n - 1)), $(2 * n * n), $(n * (n + 1) / 2)],
+            $(v[1]), [[$(n * n), sys ? r`Vous avez compté des divisions : sont-elles utiles quand la diagonale est formée de $1$ ?` : r`C'est le nombre de multiplications seules. Combien d'additions faut-il en plus ?`],
+              [$(n * (n - 1)), sys ? r`Vous avez compté les multiplications et les soustractions. Et les divisions par les coefficients diagonaux ?` : r`C'est le nombre d'additions seules. Combien de multiplications faut-il en plus ?`],
+              [$(n * (2 * n - 1)), r`C'est le coût du produit d'une matrice pleine par un vecteur. Ici, près de la moitié des coefficients sont nuls.`],
+              [$(2 * n * n), sys ? r`Cela fait deux opérations pour chacun des $n^2$ coefficients d'une matrice pleine. Ici, près de la moitié des coefficients sont nuls.` : r`Pour ajouter $n$ produits, combien d'additions faut-il exactement ?`],
+              [$(n * (n + 1) / 2), sys ? r`C'est le nombre de coefficients d'une matrice triangulaire. Hors de la diagonale, chacun demande ${unite ? 'une multiplication et une soustraction' : 'deux opérations, et non une seule'}.` : r`C'est le nombre de coefficients d'une matrice triangulaire. Ici, la matrice est pleine.`]],
             r`Comptez les opérations nécessaires pour une seule coordonnée du résultat.`, v[3],
             r`${v[3]} Au total : ${v[2]}, soit $${v[1]}$ pour $n = ${n}$.`, v[1]);
         },
@@ -251,7 +266,9 @@ Quel est le plus grand pas $\Delta t$ pour lequel $u_j^{n+1}$ est une moyenne po
           const one = step(u);
           return askFrac(id, t, 'Deux pas d\'un schéma pour la chaleur', 'Mettre en œuvre un schéma en temps',
             r`Une barre a ses deux extrémités maintenues à la température $0$. On connaît la température aux cinq points intérieurs : $u^0 = (${u.join(' ; ')})$. On applique deux fois le schéma explicite $u_j^{n+1} = u_j^n + \lambda(u_{j+1}^n - 2u_j^n + u_{j-1}^n)$ avec $\lambda = \frac{1}{${q}}$. Que vaut $u_{${j}}^2$, la température au point numéro $${j}$ après deux pas ?`,
-            w[j - 1], q * q, [[one[j - 1], q], [w[j - 1] + 1, q * q], [w[j], q * q], [w[j - 2], q * q], [u[j - 1], 1]],
+            w[j - 1], q * q, [[one[j - 1], q, r`C'est la température au point $${j}$ après un seul pas.`],
+              [w[j], q * q, r`C'est la température après deux pas, mais au point $${j + 1}$.`], [w[j - 2], q * q, r`C'est la température après deux pas, mais au point $${j - 1}$.`],
+              [u[j - 1], 1, r`C'est la température de départ au point $${j}$ : elle change à chaque pas.`]],
             r`Calculez d'abord $u^1$ aux points voisins du point $${j}$.`,
             r`Avec $\lambda = \frac{1}{${q}}$, $u_j^{n+1} = \frac{u_{j-1}^n + ${q === 2 ? '' : q === 3 ? 'u_j^n + ' : '2u_j^n + '}u_{j+1}^n}{${q}}$, avec $u_0^n = u_6^n = 0$.`,
             r`Premier pas : $u^1 = \big(${one.map((x) => U.frac(x, q)).join(' ; ')}\big)$. Au second pas, le point $${j}$ reçoit $\lambda$ fois la somme de ses deux voisins${q === 2 ? '' : r`, plus $${U.frac(q - 2, q)}$ de sa propre valeur`} : $u_{${j}}^2 = ${U.frac(w[j - 1], q * q)}$.`);
@@ -342,7 +359,11 @@ Quelle est la valeur de $u_{${j}}$ ?`,
           const sq = bin.length - 1, pr = [...bin].filter((c) => c === '1').length - 1, v = sq + pr;
           return ask(id, t, 'Coût d\'une exponentiation rapide', 'Estimer le coût d\'un algorithme',
             r`On calcule $x^{${n}}$ par l'algorithme récursif $x^{2k} = (x^k)^2$, $x^{2k+1} = x \cdot (x^k)^2$, arrêté à $x^1 = x$. Combien de multiplications effectue-t-on, élévations au carré comprises ?`,
-            $(v), [$(sq), $(v + 1), $(v + 2), $(n - 1), $(2 * sq)],
+            $(v), [[$(sq), r`Vous avez compté les élévations au carré seules. Que se passe-t-il quand l'exposant est impair ?`],
+              [$(n - 1), r`C'est le coût de la méthode naïve, qui multiplie par $x$ à chaque étape.`],
+              [$(2 * sq), r`C'est le maximum pour un exposant de cette taille, atteint quand tous les chiffres en base $2$ sont des $1$. Est-ce le cas ?`],
+              [$(v + 1), r`Vous avez compté une opération pour le premier chiffre en base $2$ : or l'algorithme s'arrête à $x^1 = x$, sans calcul.`],
+              [$(v + 2), r`Vous avez compté un carré et un produit pour le premier chiffre en base $2$ : or l'algorithme s'arrête à $x^1 = x$, sans calcul.`]],
             r`Écrivez $${n}$ en base $2$.`,
             r`$${n}$ s'écrit $${bin}$ en base $2$. Chaque chiffre après le premier coûte une élévation au carré, et chaque $1$ après le premier coûte un produit de plus.`,
             r`$${n}$ s'écrit $${bin}$ en base $2$ : $${sq}$ élévations au carré et $${pr}$ ${pr > 1 ? 'multiplications' : 'multiplication'} par $x$, soit $${v}$ au total, au lieu de $${n - 1}$ par la méthode naïve.`, v);
@@ -351,9 +372,11 @@ Quelle est la valeur de $u_{${j}}$ ?`,
           let n, b;
           do { n = R(20, 120); b = R(5, n - 3); } while (U.gcd(n, b) !== 1);
           const e = euclid(b, n);
+          const essai = (x) => [$(x), r`Contrôlez par une multiplication : $${b} \times ${x} = ${b * x}$, dont le reste modulo $${n}$ est $${(b * x) % n}$.`];
           return ask(id, t, 'Inverse par Euclide étendu', 'Calculer dans les entiers modulaires',
             r`Quel est l'inverse de $${b}$ modulo $${n}$ ? Donnez l'entier compris entre $0$ et $${n - 1}$.`,
-            $(e.inverse), [$(n - e.inverse), $(mod(e.inverse + 2, n)), $(n - b), $(mod(e.inverse - 1, n))],
+            $(e.inverse), [[$(n - e.inverse), r`Reprenez le signe du coefficient de $${b}$ dans la relation de Bézout : votre nombre est l'inverse de $-${b}$.`],
+              essai(mod(e.inverse + 2, n)), [$(n - b), r`C'est l'opposé de $${b}$ modulo $${n}$ : le produit par l'inverse doit être congru à $1$.`], essai(mod(e.inverse - 1, n))],
             r`Appliquez l'algorithme d'Euclide étendu à $${n}$ et $${b}$, en ne gardant que le coefficient de $${b}$.`,
             r`Partez des couples $(${n} ; 0)$ et $(${b} ; 1)$, et conservez la propriété « reste $\equiv ${b} \times$ coefficient modulo $${n}$ ».`,
             r`Couples (reste ; coefficient de $${b}$) : $${euclidTex(e).replace(/\), \(/g, ')$, $(')}$. Le dernier donne $${b} \times ${U.paren(e.v)} \equiv 1 \pmod{${n}}$, donc l'inverse est $${e.inverse}$. Contrôle : $${b} \times ${e.inverse} = ${b * e.inverse} = ${(b * e.inverse - 1) / n} \times ${n} + 1$.`, e.inverse);
@@ -368,7 +391,7 @@ Quelle est la valeur de $u_{${j}}$ ?`,
           const s = pos.toString(2).padStart(3, '0');
           return ask(id, t, 'Localiser une erreur de transmission', 'Étudier un code correcteur linéaire',
             r`On utilise le code de Hamming binaire de longueur $7$ de matrice de contrôle $H = ${mat([[0, 0, 0, 1, 1, 1, 1], [0, 1, 1, 0, 0, 1, 1], [1, 0, 1, 0, 1, 0, 1]])}$. On reçoit le mot $${y.join('')}$, avec au plus une erreur. À quelle position (de $1$ à $7$, à partir de la gauche) l'erreur se trouve-t-elle ?`,
-            $(pos), [1, 2, 3, 4, 5, 6, 7].filter((i) => i !== pos).map((i) => $(i)),
+            $(pos), [1, 2, 3, 4, 5, 6, 7].filter((i) => i !== pos).map((i) => [$(i), r`Une erreur en position $${i}$ donnerait le syndrome $(${i.toString(2).padStart(3, '0').split('').join(' ; ')})$, qui est la colonne $${i}$ de $H$. Calculez $Hy^{\mathsf T}$ modulo $2$.`]),
             r`Calculez le syndrome $Hy^{\mathsf T}$ dans $\mathbb{F}_2$.`,
             r`Pour une seule erreur, le syndrome est la colonne de $H$ à la position fautive ; cette colonne est l'écriture binaire de la position.`,
             r`Le syndrome est $(${s.split('').join(' ; ')})$. C'est la colonne $${pos}$ de $H$ ($${s}$ est l'écriture de $${pos}$ en base $2$) : l'erreur est en position $${pos}$.`, pos);
@@ -413,9 +436,12 @@ Quelle est la valeur de $u_{${j}}$ ?`,
           const x = mod(w ** k, p);
           let v = 0;
           [...a].reverse().forEach((c) => { v = mod(v * x + c, p); });
+          const val = (l, m) => mod(l.reduce((z, c, i) => z + c * mod(w ** (m * i), p), 0), p);
           return ask(id, t, 'Transformée de Fourier dans un corps premier', 'Calculer une transformée de Fourier discrète',
             r`Dans $\mathbb{F}_{${p}}$, l'élément $\omega = ${w}$ est d'ordre $4$. Soit $a = (${a.join(' ; ')})$ et $\widehat a_k = \sum_{j=0}^3a_j\omega^{jk}$. Calculez $\widehat a_{${k}}$ (entier entre $0$ et $${p - 1}$).`,
-            $(v), [$(mod(v + 1, p)), $(mod(-v, p)), $(mod(sum(a), p)), $(mod(v + 3, p))],
+            $(v), [[$(mod(sum(a), p)), r`C'est la somme des coefficients, donc $\widehat a_0$. Les puissances de $\omega^{${k}}$ ne sont pas toutes égales à $1$.`],
+              ...[1, 2, 3].filter((m) => m !== k).map((m) => [$(val(a, m)), m + k === 4 ? r`C'est $\widehat a_{${m}}$ : vous avez utilisé l'inverse de $\omega^{${k}}$, comme dans la transformée inverse.` : r`C'est $\widehat a_{${m}}$ : l'indice demandé est $${k}$, il faut donc les puissances de $\omega^{${k}}$.`]),
+              [$(val([...a].reverse(), k)), r`Vous avez pris les coefficients dans l'ordre inverse : $a_0$ est le premier de la liste, et il est multiplié par $1$.`]],
             r`$\widehat a_{${k}}$ est la valeur d'un polynôme en un point : lequel ?`,
             r`Il s'agit de $A(\omega^{${k}})$, avec $A = ${U.poly(a.map((c, i) => [c, i === 0 ? '' : i === 1 ? 'X' : `X^${i}`]))}$ et $\omega^{${k}} = ${x}$. Utilisez le schéma de Horner.`,
             r`$\omega^{${k}} = ${x}$ dans $\mathbb{F}_{${p}}$, de puissances $1, ${x}, ${mod(x * x, p)}, ${mod(x ** 3, p)}$. Donc $\widehat a_{${k}} = ${a.map((c, i) => r`${c} \times ${mod(x ** i, p)}`).join(' + ')} = ${sum(a.map((c, i) => c * mod(x ** i, p)))} \equiv ${v} \pmod{${p}}$.`, v);

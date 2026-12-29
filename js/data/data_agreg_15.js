@@ -902,6 +902,29 @@ Si $\lambda_0 = \lambda_{\max}(A_0)$ est simple, alors $\lambda_0 - \mu_j > 0$ p
   ];
 
   (window.MATHS_COURSES = window.MATHS_COURSES || {})[id] = COURSE;
+  // ----- Explication de chaque choix faux, dans l'ordre des options (la première est la bonne) -----
+  const POURQUOI = {
+    2: [
+      r`Si $f$ était différentiable en ce point, sa dérivée selon $v$ dépendrait linéairement de $v$. Comparez les vecteurs $(1, 0)$, $(0, 1)$ et $(1, 1)$.`,
+      r`Comme $\frac{y^2}{x^2 + y^2} \leq 1$, on a $|f(x, y)| \leq |x|$ : que peut-on en déduire en $(0, 0)$ ?`,
+      r`Une fonction de classe $\mathcal{C}^1$ est différentiable : ici, la dérivée selon $v$ dépend-elle linéairement de $v$ ?`
+    ],
+    6: [
+      r`En ce point, $\frac{\partial F}{\partial y} = x + 2y$ vaut $3$ : que dit alors le théorème des fonctions implicites ?`,
+      r`En ce point, $\frac{\partial F}{\partial y} = x + 2y$ vaut $-3$ : que dit alors le théorème des fonctions implicites ?`,
+      r`En ce point, $\frac{\partial F}{\partial y} = x + 2y$ vaut $\sqrt 3$ : que dit alors le théorème des fonctions implicites ?`
+    ],
+    9: [
+      r`La différentielle est $H \mapsto MH + HM$. Ici, les valeurs propres de $M$ sont $1$ et $-1$ : que vaut leur somme ?`,
+      r`La différentielle est $H \mapsto MH + HM$. Ici, les valeurs propres complexes de $M$ sont $i$ et $-i$ : que vaut leur somme ?`,
+      r`La différentielle est $H \mapsto MH + HM$. Ici, $M^2 = 0$ : quelle est l'image de $H = M$ ?`
+    ]
+  };
+  EXERCISES.forEach((e) => {
+    const m = POURQUOI[+e.id.slice(id.length + 1)];
+    if (m) e.explanations = ['', ...m];
+  });
+
   (window.MATHS_EXERCISES = window.MATHS_EXERCISES || {})[id] = EXERCISES;
   (window.MATHS_DS_BANK = window.MATHS_DS_BANK || {})[id] = DS;
 })();

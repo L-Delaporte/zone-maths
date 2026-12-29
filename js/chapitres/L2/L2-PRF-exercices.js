@@ -55,7 +55,7 @@ return this._L23_mcq('L2-PRF', 1, 'Cauchy-Schwarz : maximum d\'une forme linéai
 'Appliquer l\'inégalité de Cauchy-Schwarz et son cas d\'égalité',
 `On munit $\\mathbb{R}^{${vars.length}}$ du produit scalaire canonique. Déterminer le maximum de $f(${args}) = ${this._L23_lin(u, vars)}$ sur ${three ? 'la sphère' : 'le cercle'} d'équation $${sph} = ${r * r}$.`,
 `$\\max f = ${N * r}$`,
-[N, r * sumAbs, N * N * r, N * r * r, sumAbs].map((x) => `$\\max f = ${x}$`),
+[[N, 'C\'est la norme du vecteur des coefficients : le rayon intervient aussi dans l\'inégalité de Cauchy-Schwarz.'], [r * sumAbs, 'Chaque terme est majoré séparément, mais ces majorants ne sont pas tous atteints en un même point.'], [N * N * r, 'Le carré de la norme du vecteur des coefficients a été utilisé, au lieu de la norme elle-même.'], [N * r * r, 'Le second membre de l\'équation est le carré du rayon : c\'est le rayon qui intervient.'], [sumAbs, 'C\'est la somme des valeurs absolues des coefficients : il faut utiliser la norme euclidienne de ce vecteur.'], [r * Math.max(...u.map(Math.abs)), 'C\'est la plus grande valeur de $f$ aux points situés sur les axes : un autre point donne davantage.']].map(([x, m]) => [`$\\max f = ${x}$`, m]),
 'Écris $f(X) = \\langle u, X \\rangle$ et utilise $|\\langle u, X \\rangle| \\leq \\|u\\| \\, \\|X\\|$.',
 'Le cas d\'égalité de Cauchy-Schwarz est atteint pour $X$ colinéaire à $u$ et de même sens.',
 `Avec $u = ${this._L23_tup(u)}$, $\\|u\\| = \\sqrt{${u.map((x) => x * x).join(' + ')}} = ${N}$ et $\\|X\\| = ${r}$. Cauchy-Schwarz donne $f(X) \\leq ${N} \\times ${r} = ${N * r}$, avec égalité pour $X = ${this.frac(r, N)} \\, u$, point de la sphère. Donc $\\max f = ${N * r}$.`,
@@ -99,7 +99,7 @@ return this._L23_mcq('L2-PRF', 2, 'Théorème spectral : extremum d\'une forme q
 'Relier les extremums d\'une forme quadratique sur la sphère aux valeurs propres',
 `Déterminer le ${w} de $q(x, y) = ${this._PRF_qf(a, b, d)}$ sur le cercle unité $x^2 + y^2 = 1$.`,
 `$\\${isMax ? 'max' : 'min'} q = ${ans}$`,
-[isMax ? l1 : l2, isMax ? Math.max(a, d) : Math.min(a, d), a + d, isMax ? l2 + Math.abs(b) : l1 - Math.abs(b), -ans].map((x) => `$\\${isMax ? 'max' : 'min'} q = ${x}$`),
+[[isMax ? l1 : l2, 'C\'est bien une valeur propre de la matrice de $q$, mais elle donne l\'autre extremum de $q$ sur le cercle.'], [isMax ? Math.max(a, d) : Math.min(a, d), 'C\'est la valeur de $q$ en un vecteur de la base canonique : à cause du terme en $xy$, l\'extremum est atteint ailleurs.'], [a + d, 'C\'est la trace de la matrice de $q$, c\'est-à-dire la somme de ses deux valeurs propres.'], [isMax ? l2 + Math.abs(b) : l1 - Math.abs(b), 'Cette valeur n\'est jamais atteinte sur le cercle : elle n\'est pas une valeur propre de la matrice de $q$.'], [-ans, 'Erreur de signe : les valeurs propres sont les racines de $X^2 - \\mathrm{Tr}(A) X + \\det(A)$, où $A$ est la matrice de $q$.']].map(([x, m]) => [`$\\${isMax ? 'max' : 'min'} q = ${x}$`, m]),
 'Écris $q(X) = {}^{t}X A X$ avec $A$ symétrique, puis diagonalise $A$ en base orthonormée.',
 'Dans une base orthonormée de vecteurs propres, $q = \\lambda_1 X_1^2 + \\lambda_2 X_2^2$ avec $X_1^2 + X_2^2 = 1$.',
 `La matrice de $q$ est $A = ${this._L2_pm([[a, b], [b, d]])}$, de valeurs propres $${l1}$ et $${l2}$ ($\\mathrm{Tr} = ${a + d}$, $\\det = ${a * d - b * b}$). En base orthonormée propre, $q = ${this.poly([[l1, 'X_1^2'], [l2, 'X_2^2']])}$ avec $X_1^2 + X_2^2 = 1$ : $q$ varie entre $${l1}$ et $${l2}$, valeurs atteintes en des vecteurs propres unitaires. Le ${w} vaut $${ans}$.`,
@@ -148,7 +148,7 @@ return this._L23_mcq('L2-PRF', tier, n === 1 ? 'Dérivation sous le signe intég
 'Justifier et appliquer la dérivation sous le signe intégrale',
 `On pose, pour $x \\in \\mathbb{R}$, $F(x) = ${F}$. Après avoir justifié que $F$ est de classe $\\mathcal{C}^{${n === 1 ? 1 : '\\infty'}}$, calculer $${der}$.`,
 lab(this.frac(ansN, ansD)),
-[this.frac(ansN, k + n), this.frac(ansN, k + 1), this.frac(1, ansD), this.frac(fact * ansN, ansD), this.frac(a ** (n - 1) || 1, ansD), this.frac(-ansN, ansD)].map(lab),
+[[this.frac(ansN, k + n), n === 1 ? 'Deux points à contrôler : la dérivation par rapport à $x$ fait sortir un facteur $t$, et une primitive de $t^m$ est $\\frac{t^{m+1}}{m+1}$.' : 'La fonction à intégrer est juste. Contrôler la primitive : celle de $t^m$ est $\\frac{t^{m+1}}{m+1}$.'], [this.frac(ansN, k + 1), `Dériver $e^{${this.coefStr(a, 'xt')}}$ par rapport à $x$ fait aussi sortir un facteur $t$ : il change l'exposant à intégrer.`], [this.frac(1, ansD), `Dériver $e^{${this.coefStr(a, 'xt')}}$ par rapport à $x$ fait sortir $${this.coefStr(a, 't')}$, et pas seulement $t$.`], [this.frac(fact * ansN, ansD), 'Aucune factorielle n\'apparaît ici : elle interviendrait dans un développement en série, pas dans les dérivées successives.'], [this.frac(a ** (n - 1) || 1, ansD), `Une dérivation a été oubliée dans la puissance du coefficient : chaque dérivation par rapport à $x$ fait sortir $${this.coefStr(a, 't')}$.`], [this.frac(-ansN, ansD), 'La valeur est bonne au signe près : reprendre le facteur que chaque dérivation par rapport à $x$ fait sortir.']].map(([x, m]) => [lab(x), m]),
 'Sur $[-M ; M]$, la dérivée partielle par rapport à $x$ est dominée par une constante (intégrable sur $[0 ; 1]$).',
 `Dérive sous l'intégrale${n === 1 ? '' : ` $${n}$ fois`} : chaque dérivation en $x$ fait apparaître un facteur $${this.coefStr(a, 't')}$.`,
 `Pour $|x| \\leq M$ et $t \\in [0 ; 1]$, $\\left|\\frac{\\partial^{j}}{\\partial x^{j}} \\left(${tk === '1' ? '' : tk}e^{${this.coefStr(a, 'xt')}}\\right)\\right| \\leq ${Math.abs(a) === 1 ? '' : Math.abs(a) + '^j '}e^{${Math.abs(a) === 1 ? '' : Math.abs(a)}M}$ : la domination est uniforme, donc on peut dériver sous l'intégrale. $${der} = \\int_0^1 ${a ** n === 1 ? '' : a ** n === -1 ? '-' : a ** n + ' '}${this.pow('t', k + n)} \\, dt = ${this.frac(ansN, ansD)}$.`,
@@ -292,6 +292,15 @@ propositions: melange(o.vrai).slice(0, k).concat(melange(o.faux).slice(0, 4 - k)
 });
 };
 const preuve = (titre, sujet, etapes, retenir, indice) => G._orderQuestion({ titre: 'Ordonner une preuve : ' + titre, sujet, etapes, retenir, indice, competence: 'Organiser une démonstration' });
+const manque = (banque, indice, indice2) => {
+const b = pick(banque);
+return qcm({
+title: 'Hypothèse manquante', skill: 'Repérer l\'hypothèse dont dépend un théorème',
+statement: `**On sait :** ${b.s}\n\n**On voudrait conclure :** ${b.c}\n\nIl manque une hypothèse. **Laquelle permet de conclure ?**`,
+options: b.h, explanations: b.f && ['', ...b.f], hint1: indice, hint2: b.i || indice2, solution: `L'hypothèse à ajouter est : ${b.h[0]}\n\n${b.p}`
+});
+};
+const grand = (A) => Math.max(...A.flat().map(Math.abs));
 const INK = 'var(--text-main, #0f172a)', SOFT = 'var(--text-muted, #64748b)', BLUE = 'var(--fig-bleu, #2563eb)', RED = 'var(--fig-rouge, #dc2626)', GREEN = 'var(--fig-vert, #15803d)';
 const R2 = (v) => Math.round(v * 100) / 100;
 const T = (x, y, s, o = {}) => `<text x="${R2(x)}" y="${R2(y)}" text-anchor="${o.a || 'middle'}" font-family="system-ui, sans-serif" font-size="${o.s || 14}" font-weight="${o.w || 700}" fill="${o.c || INK}">${s}</text>`;
@@ -427,27 +436,69 @@ solution: `L'hypothèse sert à l'étape $${n}$ :\n\n« ${P.e[n - 1]} »\n\n${p}
 });
 };
 const PHRASES = [
-['cs', 5, [r`Un trinôme qui ne change pas de signe a un discriminant positif ou nul : $4\langle x, y \rangle^2 - 4\|x\|^2\|y\|^2 \ge 0$.`, r`Un trinôme positif a deux racines réelles distinctes, donc $4\langle x, y \rangle^2 - 4\|x\|^2\|y\|^2 > 0$.`, r`Un trinôme positif a un discriminant nul : $4\langle x, y \rangle^2 = 4\|x\|^2\|y\|^2$.`], r`Si le discriminant était strictement positif, le trinôme aurait deux racines et prendrait des valeurs négatives entre elles. Il peut être nul, mais ce n'est pas toujours le cas.`],
-['cs', 3, [r`Comme $\|y\|^2 \neq 0$, cette expression développée est un trinôme du second degré en $t$.`, r`Comme $\langle x, y \rangle \neq 0$, cette expression développée est un trinôme du second degré en $t$.`, r`Pour tout vecteur $x$, cette expression développée est un trinôme du second degré en $t$.`], r`Le coefficient de $t^2$ est $\|x\|^2$ : c'est lui qui doit être non nul, et il l'est car $x \neq 0_E$.`],
-['proj', 3, [r`Le second vecteur de cette somme est dans $F^{\perp}$, car $p(x)$ et $y$ y sont. Il est donc orthogonal à $z$.`, r`Le second vecteur de cette somme est nul, car $p(x)$ et $y$ sont dans $F$. Il est donc orthogonal à $z$.`, r`Le second vecteur de cette somme est colinéaire à $z$, car $p(x)$ et $y$ sont dans $F$.`], r`$F$ est un sous-espace : la différence de deux de ses vecteurs est dans $F$. Et $z \in F^{\perp}$.`],
-['proj', 1, [r`On pose $z = x - p(x)$. Par définition du projeté orthogonal, $z \in F$.`, r`On pose $z = x - p(x)$. Par définition du projeté orthogonal, $z$ est de norme $1$.`, r`On pose $z = x - p(x)$. Par définition du projeté orthogonal, $z$ est colinéaire à $p(x)$.`], r`$p(x)$ est dans $F$, et c'est la différence $x - p(x)$ qui est orthogonale à $F$.`],
-['reel', 2, [r`Pour obtenir une seconde expression de $s$, on conjugue $AX = \lambda X$. Comme $A$ est réelle, $A\overline{X} = \lambda\overline{X}$.`, r`Pour obtenir une seconde expression de $s$, on conjugue $AX = \lambda X$. Comme $A$ est réelle, $AX = \overline{\lambda}X$.`, r`Pour obtenir une seconde expression de $s$, on conjugue $AX = \lambda X$. Comme $X$ est réel, $AX = \overline{\lambda}X$.`], r`On conjugue chaque facteur : $\overline{A} = A$, mais $X$ et $\lambda$ sont complexes et deviennent $\overline{X}$ et $\overline{\lambda}$.`],
-['reel', 6, [r`Comme $X \neq 0$, le facteur $\,{}^t\overline{X}X = \sum x_i^2$ est non nul : $\lambda = \overline{\lambda}$, donc $\lambda$ est réel.`, r`Comme $X \neq 0$, le facteur $\,{}^t\overline{X}X = \sum |x_i|^2$ est strictement positif : $\lambda = 0$, donc $\lambda$ est réel.`, r`Comme $\lambda \neq \overline{\lambda}$, le facteur $\,{}^t\overline{X}X$ est nul : $X = 0$, donc $\lambda$ est réel.`], r`Avec des modules, la somme est strictement positive. La somme des $x_i^2$, sans modules, peut être nulle : c'est le cas pour $X = (1, i)$.`],
-['rec', 3, [r`$H$ est stable par $u$. En effet, si $y \in H$, alors $u(y) = \lambda_1y$.`, r`$H$ est stable par $u$, car tout sous-espace de dimension $n - 1$ est stable par $u$.`, r`$H$ est stable par $u$. En effet, si $y \in H$, alors $\langle u(y), e_1 \rangle = \langle u(y), u(e_1) \rangle = \langle y, e_1 \rangle = 0$.`], r`On utilise que $u$ est symétrique, puis que $e_1$ est propre. Rien ne dit que $y$ est propre, ni que $u$ conserve le produit scalaire.`],
-['rec', 2, [r`On note $H$ l'orthogonal de ce vecteur $e_1$ : c'est un sous-espace de dimension $1$.`, r`On note $H$ la droite dirigée par ce vecteur $e_1$ : c'est un sous-espace de dimension $n - 1$.`, r`On note $H$ un supplémentaire quelconque de la droite dirigée par ce vecteur $e_1$.`], r`On a besoin de l'orthogonal, et non d'un supplémentaire quelconque : c'est ce qui rend $H$ stable et la base finale orthonormée.`],
-['noy', 1, [r`$P$ et $Q$ sont premiers entre eux : il existe des polynômes $U$ et $V$ tels que $UP + VQ = 0$.`, r`$P$ et $Q$ sont premiers entre eux : il existe un polynôme $U$ tel que $Q = UP$.`, r`$P$ et $Q$ sont premiers entre eux : ils n'ont pas de racine réelle.`], r`C'est la relation de Bézout. La relation $UP + VQ = 0$ existe toujours, avec $U = Q$ et $V = -P$ : elle ne donne rien.`],
-['noy', 4, [r`Le vecteur $z$ est un multiple de $x$, donc $Q(u)(z) = 0_E$. De même, $P(u)(y) = 0_E$.`, r`Les polynômes en $u$ commutent, donc $P(u)(z) = U(u)\big(P(u)(x)\big) = 0_E$. De même, $Q(u)(y) = 0_E$.`, r`Les polynômes en $u$ sont injectifs, donc $z = 0_E$ et $y = 0_E$.`], r`$Q(u)(z) = (QUP)(u)(x)$ : on regroupe $P$ et $Q$ pour utiliser $(PQ)(u)(x) = 0_E$. Rien ne dit que $P(u)(x)$ est nul.`],
-['ch', 4, [r`On remplace $X$ par $A$ dans chacune des relations obtenues : $B_{k-1} - AB_k = a_kI_n$ devient $\chi_A(A) = 0$.`, r`On multiplie chacune des relations obtenues, à gauche, par $A$ : $AB_{k-1} - A^2B_k = a_kA$.`, r`On additionne les relations obtenues sans les modifier : la somme des $a_kI_n$ est $\chi_A(A)$.`], r`On multiplie la relation de rang $k$ par $A^k$ : le second membre devient $a_kA^k$, un terme de $\chi_A(A)$, et la somme des premiers membres est télescopique. Avec le même facteur $A$ partout, la somme des seconds membres serait $(a_0 + \dots + a_n)A$.`],
-['abel', 4, [r`Comme $|z| < |z_0|$, on a $q > 1$ : la série géométrique $\sum Mq^n$, qui sert de majorant, converge.`, r`Comme $M$ est fini, la série géométrique $\sum Mq^n$, qui sert de majorant, converge, quel que soit $q$.`, r`Comme $q^n \to 0$, la série géométrique $\sum Mq^n$ converge : un terme général qui tend vers $0$ suffit toujours.`], r`Une série géométrique de raison $q \ge 0$ converge si et seulement si $q < 1$. Un terme général qui tend vers $0$ ne suffit pas en général.`],
-['abel', 3, [r`Dans ce produit, on majore le second facteur : $|a_nz^n| \le M$.`, r`Dans ce produit, on majore le premier facteur : $|a_nz^n| \le Mq$.`, r`Dans ce produit, le premier facteur tend vers $0$ : $|a_nz^n| \le q^n$.`], r`On garde le facteur $q^n$ : la majoration par $M$ seule est vraie, mais $\sum M$ diverge. Et rien ne dit que $a_nz_0^n$ tend vers $0$.`],
-['der', 4, [r`En plus de cette convergence simple, il faut une domination. L'égalité $g_n(t) = \dfrac{\partial f}{\partial x}(x, t)$ donne $|g_n(t)| \le \psi(t)$.`, r`En plus de cette convergence simple, il faut une domination. Comme $g_n(t)$ converge pour tout $t$, on a $|g_n(t)| \le 1$.`, r`Cette convergence simple suffit : on peut toujours échanger une limite simple et une intégrale.`], r`$g_n(t)$ n'est pas égal à la dérivée partielle en $x$, il tend seulement vers elle. C'est l'inégalité des accroissements finis qui donne la majoration.`]
+['cs', 5, [r`Un trinôme qui ne change pas de signe a un discriminant positif ou nul : $4\langle x, y \rangle^2 - 4\|x\|^2\|y\|^2 \ge 0$.`, r`Un trinôme positif a deux racines réelles distinctes, donc $4\langle x, y \rangle^2 - 4\|x\|^2\|y\|^2 > 0$.`, r`Un trinôme positif a un discriminant nul : $4\langle x, y \rangle^2 = 4\|x\|^2\|y\|^2$.`], r`Si le discriminant était strictement positif, le trinôme aurait deux racines et prendrait des valeurs négatives entre elles. Il peut être nul, mais ce n'est pas toujours le cas.`,
+[r`Prends $t^2 + 1$ : il est toujours positif, et son discriminant vaut $-4$. Quel est donc le signe à écrire ?`,
+r`Un trinôme qui a deux racines distinctes change de signe entre elles : ce n'est pas le cas de $P$.`,
+r`Le discriminant peut être nul, mais il ne l'est pas toujours : $t^2 + 1$ est positif et son discriminant vaut $-4$.`]],
+['cs', 3, [r`Comme $\|y\|^2 \neq 0$, cette expression développée est un trinôme du second degré en $t$.`, r`Comme $\langle x, y \rangle \neq 0$, cette expression développée est un trinôme du second degré en $t$.`, r`Pour tout vecteur $x$, cette expression développée est un trinôme du second degré en $t$.`], r`Le coefficient de $t^2$ est $\|x\|^2$ : c'est lui qui doit être non nul, et il l'est car $x \neq 0_E$.`,
+[r`Quel est le coefficient de $t^2$ dans l'expression développée ? Ce n'est pas $\|y\|^2$.`,
+r`$\langle x, y \rangle$ est dans le coefficient de $t$, pas dans celui de $t^2$ : ce n'est pas lui qui donne le degré.`,
+r`Pour $x = 0_E$, le terme en $t^2$ disparaît : il faut une hypothèse sur $x$.`]],
+['proj', 3, [r`Le second vecteur de cette somme est dans $F^{\perp}$, car $p(x)$ et $y$ y sont. Il est donc orthogonal à $z$.`, r`Le second vecteur de cette somme est nul, car $p(x)$ et $y$ sont dans $F$. Il est donc orthogonal à $z$.`, r`Le second vecteur de cette somme est colinéaire à $z$, car $p(x)$ et $y$ sont dans $F$.`], r`$F$ est un sous-espace : la différence de deux de ses vecteurs est dans $F$. Et $z \in F^{\perp}$.`,
+[r`$p(x)$ et $y$ sont deux vecteurs de $F$, pas de $F^{\perp}$. Où est alors leur différence ?`,
+r`Deux vecteurs de $F$ ne sont pas toujours égaux : $p(x) - y$ n'est nul que si $y = p(x)$.`,
+r`Si ce vecteur était colinéaire à $z$, il ne lui serait pas orthogonal en général. Or l'étape suivante utilise le théorème de Pythagore.`]],
+['proj', 1, [r`On pose $z = x - p(x)$. Par définition du projeté orthogonal, $z \in F$.`, r`On pose $z = x - p(x)$. Par définition du projeté orthogonal, $z$ est de norme $1$.`, r`On pose $z = x - p(x)$. Par définition du projeté orthogonal, $z$ est colinéaire à $p(x)$.`], r`$p(x)$ est dans $F$, et c'est la différence $x - p(x)$ qui est orthogonale à $F$.`,
+[r`C'est $p(x)$ qui est dans $F$. La différence $x - p(x)$ est nulle ou en dehors de $F$.`,
+r`Rien n'impose la longueur de $x - p(x)$ : elle est égale à la distance de $x$ à $F$.`,
+r`Fais un dessin dans le plan, avec une droite $F$ : quelle est la direction de $x - p(x)$ par rapport à $p(x)$ ?`]],
+['reel', 2, [r`Pour obtenir une seconde expression de $s$, on conjugue $AX = \lambda X$. Comme $A$ est réelle, $A\overline{X} = \lambda\overline{X}$.`, r`Pour obtenir une seconde expression de $s$, on conjugue $AX = \lambda X$. Comme $A$ est réelle, $AX = \overline{\lambda}X$.`, r`Pour obtenir une seconde expression de $s$, on conjugue $AX = \lambda X$. Comme $X$ est réel, $AX = \overline{\lambda}X$.`], r`On conjugue chaque facteur : $\overline{A} = A$, mais $X$ et $\lambda$ sont complexes et deviennent $\overline{X}$ et $\overline{\lambda}$.`,
+[r`On conjugue tous les facteurs : que devient $\lambda$, qui est un nombre complexe ?`,
+r`On conjugue tous les facteurs : que devient $X$, dont les coordonnées sont complexes ?`,
+r`$X$ est un vecteur de $\mathbb{C}^n$ : l'énoncé ne dit pas que ses coordonnées sont réelles.`]],
+['reel', 6, [r`Comme $X \neq 0$, le facteur $\,{}^t\overline{X}X = \sum x_i^2$ est non nul : $\lambda = \overline{\lambda}$, donc $\lambda$ est réel.`, r`Comme $X \neq 0$, le facteur $\,{}^t\overline{X}X = \sum |x_i|^2$ est strictement positif : $\lambda = 0$, donc $\lambda$ est réel.`, r`Comme $\lambda \neq \overline{\lambda}$, le facteur $\,{}^t\overline{X}X$ est nul : $X = 0$, donc $\lambda$ est réel.`], r`Avec des modules, la somme est strictement positive. La somme des $x_i^2$, sans modules, peut être nulle : c'est le cas pour $X = (1, i)$.`,
+[r`Une somme de carrés de nombres complexes peut être nulle : c'est le cas pour $X = (1, i)$.`,
+r`Le facteur non nul est $\,{}^t\overline{X}X$. L'égalité $(\lambda - \overline{\lambda})\,{}^t\overline{X}X = 0$ ne dit pas que $\lambda$ est nul.`,
+r`Cette phrase contredit l'énoncé : $X$ n'est pas nul. Lequel des deux facteurs du produit est donc nul ?`]],
+['rec', 3, [r`$H$ est stable par $u$. En effet, si $y \in H$, alors $u(y) = \lambda_1y$.`, r`$H$ est stable par $u$, car tout sous-espace de dimension $n - 1$ est stable par $u$.`, r`$H$ est stable par $u$. En effet, si $y \in H$, alors $\langle u(y), e_1 \rangle = \langle u(y), u(e_1) \rangle = \langle y, e_1 \rangle = 0$.`], r`On utilise que $u$ est symétrique, puis que $e_1$ est propre. Rien ne dit que $y$ est propre, ni que $u$ conserve le produit scalaire.`,
+[r`$y$ est un vecteur quelconque de $H$ : rien ne dit qu'il est un vecteur propre.`,
+r`C'est faux dès le plan : si $u$ a pour matrice $\begin{pmatrix} 1 & 0 \\ 0 & 2 \end{pmatrix}$, la droite dirigée par $(1, 1)$ n'est pas stable, car $u(1, 1) = (1, 2)$.`,
+r`$\langle u(y), u(e_1) \rangle = \langle y, e_1 \rangle$ est vrai pour une isométrie. Ici, $u$ est symétrique : quelle égalité a-t-on ?`]],
+['rec', 2, [r`On note $H$ l'orthogonal de ce vecteur $e_1$ : c'est un sous-espace de dimension $1$.`, r`On note $H$ la droite dirigée par ce vecteur $e_1$ : c'est un sous-espace de dimension $n - 1$.`, r`On note $H$ un supplémentaire quelconque de la droite dirigée par ce vecteur $e_1$.`], r`On a besoin de l'orthogonal, et non d'un supplémentaire quelconque : c'est ce qui rend $H$ stable et la base finale orthonormée.`,
+[r`Les vecteurs orthogonaux à un vecteur non nul vérifient une seule équation : combien de dimensions perd-on ?`,
+r`Une droite est de dimension $1$, pas $n - 1$ en général. Il faut un sous-espace où il reste $n - 1$ vecteurs à trouver.`,
+r`Un supplémentaire quelconque n'est pas toujours stable par $u$, et la base obtenue ne serait pas orthonormée.`]],
+['noy', 1, [r`$P$ et $Q$ sont premiers entre eux : il existe des polynômes $U$ et $V$ tels que $UP + VQ = 0$.`, r`$P$ et $Q$ sont premiers entre eux : il existe un polynôme $U$ tel que $Q = UP$.`, r`$P$ et $Q$ sont premiers entre eux : ils n'ont pas de racine réelle.`], r`C'est la relation de Bézout. La relation $UP + VQ = 0$ existe toujours, avec $U = Q$ et $V = -P$ : elle ne donne rien.`,
+[r`Cette relation est toujours possible, avec $U = Q$ et $V = -P$ : elle n'apporte rien. Que faut-il au second membre pour retrouver $x$ ?`,
+r`Cela voudrait dire que $P$ divise $Q$ : pour des polynômes premiers entre eux, c'est le contraire, sauf si $P$ est constant.`,
+r`$X$ et $X - 1$ sont premiers entre eux et ont pourtant des racines réelles : ils n'ont pas de racine commune.`]],
+['noy', 4, [r`Le vecteur $z$ est un multiple de $x$, donc $Q(u)(z) = 0_E$. De même, $P(u)(y) = 0_E$.`, r`Les polynômes en $u$ commutent, donc $P(u)(z) = U(u)\big(P(u)(x)\big) = 0_E$. De même, $Q(u)(y) = 0_E$.`, r`Les polynômes en $u$ sont injectifs, donc $z = 0_E$ et $y = 0_E$.`], r`$Q(u)(z) = (QUP)(u)(x)$ : on regroupe $P$ et $Q$ pour utiliser $(PQ)(u)(x) = 0_E$. Rien ne dit que $P(u)(x)$ est nul.`,
+[r`$z = (UP)(u)(x)$ n'est pas en général un multiple de $x$. Et même si c'était le cas, $Q(u)(x)$ n'est pas forcément nul.`,
+r`L'énoncé donne $(PQ)(u)(x) = 0_E$, pas $P(u)(x) = 0_E$. Quel polynôme faut-il appliquer à $z$ pour faire apparaître $PQ$ ?`,
+r`Un polynôme en $u$ n'est pas toujours injectif : son noyau est justement ce que l'on étudie.`]],
+['ch', 4, [r`On remplace $X$ par $A$ dans chacune des relations obtenues : $B_{k-1} - AB_k = a_kI_n$ devient $\chi_A(A) = 0$.`, r`On multiplie chacune des relations obtenues, à gauche, par $A$ : $AB_{k-1} - A^2B_k = a_kA$.`, r`On additionne les relations obtenues sans les modifier : la somme des $a_kI_n$ est $\chi_A(A)$.`], r`On multiplie la relation de rang $k$ par $A^k$ : le second membre devient $a_kA^k$, un terme de $\chi_A(A)$, et la somme des premiers membres est télescopique. Avec le même facteur $A$ partout, la somme des seconds membres serait $(a_0 + \dots + a_n)A$.`,
+[r`$X$ n'est plus dans ces relations, qui sont des égalités entre matrices constantes : il n'y a plus rien à remplacer.`,
+r`Avec le même facteur $A$ partout, la somme des seconds membres serait $(a_0 + \dots + a_n)A$. Que faut-il pour faire apparaître $a_kA^k$ ?`,
+r`La somme des $a_kI_n$ est $\chi_A(1)I_n$, et non $\chi_A(A)$ : il manque les puissances de $A$.`]],
+['abel', 4, [r`Comme $|z| < |z_0|$, on a $q > 1$ : la série géométrique $\sum Mq^n$, qui sert de majorant, converge.`, r`Comme $M$ est fini, la série géométrique $\sum Mq^n$, qui sert de majorant, converge, quel que soit $q$.`, r`Comme $q^n \to 0$, la série géométrique $\sum Mq^n$ converge : un terme général qui tend vers $0$ suffit toujours.`], r`Une série géométrique de raison $q \ge 0$ converge si et seulement si $q < 1$. Un terme général qui tend vers $0$ ne suffit pas en général.`,
+[r`$q$ est le quotient de $|z|$ par $|z_0|$ : est-il plus grand ou plus petit que $1$ ? Et une série géométrique de raison $q > 1$ diverge.`,
+r`Pour $q = 1$ et $M \neq 0$, la série $\sum Mq^n$ diverge : la valeur de $q$ compte.`,
+r`Un terme général qui tend vers $0$ ne suffit pas : pense à la série $\sum \frac{1}{n}$.`]],
+['abel', 3, [r`Dans ce produit, on majore le second facteur : $|a_nz^n| \le M$.`, r`Dans ce produit, on majore le premier facteur : $|a_nz^n| \le Mq$.`, r`Dans ce produit, le premier facteur tend vers $0$ : $|a_nz^n| \le q^n$.`], r`On garde le facteur $q^n$ : la majoration par $M$ seule est vraie, mais $\sum M$ diverge. Et rien ne dit que $a_nz_0^n$ tend vers $0$.`,
+[r`Cette majoration est vraie, mais on perd le facteur $q^n$ : la série $\sum M$ ne converge pas si $M \neq 0$.`,
+r`Le facteur $q^n$ dépend de $n$ : il ne devient pas $q$ quand on majore l'autre facteur.`,
+r`La suite $(a_nz_0^n)$ est bornée, mais rien ne dit qu'elle tend vers $0$, ni que son majorant est $1$.`]],
+['der', 4, [r`En plus de cette convergence simple, il faut une domination. L'égalité $g_n(t) = \dfrac{\partial f}{\partial x}(x, t)$ donne $|g_n(t)| \le \psi(t)$.`, r`En plus de cette convergence simple, il faut une domination. Comme $g_n(t)$ converge pour tout $t$, on a $|g_n(t)| \le 1$.`, r`Cette convergence simple suffit : on peut toujours échanger une limite simple et une intégrale.`], r`$g_n(t)$ n'est pas égal à la dérivée partielle en $x$, il tend seulement vers elle. C'est l'inégalité des accroissements finis qui donne la majoration.`,
+[r`$g_n(t)$ est un taux d'accroissement : il tend vers la dérivée partielle, mais il ne lui est pas égal.`,
+r`Une suite convergente est bornée, mais par un nombre qui dépend de $t$, et qui n'est pas toujours $1$.`,
+r`La convergence simple ne suffit pas : l'intégrale de $n\,\mathbf{1}_{]0 ; 1/n]}$ vaut $1$, et cette suite tend vers $0$ en tout point.`]]
 ];
 const phrasePrf = () => {
-const [id, k, faux, p] = pick(PHRASES), P = PREUVES[id];
+const [id, k, faux, p, mess] = pick(PHRASES), P = PREUVES[id];
 return qcm({
 title: 'Phrase manquante d\'une démonstration', skill: 'Compléter une démonstration',
 statement: `${P.th}\n\n${numerote(P.e.map((x, i) => (i === k - 1 ? '[phrase manquante]' : x)))}\n\n**Quelle phrase faut-il écrire à l'étape ${k} ?**`,
-options: [P.e[k - 1], ...faux],
+options: [P.e[k - 1], ...faux], explanations: ['', ...mess],
 hint1: 'Lis l\'étape qui suit : de quoi a-t-elle besoin ?', hint2: 'Élimine les phrases qui affirment quelque chose de faux ou qui utilisent une hypothèse absente de l\'énoncé.',
 solution: `La phrase manquante est :\n\n« ${P.e[k - 1]} »\n\n${p}`
 });
@@ -469,28 +520,68 @@ return G._errorQuestion({ sujet: 'une démonstration', competence: 'Contrôler c
 };
 const N0 = r`\begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}`;
 const CONTRE = [
-{ t: r`Si $P$ et $Q$ sont premiers entre eux, $\text{Ker}\,(PQ)(u) = \text{Ker}\,P(u) \oplus \text{Ker}\,Q(u)$.`, h: r`« premiers entre eux »`, o: [r`$P = Q = X$ et $u$ de matrice $${N0}$.`, r`$P = X$, $Q = X - 1$ et $u$ de matrice $${N0}$.`, r`$P = Q = X$ et $u$ de matrice $I_2$.`, r`$P = X$, $Q = X + 1$ et $u = 0$.`], p: r`Ici, $(PQ)(u) = u^2 = 0$ : son noyau est de dimension $2$. Mais $\text{Ker}\,P(u) = \text{Ker}\,Q(u)$ est une droite : la somme n'est pas directe et ne donne pas tout.
+{ t: r`Si $P$ et $Q$ sont premiers entre eux, $\text{Ker}\,(PQ)(u) = \text{Ker}\,P(u) \oplus \text{Ker}\,Q(u)$.`, h: r`« premiers entre eux »`, o: [r`$P = Q = X$ et $u$ de matrice $${N0}$.`, r`$P = X$, $Q = X - 1$ et $u$ de matrice $${N0}$.`, r`$P = Q = X$ et $u$ de matrice $I_2$.`, r`$P = X$, $Q = X + 1$ et $u = 0$.`],
+f: [
+r`$X$ et $X - 1$ sont premiers entre eux : le théorème s'applique, la conclusion est vraie.`,
+r`Avec $u = \text{Id}$, tous ces noyaux sont réduits à $\{0\}$ : l'égalité est vraie.`,
+r`$X$ et $X + 1$ sont premiers entre eux : le théorème s'applique, la conclusion est vraie.`
+], p: r`Ici, $(PQ)(u) = u^2 = 0$ : son noyau est de dimension $2$. Mais $\text{Ker}\,P(u) = \text{Ker}\,Q(u)$ est une droite : la somme n'est pas directe et ne donne pas tout.
 
 Avec $u$ de matrice $I_2$, tous les noyaux sont nuls et la formule reste vraie. Dans les deux autres réponses, $P$ et $Q$ sont premiers entre eux : le théorème s'applique.` },
-{ t: r`Toute matrice symétrique **réelle** est diagonalisable.`, h: r`« réelle »`, o: [r`$\begin{pmatrix} 1 & i \\ i & -1 \end{pmatrix}$`, r`$${N0}$`, r`$\begin{pmatrix} 1 & 2 \\ 2 & 1 \end{pmatrix}$`, r`$\begin{pmatrix} i & 0 \\ 0 & 1 \end{pmatrix}$`], p: r`Cette matrice $S$ est symétrique, et $S^2 = 0$ avec $S \neq 0$ : elle est nilpotente et non nulle, donc non diagonalisable.
+{ t: r`Toute matrice symétrique **réelle** est diagonalisable.`, h: r`« réelle »`, o: [r`$\begin{pmatrix} 1 & i \\ i & -1 \end{pmatrix}$`, r`$${N0}$`, r`$\begin{pmatrix} 1 & 2 \\ 2 & 1 \end{pmatrix}$`, r`$\begin{pmatrix} i & 0 \\ 0 & 1 \end{pmatrix}$`],
+f: [
+r`Cette matrice n'est pas symétrique : elle ne vérifie pas l'hypothèse qui reste.`,
+r`Cette matrice est réelle et symétrique : le théorème s'applique, elle est diagonalisable.`,
+r`Cette matrice est symétrique et complexe, mais elle est déjà diagonale : la conclusion est vraie.`
+], p: r`Cette matrice $S$ est symétrique, et $S^2 = 0$ avec $S \neq 0$ : elle est nilpotente et non nulle, donc non diagonalisable.
 
 La matrice $${N0}$ n'est pas symétrique : elle ne vérifie pas les autres hypothèses. $\begin{pmatrix} 1 & 2 \\ 2 & 1 \end{pmatrix}$ est réelle. $\begin{pmatrix} i & 0 \\ 0 & 1 \end{pmatrix}$ est déjà diagonale.` },
-{ t: r`Toute matrice réelle **symétrique** est diagonalisable sur $\mathbb{R}$.`, h: r`« symétrique »`, o: [r`$\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$`, r`$\begin{pmatrix} 1 & 1 \\ 1 & 1 \end{pmatrix}$`, r`$\begin{pmatrix} 1 & 1 \\ 0 & 2 \end{pmatrix}$`, r`$\begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$`], p: r`Sa seule valeur propre est $1$ et elle est différente de $I_2$ : elle n'est pas diagonalisable.
+{ t: r`Toute matrice réelle **symétrique** est diagonalisable sur $\mathbb{R}$.`, h: r`« symétrique »`, o: [r`$\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$`, r`$\begin{pmatrix} 1 & 1 \\ 1 & 1 \end{pmatrix}$`, r`$\begin{pmatrix} 1 & 1 \\ 0 & 2 \end{pmatrix}$`, r`$\begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$`],
+f: [
+r`Cette matrice est symétrique réelle : le théorème s'applique, elle est diagonalisable.`,
+r`Cette matrice n'est pas symétrique, mais elle a deux valeurs propres distinctes, $1$ et $2$ : elle est diagonalisable.`,
+r`Cette matrice est symétrique réelle, de valeurs propres $1$ et $-1$ : elle est diagonalisable.`
+], p: r`Sa seule valeur propre est $1$ et elle est différente de $I_2$ : elle n'est pas diagonalisable.
 
 $\begin{pmatrix} 1 & 1 \\ 0 & 2 \end{pmatrix}$ n'est pas symétrique non plus, mais elle a deux valeurs propres distinctes : elle est diagonalisable. Les deux autres matrices sont symétriques.` },
-{ t: r`Si $(a_nz_0^n)$ est bornée et $|z| < |z_0|$, la série $\sum a_nz^n$ converge.`, h: r`l'inégalité **stricte** (on accepte $|z| = |z_0|$)`, o: [r`$a_n = 1$, $z_0 = 1$ et $z = 1$.`, r`$a_n = \dfrac{1}{(n + 1)^2}$, $z_0 = 1$ et $z = 1$.`, r`$a_n = n$, $z_0 = 1$ et $z = 1$.`, r`$a_n = 1$, $z_0 = 1$ et $z = \dfrac{1}{2}$.`], p: r`La suite constante égale à $1$ est bornée, mais $\sum 1$ diverge.
+{ t: r`Si $(a_nz_0^n)$ est bornée et $|z| < |z_0|$, la série $\sum a_nz^n$ converge.`, h: r`l'inégalité **stricte** (on accepte $|z| = |z_0|$)`, o: [r`$a_n = 1$, $z_0 = 1$ et $z = 1$.`, r`$a_n = \dfrac{1}{(n + 1)^2}$, $z_0 = 1$ et $z = 1$.`, r`$a_n = n$, $z_0 = 1$ et $z = 1$.`, r`$a_n = 1$, $z_0 = 1$ et $z = \dfrac{1}{2}$.`],
+f: [
+r`La série $\sum \frac{1}{(n + 1)^2}$ converge : la conclusion est vraie pour cet exemple.`,
+r`La suite $(a_nz_0^n)$ est ici la suite $(n)$, qui n'est pas bornée : l'hypothèse qui reste n'est pas vérifiée.`,
+r`Ici, $|z| < |z_0|$ : toutes les hypothèses du théorème sont vraies, et la série converge.`
+], p: r`La suite constante égale à $1$ est bornée, mais $\sum 1$ diverge.
 
 Avec $\frac{1}{(n + 1)^2}$, la série converge. Avec $a_n = n$, la suite $(a_nz_0^n)$ n'est pas bornée : l'autre hypothèse n'est pas vérifiée. Avec $z = \frac{1}{2}$, le théorème s'applique.` },
-{ t: r`Pour un produit scalaire, si $|\langle x, y \rangle| = \|x\|\,\|y\|$, alors $x$ et $y$ sont colinéaires.`, h: r`« défini » (on garde une forme bilinéaire, symétrique et positive, avec $\|x\|^2 = \langle x, x \rangle$)`, o: [r`$\langle x, y \rangle = x_{1}y_{1}$ sur $\mathbb{R}^2$, avec $x = (1, 0)$ et $y = (1, 1)$.`, r`$\langle x, y \rangle = x_{1}y_{1}$ sur $\mathbb{R}^2$, avec $x = (1, 0)$ et $y = (2, 0)$.`, r`$\langle x, y \rangle = x_{1}y_{1} + x_{2}y_{2}$ sur $\mathbb{R}^2$, avec $x = (1, 0)$ et $y = (1, 1)$.`, r`$\langle x, y \rangle = x_{1}y_{1} - x_{2}y_{2}$ sur $\mathbb{R}^2$, avec $x = (1, 0)$ et $y = (0, 1)$.`], p: r`$\langle x, y \rangle = 1$ et $\|x\| = \|y\| = 1$ : il y a égalité, mais $x$ et $y$ ne sont pas colinéaires.
+{ t: r`Pour un produit scalaire, si $|\langle x, y \rangle| = \|x\|\,\|y\|$, alors $x$ et $y$ sont colinéaires.`, h: r`« défini » (on garde une forme bilinéaire, symétrique et positive, avec $\|x\|^2 = \langle x, x \rangle$)`, o: [r`$\langle x, y \rangle = x_{1}y_{1}$ sur $\mathbb{R}^2$, avec $x = (1, 0)$ et $y = (1, 1)$.`, r`$\langle x, y \rangle = x_{1}y_{1}$ sur $\mathbb{R}^2$, avec $x = (1, 0)$ et $y = (2, 0)$.`, r`$\langle x, y \rangle = x_{1}y_{1} + x_{2}y_{2}$ sur $\mathbb{R}^2$, avec $x = (1, 0)$ et $y = (1, 1)$.`, r`$\langle x, y \rangle = x_{1}y_{1} - x_{2}y_{2}$ sur $\mathbb{R}^2$, avec $x = (1, 0)$ et $y = (0, 1)$.`],
+f: [
+r`$(1, 0)$ et $(2, 0)$ sont colinéaires : la conclusion est vraie pour cet exemple.`,
+r`C'est le produit scalaire canonique, qui est défini. De plus, $\langle x, y \rangle = 1$ et $\|x\|\,\|y\| = \sqrt{2}$ : il n'y a pas égalité.`,
+r`Cette forme n'est pas positive : pour $y = (0, 1)$, $\langle y, y \rangle = -1$. L'hypothèse qui reste n'est pas vérifiée.`
+], p: r`$\langle x, y \rangle = 1$ et $\|x\| = \|y\| = 1$ : il y a égalité, mais $x$ et $y$ ne sont pas colinéaires.
 
 Avec $y = (2, 0)$, les vecteurs sont colinéaires. Avec le produit scalaire canonique, $\langle x, y \rangle = 1$ et $\|x\|\,\|y\| = \sqrt{2}$ : il n'y a pas égalité. La dernière forme n'est pas positive.` },
-{ t: r`Si $(e_1, e_2)$ est une base orthonormée de $F = \mathbb{R}^2$, alors $x = \langle x, e_1 \rangle e_1 + \langle x, e_2 \rangle e_2$ pour tout $x$.`, h: r`« orthonormée »`, o: [r`$e_1 = (1, 0)$, $e_2 = (1, 1)$ et $x = (1, 0)$.`, r`$e_1 = (0, 1)$, $e_2 = (-1, 0)$ et $x = (1, 0)$.`, r`$e_1 = \left(\frac{3}{5}, \frac{4}{5}\right)$, $e_2 = \left(-\frac{4}{5}, \frac{3}{5}\right)$ et $x = (1, 0)$.`, r`$e_1 = (1, 0)$, $e_2 = (2, 0)$ et $x = (0, 1)$.`], p: r`La formule donne $1 \times (1, 0) + 1 \times (1, 1) = (2, 1)$, et non $(1, 0)$.
+{ t: r`Si $(e_1, e_2)$ est une base orthonormée de $F = \mathbb{R}^2$, alors $x = \langle x, e_1 \rangle e_1 + \langle x, e_2 \rangle e_2$ pour tout $x$.`, h: r`« orthonormée »`, o: [r`$e_1 = (1, 0)$, $e_2 = (1, 1)$ et $x = (1, 0)$.`, r`$e_1 = (0, 1)$, $e_2 = (-1, 0)$ et $x = (1, 0)$.`, r`$e_1 = \left(\frac{3}{5}, \frac{4}{5}\right)$, $e_2 = \left(-\frac{4}{5}, \frac{3}{5}\right)$ et $x = (1, 0)$.`, r`$e_1 = (1, 0)$, $e_2 = (2, 0)$ et $x = (0, 1)$.`],
+f: [
+r`Ces deux vecteurs sont orthogonaux et de norme $1$ : la base est orthonormée, et la formule est vraie.`,
+r`Calcule les normes et le produit scalaire : cette base est orthonormée, et la formule est vraie.`,
+r`Ces deux vecteurs sont colinéaires : ils ne forment pas une base de $\mathbb{R}^2$, l'hypothèse qui reste n'est pas vérifiée.`
+], p: r`La formule donne $1 \times (1, 0) + 1 \times (1, 1) = (2, 1)$, et non $(1, 0)$.
 
 Les deux bases suivantes sont orthonormées : la formule est vraie. La famille $\big((1, 0), (2, 0)\big)$ n'est pas une base : elle ne vérifie pas les hypothèses qui restent.` },
-{ t: r`Si $F$ est un sous-espace de dimension finie d'un espace préhilbertien $E$, alors $E = F \oplus F^{\perp}$.`, h: r`« de dimension finie »`, o: [r`$E = \mathcal{C}([0 ; 1])$ et $F$ le sous-espace des fonctions nulles en $0$.`, r`$E = \mathcal{C}([0 ; 1])$ et $F$ le sous-espace des fonctions constantes.`, r`$E = \mathcal{C}([0 ; 1])$ et $F = E$.`, r`$E = \mathcal{C}([0 ; 1])$ et $F$ le sous-espace des fonctions affines.`], p: r`On utilise le produit scalaire $\langle f, g \rangle = \int_0^{\,1} f(t)g(t)\,dt$. Une fonction $g$ orthogonale à $F$ est orthogonale à $t \mapsto tg(t)$, qui est nulle en $0$ : $\int_0^{\,1} tg(t)^2\,dt = 0$, donc $g = 0$. Ainsi $F^{\perp} = \{0\}$, alors que $F \neq E$.
+{ t: r`Si $F$ est un sous-espace de dimension finie d'un espace préhilbertien $E$, alors $E = F \oplus F^{\perp}$.`, h: r`« de dimension finie »`, o: [r`$E = \mathcal{C}([0 ; 1])$ et $F$ le sous-espace des fonctions nulles en $0$.`, r`$E = \mathcal{C}([0 ; 1])$ et $F$ le sous-espace des fonctions constantes.`, r`$E = \mathcal{C}([0 ; 1])$ et $F = E$.`, r`$E = \mathcal{C}([0 ; 1])$ et $F$ le sous-espace des fonctions affines.`],
+f: [
+r`Les fonctions constantes forment un sous-espace de dimension $1$ : le théorème s'applique.`,
+r`Ce sous-espace est de dimension infinie, mais $F^{\perp} = \{0\}$ et $F = E$ : l'égalité est vraie.`,
+r`Les fonctions affines forment un sous-espace de dimension $2$ : le théorème s'applique.`
+], p: r`On utilise le produit scalaire $\langle f, g \rangle = \int_0^{\,1} f(t)g(t)\,dt$. Une fonction $g$ orthogonale à $F$ est orthogonale à $t \mapsto tg(t)$, qui est nulle en $0$ : $\int_0^{\,1} tg(t)^2\,dt = 0$, donc $g = 0$. Ainsi $F^{\perp} = \{0\}$, alors que $F \neq E$.
 
 Les fonctions constantes et les fonctions affines forment des sous-espaces de dimension finie. Pour $F = E$, la dimension est infinie, mais $F^{\perp} = \{0\}$ et l'égalité est vraie.` },
-{ t: r`Si $P_1$, $P_2$, $P_3$ sont **deux à deux** premiers entre eux, $\text{Ker}\,(P_1P_2P_3)(u)$ est la somme directe des trois noyaux $\text{Ker}\,P_i(u)$.`, h: r`« deux à deux » (on suppose seulement qu'aucun polynôme non constant ne divise les trois)`, o: [r`$P_1 = P_2 = X$, $P_3 = X - 1$ et $u$ de matrice $${N0}$.`, r`$P_1 = X$, $P_2 = X + 1$, $P_3 = X - 1$ et $u$ de matrice $${N0}$.`, r`$P_1 = P_2 = P_3 = X$ et $u$ de matrice $${N0}$.`, r`$P_1 = X$, $P_2 = X - 2$, $P_3 = X - 1$ et $u$ de matrice $I_2$.`], p: r`Aucun polynôme non constant ne divise à la fois $X$ et $X - 1$. Pourtant $\text{Ker}\,P_1(u) = \text{Ker}\,P_2(u)$ est une droite : la somme n'est pas directe.
+{ t: r`Si $P_1$, $P_2$, $P_3$ sont **deux à deux** premiers entre eux, $\text{Ker}\,(P_1P_2P_3)(u)$ est la somme directe des trois noyaux $\text{Ker}\,P_i(u)$.`, h: r`« deux à deux » (on suppose seulement qu'aucun polynôme non constant ne divise les trois)`, o: [r`$P_1 = P_2 = X$, $P_3 = X - 1$ et $u$ de matrice $${N0}$.`, r`$P_1 = X$, $P_2 = X + 1$, $P_3 = X - 1$ et $u$ de matrice $${N0}$.`, r`$P_1 = P_2 = P_3 = X$ et $u$ de matrice $${N0}$.`, r`$P_1 = X$, $P_2 = X - 2$, $P_3 = X - 1$ et $u$ de matrice $I_2$.`],
+f: [
+r`Ces trois polynômes sont premiers entre eux deux à deux : le théorème s'applique, la conclusion est vraie.`,
+r`$X$ divise les trois polynômes : l'hypothèse affaiblie n'est pas vérifiée.`,
+r`Ces trois polynômes sont premiers entre eux deux à deux : le théorème s'applique, la conclusion est vraie.`
+], p: r`Aucun polynôme non constant ne divise à la fois $X$ et $X - 1$. Pourtant $\text{Ker}\,P_1(u) = \text{Ker}\,P_2(u)$ est une droite : la somme n'est pas directe.
 
 Avec $P_1 = P_2 = P_3 = X$, le polynôme $X$ divise les trois : l'hypothèse affaiblie n'est pas vérifiée. Dans les deux autres réponses, les polynômes sont premiers entre eux deux à deux.` }
 ];
@@ -499,7 +590,7 @@ const c = pick(CONTRE);
 return qcm({
 title: 'Contre-exemple quand on retire une hypothèse', skill: 'Montrer qu\'une hypothèse est nécessaire',
 statement: `**Théorème.** ${c.t}\n\nOn retire l'hypothèse ${c.h}.\n\n**Quel exemple prouve que le résultat devient faux ?**`,
-options: c.o, hint1: 'Un bon contre-exemple vérifie toutes les hypothèses qui restent, mais pas la conclusion.', hint2: 'Pour chaque réponse, pose deux questions : les hypothèses restantes sont-elles vraies ? La conclusion est-elle fausse ?',
+options: c.o, explanations: ['', ...c.f], hint1: 'Un bon contre-exemple vérifie toutes les hypothèses qui restent, mais pas la conclusion.', hint2: 'Pour chaque réponse, pose deux questions : les hypothèses restantes sont-elles vraies ? La conclusion est-elle fausse ?',
 solution: `Le contre-exemple est : ${c.o[0]}\n\n${c.p}`
 });
 };
@@ -534,4 +625,4 @@ return tire(tier, {
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["L2-PRF"] = "4ca99f";
+(window.MathsChapitres = window.MathsChapitres || {})["L2-PRF"] = "9b4ae3";

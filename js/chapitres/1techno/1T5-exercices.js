@@ -613,7 +613,7 @@ const max = /maximum/.test(s), u = (val(c, Z[0]) > val(c, Z[1])) === max ? Z[0] 
 return nombres([
 [val(c, w), 'Tu as calculé l\'image de l\'autre racine de $f\'$. Regarde le signe de $f\'$ avant et après chacune.'],
 [u, 'C\'est une abscisse, une racine de $f\'$. On demande la **valeur** de $f$ en ce point.'], [w, 'C\'est une abscisse, une racine de $f\'$. On demande une **valeur** de $f$.'],
-[c[3], 'C\'est $f(0)$. L\'extremum local se calcule en une racine de $f\'$.'],
+...(Z.includes(0) ? [] : [[c[3], 'C\'est $f(0)$. L\'extremum local se calcule en une racine de $f\'$.']]),
 [val(c, -u), 'Vérifie le signe des racines de $f\'$ : le facteur $x - r$ s\'annule en $r$, le facteur $x + r$ en $-r$.']
 ], 'Dresse le tableau de signes de $f\'$, choisis la bonne racine, puis calcule son image par $f$.');
 }
@@ -897,4 +897,4 @@ fautes: [{ a: rep(n), m: 'C\'est le nombre d\'objets à fabriquer. On demande le
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["1T5"] = "6dd04a";
+(window.MathsChapitres = window.MathsChapitres || {})["1T5"] = "0bdfab";

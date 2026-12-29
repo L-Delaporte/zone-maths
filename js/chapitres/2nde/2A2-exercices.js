@@ -1080,4 +1080,4 @@ indice: 'Pour chaque phrase, essaie de dessiner une courbe qui la contredit.', i
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["2A2"] = "e264e4";
+(window.MathsChapitres = window.MathsChapitres || {})["2A2"] = "722aea";

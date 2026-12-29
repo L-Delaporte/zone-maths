@@ -1000,7 +1000,9 @@ const b = rd(yb - a * xb);
 if (k === 0) {
 return Q(id, t, 'Pente de la droite de régression', 'Calculer la pente de la droite des moindres carrés',
 `Pour une série $(x_i ; y_i)$, on a $\\mathrm{cov}(x, y) = ${D(cov)}$ et $s_x^2 = ${vx}$ (variance de $x$). Quelle est la pente $a$ de la droite de régression de $y$ en $x$ ?`,
-`$${D(a)}$`, [`$${D(rd(vx / cov))}$`, `$${D(rd(cov * vx))}$`, `$${D(rd(cov / Math.sqrt(vx), 3))}$`].filter((x) => x !== `$${D(a)}$`),
+`$${D(a)}$`, [[`$${D(rd(vx / cov))}$`, 'Le quotient est inversé : c\'est la variance de $x$ divisée par la covariance.'],
+[`$${D(rd(cov * vx))}$`, 'La covariance a été multipliée par la variance. Contrôler les unités : une pente s\'exprime en unité de $y$ par unité de $x$.'],
+[`$${D(rd(cov / Math.sqrt(vx), 3))}$`, 'On a divisé par l\'écart type de $x$. L\'énoncé donne $s_x^2$ : est-ce bien lui qu\'il faut transformer ?']].filter(([x]) => x !== `$${D(a)}$`),
 'La pente des moindres carrés est un quotient : covariance et variance de la variable explicative.',
 '$a = \\dfrac{\\mathrm{cov}(x, y)}{s_x^2}$.',
 `$a = \\dfrac{${D(cov)}}{${vx}} = ${D(a)}$.`, inp(a));
@@ -1065,9 +1067,9 @@ const r = pick([0.82, 0.88, 0.91, 0.76]);
 return Q(id, t, 'Corrélation et causalité', 'Ne pas confondre corrélation et causalité',
 `Une étude trouve un coefficient de corrélation $r = ${D(r)}$ entre ${ctx[0]}. Quelle conclusion est correcte ?`,
 `La liaison linéaire est forte, mais elle peut s'expliquer par ${ctx[1]} : on ne peut pas conclure à une causalité.`,
-['La première variable cause la seconde, puisque $r$ est proche de 1.',
-`$${D(r * 100)}\\,\\%$ des individus vérifient la relation.`,
-'La corrélation est faible, car $r$ est inférieur à 1.'],
+[['La première variable cause la seconde, puisque $r$ est proche de 1.', 'Une liaison forte ne dit pas quelle variable agit, ni même si l\'une agit sur l\'autre. Existe-t-il une autre explication ?'],
+[`$${D(r * 100)}\\,\\%$ des individus vérifient la relation.`, '$r$ n\'est pas un pourcentage d\'individus : il mesure à quel point les points du nuage sont proches d\'une droite.'],
+['La corrélation est faible, car $r$ est inférieur à 1.', '$|r|$ ne dépasse jamais $1$, et n\'atteint $1$ que si tous les points sont alignés. Où se situe la valeur de l\'énoncé entre $0$ et $1$ ?']],
 'Une corrélation mesure une liaison statistique, pas un mécanisme.',
 'Cherchez une troisième variable qui pourrait agir sur les deux.',
 `$r = ${D(r)}$ traduit une liaison linéaire forte, mais une étude observationnelle ne prouve pas la causalité : ${ctx[1]} peut expliquer la liaison.`, null);
@@ -1165,6 +1167,8 @@ const DEDICATED = {
 function remplacer(q, de, vers) {
 ['statement', 'answer', 'hint1', 'hint2', 'solution'].forEach((k) => { if (typeof q[k] === 'string') q[k] = q[k].replace(de, vers); });
 ['options', 'choices'].forEach((k) => { if (Array.isArray(q[k])) q[k] = q[k].map((o) => (typeof o === 'string' ? o.replace(de, vers) : o)); });
+const conv = (x) => (typeof x === 'string' ? x.replace(de, vers) : x);
+if (q.fautes) q.fautes = q.fautes.map((x) => ({ ...x, a: conv(x.a), m: conv(x.m) }));
 return q;
 }
 const RETOUCHES = {};
@@ -1181,9 +1185,20 @@ const texte = (s) => (typeof s !== 'string' ? s : math(s)
 .replace(/\$\\chi_A\$/g, `le polynôme $${DET}$`)
 .replace(/Polynôme caractéristique/g, `Polynôme $${DET}$`)
 .replace(/le polynôme caractéristique/g, `le polynôme $${DET}$`)
-.replace(/polynôme caractéristique/g, `polynôme $${DET}$`));
+.replace(/polynôme caractéristique/g, `polynôme $${DET}$`)
+.replace(/ de le polynôme /g, ' du polynôme '));
+const message = (m) => {
+if (typeof m !== 'string') return m;
+const r = texte(m.replace('développer $\\det(XI_2 - A)$, où les coefficients diagonaux deviennent $X - a_{11}$ et $X - a_{22}$', `développer $${DET}$, où les coefficients diagonaux deviennent $a_{11} - \\lambda$ et $a_{22} - \\lambda$`)
+.replace('dans $\\det(XI_2 - A)$, les coefficients diagonaux de $A$ sont retranchés de $X$', 'le terme en $\\lambda$ vient du produit $(a_{11} - \\lambda)(a_{22} - \\lambda)$')
+.replace('$c = \\chi_A(0) = \\det(-A)$, et la matrice est de taille $2$', 'c\'est la valeur du polynôme pour $\\lambda = 0$')
+.replace('le terme constant du polynôme caractéristique est $\\det(-A)$, pour une matrice de taille $2$', 'c\'est la valeur du polynôme pour $\\lambda = 0$')
+.replace(/(à|avec|sont) la trace(?![a-z])/g, '$1 la somme des coefficients diagonaux'));
+return /\\operatorname\{tr\}|\\mathrm\{Tr\}/.test(r) ? `${r} Ici, $\\mathrm{Tr}(A)$ désigne la somme des coefficients diagonaux de $A$.` : r;
+};
 ['title', 'skill', 'statement', 'answer', 'hint1', 'hint2', 'solution'].forEach((k) => { q[k] = texte(q[k]); });
 ['options', 'choices'].forEach((k) => { if (Array.isArray(q[k])) q[k] = q[k].map(texte); });
+if (q.fautes) q.fautes = q.fautes.map((x) => ({ ...x, a: texte(x.a), m: message(x.m) }));
 remplacer(q, '(trace et déterminant)', `: ce sont les racines du polynôme $${DET}$`);
 remplacer(q, /\\operatorname\{tr\}/g, '\\mathrm{Tr}');
 ['hint1', 'hint2'].filter((k) => /\\mathrm\{Tr\}/.test(q[k])).slice(0, 1).forEach((k) => { q[k] += ' Ici, $\\mathrm{Tr}(A)$ désigne la somme des coefficients diagonaux de $A$.'; });
@@ -1673,4 +1688,4 @@ return tire(tier, { 1: [residu13, ecartsNuls13, nuage13, histo13], 2: [nuage13, 
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["veto-13"] = "550bd0";
+(window.MathsChapitres = window.MathsChapitres || {})["veto-13"] = "2dfd20";

@@ -1039,4 +1039,4 @@ fautes: [{ a: String(n - 1), m: 'Pour ce nombre, la condition écrite après « 
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["2A1"] = "e264e4";
+(window.MathsChapitres = window.MathsChapitres || {})["2A1"] = "722aea";

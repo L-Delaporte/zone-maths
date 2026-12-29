@@ -13,7 +13,7 @@ return this.makeMcq('L2-MUL', 1, 'Théorème de Fubini sur un rectangle',
 'Séparer les variables dans une intégrale double',
 `Calculer $I = \\iint_{[0 ; ${a}] \\times [0 ; ${b}]} ${integ} \\, dx \\, dy$.`,
 `$I = ${ans}$`,
-[this.frac(num, (p + 2) * (q + 2)), this.frac(a ** p * b ** q, 1), this.frac(num, p + q + 2), this.frac(a ** (p + 1) * b ** (q + 1), 1), this.frac(num, 2 * den)].map((x) => `$I = ${x}$`),
+[[this.frac(num, (p + 2) * (q + 2)), 'Les primitives sont à revoir : en intégrant $t^k$, l\'exposant augmente de $1$, et c\'est ce nouvel exposant qui divise.'], [this.frac(a ** p * b ** q, 1), `C'est la valeur de la fonction au coin $(${a}, ${b})$ du rectangle : elle n'a pas été intégrée.`], [this.frac(num, p + q + 2), 'L\'intégrale double est ici un produit de deux intégrales simples : leurs dénominateurs se multiplient, ils ne s\'ajoutent pas.'], [this.frac(a ** (p + 1) * b ** (q + 1), 1), 'Les puissances sont justes, mais les dénominateurs des deux primitives ont été oubliés.'], [this.frac(num, 2 * den), 'D\'où vient le facteur $\\frac{1}{2}$ ? Le domaine est le rectangle entier, pas un triangle.']].map(([x, m]) => [`$I = ${x}$`, m]),
 'Fubini : l\'intégrande est un produit $f(x)g(y)$, l\'intégrale double est le produit des intégrales simples.',
 '$\\int_0^{c} t^k \\, dt = \\frac{c^{k+1}}{k + 1}$.',
 `$I = \\left(\\int_0^{${a}} ${p ? this.pow('x', p) : '1'} \\, dx\\right)\\left(\\int_0^{${b}} ${q ? this.pow('y', q) : '1'} \\, dy\\right) = ${this.frac(a ** (p + 1), p + 1)} \\times ${this.frac(b ** (q + 1), q + 1)} = ${ans}$.`
@@ -48,7 +48,7 @@ return this.makeMcq('L2-MUL', 3, 'Passage en coordonnées polaires',
 'Utiliser $dx \\, dy = r \\, dr \\, d\\theta$',
 `Calculer $I = \\iint_{D} ${integ} \\, dx \\, dy$ où $${dom}$.`,
 `$I = ${ans}$`,
-[this._L2_piCoef(2 * (R2 ** (e - 1) - R1 ** (e - 1)), e - 1), this._L2_piCoef(2 * num, k + 1), this._L2_piCoef(num, 2 * (k + 1)), this._L2_piCoef(num + 1, k + 1), this._L2_piCoef(4 * num, k + 1), this.frac(num, k + 1)].map((x) => `$I = ${x}$`),
+[[this._L2_piCoef(2 * (R2 ** (e - 1) - R1 ** (e - 1)), e - 1), 'Le facteur $r$ de $dx \\, dy = r \\, dr \\, d\\theta$ a été oublié.'], [this._L2_piCoef(2 * num, k + 1), k === 0 ? 'La primitive de $r$ n\'a pas été divisée par le nouvel exposant.' : `La primitive de $${this.pow('r', e - 1)}$ est à revoir : ici, elle a été divisée par $${k + 1}$, et non par le nouvel exposant.`], [this._L2_piCoef(num, 2 * (k + 1)), 'L\'angle n\'a parcouru qu\'un demi-tour : entre quelles valeurs $\\theta$ varie-t-il pour décrire tout le domaine ?'], ann ? [this._L2_piCoef(R2 ** e, k + 1), 'C\'est l\'intégrale sur le disque entier : à partir de quelle valeur de $r$ est-on dans le domaine ?'] : [this._L2_piCoef(R2 ** (2 * e), k + 1), `La condition porte sur $r^2$ : $r^2 \\leq ${R2 * R2}$. Ici, $${R2 * R2}$ a été pris pour le rayon.`], [this._L2_piCoef(2 * num, 1), `La primitive de $${this.pow('r', e - 1)}$ n'a pas été divisée par le nouvel exposant.`], [this.frac(num, k + 1), 'Le nombre $\\pi$ a disparu : sur quelle longueur l\'angle $\\theta$ varie-t-il ?']].map(([x, m]) => [`$I = ${x}$`, m]),
 'En polaires : $x^2 + y^2 = r^2$ et $dx \\, dy = r \\, dr \\, d\\theta$.',
 `$I = \\int_0^{2\\pi} \\int_{${R1}}^{${R2}} r^{${2 * k}} \\cdot r \\, dr \\, d\\theta$.`.replace('r^{0} \\cdot ', '').replace('r^{2} \\cdot r', 'r^2 \\cdot r'),
 `$I = 2\\pi \\int_{${R1}}^{${R2}} ${this.pow('r', 2 * k + 1)} \\, dr = 2\\pi \\left[\\frac{r^{${e}}}{${e}}\\right]_{${R1}}^{${R2}} = ${ans}$.`.replace('r^{2}}', 'r^2}')
@@ -94,7 +94,7 @@ return this.makeMcq('L2-MUL', 1, 'Intégrale double d\'une fonction affine sur u
 'Appliquer le théorème de Fubini sur un rectangle',
 `Calculer $I = \\iint_{[0 ; ${a}] \\times [0 ; ${b}]} (${this.poly([[al, 'x'], [be, 'y']])}) \\, dx \\, dy$.`,
 `$I = ${ans}$`,
-[this.frac(al * a * a + be * b * b, 2), this.frac(al * a + be * b, 1), String(num), this.frac(al * a * a * b + be * a * b * b, 4)].map((x) => `$I = ${x}$`),
+[[this.frac(al * a * a + be * b * b, 2), 'Chaque intégrale simple doit encore être multipliée par la longueur de l\'autre côté du rectangle.'], [this.frac(al * a + be * b, 1), 'C\'est la valeur de la fonction au sommet opposé à l\'origine, et non une intégrale.'], [String(num), 'Le facteur $\\frac{1}{2}$ des primitives de $x$ et de $y$ est oublié.'], [this.frac(al * a * a * b + be * a * b * b, 4), 'Le facteur $\\frac{1}{2}$ est appliqué deux fois : une seule des deux intégrations fait apparaître un carré.'], [this.frac(al * a * a * b - be * a * b * b, 2), 'Erreur de signe sur le terme en $y$ : par linéarité, chaque terme garde le signe de son coefficient.'], [this.frac(al * a * a * b, 2), 'L\'intégrale du terme en $y$ est oubliée : elle s\'ajoute à celle du terme en $x$.']].map(([x, m]) => [`$I = ${x}$`, m]),
 'Par linéarité, sépare l\'intégrale de $x$ et celle de $y$.',
 `$\\iint_{[0 ; ${a}] \\times [0 ; ${b}]} x \\, dx \\, dy = \\left(\\int_0^{${a}} x \\, dx\\right) \\times ${b}$.`,
 `$I = ${this.paren(al)} \\times ${this.frac(a * a, 2)} \\times ${b} + ${this.paren(be)} \\times ${a} \\times ${this.frac(b * b, 2)} = ${ans}$.`
@@ -107,7 +107,7 @@ return this.makeMcq('L2-MUL', 1, 'Aire d\'un domaine plan',
 'Calculer une aire comme intégrale double $\\iint_D dx \\, dy$',
 `Calculer l'aire du domaine $D = \\{(x, y) \\in \\mathbb{R}^2 : x^2 \\leq y \\leq ${this.coefStr(k, 'x')}\\}$.`,
 `$\\mathcal{A}(D) = ${ans}$`,
-[this.frac(k ** 3, 3), this.frac(k ** 3, 2), this.frac(k ** 2, 6), this.frac(k ** 3, 12)].map((x) => `$\\mathcal{A}(D) = ${x}$`),
+[[this.frac(k ** 3, 3), 'C\'est l\'aire située sous la parabole : le domaine est compris entre la parabole et la droite.'], [this.frac(k ** 3, 2), 'C\'est l\'aire située sous la droite : il reste à retirer l\'aire sous la parabole.'], [this.frac(k ** 2, 6), 'La puissance est à revoir : une primitive de $x^2$ fait apparaître un cube.'], [this.frac(k ** 3, 12), 'Une division par $2$ est de trop : l\'aire est l\'intégrale de la différence des deux fonctions, sans autre facteur.'], [this.frac(5 * k ** 3, 6), 'Les deux aires sont additionnées : le domaine est compris entre les deux courbes.']].map(([x, m]) => [`$\\mathcal{A}(D) = ${x}$`, m]),
 `Les deux courbes se coupent en $x = 0$ et $x = ${k}$.`,
 `$\\mathcal{A}(D) = \\int_0^{${k}} \\left(\\int_{x^2}^{${this.coefStr(k, 'x')}} dy\\right) dx$.`,
 `$\\mathcal{A}(D) = \\int_0^{${k}} (${this.poly([[k, 'x'], [-1, 'x^2']])}) \\, dx = ${this.frac(k ** 3, 2)} - ${this.frac(k ** 3, 3)} = ${ans}$.`
@@ -121,7 +121,7 @@ return this.makeMcq('L2-MUL', 2, 'Inversion de l\'ordre d\'intégration',
 'Réécrire le domaine pour intervertir les intégrales (Fubini)',
 `Calculer $I = \\int_0^${a} \\left(\\int_y^${a} ${fx} \\, dx\\right) dy$ en intervertissant l'ordre d'intégration.`,
 `$I = ${ans}$`,
-[this.frac(c * a ** (n + 1), n + 1), this.frac(c * a ** (n + 2), (n + 1) * (n + 2)), this.frac(c * a ** (n + 2), n + 1), this.frac(c * a ** (n + 1), n + 2)].filter((x) => x !== ans).map((x) => `$I = ${x}$`),
+[[this.frac(c * a ** (n + 1), n + 1), 'La longueur de l\'intervalle décrit par $y$ est oubliée : pour $x$ fixé, $y$ varie de $0$ à $x$.'], [this.frac(c * a ** (n + 2), (n + 1) * (n + 2)), 'C\'est l\'intégrale sur l\'autre triangle, celui où $x \\leq y$ : bien regarder les bornes de $x$ dans l\'énoncé.'], [this.frac(c * a ** (n + 2), n + 1), 'C\'est l\'intégrale sur le carré entier : pour $x$ fixé, $y$ ne va pas jusqu\'à la borne supérieure du carré.'], [this.frac(c * a ** (n + 1), n + 2), 'La puissance est à revoir : une primitive de $x^p$ est $\\frac{x^{p+1}}{p+1}$, avec le même nombre $p + 1$ aux deux endroits.']].filter(([x]) => x !== ans).map(([x, m]) => [`$I = ${x}$`, m]),
 `Le domaine est $\\{(x, y) : 0 \\leq y \\leq x \\leq ${a}\\}$ : décris-le avec $x$ à l'extérieur.`,
 `Pour $x \\in [0 ; ${a}]$ fixé, $y$ varie de $0$ à $x$ : l'intégrale intérieure en $y$ vaut $x \\times ${fx}$.`,
 `$I = \\int_0^{${a}} \\left(\\int_0^{x} dy\\right) ${fx} \\, dx = \\int_0^{${a}} ${this.coefStr(c, this.pow('x', n + 1))} \\, dx = ${ans}$.`
@@ -134,7 +134,7 @@ return this._L23_mcq('L2-MUL', 2, 'Volume sous un paraboloïde',
 'Calculer un volume en coordonnées polaires',
 `Calculer le volume $V$ du solide $\\{(x, y, z) : x^2 + y^2 \\leq ${R * R}, \\ 0 \\leq z \\leq ${h}\\left(1 - \\frac{x^2 + y^2}{${R * R}}\\right)\\}$. On écrit $V = \\alpha\\pi$ ; donner $\\alpha$.`.replace('\\frac{x^2 + y^2}{1}', '(x^2 + y^2)'),
 `$\\alpha = ${al}$`,
-[this.frac(h * R * R, 1), this.frac(h * R * R, 4), this.frac(h * R * R, 3), this.frac(h * R, 2)].filter((x) => x !== al).map((x) => `$\\alpha = ${x}$`),
+[[this.frac(h * R * R, 1), 'C\'est le volume du cylindre de même base et de même hauteur : le solide n\'en occupe qu\'une partie.'], [this.frac(h * R * R, 4), 'Il manque un facteur $2$ : l\'angle $\\theta$ décrit un tour complet, de $0$ à $2\\pi$.'], [this.frac(h * R * R, 3), 'C\'est le volume du cône de même base et de même hauteur : le paraboloïde est plus bombé.'], [this.frac(h * R, 2), 'Le rayon doit intervenir au carré, comme dans l\'aire de la base.']].filter(([x]) => x !== al).map(([x, m]) => [`$\\alpha = ${x}$`, m]),
 `$V = \\iint_{x^2 + y^2 \\leq ${R * R}} ${h}\\left(1 - \\frac{x^2 + y^2}{${R * R}}\\right) dx \\, dy$ ; passe en polaires.`.replace('\\frac{x^2 + y^2}{1}', '(x^2 + y^2)'),
 '$dx \\, dy = r \\, dr \\, d\\theta$.',
 `$V = 2\\pi \\int_0^{${R}} ${h}\\left(1 - \\frac{r^2}{${R * R}}\\right) r \\, dr = 2\\pi \\times ${h} \\times \\left(${this.frac(R * R, 2)} - ${this.frac(R * R, 4)}\\right) = ${al === '1' ? '' : al}\\pi$, donc $\\alpha = ${al}$.`.replace('\\frac{r^2}{1}', 'r^2')
@@ -151,7 +151,7 @@ return this._L23_mcq('L2-MUL', 3, 'Centre de gravité d\'une plaque homogène',
 'Calculer un centre de gravité par intégrales doubles',
 `Déterminer le centre de gravité $G = (x_G, y_G)$ de la plaque homogène $D = \\{(x, y) : 0 \\leq x \\leq ${a}, \\ 0 \\leq y \\leq ${fx}\\}$. Donner $(x_G ; y_G)$.`,
 T(xg, yg),
-[T(this.frac(a, 2), yg), T(xg, this.frac(ygN, 2 * ygD)), T(yg, xg), T(this.frac(a * (n + 1), n + 2), this.frac(k * a ** n, 2))].filter((x) => x !== T(xg, yg)),
+[[T(this.frac(a, 2), yg), 'L\'abscisse prise est le milieu de la base : ce serait juste pour une hauteur constante, mais la plaque est plus haute à droite.'], [T(xg, this.frac(ygN, 2 * ygD)), 'L\'ordonnée est divisée par $2$ une fois de trop : l\'intégrale intérieure de $y$ ne fait apparaître ce facteur qu\'une fois.'], [T(yg, xg), 'Les deux coordonnées sont échangées : $x_G$ se calcule avec l\'intégrale double de $x$, et $y_G$ avec celle de $y$.'], [T(this.frac(a * (n + 1), n + 2), this.frac(k * a ** n, 2)), 'L\'ordonnée prise est la moitié de la hauteur maximale : ce serait juste pour un rectangle, mais la plaque est moins haute à gauche.'], [T(this.frac(a, 2), this.frac(k * a ** n, 2)), 'C\'est le centre du rectangle qui contient la plaque, et non celui de la plaque.']],
 '$x_G = \\frac{1}{\\mathcal{A}(D)} \\iint_D x \\, dx \\, dy$ et $y_G = \\frac{1}{\\mathcal{A}(D)} \\iint_D y \\, dx \\, dy$.',
 `$\\mathcal{A}(D) = \\int_0^{${a}} ${fx} \\, dx$ ; pour $y_G$, l'intégrale intérieure $\\int_0^{${fx}} y \\, dy$ vaut $\\frac{(${fx})^2}{2}$.`,
 `$\\mathcal{A}(D) = ${this.frac(k * a ** (n + 1), n + 1)}$, $\\iint_D x = ${this.frac(k * a ** (n + 2), n + 2)}$, $\\iint_D y = ${this.frac(k * k * a ** (2 * n + 1), 2 * (2 * n + 1))}$. Donc $x_G = ${xg}$ et $y_G = ${yg}$.`,
@@ -181,12 +181,12 @@ const xg = this.frac(xN, xD), yg = this.frac(yN, yD);
 const T = (u, v) => `$(x_G ; y_G) = ${this._L23_tup([u, v])}$`;
 const gx = `${this.coefStr(k, this.pow('x', n))} + ${d}`;
 const good = T(xg, yg);
-const distr = [T(this.frac(a, 2), yg), T(xg, this.frac(yN, 2 * yD)), T(yg, xg), T(this.frac((n + 1) * a, n + 2), yg), T(xg, this.frac(k * a ** n + d, 2))];
+const distr = [[T(this.frac(a, 2), yg), 'L\'abscisse prise est le milieu de la base : ce serait juste pour une hauteur constante, mais la plaque est plus haute à droite.'], [T(xg, this.frac(yN, 2 * yD)), 'L\'ordonnée est divisée par $2$ une fois de trop : l\'intégrale intérieure de $y$ ne fait apparaître ce facteur qu\'une fois.'], [T(yg, xg), 'Les deux coordonnées sont échangées : $x_G$ se calcule avec l\'intégrale double de $x$, et $y_G$ avec celle de $y$.'], [T(this.frac((n + 1) * a, n + 2), yg), 'L\'abscisse est celle d\'une plaque dont le bord supérieur partirait de l\'origine : la constante de ce bord a été oubliée.'], [T(xg, this.frac(k * a ** n + d, 2)), 'L\'ordonnée prise est la moitié de la hauteur maximale : ce serait juste pour un rectangle, mais la plaque est moins haute à gauche.']];
 return this._L23_mcq('L2-MUL', 3, 'Centre de gravité d\'une plaque homogène',
 'Calculer un centre de gravité par intégrales doubles',
 `Déterminer le centre de gravité $G = (x_G, y_G)$ de la plaque homogène $D = \\{(x, y) : 0 \\leq x \\leq ${a}, \\ 0 \\leq y \\leq ${gx}\\}$. Donner $(x_G ; y_G)$.`,
 good,
-[...new Set(distr)].filter((x) => x !== good),
+distr.filter(([x]) => x !== good),
 '$x_G = \\frac{1}{\\mathcal{A}(D)} \\iint_D x \\, dx \\, dy$ et $y_G = \\frac{1}{\\mathcal{A}(D)} \\iint_D y \\, dx \\, dy$.',
 `L'intégrale intérieure $\\int_0^{${gx}} y \\, dy$ vaut $\\frac{(${gx})^2}{2}$ : développe ce carré avant d'intégrer en $x$.`,
 `$\\mathcal{A}(D) = \\int_0^{${a}} (${gx}) \\, dx = ${this.frac(An, n + 1)}$, $\\iint_D x = ${this.frac(2 * k * a ** (n + 2) + d * a * a * (n + 2), 2 * (n + 2))}$, $\\iint_D y = ${this.frac(yN, 2 * (2 * n + 1) * (n + 1))}$. Donc $x_G = ${xg}$ et $y_G = ${yg}$.`,
@@ -283,7 +283,7 @@ const b = pick(banque);
 return qcm({
 title: 'Hypothèse manquante', skill: 'Repérer l\'hypothèse dont dépend un théorème',
 statement: `**On sait :** ${b.s}\n\n**On voudrait conclure :** ${b.c}\n\nIl manque une hypothèse. **Laquelle permet de conclure ?**`,
-options: b.h, hint1: indice, hint2: b.i || indice2, solution: `L'hypothèse à ajouter est : ${b.h[0]}\n\n${b.p}`
+options: b.h, explanations: b.f && ['', ...b.f], hint1: indice, hint2: b.i || indice2, solution: `L'hypothèse à ajouter est : ${b.h[0]}\n\n${b.p}`
 });
 };
 const INK = 'var(--text-main, #0f172a)', SOFT = 'var(--text-muted, #64748b)', BLUE = 'var(--fig-bleu, #2563eb)', RED = 'var(--fig-rouge, #dc2626)';
@@ -537,18 +537,38 @@ p: r`C'est l'inverse : $du\, dv = |-2|\, dx\, dy$, donc $dx\, dy = \frac{1}{2}\,
 ], 'Fais un dessin du domaine. Vérifie ensuite l\'élément d\'aire, les bornes et les symétries.', 'Estime le signe et l\'ordre de grandeur du résultat : une fonction positive ne peut pas avoir une intégrale nulle.');
 const mulManque = () => manque([
 { s: r`$f$ est continue sur $[1 ; +\infty[^2$ et les deux intégrales itérées de $f$, « d'abord en $x$ » et « d'abord en $y$ », existent.`, c: r`Ces deux intégrales itérées sont égales.`, h: [r`$f$ est positive.`, r`$f$ est bornée.`, r`$f$ est de classe $\mathcal{C}^1$.`, r`$f(x, y)$ tend vers $0$ quand $x^2 + y^2 \to +\infty$.`],
+f: [
+r`$\frac{x^2 - y^2}{(x^2 + y^2)^2}$ est bornée sur $[1 ; +\infty[^2$, mais ses deux intégrales itérées sont opposées.`,
+r`$\frac{x^2 - y^2}{(x^2 + y^2)^2}$ est de classe $\mathcal{C}^1$ sur $[1 ; +\infty[^2$, mais ses deux intégrales itérées sont opposées.`,
+r`$\frac{x^2 - y^2}{(x^2 + y^2)^2}$ tend vers $0$ à l'infini, mais ses deux intégrales itérées sont opposées : les parties positives et négatives se compensent mal.`
+],
 p: r`C'est le théorème de Fubini-Tonelli : pour une fonction positive, l'ordre ne compte pas.
 
 Contre-exemple pour les autres : $f(x, y) = \frac{x^2 - y^2}{(x^2 + y^2)^2}$. Une primitive en $y$ est $\frac{y}{x^2 + y^2}$. En intégrant d'abord en $y$, on trouve $-\frac{\pi}{4}$ ; dans l'autre ordre, $\frac{\pi}{4}$.` },
 { s: r`$\varphi$ est de classe $\mathcal{C}^1$ sur un ouvert $U$ du plan et son jacobien ne s'annule pas.`, c: r`L'aire de $\varphi(U)$ vaut $\iint_U |\det J_\varphi|$.`, h: [r`$\varphi$ est injective.`, r`$U$ est borné.`, r`$U$ est connexe.`, r`$\det J_\varphi$ est positif.`],
+f: [
+r`Un ouvert borné peut recouvrir deux fois la même région : en coordonnées polaires, prends $\theta$ dans $]0 ; 4\pi[$.`,
+r`Un ouvert d'un seul tenant peut recouvrir deux fois la même région : en coordonnées polaires, prends $\theta$ dans $]0 ; 4\pi[$.`,
+r`Le signe du jacobien n'empêche pas de compter une région deux fois : en coordonnées polaires, il vaut $r > 0$, même si $\theta$ parcourt $]0 ; 4\pi[$.`
+],
 p: r`Il faut que chaque point de $\varphi(U)$ soit atteint une seule fois.
 
 Contre-exemple pour les autres : $\varphi(r, \theta) = (r\cos(\theta), r\sin(\theta))$ sur $U = {]1 ; 2[} \times {]0 ; 4\pi[}$. La couronne est parcourue deux fois : l'intégrale donne $6\pi$ au lieu de $3\pi$.` },
 { s: r`$f$ est continue sur un disque $D$ et $\iint_D f = 0$.`, c: r`$f$ est nulle sur $D$.`, h: [r`$f$ est positive sur $D$.`, r`$f$ s'annule au centre de $D$.`, r`$f$ est de classe $\mathcal{C}^1$.`, r`$f$ est bornée.`],
+f: [
+r`$f(x, y) = x$ s'annule au centre du disque unité et son intégrale est nulle, sans être la fonction nulle.`,
+r`$f(x, y) = x$ est de classe $\mathcal{C}^1$, et son intégrale sur le disque unité est nulle : les deux moitiés se compensent.`,
+r`Une fonction continue sur un disque fermé est déjà bornée. $f(x, y) = x$ sur le disque unité montre que cela ne suffit pas.`
+],
 p: r`Si $f$ est positive et strictement positive en un point, elle l'est, par continuité, sur tout un petit disque : l'intégrale serait strictement positive.
 
 Contre-exemple pour les autres : $f(x, y) = x$ sur le disque unité.` },
 { s: r`$f(x, y) = g(x)\,h(y)$, avec $g$ et $h$ continues, et $D$ est un domaine contenu dans $[a ; b] \times [c ; d]$.`, c: r`$\iint_D f = \int_a^b g(x)\, dx \times \int_c^d h(y)\, dy$.`, h: [r`$D = [a ; b] \times [c ; d]$.`, r`$D$ est convexe.`, r`$g$ et $h$ sont positives.`, r`$D$ touche les quatre côtés du rectangle.`],
+f: [
+r`Le triangle $0 \le y \le x \le 1$ est convexe, mais avec $g = h = 1$, l'aire vaut $\frac{1}{2}$ et le produit vaut $1$.`,
+r`Le signe des fonctions ne change pas la forme du domaine : avec $g = h = 1$ sur le triangle $0 \le y \le x \le 1$, on trouve $\frac{1}{2}$ et $1$.`,
+r`Le triangle $0 \le y \le x \le 1$ touche les quatre côtés du carré, mais son aire n'en est que la moitié.`
+],
 p: r`On ne sépare les variables que si les bornes de l'une ne dépendent pas de l'autre.
 
 Contre-exemple pour les autres : $D$ est le triangle $0 \le y \le x \le 1$, contenu dans $[0 ; 1]^2$, avec $g = h = 1$. L'aire vaut $\frac{1}{2}$, et le produit vaut $1$.` }
@@ -675,4 +695,4 @@ const somme = (l) => l.reduce((a, b) => a + b, 0);
 const dx = (l) => l.filter((t) => t[1]).map(([c, i, j]) => [c * i, i - 1, j]);
 const dy = (l) => l.filter((t) => t[2]).map(([c, i, j]) => [c * j, i, j - 1]);
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["L2-MUL"] = "4ca99f";
+(window.MathsChapitres = window.MathsChapitres || {})["L2-MUL"] = "9b4ae3";

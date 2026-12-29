@@ -29,7 +29,13 @@ return this.makeMcq(
 "Lever une forme indéterminée en factorisant par le terme dominant",
 `Déterminer la limite $\\ell$ de la suite définie pour $n \\ge 1$ par $u_n = \\dfrac{${num}}{${den}}$.`,
 ans,
-[E(0), INF, MINF, E(this.frac(a, d)), E(this.frac(c, e)), E(a)],
+[
+[E(0), "La limite n'est $0$ que si le dénominateur est de degré strictement supérieur. Compare les deux degrés."],
+...[INF, MINF].map((x) => [x, p > q ? "Les degrés donnent bien une limite infinie. Vérifie maintenant son signe avec celui des coefficients dominants." : "Une limite infinie demande un numérateur de degré strictement supérieur. Compare les deux degrés."]),
+[E(this.frac(a, d)), "C'est le quotient des coefficients dominants : il ne donne la limite que si les deux degrés sont égaux."],
+[E(this.frac(c, e)), "C'est le quotient des termes constants, donc la valeur pour $n = 0$. Quels termes l'emportent quand $n$ devient très grand ?"],
+[E(a), "Tu as gardé le coefficient dominant du numérateur, sans tenir compte du dénominateur."]
+],
 "Factorise le numérateur et le dénominateur par leur terme de plus haut degré.",
 "Compare les degrés : seul le quotient des termes dominants compte.",
 `On factorise par les termes dominants : $u_n = \\dfrac{${p === 2 ? this.coefStr(a, 'n^2') : this.coefStr(a, 'n')}(1 + o(1))}{${q === 2 ? this.coefStr(d, 'n^2') : this.coefStr(d, 'n')}(1 + o(1))}$. Ici ${why}.`
@@ -79,7 +85,12 @@ return this.makeMcq(
 "Déterminer un rang explicite à partir duquel $|u_n - \\ell| < \\varepsilon$",
 `Soit $u_n = ${un}$ pour $n \\ge 1$, qui converge vers $\\ell = ${L}$. Pour $\\varepsilon = ${eps}$, quel est le plus petit entier $N$ tel que pour tout $n \\ge N$, $|u_n - \\ell| < \\varepsilon$ ?`,
 `$N = ${N}$`,
-[`$N = ${N - 1}$`, `$N = ${N + 1}$`, `$N = ${10 ** k}$`, `$N = ${b * 10 ** (k + 1)}$`],
+[
+[`$N = ${N - 1}$`, `Calcule $\\frac{${b}}{n}$ pour ce rang : tu trouves exactement $\\varepsilon$. L'inégalité demandée est-elle large ou stricte ?`],
+[`$N = ${N + 1}$`, "Ce rang convient, mais on demande le plus petit. Teste des entiers plus petits."],
+[`$N = ${10 ** k}$`, `C'est la solution de $\\frac{1}{n} = \\varepsilon$. Ici, l'écart à la limite est $\\frac{${b}}{n}$.`],
+[`$N = ${b * 10 ** (k + 1)}$`, "Ce rang convient, mais il est beaucoup trop grand. Recompte les zéros de $\\frac{1}{\\varepsilon}$."]
+],
 `$|u_n - \\ell| = \\frac{${b}}{n}$ : résous l'inégalité $\\frac{${b}}{n} < ${eps}$.`,
 "Attention à l'inégalité stricte : le cas d'égalité est exclu.",
 `$|u_n ${L >= 0 ? '- ' + L : '+ ' + (-L)}| = \\frac{${b}}{n} < ${eps} \\iff n > \\frac{${b}}{${eps}} = ${N - 1}$. Le plus petit entier convenable est donc $N = ${N}$ (pour $n = ${N - 1}$ on a égalité, ce qui ne convient pas).`
@@ -96,7 +107,12 @@ return this.makeMcq(
 "Majorer $|u_n - \\ell|$ et en déduire un rang",
 `Soit $u_n = \\dfrac{${this.poly([[a, 'n'], [b, '']])}}{n + 1}$ pour $n \\in \\mathbb{N}$. Elle converge vers $\\ell = ${a}$. Quel est le plus petit entier $N$ tel que pour tout $n \\ge N$, $|u_n - \\ell| < \\frac{1}{${m}}$ ?`,
 `$N = ${K}$`,
-[`$N = ${K + 1}$`, `$N = ${K - 1}$`, `$N = ${m}$`, `$N = ${Math.abs(b) * m}$`],
+[
+[`$N = ${K + 1}$`, "Ce rang convient, mais ce n'est pas le plus petit. L'inégalité obtenue porte sur $n + 1$, pas sur $n$."],
+[`$N = ${K - 1}$`, `Pour ce rang, l'écart à la limite est exactement $\\frac{1}{${m}}$. L'inégalité demandée est-elle large ou stricte ?`],
+[`$N = ${m}$`, `Cela suppose que l'écart à la limite est de la forme $\\frac{1}{n}$ ou $\\frac{1}{n + 1}$. Réduis $u_n - ${a}$ au même dénominateur.`],
+[`$N = ${Math.abs(b) * m}$`, `Le terme constant du numérateur change quand on calcule $u_n - ${a}$. Réduis au même dénominateur.`]
+],
 `Écris $u_n - ${a}$ sous la forme d'une seule fraction.`,
 `$u_n - ${a} = \\frac{${b - a}}{n + 1}$.`,
 `$|u_n - ${a}| = \\frac{${Math.abs(b - a)}}{n + 1} < \\frac{1}{${m}} \\iff n + 1 > ${K} \\iff n \\ge ${K}$. Donc $N = ${K}$.`
@@ -131,7 +147,13 @@ return this.makeMcq(
 "Déterminer le point fixe et étudier la convergence",
 `Soit $(u_n)$ définie par $u_0 = ${u0}$ et $u_{n+1} = ${rec}$. Vers quelle limite $\\ell$ converge-t-elle ?`,
 E(R.s(L)),
-[E(b), E(R.s(R.mul(R.Q(b), R.Q(aq[1], aq[1] + aq[0])))), E(u0), E(R.s(R.neg(L))), E(0)],
+[
+[E(b), "Cela revient à oublier le terme en $u_n$. Si $u_n$ tend vers $\\ell$, vers quoi tend $u_{n+1}$ ?"],
+[E(R.s(R.mul(R.Q(b), R.Q(aq[1], aq[1] + aq[0])))), `Reprends l'équation du point fixe : en faisant passer $${as}\\ell$ dans l'autre membre, as-tu changé son signe ?`],
+[E(u0), "C'est le premier terme $u_0$. Une limite doit vérifier la relation de récurrence : remplace $u_n$ et $u_{n+1}$ par $\\ell$."],
+[E(R.s(R.neg(L))), "Remplace $u_n$ par cette valeur dans la relation : $u_{n+1}$ garde-t-il la même valeur ? Vérifie les signes."],
+[E(0), "Remplace $u_n$ par $0$ dans la relation : obtiens-tu $u_{n+1} = 0$ ? La limite doit être un point fixe."]
+],
 "Cherche le réel $\\ell$ tel que $\\ell = a\\ell + b$ (point fixe).",
 "Montre que $v_n = u_n - \\ell$ est géométrique de raison $a$ avec $|a| < 1$.",
 `Le point fixe vérifie $\\ell = ${as}\\ell ${b > 0 ? '+' : '-'} ${Math.abs(b)}$, soit $\\ell = ${R.s(L)}$. Alors $v_n = u_n - \\ell$ vérifie $v_{n+1} = ${as} v_n$ : elle est géométrique de raison $${as}$, avec $|${as}| < 1$, donc $v_n \\to 0$ et $u_n \\to ${R.s(L)}$ (quel que soit $u_0$).`
@@ -164,8 +186,14 @@ const arg = { 2: 'n\\pi', 3: '\\frac{2n\\pi}{3}', 4: '\\frac{n\\pi}{2}', 6: '\\f
 const vals = { 2: ['1', '-1'], 3: ['1', '-\\frac{1}{2}', '-\\frac{1}{2}'], 4: ['1', '0', '-1', '0'], 6: ['1', '\\frac{1}{2}', '-\\frac{1}{2}', '-1', '-\\frac{1}{2}', '\\frac{1}{2}'] }[p];
 const rs = vals.map((_, r) => r).join(', ');
 const table = vals.map((v, r) => `$u_{${p}n${r ? ` + ${r}` : ''}} = ${v}$`).join(', ');
-const dis = [`$\\{${sets[p][1]}\\}$`, '$[-1 ; 1]$', '$\\{0\\}$', "$\\emptyset$ (la suite n'a pas de limite)"];
-if (p !== 2) dis.push('$\\{1\\}$');
+const dis = [
+[`$\\{${sets[p][1]}\\}$`, { 2: "C'est la limite de la sous-suite des indices pairs. Que font les termes d'indice impair ?", 3: "Calcule $u_0$, $u_1$ et $u_2$ : la suite prend-elle la valeur $-1$ ?" }[p]
+|| `Calcule les ${p === 4 ? 'quatre' : 'six'} premiers termes : au moins une valeur, prise une infinité de fois, a été oubliée.`],
+['$[-1 ; 1]$', "C'est l'ensemble des valeurs de la fonction cosinus. Cette suite périodique prend-elle toutes ces valeurs ?"],
+['$\\{0\\}$', "Calcule les premiers termes de la suite : quelles valeurs reviennent une infinité de fois ?"],
+["$\\emptyset$ (la suite n'a pas de limite)", "Une suite sans limite peut avoir des valeurs d'adhérence : ce sont les limites de ses sous-suites. Cette suite est bornée : que dit le théorème de Bolzano-Weierstrass ?"]
+];
+if (p !== 2) dis.push(['$\\{1\\}$', `C'est la valeur des termes dont l'indice est un multiple de $${p}$. Étudie aussi les autres sous-suites.`]);
 return this.makeMcq(
 'L1-SUI', 4, "Valeurs d'adhérence d'une suite périodique",
 "Déterminer l'ensemble des valeurs d'adhérence à l'aide de sous-suites",
@@ -190,7 +218,12 @@ return this.makeMcq(
 "Utiliser les sous-suites $(u_{2n})$ et $(u_{2n+1})$",
 `${stmtBase} Quel est l'ensemble de ses valeurs d'adhérence ?`,
 `$\\{-${a}, ${a}\\}$`,
-[`$\\{${a}\\}$`, '$\\{0\\}$', `$[-${a} ; ${a}]$`, `$\\{${this.frac(-b, c)}, ${this.frac(b, c)}\\}$`],
+[
+[`$\\{${a}\\}$`, "C'est la limite des termes d'indice pair. Que devient $(u_{2n+1})$ ?"],
+['$\\{0\\}$', "Le facteur $(-1)^n$ ne fait pas tendre la suite vers $0$. Quelle est la limite de $|u_n|$ ?"],
+[`$[-${a} ; ${a}]$`, "Une valeur d'adhérence est la limite d'une sous-suite. Les termes s'approchent-ils vraiment de tous les réels de cet intervalle ?"],
+[`$\\{${this.frac(-b, c)}, ${this.frac(b, c)}\\}$`, "Tu as gardé le quotient des termes constants. Quels termes l'emportent quand $n$ devient très grand ?"]
+],
 "Étudie séparément $(u_{2n})$ et $(u_{2n+1})$.",
 `$\\frac{${num}}{n + ${c}} \\to ${a}$.`,
 `$u_{2n} \\to ${a}$ et $u_{2n+1} \\to -${a}$. Toute sous-suite convergente a une infinité d'indices pairs ou impairs, donc les valeurs d'adhérence sont exactement $-${a}$ et $${a}$ : la suite diverge.`
@@ -228,7 +261,13 @@ return this.makeMcq('L2-SER', 1, 'Somme d\'une série géométrique',
 'Calculer $\\sum_{n \\geq k} q^n$ pour $|q| < 1$',
 `Calculer $S = \\sum_{n=${k}}^{+\\infty} ${qs(p, r)}^n$.`,
 `$S = ${this.frac(num, den)}$`,
-[this.frac(r, r - p), this.frac(r, r + p), this.frac(p, r - p), this.frac(p ** (k + 1) * r, r ** (k + 1) * (r - p)), this.frac(-num, den)].map((x) => `$S = ${x}$`),
+[
+[this.frac(r, r - p), `C'est la somme prise à partir de $n = 0$. Ici, le premier indice est $${k}$.`],
+[this.frac(r, r + p), "C'est la valeur de $\\frac{1}{1 + q}$. Vérifie le signe au dénominateur, et le premier terme de la somme."],
+[this.frac(p, r - p), `C'est la somme prise à partir de $n = 1$. Ici, le premier indice est $${k}$.`],
+[this.frac(p ** (k + 1) * r, r ** (k + 1) * (r - p)), `Le premier terme de cette somme serait $q^{${k + 1}}$. Quel est le premier terme de $S$ ?`],
+[this.frac(-num, den), "Vérifie le signe de $1 - q$ : avec $|q| < 1$, il est toujours positif."]
+].map(([x, m]) => [`$S = ${x}$`, m]),
 'La raison $q$ de cette série géométrique vérifie $|q| < 1$ : elle converge.',
 '$\\sum_{n=k}^{+\\infty} q^n = \\frac{q^k}{1 - q}$.',
 `$S = \\frac{${k === 0 ? '1' : k === 1 ? qs(p, r) : `${qs(p, r)}^{${k}}`}}{1 - ${qs(p, r)}} = \\frac{${this.frac(p ** k, r ** k)}}{${this.frac(r - p, r)}} = ${this.frac(num, den)}$.`
@@ -243,7 +282,7 @@ const numer = a === 0 ? '1' : this.pow('n', a);
 const eq = d === 0 ? '1' : `\\frac{1}{${this.pow('n', d)}}`;
 const S = {
 conv: `Converge : $u_n \\sim ${eq}$, série de Riemann d'exposant $> 1$`,
-div: `Diverge : $u_n \\sim ${eq}$, série de Riemann d'exposant $\\leq 1$`,
+div: d === 0 ? 'Converge car la suite $(u_n)$ a une limite finie' : `Diverge : $u_n \\sim ${eq}$, série de Riemann d'exposant $\\leq 1$`,
 gross: 'Diverge grossièrement : $u_n$ ne tend pas vers $0$',
 fake: 'Converge car $u_n \\to 0$'
 };
@@ -251,7 +290,12 @@ const kind = d >= 2 ? 'conv' : d === 1 ? 'div' : 'gross';
 return this.makeMcq('L2-SER', 2, 'Nature d\'une série à termes positifs',
 'Comparer à une série de Riemann par équivalent',
 `Quelle est la nature de la série $\\sum_{n \\geq 1} u_n$ avec $u_n = \\frac{${numer}}{${this.pow('n', b)} + ${c}}$ ?`,
-S[kind], Object.keys(S).filter((k) => k !== kind).map((k) => S[k]),
+S[kind], Object.keys(S).filter((k) => k !== kind).map((k) => [S[k], {
+conv: d === 0 ? 'Avec cet équivalent, le terme général ne tend pas vers $0$ : la série peut-elle converger ?' : 'L\'équivalent est juste. Quel est l\'exposant de $n$ ? Le comparer avec $1$.',
+div: d === 0 ? 'Une limite finie de $(u_n)$ ne suffit pas pour la série : combien doit valoir cette limite ?' : 'L\'équivalent est juste. Quel est l\'exposant de $n$ ? Le comparer avec $1$.',
+gross: 'Le degré du dénominateur dépasse celui du numérateur : quelle est la limite de $u_n$ ?',
+fake: d === 0 ? 'Calculer la limite de $u_n$ : est-ce bien $0$ ? Et même un terme général qui tend vers $0$ ne suffirait pas.' : 'Un terme général qui tend vers $0$ ne suffit pas : la série de terme général $\\frac{1}{n}$ diverge.'
+}[k]]),
 'Cherche un équivalent simple de $u_n$ quand $n \\to +\\infty$.',
 '$\\sum \\frac{1}{n^{\\alpha}}$ converge si et seulement si $\\alpha > 1$ (et les séries à termes positifs équivalents ont même nature).',
 d === 0
@@ -460,7 +504,7 @@ return this.makeMcq('L2-SER', 1, 'Série télescopique simple',
 'Calculer la somme d\'une série télescopique',
 `Calculer $S = \\sum_{n=${p}}^{+\\infty} \\left(${term}\\right)$.`,
 `$S = ${this.frac(a, p + b)}$`,
-[this.frac(a, p + b + 1), String(a), this.frac(a, p + b - 1 || 1), '0', this.frac(-a, p + b)].map((x) => `$S = ${x}$`),
+[[this.frac(a, p + b + 1), 'C\'est le second terme de la première différence : il se simplifie avec la différence suivante.'], [String(a), 'Le numérateur est juste, mais à l\'indice de départ, le dénominateur n\'est pas égal à $1$.'], [this.frac(a, p + b - 1 || 1), 'L\'indice est décalé d\'une unité : que vaut le premier dénominateur pour l\'indice de départ de la somme ?'], ['0', 'Le terme général tend vers $0$, mais pas la somme : tous ses termes sont strictement positifs.'], [this.frac(-a, p + b), 'Tous les termes de la série sont strictement positifs : la somme ne peut pas être négative.']].map(([x, m]) => [`$S = ${x}$`, m]),
 `Les sommes partielles se simplifient : écris $S_N$ pour quelques valeurs de $N$.`,
 'Pour une série télescopique $\\sum (u_n - u_{n+1})$ avec $u_n \\to 0$, la somme vaut le premier terme $u_{n_0}$.',
 `Avec $u_n = \\frac{${a}}{n + ${b}}$ (qui tend vers $0$) : $S_N = \\sum_{n=${p}}^{N} (u_n - u_{n+1}) = u_{${p}} - u_{N+1} \\to u_{${p}}$, donc $S = ${this.frac(a, p + b)}$.`.replace(/n \+ 0/g, 'n')
@@ -477,7 +521,7 @@ return this.makeMcq('L2-SER', 1, 'Règle de d\'Alembert',
 'Calculer la limite du rapport $\\frac{u_{n+1}}{u_n}$',
 `Soit $u_n = ${this.pow('n', k)} \\left(${this.frac(c, d)}\\right)^n$. Calculer $\\ell = \\lim_{n \\to +\\infty} \\frac{u_{n+1}}{u_n}$.`,
 `$\\ell = ${L}$`,
-[this.frac(d, c), '1', '0', this.frac(c * (k + 1), d)].map((x) => `$\\ell = ${x}$`),
+[[this.frac(d, c), 'Le quotient est inversé : dans $\\frac{u_{n+1}}{u_n}$, c\'est le terme suivant qui est au numérateur.'], ['1', `C'est la limite du seul facteur polynomial $${k === 1 ? '\\frac{n + 1}{n}' : `\\left(\\frac{n + 1}{n}\\right)^${k}`}$ : le facteur géométrique a été oublié.`], ['0', 'On cherche la limite d\'un quotient, pas celle de $u_n$ : d\'un terme au suivant, par quoi le facteur géométrique est-il multiplié ?'], [this.frac(c * (k + 1), d), 'Quand $n$ devient grand, $\\frac{n + 1}{n}$ s\'approche de $1$ : une puissance de ce quotient ne fait pas apparaître un nouveau facteur.']].map(([x, m]) => [`$\\ell = ${x}$`, m]),
 `Écris $\\frac{u_{n+1}}{u_n}$ en séparant le facteur polynomial et le facteur géométrique.`,
 '$\\left(\\frac{n + 1}{n}\\right)^k \\to 1$ quand $n \\to +\\infty$.',
 `$\\frac{u_{n+1}}{u_n} = \\left(\\frac{n + 1}{n}\\right)^{${k}} \\times ${this.frac(c, d)} \\to ${L}$. Comme $\\ell ${c < d ? '< 1' : '> 1'}$, la série $\\sum u_n$ ${c < d ? 'converge' : 'diverge'} (règle de d'Alembert).`.replace('^{1}', '')
@@ -488,7 +532,7 @@ return this.makeMcq('L2-SER', 1, 'Règle de d\'Alembert',
 'Calculer la limite du rapport $\\frac{u_{n+1}}{u_n}$',
 `Soit $u_n = \\frac{${this.pow(String(c), 'n')}}{${k === 1 ? 'n!' : '(2n)!'}}$. Calculer $\\ell = \\lim_{n \\to +\\infty} \\frac{u_{n+1}}{u_n}$.`,
 '$\\ell = 0$',
-[String(c), '1', this.frac(1, c), this.frac(c, 2)].map((x) => `$\\ell = ${x}$`),
+[[String(c), 'C\'est le facteur apporté par la puissance. La factorielle du dénominateur change elle aussi d\'un terme au suivant.'], ['1', 'Une limite égale à $1$ demanderait que la puissance et la factorielle se compensent : simplifier d\'abord le quotient des factorielles.'], [this.frac(1, c), 'Le quotient des puissances est inversé, et la factorielle du dénominateur a été oubliée.'], [this.frac(c, 2), 'Le quotient des factorielles ne tend pas vers une constante non nulle : l\'écrire en fonction de $n$, puis faire tendre $n$ vers $+\\infty$.']].map(([x, m]) => [`$\\ell = ${x}$`, m]),
 `Simplifie $\\frac{${k === 1 ? '(n + 1)!' : '(2n + 2)!'}}{${k === 1 ? 'n!' : '(2n)!'}}$.`,
 'Le numérosur reste constant alors que le dénominateur tend vers $+\\infty$.'.replace('numérosur', 'numérateur'),
 `$\\frac{u_{n+1}}{u_n} = \\frac{${c}}{${k === 1 ? 'n + 1' : '(2n + 1)(2n + 2)'}} \\to 0 < 1$ : la série $\\sum u_n$ converge (règle de d'Alembert).`
@@ -502,7 +546,7 @@ return this._L23_mcq('L2-SER', 2, 'Série alternée : majoration du reste',
 'Appliquer le critère spécial des séries alternées',
 `Soit $S = \\sum_{n=0}^{+\\infty} \\frac{(-1)^n}{${den}${b === 0 ? ' + 1' : ''}}$ et $R_{${N}} = \\sum_{n=${N + 1}}^{+\\infty} \\frac{(-1)^n}{${den}${b === 0 ? ' + 1' : ''}}$ son reste d'ordre $${N}$. Donner le majorant de $|R_{${N}}|$ fourni par le critère spécial des séries alternées.`,
 `$|R_{${N}}| \\leq ${this.frac(1, nxt + (b === 0 ? 1 : 0))}$`,
-[this.frac(1, a * N + b + (b === 0 ? 1 : 0)), this.frac(1, a * (N + 2) + b + (b === 0 ? 1 : 0)), this.frac(1, N + 1), this.frac(2, nxt + (b === 0 ? 1 : 0))].map((x) => `$|R_{${N}}| \\leq ${x}$`),
+[[this.frac(1, a * N + b + (b === 0 ? 1 : 0)), 'C\'est la valeur absolue du dernier terme de la somme partielle : le reste commence au terme suivant.'], [this.frac(1, a * (N + 2) + b + (b === 0 ? 1 : 0)), 'C\'est la valeur absolue du deuxième terme du reste : le critère fait intervenir le premier terme négligé.'], [this.frac(1, N + 1), 'Ce dénominateur est l\'indice du premier terme négligé : il faut le remplacer dans l\'expression complète du terme général.'], [this.frac(2, nxt + (b === 0 ? 1 : 0)), 'Le facteur $2$ est de trop : les termes du reste se compensent en partie, un seul terme suffit à le majorer.']].map(([x, m]) => [`$|R_{${N}}| \\leq ${x}$`, m]),
 'La suite $\\left(\\frac{1}{an + b}\\right)$ est décroissante et tend vers $0$ : le critère spécial s\'applique.',
 'Le reste est majoré en valeur absolue par la valeur absolue de son premier terme.',
 `Le premier terme du reste est obtenu pour $n = ${N + 1}$ : $|R_{${N}}| \\leq \\frac{1}{${a === 1 ? '' : a + ' \\times '}${N + 1}${b === 0 ? ' + 1' : ` + ${b}`}} = ${this.frac(1, nxt + (b === 0 ? 1 : 0))}$, et $R_{${N}}$ est du signe de $(-1)^{${N + 1}}$.`,
@@ -547,7 +591,7 @@ return this.makeMcq('L2-SER', 3, 'Série alternée : rang garantissant une préc
 'Utiliser la majoration du reste d\'une série alternée',
 `Soit $S = \\sum_{n=0}^{+\\infty} \\frac{(-1)^n}{${this.poly([[a, 'n'], [b, '']])}}$ et $S_N$ sa somme partielle d'indice $N$. Quel est le plus petit entier $N$ pour lequel le critère spécial des séries alternées garantit $|S - S_N| \\leq ${this.frac(1, M)}$ ?`,
 `$N = ${N}$`,
-[N + 1, N - 1, M, Math.ceil(M / a)].filter((x) => x >= 0 && x !== N).map((x) => `$N = ${x}$`),
+[[N + 1, 'Cette valeur convient, mais ce n\'est pas la plus petite : le premier terme négligé est celui d\'indice $N + 1$, et non $N$.'], [N - 1, 'Pour cette valeur, le premier terme négligé est encore plus grand que la précision demandée.'], [M, 'C\'est l\'inverse de la précision : le dénominateur du premier terme négligé n\'est pas $N$ lui-même.'], [Math.ceil(M / a), 'La constante du dénominateur et le décalage d\'indice sont oubliés : le premier terme négligé est celui d\'indice $N + 1$.']].filter(([x]) => x >= 0 && x !== N).map(([x, m]) => [`$N = ${x}$`, m]),
 '$|S - S_N| = |R_N|$ est majoré par le premier terme négligé.',
 `Cherche le plus petit $N$ tel que $\\frac{1}{${this.poly([[a, '(N + 1)'], [b, '']])}} \\leq ${this.frac(1, M)}$.`,
 `$|R_N| \\leq \\frac{1}{${this.poly([[a, '(N + 1)'], [b, '']])}}$, qui est $\\leq ${this.frac(1, M)}$ si et seulement si $${this.poly([[a, '(N + 1)'], [b, '']])} \\geq ${M}$, soit $N \\geq ${this.frac(M - b, a)} - 1$. Le plus petit entier convenable est $N = ${N}$.`
@@ -1015,6 +1059,8 @@ fracInput(num, den));
 function remplacer(q, de, vers) {
 ['statement', 'answer', 'hint1', 'hint2', 'solution'].forEach((k) => { if (typeof q[k] === 'string') q[k] = q[k].replace(de, vers); });
 ['options', 'choices'].forEach((k) => { if (Array.isArray(q[k])) q[k] = q[k].map((o) => (typeof o === 'string' ? o.replace(de, vers) : o)); });
+const conv = (x) => (typeof x === 'string' ? x.replace(de, vers) : x);
+if (q.fautes) q.fautes = q.fautes.map((x) => ({ ...x, a: conv(x.a), m: conv(x.m) }));
 return q;
 }
 const RETOUCHES = {
@@ -1053,9 +1099,20 @@ const texte = (s) => (typeof s !== 'string' ? s : math(s)
 .replace(/\$\\chi_A\$/g, `le polynôme $${DET}$`)
 .replace(/Polynôme caractéristique/g, `Polynôme $${DET}$`)
 .replace(/le polynôme caractéristique/g, `le polynôme $${DET}$`)
-.replace(/polynôme caractéristique/g, `polynôme $${DET}$`));
+.replace(/polynôme caractéristique/g, `polynôme $${DET}$`)
+.replace(/ de le polynôme /g, ' du polynôme '));
+const message = (m) => {
+if (typeof m !== 'string') return m;
+const r = texte(m.replace('développer $\\det(XI_2 - A)$, où les coefficients diagonaux deviennent $X - a_{11}$ et $X - a_{22}$', `développer $${DET}$, où les coefficients diagonaux deviennent $a_{11} - \\lambda$ et $a_{22} - \\lambda$`)
+.replace('dans $\\det(XI_2 - A)$, les coefficients diagonaux de $A$ sont retranchés de $X$', 'le terme en $\\lambda$ vient du produit $(a_{11} - \\lambda)(a_{22} - \\lambda)$')
+.replace('$c = \\chi_A(0) = \\det(-A)$, et la matrice est de taille $2$', 'c\'est la valeur du polynôme pour $\\lambda = 0$')
+.replace('le terme constant du polynôme caractéristique est $\\det(-A)$, pour une matrice de taille $2$', 'c\'est la valeur du polynôme pour $\\lambda = 0$')
+.replace(/(à|avec|sont) la trace(?![a-z])/g, '$1 la somme des coefficients diagonaux'));
+return /\\operatorname\{tr\}|\\mathrm\{Tr\}/.test(r) ? `${r} Ici, $\\mathrm{Tr}(A)$ désigne la somme des coefficients diagonaux de $A$.` : r;
+};
 ['title', 'skill', 'statement', 'answer', 'hint1', 'hint2', 'solution'].forEach((k) => { q[k] = texte(q[k]); });
 ['options', 'choices'].forEach((k) => { if (Array.isArray(q[k])) q[k] = q[k].map(texte); });
+if (q.fautes) q.fautes = q.fautes.map((x) => ({ ...x, a: texte(x.a), m: message(x.m) }));
 remplacer(q, '(trace et déterminant)', `: ce sont les racines du polynôme $${DET}$`);
 remplacer(q, /\\operatorname\{tr\}/g, '\\mathrm{Tr}');
 ['hint1', 'hint2'].filter((k) => /\\mathrm\{Tr\}/.test(q[k])).slice(0, 1).forEach((k) => { q[k] += ' Ici, $\\mathrm{Tr}(A)$ désigne la somme des coefficients diagonaux de $A$.'; });
@@ -1495,4 +1552,4 @@ return tire(tier, { 1: [pointFixe03, caracteristique03, equivalent03, escalier03
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["veto-03"] = "550bd0";
+(window.MathsChapitres = window.MathsChapitres || {})["veto-03"] = "2dfd20";

@@ -88,7 +88,7 @@ if (!(F.mistakeFor(2, mcq, 'aucun') || {}).reveals) fail('QCM : une explication 
 if (F.mistakeFor(null, exact('5'), 'aucun')) fail('« Je ne sais pas » : aucune remarque attendue');
 
 // --- 2. Tous les chapitres, réponses fausses variées ---------------------------------------------------------------
-const wellFormed = (t) => typeof t === 'string' && !/undefined|NaN|\bnull\b|\[object/.test(t) && (t.replace(/\\\$/g, '').match(/\$/g) || []).length % 2 === 0;
+const wellFormed = (t) => typeof t === 'string' && !/undefined|NaN|\bnull\b|\[object/.test(t) && (t.replace(/`[^`]*`/g, '').replace(/\\\$/g, '').match(/\$/g) || []).length % 2 === 0;
 let asked = 0, told = 0;
 for (const c of chapters) for (let tier = 1; tier <= 4; tier++) {
   const draws = Array.from({ length: SAMPLES ? 0 : 5 }, () => G.generateForChapter(c.id, tier)).filter(Boolean);

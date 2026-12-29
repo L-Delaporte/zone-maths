@@ -63,7 +63,12 @@
           const arg = r`\frac{${p === 1 ? '' : p}n\pi}{${q}}`;
           return ask(id, t, 'Nombre de valeurs d\'adhérence', 'Déterminer des valeurs d\'adhérence',
             r`Pour $n \geq 1$, soit $u_n = ${`\\${trig}`}\Big(${arg}\Big) ${b < 0 ? '-' : '+'} \frac{${Math.abs(b)}}{n}$. Combien la suite $(u_n)$ a-t-elle de valeurs d'adhérence ?`,
-            `$${v}$`, [`$${N}$`, `$${v + 1}$`, `$${Math.max(1, v - 1)}$`, `$${q}$`, `$${2 * q}$`],
+            `$${v}$`, [[`$${N}$`, r`C'est la période. Au cours d'une période, certaines valeurs sont prises plusieurs fois.`],
+              [`$${q}$`, r`C'est le dénominateur de l'angle, et non le nombre de valeurs prises : cherchez la période, puis les symétries.`],
+              [`$${2 * q}$`, r`Au bout de $${2 * q}$ termes, l'angle a fait un nombre entier de tours, mais certaines valeurs ont été prises plusieurs fois.`],
+              ['$1$', r`Une suite bornée qui a une seule valeur d'adhérence converge. Est-ce le cas de celle-ci ?`],
+              [`$${v + 1}$`, r`Le terme $\frac{${Math.abs(b)}}{n}$ tend vers $0$ : il n'ajoute pas de valeur d'adhérence.`],
+              [`$${Math.max(1, v - 1)}$`, r`Il manque une valeur : dressez la liste sur une période entière, sans oublier $0$, $1$ et $-1$ quand ils sont atteints.`]],
             r`Le second terme tend vers $0$ : il ne change pas les valeurs d'adhérence.`,
             r`La suite $${`\\${trig}`}\big(${arg}\big)$ est périodique, de période $${N}$ : comptez ses valeurs distinctes, sans oublier les symétries.`,
             r`La suite $v_n = ${`\\${trig}`}\big(${arg}\big)$ est périodique de période $${N}$, et $u_n - v_n \to 0$ : les valeurs d'adhérence de $(u_n)$ sont les valeurs prises par $(v_n)$. Quand $n$ varie, $${arg}$ parcourt, à $2\pi$ près, les angles $\frac{2k\pi}{${N}}$ pour $0 \leq k < ${N}$. ${trig === 'cos' ? r`Deux angles opposés ont le même cosinus, et ce sont les seules coïncidences` : r`Deux angles de somme $\pi$ ont le même sinus, et ce sont les seules coïncidences`} : il y a $${v}$ valeurs distinctes.`, v);
@@ -78,7 +83,10 @@
           const rel = U.poly([[U.frac(a + b, b), 'u_{n+1}'], [U.frac(-a, b), 'u_n']]);
           return ask(id, t, 'Limite d\'une récurrence linéaire d\'ordre deux', 'Étudier une suite récurrente',
             r`Soit $(u_n)$ définie par $u_0 = ${u0}$, $u_1 = ${u1}$ et $u_{n+2} = ${rel}$ pour tout $n \in \mathbb{N}$. Calculez la limite de $(u_n)$.`,
-            `$${v.tex}$`, [`$${U.frac(b * u1 + a * u0, b + a || 1)}$`, `$${U.frac(u0 + u1, 2)}$`, `$${U.frac(b * u0 - a * u1, b - a)}$`, `$${u1}$`],
+            `$${v.tex}$`, [[`$${U.frac(b * u1 + a * u0, b + a || 1)}$`, r`Reprenez le signe de la seconde racine caractéristique : le produit des deux racines vaut $${U.frac(a, b)}$.`],
+              [`$${U.frac(b * u0 - a * u1, b - a)}$`, r`Vous avez échangé les rôles de $u_0$ et de $u_1$ dans la quantité $u_{n+1} - \lambda u_n$, où $\lambda$ est la seconde racine.`],
+              [`$${U.frac(u0 + u1, 2)}$`, r`La limite n'est pas la moyenne des deux premiers termes : cherchez une quantité conservée par la récurrence.`],
+              [`$${u1}$`, r`Calculez $u_2$ : la suite n'est pas constante à partir du rang $1$.`]],
             r`Écrivez l'équation caractéristique : l'une de ses racines est évidente.`,
             r`Les racines sont $1$ et $${U.frac(a, b)}$, donc $u_n = \alpha + \beta\big(${U.frac(a, b)}\big)^n$ : la limite est $\alpha$.`,
             r`Le polynôme caractéristique a pour racines $1$ et $${U.frac(a, b)}$, donc $u_n = \alpha + \beta\big(${U.frac(a, b)}\big)^n$ et $u_n \to \alpha$. La quantité $u_{n+1} ${a > 0 ? '-' : '+'} ${U.frac(Math.abs(a), b)}u_n$ est constante : elle vaut $${U.frac(b * u1 - a * u0, b)}$ pour $n = 0$ et tend vers $${U.frac(b - a, b)}\alpha$. Donc $\alpha = ${v.tex}$.`, v.input);
@@ -104,7 +112,10 @@
           const ex = U.poly([[b, 'n'], [d, '']]);
           return ask(id, t, 'Développement asymptotique d\'une puissance', 'Obtenir un développement asymptotique',
             r`On écrit $\Big(1 ${a < 0 ? '-' : '+'} \dfrac{${Math.abs(a)}}{n}\Big)^{${ex}} = e^{${a * b}}\Big(1 + \dfrac cn + o\Big(\dfrac1n\Big)\Big)$ quand $n \to +\infty$. Calculez $c$.`,
-            `$${v.tex}$`, [`$${U.frac(-a * a * b, 2)}$`, `$${U.frac(2 * a * d + a * a * b, 2)}$`, `$${a * d}$`, `$${U.frac(-v.n, v.d)}$`],
+            `$${v.tex}$`, [[`$${U.frac(-a * a * b, 2)}$`, r`Le terme constant de l'exposant contribue lui aussi, multiplié par le terme en $\frac1n$ du logarithme.`],
+              [`$${U.frac(2 * a * d + a * a * b, 2)}$`, r`Reprenez le signe du terme d'ordre $2$ dans le développement de $\ln(1 + u)$.`],
+              [`$${a * d}$`, r`Le développement du logarithme doit aller jusqu'au terme en $\frac{1}{n^2}$, car on le multiplie ensuite par un terme en $n$.`],
+              [`$${a * d - a * a * b}$`, r`Reprenez le coefficient de $u^2$ dans le développement de $\ln(1 + u)$ : est-ce bien $-1$ ?`]],
             r`Prenez le logarithme et développez-le jusqu'au terme en $\frac1n$ inclus.`,
             r`$\ln\big(1 ${a < 0 ? '-' : '+'} \frac{${Math.abs(a)}}{n}\big) = ${a < 0 ? '-' : ''}\frac{${Math.abs(a)}}{n} - \frac{${a * a}}{2n^2} + o\big(\frac{1}{n^2}\big)$ : multipliez par $${ex}$.`,
             r`Le logarithme vaut $(${ex})\Big(${a < 0 ? '-' : ''}\frac{${Math.abs(a)}}{n} - \frac{${a * a}}{2n^2} + o\big(\frac{1}{n^2}\big)\Big) = ${a * b} + \frac cn + o\big(\frac1n\big)$, avec $c = ${d} \times ${U.paren(a)} - ${b} \times \frac{${a * a}}{2} = ${v.tex}$. On prend l'exponentielle : $e^{c/n + o(1/n)} = 1 + \frac cn + o\big(\frac1n\big)$.`, v.input);
@@ -173,7 +184,9 @@
           const v = rat(4 * p, q);
           return ask(id, t, 'Série harmonique alternée réarrangée', 'Étudier une série semi-convergente',
             r`On réordonne la série $\displaystyle\sum_{n \geq 1}\frac{(-1)^{n-1}}{n}$ en prenant alternativement $${p}$ ${p > 1 ? 'termes positifs' : 'terme positif'}, puis $${q}$ ${q > 1 ? 'termes négatifs' : 'terme négatif'}, dans leur ordre naturel. La série obtenue converge et sa somme s'écrit $\dfrac12\ln a$. Calculez $a$.`,
-            `$${v.tex}$`, [`$${U.frac(4 * q, p)}$`, `$${U.frac(2 * p, q)}$`, `$${U.frac(p, q)}$`, '$4$', `$${U.frac(16 * p, q)}$`],
+            `$${v.tex}$`, [[`$${U.frac(4 * q, p)}$`, r`Prendre davantage de termes positifs par paquet doit augmenter la somme : votre résultat varie-t-il dans ce sens ?`],
+              ['$4$', r`Cela donne $\ln 2$, la somme dans l'ordre habituel. Une série semi-convergente peut changer de somme quand on la réordonne.`],
+              ...[[2 * p, q], [p, q], [16 * p, q]].map(([x, y]) => [`$${U.frac(x, y)}$`, r`Contrôlez votre formule quand il y a autant de termes positifs que de négatifs par paquet : on doit retrouver $\ln 2$.`])],
             r`Exprimez la somme des $${p + q}N$ premiers termes avec $H_n = \sum_{k=1}^n\frac1k$.`,
             r`$\sum_{k=1}^m\frac{1}{2k-1} = H_{2m} - \frac12H_m$ et $H_n = \ln n + \gamma + o(1)$.`,
             r`La somme des $${p + q}N$ premiers termes est $H_{${2 * p}N} - \frac12H_{${p === 1 ? '' : p}N} - \frac12H_{${q === 1 ? '' : q}N}$, qui tend vers $\ln ${2 * p} - \frac12\ln ${p} - \frac12\ln ${q} = \frac12\ln\frac{${2 * p}^2}{${p} \times ${q}}$. Donc $a = ${v.tex}$. Le terme général tend vers $0$, donc toute la suite des sommes partielles a cette limite.`, v.input);
@@ -442,7 +455,10 @@ $$\lim_{n \to +\infty}n\left(${sum} - \int_{${a}}^{${b}}f(x)\,dx\right)$$`,
           const v = rat(c * a ** a * b ** b, (a + b) ** (a + b));
           return ask(id, t, 'Norme uniforme d\'une suite de fonctions', 'Distinguer les modes de convergence',
             r`Pour $n \geq 1$ et $x \in [0 ; 1]$, soit $f_n(x) = ${c === 1 ? '' : c}x^{${a === 1 ? '' : a}n}(1 - x^n)${b > 1 ? `^${b}` : ''}$. Calculez $\displaystyle\lim_{n \to +\infty}\|f_n\|_\infty$, où $\|f_n\|_\infty = \displaystyle\sup_{[0 ; 1]}|f_n|$.`,
-            `$${v.tex}$`, ['$0$', `$${c}$`, `$${U.frac(c, 4)}$`, `$${U.frac(c * a, a + b)}$`, `$${U.frac(v.n * 2, v.d)}$`],
+            `$${v.tex}$`, [['$0$', r`C'est la limite simple. Le maximum de $f_n$ est atteint en un point qui dépend de $n$ : que vaut $f_n$ en ce point ?`],
+              [`$${c}$`, r`C'est une majoration de $f_n$, mais cette valeur est-elle approchée ? Les deux facteurs ne sont pas proches de $1$ en même temps.`],
+              [`$${U.frac(c, 4)}$`, r`Ce serait le maximum de $${c === 1 ? '' : c}u(1 - u)$. Avez-vous tenu compte des exposants ?`],
+              [`$${U.frac(c * a, a + b)}$`, r`Vous avez utilisé la valeur de $x^n$ où le maximum est atteint, sans y calculer $f_n$ en entier.`]],
             r`La suite converge simplement vers $0$, mais cela ne donne pas la limite de $\|f_n\|_\infty$.`,
             r`Posez $u = x^n$ : quand $x$ décrit $[0 ; 1]$, $u$ décrit $[0 ; 1]$, et la norme ne dépend plus de $n$.`,
             r`Avec $u = x^n$, $\|f_n\|_\infty = \sup_{u \in [0 ; 1]}${c === 1 ? '' : c}u${a > 1 ? `^${a}` : ''}(1 - u)${b > 1 ? `^${b}` : ''}$. La dérivée s'annule en $u = ${U.frac(a, a + b)}$, et le maximum vaut $${v.tex}$ pour tout $n$. La convergence simple vers $0$ n'est donc pas uniforme.`, v.input);

@@ -785,4 +785,4 @@ fautes: [[{ a: String(R0), m: 'C\'est la recette sans baisse de prix. Une autre 
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["2N2"] = "e264e4";
+(window.MathsChapitres = window.MathsChapitres || {})["2N2"] = "722aea";

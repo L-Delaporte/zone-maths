@@ -37,7 +37,7 @@ return this.makeMcq('L2-ING', 2, 'Intégrale généralisée avec exponentielle',
 'Calculer $\\int_0^{+\\infty} x^n e^{-ax} \\, dx$ par intégrations par parties',
 `Calculer $I = \\int_0^{+\\infty} ${integrand} \\, dx$.`,
 `$I = ${ans}$`,
-[this.frac(fact, a ** n), this.frac(1, a ** (n + 1)), this.frac(fact * a, 1), this.frac(n + 1, a ** (n + 1)), this.frac(fact, a ** (n + 2))].map((x) => `$I = ${x}$`),
+[[this.frac(fact, a ** n), `Il manque un facteur $\\frac{1}{${a}}$ : chaque intégration de l'exponentielle en fournit un, y compris la toute dernière.`], [this.frac(1, a ** (n + 1)), `La puissance de $${a}$ est bonne, mais dériver $x^${n}$ à chaque intégration par parties fait sortir des facteurs qui ont disparu ici.`], [this.frac(fact * a, 1), `Plus le coefficient de $-x$ dans l'exponentielle est grand, plus l'intégrale est petite : ce nombre doit donc diviser, pas multiplier.`], [this.frac(n + 1, a ** (n + 1)), n === 1 ? 'Dériver $x$ une seule fois donne le facteur $1$ : d\'où viendrait le nombre $2$ ?' : `Les dérivations successives de $x^{${n}}$ font sortir les facteurs $${n}$, puis $${n - 1}$, etc. Le nombre $${n + 1}$, utilisé ici, n'en fait pas partie.`], [this.frac(fact, a ** (n + 2)), `Il y a un facteur $\\frac{1}{${a}}$ de trop. Contrôle sur un cas simple : que vaut l'intégrale de l'exponentielle seule ?`], ...(a === 1 ? [['+\\infty', `Un intervalle infini ne donne pas toujours une intégrale infinie : comment l'exponentielle se comporte-t-elle en $+\\infty$ face aux puissances de $x$ ?`], ['0', `La fonction intégrée est strictement positive sur $]0 ; +\\infty[$ : son intégrale peut-elle être nulle ?`], [`-${ans}`, `La fonction intégrée est positive, donc son intégrale aussi. Revoir le signe de la primitive de l'exponentielle.`]] : [])].map(([x, m]) => [`$I = ${x}$`, m]),
 n === 0 ? `Une primitive de $${ex}$ est $${a === 1 ? '-' : this.frac(-1, a)}${ex}$.` : 'Intègre par parties en dérivant la puissance de $x$ (les termes de bord sont nuls).',
 '$\\int_0^{+\\infty} x^n e^{-ax} \\, dx = \\frac{n!}{a^{n+1}}$ (récurrence sur $n$).',
 `Par ${n === 0 ? 'calcul direct' : `$${n}$ intégration${n > 1 ? 's' : ''} par parties`}, $I = \\frac{${n}!}{${a}^{${n + 1}}} = ${ans}$.`.replace(`^{1}`, '')
@@ -59,7 +59,7 @@ const kind = d >= 2 ? 'conv' : 'div';
 return this.makeMcq('L2-ING', 3, 'Nature d\'une intégrale généralisée',
 'Utiliser le critère d\'équivalence pour les fonctions positives',
 `Quelle est la nature de $\\int_1^{+\\infty} f(x) \\, dx$ avec $f(x) = \\frac{${numer}}{${this.pow('x', q)} + ${c}}$ ?`,
-S[kind], Object.keys(S).filter((k) => k !== kind && !(kind === 'div' && d === 0 && k === 'fake')).map((k) => S[k]),
+S[kind], Object.keys(S).filter((k) => k !== kind && !(kind === 'div' && d === 0 && k === 'fake')).map((k) => [S[k], { conv: 'L\'équivalent est juste. Reste à lire l\'exposant de $x$ au dénominateur ($0$ pour une constante) : dépasse-t-il strictement $1$ ?', div: 'L\'équivalent est juste. Reste à lire l\'exposant de $x$ au dénominateur et à le comparer à $1$ : de quel côté est-il ?', fake: 'Tendre vers $0$ ne suffit pas : $\\frac{1}{\\sqrt{x}}$ tend vers $0$ et son intégrale sur $[1 ; +\\infty[$ diverge. C\'est la vitesse de décroissance qui compte.', cont: 'La continuité garantit l\'intégrale sur chaque segment $[1 ; A]$, pas une limite finie quand $A \\to +\\infty$ : penser à une fonction constante.', nc: 'Aucune primitive n\'est nécessaire : pour une fonction positive, un équivalent simple en $+\\infty$ suffit à conclure.' }[k]]),
 '$f$ est continue et positive sur $[1 ; +\\infty[$ : cherche un équivalent en $+\\infty$.',
 '$\\int_1^{+\\infty} \\frac{dx}{x^{\\alpha}}$ converge si et seulement si $\\alpha > 1$.',
 `$f(x) \\sim ${eq}$ en $+\\infty$. ${d >= 2 ? `Exposant $${d} > 1$ : l'intégrale converge` : `Exposant $${d} \\leq 1$ : l'intégrale diverge`} (critère d'équivalence pour les fonctions positives).`
@@ -114,7 +114,7 @@ return this.makeMcq('L2-ING', 1, 'Intégrale impropre d\'une puissance',
 'Calculer une intégrale convergente sur $[a ; +\\infty[$',
 `Calculer $I = \\int_{${a}}^{+\\infty} \\frac{${c}}{(x + ${b})^{${k}}} \\, dx$.`,
 `$I = ${this.frac(num, den)}$`,
-[this.frac(c, k * (a + b) ** (k - 1)), this.frac(c, (k - 1) * (a + b) ** k), this.frac(c, (a + b) ** (k - 1)), this.frac(-num, den)].map((x) => `$I = ${x}$`),
+[[this.frac(c, k * (a + b) ** (k - 1)), 'Le facteur au dénominateur de la primitive est le nouvel exposant, en valeur absolue, et non l\'exposant de départ.'], [this.frac(c, (k - 1) * (a + b) ** k), 'La puissance n\'a pas changé : une primitive de $u^{-k}$ est proportionnelle à $u^{-k+1}$.'], [this.frac(c, (a + b) ** (k - 1)), 'La puissance est juste, mais le facteur $\\frac{1}{k - 1}$ de la primitive est oublié, où $k$ est l\'exposant du dénominateur.'], [this.frac(-num, den), 'La fonction intégrée est strictement positive : l\'intégrale ne peut pas être négative.'], ['0', 'La fonction intégrée est strictement positive : l\'intégrale ne peut pas être nulle.']].map(([x, m]) => [`$I = ${x}$`, m]),
 `Une primitive de $(x + ${b})^{-${k}}$ est $\\frac{(x + ${b})^{-${k - 1}}}{-${k - 1}}$.`.replace('{-1}}{-1}', '{-1}}{-1}'),
 'Calcule l\'intégrale sur $[a ; A]$, puis fais tendre $A$ vers $+\\infty$.',
 `$\\int_{${a}}^{A} \\frac{${c} \\, dx}{(x + ${b})^{${k}}} = ${c === k - 1 ? '' : this.frac(c, k - 1)}\\left(${this.frac(1, (a + b) ** (k - 1))} - \\frac{1}{${this.pow(`(A + ${b})`, k - 1)}}\\right) \\to ${this.frac(num, den)}$ quand $A \\to +\\infty$.`
@@ -145,7 +145,7 @@ return this.makeMcq('L2-ING', 2, 'Intégrale de polynôme × exponentielle',
 'Intégrer par parties sur $[0 ; +\\infty[$',
 `Calculer $I = \\int_0^{+\\infty} (${P}) ${ex} \\, dx$.`,
 `$I = ${this.frac(num, den)}$`,
-[this.frac(a + b * k + c * k * k, den), this.frac(2 * a + b + c, 1), this.frac(num, k * k), this.frac(-num, den)].map((x) => `$I = ${x}$`),
+[[this.frac(a + b * k + c * k * k, den), 'Le facteur $2! = 2$ du terme en $x^2$ est oublié : ce terme demande deux intégrations par parties.'], [this.frac(2 * a + b + c, 1), 'Le coefficient de l\'exponentielle n\'est pas pris en compte : chaque primitive de $e^{-kx}$ fait apparaître une division par $k$.'], [this.frac(num, k * k), 'Il manque une division par le coefficient de l\'exponentielle : $\\int_0^{+\\infty} e^{-kx} \\, dx = \\frac{1}{k}$.'], [this.frac(-num, den), 'Erreur de signe : la primitive de $e^{-kx}$ contient un signe moins, et la borne $0$ en apporte un second.'], [this.frac(c, k), c === 0 ? 'Une valeur nulle demanderait que les intégrales des termes du polynôme se compensent : calculer chacune d\'elles.' : 'Seul le terme constant est pris en compte : le reste du polynôme contribue aussi à l\'intégrale.'], [this.frac(2 * a - b * k + c * k * k, den), 'Erreur de signe sur le terme en $x$ : $x e^{-kx}$ est positif sur $[0 ; +\\infty[$, son intégrale aussi.']].map(([x, m]) => [`$I = ${x}$`, m]),
 'Utilise la linéarité et $\\int_0^{+\\infty} x^n e^{-kx} \\, dx = \\frac{n!}{k^{n+1}}$ (intégrations par parties successives).',
 'Les termes de bord des intégrations par parties sont nuls en $0$ (facteur $x$) ou en $+\\infty$ (croissances comparées), sauf le terme constant.',
 `$I = ${this.paren(a)} \\times ${this.frac(2, k ** 3)} + ${this.paren(b)} \\times ${this.frac(1, k ** 2)} + ${this.paren(c)} \\times ${this.frac(1, k)} = ${this.frac(num, den)}$.`
@@ -279,7 +279,7 @@ const b = pick(banque);
 return qcm({
 title: 'Hypothèse manquante', skill: 'Repérer l\'hypothèse dont dépend un théorème',
 statement: `**On sait :** ${b.s}\n\n**On voudrait conclure :** ${b.c}\n\nIl manque une hypothèse. **Laquelle permet de conclure ?**`,
-options: b.h, hint1: indice, hint2: b.i || indice2, solution: `L'hypothèse à ajouter est : ${b.h[0]}\n\n${b.p}`
+options: b.h, explanations: b.f && ['', ...b.f], hint1: indice, hint2: b.i || indice2, solution: `L'hypothèse à ajouter est : ${b.h[0]}\n\n${b.p}`
 });
 };
 const INK = 'var(--text-main, #0f172a)', SOFT = 'var(--text-muted, #64748b)', BLUE = 'var(--fig-bleu, #2563eb)', RED = 'var(--fig-rouge, #dc2626)';
@@ -556,22 +556,47 @@ p: r`Être **inférieur** à une fonction d'intégrale divergente ne prouve rien
 ], 'Où la fonction pose-t-elle problème ? Quel théorème chaque ligne utilise-t-elle, et avec quelles hypothèses ?', 'Un théorème de comparaison a un sens : majorer par une fonction d\'intégrale convergente, ou minorer par une fonction d\'intégrale divergente.');
 const ingManque = () => manque([
 { s: r`$f$ et $g$ sont continues sur $[1 ; +\infty[$, $f(t) \sim g(t)$ en $+\infty$ et $\int_1^{+\infty} g$ converge.`, c: r`$\int_1^{+\infty} f$ converge.`, h: [r`$g$ est de signe constant au voisinage de $+\infty$.`, r`$f(t) \to 0$ en $+\infty$.`, r`$f$ et $g$ sont bornées.`, r`$f$ et $g$ sont dérivables.`],
+f: [
+r`Tendre vers $0$ ne dit rien de la convergence : $\frac{\sin(t)}{\sqrt{t}} + \frac{\sin^2(t)}{t}$ tend vers $0$ et son intégrale diverge.`,
+r`$g(t) = \frac{\sin(t)}{\sqrt{t}}$ et $f(t) = g(t) + \frac{\sin^2(t)}{t}$ sont bornées et équivalentes, mais $\int f$ diverge alors que $\int g$ converge.`,
+r`$g(t) = \frac{\sin(t)}{\sqrt{t}}$ et $f(t) = g(t) + \frac{\sin^2(t)}{t}$ sont dérivables et équivalentes, mais $\int f$ diverge alors que $\int g$ converge.`
+],
 p: r`Le critère d'équivalence ne vaut que pour des fonctions de signe constant.
 
 Contre-exemple pour les autres : $g(t) = \frac{\sin(t)}{\sqrt{t}}$ et $f(t) = g(t)\left(1 + \frac{\sin(t)}{\sqrt{t}}\right) = \frac{\sin(t)}{\sqrt{t}} + \frac{\sin^2(t)}{t}$. Ici $\int g$ converge, mais $\int f$ diverge.` },
 { s: r`$f$ est continue sur $[0 ; +\infty[$ et $\int_0^{+\infty} f$ converge.`, c: r`$f(t) \to 0$ quand $t \to +\infty$.`, h: [r`$f$ a une limite, finie ou infinie, en $+\infty$.`, r`$f$ est positive.`, r`$f$ est bornée.`, r`$f$ est de classe $\mathcal{C}^1$.`],
+f: [
+r`Une fonction positive peut avoir des bosses de hauteur $1$ de plus en plus étroites : l'intégrale converge, mais $f$ ne tend pas vers $0$.`,
+r`Des bosses de hauteur $1$ de plus en plus étroites donnent une fonction bornée, d'intégrale convergente, qui ne tend pas vers $0$.`,
+r`Des bosses étroites peuvent être lisses : une fonction de classe $\mathcal{C}^1$ peut ne pas tendre vers $0$ avec une intégrale convergente.`
+],
 p: r`Si $f$ avait une limite non nulle, l'intégrale divergerait. Donc, si la limite existe, elle est nulle.
 
 Contre-exemple pour les autres : une fonction nulle, sauf près de chaque entier $n \ge 1$, où elle fait une bosse lisse de hauteur $1$ et de largeur $\frac{1}{2n^2}$. Elle est positive, bornée et de classe $\mathcal{C}^1$, son intégrale converge, et pourtant elle ne tend pas vers $0$.` },
 { s: r`$f$ est continue et décroissante sur $[2 ; +\infty[$, et $t\,f(t) \to 0$ en $+\infty$.`, c: r`$\int_2^{+\infty} f$ converge.`, h: [r`Il existe $\gamma > 1$ tel que $t^\gamma f(t)$ soit bornée.`, r`$f$ est positive.`, r`$f(t) \to 0$ en $+\infty$.`, r`$\sqrt{t}\,f(t) \to 0$ en $+\infty$.`],
+f: [
+r`$f(t) = \frac{1}{t\ln(t)}$ est positive et vérifie les conditions de l'énoncé, mais son intégrale diverge.`,
+r`C'est déjà vrai, puisque $t\,f(t) \to 0$ : cela n'apporte rien.`,
+r`C'est moins fort que $t\,f(t) \to 0$, déjà connu : cela n'apporte rien. Il faut au contraire une puissance de $t$ plus grande.`
+],
 p: r`Avec un tel $\gamma$, $f(t) = O\left(\frac{1}{t^\gamma}\right)$ : on conclut par comparaison à une intégrale de Riemann.
 
 Contre-exemple pour les autres : $f(t) = \frac{1}{t\ln(t)}$, dont une primitive est $\ln(\ln(t))$. Elle vérifie toutes les autres conditions, et son intégrale diverge.` },
 { s: r`$f$ est continue sur $[1 ; +\infty[$ et la fonction $X \mapsto \int_1^X f(t)\, dt$ est bornée.`, c: r`$\int_1^{+\infty} f$ converge.`, h: [r`$f$ est positive.`, r`$f(t) \to 0$ en $+\infty$.`, r`$f$ est bornée.`, r`$f$ est dérivable.`],
+f: [
+r`$f(t) = \frac{\cos(\ln(t))}{t}$ tend vers $0$, mais $\int_1^X f = \sin(\ln(X))$ n'a pas de limite.`,
+r`$f(t) = \frac{\cos(\ln(t))}{t}$ est bornée, mais $\int_1^X f = \sin(\ln(X))$ n'a pas de limite.`,
+r`$f(t) = \frac{\cos(\ln(t))}{t}$ est dérivable, mais $\int_1^X f = \sin(\ln(X))$ n'a pas de limite.`
+],
 p: r`Si $f \ge 0$, la fonction $X \mapsto \int_1^X f$ est croissante. Croissante et majorée, elle a une limite finie.
 
 Contre-exemple pour les autres : $f(t) = \frac{\cos(\ln(t))}{t}$. Alors $\int_1^X f = \sin(\ln(X))$ est bornée, mais n'a pas de limite.` },
 { s: r`$f$ est continue sur $]0 ; 1]$ et $t\,f(t) \to 0$ quand $t \to 0$.`, c: r`$\int_0^1 f$ converge.`, h: [r`$\sqrt{t}\,f(t)$ a une limite finie en $0$.`, r`$f$ est positive.`, r`$f$ est décroissante.`, r`$t^2 f(t) \to 0$ quand $t \to 0$.`],
+f: [
+r`$f(t) = \frac{1}{t(1 - \ln(t))}$ est positive et $t\,f(t) \to 0$, mais son intégrale diverge en $0$.`,
+r`$f(t) = \frac{1}{t(1 - \ln(t))}$ est décroissante et $t\,f(t) \to 0$, mais son intégrale diverge en $0$.`,
+r`C'est déjà vrai, puisque $t\,f(t) \to 0$ : près de $0$, il faut une puissance de $t$ plus petite, pas plus grande.`
+],
 p: r`Si $\sqrt{t}\,f(t)$ a une limite finie, alors $f(t) = O\left(\frac{1}{\sqrt{t}}\right)$ en $0$ : on conclut par comparaison, car $\frac{1}{2} < 1$.
 
 Contre-exemple pour les autres : $f(t) = \frac{1}{t(1 - \ln(t))}$, positive et décroissante sur $]0 ; 1]$. Une primitive est $-\ln(1 - \ln(t))$, qui tend vers $-\infty$ en $0$ : l'intégrale diverge.` }
@@ -702,4 +727,4 @@ return svg(P.w, P.h, label, P.body + aire(M) + trace(M.concat([M[0]])) + M.map((
 };
 const somme = (l) => l.reduce((a, b) => a + b, 0);
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["L2-ING"] = "4ca99f";
+(window.MathsChapitres = window.MathsChapitres || {})["L2-ING"] = "9b4ae3";

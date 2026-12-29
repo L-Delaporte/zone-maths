@@ -855,4 +855,4 @@ fautes: v === 'ijk' ? [{ a: String(n ** 3), m: 'Les boucles intérieures ne reco
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["TS4"] = "e7edd9";
+(window.MathsChapitres = window.MathsChapitres || {})["TS4"] = "c4dcac";

@@ -860,4 +860,4 @@ return { 1: [lireLimite, limiteValeur, relierAsymptote, pasDichotomie], 2: [gara
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["TA3"] = "e7edd9";
+(window.MathsChapitres = window.MathsChapitres || {})["TA3"] = "c4dcac";

@@ -12,7 +12,7 @@ return this.makeMcq('L2-PAR', 1, 'Dérivation sous le signe intégrale',
 'Appliquer le théorème de dérivation d\'une intégrale à paramètre',
 `Soit $F(x) = \\int_0^1 (${at} + x)^${n} \\, dt$. Calculer $F'(${x0})$ en dérivant sous le signe intégrale.`,
 `$F'(${x0}) = ${ans}$`,
-[this.frac(num, 1), this.frac(n * num, a), this.frac((a + x0) ** n, a), this.frac(-num, a), this.frac(n * (a + x0) ** (n - 1), 1)].map((x) => `$F'(${x0}) = ${x}$`),
+[[this.frac(num, 1), `Une primitive en $t$ de $${this.pow(`(${at} + x)`, n - 1)}$ demande de diviser par le coefficient de $t$ : c'est cette division qui manque.`], [this.frac(n * num, a), `Le facteur $${n}$ venu de la dérivation se simplifie avec celui de la primitive en $t$ : ici, il est resté.`], ...(x0 === 0 ? [[this.frac(num, n * a), `Le facteur $${n}$ venu de la dérivation par rapport à $x$ a été oublié.`]] : []), [this.frac((a + x0) ** n, a), `Seule la borne $t = 1$ a été prise en compte. Que vaut la primitive en $t = 0$ ?`], [this.frac(-num, a), `Le signe est inversé : c'est la valeur de la primitive en $t = 1$ moins sa valeur en $t = 0$.`], [this.frac(n * (a + x0) ** (n - 1), 1), `C'est la dérivée de la fonction intégrée, prise en $t = 1$ : il reste à l'intégrer par rapport à $t$ sur $[0 ; 1]$.`], ...(num === 0 ? [[this.frac((a + x0) ** n + x0 ** n, a), `Les valeurs de la primitive aux deux bornes ont été ajoutées : il faut les soustraire.`]] : [])].map(([x, m]) => [`$F'(${x0}) = ${x}$`, m]),
 `L'intégrande est de classe $\\mathcal{C}^1$ sur $[0 ; 1] \\times \\mathbb{R}$ : $F'(x) = \\int_0^1 ${n}${this.pow(`(${at} + x)`, n - 1)} \\, dt$.`,
 `Une primitive en $t$ de $${this.pow(`(${at} + x)`, n - 1)}$ est $\\frac{(${at} + x)^${n}}{${n * a}}$.`,
 `$F'(x) = ${a === 1 ? `\\left[(t + x)^${n}\\right]_0^1 = (1 + x)^${n} - x^${n}` : `\\left[\\frac{(${at} + x)^${n}}{${a}}\\right]_0^1 = \\frac{(${a} + x)^${n} - x^${n}}{${a}}`}$, donc $F'(${x0}) = ${ans}$.`
@@ -43,7 +43,7 @@ return this.makeMcq('L2-PAR', 3, 'Théorème de convergence dominée',
 'Passer à la limite sous l\'intégrale',
 `Calculer $L = \\lim_{n \\to +\\infty} \\int_0^1 \\frac{${numer}}{1 + x^n} \\, dx$.`,
 `$L = ${ans}$`,
-[this.frac(a, 2 * (p + 1)), this.frac(a, p + 2), '0', p === 0 ? this.frac(a, 3) : this.frac(a, p), String(a + 1)].map((x) => `$L = ${x}$`),
+[[this.frac(a, 2 * (p + 1)), `Le facteur $\\frac{1}{2}$ est la limite de $\\frac{1}{1 + x^n}$ au seul point $x = 1$. Et pour $0 \\le x < 1$ ?`], [this.frac(a, p + 2), `Contrôler la primitive de $${this.pow('x', p)}$ en la dérivant : de combien l'exposant doit-il augmenter ?`], ['0', `$x^n$ tend bien vers $0$ sur $[0 ; 1[$, mais il est ajouté à $1$ au dénominateur : la fonction intégrée ne tend donc pas vers $0$.`], p === 0 ? [this.coefStr(a, '\\ln 2'), `C'est la valeur de l'intégrale pour $n = 1$. Vers quoi tend $x^n$ quand $n \\to +\\infty$, pour $0 \\le x < 1$ ?`] : [this.frac(a, p), `Pour une primitive de $${this.pow('x', p)}$, on divise par le nouvel exposant, pas par l'ancien.`], [String(a + 1), `Sur $[0 ; 1]$, la fonction intégrée reste comprise entre $0$ et $${a}$ : son intégrale peut-elle valoir $${a + 1}$ ?`]].map(([x, m]) => [`$L = ${x}$`, m]),
 'Pour $x \\in [0 ; 1[$, $x^n \\to 0$ : étudie la limite simple de l\'intégrande.',
 `Domination : $\\left|\\frac{${numer}}{1 + x^n}\\right| \\leq ${numer}$, intégrable sur $[0 ; 1]$.`,
 `L'intégrande tend vers $${numer}$ pour $x \\in [0 ; 1[$ et vers $${this.frac(a, 2)}$ en $x = 1$ : il converge simplement vers une fonction continue par morceaux. Il est dominé par $${numer}$, intégrable et indépendant de $n$. La valeur au seul point $1$ ne change pas l'intégrale : par convergence dominée, $L = \\int_0^1 ${numer} \\, dx = ${ans}$.`
@@ -74,7 +74,7 @@ return this.makeMcq('L2-PAR', 4, 'Fonction Gamma aux demi-entiers',
 'Utiliser $\\Gamma(x + 1) = x\\Gamma(x)$ et $\\Gamma\\left(\\frac{1}{2}\\right) = \\sqrt{\\pi}$',
 `Sachant que $\\Gamma\\left(\\frac{1}{2}\\right) = \\sqrt{\\pi}$, calculer $\\Gamma\\left(\\frac{${2 * k + 1}}{2}\\right)$.`,
 `$\\Gamma\\left(\\frac{${2 * k + 1}}{2}\\right) = ${ans}$`,
-[`${coef(num, den * 2)}\\sqrt{\\pi}`, `${coef(num * (2 * k + 1), den * 2)}\\sqrt{\\pi}`, `${coef(num, 1)}\\sqrt{\\pi}`, `${coef(num, den)}\\pi`].map((x) => `$\\Gamma\\left(\\frac{${2 * k + 1}}{2}\\right) = ${x}$`),
+[[`${coef(num, den * 2)}\\sqrt{\\pi}`, `Un facteur $\\frac{1}{2}$ de trop : combien de fois faut-il appliquer $\\Gamma(x + 1) = x\\Gamma(x)$ pour descendre jusqu'à $\\frac{1}{2}$ ?`], [`${coef(num * (2 * k + 1), den * 2)}\\sqrt{\\pi}`, `C'est la valeur de $\\Gamma\\left(\\frac{${2 * k + 3}}{2}\\right)$. Dans $\\Gamma(x + 1) = x\\Gamma(x)$, le facteur est $x$, pas $x + 1$.`], [`${coef(num, 1)}\\sqrt{\\pi}`, `Les facteurs successifs sont des demi-entiers, pas des entiers : leurs dénominateurs ont été oubliés.`], [`${coef(num, den)}\\pi`, `Les facteurs sont justes, mais relire la valeur donnée de $\\Gamma\\left(\\frac{1}{2}\\right)$.`]].map(([x, m]) => [`$\\Gamma\\left(\\frac{${2 * k + 1}}{2}\\right) = ${x}$`, m]),
 '$\\Gamma(x + 1) = x\\Gamma(x)$ pour $x > 0$.',
 `Descends jusqu'à $\\Gamma\\left(\\frac{1}{2}\\right)$ : $\\Gamma\\left(\\frac{${2 * k + 1}}{2}\\right) = ${Array.from({ length: k }, (_, j) => `\\frac{${2 * (k - j) - 1}}{2}`).join(' \\times ')} \\times \\Gamma\\left(\\frac{1}{2}\\right)$.`,
 `$\\Gamma\\left(\\frac{${2 * k + 1}}{2}\\right) = ${Array.from({ length: k }, (_, j) => `\\frac{${2 * (k - j) - 1}}{2}`).join(' \\times ')} \\sqrt{\\pi}${k === 1 ? '' : ` = ${ans}`}$.`
@@ -110,7 +110,7 @@ return this.makeMcq('L2-PAR', 1, 'Continuité d\'une intégrale à paramètre',
 'Passer à la limite grâce à la continuité de $F$',
 `Soit $F(x) = \\int_0^1 (${g}) e^{${this.coefStr(c, 'xt')}} \\, dt$. Calculer $\\lim_{x \\to 0} F(x)$.`,
 `$\\lim_{x \\to 0} F(x) = ${ans}$`,
-[String(a + b), this.frac(a, 2), '0', this.frac(a + 2 * b, 2 * c)].filter((x) => x !== ans).map((x) => `$\\lim_{x \\to 0} F(x) = ${x}$`),
+[[String(a + b), 'C\'est la valeur du facteur polynomial en $t = 1$ : il reste à intégrer sur $[0 ; 1]$.'], [this.frac(a, 2), 'L\'intégrale du terme constant du polynôme est oubliée.'], ['0', 'Quand $x$ tend vers $0$, l\'exponentielle tend vers $1$, et non vers $0$.'], [this.frac(a + 2 * b, 2 * c), 'Le coefficient de l\'exponentielle n\'intervient plus à la limite, puisque l\'exponentielle tend vers $1$.'], [String(b), 'C\'est la valeur du facteur polynomial en $t = 0$. C\'est $x$ qui tend vers $0$ : $t$ reste la variable d\'intégration.']].filter(([x]) => x !== ans).map(([x, m]) => [`$\\lim_{x \\to 0} F(x) = ${x}$`, m]),
 'L\'intégrande est continu sur $\\mathbb{R} \\times [0 ; 1]$ et $[0 ; 1]$ est un segment : $F$ est continue.',
 'Donc $\\lim_{x \\to 0} F(x) = F(0)$.',
 `$F$ est continue (domination sur $[-1 ; 1] \\times [0 ; 1]$ par une constante), donc la limite vaut $F(0) = \\int_0^1 (${g}) \\, dt = ${ans}$.`
@@ -135,9 +135,9 @@ const a = this.randInt(1, 4), x0 = this.randInt(-3, 3);
 const ans = this.frac(a, a * a + x0 * x0);
 return this.makeMcq('L2-PAR', 2, 'Intégrale à paramètre calculée explicitement',
 'Calculer $\\int_0^{+\\infty} e^{-at}\\cos(xt) \\, dt$',
-`On admet que $F(x) = \\int_0^{+\\infty} e^{${this.coefStr(-a, 't')}} \\cos(xt) \\, dt$ vaut $\\frac{${a}}{${a * a} + x^2}$ (deux intégrations par parties, ou partie réelle de $\\int_0^{+\\infty} e^{(-${a === 1 ? '' : a} + ix)t} dt$). Calculer $F(${x0})$, puis vérifier le résultat.`.replace('(-1 +', '(-1 +'),
+`On admet que $F(x) = \\int_0^{+\\infty} e^{${this.coefStr(-a, 't')}} \\cos(xt) \\, dt$ vaut $\\frac{${a}}{${a * a} + x^2}$ (deux intégrations par parties, ou partie réelle de $\\int_0^{+\\infty} e^{(-${a} + ix)t} dt$). Calculer $F(${x0})$, puis vérifier le résultat.`.replace('(-1 +', '(-1 +'),
 `$F(${x0}) = ${ans}$`,
-[this.frac(1, a * a + x0 * x0), this.frac(x0, a * a + x0 * x0) === ans ? this.frac(a, a * a) : this.frac(x0, a * a + x0 * x0), this.frac(a, a * a - x0 * x0 || 1), this.frac(a, a + x0 * x0)].filter((x) => x !== ans).map((x) => `$F(${x0}) = ${x}$`),
+[[this.frac(1, a * a + x0 * x0), 'Le dénominateur est juste, mais le numérateur de $F$ a été oublié.'], x0 === a ? [this.frac(1, a), 'C\'est $F(0)$ : il faut remplacer $x$ par la valeur demandée.'] : [this.frac(x0, a * a + x0 * x0), 'Le numérateur est $x$ au lieu du coefficient constant : ce serait l\'intégrale avec un sinus à la place du cosinus.'], [a * a === x0 * x0 ? null : this.frac(a, a * a - x0 * x0), 'Le carré de $x$ est retranché au dénominateur, alors qu\'il doit être ajouté.'], [this.frac(a, a + x0 * x0), 'Le terme constant du dénominateur est à revoir : c\'est un carré.'], [a + x0 === 0 ? null : this.frac(a, (a + x0) ** 2), 'Le dénominateur est une somme de deux carrés, et non le carré d\'une somme.'], [this.frac(2 * a, a * a + x0 * x0), 'Un facteur $2$ est de trop au numérateur : il suffit de remplacer $x$ dans l\'expression donnée.']].filter(([x]) => x !== null && x !== ans).map(([x, m]) => [`$F(${x0}) = ${x}$`, m]),
 `La domination $|e^{${this.coefStr(-a, 't')}} \\cos(xt)| \\leq e^{${this.coefStr(-a, 't')}}$ assure l'existence de $F(x)$.`,
 'Remplace $x$ par sa valeur dans l\'expression de $F$.',
 `$F(${x0}) = \\frac{${a}}{${a * a} + ${x0 * x0}} = ${ans}$.${x0 === 0 ? ` Vérification directe : $\\int_0^{+\\infty} e^{${this.coefStr(-a, 't')}} \\, dt = ${this.frac(1, a)}$.` : ''}`
@@ -165,7 +165,7 @@ return this.makeMcq('L2-PAR', 3, 'Convergence dominée sur un intervalle non bor
 'Majorer $\\left(1 + \\frac{x}{n}\\right)^n \\leq e^x$ pour dominer',
 `Calculer $L = \\lim_{n \\to +\\infty} \\int_0^{+\\infty} \\left(1 + \\frac{x}{n}\\right)^n e^{${this.coefStr(-a, 'x')}} \\, dx$.`,
 `$L = ${ans}$`,
-[this.frac(1, a), this.frac(1, a + 1), '1', this.frac(a, a - 1)].filter((x) => x !== ans).map((x) => `$L = ${x}$`),
+[[this.frac(1, a), 'Le facteur $\\left(1 + \\frac{x}{n}\\right)^n$ ne tend pas vers $1$ : quelle est sa limite quand $x$ est fixé ?'], [this.frac(1, a + 1), 'Erreur de signe en réunissant les exponentielles : la limite de $\\left(1 + \\frac{x}{n}\\right)^n$ est une fonction croissante de $x$.'], ['1', 'C\'est la valeur de l\'intégrande en $x = 0$ : l\'intégrale dépend du coefficient de l\'exponentielle.'], [this.frac(a, a - 1), 'Le numérateur est de trop : pour $c > 0$, $\\int_0^{+\\infty} e^{-cx} \\, dx = \\frac{1}{c}$.']].filter(([x]) => x !== ans).map(([x, m]) => [`$L = ${x}$`, m]),
 'Pour $x \\geq 0$, $\\left(1 + \\frac{x}{n}\\right)^n \\to e^x$ et $\\ln(1 + u) \\leq u$.',
 `Domination : $\\left(1 + \\frac{x}{n}\\right)^n e^{${this.coefStr(-a, 'x')}} \\leq e^{${this.coefStr(1 - a, 'x')}}$, intégrable sur $[0 ; +\\infty[$.`,
 `Par convergence dominée, $L = \\int_0^{+\\infty} e^{${this.coefStr(1 - a, 'x')}} \\, dx = ${ans}$.`
@@ -181,7 +181,7 @@ return this.makeMcq('L2-PAR', 2, 'Quotient de valeurs de la fonction Gamma',
 'Utiliser $\\Gamma(x + 1) = x\\Gamma(x)$',
 `Calculer $Q = \\frac{\\Gamma\\left(${A}\\right)}{\\Gamma\\left(${B}\\right)}$.`,
 `$Q = ${ans}$`,
-[this.frac(num * (2 * (k + m) + 1), den * 2), this.frac(2 * k + 1, 2), this.frac(2 * (k + m) + 1, 2 * k + 1), this.frac(num, den * 2)].filter((x) => x !== ans).map((x) => `$Q = ${x}$`),
+[[this.frac(num * (2 * (k + m) + 1), den * 2), 'Un facteur est de trop : dans $\\Gamma(x + 1) = x\\Gamma(x)$, le facteur est $x$, et non $x + 1$.'], [this.frac(2 * k + 1, 2), 'Un seul facteur est pris en compte : de combien d\'unités les deux arguments diffèrent-ils ?'], [this.frac(2 * (k + m) + 1, 2 * k + 1), 'C\'est le quotient des arguments : les valeurs de $\\Gamma$ ne sont pas proportionnelles à leurs arguments.'], [this.frac(num, den * 2), 'Une division par $2$ est de trop : compter le nombre de facteurs donnés par $\\Gamma(x + 1) = x\\Gamma(x)$.']].filter(([x]) => x !== ans).map(([x, t]) => [`$Q = ${x}$`, t]),
 '$\\Gamma(x + 1) = x \\, \\Gamma(x)$ pour tout $x > 0$.',
 `Applique la relation ${m === 1 ? 'une fois' : 'deux fois'} en partant de $\\Gamma\\left(${A}\\right)$.`,
 `$\\Gamma\\left(${A}\\right) = ${Array.from({ length: m }, (_, j) => `\\frac{${2 * (k + m - 1 - j) + 1}}{2}`).join(' \\times ')} \\times \\Gamma\\left(${B}\\right)$, donc $Q = ${ans}$ (inutile de connaître $\\Gamma\\left(\\frac{1}{2}\\right) = \\sqrt{\\pi}$).`
@@ -211,7 +211,7 @@ return this.makeMcq('L2-PAR', 4, 'Transformée de Laplace',
 'Calculer $\\mathcal{L}f(s) = \\int_0^{+\\infty} f(t) e^{-st} \\, dt$',
 `Pour $f(t) = ${g}$, calculer $\\mathcal{L}f(${s}) = \\int_0^{+\\infty} f(t) e^{-${s === 1 ? '' : s}t} \\, dt$.`,
 `$\\mathcal{L}f(${s}) = ${ans}$`,
-[this.frac(f, s ** (n + 1)), this.frac(f, (s - b) ** n), this.frac(f, (s - b + 1) ** (n + 1)), this.frac(n + 1, (s - b) ** (n + 1))].filter((x) => x !== ans).map((x) => `$\\mathcal{L}f(${s}) = ${x}$`),
+[[this.frac(f, s ** (n + 1)), 'Le facteur exponentiel de $f$ n\'est pas pris en compte : il se réunit avec $e^{-st}$.'], [this.frac(f, (s - b) ** n), 'L\'exposant du dénominateur est trop petit d\'une unité : la primitive de l\'exponentielle seule donne déjà une division.'], [this.frac(f, (s - b + 1) ** (n + 1)), 'Le coefficient de l\'exponentielle est décalé d\'une unité : réunir de nouveau les exponentielles de l\'intégrande.'], [this.frac(n + 1, (s - b) ** (n + 1)), 'Le numérateur est à revoir : des intégrations par parties successives font apparaître une factorielle.'], [this.frac(-f, (s - b) ** (n + 1)), 'La fonction intégrée est positive sur $[0 ; +\\infty[$ : l\'intégrale ne peut pas être négative.'], [this.frac(2 * f, (s - b) ** (n + 1)), 'Un facteur $2$ est de trop : chaque intégration par parties apporte l\'exposant du moment, et rien d\'autre.']].filter(([x]) => x !== ans).map(([x, m]) => [`$\\mathcal{L}f(${s}) = ${x}$`, m]),
 `${b === 0 ? 'L\'intégrande est' : 'Regroupe les exponentielles : l\'intégrande est'} $${n === 0 ? '' : this.pow('t', n) + ' '}e^{-${this.coefStr(s - b, 't')}}$.`,
 'Pour $c > 0$ et $k$ entier naturel, $\\int_0^{+\\infty} t^k e^{-ct} \\, dt = \\frac{k!}{c^{k+1}}$ (dérivations successives par rapport à $c$). Identifie ici $c$ et $k$.',
 `Ici $k = ${n}$ et $c = ${b === 0 ? s : `${s} ${this.formatSign(-b)} = ${s - b}`} > 0$, donc $\\mathcal{L}f(${s}) = \\frac{${n}!}{${s - b}^{${n + 1}}} = ${ans}$.`
@@ -274,7 +274,7 @@ const b = pick(banque);
 return qcm({
 title: 'Hypothèse manquante', skill: 'Repérer l\'hypothèse dont dépend un théorème',
 statement: `**On sait :** ${b.s}\n\n**On voudrait conclure :** ${b.c}\n\nIl manque une hypothèse. **Laquelle permet de conclure ?**`,
-options: b.h, hint1: indice, hint2: b.i || indice2, solution: `L'hypothèse à ajouter est : ${b.h[0]}\n\n${b.p}`
+options: b.h, explanations: b.f && ['', ...b.f], hint1: indice, hint2: b.i || indice2, solution: `L'hypothèse à ajouter est : ${b.h[0]}\n\n${b.p}`
 });
 };
 const INK = 'var(--text-main, #0f172a)', SOFT = 'var(--text-muted, #64748b)', BLUE = 'var(--fig-bleu, #2563eb)', RED = 'var(--fig-rouge, #dc2626)';
@@ -499,18 +499,38 @@ p: r`La borne dépend aussi de $x$ : il manque le terme $\cos(${k}x^2)$, qui vie
 ], 'Pour chaque majoration, pose trois questions : est-elle vraie pour tous les paramètres ? dépend-elle du paramètre ? est-elle intégrable ?', 'Contrôle aussi les calculs sur un cas simple : une petite valeur de $n$, ou $x = 0$.');
 const parManque = () => manque([
 { s: r`Les $f_n$ sont continues et intégrables sur $[0 ; +\infty[$ et $(f_n)$ converge simplement vers une fonction continue intégrable $f$.`, c: r`$\int_0^{+\infty} f_n \to \int_0^{+\infty} f$.`, h: [r`Il existe $\varphi$ intégrable telle que $|f_n(t)| \le \varphi(t)$ pour tous $n$ et $t$.`, r`$(f_n)$ converge uniformément vers $f$ sur $[0 ; +\infty[$.`, r`Les $f_n$ sont positives.`, r`Pour tous $n$ et $t$, $|f_n(t)| \le 1$.`],
+f: [
+r`Sur $[0 ; +\infty[$, une aire peut s'étaler : $\frac{1}{n}e^{-t/n}$ converge uniformément vers $0$, mais son intégrale vaut toujours $1$.`,
+r`$\frac{1}{n}e^{-t/n}$ est positive et converge vers $0$, mais son intégrale vaut toujours $1$.`,
+r`La constante $1$ n'est pas intégrable sur $[0 ; +\infty[$. Teste avec $\frac{1}{n}e^{-t/n}$, dont l'intégrale vaut toujours $1$.`
+],
 p: r`C'est exactement l'hypothèse du théorème de convergence dominée.
 
 Contre-exemple pour les autres : $f_n(t) = \frac{1}{n}e^{-t/n}$, pour $n \ge 1$. Elle est positive, majorée par $1$ et converge uniformément vers $0$, mais son intégrale vaut toujours $1$.` },
 { s: r`$f$ est continue sur $\mathbb{R} \times [0 ; +\infty[$ et, pour chaque $x$, $t \mapsto f(x, t)$ est intégrable. On pose $F(x) = \int_0^{+\infty} f(x, t)\, dt$.`, c: r`$F$ est continue sur $\mathbb{R}$.`, h: [r`Sur chaque segment $[a ; b]$ de valeurs de $x$, $|f(x, t)|$ est majoré par une fonction intégrable de $t$ seul.`, r`$f$ est bornée.`, r`$f$ est positive.`, r`$f$ est de classe $\mathcal{C}^1$.`],
+f: [
+r`Une constante n'est pas intégrable sur $[0 ; +\infty[$ : borner $f$ ne permet pas d'appliquer le théorème de convergence dominée.`,
+r`Le signe de $f$ ne contrôle pas la façon dont l'aire s'étale quand $x$ varie : teste avec $f(x, t) = x^2e^{-x^2(t + 1)}$ en $0$.`,
+r`La régularité de $f$ ne suffit pas : $f(x, t) = x^2e^{-x^2(t + 1)}$ est de classe $\mathcal{C}^1$, mais $F(0) = 0$ et $F(x) = e^{-x^2}$ sinon.`
+],
 p: r`C'est la domination locale : elle donne la continuité sur chaque segment, donc sur $\mathbb{R}$.
 
 Contre-exemple pour les autres : $f(x, t) = x^2e^{-x^2(t + 1)}$, positive, bornée et de classe $\mathcal{C}^1$. On trouve $F(0) = 0$ et $F(x) = e^{-x^2}$ si $x \neq 0$ : $F$ n'est pas continue en $0$.` },
 { s: r`$f$ et $\frac{\partial f}{\partial x}$ sont continues sur $\mathbb{R} \times [0 ; +\infty[$, et $F(x) = \int_0^{+\infty} f(x, t)\, dt$ existe pour tout $x$.`, c: r`$F'(x) = \int_0^{+\infty} \frac{\partial f}{\partial x}(x, t)\, dt$ pour tout $x$.`, h: [r`Sur chaque segment de valeurs de $x$, $\left|\frac{\partial f}{\partial x}(x, t)\right|$ est majoré par une fonction intégrable de $t$ seul.`, r`Sur chaque segment de valeurs de $x$, $|f(x, t)|$ est majoré par une fonction intégrable de $t$ seul.`, r`Pour chaque $x$, $t \mapsto \frac{\partial f}{\partial x}(x, t)$ est intégrable.`, r`$F$ est dérivable.`],
+f: [
+r`Cette domination donne la continuité de $F$. Pour dériver, quelle fonction passe sous l'intégrale ?`,
+r`Cela permet seulement d'écrire l'intégrale de droite. Avec $f(x, t) = x^3e^{-x^2t}$, elle vaut $0$ en $x = 0$, alors que $F'(0) = 1$.`,
+r`$F$ peut être dérivable sans que la formule soit vraie : pour $f(x, t) = x^3e^{-x^2t}$, $F(x) = x$, mais l'intégrale de droite vaut $0$ en $x = 0$.`
+],
 p: r`Pour dériver, c'est la **dérivée partielle** qu'il faut dominer.
 
 Contre-exemple pour les autres : $f(x, t) = x^3e^{-x^2t}$. On trouve $F(x) = x$, donc $F'(0) = 1$. Mais $\frac{\partial f}{\partial x}(0, t) = 0$ pour tout $t$, et l'intégrale de droite vaut $0$ en $x = 0$.` },
 { s: r`Les $u_n$ sont continues sur $[0 ; 1]$ et la série $\sum u_n(t)$ converge pour chaque $t$ vers $S(t)$.`, c: r`$\int_0^1 S = \sum_{n=0}^{+\infty} \int_0^1 u_n$.`, h: [r`La série $\sum \int_0^1 |u_n|$ converge et $S$ est continue.`, r`$S$ est continue.`, r`La série $\sum \int_0^1 u_n$ converge et $S$ est continue.`, r`Chaque $u_n$ est bornée et $S$ est continue.`],
+f: [
+r`La continuité de $S$ assure que son intégrale existe, pas qu'elle est égale à la somme des intégrales.`,
+r`Avec $u_n = f_{n+1} - f_n$ et $f_n(t) = n^2t(1 - t)^n$, on a $S = 0$ sur $[0 ; 1]$, mais la somme des intégrales vaut $1$.`,
+r`Une fonction continue sur $[0 ; 1]$ est toujours bornée : cela n'apporte rien. Il faut un contrôle sur toute la série.`
+],
 p: r`C'est le théorème d'intégration terme à terme : il demande la convergence de la série des intégrales des **valeurs absolues**.
 
 Contre-exemple pour les autres : $u_n = f_{n+1} - f_n$ avec $f_n(t) = n^2t(1 - t)^n$. La somme $S$ est nulle, mais $\sum \int_0^1 u_n = \lim \int_0^1 f_n = 1$.` }
@@ -645,4 +665,4 @@ return tire(tier, {
 const somme = (l) => l.reduce((a, b) => a + b, 0);
 const dx = (l) => l.filter((t) => t[1]).map(([c, i, j]) => [c * i, i - 1, j]);
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["L2-PAR"] = "4ca99f";
+(window.MathsChapitres = window.MathsChapitres || {})["L2-PAR"] = "9b4ae3";

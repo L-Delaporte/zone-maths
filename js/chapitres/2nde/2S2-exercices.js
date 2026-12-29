@@ -1062,4 +1062,4 @@ fautes: [
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["2S2"] = "e264e4";
+(window.MathsChapitres = window.MathsChapitres || {})["2S2"] = "722aea";

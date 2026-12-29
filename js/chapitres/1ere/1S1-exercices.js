@@ -910,4 +910,4 @@ fautes: [{ a: dr(z), m: 'C\'est la probabilité d\'un échec, $1 - p$. Il reste 
 });
 function o3(x) { return [2, 3].map((k) => dr(Math.round(x * 10 ** k) / 10 ** k)).filter((t) => t !== '0'); }
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["1S1"] = "816ee0";
+(window.MathsChapitres = window.MathsChapitres || {})["1S1"] = "b1e55b";

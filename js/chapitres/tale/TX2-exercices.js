@@ -963,4 +963,4 @@ fautes: [{ a: String(l), m: t ? `As-tu multiplié le module par $${q[0] ? 2 * ab
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["TX2"] = "e7edd9";
+(window.MathsChapitres = window.MathsChapitres || {})["TX2"] = "c4dcac";

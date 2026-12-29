@@ -295,13 +295,29 @@ const pr = Math.exp(-lam) * lam ** kk / fact;
 const F3 = (x) => rd(x, 3).toFixed(3).replace('.', '{,}');
 return Q(id, t, 'Loi de Poisson', 'Calculer une probabilité avec la loi de Poisson',
 `Le nombre d'admissions aux urgences pédiatriques entre 3 h et 4 h du matin suit la loi de Poisson de paramètre $\\lambda = ${D(lam)}$. Calculer la probabilité d'avoir exactement ${kk === 0 ? 'zéro admission' : kk === 1 ? 'une admission' : 'deux admissions'}, arrondie au millième.`,
-`$${F3(pr)}$`, [`$${F3(Math.exp(-lam) * lam ** (kk + 1) / (kk + 1))}$`, `$${F3(1 - pr)}$`, `$${F3(Math.exp(-1 / lam))}$`],
+`$${F3(pr)}$`, optsMil(pr, [[Math.exp(-lam) * lam ** (kk + 1) / (kk + 1), kk === 2 ? 'La puissance de $\\lambda$ et le dénominateur correspondent-ils à deux admissions ? Reprendre la formule en remplaçant $k$ partout.'
+: `C'est la probabilité d'avoir exactement $${kk + 1}$ admission${kk ? 's' : ''}. Quelle est la valeur de $k$ dans la question ?`],
+[1 - pr, 'C\'est la probabilité de l\'événement contraire.'], [Math.exp(-1 / lam), 'L\'exposant contient l\'inverse du paramètre. Relire la formule : que trouve-t-on dans l\'exponentielle ?'],
+...(kk ? [[Math.exp(-lam), 'C\'est la probabilité de n\'avoir aucune admission. Quelle est la valeur de $k$ dans la question ?']] : [])], 0.001,
+`Remplacer $\\lambda$ par $${D(lam)}$ et $k$ par $${kk}$ dans la formule, puis refaire le calcul à la calculatrice.`),
 '$P(X = k) = e^{-\\lambda}\\,\\dfrac{\\lambda^{k}}{k!}$.',
 `Ici $k = ${kk}$, donc $P(X = ${kk}) = e^{-${D(lam)}} \\times \\dfrac{${D(lam)}^{${kk}}}{${kk}!}$.`,
 `$P(X = ${kk}) = e^{-${D(lam)}} \\times \\dfrac{${D(lam)}^{${kk}}}{${fact}} \\approx ${F3(pr)}$.`, inp(pr, 3));
 }
 });
 const fact = (n) => (n <= 1 ? 1 : n * fact(n - 1));
+function optsMil(ans, cands, minGap, repli) {
+const f3 = (x) => rd(x, 3).toFixed(3).replace('.', '{,}');
+const out = [], seen = new Set([f3(ans)]);
+const add = (v, m) => {
+if (out.length >= 3 || !Number.isFinite(v)) return;
+const r = rd(v, 3), str = f3(v);
+if (r > 0 && r < 1 && Math.abs(r - rd(ans, 3)) >= minGap - 1e-9 && !seen.has(str)) { seen.add(str); out.push(m ? [`$${str}$`, m] : `$${str}$`); }
+};
+cands.forEach((c) => (Array.isArray(c) ? add(c[0], c[1]) : add(c)));
+[0.05, -0.05, 0.1, -0.1, 0.02, -0.02, 0.2, -0.2].forEach((d) => add(ans + d, repli));
+return out;
+}
 const THEMES = {};
 const LYC_EXCLUDE = {
 'pass-04': /dé équilibré|pièce|[Uu]rne|QCM|€|jeu |[Uu]sine|tireur|vente|[Rr]oue |colis/
@@ -577,4 +593,4 @@ return tire(tier, { 1: [autreDuree, ecartBin, varCombi], 2: [jugerBin, lireLoi, 
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["pass-04"] = "ce0cfe";
+(window.MathsChapitres = window.MathsChapitres || {})["pass-04"] = "b33a1a";

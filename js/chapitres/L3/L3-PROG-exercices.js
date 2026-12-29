@@ -21,7 +21,7 @@ return this.makeMcq(C, 1, 'Point admissible d\'un programme linéaire',
 'Vérifier les contraintes d\'un problème d\'optimisation linéaire',
 `On considère les contraintes $x + y \\le ${c}$, $${this.poly([[a1, 'x'], [a2, 'y']])} \\le ${d}$, $x \\geq 0$, $y \\geq 0$. Lequel des points suivants est admissible ?`,
 `$${pt(...g)}$`,
-bs.map((p) => `$${pt(...p)}$`),
+bs.map((p) => [`$${pt(...p)}$`, p[0] < 0 || p[1] < 0 ? 'Une coordonnée est négative : relire les deux dernières contraintes, $x \\geq 0$ et $y \\geq 0$.' : p[0] + p[1] > c ? `La contrainte $x + y \\le ${c}$ est-elle vérifiée ? Ici, $x + y = ${p[0] + p[1]}$.` : `La première contrainte est vérifiée. Et la deuxième ? Ici, $${this.poly([[a1, 'x'], [a2, 'y']])} = ${a1 * p[0] + a2 * p[1]}$.`]),
 'Un point est admissible s\'il vérifie toutes les contraintes, y compris la positivité.',
 'Teste chaque contrainte une par une.',
 `Pour $${pt(...g)}$ : $${g[0] + g[1]} \\le ${c}$ et $${a1 * g[0] + a2 * g[1]} \\le ${d}$, avec des coordonnées positives : il est admissible. Chacun des autres points viole au moins une contrainte.`);
@@ -57,7 +57,7 @@ return this.makeMcq(C, 3, 'Écriture du problème dual',
 'Construire le dual d\'un programme linéaire sous forme canonique',
 `Quel est le problème dual du programme : maximiser $${this.poly([[c[0], 'x_1'], [c[1], 'x_2']])}$ sous $${this.poly([[A[0][0], 'x_1'], [A[0][1], 'x_2']])} \\le ${b[0]}$, $${this.poly([[A[1][0], 'x_1'], [A[1][1], 'x_2']])} \\le ${b[1]}$, $x_1, x_2 \\geq 0$ ?`,
 dual(b, AT, 'geq', c, 'min'),
-[dual(b, A, 'geq', c, 'min'), dual(b, AT, 'leq', c, 'min'), dual(b, AT, 'geq', c, 'max'), dual(c, AT, 'geq', b, 'min')],
+[[dual(b, A, 'geq', c, 'min'), 'Les contraintes reprennent les lignes de la matrice du primal : dans le dual, chaque contrainte vient d\'une variable $x_j$, donc d\'une colonne.'], [dual(b, AT, 'leq', c, 'min'), 'Le sens des inégalités est à revoir : avec $y \\geq 0$ et des coefficients positifs, ce minimum serait simplement atteint en $y = 0$.'], [dual(b, AT, 'geq', c, 'max'), 'Les contraintes sont justes, mais ce maximum serait infini : le dual doit fournir un majorant du primal, le meilleur possible.'], [dual(c, AT, 'geq', b, 'min'), 'Les seconds membres et les coefficients de l\'objectif sont restés à leur place : dans le dual, ils échangent leurs rôles.']],
 'Le dual de $\\max\\ {}^tc\\,x$ sous $Ax \\le b$, $x \\geq 0$ est $\\min\\ {}^tb\\,y$ sous $\\,{}^tA\\,y \\geq c$, $y \\geq 0$.',
 'Chaque contrainte du primal donne une variable duale ; chaque variable primale donne une contrainte duale.',
 `Avec $A = ${this._L3pm(A)}$, $b = (${b[0]}, ${b[1]})$ et $c = (${c[0]}, ${c[1]})$, le dual est : minimiser $${u(b[0], b[1])}$ sous $\\,{}^tA\\,y \\geq c$, soit $${u(AT[0][0], AT[0][1])} \\geq ${c[0]}$ et $${u(AT[1][0], AT[1][1])} \\geq ${c[1]}$, avec $y \\geq 0$.`);
@@ -172,13 +172,13 @@ const rMax = D.rows[D.iMax];
 const T = (i, z) => `$s_${i + 1}$ sort et $Z = ${z}$`;
 const other = D.rows.map((_, i) => i).filter((i) => i !== D.iStar && i !== D.iMax);
 const dist = [
-T(D.iMax, this.frac(D.c[D.e] * rMax.b, rMax.a[D.e])),
-T(D.iStar, this.frac(r.b, D.piv)),
-T(D.iMax, Z),
-T(D.iStar, this.frac(D.c[D.e] * D.piv, r.b))
+[T(D.iMax, this.frac(D.c[D.e] * rMax.b, rMax.a[D.e])), 'Cette ligne donne le plus grand rapport : en allant jusque-là, une autre variable d\'écart deviendrait négative.'],
+[T(D.iStar, this.frac(r.b, D.piv)), 'La valeur donnée est celle de la variable entrante : il reste à la multiplier par son coefficient dans $Z$.'],
+[T(D.iMax, Z), 'La variable sortante est à revoir : c\'est la première qui s\'annule quand la variable entrante augmente.'],
+[T(D.iStar, this.frac(D.c[D.e] * D.piv, r.b)), 'Le rapport du test est renversé dans le calcul de $Z$ : c\'est le second membre que l\'on divise par le pivot.']
 ];
-if (other.length) dist.push(T(other[0], Z));
-if (r.a[D.o] > 0) dist.push(T(D.iStar, this.frac(D.c[D.o] * r.b, r.a[D.o])));
+if (other.length) dist.push([T(other[0], Z), 'La variable sortante est à revoir : c\'est la première qui s\'annule quand la variable entrante augmente.']);
+if (r.a[D.o] > 0) dist.push([T(D.iStar, this.frac(D.c[D.o] * r.b, r.a[D.o])), 'La valeur de $Z$ est calculée avec l\'autre variable : la règle de Dantzig fait entrer celle du plus grand coefficient de $Z$.']);
 const ratioTxt = D.rows.map((row, i) => (row.a[D.e] > 0 ? `ligne ${i + 1} : $\\frac{${row.b}}{${row.a[D.e]}}${this.frac(row.b, row.a[D.e]) !== `\\frac{${row.b}}{${row.a[D.e]}}` ? ` = ${this.frac(row.b, row.a[D.e])}` : ''}$` : `ligne ${i + 1} : coefficient nul, pas de contrainte`)).join(' ; ');
 return this.makeMcq('L3-PROG', 2, 'Simplexe : premier pivot',
 'Choisir la variable entrante et la variable sortante (test du ratio)',
@@ -206,11 +206,11 @@ const wrongRow = D.rows[D.iMax];
 const cbWrong = this.frac(D.c[D.o] * wrongRow.a[D.e] - D.c[D.e] * wrongRow.a[D.o], wrongRow.a[D.e]);
 const cbPlus = this.frac(D.c[D.o] * D.piv + D.c[D.e] * r.a[D.o], D.piv);
 const dist = [
-concl(cb, D.cbN * D.piv <= 0),
-concl(String(D.c[D.o]), true),
-concl(cbPlus, true),
-concl(cbWrong, (D.c[D.o] * wrongRow.a[D.e] - D.c[D.e] * wrongRow.a[D.o]) > 0),
-concl(this.frac(-D.cbN, D.piv), D.cbN * D.piv < 0)
+[concl(cb, D.cbN * D.piv <= 0), 'La valeur est juste, mais pas la conclusion : si un coût réduit est strictement positif, augmenter la variable augmente encore $Z$.'],
+[concl(String(D.c[D.o]), true), 'C\'est le coût réduit avant le pivot : il change quand on remplace la variable entrante dans $Z$.'],
+[concl(cbPlus, true), 'Erreur de signe dans la substitution : l\'autre variable apparaît avec un signe moins dans l\'expression de la variable entrante.'],
+[concl(cbWrong, (D.c[D.o] * wrongRow.a[D.e] - D.c[D.e] * wrongRow.a[D.o]) > 0), 'La ligne pivot choisie n\'est pas la bonne : le test retient le plus petit rapport, et non le plus grand.'],
+[concl(this.frac(-D.cbN, D.piv), D.cbN * D.piv < 0), 'Le signe du coût réduit est inversé : c\'est le coefficient de la variable dans l\'expression de $Z$, tel quel.']
 ];
 return this.makeMcq('L3-PROG', 4, 'Simplexe : coût réduit après un pivot',
 'Mettre à jour les coûts réduits et appliquer le critère d\'optimalité',
@@ -491,6 +491,10 @@ statement: r`On considère le programme linéaire
 ${plTexte(lin(z, ['x', 'y']), cs)}
 **Quelle affirmation décrit ce programme ?**`,
 options: [O[t], ...O.filter((_, i) => i !== t)],
+explanations: ['', ...O.map((_, i) => (t === 3 ? r`Avant de parler d'optimum, cherche un point qui vérifie toutes les contraintes à la fois. En trouves-tu un ?`
+: i === 3 ? r`Teste l'origine : $(0, 0)$ vérifie-t-elle toutes les contraintes ?`
+: t === 2 ? r`Regarde d'abord si $Z$ peut augmenter sans fin : essaie les points $(t, t)$ avec $t$ de plus en plus grand.`
+: [r`Compare les coefficients de $Z$ avec ceux des contraintes : $Z$ peut-elle garder la même valeur tout le long d'un côté du domaine ?`, r`Il faudrait que $Z$ soit constante sur tout un côté du domaine. Compare ses coefficients avec ceux des contraintes atteintes à l'optimum.`, r`Cherche à majorer $Z$ à l'aide des contraintes : y a-t-il un nombre qu'elle ne peut pas dépasser ?`][i])).filter((_, i) => i !== t)],
 hint1: r`Fais un dessin rapide. Le domaine est-il vide ? Est-il borné ?`, hint2: r`Un domaine non borné n'empêche pas forcément un maximum : regarde si $Z$ augmente dans les directions qui partent à l'infini.`,
 solution: r`**${O[t]}.** ${why}`
 });
@@ -650,4 +654,4 @@ return tire(tier, {
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["L3-PROG"] = "134da7";
+(window.MathsChapitres = window.MathsChapitres || {})["L3-PROG"] = "5b0c22";

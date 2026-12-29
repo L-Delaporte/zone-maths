@@ -66,9 +66,9 @@ return this.makeMcq(
 `Soit $p : \\mathbb{R}^2 \\to \\mathbb{R}^2$ définie par $p(x, y) = (x, 0)$ (projection sur l'axe $(Ox)$ parallèlement à $(Oy)$). Que vaut $p(${x}, ${y})$ et quelle relation caractérise cette projection ?`,
 `$p(${x}, ${y}) = (${x}, 0)$ et $p \\circ p = p$`,
 [
-`$p(${x}, ${y}) = (0, ${y})$ et $p \\circ p = 0$`,
-`$p(${x}, ${y}) = (${x}, 0)$ et $p \\circ p = \\text{Id}$`,
-`$p(${x}, ${y}) = (${x}, ${y})$ et $p$ est bijective`
+[`$p(${x}, ${y}) = (0, ${y})$ et $p \\circ p = 0$`, "Cette image est la projection sur l'axe $(Oy)$. Et projeter une seconde fois ne donne pas toujours le vecteur nul."],
+[`$p(${x}, ${y}) = (${x}, 0)$ et $p \\circ p = \\text{Id}$`, "L'image est juste, mais appliquer $p$ une seconde fois ne permet pas de retrouver la coordonnée $y$, qui a été perdue."],
+[`$p(${x}, ${y}) = (${x}, ${y})$ et $p$ est bijective`, "Seuls les points de l'axe $(Ox)$ sont leur propre image. Et tous les points d'une même verticale ont la même image : $p$ est-elle injective ?"]
 ],
 "La projection sur l'axe des abscisses annule la coordonnée $y$ et conserve $x$.",
 "Calculer $p(p(x, y)) = p(x, 0) = (x, 0) = p(x, y)$ prouve l'idempotence $p^2 = p$.",
@@ -81,9 +81,9 @@ return this.makeMcq(
 "Parmi les applications suivantes de $\\mathbb{R}^2$ dans $\\mathbb{R}$, laquelle n'est pas linéaire ?",
 "$f(x, y) = 2x - 3y + 1$",
 [
-"$g(x, y) = 3x - 5y$",
-"$h(x, y) = -x + 4y$",
-"$k(x, y) = 7x$"
+["$g(x, y) = 3x - 5y$", "$g$ est une combinaison de $x$ et de $y$, sans constante ni produit : elle est linéaire. L'application cherchée ne l'est pas."],
+["$h(x, y) = -x + 4y$", "$h$ est une combinaison de $x$ et de $y$, sans constante ni produit : un coefficient négatif n'empêche pas la linéarité."],
+["$k(x, y) = 7x$", "L'absence de $y$ n'empêche pas la linéarité : son coefficient est simplement $0$. Que vaut $k$ en $(0, 0)$ ?"]
 ],
 "Pour toute application linéaire, l'image du vecteur nul est le vecteur nul ($f(0_E) = 0_F$).",
 "Calcule l'image de $(0, 0)$ par chacune de ces applications.",
@@ -203,9 +203,9 @@ return this.makeMcq(
 `Dans l'espace $\\mathbb{R}_{${deg}}[X]$ muni de la base canonique $${baseCan}$, quelle est la taille et la nature de la matrice représentative de l'opérateur de dérivation $D : P \\mapsto P'$ ?`,
 `Taille $${dimPoly} \\times ${dimPoly}$, triangulaire supérieure stricte (nilpotente)`,
 [
-`Taille $${deg} \\times ${deg}$, inversible`,
-`Taille $${dimPoly} \\times ${dimPoly}$, diagonale`,
-`Taille $${deg} \\times ${dimPoly}$, triangulaire inférieure`
+[`Taille $${deg} \\times ${deg}$, inversible`, "Compte les vecteurs de la base canonique. Et comme $D(1) = 0$, cette matrice peut-elle être inversible ?"],
+[`Taille $${dimPoly} \\times ${dimPoly}$, diagonale`, "Une matrice diagonale demanderait que $D(X)$ soit un multiple de $X$. Que vaut $D(X)$ ?"],
+[`Taille $${deg} \\times ${dimPoly}$, triangulaire inférieure`, "$D$ est ici un endomorphisme : l'espace est le même au départ et à l'arrivée. Écris aussi les coordonnées de $D(X)$ en colonne."]
 ],
 `La dimension de $\\mathbb{R}_n[X]$ est $n + 1$.`,
 `Comme $\\deg(P') < \\deg(P)$, la dérivation abaisse le degré d'au moins 1, d'où la nilpotence.`,
@@ -281,9 +281,9 @@ return this.makeMcq(
 "Soient $f, g \\in \\mathcal{L}(E)$ deux endomorphismes ayant pour matrices respectives $A$ et $B$ dans une base $\\mathcal{B}$. Quelle est la matrice de la composée $g \\circ f$ dans cette base ?",
 "$\\text{Mat}_{\\mathcal{B}}(g \\circ f) = B \\times A$",
 [
-"$\\text{Mat}_{\\mathcal{B}}(g \\circ f) = A \\times B$",
-"$\\text{Mat}_{\\mathcal{B}}(g \\circ f) = A + B$",
-"$\\text{Mat}_{\\mathcal{B}}(g \\circ f) = {}^t A \\times B$"
+["$\\text{Mat}_{\\mathcal{B}}(g \\circ f) = A \\times B$", "Ce produit correspond à $f \\circ g$ : dans $g \\circ f$, quelle application agit en premier sur le vecteur colonne ?"],
+["$\\text{Mat}_{\\mathcal{B}}(g \\circ f) = A + B$", "La somme des matrices correspond à l'application $f + g$ : la composition se traduit par une autre opération."],
+["$\\text{Mat}_{\\mathcal{B}}(g \\circ f) = {}^t A \\times B$", "La transposition n'intervient pas dans une composition : elle sert, par exemple, pour les produits scalaires."]
 ],
 "Attention à l'ordre d'application : pour tout vecteur $x$, $(g \\circ f)(x) = g(f(x))$.",
 "En écriture matricielle : $Y = B(AX) = (BA)X$.",
@@ -314,9 +314,9 @@ return this.makeMcq(
 "Soit $s \\in \\mathcal{L}(E)$. Quelle relation algébrique caractérise une symétrie vectorielle, et quelle est la décomposition associée de $E$ ?",
 "$s^2 = \\text{Id}_E$ et $E = \\text{Ker}(s - \\text{Id}) \\oplus \\text{Ker}(s + \\text{Id})$",
 [
-"$s^2 = -\\text{Id}_E$ et $E = \\text{Ker}(s) \\oplus \\text{Im}(s)$",
-"$s^2 = s$ et $E = \\text{Ker}(s) \\oplus \\text{Im}(s)$",
-"$s = -s$ et $\\text{Ker}(s) = E$"
+["$s^2 = -\\text{Id}_E$ et $E = \\text{Ker}(s) \\oplus \\text{Im}(s)$", "Tester avec un vecteur $x \\neq 0$ laissé fixe par la symétrie : $s(s(x))$ vaut-il $-x$ ?"],
+["$s^2 = s$ et $E = \\text{Ker}(s) \\oplus \\text{Im}(s)$", "C'est la caractérisation d'un projecteur. Une symétrie est bijective : son noyau est réduit au vecteur nul."],
+["$s = -s$ et $\\text{Ker}(s) = E$", "L'égalité $s = -s$ donne $2s = 0$ : seule l'application nulle la vérifie."]
 ],
 "Une symétrie est une involution : $s \\circ s = \\text{Id}_E$.",
 "Décompose $x = \\frac{x + s(x)}{2} + \\frac{x - s(x)}{2}$.",
@@ -329,9 +329,9 @@ return this.makeMcq(
 "Soit $E$ un espace vectoriel de dimension FINIE $n$, et $f \\in \\mathcal{L}(E)$ un endomorphisme. Laquelle des équivalences est TOUJOURS vraie ?",
 "$f \\text{ est injectif} \\iff f \\text{ est surjectif} \\iff f \\text{ est bijectif}$",
 [
-"$f \\text{ injectif} \\implies f = \\text{Id}_E$",
-"L'équivalence entre injectivité et surjectivité reste vraie même en dimension infinie",
-"$f \\text{ surjectif} \\implies \\text{Ker}(f) = E$"
+["$f \\text{ injectif} \\implies f = \\text{Id}_E$", "Contre-exemple : si $E \\neq \\{0\\}$, l'application $x \\mapsto 2x$ est injective et n'est pas l'identité."],
+["L'équivalence entre injectivité et surjectivité reste vraie même en dimension infinie", "Contre-exemple : sur $\\mathbb{R}[X]$, la dérivation est surjective, mais tous les polynômes constants ont la même image."],
+["$f \\text{ surjectif} \\implies \\text{Ker}(f) = E$", "$\\text{Ker}(f) = E$ signifie que $f$ est l'application nulle : est-elle surjective quand $E \\neq \\{0\\}$ ?"]
 ],
 "Utilise le théorème du rang : $\\dim(E) = \\dim(\\text{Ker} f) + \\text{rg}(f)$.",
 "Si $\\text{Ker}(f) = \\{0\\}$, alors $\\text{rg}(f) = \\dim(E)$, donc $f$ est surjectif.",
@@ -409,8 +409,16 @@ return this.makeMcq(
 'Résoudre $f(u) = 0$ et appliquer le théorème du rang',
 `Soit $f \\in \\mathcal{L}(\\mathbb{R}^2)$ définie par $${fstr}$. Que peut-on dire de $\\text{Ker}(f)$ et de $f$ ?`,
 ans,
-sing ? [iso, K(wrongKer), K(norm([a, b])), `$\\text{Ker}(f) = \\text{Vect}(${vec(ker)})$ : $f$ est surjective mais pas injective`]
-: [K(ker), K(norm([a, b])), '$\\text{Ker}(f) = \\{(0, 0)\\}$ : $f$ est injective mais pas surjective'],
+sing ? [
+[iso, "Un automorphisme a une matrice de déterminant non nul. Calcule ce déterminant."],
+[K(wrongKer), "Calcule l'image par $f$ du vecteur proposé : obtiens-tu $(0, 0)$ ? Vérifie les signes."],
+[K(norm([a, b])), "Ce vecteur reprend les coefficients d'une équation du noyau. Calcule son image par $f$ : obtiens-tu $(0, 0)$ ?"],
+[`$\\text{Ker}(f) = \\text{Vect}(${vec(ker)})$ : $f$ est surjective mais pas injective`, "Le noyau est juste. D'après le théorème du rang, quelle est la dimension de l'image ?"]
+] : [
+[K(ker), "Le vecteur proposé annule la première composante de $f$. Annule-t-il aussi la seconde ?"],
+[K(norm([a, b])), "Ce vecteur reprend les coefficients de la première composante. Calcule son image par $f$ : obtiens-tu $(0, 0)$ ?"],
+['$\\text{Ker}(f) = \\{(0, 0)\\}$ : $f$ est injective mais pas surjective', "Le noyau est juste. D'après le théorème du rang, quelle est la dimension de l'image ?"]
+],
 `Calcule le déterminant de la matrice $\\begin{pmatrix} ${a} & ${b} \\\\ ${c} & ${d} \\end{pmatrix}$ de $f$ dans la base canonique.`,
 'En dimension finie, un endomorphisme injectif est bijectif (théorème du rang).',
 sing
@@ -435,7 +443,12 @@ return this.makeMcq(
 'Résoudre le système homogène et en déduire le rang',
 `Soit $f : \\mathbb{R}^3 \\to \\mathbb{R}^2$ définie par $f(x, y, z) = (${comp(r1, V)}, \\, ${comp(r2, V)})$. Déterminer $\\text{Ker}(f)$ et la nature de $f$.`,
 K(ker, good),
-[K(ker, "$f$ est injective mais pas surjective"), K(alt, good), '$\\text{Ker}(f) = \\{(0, 0, 0)\\}$ : $f$ est injective', K(alt, "$f$ n'est ni injective ni surjective (rang 1)")],
+[
+[K(ker, "$f$ est injective mais pas surjective"), "Le noyau est juste, mais il contient des vecteurs non nuls : $f$ peut-elle être injective ?"],
+[K(alt, good), "Calcule l'image par $f$ du vecteur proposé : ses deux composantes sont-elles nulles ?"],
+['$\\text{Ker}(f) = \\{(0, 0, 0)\\}$ : $f$ est injective', "Le système a trois inconnues et seulement deux équations : la solution nulle peut-elle être la seule ?"],
+[K(alt, "$f$ n'est ni injective ni surjective (rang 1)"), "Un rang égal à $1$ demanderait que les deux composantes de $f$ soient proportionnelles. Est-ce le cas ?"]
+],
 'Résous le système de deux équations à trois inconnues.',
 'Par le théorème du rang, $\\text{rg}(f) = 3 - \\dim \\text{Ker}(f)$.',
 `Les deux lignes ne sont pas proportionnelles : le système est de rang 2 et ses solutions forment une droite. On vérifie que $${vec(ker)}$ est solution : $${r1.map((c, i) => [c, ker[i]]).filter(([c, k]) => c && k).map(([c, k]) => `${this.paren(c)} \\times ${this.paren(k)}`).join(' + ') || '0'} = 0$ et $${r2.map((c, i) => [c, ker[i]]).filter(([c, k]) => c && k).map(([c, k]) => `${this.paren(c)} \\times ${this.paren(k)}`).join(' + ') || '0'} = 0$. Donc $\\text{Ker}(f) = \\text{Vect}(${vec(ker)})$, $f$ n'est pas injective, et $\\text{rg}(f) = 3 - 1 = 2 = \\dim \\mathbb{R}^2$ : $f$ est surjective.`
@@ -529,10 +542,10 @@ return this.makeMcq(
 `Soit $f \\in \\mathcal{L}(\\mathbb{R}^{${n}}, \\mathbb{R}^{${m}})$ de rang $${r}$. ${askInj ? 'Que vaut la dimension du noyau, et' : 'Quelle est la dimension du noyau, et'} $f$ est-elle injective ou surjective ?`,
 A,
 [
-`$\\dim \\text{Ker}(f) = ${m - r === n - r ? n - r + 1 : m - r}$ ; $f$ ${injective ? 'est injective' : "n'est pas injective"} et ${surjective ? 'est surjective' : "n'est pas surjective"}`,
-`$\\dim \\text{Ker}(f) = ${n - r}$ ; $f$ ${injective ? "n'est pas injective" : 'est injective'} et ${surjective ? 'est surjective' : "n'est pas surjective"}`,
-`$\\dim \\text{Ker}(f) = ${n - r}$ ; $f$ ${injective ? 'est injective' : "n'est pas injective"} et ${surjective ? "n'est pas surjective" : 'est surjective'}`,
-`$\\dim \\text{Ker}(f) = ${r}$ ; $f$ est bijective`
+[`$\\dim \\text{Ker}(f) = ${m - r === n - r ? n - r + 1 : m - r}$ ; $f$ ${injective ? 'est injective' : "n'est pas injective"} et ${surjective ? 'est surjective' : "n'est pas surjective"}`, m === n ? `Contrôler la première valeur : la dimension du noyau et le rang doivent avoir pour somme $${n}$.` : `Le rang a été retiré de $${m}$, la dimension de l'espace d'arrivée : le théorème du rang porte sur l'espace de départ.`],
+[`$\\dim \\text{Ker}(f) = ${n - r}$ ; $f$ ${injective ? "n'est pas injective" : 'est injective'} et ${surjective ? 'est surjective' : "n'est pas surjective"}`, `La dimension du noyau est juste. Que dit-elle de l'injectivité ? Une application linéaire est injective quand son noyau est réduit au vecteur nul.`],
+[`$\\dim \\text{Ker}(f) = ${n - r}$ ; $f$ ${injective ? 'est injective' : "n'est pas injective"} et ${surjective ? "n'est pas surjective" : 'est surjective'}`, `La dimension du noyau est juste. Pour la surjectivité, comparer le rang à la dimension de l'espace d'arrivée.`],
+[`$\\dim \\text{Ker}(f) = ${r}$ ; $f$ est bijective`, `Ces deux affirmations se contredisent : une application bijective a un noyau réduit au vecteur nul, donc de dimension $0$. Et $${r}$ est le rang de $f$.`]
 ],
 '$\\dim \\mathbb{R}^{' + n + '} = \\dim \\text{Ker}(f) + \\text{rg}(f)$.',
 `$f$ est injective ssi $\\text{rg}(f) = ${n}$ ; surjective ssi $\\text{rg}(f) = ${m}$.`,
@@ -884,4 +897,4 @@ return tire(tier, {
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["L1-APP"] = "c3305a";
+(window.MathsChapitres = window.MathsChapitres || {})["L1-APP"] = "93d97c";

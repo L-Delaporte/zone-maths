@@ -863,4 +863,4 @@ const preuve = () => ordre(Object.assign({ titre: 'Démonstration du cours à re
 { sujet: 'On veut démontrer que $\\ln(x)$ tend vers $+\\infty$ quand $x$ tend vers $+\\infty$. Les étapes sont mélangées.', etapes: ['Soit $A$ un réel quelconque.', 'L\'exponentielle est strictement croissante, donc l\'inégalité $\\ln(x) > A$ équivaut à $x > e^A$.', 'D\'après cette équivalence, $\\ln(x) > A$ pour tous les $x$ de l\'intervalle $]e^A ; +\\infty[$.', 'Tout intervalle $]A ; +\\infty[$ contient donc toutes les valeurs $\\ln(x)$ pour $x$ assez grand : c\'est la définition de la limite.'], indice: 'Pour une limite infinie, on commence par fixer un réel quelconque.', retenir: 'La définition d\'une limite infinie se vérifie en trouvant, pour chaque $A$, à partir de quel $x$ l\'inégalité est vraie.' }
 ])));
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["TA5"] = "e7edd9";
+(window.MathsChapitres = window.MathsChapitres || {})["TA5"] = "c4dcac";
