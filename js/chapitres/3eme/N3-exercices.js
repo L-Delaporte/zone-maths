@@ -341,20 +341,38 @@ hint1: `Écris les facteurs : ${n} facteurs $10$ au numérateur, ${m} au dénomi
 solution: `On simplifie ${m} facteurs $10$, il en reste $${n} - ${m} = ${diff}$ :\n$$Q = 10^{${n} - ${m}} = 10^{${diff}}$$`
 };
 } else if (subType === 'pow_pow_10') {
-const n = this.randInt(2, 6);
-const m = this.randInt(2, 4, n === 2 ? [2] : []);
-const prod = n * m;
-return {
-chapterId: 'N3',
-tier: 1,
-title: "Puissance d'une puissance de 10",
+let n, m; do { n = this.randInt(2, 12); m = this.randInt(2, 6); } while (n * m > 40 || n === 2 && m === 2);
+const prod = n * m, sorte = this.randChoice(['direct', 'direct', 'trou', 'figure']), base = { chapterId: 'N3', tier: 1, title: "Puissance d'une puissance de 10", type: 'exact' };
+const AJOUT = 'Tu as ajouté les deux exposants. Écris le produit en entier, puis compte tous les facteurs $10$.', groupes = `${m} groupes de ${n}`;
+const E10 = (l, bon, dix) => { const vus = [bon]; return l.filter(([x]) => Number.isInteger(x) && x > 0 && x < 1e6 && !vus.includes(x) && vus.push(x)).map(([x, msg]) => ({ a: dix ? `10^${x}` : String(x), m: msg })); };
+if (sorte === 'trou') {
+const dehors = Math.random() < 0.5, bon = dehors ? m : n;
+return Object.assign(base, {
+statement: `Dans cette égalité, un exposant est remplacé par la lettre $n$ :\n$$${dehors ? `(10^{${n}})^{n}` : `(10^{n})^{${m}}`} = 10^{${prod}}$$\n**Quel nombre entier faut-il mettre à la place de $n$ ?**`,
+answer: String(bon), placeholder: 'Un nombre entier',
+hint1: dehors ? `$10^{${prod}}$ est un produit de ${prod} facteurs $10$. Combien de groupes de ${n} facteurs peut-on faire ?` : `$10^{${prod}}$ est un produit de ${prod} facteurs $10$. On les partage en ${m} groupes égaux : combien y en a-t-il dans chaque groupe ?`,
+solution: `$10^{${prod}}$ compte ${prod} facteurs $10$.\n${dehors ? `Chaque groupe $10^{${n}}$ en compte ${n} : il faut $${prod} \\div ${n} = ${m}$ groupes.` : `On les partage en ${m} groupes égaux : chaque groupe en compte $${prod} \\div ${m} = ${n}$.`}\nDonc $n = ${bon}$. On vérifie : $${n} \\times ${m} = ${prod}$.`,
+fautes: E10([[prod - (dehors ? n : m), `Tu as soustrait les exposants. Écris le produit avec des groupes de facteurs : combien de facteurs cela fait-il en tout ?`], [prod, 'Tu as recopié l\'exposant du résultat. Il compte tous les facteurs : comment sont-ils groupés ?'], [prod * (dehors ? n : m), 'Tu as multiplié les deux exposants visibles. Or celui du résultat compte déjà tous les facteurs : il faut les partager en groupes.']], bon)
+});
+}
+if (sorte === 'figure') {
+const cube = Math.random() < 0.5, e = cube ? 3 : 2, c = this.randInt(cube ? 2 : 3, 9), [nom, grandeur, unite] = cube ? ['Un cube a des arêtes', 'son volume', 'm³'] : ['Un carré a des côtés', 'son aire', 'm²'];
+return Object.assign(base, {
+statement: `${nom} de $10^{${c}}$ m.\n**${cube ? 'Quel' : 'Quelle'} est ${grandeur}, en ${unite} ?** *(Écrire une seule puissance de 10.)*`,
+answer: `10^${c * e}`, placeholder: 'Ex: 10^6',
+hint1: cube ? `Le volume est $(10^{${c}})^{3}$ : écris ce produit en entier, puis compte les facteurs $10$.` : `L'aire est $(10^{${c}})^{2}$ : écris ce produit en entier, puis compte les facteurs $10$.`,
+solution: `$$${`(10^{${c}})^{${e}}`} = ${Array(e).fill(`10^{${c}}`).join(' \\times ')} = 10^{${c * e}}$$\nIl y a $${c} \\times ${e} = ${c * e}$ facteurs $10$ : ${cube ? 'le volume' : 'l\'aire'} est de $10^{${c * e}}$ ${unite}.`,
+fautes: E10([[c + e, AJOUT], [c, `C'est la longueur ${cube ? 'd\'une arête' : 'd\'un côté'}. On demande ${cube ? 'le volume' : 'l\'aire'}.`], [cube ? 2 * c : 3 * c, cube ? 'C\'est l\'aire d\'une face. On demande le volume du cube.' : 'Tu as calculé comme pour un cube. Un carré n\'a que deux dimensions.'], [c ** e, `L'exposant n'est pas $${c}^${e}$. Compte plutôt les facteurs $10$ : ${e} groupes de ${c}.`]], c * e, true)
+});
+}
+return Object.assign(base, {
 statement: `Écrire sous la forme d'une seule puissance de 10 :\n$$P = (10^{${n}})^{${m}}$$`,
-type: 'exact',
 answer: `10^${prod}`,
 placeholder: "Ex: 10^6",
 hint1: `$(10^{${n}})^{${m}}$ est le produit de ${m} puissances égales à $10^{${n}}$ : compte le nombre total de facteurs $10$.`,
-solution: `$$P = ${Array(m).fill(`10^{${n}}`).join(' \\times ')} = 10^{${prod}}$$\nIl y a $${n} \\times ${m} = ${prod}$ facteurs $10$.`
-};
+solution: `$$P = ${Array(m).fill(`10^{${n}}`).join(' \\times ')} = 10^{${prod}}$$\nIl y a $${n} \\times ${m} = ${prod}$ facteurs $10$.`,
+fautes: E10([[n + m, AJOUT], [n ** m, `Tu as calculé $${n}^{${m}}$ pour trouver l'exposant. Compte plutôt les facteurs $10$ : ${groupes}.`], [n, `C'est un seul facteur du produit. Combien de fois $10^{${n}}$ est-il écrit ?`]], prod, true)
+});
 } else if (subType === 'small_base') {
 const [a, n] = this.randChoice([[2, 4], [2, 5], [2, 6], [3, 3], [3, 4], [5, 3], [7, 2], [9, 2], [-1, 5], [-1, 8], [-2, 2], [-2, 3], [-2, 4], [-2, 5], [-2, 6], [-3, 2], [-3, 3], [-3, 4], [-4, 2], [-4, 3], [-5, 2], [-5, 3], [-6, 2], [-7, 2], [-9, 2]]);
 const base = a < 0 ? `(${a})` : `${a}`;
@@ -635,6 +653,7 @@ trait(60, -10, 60, y(lo) + 10, { w: 2.4 }) + E.map((e) => trait(53, y(e), 67, y(
 };
 window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
 fautes_N3(q, o) {
+if (q.fautes && /^Puissance d'une puissance/.test(q.title)) return [];
 const s = q.statement, E = exp10(s), S = sci(s), d = (x, n = 10) => o.decimal(x, n);
 switch (q.title) {
 case 'Préfixes d\'unités et puissances de 10': {
@@ -1173,4 +1192,4 @@ fautes: [
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["N3"] = "bcb9d3";
+(window.MathsChapitres = window.MathsChapitres || {})["N3"] = "4f615e";

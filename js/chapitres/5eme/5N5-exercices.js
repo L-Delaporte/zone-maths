@@ -3,6 +3,29 @@ window.MathsGenerators.registerCollege({
 generate5N5(tier = 1, mastery = 0) {
 return this._h5_run('5N5', tier, mastery);
 },
+_h5_spec5N5({ M, m }) {
+return [
+[/Valeur d'une expression littérale \(b - ax\)/, () => { const f = m(/([A-Z]) = (\d+) - (\d+)x/), x = m(/x = (\d+)/)[1]; return f[0] && x ? `Remplace $x$ par sa valeur : $${f[1]} = ${f[2]} - ${f[3]} \\times ${x}$. Effectue d'abord le produit.` : null; }],
+[/Résoudre ax \+ b = c/, () => { const f = m(/(\d+)x \+ (\d+) = (\d+)/); return f[0] ? `Cherche d'abord la valeur de $${f[1]}x$ : quel nombre, augmenté de $${f[2]}$, donne $${f[3]}$ ?` : null; }],
+[/Trouver la solution parmi plusieurs nombres/, () => {
+const a = m(/Parmi les nombres \$(-?[\d{},]+)/)[1], e = m(/égalité\*\* \$([^$]+)\$/)[1];
+if (!a || !e) return null;
+const l = (e.replace(/\\[a-zA-Z]+/g, '').match(/[a-zA-Z]/) || [])[0];
+return l ? `Ici, commence par $${a}$ : remplace $${l}$ par $${a}$ dans $${e}$. Les deux membres sont-ils égaux ? Sinon, passe au nombre suivant.` : null;
+}],
+[/Signification d'une écriture littérale/, () => {
+const e = M[0], f = '([a-z]|\\d+(?:\\{,\\}\\d+)?)';
+if (!e) return null;
+const pr = e.match(new RegExp(`^${f} \\\\times ${f}$`)), im = e.match(new RegExp(`^${f}([a-z])$`)), pw = e.match(/^([a-z])\^\{?(\d+)\}?$/);
+const dbl = e.match(/^(\d+) \\times ([a-z]) \\times ([a-z])$/);
+if (dbl && dbl[2] === dbl[3]) return `Ici, la lettre $${dbl[2]}$ est répétée : comment écrire $${dbl[2]} \\times ${dbl[2]}$ avec un exposant ? Vois ensuite quel signe $\\times$ tu peux supprimer.`;
+if (pr) return pr[1] === pr[2] ? `Ici, le facteur $${pr[1]}$ est répété : comment écrire ce produit avec un exposant ?` : `Ici, dans $${e}$, peut-on supprimer le signe $\\times$ ? Rappelle-toi aussi dans quel ordre on écrit un nombre et une lettre.`;
+if (im) return `Ici, aucun signe n'est écrit entre $${im[1]}$ et $${im[2]}$ : quelle opération est sous-entendue ? Réécris l'expression avec ce signe.`;
+if (pw) return `Ici, l'exposant $${pw[2]}$ indique combien de fois $${pw[1]}$ est répété comme facteur : écris ce produit en entier.`;
+return null;
+}]
+];
+},
 _h5_old5N5(tier = 1, mastery = 0) {
 const t = this.resolveTier(tier);
 if (t === 1) {
@@ -1509,4 +1532,4 @@ fautes: [{ a: String(u[2] + (N - 3) * (u[2] - u[1])), m: `De l'étape $2$ à l'�
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["5N5"] = "5e7d5b";
+(window.MathsChapitres = window.MathsChapitres || {})["5N5"] = "0fbc98";

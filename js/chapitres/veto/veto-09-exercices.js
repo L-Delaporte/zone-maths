@@ -144,128 +144,206 @@ _L1EV1_legacy(tier) {
 if (tier === 1) {
 const p1Variant = this.randChoice(['affine_non_sev', 'hyperplan_sev', 'cone_quadratique', 'quadrant_positif', 'systeme_homogene', 'espace_fonctions']);
 if (p1Variant === 'affine_non_sev') {
-const a = this.randInt(1, 6);
-const b = this.randInt(1, 6);
-const c = this.randInt(1, 6);
-const d = this.randNonZero(-6, 6);
-return this.makeMcq(
+const co = [this.randInt(1, 5), -this.randInt(1, 5), this.randInt(1, 5)];
+const phi = (v) => v.reduce((s, x, i) => s + co[i] * x, 0);
+const rv = () => [0, 1, 2].map(() => this.randInt(-3, 3));
+const vec = (v) => `(${v.join(', ')})`;
+let u; let d;
+do { u = rv(); d = phi(u); } while (d === 0 || Math.abs(d) > 15);
+const pas = this.randChoice([[-co[1], co[0], 0], [0, co[2], -co[1]]]);
+const v = u.map((x, i) => x + pas[i]);
+let h; do { h = rv(); } while (phi(h) === d || phi(h) === 0);
+const eq = this.poly([[co[0], 'x'], [co[1], 'y'], [co[2], 'z']]);
+const cas = this.randChoice(['nul', 'double', 'somme']);
+const bonne = {
+nul: `$(0, 0, 0) \\notin F$, car $0 \\neq ${d}$.`,
+double: `$u = ${vec(u)}$ est dans $F$, mais pas $2u$.`,
+somme: `$u = ${vec(u)}$ et $v = ${vec(v)}$ sont dans $F$, mais pas $u + v$.`
+}[cas];
+const calc = (w) => w.map((x, i) => [co[i], x]).filter(([, x]) => x).map(([k, x]) => `${this.paren(k)} \\times ${this.paren(x)}`).join(' + ');
+const faux = [
+[`$${vec(h)} \\notin F$ : un sous-espace contient tous les vecteurs.`, "Un sous-espace ne contient pas forcément tous les vecteurs de $\\mathbb{R}^3$ : une droite passant par l'origine en est un, et elle en laisse beaucoup dehors."],
+cas === 'double' ? [`$u = ${vec(h)}$ est dans $F$, mais pas $2u$.`, 'Vérifie la première partie de la phrase : remplace les coordonnées de ce vecteur dans l\'équation de $F$.']
+: ['$F$ contient une infinité de vecteurs.', 'Une droite passant par l\'origine contient aussi une infinité de vecteurs, et c\'est un sous-espace : cet argument ne prouve rien.'],
+['$F$ est un plan, et un plan n\'est jamais un sous-espace de $\\mathbb{R}^3$.', 'Certains plans de $\\mathbb{R}^3$ sont des sous-espaces vectoriels. Être un plan ne suffit donc pas pour conclure.']
+];
+return Object.assign(this.makeMcq(
 'L1-EV1', 1, "Caractérisation d'un SEV : Plan affine ne passant pas par l'origine",
-"Tester l'appartenance du vecteur nul $0_E$",
-`L'ensemble $F = \\{(x, y, z) \\in \\mathbb{R}^3 \\mid ${this.poly([[a, 'x'], [-b, 'y'], [c, 'z']])} = ${d}\\}$ est-il un sous-espace vectoriel de $\\mathbb{R}^3$ ?`,
-"Non, car le vecteur nul $(0, 0, 0) \\notin F$",
-[
-"Oui, car l'équation est de degré 1",
-"Oui, car c'est un plan de dimension 2",
-"Non, car il contient une infinité de points"
-],
-"La première condition nécessaire pour qu'une partie soit un sous-espace vectoriel est de contenir le vecteur nul $0_E$.",
-`Teste avec $(0, 0, 0)$ : $${a} \\times 0 - ${b} \\times 0 + ${c} \\times 0 = 0 \\neq ${d}$.`,
-`Pour $x=y=z=0$, le premier membre vaut $0$, alors que le second membre vaut $${d} \\neq 0$. Ainsi, $(0, 0, 0) \\notin F$. La condition nécessaire $0_E \\in F$ n'étant pas satisfaite, $F$ n'est PAS un sous-espace vectoriel.`
-);
+"Tester le vecteur nul et la stabilité",
+`L'ensemble $F = \\{(x, y, z) \\in \\mathbb{R}^3 \\mid ${eq} = ${d}\\}$ n'est pas un sous-espace vectoriel de $\\mathbb{R}^3$. **Quelle justification est correcte ?**`,
+bonne,
+faux.map((x) => x[0]),
+'Un sous-espace contient le vecteur nul. Il contient aussi le double de chacun de ses vecteurs, et la somme de deux de ses vecteurs.',
+`Un vecteur est dans $F$ si $${eq}$ vaut $${d}$. Vérifie chaque vecteur cité.`,
+cas === 'nul'
+? `Pour $x = y = z = 0$, le premier membre vaut $0$, et non $${d}$ : le vecteur nul n'est pas dans $F$. Cela suffit. En revanche, un sous-espace peut très bien ne pas contenir $${vec(h)}$, contenir une infinité de vecteurs, ou être un plan : les plans passant par l'origine sont des sous-espaces.`
+: cas === 'double'
+? `$${calc(u)} = ${d}$, donc $u \\in F$. Pour $2u$, on trouve $2 \\times ${this.paren(d)} = ${2 * d} \\neq ${d}$, donc $2u \\notin F$ : $F$ n'est pas stable par multiplication par un réel. En revanche, $${vec(h)}$ n'est pas dans $F$ : on trouve $${phi(h)}$.`
+: `$${calc(u)} = ${d}$ et $${calc(v)} = ${d}$, donc $u$ et $v$ sont dans $F$. Pour $u + v$, on trouve $${d} + ${this.paren(d)} = ${2 * d} \\neq ${d}$ : $F$ n'est pas stable par addition.`
+), { keepMcq: true, fautes: faux.map(([a, m]) => ({ a, m })) });
 } else if (p1Variant === 'hyperplan_sev') {
 const a = this.randInt(1, 6);
 const b = this.randInt(1, 6);
 const c = this.randInt(1, 6);
-return this.makeMcq(
+const red = (v) => { const g = v.reduce((s, x) => (x ? this.gcd(s, Math.abs(x)) : s), 0) || 1; return v.map((x) => x / g + 0); };
+const vec = (v) => `(${v.join(', ')})`;
+const V = (l) => `Oui : $F = \\text{Vect}\\big(${l.map(vec).join(', ')}\\big)$`;
+const dirs = [red([b, a, 0]), red([0, c, b]), red([-c, 0, a])];
+const [u, v] = this.pickDistinct(dirs, 2);
+const eq = this.poly([[a, 'x'], [-b, 'y'], [c, 'z']]);
+const w = [a, -b, c];
+const calc = (t) => t.map((x, i) => [w[i], x]).filter(([, x]) => x).map(([k, x]) => `${this.paren(k)} \\times ${this.paren(x)}`).join(' + ');
+const oppose = (t) => { const i = t.findIndex((x) => x); return t.map((x, j) => (j === i ? -x : x)); };
+const faux = [
+[V([oppose(u), v]), 'Remplace les coordonnées du premier vecteur dans l\'équation de $F$ : trouves-tu bien $0$ ?'],
+[V([this.randChoice([u, v])]), 'Un seul vecteur n\'engendre qu\'une droite. Quelle est la dimension d\'un ensemble de $\\mathbb{R}^3$ défini par une seule équation ?'],
+this.randChoice([
+['Non, car $(0, 0, 0) \\notin F$', 'Remplace $x$, $y$ et $z$ par $0$ dans l\'équation : est-elle vérifiée ?'],
+["Non, car $F$ n'est pas stable par addition", 'Prends deux solutions et ajoute les deux égalités membre à membre : la somme est-elle encore une solution ?'],
+[V([red([a, -b, c])]), 'Ce vecteur est formé des coefficients de l\'équation : il est orthogonal à $F$. Remplace ses coordonnées dans l\'équation pour le vérifier.']
+])
+];
+return Object.assign(this.makeMcq(
 'L1-EV1', 1, "Caractérisation d'un SEV : Hyperplan vectoriel",
-"Démontrer qu'une équation linéaire homogène définit un sous-espace vectoriel",
-`L'ensemble $F = \\{(x, y, z) \\in \\mathbb{R}^3 \\mid ${this.poly([[a, 'x'], [-b, 'y'], [c, 'z']])} = 0\\}$ est-il un sous-espace vectoriel de $\\mathbb{R}^3$ ?`,
-"Oui, car c'est le noyau d'une forme linéaire non nulle (hyperplan vectoriel)",
-[
-"Non, car il ne contient que des vecteurs à composantes entières",
-"Non, car il est de dimension 2 et non 3",
-"Oui, mais uniquement pour des scalaires positifs"
-],
-"Vérifie les 3 conditions : $0_E \\in F$, stabilité par addition et par multiplication par un scalaire.",
-`Remarque que $F = \\text{Ker}(\\phi)$ où $\\phi(x, y, z) = ${this.poly([[a, 'x'], [-b, 'y'], [c, 'z']])}$ est une forme linéaire.`,
-`1. Pour $(0,0,0)$ : $${a} \\times 0 - ${b} \\times 0 + ${c} \\times 0 = 0$, donc $0_{\\mathbb{R}^3} \\in F$.\n2. Pour tous $u, v \\in F$ et $\\lambda, \\mu \\in \\mathbb{R}$, par linéarité de l'équation, $\\lambda u + \\mu v \\in F$.\n$F$ est le noyau de la forme linéaire non nulle $\\phi : (x,y,z) \\mapsto ${this.poly([[a, 'x'], [-b, 'y'], [c, 'z']])}$. C'est donc un sous-espace vectoriel (hyperplan de dimension 2) de $\\mathbb{R}^3$.`
-);
+"Reconnaître un sous-espace défini par une équation et en donner une famille génératrice",
+`L'ensemble $F = \\{(x, y, z) \\in \\mathbb{R}^3 \\mid ${eq} = 0\\}$ est-il un sous-espace vectoriel de $\\mathbb{R}^3$ ? Si oui, lequel ?`,
+V([u, v]),
+faux.map((x) => x[0]),
+"Vérifie que $(0, 0, 0) \\in F$, puis la stabilité par addition et par multiplication par un réel.",
+`$F$ est un plan : il faut deux vecteurs non colinéaires. Remplace leurs coordonnées dans $${eq}$.`,
+`$(0, 0, 0) \\in F$. Si $${eq}$ s'annule pour deux vecteurs, il s'annule aussi pour toute combinaison linéaire de ces vecteurs : $F$ est un sous-espace vectoriel. C'est un plan, de dimension $2$.\n\nLes vecteurs $${vec(u)}$ et $${vec(v)}$ sont dans $F$, car $${calc(u)} = 0$ et $${calc(v)} = 0$. Ils ne sont pas colinéaires : ils engendrent $F$.`
+), { keepMcq: true, fautes: faux.map(([a, m]) => ({ a, m })) });
 } else if (p1Variant === 'cone_quadratique') {
-return this.makeMcq(
+const [k, l] = this.randChoice([[1, 1], [2, 1], [3, 1], [4, 1], [5, 1], [6, 1], [1, 2], [3, 2], [5, 2], [1, 3], [2, 3], [4, 3], [5, 3], [1, 4], [3, 4], [5, 4], [1, 5], [2, 5], [3, 5], [4, 5], [1, 6], [5, 6], [7, 1], [1, 7], [7, 2], [2, 7]]), m = this.randInt(1, 2);
+const co = (x) => (x === 1 ? '' : x);
+const p = `(${k * m}, ${l * m})`, q = `(${k * m}, ${-l * m})`, eq = `${co(l * l)}x^2 - ${co(k * k)}y^2`;
+return Object.assign(this.makeMcq(
 'L1-EV1', 1, "Caractérisation d'un SEV : Condition quadratique",
 "Tester la stabilité par addition sur un cône ou une réunion de droites",
-"L'ensemble $F = \\{(x, y) \\in \\mathbb{R}^2 \\mid x^2 - y^2 = 0\\}$ est-il un sous-espace vectoriel de $\\mathbb{R}^2$ ?",
-"Non, car $F$ n'est pas stable par addition (bien qu'il contienne $(0, 0)$)",
+`L'ensemble $F = \\{(x, y) \\in \\mathbb{R}^2 \\mid ${eq} = 0\\}$ est-il un sous-espace vectoriel de $\\mathbb{R}^2$ ?`,
+`Non : $${p}$ et $${q}$ sont dans $F$, mais pas leur somme`,
 [
 "Oui, car $(0, 0) \\in F$",
-"Oui, car $x^2 - y^2 = (x - y)(x + y)$ est un produit de facteurs linéaires",
+`Non : $${p}$ est dans $F$, mais pas $2 \\times ${p}$`,
 "Non, car $(0, 0) \\notin F$"
 ],
 "Vérifie si la somme de deux éléments de $F$ reste toujours dans $F$.",
-"Prends $u = (1, 1) \\in F$ et $v = (1, -1) \\in F$. Calcule $u + v$.",
-"$F$ est la réunion des deux droites $y = x$ et $y = -x$. On a $(0, 0) \\in F$. Cependant, pour $u = (1, 1) \\in F$ et $v = (1, -1) \\in F$, la somme $u + v = (2, 0)$ ne vérifie pas $2^2 - 0^2 = 0$ ($4 \\neq 0$). $F$ n'est pas stable par addition, ce n'est donc PAS un sous-espace vectoriel."
-);
+`Factorise : $${eq} = (${co(l)}x - ${co(k)}y)(${co(l)}x + ${co(k)}y)$. $F$ est une réunion de deux droites.`,
+`$F$ est la réunion des droites $${co(l)}x = ${co(k)}y$ et $${co(l)}x = -${co(k)}y$. Il contient $(0, 0)$ et il est stable par multiplication par un réel. Mais $${p}$ et $${q}$ sont dans $F$, alors que leur somme $(${2 * k * m}, 0)$ n'y est pas : $${l === 1 ? '' : `${l * l} \\times `}${2 * k * m}^2 \\neq 0$. $F$ n'est donc pas un sous-espace vectoriel.`
+), {
+keepMcq: true, fautes: [
+{ a: "Oui, car $(0, 0) \\in F$", m: "Contenir $(0, 0)$ est nécessaire, mais ne suffit pas : il faut aussi la stabilité par addition et par multiplication par un réel." },
+{ a: `Non : $${p}$ est dans $F$, mais pas $2 \\times ${p}$`, m: "Quand on double les deux coordonnées, chaque carré est multiplié par $4$. L'équation reste-t-elle vérifiée ?" },
+{ a: "Non, car $(0, 0) \\notin F$", m: "Remplace $x$ et $y$ par $0$ dans l'équation : est-elle vérifiée ?" }
+]
+});
 } else if (p1Variant === 'quadrant_positif') {
-return this.makeMcq(
+const [s1, s2] = [this.randChoice([1, -1]), this.randChoice([1, -1])], [p, q] = [this.randInt(1, 6), this.randInt(1, 6)];
+const demi = this.randInt(0, 1), eq = this.poly([[s1 * p, 'x'], [s2 * q, 'y']]);
+const cond = demi ? `${eq} \\ge 0` : `x ${s1 > 0 ? '\\ge' : '\\le'} 0 \\text{ et } y ${s2 > 0 ? '\\ge' : '\\le'} 0`;
+const u = `(${s1 * q}, ${s2 * p})`, mu = `(${-s1 * q}, ${-s2 * p})`;
+return Object.assign(this.makeMcq(
 'L1-EV1', 1, "Caractérisation d'un SEV : Inégalités et scalaires négatifs",
 "Tester la stabilité par multiplication par un scalaire réel quelconque",
-"L'ensemble $F = \\{(x, y) \\in \\mathbb{R}^2 \\mid x \\ge 0 \\text{ et } y \\ge 0\\}$ est-il un sous-espace vectoriel de $\\mathbb{R}^2$ ?",
-"Non, car $F$ n'est pas stable par multiplication par un scalaire négatif",
+`L'ensemble $F = \\{(x, y) \\in \\mathbb{R}^2 \\mid ${cond}\\}$ est-il un sous-espace vectoriel de $\\mathbb{R}^2$ ?`,
+`Non : $u = ${u}$ est dans $F$, mais pas $-u$`,
 [
-"Oui, car il contient l'origine $(0, 0)$ et est stable par addition",
+"Oui, car il contient $(0, 0)$ et il est stable par addition",
 "Non, car $(0, 0) \\notin F$",
-"Oui, c'est un sous-espace vectoriel fermé"
+`Non : $u = ${mu}$ est dans $F$, mais pas $-u$`
 ],
-"Un sous-espace vectoriel sur $\\mathbb{R}$ doit être stable par produit par TOUT scalaire $\\lambda \\in \\mathbb{R}$, positif ou négatif.",
-"Prends $u = (1, 1) \\in F$ et multiplie par $\\lambda = -1$.",
-"Bien que $(0, 0) \\in F$ et que $F$ soit stable par addition, pour $u = (1, 1) \\in F$ et le scalaire $\\lambda = -1 \\in \\mathbb{R}$, le vecteur $(-1) \\cdot u = (-1, -1) \\notin F$. $F$ n'est pas stable par multiplication externe, ce n'est donc PAS un SEV."
-);
+"Un sous-espace vectoriel est stable par multiplication par tout réel, positif ou négatif.",
+`Teste $${u}$ et $${mu}$ : lequel est dans $F$ ?`,
+`$F$ contient $(0, 0)$ et il est stable par addition. Mais $${u} \\in F$, alors que $(-1) \\times ${u} = ${mu} \\notin F$ : $F$ n'est pas stable par multiplication par un réel négatif. Ce n'est pas un sous-espace vectoriel.`
+), {
+keepMcq: true, fautes: [
+{ a: "Oui, car il contient $(0, 0)$ et il est stable par addition", m: "Ces deux propriétés sont vraies, mais elles ne suffisent pas. Quelle autre stabilité un sous-espace vectoriel doit-il avoir ?" },
+{ a: "Non, car $(0, 0) \\notin F$", m: "Remplace $x$ et $y$ par $0$ dans la condition qui définit $F$ : est-elle vérifiée ?" },
+{ a: `Non : $u = ${mu}$ est dans $F$, mais pas $-u$`, m: "Vérifie la première partie de la phrase : les coordonnées de ce vecteur $u$ respectent-elles la condition qui définit $F$ ?" }
+]
+});
 } else if (p1Variant === 'systeme_homogene') {
-return this.makeMcq(
+const a = this.randNonZero(-5, 5), b = this.randNonZero(-5, 5);
+const [e1, e2] = [this.poly([[1, 'x'], [-a, 'y']]), this.poly([[1, 'y'], [b, 'z']])];
+const V = (l) => `Oui : c'est la droite $\\text{Vect}\\big((${l.join(', ')})\\big)$`;
+const remplace = 'Remplace les trois coordonnées dans les deux équations : ce vecteur doit vérifier l\'une et l\'autre.';
+const faux = [
+[V([a * b, b, 1]), remplace],
+[b === 1 ? V([a, -b, 1]) : b === -1 ? V([a, 1, 0]) : this.randChoice([V([a, 1, b]), V([a, -b, 1])]), remplace],
+this.randChoice([
+["Non, car il y a deux équations pour trois inconnues", 'Le nombre d\'équations ne décide de rien. Teste le vecteur nul, la somme de deux solutions et le produit d\'une solution par un réel.'],
+["Non, car une droite n'est jamais un sous-espace vectoriel", 'Prends la droite engendrée par un vecteur non nul : contient-elle le vecteur nul et toutes les combinaisons linéaires de ses vecteurs ?']
+])
+];
+return Object.assign(this.makeMcq(
 'L1-EV1', 1, "Caractérisation d'un SEV : Intersection de deux hyperplans",
 "Reconnaître l'ensemble des solutions d'un système linéaire homogène",
-"L'ensemble $F = \\{(x, y, z) \\in \\mathbb{R}^3 \\mid x - 2y = 0 \\text{ et } y + 3z = 0\\}$ est-il un sous-espace vectoriel de $\\mathbb{R}^3$ ?",
-"Oui, car c'est l'intersection de deux sous-espaces vectoriels (droite vectorielle)",
-[
-"Non, car il y a deux équations pour trois inconnues",
-"Non, car une droite n'est jamais un sous-espace vectoriel",
-"Oui, mais uniquement si on ajoute la condition $x + y + z = 0$"
-],
-"L'intersection de deux sous-espaces vectoriels est TOUJOURS un sous-espace vectoriel.",
-"Chaque équation linéaire sans second membre définit un SEV de dimension 2 (plan vectoriel).",
-"Chaque équation $x - 2y = 0$ et $y + 3z = 0$ définit un plan vectoriel passant par l'origine. L'ensemble des solutions communes est l'intersection de ces deux sous-espaces vectoriels, c'est donc un sous-espace vectoriel (une droite vectorielle de dimension 1 dans $\\mathbb{R}^3$)."
-);
+`L'ensemble $F = \\{(x, y, z) \\in \\mathbb{R}^3 \\mid ${e1} = 0 \\text{ et } ${e2} = 0\\}$ est-il un sous-espace vectoriel de $\\mathbb{R}^3$ ?`,
+V([-a * b, -b, 1]),
+faux.map((x) => x[0]),
+"L'intersection de deux sous-espaces vectoriels est toujours un sous-espace vectoriel.",
+"Exprime $y$, puis $x$, en fonction de $z$.",
+`Chaque équation définit un plan passant par l'origine : $F$ est l'intersection de deux sous-espaces, donc un sous-espace.\n\nLa seconde équation donne $y = ${this.poly([[-b, 'z']])}$, et la première $x = ${this.poly([[a, 'y']])} = ${this.poly([[-a * b, 'z']])}$. Donc $F = \\text{Vect}\\big((${-a * b}, ${-b}, 1)\\big)$ : c'est une droite.`
+), { keepMcq: true, fautes: faux.map(([a, m]) => ({ a, m })) });
 } else {
-return this.makeMcq(
+const a = this.randInt(-4, 4), c = this.randChoice([0, 0, this.randNonZero(-5, 5), this.randNonZero(-5, 5)]);
+const der = this.randInt(0, 1), g = der ? "f'" : 'f', oui = c === 0;
+const O = `Oui, car la fonction nulle convient et $f \\mapsto ${g}(${a})$ est linéaire`, N = `Non, car la fonction nulle vérifie $${g}(${a}) = 0$, et non $${g}(${a}) = ${c || 1}$`;
+return Object.assign(this.makeMcq(
 'L1-EV1', 1, "Caractérisation d'un SEV : Espace de fonctions dérivables",
-"Vérifier qu'une condition d'annulation de dérivée définit un SEV",
-"Soit $E = \\mathcal{C}^1(\\mathbb{R}, \\mathbb{R})$ l'espace vectoriel des fonctions de classe $\\mathcal{C}^1$. L'ensemble $F = \\{f \\in E \\mid f'(0) = 0\\}$ est-il un sous-espace vectoriel de $E$ ?",
-"Oui, car la fonction nulle vérifie $0'(0) = 0$ et la dérivation est linéaire",
+"Tester la fonction nulle et la stabilité par combinaison linéaire",
+`Soit $E = \\mathcal{C}^1(\\mathbb{R}, \\mathbb{R})$ l'espace vectoriel des fonctions de classe $\\mathcal{C}^1$. L'ensemble $F = \\{f \\in E \\mid ${g}(${a}) = ${c}\\}$ est-il un sous-espace vectoriel de $E$ ?`,
+oui ? O : N,
 [
+oui ? `Non, car la condition ne porte que sur le point $${a}$` : O,
 "Non, car une fonction dérivable n'est pas un vecteur",
-"Non, car il manque la condition $f(0) = 0$",
 "Oui, mais seulement pour les fonctions polynomiales"
 ],
-"Vérifie si la fonction nulle est dans $F$, puis si $(\\lambda f + \\mu g)'(0) = 0$.",
-"La linéarité de l'opération de dérivation garantit la stabilité par combinaison linéaire.",
-"La fonction nulle vérifie bien $0'(0) = 0$. De plus, pour toutes fonctions $f, g \\in F$ et scalaires $\\lambda, \\mu \\in \\mathbb{R}$ : $(\\lambda f + \\mu g)'(0) = \\lambda f'(0) + \\mu g'(0) = \\lambda(0) + \\mu(0) = 0$. Donc $\\lambda f + \\mu g \\in F$. $F$ est le noyau de la forme linéaire $f \\mapsto f'(0)$, c'est donc un SEV de $E$."
-);
+"Vérifie d'abord si la fonction nulle est dans $F$.",
+`Que vaut $(\\lambda f + \\mu g)${der ? "'" : ''}(${a})$ ?`,
+oui
+? `La fonction nulle est dans $F$. Pour $f, g \\in F$ et $\\lambda, \\mu \\in \\mathbb{R}$, on a $(\\lambda f + \\mu g)${der ? "'" : ''}(${a}) = \\lambda ${g}(${a}) + \\mu ${der ? "g'" : 'g'}(${a}) = 0$, donc $\\lambda f + \\mu g \\in F$. $F$ est un sous-espace vectoriel de $E$.`
+: `Pour la fonction nulle, on trouve $0$ au lieu de $${c}$ : elle n'est pas dans $F$. Or tout sous-espace contient le vecteur nul. $F$ n'est donc pas un sous-espace vectoriel.`
+), {
+keepMcq: true, fautes: [
+{ a: oui ? `Non, car la condition ne porte que sur le point $${a}$` : O, m: oui ? 'Une condition en un seul point peut définir un sous-espace. Teste la fonction nulle, puis une combinaison linéaire de deux fonctions de $F$.' : 'La fonction nulle vaut $0$ en tout point, et sa dérivée aussi : vérifie-t-elle vraiment la condition ?' },
+{ a: "Non, car une fonction dérivable n'est pas un vecteur", m: "Un vecteur est un élément d'un espace vectoriel. Ici, $E$ est un espace de fonctions : ses vecteurs sont des fonctions." },
+{ a: "Oui, mais seulement pour les fonctions polynomiales", m: "Être un sous-espace est une propriété de l'ensemble $F$ tout entier : elle ne dépend pas de la fonction choisie dans $F$." }
+]
+});
 }
 } else if (tier === 2) {
 const p2Variant = this.randChoice(['famille_r3_sans_zero_liee', 'famille_r3_sans_zero_libre', 'famille_4_vecteurs_r3', 'famille_r2_sans_zero', 'rang_matrice_sans_zero']);
 if (p2Variant === 'famille_r3_sans_zero_liee') {
-let uu; let vv; let ww;
+const lie = this.randInt(0, 2) > 0;
+let uu; let vv; let ww; let al; let be; let z;
 do {
 uu = [0, 1, 2].map(() => this.randNonZero(-3, 4));
 vv = [0, 1, 2].map(() => this.randNonZero(-3, 4));
-ww = uu.map((x, k) => x + vv[k]);
-} while (ww.includes(0) || uu.every((x, k) => x * vv[0] === vv[k] * uu[0]));
-const tripletsLies = [{ u: `(${uu.join(', ')})`, v: `(${vv.join(', ')})`, w: `(${ww.join(', ')})`, rel: 'w = u + v' }];
-const choice = this.randChoice(tripletsLies);
-return this.makeMcq(
+al = this.randChoice([1, 1, 2, -1, 3]); be = this.randChoice([1, 2, -1, -2]);
+ww = uu.map((x, k) => al * x + be * vv[k]);
+z = ww[2];
+if (!lie) ww[2] += this.randChoice([-2, -1, 1, 2]);
+} while (ww.includes(0) || uu[0] * vv[1] === uu[1] * vv[0]);
+const vec = (v) => `(${v.join(', ')})`;
+const R = (p, q) => `Liée, car $w = ${this.poly([[p, 'u'], [q, 'v']])}$`;
+const L = "Libre : $w$ n'est pas combinaison linéaire de $u$ et $v$, qui ne sont pas colinéaires";
+return Object.assign(this.makeMcq(
 'L1-EV1', 2, "Liberté d'une famille de vecteurs sans composante nulle dans $\\mathbb{R}^3$",
 "Détecter une dépendance linéaire sans composante nulle",
-`Dans $\\mathbb{R}^3$, on donne $u = ${choice.u}$, $v = ${choice.v}$ et $w = ${choice.w}$. La famille $\\mathcal{F} = (u, v, w)$ est-elle libre ou liée ?`,
-`Liée, car $${choice.rel}$ (combinaison linéaire non triviale)`,
-[
-"Libre, car aucun des vecteurs ne contient de coordonnée nulle",
-"Libre, car le déterminant de la famille vaut 1",
-"Génératrice de $\\mathbb{R}^3$ car elle comporte 3 vecteurs"
-],
-"Vérifie si l'un des vecteurs est somme ou combinaison linéaire des deux autres.",
-`Additionne les composantes de $u$ et $v$ : $${choice.u} + ${choice.v}$.`,
-`On constate directement que pour chaque coordonnée, $u + v = ${choice.w} = w$. Comme $u + v - w = 0_{\\mathbb{R}^3}$ avec des coefficients non tous nuls $(1, 1, -1)$, les vecteurs sont linéairement dépendants : la famille $\\mathcal{F}$ est donc liée (et son déterminant est nul).`
-);
+`Dans $\\mathbb{R}^3$, on donne $u = ${vec(uu)}$, $v = ${vec(vv)}$ et $w = ${vec(ww)}$. La famille $\\mathcal{F} = (u, v, w)$ est-elle libre ou liée ?`,
+lie ? R(al, be) : L,
+[lie ? L : R(al, be), R(be, al), R(al, -be), "Libre, car aucun des vecteurs ne contient de coordonnée nulle"],
+"Cherche des réels $a$ et $b$ tels que $w = au + bv$.",
+"Les deux premières coordonnées donnent $a$ et $b$. Contrôle ensuite la troisième.",
+`$u$ et $v$ ne sont pas colinéaires. On cherche $w = au + bv$ : les deux premières coordonnées donnent $a = ${al}$ et $b = ${be}$, et c'est la seule possibilité. La troisième coordonnée de $${this.poly([[al, 'u'], [be, 'v']])}$ est $${z}$. ${lie ? `C'est bien celle de $w$ : la famille est liée.` : `Celle de $w$ est $${ww[2]}$ : $w$ n'est pas combinaison linéaire de $u$ et $v$, donc la famille est libre.`}`
+), {
+keepMcq: true, fautes: [
+{ a: "Libre, car aucun des vecteurs ne contient de coordonnée nulle", m: 'L\'absence de zéro dans les coordonnées ne dit rien sur la liberté : $(1, 1, 1)$ et $(2, 2, 2)$ forment une famille liée.' },
+...(lie ? [{ a: L, m: 'Les deux premières coordonnées donnent $a$ et $b$ dans $w = au + bv$. Contrôle la troisième avec ces valeurs : que trouves-tu ?' }] : []),
+...[lie ? '' : R(al, be), R(be, al), R(al, -be)].filter((a) => a && a !== (lie ? R(al, be) : L)).map((a) => ({ a, m: 'Calcule les trois coordonnées de cette combinaison de $u$ et de $v$ : retrouves-tu $w$ à chaque fois ?' }))
+]
+});
 } else if (p2Variant === 'famille_r3_sans_zero_libre') {
 let a3; let b3; let c3; let d3;
 do {
@@ -291,25 +369,32 @@ return this.makeMcq(
 `On calcule le déterminant de la matrice formée par ces trois vecteurs colonnes : $\\det(u, v, w) = ${choice.det} \\neq 0$. Les vecteurs sont linéairement indépendants : la famille est libre. Comme $\\text{Card}(\\mathcal{F}) = 3 = \\dim(\\mathbb{R}^3)$, c'est une base de $\\mathbb{R}^3$.`
 );
 } else if (p2Variant === 'famille_4_vecteurs_r3') {
-const rv = () => `(${[0, 1, 2].map(() => this.randNonZero(-4, 4)).join(', ')})`;
-const u1 = rv();
-const u2 = rv();
-const u3 = rv();
-const u4 = rv();
-return this.makeMcq(
+const r = this.randInt(1, 3), nz = (n) => this.randNonZero(-n, n);
+const comb = (l, B) => B[0].map((_, i) => l.reduce((s, k, j) => s + k * B[j][i], 0));
+const vec = (v) => `(${v.join(', ')})`;
+let base; let rel; let F;
+do {
+base = [[nz(3), this.randInt(-3, 3), nz(3)], [0, nz(3), this.randInt(-3, 3)], [0, 0, nz(4)]].slice(0, r);
+rel = Array.from({ length: 4 - r }, () => (r === 1 ? [nz(4)] : [nz(2), nz(2)]));
+F = base.concat(rel.map((l) => comb(l, base.slice(0, 2))));
+} while (new Set(F.map(vec)).size < 4 || F.some((v) => v.some((x) => Math.abs(x) > 12)));
+const A = (k) => `Liée, de rang $${k}$`;
+const dit = rel.map((l, i) => `$${vec(F[r + i])} = ${l.map((k, j) => `${j && k > 0 ? '+ ' : ''}${k < 0 ? (j ? '- ' : '-') : ''}${Math.abs(k) === 1 ? '' : Math.abs(k)}${vec(base[j])}`).join(' ')}$`);
+return Object.assign(this.makeMcq(
 'L1-EV1', 2, "Théorème du cardinal : Famille de 4 vecteurs dans $\\mathbb{R}^3$",
-"Appliquer le théorème stipulant que toute famille de plus de $n$ vecteurs dans $\\mathbb{R}^n$ est liée",
-`Soit la famille de 4 vecteurs $\\mathcal{F} = \\{${u1},$ $${u2},$ $${u3},$ $${u4}\\}$ dans $\\mathbb{R}^3$. Sans aucun calcul, que peut-on affirmer sur la liberté de $\\mathcal{F}$ ?`,
-"Elle est obligatoirement liée, car $\\text{Card}(\\mathcal{F}) = 4 > \\dim(\\mathbb{R}^3) = 3$",
-[
-"Elle est libre car tous les vecteurs sont non nuls et distincts",
-"Elle peut être libre ou liée selon les coefficients",
-"C'est une base de $\\mathbb{R}^3$"
-],
-"Compare le nombre de vecteurs dans la famille au cardinal maximal d'une famille libre dans $\\mathbb{R}^3$.",
-"Dans un espace vectoriel de dimension finie $n$, toute famille contenant strictement plus de $n$ vecteurs est liée.",
-"La dimension de $\\mathbb{R}^3$ est 3. Le nombre de vecteurs dans une famille libre ne peut jamais dépasser la dimension de l'espace. Comme $\\text{Card}(\\mathcal{F}) = 4 > 3$, la famille $\\mathcal{F}$ est nécessairement liée."
-);
+"Utiliser qu'une famille de plus de $n$ vecteurs de $\\mathbb{R}^n$ est liée, puis chercher son rang",
+`Soit la famille de 4 vecteurs $\\mathcal{F} = \\{${this.shuffleArray(F.slice()).map(vec).join(',$ $')}\\}$ dans $\\mathbb{R}^3$. Est-elle libre ou liée ? Quel est son rang ?`,
+A(r),
+[1, 2, 3].filter((k) => k !== r).map(A).concat('Libre, de rang $4$'),
+'Une famille libre de $\\mathbb{R}^3$ a au plus $3$ vecteurs.',
+'Pour le rang, commence par les vecteurs qui ont des coordonnées nulles, puis cherche si les autres en sont des combinaisons linéaires.',
+`Quatre vecteurs dans un espace de dimension $3$ forment toujours une famille liée.\n\nPour le rang : ${r === 1 ? 'tous les vecteurs sont colinéaires' : `$${base.map(vec).join('$, $')}$ forment une famille libre (système échelonné)`}, et ${dit.join(', ')}. Le rang est donc $${r}$${r === 3 ? ' : la famille engendre $\\mathbb{R}^3$' : ''}.`
+), {
+keepMcq: true, fautes: [
+{ a: 'Libre, de rang $4$', m: 'Dans $\\mathbb{R}^3$, une famille libre a au plus trois vecteurs. Combien y en a-t-il ici ?' },
+...[1, 2, 3].filter((k) => k !== r).map((k) => ({ a: A(k), m: 'Le rang est le plus grand nombre de vecteurs qui forment une famille libre. Écarte un à un ceux qui sont combinaisons linéaires des autres.' }))
+]
+});
 } else if (p2Variant === 'famille_r2_sans_zero') {
 const isLibre = this.randChoice([true, false]);
 let u, v, detVal, justif;
@@ -953,7 +1038,7 @@ _L1EV1_dim() {
 const fam = this.randChoice(['vect', 'vect', 'syst', 'poly']);
 const D = (v) => `$\\dim = ${v}$`;
 if (fam === 'vect') {
-const target = this.randChoice([1, 2, 2, 3]);
+const target = this.randInt(1, 3);
 const rv = () => [this.randInt(-3, 3), this.randInt(-3, 3), this.randInt(-3, 3)];
 let u; let v; let w; let r; let al; let be;
 do {
@@ -963,7 +1048,7 @@ if (target === 1) { v = u.map((x) => al * x); w = u.map((x) => be * x); }
 else if (target === 2) w = u.map((x, i) => al * x + be * v[i]);
 else w = rv();
 r = this._L1rank([u, v, w]);
-} while (r !== target || u.every((x) => x === 0));
+} while (r !== target || u.every((x) => x === 0) || new Set([u, v, w].map(String)).size < 3);
 const vec = (x) => `(${x.join(', ')})`;
 return this.makeMcq(
 'L1-EV1', 3, "Dimension d'un sous-espace engendré",
@@ -978,24 +1063,29 @@ r === 3
 );
 }
 if (fam === 'syst') {
-let r1; let r2; let rk;
+const vis = this.randInt(1, 3), nb = vis === 3 || this.randInt(0, 2) ? 3 : 2;
+const rv = () => [this.randInt(-3, 3), this.randInt(-3, 3), this.randInt(-3, 3)];
+let rows; let rk; let c;
 do {
-r1 = [this.randInt(-3, 3), this.randInt(-3, 3), this.randInt(-3, 3)];
-const prop = this.randInt(0, 2) === 0;
-const k = this.randNonZero(-2, 2);
-r2 = prop ? r1.map((x) => k * x) : [this.randInt(-3, 3), this.randInt(-3, 3), this.randInt(-3, 3)];
-rk = this._L1rank([r1, r2]);
-} while (r1.every((x) => x === 0) || r2.every((x) => x === 0));
+rows = [rv(), rv(), rv()].slice(0, nb);
+c = [this.randNonZero(-2, 2), this.randNonZero(-2, 2)];
+if (vis === 1) rows = rows.map((r, i) => (i ? rows[0].map((x) => (i === 1 ? c[0] : c[1] === c[0] ? -c[0] : c[1]) * x) : r));
+if (vis === 2 && nb === 3) rows[2] = rows[0].map((x, i) => c[0] * x + c[1] * rows[1][i]);
+rk = this._L1rank(rows);
+} while (rk !== vis || rows.some((r) => r.every((x) => x === 0) || r.some((x) => Math.abs(x) > 9)) || new Set(rows.map(String)).size < nb);
 const eq = (r) => `${this.poly([[r[0], 'x'], [r[1], 'y'], [r[2], 'z']])} = 0`;
-return this.makeMcq(
+const L = (i) => `L_${i + 1}`;
+const pourquoi = rk === 1 ? 'les équations sont toutes proportionnelles à la première' : nb === 2 ? 'les deux équations ne sont pas proportionnelles'
+: rk === 2 ? `$${L(2)} = ${this.poly([[c[0], L(0)], [c[1], L(1)]])}$, et les deux premières équations ne sont pas proportionnelles` : 'aucune des trois équations n\'est combinaison linéaire des autres';
+return Object.assign(this.makeMcq(
 'L1-EV1', 3, "Dimension de l'ensemble des solutions d'un système homogène",
 'Utiliser $\\dim \\text{Ker} = n - \\text{rg}$',
-`Quelle est la dimension du sous-espace $F = \\{(x, y, z) \\in \\mathbb{R}^3 \\mid ${eq(r1)} \\text{ et } ${eq(r2)}\\}$ ?`,
+`Quelle est la dimension du sous-espace $F = \\{(x, y, z) \\in \\mathbb{R}^3 \\mid ${rows.map(eq).join(' \\text{ et } ')}\\}$ ?`,
 D(3 - rk), [0, 1, 2, 3].filter((x) => x !== 3 - rk).map(D),
-'$F$ est le noyau de l\'application linéaire $(x, y, z) \\mapsto (\\ell_1, \\ell_2)$ définie par les deux équations.',
-'Les deux équations sont-elles proportionnelles ?',
-`Le système est de rang $${rk}$ (${rk === 1 ? 'les deux équations sont proportionnelles' : 'les deux équations ne sont pas proportionnelles'}), donc $\\dim F = 3 - ${rk} = ${3 - rk}$ ${rk === 1 ? '(un plan)' : '(une droite)'}.`
-);
+'La dimension de $F$ est $3 - r$, où $r$ est le rang du système.',
+nb === 2 ? 'Les deux équations sont-elles proportionnelles ?' : 'L\'une des équations est-elle combinaison linéaire des autres ?',
+`Le système est de rang $${rk}$ : ${pourquoi}. Donc $\\dim F = 3 - ${rk} = ${3 - rk}$ ${rk === 1 ? '(un plan)' : rk === 2 ? '(une droite)' : '(le vecteur nul seulement)'}.`
+), { fautes: [{ a: D(rk), m: 'C\'est le rang du système, et non la dimension de l\'ensemble de ses solutions. Quel théorème relie les deux ?' }] });
 }
 const n = this.randInt(2, 6);
 const a = this.randInt(-3, 3);
@@ -1167,7 +1257,7 @@ K(ker, good),
 `Les deux lignes ne sont pas proportionnelles : le système est de rang 2 et ses solutions forment une droite. On vérifie que $${vec(ker)}$ est solution : $${r1.map((c, i) => [c, ker[i]]).filter(([c, k]) => c && k).map(([c, k]) => `${this.paren(c)} \\times ${this.paren(k)}`).join(' + ') || '0'} = 0$ et $${r2.map((c, i) => [c, ker[i]]).filter(([c, k]) => c && k).map(([c, k]) => `${this.paren(c)} \\times ${this.paren(k)}`).join(' + ') || '0'} = 0$. Donc $\\text{Ker}(f) = \\text{Vect}(${vec(ker)})$, $f$ n'est pas injective, et $\\text{rg}(f) = 3 - 1 = 2 = \\dim \\mathbb{R}^2$ : $f$ est surjective.`
 );
 }
-const inj = this.randInt(0, 2) > 0;
+const inj = this.randInt(0, 2) === 0;
 let rows;
 do {
 if (inj) rows = [0, 1, 2].map(() => [this.randInt(-3, 3), this.randInt(-3, 3)]);
@@ -1179,18 +1269,26 @@ const nz = rows.find((r) => r[0] || r[1]);
 const ker = norm([-nz[1], nz[0]]);
 const A1 = '$\\text{Ker}(g) = \\{(0, 0)\\}$ : $g$ est injective mais pas surjective (rang 2 < 3)';
 const A2 = `$\\text{Ker}(g) = \\text{Vect}(${vec(ker)})$ : $g$ n'est ni injective ni surjective (rang 1)`;
-return this.makeMcq(
+const essai = 'Remplace $x$ et $y$ par les coordonnées de ce vecteur dans $g(x, y)$ : les trois composantes sont-elles nulles ?';
+const dim = 'Le rang de $g$ est au plus $2$, et l\'espace d\'arrivée est de dimension $3$ : $g$ peut-elle atteindre tous les vecteurs de $\\mathbb{R}^3$ ?';
+const faux = [
+inj ? [A2, essai] : [A1, 'Compare les composantes de $g$ : sont-elles proportionnelles ? Combien d\'équations vraiment différentes faut-il résoudre ?'],
+['$\\text{Ker}(g) = \\{(0, 0)\\}$ : $g$ est bijective', dim],
+[`$\\text{Ker}(g) = \\text{Vect}(${vec(ker)})$ : $g$ est surjective`, dim],
+[`$\\text{Ker}(g) = \\text{Vect}(${vec(norm([nz[0], nz[1]]))})$ : $g$ n'est ni injective ni surjective (rang 1)`, essai]
+];
+return Object.assign(this.makeMcq(
 'L1-APP', 2, 'Noyau et injectivité : $\\mathbb{R}^2 \\to \\mathbb{R}^3$',
 'Calculer le noyau et comparer le rang à la dimension d\'arrivée',
 `Soit $g : \\mathbb{R}^2 \\to \\mathbb{R}^3$ définie par $${g}$. Que peut-on dire de $\\text{Ker}(g)$ et de $g$ ?`,
 inj ? A1 : A2,
-[inj ? A2 : A1, '$\\text{Ker}(g) = \\{(0, 0)\\}$ : $g$ est bijective', `$\\text{Ker}(g) = \\text{Vect}(${vec(ker)})$ : $g$ est surjective`, `$\\text{Ker}(g) = \\text{Vect}(${vec(norm([nz[0], nz[1]]))})$ : $g$ n'est ni injective ni surjective (rang 1)`],
+faux.map((x) => x[0]),
 'Une application de $\\mathbb{R}^2$ dans $\\mathbb{R}^3$ a un rang au plus 2 : elle n\'est jamais surjective.',
 'Cherche si deux composantes non proportionnelles existent.',
 inj
 ? `Deux composantes ne sont pas proportionnelles, donc $g(x, y) = 0$ impose $x = y = 0$ : $g$ est injective, de rang 2 < 3, donc non surjective.`
 : `Toutes les composantes sont proportionnelles à $${comp(nz, V2)}$ : $g(x, y) = 0 \\iff ${comp(nz, V2)} = 0$, d'où $\\text{Ker}(g) = \\text{Vect}(${vec(ker)})$ et $\\text{rg}(g) = 1$.`
-);
+), { fautes: faux.map(([a, m]) => ({ a, m })) });
 },
 _L1APP_struct() {
 const fam = this.randChoice(['proj', 'sym', 'nil', 'rank']);
@@ -1419,20 +1517,28 @@ String(deg),
 const lam = this.randInt(-3, 4);
 let mu = this.randInt(-3, 4);
 if (mu === lam) mu = lam + 2;
-const x = this.randChoice([0, 0, this.randNonZero(-3, 3)]);
-const y = this.randInt(-3, 3);
-const z = this.randInt(-3, 3);
-const rank = 1 + (x !== 0 ? 1 : 0);
-const dim = 3 - rank;
-const ml = lam === 0 ? 'A' : `A ${lam > 0 ? '-' : '+'} ${Math.abs(lam) === 1 ? '' : Math.abs(lam)}I_3`;
-const Mt = `\\begin{pmatrix} ${lam} & ${x} & ${y} \\\\ 0 & ${lam} & ${z} \\\\ 0 & 0 & ${mu} \\end{pmatrix}`;
+const dim = this.randInt(1, 3);
+const n = dim === 3 ? 4 : this.randInt(3, 4);
+const k = n - 1;
+const rank = n - dim;
+const nz = () => this.randNonZero(-3, 3);
+const bloc = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => (j === k ? (i === k ? mu - lam : this.randInt(-3, 3)) : 0)));
+if (k === 2 && dim === 1) bloc[0][1] = nz();
+if (k === 3 && dim === 1) { bloc[0][1] = nz(); bloc[1][2] = nz(); bloc[0][2] = this.randInt(-3, 3); }
+if (k === 3 && dim === 2) this.randChoice([() => { bloc[0][1] = nz(); bloc[0][2] = this.randInt(-3, 3); }, () => { bloc[0][2] = nz(); bloc[1][2] = this.randInt(-3, 3); }, () => { bloc[1][2] = nz(); }])();
+const tex = (X) => '\\begin{pmatrix} ' + X.map((l) => l.join(' & ')).join(' \\\\ ') + ' \\end{pmatrix}';
+const ml = lam === 0 ? 'A' : `A ${lam > 0 ? '-' : '+'} ${Math.abs(lam) === 1 ? '' : Math.abs(lam)}I_${n}`;
+const debut = rank === 1 ? `les ${k === 2 ? 'deux' : 'trois'} premières colonnes sont nulles`
+: rank === 2 ? `les ${k === 2 ? 'deux' : 'trois'} premières colonnes ne sont pas toutes nulles, mais elles sont proportionnelles à une même colonne`
+: 'la première colonne est nulle, et les deux suivantes ne sont pas proportionnelles';
+const col = rank === 1 ? 'La dernière colonne n\'est pas nulle.' : 'La dernière colonne est la seule dont le dernier coefficient n\'est pas nul : elle n\'est pas combinaison linéaire des autres.';
 return this.makeExact(C, 4, 'Dimension d\'un sous-espace propre',
 'Utiliser le théorème du rang pour étudier la diagonalisabilité',
-`Soit $A = ${Mt}$. Quelle est la dimension du sous-espace propre $E_{${lam}}(A) = \\operatorname{Ker}(${ml})$ ?`,
+`Soit $A = ${tex(bloc.map((l, i) => l.map((x, j) => (i === j ? (i === k ? mu : lam) : x))))}$. Quelle est la dimension du sous-espace propre $E_{${lam}}(A) = \\operatorname{Ker}(${ml})$ ?`,
 String(dim),
-'Théorème du rang : $\\dim \\operatorname{Ker}(A - \\lambda I_3) = 3 - \\operatorname{rg}(A - \\lambda I_3)$.',
-`$${lam}$ est valeur propre double ; calcule le rang de $${ml}$.`,
-`$${ml} = \\begin{pmatrix} 0 & ${x} & ${y} \\\\ 0 & 0 & ${z} \\\\ 0 & 0 & ${mu - lam} \\end{pmatrix}$ est de rang $${rank}$ (la troisième colonne est non nulle${x !== 0 ? ' et la deuxième, de première composante non nulle, ne lui est pas proportionnelle' : ' et les deux premières colonnes sont nulles'}). Donc $\\dim E_{${lam}}(A) = 3 - ${rank} = ${dim}$. ${dim === 2 ? `Comme la multiplicité de $${lam}$ vaut $2$, $A$ est diagonalisable.` : `La multiplicité de $${lam}$ vaut $2 > 1$ : $A$ n'est pas diagonalisable.`}`,
+`Théorème du rang : $\\dim \\operatorname{Ker}(A - \\lambda I_${n}) = ${n} - \\operatorname{rg}(A - \\lambda I_${n})$.`,
+`Écris $${ml}$ et compte ses colonnes indépendantes. La diagonale de $A$ ne suffit pas pour répondre.`,
+`$${ml} = ${tex(bloc)}$ : ${debut}. ${col} Le rang vaut donc $${rank}$, et $\\dim E_{${lam}}(A) = ${n} - ${rank} = ${dim}$.\n\nL'autre valeur propre, $${mu}$, a un sous-espace propre de dimension $1$. La somme des dimensions vaut $${dim} + 1 = ${dim + 1}$ : ${dim + 1 === n ? `c'est la taille de la matrice, donc $A$ est diagonalisable.` : `elle est inférieure à $${n}$, donc $A$ n'est pas diagonalisable.`}`,
 { instruction: 'Saisir un nombre entier.' });
 },
 _L1EV1_psa(tier) {
@@ -1623,20 +1729,26 @@ String(y), 'Saisir la valeur de y.'
 );
 },
 _L2RED1_dimE() {
-let l, m;
-do { l = this.randInt(-3, 4); m = this.randInt(-3, 4); } while (l === m);
-const a = Math.random() < 0.5 ? 0 : this.randNonZero(-3, 3);
-const b = this.randInt(-3, 3), c = this.randInt(-3, 3);
-const T = [[l, a, b], [0, l, c], [0, 0, m]];
-const dim = a === 0 ? 2 : 1;
+const [k, dim] = this.randChoice([[2, 1], [2, 1], [2, 2], [2, 2], [3, 1], [3, 1], [3, 2], [3, 2], [3, 3], [3, 3], [3, 3]]);
+const l = this.randInt(-3, 4);
+let m, B;
+do { m = this.randInt(-3, 4); } while (m === l);
+do {
+const x = this.randInt(-3, 3), y = this.randInt(-3, 3), z = this.randInt(-3, 3);
+B = k === 2 ? [[0, x], [0, 0]] : [[0, x, y], [0, 0, z], [0, 0, 0]];
+} while ((k === 2 ? (B[0][1] ? 1 : 0) : (B[0][1] && B[1][2] ? 2 : B[0][1] || B[0][2] || B[1][2] ? 1 : 0)) !== k - dim);
+const n = k + 1, In = `I_${n}`;
+const S = B.map((r) => [...r, this.randInt(-3, 3)]).concat([[...Array(k).fill(0), m - l]]);
+const T = S.map((r, i) => r.map((x, j) => x + (i === j ? l : 0)));
+const bloc = k - dim === 0 ? 'il ne reste que des lignes nulles au-dessus' : `il reste au-dessus le bloc $${this._L2_pm(B)}$, de rang $${k - dim}$`;
 return this.makeMcq('L2-RED1', 3, "Dimension d'un sous-espace propre",
-'Calculer $\\dim E_\\lambda = 3 - \\mathrm{rg}(A - \\lambda I_3)$',
-`Soit $A = ${this._L2_pm(T)}$. Quelle est la dimension du sous-espace propre $E_{${l}}(A) = \\ker${this._L23_sh('A', l, 'I_3')}$ ?`,
+`Calculer $\\dim E_\\lambda = n - \\mathrm{rg}(A - \\lambda I_n)$`,
+`Soit $A = ${this._L2_pm(T)}$. Quelle est la dimension du sous-espace propre $E_{${l}}(A) = \\ker${this._L23_sh('A', l, In)}$ ?`,
 `$\\dim E_{${l}}(A) = ${dim}$`,
-[0, 1, 2, 3].filter((x) => x !== dim).map((x) => `$\\dim E_{${l}}(A) = ${x}$`),
-'Théorème du rang : $\\dim \\ker(A - \\lambda I_3) = 3 - \\mathrm{rg}(A - \\lambda I_3)$.',
-`Écris la matrice $${this._L23_sh('A', l, 'I_3').slice(1, -1)}$ et compte ses lignes indépendantes.`,
-`$${this._L23_sh('A', l, 'I_3').slice(1, -1)} = ${this._L2_pm([[0, a, b], [0, 0, c], [0, 0, m - l]])}$. ${a === 0 ? `Ses trois lignes sont proportionnelles à $(0, 0, 1)$ : rang $1$` : `La première et la dernière ligne sont indépendantes (le coefficient $${a}$ est non nul), et la deuxième est combinaison de la troisième : rang $2$`}, donc $\\dim E_{${l}}(A) = 3 - ${3 - dim} = ${dim}$${dim === 2 ? ' ; ici $A$ est diagonalisable.' : ', strictement inférieure à la multiplicité $2$ de la valeur propre : $A$ n\'est pas diagonalisable.'}`
+[1, 2, 3, 4, 0].filter((x) => x !== dim && x <= n).map((x) => `$\\dim E_{${l}}(A) = ${x}$`),
+`Théorème du rang : $\\dim \\ker(A - \\lambda ${In}) = ${n} - \\mathrm{rg}(A - \\lambda ${In})$.`,
+`Écris la matrice $${this._L23_sh('A', l, In).slice(1, -1)}$ et cherche son rang : combien de lignes sont indépendantes ?`,
+`$${this._L23_sh('A', l, In).slice(1, -1)} = ${this._L2_pm(S)}$. La dernière ligne permet d'annuler le reste de la dernière colonne ; ${bloc}. Le rang total est donc $${k - dim} + 1 = ${n - dim}$, et $\\dim E_{${l}}(A) = ${n} - ${n - dim} = ${dim}$${dim === k ? `. C'est la multiplicité de la valeur propre $${l}$ ; l'autre valeur propre $${m}$ est simple, donc $A$ est diagonalisable.` : `, strictement inférieure à la multiplicité $${k}$ de la valeur propre $${l}$ : $A$ n'est pas diagonalisable.`}`
 );
 },
 _L2RED1_trPow() {
@@ -1941,6 +2053,7 @@ const co = (a) => G.formatCoef(a);
 const poly = (c, v = 'x') => G.formatPoly(c).replace(/x/g, v);
 const mat = (rows) => r`\begin{pmatrix} ${rows.map((l) => l.join(' & ')).join(r` \\ `)} \end{pmatrix}`;
 const col = (v) => mat(v.map((x) => [x]));
+const suite = (n, f = (i) => i) => [...Array(n).keys()].map(f);
 const total = (l) => G.roundNum(l.reduce((s, x) => s + x, 0), 8);
 const COUPLE = '\n\n*Écrire un couple, par exemple (3 ; -2).*';
 const TRIPLET = '\n\n*Écrire un triplet, par exemple (3 ; -2 ; 0).*';
@@ -2028,21 +2141,28 @@ Donc $A^{${n}}u = ${par(l)}^{${n}}u = ${co(l ** n)}u$. Sa première coordonnée 
 });
 };
 const dimensionParam09 = () => {
-const lib = pick([
-{ e: r`\{(a, b, a + b) \,;\, a, b \in \mathbb{R}\}`, d: 2, v: '(1, 0, 1)$ et $(0, 1, 1)' }, { e: r`\{(a, 2a, -a, 0) \,;\, a \in \mathbb{R}\}`, d: 1, v: '(1, 2, -1, 0)' }, { e: r`\{(a, b, a - b, 2b) \,;\, a, b \in \mathbb{R}\}`, d: 2, v: '(1, 0, 1, 0)$ et $(0, 1, -1, 2)' },
-{ e: r`\{(a, b, c, a + b + c) \,;\, a, b, c \in \mathbb{R}\}`, d: 3, v: '(1, 0, 0, 1)$, $(0, 1, 0, 1)$ et $(0, 0, 1, 1)' }, { e: r`\{(a + b, a + b, 2a + 2b) \,;\, a, b \in \mathbb{R}\}`, d: 1, piege: 'a + b', v: '(1, 1, 2)' }, { e: r`\{aX^2 + b(X + 1) \,;\, a, b \in \mathbb{R}\}`, d: 2, v: 'X^2$ et $X + 1' },
-{ e: r`\{a(X^2 - 1) + b(2X^2 - 2) \,;\, a, b \in \mathbb{R}\}`, d: 1, piege: 'a + 2b', v: 'X^2 - 1' }, { e: r`\{(a - b, b - c, c - a) \,;\, a, b, c \in \mathbb{R}\}`, d: 2, piege: 'x', v: '(1, 0, -1)$ et $(-1, 1, 0)' }, { e: r`\left\{${mat([['a', 'b'], ['b', 'a']])} \,;\, a, b \in \mathbb{R}\right\}`, d: 2, v: `I_2$ et $${mat([[0, 1], [1, 0]])}` },
-{ e: r`\left\{${mat([['a', 'b'], ['-b', 'a + b']])} \,;\, a, b \in \mathbb{R}\right\}`, d: 2, v: `I_2$ et $${mat([[0, 1], [-1, 1]])}` }, { e: r`\left\{${mat([['a', 'b'], [0, 'c']])} \,;\, a, b, c \in \mathbb{R}\right\}`, d: 3, v: r`E_{11}$, $E_{12}$ et $E_{22}` }, { e: r`\{(a, a + b, b, a - b, 0) \,;\, a, b \in \mathbb{R}\}`, d: 2, v: '(1, 1, 0, 1, 0)$ et $(0, 1, 1, -1, 0)' }, { e: r`\{aX^2 + bX + a - b \,;\, a, b \in \mathbb{R}\}`, d: 2, v: 'X^2 + 1$ et $X - 1' }
-]);
+const d = rnd(1, 3), m = d + (d === 1 ? pick([0, 1, 1, 2]) : pick([0, 1])), forme = pick(['vecteur', 'vecteur', 'polynome', 'matrice']), n = forme === 'vecteur' ? rnd(Math.max(3, d + 1), 5) : 4;
+const pivots = G.shuffle(suite(n)).slice(0, d);
+let libres, rel, U;
+do {
+libres = pivots.map((p) => suite(n, (j) => (j === p ? 1 : pivots.includes(j) ? 0 : pick([-2, -1, 0, 0, 1, 1, 2]))));
+rel = suite(m - d, () => libres.map(() => pick(d === 1 ? [-2, -1, 2, 3] : [-1, 0, 1, 1, 2])));
+U = libres.concat(rel.map((c) => suite(n, (j) => total(c.map((x, i) => x * libres[i][j])))));
+} while (U.some((u) => u.filter((x) => x).length < 2) || U.flat().some((x) => Math.abs(x) > 4) || rel.some((c, i) => c.filter((x) => x).length < Math.min(2, d) || rel.some((o, k) => k !== i && String(o) === String(c))) || suite(n).filter((j) => U.every((u) => !u[j])).length > 1);
+const ordre = G.shuffle(suite(m)), noms = 'abcd'.slice(0, m).split(''), place = (i) => ordre.indexOf(i);
+const comps = suite(n, (j) => comb09(ordre.map((i, k) => [U[i][j], noms[k]]).filter(([x]) => x)) || '0'), ecrit = (v) => (forme === 'vecteur' ? vec09(v) : forme === 'matrice' ? mat([v.slice(0, 2), v.slice(2)]) : poly(v, 'X'));
+const pol = comps.map((c, j) => [c, ['X^3', 'X^2', 'X', ''][j]]).filter(([c]) => c !== '0').map(([c, x]) => (/ /.test(c) && x ? `(${c})${x}` : c + x)).reduce((s, x) => (!s ? x : x[0] === '-' ? `${s} - ${x.slice(1)}` : `${s} + ${x}`), '');
+const e = forme === 'vecteur' ? `(${comps.join(', ')})` : forme === 'matrice' ? mat([comps.slice(0, 2), comps.slice(2)]) : pol, g = forme === 'matrice' ? ['\\left\\{', '\\right\\}'] : ['\\{', '\\}'];
+const u = (i) => `u_${place(i) + 1}`, tri = (l) => l.slice().sort((x, y) => place(x) - place(y)), et = (l) => (l.length > 1 ? `${l.slice(0, -1).join(', ')} et ${l[l.length - 1]}` : l[0]), base = tri(suite(d));
 return exo({
 title: 'Dimension d\'un espace décrit par des paramètres', skill: 'Trouver une famille génératrice, puis une base',
-statement: r`Quelle est la dimension du sous-espace vectoriel $F = ${lib.e}$ ?`, answer: String(lib.d), placeholder: 'Un entier',
+statement: r`Quelle est la dimension du sous-espace vectoriel $F = ${g[0]}${e} \,;\, ${noms.join(', ')} \in \mathbb{R}${g[1]}$ ?`, answer: String(d), placeholder: 'Un entier',
 hint1: r`Sépare les paramètres : écris un élément de $F$ comme une combinaison de vecteurs fixes.`, hint2: r`Tu obtiens une famille génératrice. Vérifie ensuite si elle est libre : le nombre de paramètres peut être trompeur.`,
-solution: lib.piege ? r`${lib.piege === 'x' ? r`En séparant les paramètres : $a(1, 0, -1) + b(-1, 1, 0) + c(0, -1, 1)$. Ces trois vecteurs ont une somme nulle : la famille est liée, et le troisième vecteur est inutile.` : r`Les éléments de $F$ ne dépendent que du nombre $${lib.piege}$ : les vecteurs obtenus en séparant $a$ et $b$ sont colinéaires.`}
+solution: r`En séparant ${m === 1 ? 'le paramètre' : 'les paramètres'}, on voit que $F$ est engendré par ${et(ordre.map((i, k) => `$u_${k + 1} = ${ecrit(U[i])}$`))}.
 
-Une base de $F$ est formée par $${lib.v}$, donc $\dim F = ${lib.d}$. Il y a plus de paramètres que la dimension : il faut toujours vérifier que la famille est libre.` : r`En séparant les paramètres, on voit que $F$ est engendré par $${lib.v}$.
+${m > d ? r`Cette famille est liée : ${et(rel.map((c, i) => `$${u(d + i)} = ${comb09(tri(suite(d)).map((j) => [c[j], u(j)]).filter(([x]) => x))}$`))}. ${m - d > 1 ? 'Ces vecteurs sont inutiles' : 'Ce vecteur est inutile'} pour engendrer $F$.
 
-${lib.d === 1 ? 'Ce vecteur n\'est pas nul' : 'Cette famille est libre (aucun de ces vecteurs n\'est combinaison des autres)'} : c'est une base de $F$, donc $\dim F = ${lib.d}$.`
+` : ''}${d === 1 ? `Le vecteur $${u(0)}$ n'est pas nul : il forme` : `La famille $(${base.map(u).join(', ')})$ est libre : une combinaison nulle de ces vecteurs a tous ses coefficients nuls. Elle forme`} une base de $F$, donc $\dim F = ${d}$.${m > d ? ' Il y a plus de paramètres que la dimension : il faut toujours vérifier que la famille est libre.' : ''}`
 });
 };
 const phiPoly09 = (tier) => {

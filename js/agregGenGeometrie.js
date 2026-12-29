@@ -367,13 +367,17 @@
         },
         /** Nature d'un point critique */
         nature() {
-          let a = NZ(-4, 4), b = R(-4, 4), c = NZ(-4, 4);
-          if (Math.random() < 0.2) { const m = NZ(-2, 2), n = NZ(-2, 2), e = pick([1, -1]); a = e * m * m; c = e * n * n; b = e * m * n; }
+          // Nature choisie d'abord : minimum, maximum, col ou hessienne dégénérée
+          const i = pick([0, 0, 1, 1, 2, 2, 3]);
+          let a, b, c;
+          do {
+            a = NZ(-4, 4); b = R(-4, 4); c = NZ(-4, 4);
+            if (i === 3) { const m = NZ(-2, 2), n = NZ(-2, 2), e = pick([1, -1]); a = e * m * m; c = e * n * n; b = e * m * n; }
+          } while ((a * c === b * b ? 3 : a * c < b * b ? 2 : a > 0 ? 0 : 1) !== i);
           const D = a * c - b * b, k = [R(-3, 3), NZ(-3, 3), R(-3, 3)], cst = R(-5, 5);
           const OPT = ['Un minimum local strict', 'Un maximum local strict', 'Un point col : ce n\'est pas un extremum local', 'La hessienne en ce point ne permet pas de conclure'];
-          const i = D === 0 ? 3 : D < 0 ? 2 : a > 0 ? 0 : 1;
           return ask(id, t, 'Nature d\'un point critique', 'Étudier un extremum',
-            r`Soit $f(x, y) = ${U.poly([[a, 'x^2'], [2 * b, 'xy'], [c, 'y^2'], [k[0], 'x^3'], [k[1], 'xy^2'], [k[2], 'y^3'], [cst, '']])}$. Le point $(0 ; 0)$ est un point critique de $f$. Quelle est sa nature ?`,
+            r`Soit $f(x, y) = ${U.poly([[a, 'x^2'], [2 * b, 'xy'], [c, 'y^2'], [k[0], 'x^3'], [k[1], 'xy^2'], [k[2], 'y^3'], [cst, '']])}$. Le point $(0 ; 0)$ est un point critique de $f$. Que peut-on en dire d'après la hessienne de $f$ en ce point ?`,
             OPT[i], OPT.filter((x, j) => j !== i),
             r`Calculez les dérivées partielles secondes de $f$ en $(0 ; 0)$ ; les termes de degré $3$ n'y contribuent pas.`,
             r`Avec $r = ${2 * a}$, $s = ${2 * b}$ et $t = ${2 * c}$, étudiez le signe de $rt - s^2$.`,

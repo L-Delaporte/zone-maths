@@ -413,30 +413,30 @@ solution: `$$D = ${a} \\times x ${sign} ${a} \\times 1 = ${a}(x ${sign} 1)$$`
 } else if (t === 2) {
 const subType = this.randChoice(['carre_x', 'carre_ax', 'carre_inv']);
 if (subType === 'carre_x') {
-const b = this.randInt(2, 16);
-const b2 = b * b;
-const correctStr = `$(x - ${b})(x + ${b})$`;
+const b = this.randInt(2, 16), x = this.randChoice(['x', 'x', 'x', 'y', 't', 'a']);
+const b2 = b * b, envers = Math.random() < 0.3;
+const correctStr = `$(${x} - ${b})(${x} + ${b})$`;
 return {
 chapterId: 'N2bis',
 tier: 2,
 title: "Identité remarquable : différence de deux carrés $x^2 - b^2$",
-statement: `Factoriser complètement l'expression :\n$$E = x^2 - ${b2}$$`,
+statement: `Factoriser complètement l'expression :\n$$E = ${envers ? `-${b2} + ${x}^2` : `${x}^2 - ${b2}`}$$`,
 type: 'mcq',
 options: [
 correctStr,
-`$(x - ${b})^2$`,
-`$(x + ${b})^2$`,
-`$(x - ${b2})(x + ${b2})$`
+`$(${x} - ${b})^2$`,
+`$(${x} + ${b})^2$`,
+`$(${x} - ${b2})(${x} + ${b2})$`
 ],
 correctIndex: 0,
 explanations: [
-`Parfait ! $x^2 - ${b2} = x^2 - ${b}^2 = (x - ${b})(x + ${b})$.`,
-`Attention, $(x-${b})^2 = x^2 - ${2*b}x + ${b2}$, il y aurait un double produit !`,
-`Attention, $(x+${b})^2 = x^2 + ${2*b}x + ${b2}$.`,
+`Parfait ! $${x}^2 - ${b2} = ${x}^2 - ${b}^2 = (${x} - ${b})(${x} + ${b})$.`,
+`Attention, $(${x}-${b})^2 = ${x}^2 - ${2*b}${x} + ${b2}$, il y aurait un double produit !`,
+`Attention, $(${x}+${b})^2 = ${x}^2 + ${2*b}${x} + ${b2}$.`,
 `Il faut prendre la racine carrée de $${b2}$, qui est $${b}$.`
 ],
-hint1: `Reconnais la formule $a^2 - b^2 = (a - b)(a + b)$ avec $a = x$. Que vaut $b$ sachant que $b^2 = ${b2}$ ?`,
-solution: `$$E = x^2 - ${b}^2 = (x - ${b})(x + ${b})$$`
+hint1: envers ? `Écris d'abord le terme positif : $E = ${x}^2 - ${b2}$. Ce sont deux carrés que l'on soustrait : quel nombre a pour carré $${b2}$ ?` : `Ce sont deux carrés que l'on soustrait. Le premier est le carré de $${x}$ : quel nombre a pour carré $${b2}$ ?`,
+solution: `$$E = ${x}^2 - ${b}^2 = (${x} - ${b})(${x} + ${b})$$`
 };
 } else if (subType === 'carre_ax') {
 const a = this.randInt(2, 9);
@@ -1145,4 +1145,4 @@ avec(/^\$n\^2 \+ \d+n\$ est un multiple de \$\d/, 'Dans l\'un de tes choix, un t
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["N2bis"] = "bcb9d3";
+(window.MathsChapitres = window.MathsChapitres || {})["N2bis"] = "4f615e";

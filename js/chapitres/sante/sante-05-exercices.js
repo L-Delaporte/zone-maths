@@ -121,6 +121,20 @@ return this._Tx(this.makeMcq(T, 3, 'Dérivée d\'un produit avec $\\ln$',
 `$f'(x) = ${a} \\times \\ln(x) + (${lin}) \\times \\frac{1}{x} = ${ans}$.`
 ), [a, a, b], 'On écrit $f\'(x) = \\alpha\\ln(x) + \\beta + \\frac{\\gamma}{x}$ : saisir (α ; β ; γ).');
 }
+if (Math.random() < 0.85) {
+const p = this.randNonZero(-6, 6); let c = this.randNonZero(-9, 9); if (c === p) c = -c;
+const u = this.poly([[p, '\\ln(x)'], [c, '']]); const nm = this.poly([[p - c, ''], [-p, '\\ln(x)']]);
+const F = (n) => `$f'(x) = \\frac{${n}}{x^2}$`; const px = this.coefStr(p, '\\ln(x)'); const du = `${p < 0 ? '-' : ''}\\frac{${Math.abs(p)}}{x}`;
+return this._Tx(this.makeMcq(T, 3, 'Dérivée d\'un quotient avec $\\ln$',
+'Appliquer $\\left(\\frac{u}{v}\\right)\' = \\frac{u\'v - uv\'}{v^2}$',
+`Soit $f(x) = \\frac{${u}}{x}$ sur $]0 ; +\\infty[$. Déterminer $f'(x)$.`,
+F(nm),
+[F(this.poly([[p + c, ''], [-p, '\\ln(x)']])), F(this.poly([[p + c, ''], [p, '\\ln(x)']])), F(this.poly([[p, '\\ln(x)'], [c - p, '']]))],
+'Quotient : $\\left(\\frac{u}{v}\\right)\' = \\frac{u\'v - uv\'}{v^2}$.',
+`$u(x) = ${u}$, $u'(x) = ${du}$, $v(x) = x$ et $v'(x) = 1$.`,
+`$u'(x)v(x) = ${du} \\times x = ${p}$ et $u(x)v'(x) = ${u}$. Donc $f'(x) = \\frac{${p} - (${px} ${this.formatSign(c)})}{x^2} = \\frac{${nm}}{x^2}$.`
+), [p - c, -p], 'On écrit $f\'(x) = \\frac{\\alpha + \\beta\\ln(x)}{x^2}$ : saisir (α ; β).');
+}
 const a = this.randInt(1, 6);
 const num = this.poly([[a, ''], [-a, '\\ln(x)']]);
 return this._Tx(this.makeMcq(T, 3, 'Dérivée d\'un quotient avec $\\ln$',
@@ -135,18 +149,40 @@ return this._Tx(this.makeMcq(T, 3, 'Dérivée d\'un quotient avec $\\ln$',
 }
 const f = this.randInt(1, 3);
 if (f === 1) {
-const Q = this.randChoice([['0{,}8', 0.8], ['0{,}9', 0.9], ['0{,}95', 0.95], ['0{,}85', 0.85], ['0{,}7', 0.7], ['0{,}6', 0.6]]);
-const S = this.randChoice([['0{,}01', 0.01], ['0{,}05', 0.05], ['0{,}001', 0.001], ['0{,}1', 0.1]]);
-let n = 0; while (Q[1] ** n >= S[1]) n++;
+let Q; let S; let lim;
+do {
+const q0 = this.randChoice([0.5, 0.6, 0.7, 0.75, 0.8, 0.85, 0.9, 0.92, 0.95, 0.98]); const s0 = this.randChoice([0.1, 0.05, 0.02, 0.01, 0.005, 0.001]);
+Q = [this.dec(q0, 3), q0]; S = [this.dec(s0, 3), s0]; lim = Math.log(s0) / Math.log(q0);
+} while (Math.abs(lim - Math.round(lim)) < 0.02);
+const n = Math.ceil(lim); const pc = this.dec(Q[1] * 100, 1);
+const cadre = this.randChoice(['', '', ...(Q[1] < 0.88 ? [`Une vitre teintée laisse passer $${pc}\\,\\%$ de la lumière. On superpose $n$ vitres identiques : la proportion de lumière transmise est $(${Q[0]})^n$. `, `À chaque rebond, une balle remonte à $${pc}\\,\\%$ de la hauteur précédente. Après $n$ rebonds, la hauteur a été multipliée par $(${Q[0]})^n$. `] : [`Un composant fonctionne avec la probabilité $${Q[0]}$. La probabilité que $n$ composants indépendants fonctionnent tous est $(${Q[0]})^n$. `])]);
 return this.makeMcq(T, 4, 'Seuil et logarithme',
 'Résoudre une inéquation $q^n < s$ avec le logarithme',
-`Déterminer le plus petit entier naturel $n$ tel que $(${Q[0]})^n < ${S[0]}$.`,
+`${cadre}Déterminer le plus petit entier naturel $n$ tel que $(${Q[0]})^n < ${S[0]}$.`,
 `$n = ${n}$`,
 [`$n = ${n - 1}$`, `$n = ${n + 1}$`, `$n = ${n + 2}$`, `$n = ${Math.max(1, Math.round(n / 2))}$`],
 'Applique $\\ln$, strictement croissante, aux deux membres.',
 `Attention : $\\ln(${Q[0]}) < 0$, le sens de l'inégalité change quand on divise.`,
 `$(${Q[0]})^n < ${S[0]} \\iff n\\ln(${Q[0]}) < \\ln(${S[0]}) \\iff n > \\frac{\\ln(${S[0]})}{\\ln(${Q[0]})} \\approx ${this.dec(Math.log(S[1]) / Math.log(Q[1]), 2)}$. Le plus petit entier est $n = ${n}$.`
 );
+}
+if (f === 2 && Math.random() < 0.8) {
+let t; let q; let C; let but; let x;
+do {
+t = this.randChoice([1.5, 1.8, 2, 2.2, 2.4, 2.5, 3, 3.5, 4]); q = 1 + t / 100;
+C = this.randInt(5, 40) * 200; but = Math.ceil(C * this.randInt(115, 180) / 50000) * 500; x = Math.log(but / C) / Math.log(q);
+} while (Math.abs(x - Math.round(x)) < 0.03);
+const n = Math.ceil(x);
+const N = (v) => String(v).replace(/(\d)(?=(\d{3})+$)/g, '$1\\,'); const eg = Math.abs(but / C * 1e4 - Math.round(but / C * 1e4)) < 1e-6 ? '=' : '\\approx'; const qf = this.frac(but, C);
+return this._Tx(this.makeMcq(T, 4, 'Placement à intérêts composés',
+'Déterminer un seuil avec le logarithme',
+`${this.randChoice(['Léa', 'Karim', 'Inès', 'Hugo'])} place $${N(C)}$ € à intérêts composés, au taux annuel de $${this.dec(t)}\\,\\%$, et ne retire rien. Au bout de combien d'années (nombre entier minimal) la somme disponible atteindra-t-elle au moins $${N(but)}$ € ?`,
+`$${n}$ ans`,
+[`$${n - 1}$ ans`, `$${n + 1}$ ans`, `$${Math.ceil(100 * (but / C - 1) / t - 1e-9)}$ ans`, `$${n + 3}$ ans`].filter((x) => x !== `$${n}$ ans`),
+`Au bout de $n$ années, la somme en euros est $${N(C)} \\times ${this.dec(q, 3)}^n$.`,
+'Isole la puissance, puis applique $\\ln$ aux deux membres.',
+`On cherche le plus petit entier $n$ tel que $${N(C)} \\times ${this.dec(q, 3)}^n \\ge ${N(but)}$, c'est-à-dire $${this.dec(q, 3)}^n \\ge ${qf}$${/frac/.test(qf) ? `, avec $${qf} ${eg} ${this.dec(but / C, 4)}$` : ''}. Comme $\\ln$ est strictement croissante et $\\ln(${this.dec(q, 3)}) > 0$, cela équivaut à $n \\ge \\frac{\\ln\\left(${qf}\\right)}{\\ln(${this.dec(q, 3)})}$. Ce quotient vaut environ $${this.dec(Math.log(but / C) / Math.log(q), 2)}$. Il faut donc $${n}$ ans.`
+), n, 'Saisir un nombre entier d\'années.');
 }
 if (f === 2) {
 const t = this.randChoice([2, 3, 4, 5, 6, 8]); const k = t === 2 ? 3 : this.randChoice([2, 3]);
@@ -169,12 +205,12 @@ if (g === 1) { expr = `\\left(${b} + \\frac{${this.coefStr(a, '\\ln(x)')}}{${thi
 else if (g === 2) { const m = Math.random() < 0.5; const ax = this.coefStr(a, 'x'); const bl = this.coefStr(b, '\\ln(x)'); const bq = this.coefStr(b, '\\frac{\\ln(x)}{x}'); expr = m ? `${bl} - ${ax}` : `${ax} - ${bl}`; to = '+\\infty'; ans = m ? '$-\\infty$' : '$+\\infty$'; sol = `On factorise : $x\\left(${m ? `${bq} - ${a}` : `${a} - ${bq}`}\\right)$ ; comme $\\frac{\\ln(x)}{x} \\to 0$, la parenthèse tend vers $${m ? -a : a}$, donc la limite est ${ans}.`; }
 else if (g === 3) { expr = `\\left(${b} - ${this.coefStr(a, this.pow('x', p))}\\ln(x)\\right)`; to = '0^{+}'; ans = `$${b}$`; sol = `Par croissances comparées, $\\lim\\limits_{x \\to 0^{+}} ${this.pow('x', p)}\\ln(x) = 0$. Il reste $${b}$.`; }
 else { expr = `x\\ln\\left(1 + \\frac{${a}}{x}\\right)`; to = '+\\infty'; ans = `$${a}$`; sol = `Avec $h = \\frac{${a}}{x} \\to 0$ : $x\\ln(1 + h) = ${a} \\times \\frac{\\ln(1 + h)}{h} \\to ${a} \\times 1 = ${a}$.`; }
-return this._TA_lim(this.makeMcq(T, 4, 'Croissances comparées',
+return this._TA_lim(this._xa(g !== 2 && Math.random() < 0.35 ? 'keep' : null, T, 4, 'Croissances comparées',
 'Lever une indétermination avec les croissances comparées',
 `Déterminer $\\ell = \\lim_{x \\to ${to}} ${g === 2 ? '(' + expr + ')' : expr}$.`,
 ans,
 ['$0$', '$+\\infty$', '$-\\infty$', '$1$', `$${a + 1}$`].filter((x) => x !== ans),
-'Les puissances de $x$ l\'emportent sur le logarithme.',
+g === 4 ? 'Quand $x$ tend vers $+\\infty$, vers quoi tend le logarithme écrit ici ? Et l\'autre facteur ?' : 'Les puissances de $x$ l\'emportent sur le logarithme.',
 g === 4 ? 'Pense à $\\lim_{h \\to 0} \\frac{\\ln(1 + h)}{h} = 1$.' : g === 2 ? 'C\'est une forme indéterminée : factorise par $x$.' : 'Cherche la limite de chaque terme : l\'un d\'eux relève des croissances comparées.',
 sol
 ), '\\ell');

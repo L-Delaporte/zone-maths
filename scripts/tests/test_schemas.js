@@ -37,7 +37,7 @@ const effectifs = (d, q) => {
 const VERIFIERS = {
   '6G1': (d, q) => {
     if (/ON =/.test(d)) return String(+grab(d, /ON = (\d+)/) - +grab(d, /OA = (\d+)/));
-    return /OM = /.test(d) ? String(2 * +grab(d, /OM = (\d+)/)) : String(+grab(d, /AB = (\d+)/) / 2);
+    return /OM = /.test(d) ? String(2 * +grab(d, /OM = ([\d,]+)/).replace(',', '.')) : String(+grab(d, /AB = (\d+)/) / 2);
   },
   '6G4': (d) => (/Angle A/.test(d) ? String((180 - nums(d)[0]) / 2) : String(180 - 2 * nums(d)[0])),
   '5G5': (d, q) => {
@@ -53,12 +53,12 @@ const VERIFIERS = {
   '5N3': (d, q) => { const [, a, b, , c, e] = nums(d); const s = /ajoutant/.test(q) ? 1 : -1; return frac(a * e + s * c * b, b * e); },
   '4N5': (d) => { const [k, a, S] = nums(d); return S ? String(S / k - a) : { poly: (x) => k * x + k * a }; },
   N2: (d, q) => {
-    const [, a, b] = /x \+ (\d+) et x \+ (\d+)/.exec(d).map(Number);
+    const [, u, a, v, b] = /côtés (\d*)x \+ (\d+) et (\d*)x \+ (\d+)/.exec(d).map((x, i) => (i ? Number(x || 1) : x));
     if (/point d'interrogation/.test(q)) {
       const i = grab(d, /Aires : ([^.]*)\./).split(' ; ').indexOf('?');
       return i === 3 ? String(a * b) : { poly: (x) => (i === 1 ? a * x : b * x) };
     }
-    return { poly: (x) => (x + a) * (x + b) };
+    return { poly: (x) => (u * x + a) * (v * x + b) };
   },
   '1G2': (d) => { const p = (n) => new RegExp(`${n}\\((-?\\d+) ; (-?\\d+)\\)`).exec(d).slice(1).map(Number); const [a, b, c] = ['A', 'B', 'C'].map(p); return String((b[0] - a[0]) * (c[0] - a[0]) + (b[1] - a[1]) * (c[1] - a[1])); },
   '1G3': (d) => { const [c, b, t] = nums(d); const x = b * Math.cos(t * Math.PI / 180) - c, y = b * Math.sin(t * Math.PI / 180); return String(Math.round(x * x + y * y)); },
@@ -117,7 +117,7 @@ for (const id of ids) {
     let want;
     try { want = VERIFIERS[id](label, text); } catch (e) { err(id, `vérificateur : ${e.message}`, q); continue; }
     if (want.poly) {
-      const f = (x) => { const s = q.answer.replace(/x²|x\^2/g, `+${x * x}`).replace(/(\d+)x/g, (m, a) => `+${a * x}`).replace(/\s/g, ''); return s.split(/(?=[+-])/).reduce((a, t) => a + Number(t.replace(/\++/, '')), 0); };
+      const f = (x) => { const s = q.answer.replace(/(\d*)x(?:²|\^2)/g, (m, a) => `+${(a || 1) * x * x}`).replace(/(\d+)x/g, (m, a) => `+${a * x}`).replace(/\s/g, ''); return s.split(/(?=[+-])/).reduce((a, t) => a + Number(t.replace(/\++/, '')), 0); };
       if ([1, 2, 5].some((x) => f(x) !== want.poly(x))) err(id, `réponse ${q.answer} contredite par la figure`, q);
     } else if (want !== q.answer) err(id, `réponse ${q.answer}, recalcul ${want}`, q);
     const r = ENGINE.validateAnswer(q.answer, Object.assign({ chapterId: id, tier }, q));

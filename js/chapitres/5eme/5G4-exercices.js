@@ -3,6 +3,34 @@ window.MathsGenerators.registerCollege({
 generate5G4(tier = 1, mastery = 0) {
 return this._h5_run('5G4', tier, mastery);
 },
+_h5_spec5G4({ m, lens }) {
+return [
+[/Triangle possible/, () => lens.length === 3 ? `La plus grande longueur est $${lens[2]}$ cm : calcule $${lens[0]} + ${lens[1]}$, puis compare les deux résultats.` : null],
+[/Trois longueurs et points alignés/, () => lens.length === 3 ? `Calcule $${lens[0]} + ${lens[1]}$ et compare le résultat à $${lens[2]}$.` : null],
+[/Choisir une justification/, () => { const d = m(/triangle \$\w+\$, ([^\n]+?)\.?\n/)[1]; return d ? `Ici, l'information donnée est : ${d}. Relis chaque justification : laquelle s'appuie sur cette information, et pas sur une autre ?` : null; }],
+[/Point de la médiatrice/, () => { const k = m(/point \$([A-Z])\$ appartient à la médiatrice du segment \$\[([A-Z])([A-Z])\]\$/); return k[3] ? `Ici, $${k[1]}$ est sur la médiatrice de $[${k[2]}${k[3]}]$ : compare sa distance à $${k[2]}$ et sa distance à $${k[3]}$.` : null; }],
+[/Point équidistant et médiatrice/, () => { const k = m(/point \$([A-Z])\$ est le point d'intersection des médiatrices du triangle \$([A-Z])([A-Z])([A-Z])\$/); return k[4] ? `Ici, $${k[1]}$ est sur la médiatrice de $[${k[2]}${k[3]}]$ : que peux-tu dire de $${k[1]}${k[2]}$ et $${k[1]}${k[3]}$ ? Fais de même avec la médiatrice de $[${k[3]}${k[4]}]$.` : null; }],
+[/Droites remarquables : point équidistant/, () => { const k = m(/point \$([A-Z])\$ vérifie \$[A-Z]([A-Z]) = [A-Z]([A-Z])\$/); return k[3] ? `Ici, $${k[1]}$ est à la même distance de $${k[2]}$ et de $${k[3]}$. Attention à « à coup sûr » : les points qui vérifient cela forment-ils un seul point, ou toute une droite ?` : null; }],
+[/Droites remarquables : nommer une droite/, () => { const d = m(/s'appelle la droite ([^?]+?) \?/)[1]; return d ? `Ici, la droite est décrite ainsi : « ${d} ». Note ce qui est imposé (un sommet ? un milieu ? un angle droit ?), puis cherche le mot qui correspond exactement.` : null; }],
+[/Droites remarquables : définition/, () => { const d = m(/\*\*(la (?:médiatrice|médiane|hauteur)[^*]*)\*\*/)[1]; return d ? `Ici, pour ${d}, demande-toi : la droite doit-elle passer par un sommet ? par le milieu d'un côté ? former un angle droit ? Écarte les propositions qui ne respectent pas tout cela.` : null; }],
+[/Reconnaître une droite remarquable/, () => "Ici, regarde d'abord si la droite rouge passe par un sommet. Cherche ensuite sur la figure un petit carré (angle droit), puis des traits identiques sur un côté (milieu) : note ce que tu vois avant de lire les propositions."],
+[/Lire les codages d'une figure/, () => {
+const k = m(/est la (médiane|hauteur) issue de \$([A-Z])\$ du triangle \$([A-Z]{3})\$/);
+if (k[3]) {
+const [a, b] = k[3].replace(k[2], '').split('');
+return k[1] === 'médiane' ? `Ici, le côté opposé à $${k[2]}$ est $[${a}${b}]$ : cherche sur ce côté le point qui le partage en deux longueurs codées de la même façon.` : `Ici, le côté opposé à $${k[2]}$ est $[${a}${b}]$ : cherche la droite qui part de $${k[2]}$ et qui porte le petit carré d'angle droit sur $(${a}${b})$.`;
+}
+const s = m(/est la médiatrice de \$\[([A-Z]{2})\]\$/)[1];
+return s ? `Ici, le segment est $[${s}]$ : cherche la droite qui le coupe en deux longueurs codées de la même façon et qui porte un petit carré d'angle droit.` : null;
+}],
+[/Hauteur extérieure : l'identifier/, () => {
+const k = m(/hauteur issue de \$([A-Z])\$ du triangle \$([A-Z]{3})\$/);
+if (!k[2]) return null;
+const [a, b] = k[2].replace(k[1], '').split('');
+return `Ici, le côté opposé à $${k[1]}$ est $[${a}${b}]$, prolongé en pointillés : cherche où se trouve l'angle droit sur ce prolongement, puis à quel point il est relié à $${k[1]}$.`;
+}]
+];
+},
 _h5_old5G4(tier = 1, mastery = 0) {
 const t = this.resolveTier(tier);
 if (t === 1) {
@@ -1265,4 +1293,4 @@ fautes: [{ a: String(n - 2), m: 'Il resterait un seul élément pour chacun des 
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["5G4"] = "5e7d5b";
+(window.MathsChapitres = window.MathsChapitres || {})["5G4"] = "0fbc98";

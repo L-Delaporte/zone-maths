@@ -247,7 +247,9 @@
   };
 
   Object.assign(G, {
-    fautes_1A2(q, o) { return uniques(fautes(q, o), q.answer); },
+    fautes_1A2(q, o) {
+      if (q.fautes && /^Nombre dérivé de la fonction racine/.test(q.title)) return []; // messages écrits par le générateur
+      return uniques(fautes(q, o), q.answer); },
 
     familles_1A2() {
       return {

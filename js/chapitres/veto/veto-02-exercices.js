@@ -1655,7 +1655,7 @@ reel ? this._Tq(-a * d, c) : this._Tq(a * c, d),
 { instruction: this._XQ });
 },
 _xTX1poly(tier) {
-const p = this.randInt(-4, 4); const q = this.randInt(1, 5);
+const p = this.randChoice([-4, -3, -2, -1, 1, 2, 3, 4]); const q = this.randInt(1, 5);
 const z0 = this._TGSX_cplx(p, q); const z0b = this._TGSX_cplx(p, -q);
 return this.makeExact('TX1', tier, 'Polynôme à coefficients réels de racine complexe donnée',
 'Utiliser les racines conjuguées d\'un trinôme à coefficients réels',

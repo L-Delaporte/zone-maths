@@ -343,7 +343,7 @@ const A = (n, k) => this._TS3_A(n, k);
 const C = (n, k) => this._TS3_C(n, k);
 const N = (v) => this._TS3_n(v);
 const pw = (n, k) => n ** k;
-const sg = (i, t) => (i > 1 ? t : { as: 'as', rois: 'roi', 'cœurs': 'cœur', piques: 'pique', 'boules rouges': 'boule rouge' }[t]);
+const sg = (i, t) => (i > 1 ? t : { as: 'as', rois: 'roi', figures: 'figure', 'cœurs': 'cœur', piques: 'pique', 'boules rouges': 'boule rouge' }[t]);
 if (tier === 1) {
 const fam = this.randInt(0, 3);
 if (fam === 0) {
@@ -367,7 +367,10 @@ const n = this.randInt(4, 9);
 const ctx = this.randChoice([
 `De combien de façons peut-on ranger ${n} livres distincts côte à côte sur une étagère ?`,
 `${n} élèves passent un oral l'un après l'autre. Combien d'ordres de passage sont possibles ?`,
-`${n} personnes s'assoient sur ${n} chaises alignées. Combien de placements sont possibles ?`
+`${n} personnes s'assoient sur ${n} chaises alignées. Combien de placements sont possibles ?`,
+`${n} coureurs franchissent la ligne d'arrivée l'un après l'autre, sans ex æquo. Combien d'ordres d'arrivée sont possibles ?`,
+`${n} morceaux différents sont au programme d'un concert, chacun étant joué une seule fois. Combien d'ordres de passage sont possibles ?`,
+`On accroche ${n} tableaux différents en ligne sur un mur. Combien de dispositions sont possibles ?`
 ]);
 return this._TS3_mcq(1, 'Permutations', 'Dénombrer les permutations : $n!$',
 `${ctx} On note $N$ ce nombre.`,
@@ -408,7 +411,7 @@ C(n, k), [A(n, k), pw(n, k), n * k, C(n, k - 1), C(n, k + 1)],
 if (tier === 2) {
 const fam = this.randInt(0, 3);
 if (fam === 0) {
-const word = this.randChoice(['MATHS', 'CHIEN', 'PIANO', 'FLEUR', 'NOMBRE', 'POMME', 'LYCEE', 'BANANE', 'ANANAS', 'CALCUL', 'PAPILLON', 'ELEVE', 'RADAR', 'COLLEGE', 'ALGEBRE', 'TOMATE', 'CERISE', 'VECTEUR']);
+const word = this.randChoice(['CUBE', 'AIRE', 'TETE', 'COCO', 'SENS', 'RARE', 'MATHS', 'CHIEN', 'PIANO', 'FLEUR', 'CARRE', 'POMME', 'LYCEE', 'ANANAS', 'ERREUR', 'RADAR', 'KAYAK', 'TENTE', 'CACAO', 'ELEVE', 'NONNE', 'NOMBRE', 'JARDIN', 'VOLUME', 'TOMATE', 'CERISE', 'SOLEIL', 'TENNIS', 'BANANE', 'CALCUL', 'CERCLE', 'SUCCES', 'FENETRE', 'ELEMENT', 'ASSASSIN', 'TARTARE', 'COCOTTE', 'COLLEGE', 'MEMOIRE', 'NAVETTE', 'ALGEBRE', 'VECTEUR', 'TABLEAU', 'DIVISION', 'THEOREME', 'PAPILLON', 'PARABOLE', 'FRACTION']);
 const cnt = {};
 for (const ch of word) cnt[ch] = (cnt[ch] || 0) + 1;
 const reps = Object.entries(cnt).filter(([, m]) => m > 1);
@@ -460,7 +463,7 @@ const val = mode === 0 ? pw(2, n) : mode === 1 ? pw(2, n) - 1 : C(n, k);
 const what = mode === 0 ? 'parties de $E$ (y compris l\'ensemble vide et $E$ lui-même)' : mode === 1 ? 'parties non vides de $E$' : `parties de $E$ à ${k} éléments`;
 return this._TS3_mcq(2, 'Parties d\'un ensemble', 'Dénombrer les parties d\'un ensemble fini',
 `Un ensemble $E$ possède ${n} éléments. Déterminer le nombre $N$ de ${what}.`,
-val, [pw(2, n), pw(2, n) - 1, pw(n, 2), C(n, k), 2 * n, fa(n)],
+val, [pw(2, n), pw(2, n) - 1, ...(mode === 2 ? [A(n, k), n * k] : [pw(2, n - 1)]), pw(n, 2), 2 * n, fa(n)],
 'Pour former une partie, chaque élément est soit pris, soit laissé.',
 mode === 2 ? 'Une partie à $k$ éléments est une combinaison.' : `Il y a $2^{${n}}$ parties au total.`,
 mode === 0 ? `Chaque élément est pris ou non : $N = 2^{${n}} = ${N(val)}$.` : mode === 1 ? `Il y a $2^{${n}} = ${N(val + 1)}$ parties, dont une seule est vide : $N = ${N(val)}$.` : `$N = \\binom{${n}}{${k}} = ${N(val)}$.`);
@@ -494,7 +497,7 @@ mode === 1 ? 'Le contraire de « au moins une fille » est « aucune fille ».' 
 sol);
 }
 if (fam === 1) {
-const deck = this.randChoice([[32, 4, 'as'], [52, 4, 'rois'], [32, 8, 'cœurs'], [52, 13, 'piques']]);
+const deck = this.randChoice([[32, 4, 'as'], [52, 4, 'rois'], [32, 8, 'cœurs'], [52, 13, 'piques'], [32, 12, 'figures'], [52, 12, 'figures']]);
 const [D, a, type] = deck;
 const k = this.randInt(3, 5);
 const i = this.randInt(1, Math.min(3, k - 1));
@@ -507,25 +510,34 @@ val, [C(D, k), C(a, i), C(a, i) + C(D - a, k - i), C(a, i) * C(D, k - i), A(a, i
 `$N = \\binom{${a}}{${i}} \\times \\binom{${D - a}}{${k - i}} = ${N(C(a, i))} \\times ${N(C(D - a, k - i))} = ${N(val)}$.`);
 }
 if (fam === 2) {
-const l = this.randInt(1, 3); const c = this.randInt(1, 4);
-const distinct = Math.random() < 0.5;
-const val = (distinct ? A(26, l) : pw(26, l)) * pw(10, c);
+const l = this.randInt(1, 3), c = this.randInt(1, 4), dl = l > 1 && Math.random() < 0.5, dc = c > 1 && Math.random() < 0.5;
+const [u, u2] = dl ? [A(26, l), pw(26, l)] : [pw(26, l), A(26, l)], [w, w2] = dc ? [A(10, c), pw(10, c)] : [pw(10, c), A(10, c)], val = u * w;
+const tex = (b, n, d) => (n < 2 ? String(b) : d ? Array.from({ length: n }, (_, i) => b - i).join(' \\times ') : `${b}^{${n}}`);
+const regle = dl && dc ? 'Les lettres sont deux à deux distinctes, les chiffres aussi. ' : dl ? `Les lettres sont deux à deux distinctes${c > 1 ? ', les chiffres peuvent se répéter' : ''}. ` : dc ? `Les chiffres sont deux à deux distincts${l > 1 ? ', les lettres peuvent se répéter' : ''}. ` : l + c > 2 ? 'Les répétitions sont autorisées. ' : '';
+const [sujet, quoi] = this.randChoice([['Un identifiant', 'd\'identifiants'], ['Un code d\'accès', 'de codes'], ['Un mot de passe', 'de mots de passe']]);
 return this._TS3_mcq(3, 'Codes mixtes', 'Appliquer le principe multiplicatif à des codes',
-`Un identifiant est formé de ${l} lettre${l > 1 ? 's' : ''} (choisie${l > 1 ? 's' : ''} dans l'alphabet de 26 lettres) suivie${l > 1 ? 's' : ''} de ${c} chiffre${c > 1 ? 's' : ''} (de 0 à 9). ${distinct && l > 1 ? 'Les lettres sont deux à deux distinctes, les chiffres peuvent se répéter.' : 'Les répétitions sont autorisées.'} Déterminer le nombre $N$ d'identifiants possibles.`,
-val, [pw(26, l) * pw(10, c), A(26, l) * pw(10, c), A(26, l) * A(10, c), pw(26, l) + pw(10, c), pw(36, l + c), C(26, l) * pw(10, c)],
+`${sujet} est formé de ${l} lettre${l > 1 ? 's' : ''} (choisie${l > 1 ? 's' : ''} dans l'alphabet de 26 lettres) suivie${l > 1 ? 's' : ''} de ${c} chiffre${c > 1 ? 's' : ''} (de 0 à 9). ${regle}Déterminer le nombre $N$ ${quoi} possibles.`,
+val, [u2 * w, u * w2, u2 * w2, u + w, u * (dc ? A(9, c) : pw(9, c)), C(26, l) * w, pw(36, l + c)],
 'Les choix des lettres et des chiffres sont successifs : on multiplie.',
-distinct && l > 1 ? 'Pour les lettres distinctes : $26 \\times 25 \\times \\dots$' : 'Chaque position offre 26 (lettre) ou 10 (chiffre) possibilités.',
-`$N = ${distinct && l > 1 ? Array.from({ length: l }, (_, i) => 26 - i).join(' \\times ') : (l > 1 ? `26^{${l}}` : '26')} \\times ${c > 1 ? `10^{${c}}` : '10'} = ${N(val)}$.`);
+dl || dc ? `Quand ${dl && dc ? 'les lettres ou les chiffres' : dl ? 'les lettres' : 'les chiffres'} sont distincts, il reste une possibilité de moins à chaque choix.`.replace(/(les lettres) sont distincts/, '$1 sont distinctes') : 'Chaque position offre 26 (lettre) ou 10 (chiffre) possibilités.',
+`$N = ${tex(26, l, dl)} \\times ${tex(10, c, dc)} = ${N(val)}$.`);
 }
-const k = this.randInt(2, 6);
-const ev = Math.random() < 0.5;
-const val = ev ? 9 * A(9, k - 1) : 9 * pw(10, k - 1);
+const ev = this.randInt(0, 6), k = this.randInt(ev > 3 ? 3 : 2, ev > 1 ? 5 : 6), c = this.randInt(1, 9), t = 9 * pw(10, k - 1), e = (b, n) => (n > 1 ? `${b}^{${n}}` : String(b));
+const [cond, val, faux, h2, calc] = [
+['(sans autre contrainte)', t, [9 * A(9, k - 1), A(10, k), pw(10, k), pw(9, k)], 'Le premier chiffre : 9 choix ; chacun des autres : 10 choix.', `9 \\times ${e(10, k - 1)}`],
+['dont les chiffres sont deux à deux distincts', 9 * A(9, k - 1), [t, pw(10, k), A(9, k), pw(9, k), A(10, k)], 'Le premier chiffre : 9 choix ; ensuite il reste 9, puis 8, … chiffres disponibles.', `9 \\times ${Array.from({ length: k - 1 }, (_, i) => 9 - i).join(' \\times ')}`],
+[`qui ne contiennent pas le chiffre ${c}`, 8 * pw(9, k - 1), [pw(9, k), t, t - pw(9, k - 1), pw(8, k)], `Deux chiffres sont interdits à la première place, et un seul ensuite.`, `8 \\times ${e(9, k - 1)}`],
+[`qui contiennent au moins une fois le chiffre ${c}`, t - 8 * pw(9, k - 1), [8 * pw(9, k - 1), pw(10, k) - pw(9, k), k * pw(10, k - 1), t], `Compte plutôt les entiers à ${k} chiffres qui ne contiennent jamais le chiffre ${c}.`, `9 \\times ${e(10, k - 1)} - 8 \\times ${e(9, k - 1)} = ${N(t)} - ${N(8 * pw(9, k - 1))}`],
+['dont tous les chiffres sont pairs', 4 * pw(5, k - 1), [pw(5, k), t / 2, pw(4, k), 5 * pw(10, k - 1)], 'Parmi les chiffres pairs, 0, 2, 4, 6 et 8, lesquels peuvent être en première place ?', `4 \\times ${e(5, k - 1)}`],
+['qui sont pairs', t / 2, [4 * pw(5, k - 1), 5 * pw(10, k - 1), t, 5 * pw(9, k - 1)], 'La parité ne dépend que du dernier chiffre. Combien de choix à la première place, à la dernière, et entre les deux ?', `9 \\times ${e(10, k - 2)} \\times 5`],
+['qui sont des multiples de 5', t / 5, [t / 10, 2 * pw(10, k - 1), t, t / 2], 'Un multiple de 5 se termine par 0 ou par 5. Combien de choix à la première place, à la dernière, et entre les deux ?', `9 \\times ${e(10, k - 2)} \\times 2`]
+][ev];
 return this._TS3_mcq(3, 'Nombres entiers et chiffres', 'Dénombrer avec une contrainte sur la première position',
-`On considère les entiers naturels qui s'écrivent avec exactement ${k} chiffres (le premier chiffre n'est donc pas 0). Déterminer le nombre $N$ de ces entiers ${ev ? 'dont les chiffres sont deux à deux distincts' : '(sans autre contrainte)'}.`,
-val, [9 * A(9, k - 1), 9 * pw(10, k - 1), A(10, k), pw(10, k), 9 * pw(9, k - 1)],
+`On considère les entiers naturels qui s'écrivent avec exactement ${k} chiffres (le premier chiffre n'est donc pas 0). Déterminer le nombre $N$ de ces entiers ${cond}.`,
+val, faux,
 'Traite d\'abord le premier chiffre, qui ne peut pas être 0.',
-ev ? 'Le premier chiffre : 9 choix ; ensuite il reste 9, puis 8, … chiffres disponibles.' : 'Le premier chiffre : 9 choix ; chacun des autres : 10 choix.',
-ev ? `$N = 9 \\times ${Array.from({ length: k - 1 }, (_, i) => 9 - i).join(' \\times ')} = ${N(val)}$.` : `$N = 9 \\times ${k - 1 > 1 ? `10^{${k - 1}}` : '10'} = ${N(val)}$.`);
+h2,
+`$N = ${calc} = ${N(val)}$.`);
 }
 const fam = this.randInt(0, 4);
 if (fam === 0) {
@@ -565,24 +577,36 @@ diag ? `Parmi les $\\binom{${n}}{2}$ segments joignant deux sommets, ${n} sont d
 diag ? `$N = \\binom{${n}}{2} - ${n} = ${C(n, 2)} - ${n} = ${val}$.` : `$N = \\binom{${n}}{2} = \\frac{${n} \\times ${n - 1}}{2} = ${val}$.`);
 }
 if (fam === 3) {
-const n = this.randChoice([6, 8, 10]);
-const k = this.randInt(2, 4);
-const fav = A(n, k); const tot = pw(n, k);
+const obj = this.randInt(0, 2), n = this.randChoice([[4, 6, 6, 8, 10, 12], [5, 6, 8, 10, 12], [5, 7, 8, 9, 10]][obj]);
+const k = this.randInt(2, n < 6 ? 3 : 4), contr = Math.random() < 0.5;
+const dis = A(n, k); const tot = pw(n, k), fav = contr ? tot - dis : dis, P = Array.from({ length: k }, (_, i) => n - i).join(' \\times ');
 const Fr = (x, y) => `$${this.frac(x, y)}$`;
 return this.makeMcq('TS3', 4, 'Probabilité et listes', 'Comparer arrangements et $k$-uplets',
-`On lance ${k} fois un dé équilibré à ${n} faces numérotées de 1 à ${n} et on note la liste des résultats. Quelle est la probabilité que les ${k} résultats soient deux à deux distincts ?`,
+`${[`On lance ${k} fois un dé équilibré à ${n} faces numérotées de 1 à ${n}`, `On fait tourner ${k} fois une roue partagée en ${n} secteurs égaux, numérotés de 1 à ${n},`, `On tire ${k} fois une boule, en la remettant à chaque fois, dans une urne de ${n} boules numérotées de 1 à ${n}`][obj]} et on note la liste des résultats. Quelle est la probabilité ${!contr ? k === 2 ? 'que les deux résultats soient distincts' : `que les ${k} résultats soient deux à deux distincts` : k === 2 ? 'que les deux résultats soient identiques' : `qu'au moins deux des ${k} résultats soient identiques`} ?`,
 Fr(fav, tot),
-[Fr(C(n, k), tot), Fr(fav, tot * 2), Fr(tot - fav, tot), Fr(1, fa(k)), Fr(n - k, n)],
+[Fr(C(n, k), tot), Fr(tot - fav, tot), ...(contr && k > 2 ? [Fr(n, tot)] : []), Fr(fav, tot * 2), Fr(1, fa(k)), Fr(n - k, n)],
 `Il y a $${n}^{${k}}$ listes équiprobables.`,
-`Les listes sans répétition sont des arrangements : $${Array.from({ length: k }, (_, i) => n - i).join(' \\times ')}$.`,
-`$P = \\frac{${Array.from({ length: k }, (_, i) => n - i).join(' \\times ')}}{${n}^{${k}}} = \\frac{${fav}}{${tot}}${this.gcd(fav, tot) > 1 ? ` = ${this.frac(fav, tot)}` : ''}$.`);
+contr ? `L'événement contraire est « les résultats sont deux à deux distincts ». Il correspond à $${P}$ listes.` : `Les listes sans répétition sont des arrangements : $${P}$.`,
+contr ? `Le contraire est « les résultats sont deux à deux distincts », de probabilité $\\frac{${P}}{${n}^{${k}}}$.\n\nDonc $P = 1 - \\frac{${P}}{${n}^{${k}}} = \\frac{${tot} - ${dis}}{${tot}} = \\frac{${fav}}{${tot}}${this.gcd(fav, tot) > 1 ? ` = ${this.frac(fav, tot)}` : ''}$.`
+: `$P = \\frac{${P}}{${n}^{${k}}} = \\frac{${fav}}{${tot}}${this.gcd(fav, tot) > 1 ? ` = ${this.frac(fav, tot)}` : ''}$.`);
 }
-const n = this.randInt(4, 14);
+const forme = this.randInt(0, 5), n = this.randInt(4, forme < 2 ? 14 : 10);
 const val = pw(2, n) - 1 - n;
+if (forme === 1) {
 return this._TS3_mcq(4, 'Parties d\'au moins deux éléments', 'Utiliser $\\sum \\binom{n}{k} = 2^n$',
-`Un ensemble $E$ possède ${n} éléments. Déterminer le nombre $N$ de parties de $E$ comportant au moins deux éléments.`,
+`Un ensemble $E$ possède exactement $${N(val)}$ parties comportant au moins deux éléments. Déterminer le nombre $N$ d'éléments de $E$.`,
+n, [n + 1, n - 1, n + 2, n - 2],
+'Si $E$ a $n$ éléments, exprime en fonction de $n$ le nombre de parties qui ont au moins deux éléments.',
+`Il y a $2^n - 1 - n$ parties d'au moins deux éléments. Cherche une puissance de $2$ un peu plus grande que $${N(val)}$.`,
+`Un ensemble à $n$ éléments a $2^n$ parties, dont $1$ à 0 élément et $n$ à 1 élément. Il en reste $2^n - 1 - n$ : ce nombre augmente avec $n$.\n\nOr $2^{${n}} - 1 - ${n} = ${N(pw(2, n))} - ${n + 1} = ${N(val)}$, donc $N = ${n}$.`);
+}
+return this._TS3_mcq(4, 'Parties d\'au moins deux éléments', 'Utiliser $\\sum \\binom{n}{k} = 2^n$',
+['', '', `Un glacier propose ${n} parfums de sorbet. Une coupe « découverte » mélange au moins deux parfums, tous différents. Déterminer le nombre $N$ de coupes possibles, sans tenir compte de l'ordre des parfums.`,
+`Un club compte ${n} bénévoles. Pour tenir le stand, il faut former une équipe d'au moins deux personnes. Déterminer le nombre $N$ d'équipes possibles.`,
+`Une table de mixage possède ${n} pistes, que l'on active ou non. Déterminer le nombre $N$ de réglages où au moins deux pistes sont actives.`,
+`Un atelier dispose de ${n} pigments. Une teinte est définie par les pigments mélangés, à parts égales, et il en faut au moins deux. Déterminer le nombre $N$ de mélanges possibles.`][forme] || `Un ensemble $E$ possède ${n} éléments. Déterminer le nombre $N$ de parties de $E$ comportant au moins deux éléments.`,
 val, [pw(2, n), pw(2, n) - 1, pw(2, n) - n, C(n, 2), pw(2, n) - 2],
-'Compte toutes les parties, puis retire celles qui ont 0 ou 1 élément.',
+`${forme ? 'Un choix, sans ordre, est une partie d\'un ensemble. ' : ''}Compte toutes les parties, puis retire celles qui ont 0 ou 1 élément.`,
 `Il y a $2^{${n}}$ parties, dont $\\binom{${n}}{0} = 1$ à 0 élément et $\\binom{${n}}{1} = ${n}$ à 1 élément.`,
 `$N = 2^{${n}} - 1 - ${n} = ${N(pw(2, n))} - ${n + 1} = ${N(val)}$.`);
 },
@@ -1119,18 +1143,18 @@ retenir: 'Le résultat remplace la probabilité de départ une fois l\'informati
 });
 };
 const chaineInversion = () => {
-let N, p, a, b, m, v; do { N = 1000; p = pick([10, 20, 30, 40]); a = pick([10, 20, 30, 50, 60]); b = pick([5, 10, 15, 20, 40]); m = 10 * p; v = m * a / 100 / (m * a / 100 + (N - m) * b / 100); } while (a === b || (N - m) * b % 100 || !clair(v, 2) || !clair(m * a / 100 / m, 2) || !clair(m * a / 100 / N, 2));
+let N, p, a, b, m, v; do { N = 1000; p = pick([10, 20, 30, 40]); a = pick([10, 20, 30, 50, 60]); b = pick([5, 10, 15, 20, 40]); m = 10 * p; v = m * a / 100 / (m * a / 100 + (N - m) * b / 100); } while (a === b || (N - m) * b % 100 || !clair(v, 2) || !clair(m * a / 100 / m, 2) || !clair(m * a / 100 / N, 2) || !clair(1000 * a / (1000 * a + (N - m) * b), 2));
 const x = m * a / 100, y = (N - m) * b / 100;
 return travail({
 sujet: 'inverser un conditionnement', corriger: Math.random() < 0.5 && '**Quelle est la bonne probabilité, arrondie au centième ?**',
 intro: `Sur $1\\,000$ patients, $${p}$ % ont un diabète. Une infection urinaire touche $${a}$ % des diabétiques et $${b}$ % des autres. On cherche la probabilité qu'un patient **qui a une infection** soit diabétique.`,
 etapes: [
-{ juste: () => x, dire: () => `diabétiques avec une infection : $${nb(a / 100)} \\times ${m} = ${x}$` },
+{ juste: () => x, faux: () => a * 10, dire: (w, f) => `diabétiques avec une infection : $${nb(a / 100)} \\times ${f ? '1\\,000' : m} = ${w[0]}$`, pourquoi: `$${a}$ % s'applique aux patients **diabétiques** : ils sont $${m}$, et non $1\\,000$.` },
 { juste: () => y, faux: () => b * 10, dire: (w, f) => (f ? `autres patients avec une infection : $${nb(b / 100)} \\times 1\\,000 = ${w[1]}$` : `autres patients avec une infection : $${nb(b / 100)} \\times ${N - m} = ${w[1]}$`), pourquoi: `$${b}$ % s'applique aux patients **non diabétiques** : ils sont $${N - m}$, et non $1\\,000$.` },
 { juste: (w) => w[0] + w[1], faux: () => m, dire: (w, f) => (f ? `on divise par le nombre de diabétiques : $${w[2]}$` : `total des infections : $${w[0]} + ${w[1]} = ${w[2]}$`), pourquoi: 'On sait que le patient a une infection : on se place parmi **toutes les infections**, pas parmi les diabétiques.' },
-{ juste: (w) => arr(w[0] / w[2], 2), dire: (w) => `probabilité cherchée : $${w[0]} \\div ${w[2]} ${eg(w[0] / w[2], 2)}$` }
+{ juste: (w) => arr(w[0] / w[2], 2), faux: (w) => arr(w[0] / N, 2), dire: (w, f) => (f ? `probabilité cherchée : $${w[0]} \\div 1\\,000 ${eg(w[0] / N, 2)}$` : `probabilité cherchée : $${w[0]} \\div ${w[2]} ${eg(w[0] / w[2], 2)}$`), pourquoi: 'Ce quotient est la probabilité d\'être diabétique **et** infecté. On sait déjà que le patient a une infection : on divise par le nombre total d\'infections, et non par le nombre de patients.' }
 ],
-indice: 'Quel est le groupe désigné par « qui a une infection » ?', indice2: '$P(D \\mid I) = \\dfrac{\\text{diabétiques infectés}}{\\text{total des infectés}}$.',
+indice: 'À chaque ligne : à quel groupe de patients s\'applique ce pourcentage ou ce quotient ?', indice2: '$P(D \\mid I) = \\dfrac{\\text{diabétiques infectés}}{\\text{total des infectés}}$.',
 controle: `$P(I \\mid D) = ${nb(a / 100)}$, une autre question, donne un autre nombre.`
 });
 };

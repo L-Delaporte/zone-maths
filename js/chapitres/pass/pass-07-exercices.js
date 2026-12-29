@@ -2,6 +2,7 @@
 (function () {
 if (typeof window === 'undefined' || !window.MathsGenerators || !window.MathsGenUtils) return;
 const U = window.MathsGenUtils;
+const R = (a, b) => U.randInt(a, b);
 const pick = (arr) => U.randChoice(arr);
 const rd = (x, d = 6) => U.round(x, d);
 const inp = (x, d = 6) => String(rd(x, d));
@@ -101,14 +102,23 @@ return Q(id, t, 'Statistique de test', 'Calculer la statistique d\'un test de co
 `$\\dfrac{\\sigma}{\\sqrt n} = \\dfrac{${s}}{\\sqrt{${n}}} = \\dfrac{${s}}{${Math.sqrt(n)}} = ${D(se, 4)}$.`,
 `$\\dfrac{\\sigma}{\\sqrt n} = ${D(se, 4)}$ et $\\bar x - \\mu_0 = ${D(xb)} - ${mu0} = ${D(rd(xb - mu0))}$, donc $Z = \\dfrac{${D(rd(xb - mu0))}}{${D(se, 4)}} = ${D(z)}$.`, inp(z));
 }
-const rej = Math.abs(z) > 1.96;
-return Q(id, t, 'Conclusion d\'un test', 'Conclure un test bilatéral au risque $5\\,\\%$',
-`Pour un test bilatéral de $H_0 : \\mu = ${mu0}$ au risque $\\alpha = 5\\,\\%$, la statistique observée vaut $Z = ${D(z)}$, $Z$ suivant la loi normale centrée réduite sous $H_0$. Quelle est la conclusion ?`,
-rej ? 'On rejette $H_0$' : 'On ne rejette pas $H_0$',
-[rej ? 'On ne rejette pas $H_0$' : 'On rejette $H_0$', 'On accepte $H_1$ avec une probabilité de $95\\,\\%$', '$H_0$ est vraie avec une probabilité de $95\\,\\%$'],
-'Au risque $5\\,\\%$ en bilatéral, on compare $|Z|$ à $1{,}96$.',
-`$|Z| = ${D(Math.abs(z))}$ ${rej ? '>' : '<'} $1{,}96$.`,
-`$|Z| = ${D(Math.abs(z))}$ ${rej ? 'dépasse' : 'ne dépasse pas'} $1{,}96$ : ${rej ? 'on rejette $H_0$ au risque $5\\,\\%$ (différence significative)' : 'on ne rejette pas $H_0$ ; cela ne prouve pas que $H_0$ est vraie'}.`, null);
+const cas = R(0, 2), parP = Math.random() < 0.4;
+const zc = pick([[0.4, 0.8, 1.1, 1.3, 1.5, 1.7, 1.8, 1.9], [2, 2.1, 2.2, 2.3, 2.4, 2.5], [2.7, 2.8, 2.9, 3, 3.1, 3.2, 3.5]][cas]) * pick([1, -1]);
+const pv = pick([[0.06, 0.08, 0.11, 0.14, 0.23, 0.31], [0.012, 0.018, 0.02, 0.024, 0.03, 0.036, 0.041, 0.047], [0.001, 0.002, 0.003, 0.004, 0.006, 0.008]][cas]);
+const [quoi, ref] = pick([[`la pression systolique moyenne ($H_0 : \\mu = ${mu0}$, en mmHg)`, 'la moyenne'], [`la glycémie moyenne à jeun ($H_0 : \\mu = ${pick([88, 90, 92, 95])}$, en mg/dL)`, 'la moyenne'], [`la fréquence cardiaque moyenne ($H_0 : \\mu = ${pick([68, 70, 72])}$, en battements par minute)`, 'la moyenne'], [`le taux de guérison ($H_0 : p = ${D(pick([0.6, 0.65, 0.7, 0.8]))}$)`, 'le taux']].slice(0, parP ? 3 : 4));
+const C3 = ['On ne rejette $H_0$ à aucun des deux risques', 'On rejette $H_0$ au risque $5\\,\\%$, mais pas au risque $1\\,\\%$', 'On rejette $H_0$ aux deux risques, $5\\,\\%$ et $1\\,\\%$', 'On rejette $H_0$ au risque $1\\,\\%$, mais pas au risque $5\\,\\%$'];
+const az = D(Math.abs(zc)), fin = [`${ref} observ${ref === 'le taux' ? 'é' : 'ée'} ne diffère pas significativement de la référence. Cela ne prouve pas que $H_0$ est vraie.`, 'la conclusion dépend du risque choisi, qu\'il faut donc fixer **avant** de voir les données.', 'la différence est significative même au risque le plus exigeant. Cela ne dit pas si elle est importante pour les patients.'][cas];
+const q3 = Q(id, t, 'Conclusion d\'un test', 'Conclure un test bilatéral',
+parP ? `Un test bilatéral porte sur ${quoi}. La valeur $p$ (ou degré de signification) vaut $${D(pv)}$. Quelle est la conclusion aux risques $5\\,\\%$ et $1\\,\\%$ ?`
+: `Un test bilatéral porte sur ${quoi}. La statistique observée vaut $Z = ${D(zc)}$, et $Z$ suit la loi normale centrée réduite sous $H_0$. Les seuils sont $1{,}96$ au risque $5\\,\\%$ et $2{,}576$ au risque $1\\,\\%$. Quelle est la conclusion ?`,
+C3[cas], C3.filter((x, i) => i !== cas),
+parP ? 'On rejette $H_0$ quand la valeur $p$ est inférieure au risque choisi.' : 'En bilatéral, on compare la valeur absolue de $Z$ à chaque seuil.',
+parP ? `Comparer $${D(pv)}$ à $0{,}05$, puis à $0{,}01$.` : `Comparer $${az}$ à $1{,}96$, puis à $2{,}576$.`,
+`${parP ? ['$p > 0{,}05$', '$0{,}01 < p < 0{,}05$', '$p < 0{,}01$'][cas] : [`$|Z| = ${az} < 1{,}96$`, `$1{,}96 < |Z| = ${az} < 2{,}576$`, `$|Z| = ${az} > 2{,}576$`][cas]} : ${C3[cas].replace('On', 'on')}. En pratique, ${fin}`, null);
+const absurde = 'C\'est impossible : une différence significative au risque $1\\,\\%$ l\'est toujours au risque $5\\,\\%$, moins exigeant.';
+const compare = parP ? ['Compare la valeur $p$ à chaque risque : au-dessous du risque, on rejette $H_0$.', `Compare $${D(pv)}$ à $0{,}05$ et à $0{,}01$, en faisant attention aux zéros.`] : ['On rejette $H_0$ quand $|Z|$ dépasse le seuil. Ici, compare $|Z|$ aux deux seuils, l\'un après l\'autre.', `Compare $${az}$ à $1{,}96$ **et** à $2{,}576$.`];
+if (Array.isArray(q3.options)) q3.explanations = q3.options.map((o) => { const i = C3.indexOf(o); return i === cas ? null : i === 3 ? absurde : compare[i === 1 || cas === 1 ? 1 : 0]; });
+return q3;
 }
 });
 const NB = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\\,');

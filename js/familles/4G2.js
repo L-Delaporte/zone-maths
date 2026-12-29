@@ -26,6 +26,7 @@
 
   Object.assign(G, {
     fautes_4G2(q, o) {
+      if (q.fautes && /droite des milieux et parallélisme|distance du centre|troisième côté via|périmètre et droite|après Pythagore|: théorème de la droite/i.test(q.title)) return []; // messages écrits par le générateur
       const enonce = q.statement.replace(/<svg[\s\S]*?<\/svg>/g, ' ').replace(/<[^>]*>/g, ' ').replace(/non exigible en 4e/g, '');
       const N = o.nombres(enonce), [a, b, c] = N, d = (x, n = 4) => o.decimal(x, n), t = q.title.replace(/^(Défi, p|P)our aller plus loin : /, '').replace(/^Défi : /, '');
       const juste = Number(String(q.answer).replace(',', '.'));

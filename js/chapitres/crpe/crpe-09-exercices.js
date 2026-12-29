@@ -1233,22 +1233,47 @@ return outilQ('RT', 'Quel outil utiliser ?', `${this.buildThalesEmboiteSvg({ len
 { rt: false, par: false, data: 'longueurs', want: 'para' },
 "Le parallélisme est-il donné, ou est-ce ce qu'il faut démontrer ?");
 };
-const CTX = [
-['P', "Une échelle de $5\\text{ m}$ est appuyée contre un mur vertical ; son pied est posé sur le sol horizontal à $1{,}4\\text{ m}$ du mur. On veut savoir à quelle hauteur elle touche le mur.", { rt: true, par: false, data: 'cotes2', want: 'longueur' }],
-['TR', "Une échelle de $5\\text{ m}$ est appuyée contre un mur vertical et fait un angle de $70^\\circ$ avec le sol horizontal. On veut savoir à quelle hauteur elle touche le mur.", { rt: true, par: false, data: 'coteAngle', want: 'longueur' }],
-['TR', "Une rampe rectiligne de $6\\text{ m}$ de long permet de monter une marche de $0{,}5\\text{ m}$. On veut connaître l'angle que fait la rampe avec le sol horizontal.", { rt: true, par: false, data: 'cotes2', want: 'angle' }],
-['T', "Au même instant, un bâton vertical de $1\\text{ m}$ a une ombre de $1{,}5\\text{ m}$ et un arbre vertical a une ombre de $12\\text{ m}$. Les rayons du soleil sont parallèles. On veut la hauteur de l'arbre.", { rt: false, par: true, data: 'longueurs', want: 'longueur' }],
-['RP', "Un maçon veut vérifier que son mur est bien perpendiculaire au sol. Il mesure $60\\text{ cm}$ sur le sol, $80\\text{ cm}$ sur le mur, puis $1\\text{ m}$ entre les deux marques.", { rt: false, par: false, data: 'cotes3', want: 'rect' }],
-['RT', "Sur un plan, les droites $(AB)$ et $(CD)$ se coupent en $O$. On connaît $OA$, $OB$, $OC$ et $OD$, et on se demande si les allées $(AC)$ et $(BD)$ sont parallèles.", { rt: false, par: false, data: 'longueurs', want: 'para' }],
-['P', "Un écran rectangulaire mesure $52\\text{ cm}$ de long et $30\\text{ cm}$ de large. On veut connaître la longueur de sa diagonale.", { rt: true, par: false, data: 'cotes2', want: 'longueur' }],
-['TR', "Un avion décolle en ligne droite selon un angle de $15^\\circ$ avec le sol horizontal. On veut connaître son altitude après $2\\text{ km}$ parcourus.", { rt: true, par: false, data: 'coteAngle', want: 'longueur' }],
-['P', "Un bateau parcourt $3\\text{ km}$ vers l'est puis $4\\text{ km}$ vers le nord. On veut connaître la distance qui le sépare de son point de départ.", { rt: true, par: false, data: 'cotes2', want: 'longueur' }],
-['T', "Sur la charpente d'un toit en forme de triangle, une poutre horizontale est parallèle à la base. On connaît la longueur de la base et des deux pans, ainsi que la position de la poutre sur un pan. On veut la longueur de la poutre.", { rt: false, par: true, data: 'longueurs', want: 'longueur' }],
-['TR', "Depuis un point situé à $30\\text{ m}$ du pied d'une tour verticale, on voit son sommet sous un angle de $40^\\circ$ avec le sol horizontal. On veut la hauteur de la tour.", { rt: true, par: false, data: 'coteAngle', want: 'longueur' }],
-['RP', "Un menuisier a découpé une équerre en bois dont les côtés mesurent $15\\text{ cm}$, $20\\text{ cm}$ et $26\\text{ cm}$. Il se demande si son équerre a vraiment un angle droit.", { rt: false, par: false, data: 'cotes3', want: 'rect' }]
-];
+const m = (x) => `$${this.formatDecimal(x)}\\text{ m}$`, cm = (x) => `$${this.formatDecimal(x)}\\text{ cm}$`, km = (x) => `$${this.formatDecimal(x)}\\text{ km}$`;
+const deg = (a, b) => `$${this.randInt(a, b)}^\\circ$`, R = (a, b, n = 1) => this.randInt(a * n, b * n) / n;
+const V2 = { P: { rt: true, par: false, data: 'cotes2', want: 'longueur' }, T: { rt: false, par: true, data: 'longueurs', want: 'longueur' }, RP: { rt: false, par: false, data: 'cotes3', want: 'rect' }, RT: { rt: false, par: false, data: 'longueurs', want: 'para' }, TR: { rt: true, par: false, data: 'coteAngle', want: 'longueur' } };
+const ANGLE = { rt: true, par: false, data: 'cotes2', want: 'angle' };
+const CTX = {
+P: [
+() => `Une échelle de ${m(R(4, 6))} est appuyée contre un mur vertical ; son pied est posé sur le sol horizontal à ${m(R(1, 1.8, 10))} du mur. On veut savoir à quelle hauteur elle touche le mur.`,
+() => { const [a, b] = this.randChoice([[52, 30], [60, 34], [71, 40], [89, 50], [111, 62]]); return `Un écran rectangulaire mesure ${cm(a)} de long et ${cm(b)} de large. On veut connaître la longueur de sa diagonale.`; },
+() => `Un bateau parcourt ${km(R(2, 9))} vers l'est puis ${km(R(2, 9))} vers le nord. On veut connaître la distance qui le sépare de son point de départ.`,
+() => `Un câble tendu relie le sommet d'un mât vertical de ${m(R(6, 15))} à un piquet planté dans le sol horizontal, à ${m(R(2, 5))} du pied du mât. On veut connaître la longueur du câble.`,
+() => `Pour éviter de longer deux côtés d'un terrain rectangulaire de ${m(R(80, 120))} sur ${m(R(45, 70))}, Noé le traverse en diagonale. On veut connaître la longueur de son trajet.`
+],
+TR: [
+() => `Une échelle de ${m(R(4, 6))} est appuyée contre un mur vertical et fait un angle de ${deg(65, 75)} avec le sol horizontal. On veut savoir à quelle hauteur elle touche le mur.`,
+[() => `Une rampe rectiligne de ${m(R(5, 9))} de long permet de monter une marche verticale de ${m(R(0.3, 0.6, 10))}. On veut connaître l'angle que fait la rampe avec le sol horizontal.`, ANGLE],
+() => `Un avion décolle en ligne droite selon un angle de ${deg(10, 18)} avec le sol horizontal. On veut connaître son altitude après ${km(R(2, 6))} parcourus.`,
+() => `Depuis un point du sol situé à ${m(R(25, 60))} du pied d'une tour verticale, on voit son sommet sous un angle de ${deg(35, 60)} avec le sol horizontal. On veut la hauteur de la tour.`,
+[() => `Un funiculaire suit une voie rectiligne de ${m(10 * R(40, 90))} de long. Il s'élève de ${m(10 * R(12, 25))}. On veut connaître l'angle que fait la voie avec l'horizontale.`, ANGLE]
+],
+T: [
+() => `Au même instant, un bâton vertical de ${m(1)} a une ombre de ${m(R(1.2, 1.9, 10))} et un arbre vertical a une ombre de ${m(R(9, 20))}. Les rayons du soleil sont parallèles. On veut la hauteur de l'arbre.`,
+() => `Sur la charpente d'un toit en forme de triangle, une poutre horizontale est parallèle à la base. La base mesure ${m(R(8, 12))} et l'un des pans mesure ${m(R(6, 7.5, 2))}. La poutre rejoint ce pan à ${m(R(2, 4))} du sommet. On veut la longueur de la poutre.`,
+() => `Deux chemins rectilignes partent d'un même carrefour $O$. Deux allées parallèles les relient : la première à ${m(R(40, 70))} de $O$ sur un chemin et à ${m(R(50, 80))} sur l'autre, la seconde à ${m(R(90, 150))} de $O$ sur le premier chemin. On veut sa distance à $O$ sur le second chemin.`,
+() => `Zoé tient une règle verticale de ${cm(30)} à ${cm(R(50, 65))} de son œil. Elle cache exactement un immeuble vertical situé à ${m(R(60, 120))}. On veut la hauteur de cet immeuble.`,
+() => `Un escabeau ouvert forme un triangle avec le sol. Une barre parallèle au sol relie ses deux montants, à ${cm(R(60, 90))} du sommet. Chaque montant mesure ${cm(R(150, 200))} et leurs pieds sont écartés de ${cm(R(80, 110))}. On veut la longueur de la barre.`
+],
+RP: [
+() => { const k = this.randChoice([10, 12, 15, 18, 20, 25]); return `Un maçon veut vérifier que son mur est bien perpendiculaire au sol. Il mesure ${cm(3 * k)} sur le sol, ${cm(4 * k)} sur le mur, puis ${cm(5 * k)} entre les deux marques.`; },
+() => { const [a, b, c] = this.randChoice([[9, 12, 15], [12, 16, 20], [15, 20, 25], [18, 24, 30], [21, 28, 35], [10, 24, 26], [16, 30, 34]]); return `Un menuisier a découpé une équerre en bois dont les côtés mesurent ${cm(a)}, ${cm(b)} et ${cm(c)}. Il se demande si son équerre a vraiment un angle droit.`; },
+() => { const [a, b, c] = this.randChoice([[60, 80, 100], [50, 120, 130], [80, 150, 170], [90, 120, 150]]); return `Léa a fabriqué un cadre de ${cm(a)} sur ${cm(b)}. Une de ses diagonales mesure ${cm(c)}. Elle veut savoir si le cadre a bien un angle droit entre ces deux côtés.`; },
+() => { const k = this.randInt(1, 4); return `Sur une carte, trois villages forment un triangle. Les distances qui les séparent sont ${km(5 * k)}, ${km(12 * k)} et ${km(13 * k)}. On se demande si ce triangle est rectangle.`; }
+],
+RT: [
+() => { const [p, q] = this.randChoice([[2, 3], [3, 4], [3, 5], [2, 5]]), [u, v] = this.randChoice([[2, 2.5], [2.5, 2], [2, 3], [3, 2], [1.5, 2], [2, 1.5]]); return `Sur le plan d'un parc, les allées $(AB)$ et $(CD)$ se coupent en $O$. On mesure $OA = ${this.formatDecimal(p * u)}\\text{ cm}$, $OB = ${this.formatDecimal(q * u)}\\text{ cm}$, $OC = ${this.formatDecimal(p * v)}\\text{ cm}$ et $OD = ${this.formatDecimal(q * v)}\\text{ cm}$. On se demande si les allées $(AC)$ et $(BD)$ sont parallèles.`; },
+() => { const k = this.randChoice([0.4, 0.5]), a = 10 * R(15, 17), b = 10 * R(18, 20); return `Un escabeau ouvert a deux montants, de ${cm(a)} et de ${cm(b)}. Une barre les relie, à ${cm(k * a)} du sommet sur le premier et à ${cm(k * b)} sur le second. On veut savoir si la barre est parallèle au sol, qui passe par les pieds des montants.`; },
+() => { const a = 20 * R(10, 16), b = a + 20 * R(1, 5), k = this.randChoice([2, 2.5, 3].filter((x) => x * b < 1000)); return `Deux rues rectilignes partent d'une même place. Une piste cyclable va de l'une à l'autre : elle les rejoint à ${m(a)} et à ${m(b)} de la place. Une avenue rejoint les mêmes rues, dans le même ordre, à ${m(k * a)} et à ${m(k * b)} de la place. On se demande si la piste et l'avenue sont parallèles.`; },
+() => { const a = 15 * R(16, 17), b = 15 * R(18, 20), [p, q] = this.randChoice([[1, 3], [2, 5]]); return `Les deux pans d'un toit forment un triangle avec le sol d'un grenier. Ils mesurent ${cm(a)} et ${cm(b)}. Une étagère touche le premier pan à ${cm(p * a / q)} du sommet et le second à ${cm(p * b / q)} du sommet. On veut savoir si l'étagère est parallèle au sol.`; }
+]
+};
 const o2Ctx = () => {
-const [key, txt, v] = this.randChoice(CTX);
+const key = this.randChoice(Object.keys(CTX)), it = this.randChoice(CTX[key]), [txt, v] = Array.isArray(it) ? [it[0](), it[1]] : [it(), V2[key]];
 return outilQ(key, 'Quel outil pour ce problème ?', txt, v,
 "Fais un schéma à main levée : y a-t-il un triangle rectangle (mur et sol, directions est et nord…) ? des droites parallèles ? un angle donné ou cherché ?");
 };
@@ -1295,31 +1320,76 @@ solution: pair
 _v: { k: 'G2bis.ratio', R, A, T, known, want }
 });
 };
-const ORD = {
-pyTh: ['Pythagore, puis Thalès', "Le triangle $ABC$ est rectangle en $A$ ; $M \\in [AB]$, $N \\in [AC]$ et $(MN) \\parallel (BC)$. On connaît $AB$, $AC$ et $AM$, et on veut calculer $MN$.", "Pour utiliser Thalès avec $MN$, il faut connaître $BC$ : on le calcule d'abord avec Pythagore dans le triangle $ABC$ rectangle en $A$ ($AB$ et $AC$ connus), puis Thalès donne $MN = \\frac{AM \\times BC}{AB}$."],
-thPy: ['Thalès, puis Pythagore', "Le triangle $ABC$ est rectangle en $A$ ; $M \\in [AB]$, $N \\in [AC]$ et $(MN) \\parallel (BC)$. On connaît $AM$, $MN$ et $AB$, et on veut calculer $AC$.", "Thalès donne d'abord $BC = \\frac{AB \\times MN}{AM}$ ; ensuite, dans le triangle $ABC$ rectangle en $A$, on connaît l'hypoténuse $BC$ et le côté $AB$ : Pythagore donne $AC$."],
-trPy: ['Trigonométrie, puis Pythagore', "Un poteau vertical $[AB]$ est planté sur un sol horizontal. Un câble $[AD]$ fait un angle connu avec le sol et on connaît $BD$. Un second câble $[AC]$ est fixé au sol en $C$, avec $BC$ connu. On veut la longueur $AC$.", "Dans le triangle $ABD$ rectangle en $B$, l'angle en $D$ et $BD$ sont connus : la tangente donne la hauteur $AB$. Ensuite, dans le triangle $ABC$ rectangle en $B$, on connaît $AB$ et $BC$ : Pythagore donne $AC$."],
-rpTr: ['Réciproque de Pythagore, puis trigonométrie', "On connaît les trois côtés d'un triangle $EFG$ et on veut calculer la mesure de l'angle $\\widehat{EGF}$.", "Pour utiliser la trigonométrie, il faut d'abord prouver que le triangle est rectangle : c'est la réciproque de Pythagore. Ensuite, le cosinus (ou le sinus, ou la tangente) donne l'angle."],
-rtTh: ['Réciproque de Thalès, puis Thalès', "Les points $A$, $M$, $B$ et $A$, $N$, $C$ sont alignés dans cet ordre. On connaît $AM$, $AB$, $AN$, $AC$ et $BC$ ; on veut d'abord prouver que $(MN) \\parallel (BC)$, puis calculer $MN$.", "On prouve le parallélisme en comparant $\\frac{AM}{AB}$ et $\\frac{AN}{AC}$ (réciproque de Thalès), puis, les droites étant parallèles, le théorème de Thalès donne $MN$."]
+const OUTILS = {
+pyTh: 'Pythagore, puis Thalès', thPy: 'Thalès, puis Pythagore', trPy: 'Trigonométrie, puis Pythagore', pyTr: 'Pythagore, puis trigonométrie', trTh: 'Trigonométrie, puis Thalès', thTr: 'Thalès, puis trigonométrie',
+rpTr: 'Réciproque de Pythagore, puis trigonométrie', rpPy: 'Réciproque de Pythagore, puis Pythagore', rtTh: 'Réciproque de Thalès, puis Thalès'
 };
-const ORDH = {
-pyTh: "Pour obtenir $MN$ avec des quotients égaux, il faudrait connaître $BC$. Or $[BC]$ est l'hypoténuse d'un triangle rectangle dont on connaît les deux autres côtés.",
-thPy: "$AC$ est un côté du triangle rectangle $ABC$ : il faudrait connaître son hypoténuse $BC$. Les droites parallèles permettent-elles de l'obtenir à partir de $AM$, $AB$ et $MN$ ?",
-trPy: "Pour calculer $AC$ dans le triangle $ABC$ rectangle en $B$, il faudrait connaître $AB$. Dans quel autre triangle rectangle, avec quelles données, peux-tu l'obtenir ?",
-rpTr: "On cherche un angle, mais rien ne dit que le triangle $EFG$ est rectangle. Que faut-il établir avant de pouvoir utiliser un rapport trigonométrique ?",
-rtTh: "L'énoncé demande d'abord de prouver un parallélisme : ce n'est donc pas encore une donnée. Quand il est prouvé, que permet-il de calculer ?"
-};
+const RETOUR = { pyTh: 'thPy', thPy: 'pyTh', trPy: 'pyTr', pyTr: 'trPy', trTh: 'thTr', thTr: 'trTh', rpTr: 'rpPy', rpPy: 'pyTh', rtTh: 'thPy' };
+const DETOUR = { pyTh: ['trTh'], thPy: ['thTr'], rpPy: ['rpTr'] };
 const o2Ordre = () => {
-const s = this.randChoice(Object.keys(ORD));
-const others = this.shuffle(Object.keys(ORD).filter(x => x !== s)).slice(0, 3);
+const [A, B, C, D, M, N] = this.randChoice(['ABCDMN', 'EFGHRS', 'KLMPUV', 'RSTUIJ', 'PQRSMN']).split('');
+const s = this.randChoice(Object.keys(OUTILS)), v = this.randInt(0, 1);
+const deux = `Le triangle $${A}${B}${C}$ est rectangle en $${A}$. De l'autre côté de $[${B}${C}]$, on place un point $${D}$. Le point $${M}$ est sur $[${D}${B}]$, le point $${N}$ est sur $[${D}${C}]$, et $(${M}${N}) \\parallel (${B}${C})$.`;
+const thales = `$${B}${C}$`, mn = `$${M}${N}$`;
+const [texte, aide, corrige] = {
+pyTh: () => [`${deux} On connaît $${A}${B}$, $${A}${C}$, $${D}${M}$ et $${D}${B}$. On veut calculer ${mn}.`,
+`Pour obtenir ${mn} avec des quotients égaux, il faudrait connaître ${thales}. Dans quel autre triangle ce côté se trouve-t-il ?`,
+`Pour calculer ${mn} dans le triangle $${D}${B}${C}$, il faut connaître ${thales}. On le calcule d'abord avec le théorème de Pythagore dans le triangle $${A}${B}${C}$, rectangle en $${A}$. Ensuite, le théorème de Thalès donne $\\frac{${M}${N}}{${B}${C}} = \\frac{${D}${M}}{${D}${B}}$, donc ${mn}.`],
+thPy: () => [`${deux} On connaît $${D}${M}$, $${D}${B}$, ${mn} et $${A}${B}$. On veut calculer $${A}${C}$.`,
+`$${A}${C}$ est un côté du triangle rectangle $${A}${B}${C}$ : il faudrait connaître aussi son hypoténuse ${thales}. Que permettent les droites parallèles ?`,
+`Le théorème de Thalès, dans le triangle $${D}${B}${C}$, donne d'abord ${thales} : $\\frac{${M}${N}}{${B}${C}} = \\frac{${D}${M}}{${D}${B}}$. Ensuite, dans le triangle $${A}${B}${C}$ rectangle en $${A}$, on connaît l'hypoténuse et le côté $[${A}${B}]$ : le théorème de Pythagore donne $${A}${C}$.`],
+trTh: () => [`${deux} On connaît $${A}${B}$, l'angle $\\widehat{${A}${B}${C}}$, $${D}${M}$ et $${D}${B}$. On veut calculer ${mn}.`,
+`Pour obtenir ${mn} avec des quotients égaux, il faudrait connaître ${thales}. Dans quel triangle, avec quelles données, peut-on l'obtenir ?`,
+`Dans le triangle $${A}${B}${C}$ rectangle en $${A}$, on connaît un angle aigu et son côté adjacent : le cosinus donne l'hypoténuse ${thales}. Ensuite, dans le triangle $${D}${B}${C}$, le théorème de Thalès donne $\\frac{${M}${N}}{${B}${C}} = \\frac{${D}${M}}{${D}${B}}$, donc ${mn}.`],
+thTr: () => [`${deux} On connaît $${D}${M}$, $${D}${B}$, ${mn} et $${A}${B}$. On veut calculer la mesure de l'angle $\\widehat{${A}${B}${C}}$.`,
+`Dans le triangle rectangle $${A}${B}${C}$, on ne connaît que $${A}${B}$. Quel autre côté les droites parallèles permettent-elles de calculer ?`,
+`Le théorème de Thalès, dans le triangle $${D}${B}${C}$, donne d'abord ${thales}. Ensuite, dans le triangle $${A}${B}${C}$ rectangle en $${A}$, on connaît le côté adjacent à l'angle et l'hypoténuse : $\\cos(\\widehat{${A}${B}${C}}) = \\frac{${A}${B}}{${B}${C}}$ donne l'angle.`],
+trPy: () => [v ? `Une falaise verticale $[${A}${B}]$ domine la mer, supposée horizontale. D'un bateau situé en $${D}$, on voit le sommet $${A}$ sous un angle $\\widehat{${A}${D}${B}}$ connu, et on connaît $${B}${D}$. Un second bateau est en $${C}$, avec $${B}${C}$ connu. On veut calculer la distance $${A}${C}$ du second bateau au sommet.`
+: `Un poteau vertical $[${A}${B}]$ est planté en $${B}$ sur un sol horizontal. Un câble $[${A}${D}]$ fait avec le sol un angle $\\widehat{${A}${D}${B}}$ connu, et on connaît $${B}${D}$. Un second câble $[${A}${C}]$ est fixé au sol en $${C}$, avec $${B}${C}$ connu. On veut calculer la longueur $${A}${C}$.`,
+`Pour calculer $${A}${C}$ dans le triangle $${A}${B}${C}$ rectangle en $${B}$, il faudrait connaître $${A}${B}$. Dans quel autre triangle rectangle peux-tu l'obtenir ?`,
+`Dans le triangle $${A}${B}${D}$ rectangle en $${B}$, on connaît l'angle en $${D}$ et $${B}${D}$ : la tangente donne la hauteur $${A}${B}$. Ensuite, dans le triangle $${A}${B}${C}$ rectangle en $${B}$, on connaît $${A}${B}$ et $${B}${C}$ : le théorème de Pythagore donne $${A}${C}$.`],
+pyTr: () => [v ? `Un drone part d'un point $${A}$ du sol, horizontal. Il va en ligne droite jusqu'en $${B}$, tourne à angle droit et va jusqu'en $${C}$, au ras du sol. Il monte ensuite à la verticale jusqu'en $${D}$. On connaît $${A}${B}$, $${B}${C}$ et $${C}${D}$. On veut calculer la mesure de l'angle $\\widehat{${C}${A}${D}}$ sous lequel on voit le drone depuis $${A}$.`
+: `Le triangle $${A}${B}${C}$ est rectangle en $${B}$. Le triangle $${A}${C}${D}$ est rectangle en $${C}$. On connaît $${A}${B}$, $${B}${C}$ et $${C}${D}$. On veut calculer la mesure de l'angle $\\widehat{${C}${A}${D}}$.`,
+`Dans le triangle $${A}${C}${D}$ rectangle en $${C}$, on ne connaît que $${C}${D}$. Quel autre côté peut-on calculer grâce au triangle $${A}${B}${C}$ ?`,
+`Dans le triangle $${A}${B}${C}$ rectangle en $${B}$, le théorème de Pythagore donne d'abord $${A}${C}$. Ensuite, dans le triangle $${A}${C}${D}$ rectangle en $${C}$, on connaît le côté opposé et le côté adjacent à l'angle : $\\tan(\\widehat{${C}${A}${D}}) = \\frac{${C}${D}}{${A}${C}}$ donne l'angle.`],
+rpTr: () => [`${v ? `Une voile a la forme d'un triangle $${A}${B}${C}$, dont on connaît les trois côtés et qui semble rectangle en $${A}$` : `On connaît les trois côtés d'un triangle $${A}${B}${C}$, qui semble rectangle en $${A}$`}. On veut calculer la mesure de l'angle $\\widehat{${A}${C}${B}}$ ${v ? 'pour découper le tissu' : 'avec un cosinus, un sinus ou une tangente'}.`,
+`On cherche un angle, mais « semble rectangle » n'est pas une preuve. Que faut-il établir avant d'utiliser un rapport trigonométrique ?`,
+`Pour utiliser un cosinus, un sinus ou une tangente, il faut un triangle rectangle. La réciproque du théorème de Pythagore, avec les trois côtés, prouve d'abord que $${A}${B}${C}$ est rectangle en $${A}$. Ensuite, un rapport trigonométrique donne l'angle.`],
+rpPy: () => [v ? `Un mur $[${A}${B}]$ est posé en $${B}$ sur un sol plat ; $${C}$ est un point du sol. On connaît les trois côtés du triangle $${A}${B}${C}$. Un câble doit relier $${A}$ à un point $${D}$ du sol, sur la droite $(${B}${C})$, avec $${B}${D}$ connu. On veut calculer sa longueur $${A}${D}$, sans supposer que le mur est bien droit.`
+: `On connaît les trois côtés d'un triangle $${A}${B}${C}$, qui semble rectangle en $${B}$. Le point $${D}$ est sur la droite $(${B}${C})$, et on connaît $${B}${D}$. On veut calculer la longueur $${A}${D}$.`,
+`Dans le triangle $${A}${B}${D}$, on connaît $${A}${B}$ et $${B}${D}$. Que faudrait-il savoir de l'angle en $${B}$ pour calculer $${A}${D}$ ? Comment l'établir ?`,
+`On prouve d'abord que le triangle $${A}${B}${C}$ est rectangle en $${B}$, avec la réciproque du théorème de Pythagore : ses trois côtés sont connus. Alors $(${A}${B})$ est perpendiculaire à $(${B}${C})$, et le triangle $${A}${B}${D}$ est rectangle en $${B}$ : le théorème de Pythagore donne $${A}${D}$.`],
+rtTh: () => (v ? [`Les segments $[${A}${B}]$ et $[${C}${D}]$ se coupent en $${M}$. On connaît $${M}${A}$, $${M}${B}$, $${M}${C}$, $${M}${D}$ et $${A}${C}$. On veut d'abord prouver que $(${A}${C}) \\parallel (${B}${D})$, puis calculer $${B}${D}$.`,
+'L\'énoncé demande d\'abord de prouver un parallélisme : ce n\'est donc pas encore une donnée. Quand il est prouvé, que permet-il de calculer ?',
+`On compare $\\frac{${M}${A}}{${M}${B}}$ et $\\frac{${M}${C}}{${M}${D}}$ : s'ils sont égaux, la réciproque du théorème de Thalès prouve que les droites sont parallèles. Ensuite, le théorème de Thalès donne $${B}${D}$.`]
+: [`Les points $${A}$, $${M}$, $${B}$ sont alignés dans cet ordre, ainsi que les points $${A}$, $${N}$, $${C}$. On connaît $${A}${M}$, $${A}${B}$, $${A}${N}$, $${A}${C}$ et $${B}${C}$. On veut d'abord prouver que $(${M}${N}) \\parallel (${B}${C})$, puis calculer ${mn}.`,
+'L\'énoncé demande d\'abord de prouver un parallélisme : ce n\'est donc pas encore une donnée. Quand il est prouvé, que permet-il de calculer ?',
+`On compare $\\frac{${A}${M}}{${A}${B}}$ et $\\frac{${A}${N}}{${A}${C}}$ : s'ils sont égaux, la réciproque du théorème de Thalès prouve que les droites sont parallèles. Ensuite, le théorème de Thalès donne ${mn}.`])
+}[s]();
+const autres = this.shuffle(Object.keys(OUTILS).filter((x) => x !== s && x !== RETOUR[s] && !(DETOUR[s] || []).includes(x)));
+const choix = [...(DETOUR[s] || []).includes(RETOUR[s]) ? [] : [RETOUR[s]], ...autres].slice(0, 3);
+const par = ['pyTh', 'thPy', 'trTh', 'thTr'].includes(s), angle = /tr/i.test(s);
+const dit = (w) => {
+const o = OUTILS[w];
+if (s === 'rtTh') return 'L\'énoncé demande d\'abord de prouver que des droites sont parallèles. Quel outil sert à cela ?';
+if (s[1] === 'p') return w[1] === 'p' ? 'Relis la question : cherche-t-on une longueur ou un angle ?' : `L'angle droit du triangle $${A}${B}${C}$ est-il donné, ou faut-il l'établir avant de s'en servir ?`;
+if (w[1] === 'p') return 'L\'angle droit est déjà donné : on peut s\'en servir tout de suite, sans le prouver.';
+if (w === 'rtTh') return par ? 'Les droites parallèles sont déjà données : on peut s\'en servir tout de suite, sans le prouver.' : 'Aucune droite parallèle n\'intervient ici. Cherche plutôt les triangles rectangles.';
+if (!par && /Thalès/.test(o)) return 'Aucune droite parallèle n\'est donnée. Cherche deux triangles rectangles qui ont un côté en commun.';
+if (!angle && /rigono/.test(o)) return 'Aucun angle aigu n\'est donné ni cherché : l\'énoncé ne parle que de longueurs.';
+if (angle && !/rigono/.test(o)) return 'Un angle aigu intervient, donné ou cherché. Ces deux outils ne relient que des longueurs.';
+if (o.split(',')[0] === OUTILS[s].split(',')[0]) return 'Fais la liste des données de l\'énoncé : avec ces deux outils, lesquelles ne serviraient jamais ?';
+return 'Essaie de commencer par le premier outil de ce choix : connaît-on déjà toutes les longueurs dont il a besoin ?';
+};
 return this._h3b_mk({
 title: 'Problème en deux étapes : dans quel ordre ?', type: 'mcq',
-statement: `${ORD[s][1]}\n**Quels outils faut-il utiliser, et dans quel ordre ?**`,
-options: [ORD[s][0], ...others.map(x => ORD[x][0])],
+statement: `${texte}\n**Quels outils faut-il utiliser, et dans quel ordre ?**`,
+options: [OUTILS[s], ...choix.map((x) => OUTILS[x])],
 hint1: "Pars de la longueur (ou de l'angle) cherchée : de quelle donnée manquante as-tu besoin pour l'obtenir ? Calcule d'abord celle-là.",
-hint2: ORDH[s],
-solution: ORD[s][2],
-_v: { k: 'G2bis.ordre', s }
+hint2: aide,
+solution: corrige,
+fautes: choix.map((x) => ({ a: OUTILS[x], m: dit(x) })),
+_v: { k: 'G2bis.ordre' }
 });
 };
 const e3Pyth = () => {
@@ -1431,19 +1501,27 @@ _v: { k: 'G0.recip', V, s: sides }
 });
 };
 const e3RecipT = () => {
-const { p, q } = this._h3b_thRatio(); const u = this.randInt(1, 3), w = this.randInt(2, 5, [u]);
-const AM = p * u, AB = q * u, AC = q * w; const isP = Math.random() < 0.5;
-let AN = p * w; if (!isP) AN += AN > 1 ? this.randChoice([-1, 1]) : 1;
-const yes = 'Oui, $(MN)$ et $(BC)$ sont parallèles', no = 'Non, $(MN)$ et $(BC)$ ne sont pas parallèles';
-const pr1 = AM * AC, pr2 = AN * AB;
+const { p, q } = this._h3b_thRatio(), donnees = this.randChoice(['entier', 'entier', 'morceaux', 'morceaux', 'bases', 'bases', 'bases', 'bases']), bases = donnees === 'bases';
+let u = this.randInt(1, 3), w = this.randInt(2, 5, [u]);
+if (bases) [u, w] = [Math.max(u, w), Math.min(u, w)];
+const egal = Math.random() < (bases ? 0.68 : 0.62), AM = p * u, AB = q * u, C = q * w; let N = p * w;
+if (!egal) N += N > 1 ? this.randChoice([-1, 1]) : 1;
+if (N >= C) return e3RecipT();
+const L = donnees === 'morceaux' ? { AM, MB: AB - AM, AN: N, NC: C - N } : bases ? { AM, AB, MN: N, BC: C } : { AM, AB, AN: N, AC: C }, [n, g] = bases ? ['MN', 'BC'] : ['AN', 'AC'];
+const rep = ['Oui, $(MN)$ et $(BC)$ sont parallèles', 'Non, $(MN)$ et $(BC)$ ne sont pas parallèles', 'On ne peut pas conclure avec ces longueurs'], bon = egal ? (bases ? 2 : 0) : 1;
+const croix = `$${AM} \\times ${C}$ et $${N} \\times ${AB}$`, quotients = `$\\frac{AM}{AB} = \\frac{${AM}}{${AB}}$ et $\\frac{${n}}{${g}} = \\frac{${N}}{${C}}$`;
 return this._h3b_mk({
 title: 'Ces droites sont-elles parallèles ?', type: 'mcq',
-statement: `${this.buildThalesEmboiteSvg({ lengths: { AM, AB, AN, AC } })}Les points $A$, $M$, $B$ d'une part et $A$, $N$, $C$ d'autre part sont alignés dans cet ordre. On donne $AM = ${AM}\\text{ cm}$, $AB = ${AB}\\text{ cm}$, $AN = ${AN}\\text{ cm}$ et $AC = ${AC}\\text{ cm}$.\n**Les droites $(MN)$ et $(BC)$ sont-elles parallèles ?**`,
-options: [isP ? yes : no, isP ? no : yes, 'On ne peut pas le savoir sans mesurer les angles'],
-hint1: "Le parallélisme n'est pas donné, c'est la question : compare deux quotients de longueurs prises sur les sécantes.", hint2: `Forme les quotients $\\frac{AM}{AB} = \\frac{${AM}}{${AB}}$ et $\\frac{AN}{AC} = \\frac{${AN}}{${AC}}$, puis compare-les par les produits en croix : calcule $${AM} \\times ${AC}$ et $${AN} \\times ${AB}$.`,
-solution: `Outil : on veut prouver (ou réfuter) un parallélisme, avec des points alignés dans le même ordre : **réciproque (ou contraposée) de Thalès**.\nOn compare $\\frac{AM}{AB} = \\frac{${AM}}{${AB}}$ et $\\frac{AN}{AC} = \\frac{${AN}}{${AC}}$ par les produits en croix : $${AM} \\times ${AC} = ${pr1}$ et $${AN} \\times ${AB} = ${pr2}$.\n` +
-(pr1 === pr2 ? `Les quotients sont égaux : d'après la réciproque du théorème de Thalès, $(MN) \\parallel (BC)$.` : `Les quotients sont différents : d'après la contraposée du théorème de Thalès, $(MN)$ et $(BC)$ ne sont pas parallèles.`),
-_v: { k: 'G2bis.recipT', AM, AB, AN, AC }
+statement: `${this.buildThalesEmboiteSvg({ lengths: L })}*La figure n'est pas à l'échelle.* Les points $A$, $M$, $B$ d'une part et $A$, $N$, $C$ d'autre part sont alignés dans cet ordre. On donne ${Object.keys(L).map((k, i) => `${i === 3 ? 'et ' : ''}$${k} = ${L[k]}\\text{ cm}$`).join(', ').replace(', et', ' et')}.\n**Les droites $(MN)$ et $(BC)$ sont-elles parallèles ?**`,
+options: [rep[bon], ...rep.filter((x, i) => i !== bon)],
+hint1: 'Le parallélisme n\'est pas donné, c\'est la question. Repère d\'abord sur quelles droites sont prises les quatre longueurs.',
+hint2: `${donnees === 'morceaux' ? `Calcule d'abord $AB = ${AB}\\text{ cm}$ et $AC = ${C}\\text{ cm}$. ` : ''}Compare ${quotients} par les produits en croix : calcule ${croix}. Relis ensuite le théorème de Thalès et sa réciproque : que permettent-ils de dire avec ces longueurs ?`,
+solution: (donnees === 'morceaux' ? `On calcule d'abord les côtés : $AB = ${AM} + ${AB - AM} = ${AB}\\text{ cm}$ et $AC = ${N} + ${C - N} = ${C}\\text{ cm}$.\n` : '') +
+`On compare ${quotients} par les produits en croix : $${AM} \\times ${C} = ${AM * C}$ et $${N} \\times ${AB} = ${N * AB}$.\n` +
+(!egal ? `Les quotients sont différents. Si les droites étaient parallèles, le théorème de Thalès donnerait des quotients égaux : $(MN)$ et $(BC)$ ne sont pas parallèles (**contraposée de Thalès**).`
+: !bases ? 'Les quotients sont égaux, avec des points alignés dans le même ordre : d\'après la **réciproque du théorème de Thalès**, $(MN) \\parallel (BC)$.'
+: `Les quotients sont égaux. Mais la réciproque de Thalès demande $\\frac{AM}{AB}$ et $\\frac{AN}{AC}$, avec des longueurs prises sur les deux sécantes. Ici, on ne connaît ni $AN$ ni $AC$.\nLe compas le montre : le cercle de centre $M$ et de rayon $${N}\\text{ cm}$ peut couper $[AC]$ en deux points. Un seul donne une parallèle à $(BC)$. **On ne peut pas conclure.**`),
+_v: { k: 'G2bis.recipT' }
 });
 };
 const p4PyTh = () => {
@@ -2429,7 +2507,7 @@ solution: `Dans le triangle $${tri}$ rectangle en $${R}$ : hypoténuse $[${side.
 } else if (t === 2) {
 const vtype = this.randChoice(['cos60', 'sin30', 'tan45', 'cos60_hyp']);
 if (vtype === 'cos60') {
-const hyp = this.randInt(4, 12) * 2;
+const hyp = this.randInt(4, 32) * 2;
 const adj = hyp / 2;
 const figSvg = this.renderTrigFigure({
 vertices: ['A', 'B', 'C'],
@@ -2450,48 +2528,71 @@ hint1: `$\\cos(\\widehat{B}) = \\frac{AB}{BC} \\implies AB = BC \\times \\cos(60
 solution: `Dans le triangle $ABC$ rectangle en $A$ :\n$$\\cos(\\widehat{B}) = \\frac{AB}{BC} \\implies AB = BC \\times \\cos(60^\\circ) = ${hyp} \\times 0{,}5 = ${adj}\\text{ cm}$$`
 };
 } else if (vtype === 'sin30') {
-const hyp = this.randInt(4, 12) * 2;
-const opp = hyp / 2;
-const figSvg = this.renderTrigFigure({
-vertices: ['A', 'B', 'C'],
-rightVertex: 'A',
-angleVertex: 'B',
-angleVal: '30°',
-lengths: { 'BC': `${hyp} cm`, 'AC': '?' },
-highlightUnknown: 'AC'
-});
-return {
-chapterId: 'G2',
-tier: 2,
-title: "Calcul du côté opposé avec le sinus",
-statement: `${figSvg}Soit $ABC$ un triangle rectangle en $A$ tel que $\\widehat{B} = 30^\\circ$ et l'hypoténuse $BC = ${hyp}\\text{ cm}$.\n*(On rappelle que $\\sin(30^\\circ) = 0{,}5$)*\n\n**Calculer la longueur du côté opposé $AC$ en cm.**`,
-type: 'exact',
+const f = (x) => this.formatDecimal(x), base = { chapterId: 'G2', tier: 2, title: "Calcul du côté opposé avec le sinus", type: 'exact' };
+const RAPPEL = '\n*(On rappelle que $\\sin(30^\\circ) = 0{,}5$)*\n\n';
+if (Math.random() < 0.45) {
+const [A, B, C] = this.randChoice([['A', 'B', 'C'], ['R', 'S', 'T'], ['K', 'L', 'M'], ['E', 'F', 'G']]), hyp = this.randInt(5, 40), opp = hyp / 2;
+const figSvg = this.renderTrigFigure({ vertices: [A, B, C], rightVertex: A, angleVertex: B, angleVal: '30°', lengths: { [B + C]: `${hyp} cm`, [A + C]: '?' }, highlightUnknown: A + C });
+return Object.assign(base, {
+statement: `${figSvg}Soit $${A}${B}${C}$ un triangle rectangle en $${A}$ tel que $\\widehat{${B}} = 30^\\circ$ et l'hypoténuse $${B}${C} = ${hyp}\\text{ cm}$.${RAPPEL}**Calculer la longueur du côté opposé $${A}${C}$ en cm.**`,
 answer: String(opp),
-hint1: `$\\sin(\\widehat{B}) = \\frac{AC}{BC} \\implies AC = BC \\times \\sin(30^\\circ)$.`,
-solution: `Dans le triangle $ABC$ rectangle en $A$ :\n$$\\sin(\\widehat{B}) = \\frac{AC}{BC} \\implies AC = BC \\times \\sin(30^\\circ) = ${hyp} \\times 0{,}5 = ${opp}\\text{ cm}$$`
-};
-} else if (vtype === 'tan45') {
-const side = this.randInt(4, 15);
-const figSvg = this.renderTrigFigure({
-vertices: ['A', 'B', 'C'],
-rightVertex: 'A',
-angleVertex: 'B',
-angleVal: '45°',
-lengths: { 'AB': `${side} cm`, 'AC': '?' },
-highlightUnknown: 'AC'
+hint1: `Le sinus est le quotient « opposé sur hypoténuse » : $\\sin(\\widehat{${B}}) = \\frac{${A}${C}}{${B}${C}}$. Remplace ce que tu connais.`,
+solution: `Dans le triangle $${A}${B}${C}$ rectangle en $${A}$ :\n$$\\sin(\\widehat{${B}}) = \\frac{${A}${C}}{${B}${C}}$$\nDonc $${A}${C} = ${B}${C} \\times \\sin(30^\\circ) = ${hyp} \\times 0{,}5 = ${f(opp)}$. Le côté $[${A}${C}]$ mesure $${f(opp)}\\text{ cm}$.`,
+fautes: this._h3b_fautes(opp, [[2 * hyp, 'Tu as divisé par $0{,}5$. Or l\'hypoténuse est le plus long côté : aucun autre côté ne peut la dépasser.'], [hyp, 'C\'est la longueur de l\'hypoténuse. On cherche un autre côté, plus court.']])
 });
-return {
-chapterId: 'G2',
-tier: 2,
-title: "Calcul avec la tangente d'un angle de 45°",
-statement: `${figSvg}Dans un triangle $ABC$ rectangle en $A$, $\\widehat{B} = 45^\\circ$ et le côté adjacent $AB = ${side}\\text{ cm}$.\n*(On rappelle que $\\tan(45^\\circ) = 1$)*\n\n**Calculer la longueur du côté opposé $AC$ en cm.**`,
-type: 'exact',
-answer: String(side),
-hint1: `$\\tan(45^\\circ) = \\frac{AC}{AB} = 1 \\implies AC = AB$.`,
-solution: `$$\\tan(45^\\circ) = \\frac{AC}{AB} \\implies AC = AB \\times 1 = ${side}\\text{ cm}$$`
-};
+}
+const [texte, question, lo, hi, pas, bas] = this.randChoice([
+[(l) => `Un tapis roulant de carrière, rectiligne, mesure $${l}\\text{ m}$ de long. Il part du sol et fait un angle de $30^\\circ$ avec le sol horizontal.`, 'À quelle hauteur, en m, arrivent les graviers en haut du tapis ?', 9, 31, 1, 0],
+[(l) => `La planche d'un tremplin mesure $${l}\\text{ m}$ de long. Elle part du sol et fait un angle de $30^\\circ$ avec le sol horizontal.`, 'À quelle hauteur, en m, se trouve le haut de la planche ?', 2, 9, 1, 0],
+[(l) => `Un skieur descend tout droit une pente de $${l}\\text{ m}$ de long, inclinée de $30^\\circ$ par rapport à l'horizontale.`, 'De quelle hauteur, en m, est-il descendu ?', 60, 300, 10, 0],
+[(l) => `La flèche d'une grue mesure $${l}\\text{ m}$ de long. Elle est fixée à $2\\text{ m}$ du sol et fait un angle de $30^\\circ$ avec l'horizontale.`, 'À quelle hauteur au-dessus du sol, en m, se trouve le bout de la flèche ?', 15, 40, 1, 2],
+[(l) => `Une échelle de pompiers, longue de $${l}\\text{ m}$, est fixée sur le toit d'un camion, à $3\\text{ m}$ du sol. Elle fait un angle de $30^\\circ$ avec l'horizontale.`, 'À quelle hauteur au-dessus du sol, en m, se trouve le haut de l\'échelle ?', 12, 30, 1, 3]
+]);
+const L = pas * this.randInt(lo / pas, hi / pas), h = L / 2, r = h + bas;
+return Object.assign(base, {
+statement: `${texte(L)}${RAPPEL}**${question}**`, answer: String(r),
+hint1: 'Fais un schéma avec un triangle rectangle. La longueur en pente est l\'hypoténuse, la différence de hauteur est le côté opposé à l\'angle de $30^\\circ$.',
+solution: `La longueur en pente est l'hypoténuse d'un triangle rectangle. La différence de hauteur $h$ est le côté opposé à l'angle de $30^\\circ$ :\n$$\\sin(30^\\circ) = \\frac{h}{${L}}$$\nDonc $h = ${L} \\times 0{,}5 = ${f(h)}$ : la différence de hauteur est de $${f(h)}\\text{ m}$.${bas ? `\nLe départ est déjà à $${bas}\\text{ m}$ du sol : $${f(h)} + ${bas} = ${f(r)}$. La hauteur cherchée est $${f(r)}\\text{ m}$.` : ''}`,
+fautes: this._h3b_fautes(r, [[h, 'C\'est seulement la différence de hauteur le long de la pente. À quelle hauteur le départ se trouve-t-il ?'], [L, 'C\'est la longueur en pente, l\'hypoténuse. La hauteur est un autre côté du triangle.'], [2 * L + bas, 'As-tu divisé par $0{,}5$ ? La différence de hauteur ne peut pas dépasser la longueur en pente, qui est l\'hypoténuse.'], [2 * L, 'As-tu divisé par $0{,}5$ ? La différence de hauteur ne peut pas dépasser la longueur en pente, qui est l\'hypoténuse.'], [(L + bas) / 2, 'As-tu ajouté la hauteur du départ trop tôt ? Seule la longueur en pente est l\'hypoténuse du triangle.']])
+});
+} else if (vtype === 'tan45') {
+const f = (x) => this.formatDecimal(x), base = { chapterId: 'G2', tier: 2, title: "Calcul avec la tangente d'un angle de 45°", type: 'exact' };
+const RAPPEL = '\n*(On rappelle que $\\tan(45^\\circ) = 1$)*\n\n', cas = this.randChoice(['cote', 'aire', 'yeux', 'yeux', 'ombre', 'ombre']);
+if (cas === 'cote' || cas === 'aire') {
+const [A, B, C] = this.randChoice([['A', 'B', 'C'], ['R', 'S', 'T'], ['K', 'L', 'M'], ['E', 'F', 'G']]), side = cas === 'aire' ? this.randInt(3, 14, [4]) : this.randInt(7, 40) / 2;
+const figSvg = this.renderTrigFigure({ vertices: [A, B, C], rightVertex: A, angleVertex: B, angleVal: '45°', lengths: { [A + B]: `${this.formatDecimal(side, { text: true })} cm`, [A + C]: cas === 'aire' ? '' : '?' } });
+const debut = `${figSvg}Dans un triangle $${A}${B}${C}$ rectangle en $${A}$, $\\widehat{${B}} = 45^\\circ$ et le côté adjacent $${A}${B} = ${f(side)}\\text{ cm}$.${RAPPEL}`;
+const calcul = `$$\\tan(45^\\circ) = \\frac{${A}${C}}{${A}${B}} = 1$$\nDonc $${A}${C} = ${A}${B} = ${f(side)}\\text{ cm}$ : le triangle est isocèle.`, TAN = 'Cette tangente ne vaut ni $0{,}5$, ni $2$. Relis le rappel de l\'énoncé, puis écris « opposé sur adjacent ».';
+if (cas === 'cote') return Object.assign(base, {
+statement: `${debut}**Calculer la longueur du côté opposé $${A}${C}$ en cm.**`, answer: String(side), hint1: `La tangente est le quotient « opposé sur adjacent » : $\\tan(\\widehat{${B}}) = \\frac{${A}${C}}{${A}${B}}$. Remplace la tangente par sa valeur.`, solution: calcul,
+fautes: this._h3b_fautes(side, [[side / 2, TAN], [side * 2, TAN]])
+});
+return Object.assign(base, {
+statement: `${debut}**Calculer l'aire du triangle $${A}${B}${C}$, en $\\text{cm}^2$.**`, answer: String(side * side / 2),
+hint1: `Il manque la longueur $${A}${C}$ : écris $\\tan(\\widehat{${B}}) = \\frac{${A}${C}}{${A}${B}}$ pour la trouver.`,
+solution: `${calcul}\nLes côtés $[${A}${B}]$ et $[${A}${C}]$ sont perpendiculaires. L'aire vaut $${side} \\times ${side} \\div 2 = ${f(side * side / 2)}$, en $\\text{cm}^2$.`,
+fautes: this._h3b_fautes(side * side / 2, [[side * side, 'C\'est l\'aire d\'un carré. Le triangle n\'en occupe qu\'une partie.'], [side, `C'est la longueur de $[${A}${B}]$. On demande une aire.`], [2 * side, 'As-tu additionné les deux côtés de l\'angle droit ? On demande une aire.'], [side / 2, 'Une aire se calcule avec deux longueurs : la base et la hauteur.']])
+});
+}
+if (cas === 'yeux') {
+const qui = this.randChoice(['Lina', 'Hugo', 'Inès', 'Malo', 'Awa']), e = this.randChoice([1.4, 1.5, 1.6, 1.7]), [objet, un, lo, hi] = this.randChoice([['cet arbre', 'un arbre vertical', 6, 25], ['cette tour', 'une tour verticale', 15, 60], ['ce lampadaire', 'un lampadaire vertical', 4, 10], ['ce phare', 'un phare vertical', 15, 45]]), d = this.randInt(lo, hi), h = +(d + e).toFixed(1);
+return Object.assign(base, {
+statement: `${qui} se tient à $${d}\\text{ m}$ du pied d'${un}. Ses yeux sont à $${f(e)}\\text{ m}$ du sol. Le sommet se voit sous un angle de $45^\\circ$ au-dessus de l'horizontale.${RAPPEL}**Quelle est la hauteur de ${objet}, en m ?**`, answer: String(h),
+hint1: 'Fais un schéma. Le triangle rectangle part des yeux, pas du sol : son côté horizontal est la distance donnée.',
+solution: `Dans le triangle rectangle qui part des yeux, le côté adjacent à l'angle mesure $${d}\\text{ m}$. Le côté opposé $x$ vérifie :\n$$\\tan(45^\\circ) = \\frac{x}{${d}} = 1$$\nDonc $x = ${d}$. Il reste à ajouter la hauteur des yeux : $${d} + ${f(e)} = ${f(h)}$. La hauteur est $${f(h)}\\text{ m}$.`,
+fautes: this._h3b_fautes(h, [[d, 'C\'est la hauteur au-dessus des yeux. Le triangle ne part pas du sol.'], [+(d - e).toFixed(1), 'As-tu retiré la hauteur des yeux ? Place les yeux, le sol et le sommet sur un schéma.'], [+(d / 2 + e).toFixed(2), 'La tangente ne vaut pas $0{,}5$. Relis le rappel de l\'énoncé.'], [+(2 * d + e).toFixed(1), 'La tangente ne vaut pas $2$. Relis le rappel de l\'énoncé.']])
+});
+}
+const h = this.randInt(6, 20), s = this.randInt(Math.ceil(0.45 * h), h - 1, h % 2 ? [] : [h / 2]),
+[objet, du] = this.randChoice([['un poteau vertical', 'du poteau'], ['un mât vertical', 'du mât'], ['un arbre vertical', 'de l\'arbre']]);
+return Object.assign(base, {
+statement: `Sur un sol horizontal, l'ombre d'${objet} de $${h}\\text{ m}$ de haut mesure $${s}\\text{ m}$ à midi. Plus tard, les rayons du Soleil font un angle de $45^\\circ$ avec le sol.${RAPPEL}**De combien de mètres l'ombre ${du} s'est-elle allongée ?**`, answer: String(h - s),
+hint1: 'Fais un schéma au moment où l\'angle mesure $45^\\circ$ : la hauteur est le côté opposé, l\'ombre est le côté adjacent.',
+solution: `La hauteur est le côté opposé à l'angle, l'ombre $x$ est le côté adjacent :\n$$\\tan(45^\\circ) = \\frac{${h}}{x} = 1$$\nDonc la nouvelle ombre mesure $${h}\\text{ m}$. Et $${h} - ${s} = ${h - s}$ : l'ombre s'est allongée de $${h - s}\\text{ m}$.`,
+fautes: this._h3b_fautes(h - s, [[h, 'C\'est la nouvelle longueur de l\'ombre. On demande de combien elle s\'est allongée.'], [s, 'C\'est la longueur de l\'ombre à midi. Compare-la à la nouvelle longueur.'], [h + s, 'As-tu additionné les deux longueurs ? On demande ce que l\'ombre a gagné.']])
+});
 } else {
-const adj = this.randInt(3, 10);
+const adj = this.randInt(3, 32);
 const hyp = adj * 2;
 const figSvg = this.renderTrigFigure({
 vertices: ['A', 'B', 'C'],
@@ -2606,6 +2707,50 @@ s += `<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="3" fill="#0f172a"/><text x="${X(p
 }
 return s + '</svg>';
 },
+_h4_cfg4G1() {
+const TH = '**Théorème de Pythagore** : si un triangle est rectangle, alors le carré de la longueur de l\'hypoténuse est égal à la somme des carrés des longueurs des deux autres côtés.';
+const REC = '**Réciproque** : si le carré du plus grand côté est égal à la somme des carrés des deux autres côtés, alors le triangle est rectangle (l\'angle droit est opposé au plus grand côté).';
+const CONTRAP = `${REC} **Pour aller plus loin** (contraposée) : s'il n'y a pas égalité, le triangle n'est pas rectangle.`;
+const HYP = 'Dans un triangle rectangle, l\'hypoténuse est le côté opposé à l\'angle droit ; c\'est le plus long des trois côtés.';
+return {
+bw: [2, 1, 2, 2],
+h2: TH,
+patch: [
+[/Égalité de Pythagore/, { h1: 'Commence par repérer l\'angle droit sur la figure : le côté qui lui fait face joue un rôle particulier dans l\'égalité.', h2: `${HYP} ${TH}` }],
+[/Identifier l'hypoténuse/, { h1: 'Place ton doigt sur le sommet de l\'angle droit : l\'hypoténuse est le seul côté qui ne passe pas par ce sommet.', h2: HYP }],
+[/Sommet de l'angle droit/, { h1: 'Dans l\'égalité, un côté est seul dans un membre : c\'est l\'hypoténuse. Cherche ensuite le sommet commun aux deux autres côtés.', h2: `${TH} L'angle droit est le sommet opposé à l'hypoténuse.` }],
+[/Calcul de l'hypoténuse/, { h1: 'Écris l\'égalité de Pythagore en commençant par l\'hypoténuse, remplace les longueurs connues, puis termine par une racine carrée.', h2: TH }],
+[/Calcul d'un côté de l'angle droit/, { h1: 'L\'inconnue est un côté de l\'angle droit : après avoir écrit l\'égalité de Pythagore, isole son carré par une soustraction.', h2: `${TH} Si $a^2 = c^2 - b^2$ avec $a > 0$, alors $a = \\sqrt{c^2 - b^2}$.` }],
+[/Réciproque du théorème/, { h1: 'Repère le plus long côté, calcule séparément son carré et la somme des carrés des deux autres côtés, puis compare.', h2: REC }],
+[/contraposée du théorème/i, { h1: 'Calcule d\'une part le carré du plus long côté, d\'autre part la somme des carrés des deux autres côtés : les deux résultats sont-ils égaux ?', h2: CONTRAP }],
+[/Hauteur atteinte par une échelle/, { h1: 'Le mur et le sol sont perpendiculaires : l\'échelle est l\'hypoténuse du triangle rectangle et la hauteur cherchée est un côté de l\'angle droit.', h2: `${TH} Pour un côté de l'angle droit, on soustrait : $h^2 = L^2 - d^2$.` }],
+[/Longueur de l'échelle/, { h1: 'Le mur et le sol sont perpendiculaires : l\'échelle est l\'hypoténuse du triangle rectangle formé avec le mur et le sol.', h2: `${TH} Ici $L^2 = d^2 + h^2$.` }]
+]
+};
+},
+_h4_cfg4G2() {
+const CERC = '**Propriété** : si un triangle est rectangle, alors le centre de son cercle circonscrit est le milieu de l\'hypoténuse ; l\'hypoténuse est un diamètre et le rayon en est la moitié.';
+const MED = '**Propriété** : dans un triangle rectangle, la médiane issue du sommet de l\'angle droit mesure la moitié de l\'hypoténuse. **Réciproque** : si, dans un triangle, la médiane issue d\'un sommet mesure la moitié du côté opposé, alors le triangle est rectangle en ce sommet.';
+const MIL = '**Théorème de la droite des milieux** : dans un triangle, le segment qui joint les milieux de deux côtés est parallèle au troisième côté et mesure la moitié de sa longueur.';
+const INSC = '**Propriété** : si un triangle est inscrit dans un cercle et a pour côté un diamètre de ce cercle, alors il est rectangle et le diamètre est son hypoténuse.';
+return {
+bw: [3, 3, 2, 2],
+h2: CERC,
+patch: [
+[/Rayon du cercle circonscrit/, { h1: 'Quel segment du triangle rectangle est un diamètre du cercle circonscrit ? Le rayon s\'en déduit.', h2: CERC }],
+[/hypoténuse via le cercle/, { h1: 'L\'hypoténuse est un diamètre du cercle circonscrit : compare un diamètre et un rayon.', h2: CERC }],
+[/Position du centre/, { h1: 'Le centre d\'un cercle est le milieu de chacun de ses diamètres. Quel côté du triangle rectangle est un diamètre ?', h2: 'Propriété : l\'hypoténuse d\'un triangle rectangle est un diamètre de son cercle circonscrit.' }],
+[/Médiane issue de l'angle droit/, { h1: 'La médiane cherchée relie le sommet de l\'angle droit au milieu de l\'hypoténuse : ce milieu est aussi le centre du cercle circonscrit.', h2: MED }],
+[/Réciproque de la médiane/, { h1: 'Compare la longueur de la médiane avec celle du côté opposé au sommet d\'où elle part.', h2: MED }],
+[/Distance du centre/, { h1: 'Le point $O$ est le centre du cercle circonscrit : il est à la même distance des trois sommets.', h2: CERC }],
+[/Théorème de la droite des milieux/, { h1: '$[IJ]$ relie les milieux de deux côtés : il est associé au troisième côté du triangle.', h2: MIL }],
+[/troisième côté via les milieux/, { h1: 'On connaît le segment qui joint deux milieux ; le troisième côté est dans le rapport inverse.', h2: MIL }],
+[/Périmètre et droite des milieux/, { h1: 'Applique le théorème de la droite des milieux à chacun des trois côtés du petit triangle, puis additionne.', h2: MIL }],
+[/demi-cercle/, { h1: 'Repère le côté qui est un diamètre du cercle : l\'angle droit est au sommet qui n\'appartient pas à ce côté.', h2: INSC }],
+[/Angles d'un triangle inscrit/, { h1: 'Commence par démontrer que le triangle est rectangle, puis utilise la somme des angles d\'un triangle.', h2: `${INSC} Dans un triangle rectangle, les deux angles aigus sont complémentaires (leur somme vaut $90^\\circ$).` }]
+]
+};
+},
 _h4_base4G1(tier = 1, mastery = 0) {
 const t = this.resolveTier(tier);
 if (t === 1) {
@@ -2677,26 +2822,22 @@ hint1: `L'hypoténuse est le plus grand côté d'un triangle rectangle, situé e
 solution: `Le côté opposé à l'angle droit $${tri.right}$ est l'hypoténuse : **${tri.hyp}**.`
 };
 } else {
-const cases = [
-{ expr: "AB^2 = AC^2 + BC^2", vertex: "C", tri: "ABC" },
-{ expr: "EF^2 = EG^2 + FG^2", vertex: "G", tri: "EFG" },
-{ expr: "RT^2 = RS^2 + ST^2", vertex: "S", tri: "RST" },
-{ expr: "KM^2 = KL^2 + LM^2", vertex: "L", tri: "KLM" }, { expr: "BC^2 = AB^2 + AC^2", vertex: "A", tri: "ABC" }, { expr: "AC^2 = AB^2 + BC^2", vertex: "B", tri: "ABC" }, { expr: "FG^2 = EF^2 + EG^2", vertex: "E", tri: "EFG" }, { expr: "EG^2 = EF^2 + FG^2", vertex: "F", tri: "EFG" }, { expr: "RS^2 = RT^2 + ST^2", vertex: "T", tri: "RST" }, { expr: "ST^2 = RS^2 + RT^2", vertex: "R", tri: "RST" }, { expr: "KL^2 = KM^2 + LM^2", vertex: "M", tri: "KLM" }, { expr: "LM^2 = KL^2 + KM^2", vertex: "K", tri: "KLM" }
-];
-const c = this.randChoice(cases);
-const letters = c.tri.split('');
-const opts = this.shuffle(letters);
+const tri = this.randChoice(['EFG', 'RST', 'KLM', 'MNP', 'PQR', 'UVW', 'IJK', 'HKL', 'FGH', 'STU']), S = this.randChoice([...tri]), [P, Q2] = this.shuffle([...tri].filter((x) => x !== S));
+const cote = (x, y) => [x, y].sort().join(''), H = cote(P, Q2), c1 = cote(S, P), c2 = cote(S, Q2), forme = this.randInt(0, 2), opts = this.shuffle([...tri]);
 return {
 chapterId: '4G1',
 tier: 1,
 title: "Sommet de l'angle droit à partir de l'égalité",
-statement: `Dans un triangle $${c.tri}$, on a l'égalité : $$${c.expr}$$\n**En quel sommet ce triangle est-il rectangle ?**`,
-type: "mcq",
+statement: `Dans un triangle $${tri}$, on a l'égalité : $$${forme === 0 ? `${H}^2 = ${c1}^2 + ${c2}^2` : forme === 1 ? `${c1}^2 + ${c2}^2 = ${H}^2` : `${c1}^2 = ${H}^2 - ${c2}^2`}$$\n**En quel sommet ce triangle est-il rectangle ?**`,
+type: 'mcq',
 options: opts,
-answer: c.vertex,
-correctIndex: opts.indexOf(c.vertex),
-hint1: "L'hypoténuse est le côté isolé à gauche de l'égalité. L'angle droit est le sommet commun aux deux autres côtés.",
-solution: `L'égalité montre que le triangle est rectangle en **${c.vertex}**.`
+answer: S,
+correctIndex: opts.indexOf(S),
+hint1: 'Cherche d\'abord l\'hypoténuse : son carré est égal à la somme des carrés des deux autres côtés.',
+hint2: 'L\'angle droit est en face de l\'hypoténuse : son sommet est le point commun aux deux autres côtés.',
+solution: `${forme === 2 ? `L'égalité s'écrit aussi $${H}^2 = ${c1}^2 + ${c2}^2$.\n` : ''}D'après la réciproque du théorème de Pythagore, le triangle est rectangle et son hypoténuse est $[${H}]$.\nL'angle droit est en face de $[${H}]$ : le triangle est rectangle en **${S}**.`,
+fautes: [P, Q2].map((x) => ({ a: x, m: 'Ce point est une extrémité de l\'hypoténuse, le côté dont le carré est la somme des deux autres. L\'angle droit est en face.' })),
+_v: { k: '4G1.sommet' }
 };
 }
 } else if (t === 2) {
@@ -2864,57 +3005,40 @@ solution: `Dans le triangle $${n.tri}$, le plus long côté est $[${n.hyp}]$ :\n
 };
 }
 } else {
-const ladders = [
-{ d: 6, h: 8, l: 10 },
-{ d: 9, h: 12, l: 15 },
-{ d: 5, h: 12, l: 13 },
-{ d: 8, h: 15, l: 17 },
-{ d: 12, h: 16, l: 20 },
-{ d: 3, h: 4, l: 5 },
-{ d: 15, h: 20, l: 25 },
-{ d: 7, h: 24, l: 25 },
-{ d: 10, h: 24, l: 26 }
-];
-const lad = this.randChoice(ladders);
-const dSol = lad.d;
-const hMur = lad.h;
-const lEchelle = lad.l;
-const isFindingHypotenuse = Math.random() < 0.5;
-if (!isFindingHypotenuse) {
-const figSvg = this.buildLadderSvg({
-L: lEchelle,
-d: dSol,
-h: '?',
-unknown: 'h'
-});
+const [dSol, hMur, lEchelle] = this.randChoice([[0.7, 2.4, 2.5], [1.4, 4.8, 5], [2.1, 7.2, 7.5], [2.8, 9.6, 10], [1.5, 3.6, 3.9], [2, 4.8, 5.2], [2.5, 6, 6.5], [1, 2.4, 2.6], [1.6, 3, 3.4], [2.4, 4.5, 5.1], [0.9, 4, 4.1], [1.8, 8, 8.2], [1.2, 3.5, 3.7], [2.4, 7, 7.4], [1.1, 6, 6.1], [7, 24, 25], [5, 12, 13], [6, 17.5, 18.5], [3.5, 12, 12.5], [8, 15, 17]]);
+const f = (x) => this.formatDecimal(x), ft = (x) => this.formatDecimal(x, { text: true }), net = (x) => this.roundNum(x, 6), car = (x) => f(net(x * x)), pompiers = lEchelle > 10, plus = Math.random() < 0.45;
+const DROIT = 'Le mur et le sol sont perpendiculaires : l\'échelle est l\'hypoténuse du triangle rectangle formé.';
+if (Math.random() < 0.5) {
+const e = this.randChoice([0.3, 0.4, 0.5, 0.6, 0.8, 1.2].filter((x) => net(hMur + x) !== lEchelle)), H = net(hMur + e), ans = plus ? e : hMur, naif = net(lEchelle - dSol), racine = Math.sqrt(lEchelle * lEchelle + dSol * dSol);
 return {
 chapterId: '4G1',
 tier: 4,
 title: "Défi : Hauteur atteinte par une échelle (Pythagore)",
-statement: `${figSvg}${lEchelle > 10 ? 'Une grande échelle de pompiers' : 'Une échelle'} de longueur $L = ${lEchelle}\\text{ m}$ est posée contre un mur vertical. Le pied de l'échelle est situé à une distance $d = ${dSol}\\text{ m}$ de la base du mur.\n\n**À quelle hauteur $h$ sur le mur le sommet de l'échelle parvient-il (en mètres) ?**`,
-type: "exact",
-answer: String(hMur),
-hint1: "Le mur vertical et le sol horizontal forment un angle droit. L'échelle correspond à l'hypoténuse.",
-hint2: `D'après le théorème de Pythagore : $L^2 = d^2 + h^2 \\implies h^2 = L^2 - d^2 = ${lEchelle}^2 - ${dSol}^2$.`,
-solution: `Dans le triangle rectangle formé par le mur vertical, le sol horizontal et l'échelle (hypoténuse) :\n$$L^2 = d^2 + h^2 \\implies h^2 = L^2 - d^2$$\n$$h^2 = ${lEchelle}^2 - ${dSol}^2 = ${lEchelle*lEchelle} - ${dSol*dSol} = ${hMur*hMur}$$\nComme une hauteur est positive ($h > 0$) :\n$$h = \\sqrt{${hMur*hMur}} = ${hMur}\\text{ m}$$`
+statement: `${this.buildLadderSvg({ L: ft(lEchelle), d: ft(dSol), h: '?', unknown: 'h' })}${pompiers ? 'Une grande échelle de pompiers' : 'Une échelle'} de longueur $L = ${f(lEchelle)}\\text{ m}$ est posée contre un mur vertical. Le pied de l'échelle est à une distance $d = ${f(dSol)}\\text{ m}$ de la base du mur. La figure n'est pas en vraie grandeur.\n\n${plus ? `On note $h$ la hauteur à laquelle l'échelle touche le mur. Le bord d'une fenêtre se trouve à $${f(H)}\\text{ m}$ du sol, au-dessus de l'échelle.\n**Quelle distance, en mètres, sépare le haut de l'échelle du bord de la fenêtre ?**` : '**À quelle hauteur $h$, en mètres, le haut de l\'échelle touche-t-il le mur ?**'}`,
+type: 'exact',
+answer: String(ans),
+hint1: plus ? `${DROIT} Cherche d'abord la hauteur atteinte.` : `${DROIT} Quel côté cherches-tu ?`,
+hint2: `D'après le théorème de Pythagore, $L^2 = d^2 + h^2$, donc $h^2 = ${f(lEchelle)}^2 - ${f(dSol)}^2$.`,
+solution: `Dans le triangle rectangle formé par le mur, le sol et l'échelle (hypoténuse) :\n$$L^2 = d^2 + h^2$$\nDonc :\n$$h^2 = ${f(lEchelle)}^2 - ${f(dSol)}^2 = ${car(lEchelle)} - ${car(dSol)} = ${car(hMur)}$$\nUne hauteur est positive : $h = \\sqrt{${car(hMur)}} = ${f(hMur)}\\text{ m}$.${plus ? `\n**Distance jusqu'à la fenêtre.** $${f(H)} - ${f(hMur)} = ${f(e)}$, soit $${f(e)}$ m.` : ''}`,
+fautes: [...(plus ? [{ a: hMur, m: 'C\'est la hauteur atteinte par l\'échelle. Il reste à la comparer à la hauteur de la fenêtre.' }, { a: net(Math.abs(H - lEchelle)), m: 'Tu as comparé la fenêtre à la longueur de l\'échelle. L\'échelle est penchée : calcule d\'abord la hauteur qu\'elle atteint.' }] : [{ a: naif, m: 'Tu as soustrait les longueurs. Dans le théorème de Pythagore, ce sont les carrés des longueurs qu\'on soustrait.' }]),
+{ a: net(hMur * hMur), m: 'C\'est le carré de la hauteur. Il reste à prendre la racine carrée.' }, { a: [String(this.roundNum(racine, 1)), String(this.roundNum(racine, 2))], m: 'Tu as ajouté les carrés. L\'échelle est déjà le plus long côté du triangle rectangle : son carré est la somme des deux autres.' }].filter((x) => x.a !== ans && ![].concat(x.a).includes(String(ans))),
+_v: { k: '4G1.echelle', f: plus ? 'reste' : 'h' }
 };
 } else {
-const figSvg = this.buildLadderSvg({
-L: '?',
-d: dSol,
-h: hMur,
-unknown: 'L'
-});
+const sup = plus && !pompiers && hMur >= 2.4, ans = sup ? net(lEchelle + 1) : lEchelle, somme = net(dSol + hMur);
 return {
 chapterId: '4G1',
 tier: 4,
 title: "Défi : Longueur de l'échelle nécessaire (Calcul de l'hypoténuse)",
-statement: `${figSvg}Pour atteindre une hauteur $h = ${hMur}\\text{ m}$ sur un mur vertical, ${lEchelle > 10 ? 'des pompiers placent le pied de leur échelle' : "on place le pied d'une échelle"} à une distance $d = ${dSol}\\text{ m}$ de la base du mur.\n\n**Quelle doit être la longueur $L$ de l'échelle pour atteindre cette hauteur (en mètres) ?**`,
-type: "exact",
-answer: String(lEchelle),
-hint1: "Le mur vertical et le sol horizontal forment un angle droit. L'échelle correspond à l'hypoténuse.",
-hint2: `D'après le théorème de Pythagore : $L^2 = d^2 + h^2 = ${dSol}^2 + ${hMur}^2$.`,
-solution: `Dans le triangle rectangle formé par le mur vertical, le sol horizontal et l'échelle (qui joue le rôle de l'hypoténuse) :\n$$L^2 = d^2 + h^2$$\n$$L^2 = ${dSol}^2 + ${hMur}^2 = ${dSol*dSol} + ${hMur*hMur} = ${lEchelle*lEchelle}$$\nComme une longueur est positive ($L > 0$) :\n$$L = \\sqrt{${lEchelle*lEchelle}} = ${lEchelle}\\text{ m}$$`
+statement: `${this.buildLadderSvg({ L: '?', d: ft(dSol), h: ft(hMur), unknown: 'L' })}${sup ? `Pour monter sur un toit plat, on appuie une échelle sur le bord du toit, à une hauteur $h = ${f(hMur)}\\text{ m}$. Le pied de l'échelle est à $d = ${f(dSol)}\\text{ m}$ du mur. Par sécurité, l'échelle doit dépasser le bord du toit de $1$ m, mesuré le long de l'échelle. Sur la figure, qui n'est pas en vraie grandeur, $L$ est la longueur entre le sol et le bord du toit.\n**Quelle doit être la longueur totale de l'échelle, en mètres ?**` : `Pour atteindre une hauteur $h = ${f(hMur)}\\text{ m}$ sur un mur vertical, ${pompiers ? 'des pompiers placent le pied de leur échelle' : 'on place le pied d\'une échelle'} à une distance $d = ${f(dSol)}\\text{ m}$ de la base du mur. La figure n'est pas en vraie grandeur.\n\n**Quelle doit être la longueur $L$ de l'échelle, en mètres ?**`}`,
+type: 'exact',
+answer: String(ans),
+hint1: sup ? `${DROIT} Calcule d'abord la longueur $L$ entre le sol et le bord du toit.` : `${DROIT} Quelle égalité peux-tu écrire ?`,
+hint2: `D'après le théorème de Pythagore : $L^2 = d^2 + h^2 = ${f(dSol)}^2 + ${f(hMur)}^2$.`,
+solution: `Dans le triangle rectangle formé par le mur, le sol et l'échelle (hypoténuse) :\n$$L^2 = d^2 + h^2$$\n$$L^2 = ${f(dSol)}^2 + ${f(hMur)}^2 = ${car(dSol)} + ${car(hMur)} = ${car(lEchelle)}$$\nUne longueur est positive : $L = \\sqrt{${car(lEchelle)}} = ${f(lEchelle)}\\text{ m}$.${sup ? `\n**Longueur totale.** $${f(lEchelle)} + 1 = ${f(ans)}$, soit $${f(ans)}$ m.` : ''}`,
+fautes: [...(sup ? [{ a: lEchelle, m: 'C\'est la longueur entre le sol et le bord du toit. Relis ce que demande la règle de sécurité.' }, { a: net(somme + 1), m: 'Tu as additionné les longueurs. Dans le théorème de Pythagore, ce sont les carrés des longueurs qu\'on additionne.' }] : []),
+{ a: somme, m: 'Tu as additionné les longueurs. Dans le théorème de Pythagore, ce sont les carrés des longueurs qu\'on additionne.' }, { a: net(lEchelle * lEchelle), m: 'C\'est le carré de la longueur. Il reste à prendre la racine carrée.' }].filter((x, i, l) => x.a !== ans && l.findIndex((y) => y.a === x.a) === i),
+_v: { k: '4G1.echelle', f: sup ? 'total' : 'L' }
 };
 }
 }
@@ -3054,17 +3178,21 @@ _v: { k: '4G1.equerre', a, b }
 });
 },
 () => {
-const [[a, b, c], [, e, f]] = this.randChoice([[[3, 4, 5], [5, 12, 13]], [[6, 8, 10], [10, 24, 26]], [[9, 12, 15], [15, 20, 25]], [[9, 12, 15], [15, 36, 39]], [[12, 16, 20], [20, 21, 29]], [[8, 6, 10], [10, 24, 26]], [[4, 3, 5], [5, 12, 13]], [[12, 9, 15], [15, 8, 17]], [[15, 20, 25], [25, 60, 65]], [[7, 24, 25], [25, 60, 65]], [[16, 12, 20], [20, 15, 25]], [[18, 24, 30], [30, 16, 34]], [[24, 18, 30], [30, 40, 50]], [[12, 16, 20], [20, 48, 52]]]);
+const SUITE = { 5: [[12, 13]], 10: [[24, 26]], 15: [[20, 25], [8, 17], [36, 39]], 20: [[15, 25], [21, 29], [48, 52]], 25: [[60, 65]], 30: [[16, 34], [40, 50]], 39: [[52, 65], [80, 89]], 40: [[9, 41], [30, 50], [42, 58]] };
+const [u, v, c] = this.randChoice([[3, 4, 5], [6, 8, 10], [9, 12, 15], [9, 12, 15], [12, 16, 20], [12, 16, 20], [15, 20, 25], [7, 24, 25], [18, 24, 30], [18, 24, 30], [15, 36, 39], [24, 32, 40], [24, 32, 40]]), [a, b] = this.shuffle([u, v]), [e, f] = this.randChoice(SUITE[c]);
+const tour = Math.random() < 0.4, ans = tour ? a + b + e + f : f;
 const B = { n: 'B', x: 1, y: 0.6 }, A = { n: 'A', x: 1, y: 4.2 }, Cc = { n: 'C', x: 5.2, y: 0.6 }, D = { n: 'D', x: 9.2, y: 4.6 };
 const svg = this._h4_svgTri([A, B, Cc], [D], [[A, D], [Cc, D]]);
 return Q({
 title: 'Défi : deux triangles rectangles accolés',
-statement: `${svg}Le triangle $ABC$ est rectangle en $B$ avec $AB = ${a}$ cm et $BC = ${b}$ cm.\nLe triangle $ACD$ est rectangle en $C$ avec $CD = ${e}$ cm.\n**Calculer la longueur $AD$ (en cm).**`,
-answer: String(f),
-hint1: 'Le segment $[AC]$ est commun aux deux triangles : calcule d\'abord $AC$ dans le premier triangle, puis utilise-le dans le second.',
+statement: `${svg}Le triangle $ABC$ est rectangle en $B$ avec $AB = ${a}$ cm et $BC = ${b}$ cm.\nLe triangle $ACD$ est rectangle en $C$ avec $CD = ${e}$ cm. La figure n'est pas en vraie grandeur.\n**Calculer ${tour ? 'le périmètre du quadrilatère $ABCD$' : 'la longueur $AD$'} (en cm).**`,
+answer: String(ans),
+hint1: tour ? 'Quel côté du quadrilatère manque ? Il est dans un triangle rectangle dont on ne connaît qu\'un seul côté : commence par l\'autre triangle.' : 'Le segment $[AC]$ est commun aux deux triangles : calcule d\'abord $AC$ dans le premier triangle, puis utilise-le dans le second.',
 hint2: `${TH(null)} Dans $ACD$ rectangle en $C$, l'hypoténuse est $[AD]$.`,
-solution: `**Étape 1 (triangle $ABC$ rectangle en $B$).** $AC^2 = AB^2 + BC^2 = ${a * a} + ${b * b} = ${c * c}$, donc $AC = ${c}$ cm.\n**Étape 2 (triangle $ACD$ rectangle en $C$).** $AD^2 = AC^2 + CD^2 = ${c * c} + ${e * e} = ${f * f}$.\n**Étape 3.** $AD = \\sqrt{${f * f}} = ${f}$.\n**Conclusion :** $AD = ${f}$ cm.`,
-_v: { k: '4G1.deuxTri', a, b, e }
+solution: `**Étape 1 (triangle $ABC$ rectangle en $B$).** $AC^2 = AB^2 + BC^2 = ${a * a} + ${b * b} = ${c * c}$, donc $AC = ${c}$ cm.\n**Étape 2 (triangle $ACD$ rectangle en $C$).** $AD^2 = AC^2 + CD^2 = ${c * c} + ${e * e} = ${f * f}$, donc $AD = \\sqrt{${f * f}} = ${f}$ cm.\n${tour ? `**Étape 3 (périmètre).** $AB + BC + CD + DA = ${a} + ${b} + ${e} + ${f} = ${ans}$.\n**Conclusion :** le périmètre de $ABCD$ est $${ans}$ cm.` : `**Conclusion :** $AD = ${f}$ cm.`}`,
+fautes: [{ a: c, m: 'C\'est la longueur $AC$. Elle sert maintenant dans le triangle $ACD$.' }, ...(tour ? [{ a: f, m: 'C\'est la longueur $AD$. Il reste à calculer le périmètre du quadrilatère.' }, { a: ans + c, m: 'Tu as compté aussi $[AC]$. C\'est une diagonale : elle est à l\'intérieur du quadrilatère, pas sur son contour.' }, { a: a + b + e, m: 'Tu as ajouté les trois longueurs données. Un quadrilatère a quatre côtés : lequel manque ?' }]
+: [{ a: c + e, m: 'Tu as ajouté $AC$ et $CD$. Dans le triangle $ACD$, rectangle en $C$, ce sont les carrés qui s\'ajoutent.' }, { a: f * f, m: 'C\'est le carré de $AD$. Il reste à prendre la racine carrée.' }, { a: a + b + e, m: 'Tu as ajouté les longueurs des trois côtés donnés. Calcule d\'abord $AC$ avec le théorème de Pythagore.' }])].filter((x, i, l) => x.a !== ans && l.findIndex((y) => y.a === x.a) === i),
+_v: { k: '4G1.deuxTri' }
 });
 },
 () => {
@@ -3080,16 +3208,23 @@ _v: { k: '4G1.losange', a, b }
 });
 },
 () => {
-const [L, H] = this.randChoice([[80, 45], [100, 56], [70, 40], [120, 68], [60, 34], [90, 51], [48, 27], [53, 30], [66, 37], [110, 62], [140, 79], [36, 24]]);
-const s = L * L + H * H, v = Math.round(Math.sqrt(s));
+let quoi, L, H, s, x;
+const inv = Math.random() < 0.4;
+do {
+const [o, lo, hi, p, r] = this.randChoice([['un téléviseur', 70, 165, 16, 9], ['un ordinateur portable', 29, 38, 16, 10], ['un ordinateur de bureau', 47, 70, 16, 9], ['une tablette', 20, 28, 4, 3], ['une salle de réunion', 180, 260, 16, 9]]);
+quoi = o; L = this.randInt(lo, hi); H = Math.round(L * r / p); if (inv) H = Math.round(Math.hypot(L, H)); s = inv ? H * H - L * L : L * L + H * H; x = Math.sqrt(s);
+} while (Number.isInteger(x) || Math.abs(x - Math.floor(x) - 0.5) < 0.1);
+const v = Math.round(x), petit = Math.round(Math.sqrt(H * H + L * L));
 return Q({
 title: 'Défi : diagonale d\'un écran',
-statement: `La taille d'un écran se mesure par la longueur de sa diagonale. Un écran rectangulaire mesure $${L}$ cm de large et $${H}$ cm de haut.\n**Quelle est la longueur de sa diagonale, arrondie au centimètre ?**`,
+statement: inv ? `L'écran rectangulaire d'${quoi} mesure $${L}$ cm de large. Sa diagonale mesure $${H}$ cm.\n**Quelle est la hauteur de cet écran, arrondie au centimètre ?**`
+: `La taille d'un écran se mesure par la longueur de sa diagonale. L'écran rectangulaire d'${quoi} mesure $${L}$ cm de large et $${H}$ cm de haut.\n**Quelle est la longueur de sa diagonale, arrondie au centimètre ?**`,
 answer: String(v),
 hint1: 'Fais un schéma : la largeur, la hauteur et la diagonale forment un triangle rectangle. Quelle est son hypoténuse ?',
 hint2: `${TH(null)} Arrondir à l'unité : on regarde le chiffre des dixièmes.`,
-solution: `**Étape 1.** La largeur et la hauteur sont perpendiculaires : la diagonale est l'hypoténuse d'un triangle rectangle.\n**Étape 2.** $d^2 = ${L}^2 + ${H}^2 = ${L * L} + ${H * H} = ${s}$.\n**Étape 3.** $d = \\sqrt{${s}} \\approx ${v}$.\n**Conclusion :** la diagonale mesure environ $${v}$ cm.`,
-_v: { k: '4G1.ecran', L, H }
+solution: `**Étape 1.** La largeur et la hauteur sont perpendiculaires : la diagonale est l'hypoténuse d'un triangle rectangle.\n${inv ? `**Étape 2.** On note $h$ la hauteur : $${H}^2 = ${L}^2 + h^2$, donc $h^2 = ${H * H} - ${L * L} = ${s}$.\n**Étape 3.** $h = \\sqrt{${s}} \\approx ${v}$.\n**Conclusion :** l'écran a une hauteur d'environ $${v}$ cm.` : `**Étape 2.** $d^2 = ${L}^2 + ${H}^2 = ${L * L} + ${H * H} = ${s}$.\n**Étape 3.** $d = \\sqrt{${s}} \\approx ${v}$.\n**Conclusion :** la diagonale mesure environ $${v}$ cm.`}`,
+fautes: [{ a: inv ? H - L : L + H, m: `Tu as ${inv ? 'soustrait' : 'additionné'} les longueurs. Dans le théorème de Pythagore, on utilise les carrés des longueurs.` }, { a: s, m: 'C\'est un carré. Il reste à prendre la racine carrée, puis à arrondir.' }, ...(inv ? [{ a: petit, m: 'Tu as ajouté les carrés. La diagonale est déjà le plus long côté du triangle rectangle : la hauteur est plus courte.' }] : []), { a: x > v ? v + 1 : v - 1, m: 'Regarde le chiffre des dixièmes affiché par la calculatrice : de quel entier le résultat est-il le plus proche ?' }].filter((y) => y.a !== v),
+_v: { k: '4G1.ecran' }
 });
 }
 ]
@@ -3194,57 +3329,69 @@ solution: `La moitié de $${E}$ est $${bc} \\div 2 = ${m}$ cm.\n` + (oui
 : `La médiane $[${D}M]$ mesure $${am}$ cm. Si le triangle était rectangle en $${D}$, elle mesurerait la moitié de l'hypoténuse $[${E}]$, soit $${m}$ cm. Le triangle $ABC$ n'est donc pas rectangle en $${D}$.`)
 };
 } else {
-const r = this.randInt(4, 12);
-return {
-chapterId: '4G2',
-tier: 2,
+const tri = this.randChoice(['ABC', 'DEF', 'KLM', 'RST', 'EFG', 'MNP']), S = this.randChoice([...tri]), [P, R] = [...tri].filter((x) => x !== S), forme = this.randInt(0, 2), fd = (x) => this.formatDecimal(x);
+const hyp = this.randInt(7, 30), cote = this.randInt(Math.ceil(hyp / 3), hyp - 2, [hyp / 2]), r = hyp / 2, ans = forme === 0 ? r : forme === 1 ? hyp : hyp + cote;
+return this._h4_Q('4G2', 2, {
 title: "Distance du centre du cercle aux sommets (4ème)",
-statement: `Dans un triangle $ABC$ rectangle en $A$, l'hypoténuse mesure $BC = ${r * 2}\\text{ cm}$ et $O$ est le milieu de $[BC]$.\n**Quelle est la distance $OA$ en cm ?**`,
-type: "exact",
-answer: String(r),
-hint1: "$O$ est le centre du cercle circonscrit, donc $OA = OB = OC = R$.",
-solution: `$$OA = \\frac{BC}{2} = \\frac{${r * 2}}{2} = ${r}\\text{ cm}$$`
-};
+statement: `Le triangle $${tri}$ est rectangle en $${S}$ et $O$ est le milieu de $[${P}${R}]$. ${forme === 0 ? `L'hypoténuse mesure $${hyp}$ cm.\n**Quelle est la longueur $O${S}$, en cm ?**` : forme === 1 ? `La longueur $O${S}$ est égale à $${fd(r)}$ cm.\n**Quelle est la longueur $${P}${R}$, en cm ?**` : `On donne $O${S} = ${fd(r)}$ cm et $${P}${S} = ${cote}$ cm.\n**Quel est le périmètre du triangle $O${P}${S}$, en cm ?**`}`,
+answer: String(ans),
+hint1: 'Où se trouve le centre du cercle qui passe par les trois sommets d\'un triangle rectangle ?',
+hint2: `$O$ est le centre de ce cercle : $O${S}$, $O${P}$ et $O${R}$ sont trois rayons.`,
+solution: `Le triangle $${tri}$ est rectangle en $${S}$ : le milieu $O$ de l'hypoténuse $[${P}${R}]$ est le centre du cercle circonscrit, donc $O${S} = O${P} = O${R}$.\n${forme === 0 ? `$$O${S} = \\frac{${P}${R}}{2} = \\frac{${hyp}}{2} = ${fd(r)}$$\n**Conclusion :** $O${S} = ${fd(r)}$ cm.` : forme === 1 ? `L'hypoténuse est un diamètre : $${P}${R} = 2 \\times ${fd(r)} = ${hyp}$ cm.` : `En particulier, $O${P} = O${S} = ${fd(r)}$ cm.\n**Périmètre.** $${fd(r)} + ${fd(r)} + ${cote} = ${ans}$ cm.`}`,
+fautes: (forme === 0 ? [{ a: hyp, m: 'C\'est la longueur de l\'hypoténuse, donc d\'un diamètre. Le segment cherché part du centre du cercle.' }, { a: 2 * hyp, m: 'Tu as doublé l\'hypoténuse. Le segment cherché est un rayon du cercle, plus court que le diamètre.' }]
+: forme === 1 ? [{ a: r, m: 'C\'est la longueur d\'un rayon. L\'hypoténuse traverse tout le cercle, en passant par son centre.' }, { a: r / 2, m: 'Tu as divisé par deux. L\'hypoténuse est plus longue que le rayon : elle traverse tout le cercle.' }]
+: [{ a: r + cote, m: `As-tu compté un seul rayon ? Dans le triangle $O${P}${S}$, deux côtés sont des rayons du cercle.` }, { a: 2 * hyp + cote, m: `Relis les côtés du triangle $O${P}${S}$ : deux d'entre eux partent du centre du cercle.` }, { a: r, m: 'C\'est la longueur d\'un seul côté. On demande le périmètre du triangle.' }]),
+_v: { k: '4G2.centre' }
+});
 }
 } else if (t === 3) {
 const vtype = this.randChoice(['midsegment_direct', 'midsegment_reciprocal', 'midsegment_perim']);
 if (vtype === 'midsegment_direct') {
-const bc = this.randInt(6, 18) * 2;
-return {
-chapterId: '4G2',
-tier: 3,
+const [A, B, C] = this.shuffle([...this.randChoice(['ABC', 'DEF', 'KLM', 'RST', 'EFG', 'MNP'])]), forme = this.randInt(0, 2), fd = (x) => this.formatDecimal(x); let ab, ac, bc;
+do { ab = this.randInt(5, 18); ac = this.randInt(5, 18, [ab]); bc = this.randInt(5, 24, [ab, ac]); } while (bc >= ab + ac || ab >= bc + ac || ac >= ab + bc);
+const ans = bc / 2, m = forme === 2 ? this.randInt(120, 230) : 0, rep = forme === 2 ? m / 2 : ans;
+return this._h4_Q('4G2', 3, {
 title: "Théorème de la droite des milieux (4ème)",
-statement: `Dans un triangle $ABC$, $I$ et $J$ sont les milieux respectifs de $[AB]$ et $[AC]$. Sachant que $BC = ${bc}\\text{ cm}$, calculer la longueur $IJ$ en cm :`,
-type: "exact",
-answer: String(bc / 2),
-hint1: "D'après le théorème de la droite des milieux, la longueur du segment joignant les milieux de deux côtés est égale à la moitié de la longueur du troisième côté.",
-solution: `$$IJ = \\frac{BC}{2} = \\frac{${bc}}{2} = ${bc / 2}\\text{ cm}$$`
-};
+statement: forme === 2 ? `Vu de côté, le portique d'une balançoire a deux montants de même longueur, qui se rejoignent en haut. Au sol, leurs pieds sont écartés de $${m}$ cm. Une barre horizontale relie les milieux des deux montants.\n**Quelle est la longueur de cette barre, en cm ?**`
+: `Dans un triangle $${[A, B, C].sort().join('')}$, $I$ est le milieu de $[${A}${B}]$ et $J$ est le milieu de $[${A}${C}]$. ${forme === 1 ? `On donne $${A}${B} = ${ab}$ cm, $${A}${C} = ${ac}$ cm et $${B}${C} = ${bc}$ cm.` : `On sait que $${B}${C} = ${bc}$ cm.`}\n**Calculer la longueur $IJ$, en cm.**`,
+answer: String(rep),
+hint1: forme === 2 ? 'Les deux montants et le sol forment un triangle. Que joint la barre ?' : 'Le segment $[IJ]$ joint les milieux de deux côtés. Lequel des trois côtés du triangle ne contient ni $I$ ni $J$ ?',
+hint2: 'D\'après le théorème de la droite des milieux, le segment qui joint les milieux de deux côtés mesure la moitié du troisième côté.',
+solution: forme === 2 ? `Les montants et le sol forment un triangle. La barre joint les milieux de deux côtés : elle mesure la moitié du troisième côté.\n$$${m} \\div 2 = ${fd(rep)}$$\n**Conclusion :** la barre mesure $${fd(rep)}$ cm.` : `$I$ est le milieu de $[${A}${B}]$ et $J$ celui de $[${A}${C}]$. D'après le théorème de la droite des milieux, $IJ$ est la moitié du troisième côté, $[${B}${C}]$ :\n$$IJ = \\frac{${B}${C}}{2} = \\frac{${bc}}{2} = ${fd(ans)}$$\n**Conclusion :** $IJ = ${fd(ans)}$ cm.`,
+fautes: (forme === 2 ? [{ a: 2 * m, m: 'Tu as doublé l\'écartement. La barre est à mi-hauteur : est-elle plus longue ou plus courte que l\'écartement au sol ?' }, { a: m, m: 'C\'est l\'écartement au sol. À mi-hauteur, les montants sont plus rapprochés.' }]
+: [...(forme ? [{ a: ab / 2, m: `Tu as pris la moitié de $${A}${B}$. Le segment $[IJ]$ est parallèle à un autre côté : lequel ?` }, { a: ac / 2, m: `Tu as pris la moitié de $${A}${C}$. Le segment $[IJ]$ est parallèle à un autre côté : lequel ?` }] : []), { a: 2 * bc, m: 'Tu as doublé. Le segment des milieux est-il plus long ou plus court que le côté qui lui est parallèle ?' }, { a: bc, m: 'C\'est la longueur du côté parallèle à $[IJ]$. Le segment des milieux est plus court.' }]).filter((x, i, l) => x.a !== rep && l.findIndex((y) => y.a === x.a) === i),
+_v: { k: '4G2.milieux', f: 'demi' }
+});
 } else if (vtype === 'midsegment_reciprocal') {
-const ij = this.randInt(4, 15);
-const bc = ij * 2;
-return {
-chapterId: '4G2',
-tier: 3,
+const [A, B, C] = this.shuffle([...this.randChoice(['ABC', 'DEF', 'KLM', 'RST', 'EFG', 'MNP'])]), forme = this.randInt(0, 2), fd = (x) => this.formatDecimal(x), lieu = this.randChoice(['un étang', 'une mare', 'un bosquet']);
+const ij = forme === 0 ? this.randInt(7, 31) / 2 : forme === 1 ? this.randInt(12, 45) : this.randInt(28, 55), v = 2 * ij, u = forme === 1 ? 'm' : 'cm';
+return this._h4_Q('4G2', 3, {
 title: "Calcul du troisième côté via les milieux (4ème)",
-statement: `Dans un triangle $ABC$, $I$ est le milieu de $[AB]$ et $J$ est le milieu de $[AC]$. On sait que $IJ = ${ij}\\text{ cm}$.\n**Quelle est la longueur de la base $BC$ en cm ?**`,
-type: "exact",
-answer: String(bc),
-hint1: "D'après le théorème de la droite des milieux : $BC = 2 \\times IJ$.",
-solution: `$$BC = 2 \\times IJ = 2 \\times ${ij} = ${bc}\\text{ cm}$$`
-};
+statement: forme === 0 ? `Dans un triangle $${[A, B, C].sort().join('')}$, $I$ est le milieu de $[${A}${B}]$ et $J$ est le milieu de $[${A}${C}]$. On sait que $IJ = ${fd(ij)}$ cm.\n**Quelle est la longueur $${B}${C}$, en cm ?**`
+: forme === 1 ? `Les points $${B}$ et $${C}$ sont de part et d'autre d${lieu.replace(/^u/, '\'u')} : on ne peut pas mesurer $${B}${C}$. On choisit un point $${A}$ sur la terre ferme et on place les milieux $I$ de $[${A}${B}]$ et $J$ de $[${A}${C}]$. On mesure $IJ = ${ij}$ m.\n**Quelle est la distance $${B}${C}$, en mètres ?**`
+: `Vu de côté, un escabeau ouvert forme un triangle avec le sol. Une barre horizontale relie les milieux des deux montants ; elle mesure $${ij}$ cm.\n**Quel est l'écartement des pieds de l'escabeau, en cm ?**`,
+answer: String(v),
+hint1: 'On connaît le segment qui joint deux milieux. Fais un schéma : est-il plus court ou plus long que le troisième côté ?',
+hint2: 'D\'après le théorème de la droite des milieux, le segment qui joint les milieux de deux côtés mesure la moitié du troisième côté.',
+solution: `Le segment connu joint les milieux de deux côtés du triangle. D'après le théorème de la droite des milieux, il mesure la moitié du troisième côté, qui est donc deux fois plus long :\n$$2 \\times ${fd(ij)} = ${v}$$\n**Conclusion :** ${forme === 2 ? 'les pieds sont écartés de' : `$${B}${C}$ est égal à`} $${v}$ ${u}.`,
+fautes: [{ a: ij + 2, m: `Tu as ajouté $2$. « Deux fois plus long » se calcule avec une multiplication.` }, { a: ij / 2, m: 'Tu as divisé par deux. Le troisième côté est plus long que le segment qui joint les milieux.' }, { a: ij, m: 'C\'est la longueur du segment des milieux. Le troisième côté lui est parallèle, mais il est plus long.' }],
+_v: { k: '4G2.milieux', f: 'double' }
+});
 } else {
-const pGrand = this.randInt(12, 25) * 2;
-return {
-chapterId: '4G2',
-tier: 3,
+const nom = this.randChoice(['ABC', 'DEF', 'KLM', 'RST', 'EFG', 'MNP']), forme = this.randInt(0, 2), fd = (x) => this.formatDecimal(x); let a, b, c;
+do { a = this.randInt(6, 20); b = this.randInt(6, 20); c = this.randInt(6, 20); } while (a >= b + c || b >= a + c || c >= a + b);
+const P = a + b + c, ans = forme === 1 ? P : P / 2, [x, y, z] = nom;
+return this._h4_Q('4G2', 3, {
 title: "Périmètre et droite des milieux (4ème)",
-statement: `Un triangle $ABC$ a un périmètre de $${pGrand}\\text{ cm}$. On relie les milieux de ses trois côtés pour former un petit triangle.\n**Quel est le périmètre de ce petit triangle en cm ?**`,
-type: "exact",
-answer: String(pGrand / 2),
-hint1: "Chaque côté du petit triangle mesure la moitié du côté correspondant du grand triangle.",
-solution: `$$P_{\\text{petit}} = \\frac{P_{\\text{grand}}}{2} = \\frac{${pGrand}}{2} = ${pGrand / 2}\\text{ cm}$$`
-};
+statement: `${forme === 0 ? `Un triangle $${nom}$ a un périmètre de $${P}$ cm.` : forme === 1 ? `On considère un triangle $${nom}$.` : `Un triangle $${nom}$ a pour côtés $${x}${y} = ${a}$ cm, $${y}${z} = ${b}$ cm et $${x}${z} = ${c}$ cm.`} On joint les milieux de ses trois côtés : on obtient un petit triangle${forme === 1 ? `, dont le périmètre est $${fd(P / 2)}$ cm.\n**Quel est le périmètre du triangle $${nom}$, en cm ?**` : '.\n**Quel est le périmètre de ce petit triangle, en cm ?**'}`,
+answer: String(ans),
+hint1: 'Compare chaque côté du petit triangle avec le côté du grand triangle qui lui est parallèle.',
+hint2: 'D\'après le théorème de la droite des milieux, chaque côté du petit triangle mesure la moitié d\'un côté du grand.',
+solution: `Chaque côté du petit triangle joint deux milieux : il mesure la moitié d'un côté de $${nom}$. Le périmètre du petit triangle est donc la moitié de celui du grand.\n${forme === 1 ? `Le grand périmètre est deux fois plus long : $2 \\times ${fd(P / 2)} = ${P}$ cm.` : `${forme === 2 ? `**Grand triangle.** $${a} + ${b} + ${c} = ${P}$ cm.\n` : ''}**Petit triangle.** $${P} \\div 2 = ${fd(P / 2)}$ cm.`}`,
+fautes: forme === 1 ? [{ a: P / 4, m: 'Tu as divisé par deux. Le grand triangle contient le petit : son périmètre est plus grand.' }, { a: P / 2, m: 'C\'est le périmètre du petit triangle. Compare un côté du petit triangle avec le côté du grand qui lui est parallèle.' }, { a: 2 * P, m: 'Tu as multiplié par quatre : c\'est la règle des aires. Un périmètre est une longueur.' }]
+: [{ a: P, m: 'C\'est le périmètre du grand triangle. Compare un côté du petit triangle avec le côté du grand qui lui est parallèle.' }, { a: 2 * P, m: 'Tu as doublé. Le petit triangle est à l\'intérieur du grand : son périmètre est plus petit.' }, { a: P / 4, m: 'C\'est l\'aire qui est divisée par quatre. Chaque côté du petit triangle mesure la moitié d\'un côté du grand.' }],
+_v: { k: '4G2.milieux', f: 'perim' }
+});
 }
 } else {
 const vtype = this.randChoice(['semicircle_right', 'complementary_angles']);
@@ -3448,6 +3595,35 @@ _v: { k: '4G2.egCote', val }
 });
 },
 () => {
+if (Math.random() < 0.8) {
+const noms = this.randChoice(['ABCIJ', 'EFGMN', 'RSTUV', 'KLMPQ', 'DEFIJ', 'ABCMN']).split(''), [i, j, k] = this.shuffle([0, 1, 2]);
+const V = [A, B, C].map((p, z) => ({ ...p, n: noms[z] })), S = V[i], U = V[j], W = V[k], sg = (p, q) => [p.n, q.n].sort().join('');
+const cas = this.randChoice([0, 1, 2]), demi = this.randInt(4, 9), y = this.randInt(4, 9, [demi]), long = cas === 1 ? 2 * y + this.randChoice([-2, -1, 1, 2]) : 2 * y;
+const flou = Math.random() < 0.5, dit = cas === 0 && Math.random() < 0.4, ditI = !dit && Math.random() < 0.4;
+const I = mid(S, U, noms[3]), p = cas === 1 ? y / long : cas === 0 ? 0.5 : this.randChoice([0.35, 0.4, 0.62]), J = { n: noms[4], x: S.x + (W.x - S.x) * p, y: S.y + (W.y - S.y) * p };
+const nI = noms[3], nJ = noms[4], d = sg(I, J), t3 = sg(U, W), sI = `${S.n}${nI}`, sJ = `${S.n}${nJ}`, su = sg(S, U), sw = sg(S, W);
+const texI = ditI ? `$${nI}$ est le point de $[${su}]$ tel que $${sI} = ${demi}$ cm, et $${su} = ${2 * demi}$ cm` : `$${nI}$ est le milieu de $[${su}]$`;
+const texJ = dit ? `$${nJ}$ est le milieu de $[${sw}]$` : cas < 2 ? `$${nJ}$ est le point de $[${sw}]$ tel que $${sJ} = ${y}$ cm, et $${sw} = ${long}$ cm` : flou ? `$${nJ}$ est un point de $[${sw}]$` : `$${nJ}$ est le point de $[${sw}]$ tel que $${sJ} = ${y}$ cm`;
+const PAR = 'Elles sont parallèles', SEC = 'Elles sont sécantes', RIEN = 'On ne peut rien affirmer', PERP = 'Elles sont perpendiculaires', bon = [PAR, SEC, RIEN][cas];
+const mI = ditI ? `$${sI} = ${demi}$ cm est la moitié de $${su} = ${2 * demi}$ cm : $${nI}$ est le milieu de $[${su}]$.` : `$${nI}$ est le milieu de $[${su}]$.`;
+const M = {
+[PAR]: cas === 1 ? `Compare $${sJ}$ avec la moitié de $${sw}$ : que peux-tu dire de la place de $${nJ}$ ?` : `Le théorème de la droite des milieux demande deux milieux. Que sait-on vraiment de $${nJ}$ ?`,
+[SEC]: cas === 0 ? 'Cherche où est chaque point sur son côté, puis relis le théorème de la droite des milieux.' : `La figure n'est pas à l'échelle. Avec les seules données de l'énoncé, connaît-on la place de $${nJ}$ ?`,
+[RIEN]: `L'énoncé permet de placer $${nI}$ et $${nJ}$ sur leurs côtés. Compare leur place avec celle des milieux.`,
+[PERP]: 'Rien ne parle ici d\'angle droit : ni l\'énoncé, ni la propriété sur les milieux.'
+};
+return this._h4_mcq('4G2', t, {
+title: 'Droite des milieux et parallélisme',
+statement: `${this._h4_svgTri(V, [I, J], [[I, J]])}Dans le triangle $${noms.slice(0, 3).join('')}$, ${texI} ; ${texJ}. La figure n'est pas à l'échelle.\n**Que peut-on affirmer des droites $(${d})$ et $(${t3})$ ?**`,
+hint1: `Que sait-on exactement du point $${nI}$ ? Et du point $${nJ}$ ? Relis l'énoncé, sans te fier à la figure.`,
+hint2: `**Théorème de la droite des milieux** : dans un triangle, la droite qui passe par les milieux de deux côtés est parallèle au troisième. Et si une parallèle à un côté passe par le milieu d'un deuxième côté, elle coupe le troisième en son milieu.`,
+solution: cas === 0 ? `${mI}\n${dit ? `$${nJ}$ est le milieu de $[${sw}]$.` : `$${sJ} = ${y}$ cm est la moitié de $${sw} = ${long}$ cm : $${nJ}$ est le milieu de $[${sw}]$.`}\nLa droite $(${d})$ passe par les milieux de deux côtés du triangle.\n**Conclusion :** d'après le théorème de la droite des milieux, $(${d}) \\parallel (${t3})$.`
+: cas === 1 ? `${mI}\nLa moitié de $${sw}$ est $${fd(long / 2)}$ cm, et $${sJ} = ${y}$ cm : $${nJ}$ n'est pas le milieu de $[${sw}]$.\nSi $(${d})$ était parallèle à $(${t3})$, elle passerait par le milieu de $[${su}]$, donc elle couperait $[${sw}]$ en son milieu. Ce n'est pas le cas.\n**Conclusion :** les droites $(${d})$ et $(${t3})$ ne sont pas parallèles : elles sont sécantes.`
+: `${mI}\n${flou ? `$${nJ}$ peut être n'importe où sur $[${sw}]$.` : `On connaît $${sJ}$, mais pas $${sw}$ : on ne sait pas si $${nJ}$ est le milieu de $[${sw}]$.`}\nSi $${nJ}$ est le milieu, les droites sont parallèles ; sinon, elles sont sécantes.\n**Conclusion :** on ne peut rien affirmer.`,
+fautes: Object.keys(M).filter((a) => a !== bon).map((a) => ({ a, m: M[a] })),
+_v: { k: '4G2.parLu' }
+}, bon, [PAR, SEC, RIEN, PERP].filter((a) => a !== bon));
+}
 const PAR = 'Elles sont parallèles', RIEN = 'On ne peut rien affirmer', cas = this.randChoice([0, 1, 2, 2]), k = this.randChoice([0.35, 0.4, 0.62]);
 const I = mid(A, B, 'I'), J = cas === 0 ? mid(A, C, 'J') : cas === 1 ? mid(B, C, 'J') : { n: 'J', x: A.x + (C.x - A.x) * k, y: A.y + (C.y - A.y) * k };
 const cote = cas === 1 ? 'BC' : 'AC', autre = cas === 1 ? 'AC' : 'BC';
@@ -3569,15 +3745,19 @@ _v: { k: '4G2.perimAIJ', ab, ac, bc }
 });
 },
 () => {
-const [a, b, c] = this.randChoice([[6, 8, 10], [5, 12, 13], [9, 12, 15], [8, 15, 17], [12, 16, 20], [7, 24, 25], [3, 4, 5], [20, 21, 29]]);
+const [u, v, c] = this.randChoice([[6, 8, 10], [5, 12, 13], [9, 12, 15], [8, 15, 17], [12, 16, 20], [7, 24, 25], [3, 4, 5], [20, 21, 29], [15, 20, 25], [10, 24, 26], [18, 24, 30], [16, 30, 34], [9, 40, 41], [21, 28, 35], [12, 35, 37]]), [a, b] = this.shuffle([u, v]);
+const tri = this.randChoice(['EFG', 'ABC', 'KLM', 'RST', 'MNP']), S = this.randChoice([...tri]), [P, R] = [...tri].filter((x) => x !== S), forme = this.randInt(0, 2), h = `${P}${R}`, sa = `${S}${P}`, sb = `${S}${R}`, ans = forme === 2 ? b : c / 2;
 return Q({
 title: 'Rayon du cercle circonscrit après Pythagore',
-statement: `Le triangle $EFG$ est rectangle en $E$, avec $EF = ${a}$ cm et $EG = ${b}$ cm.\n**Calculer le rayon (en cm) du cercle circonscrit au triangle $EFG$.**`,
-answer: String(c / 2),
-hint1: 'Le rayon dépend de l\'hypoténuse, qui n\'est pas donnée : calcule-la d\'abord.',
-hint2: `${CERC} Théorème de Pythagore : $FG^2 = EF^2 + EG^2$.`,
-solution: `**Étape 1 (Pythagore).** $EFG$ est rectangle en $E$ : $FG^2 = ${a}^2 + ${b}^2 = ${a * a} + ${b * b} = ${c * c}$, donc $FG = ${c}$ cm.\n**Étape 2 (cercle circonscrit).** L'hypoténuse $[FG]$ est un diamètre du cercle circonscrit, donc $R = \\frac{FG}{2} = \\frac{${c}}{2} = ${fd(c / 2)}$.\n**Conclusion :** le rayon est $${fd(c / 2)}$ cm.`,
-_v: { k: '4G2.rayonPyth', a, b }
+statement: forme === 2 ? `Le triangle $${tri}$ est rectangle en $${S}$, avec $${sa} = ${a}$ cm. Son cercle circonscrit a un rayon de $${fd(c / 2)}$ cm.\n**Calculer la longueur $${sb}$ (en cm).**` : `Le triangle $${tri}$ est rectangle en $${S}$, avec $${sa} = ${a}$ cm et $${sb} = ${b}$ cm.\n**Calculer ${forme ? `la distance (en cm) du point $${S}$ au milieu de $[${h}]$` : `le rayon (en cm) du cercle circonscrit au triangle $${tri}$`}.**`,
+answer: String(ans),
+hint1: forme === 2 ? 'Le rayon donne la longueur d\'un côté du triangle rectangle : lequel ?' : forme ? 'Que représente le milieu de l\'hypoténuse pour le cercle circonscrit ? Calcule ensuite l\'hypoténuse.' : 'Le rayon dépend de l\'hypoténuse, qui n\'est pas donnée : calcule-la d\'abord.',
+hint2: `${CERC} Théorème de Pythagore : $${h}^2 = ${sa}^2 + ${sb}^2$.`,
+solution: forme === 2 ? `**Étape 1 (cercle circonscrit).** L'hypoténuse $[${h}]$ est un diamètre : $${h} = 2 \\times ${fd(c / 2)} = ${c}$ cm.\n**Étape 2 (Pythagore).** $${sb}^2 = ${c}^2 - ${a}^2 = ${c * c} - ${a * a} = ${b * b}$.\n**Conclusion :** $${sb} = \\sqrt{${b * b}} = ${b}$ cm.`
+: `**Étape 1 (Pythagore).** $${tri}$ est rectangle en $${S}$ : $${h}^2 = ${a}^2 + ${b}^2 = ${a * a} + ${b * b} = ${c * c}$, donc $${h} = ${c}$ cm.\n**Étape 2 (cercle circonscrit).** L'hypoténuse $[${h}]$ est un diamètre du cercle circonscrit : son milieu est le centre du cercle, et le rayon est $${c} \\div 2 = ${fd(c / 2)}$ cm.\n**Conclusion :** ${forme ? `$${S}$ est sur le cercle, donc la distance cherchée est un rayon : $${fd(c / 2)}$ cm.` : `le rayon est $${fd(c / 2)}$ cm.`}`,
+fautes: (forme === 2 ? [{ a: c, m: 'C\'est la longueur de l\'hypoténuse. Elle sert maintenant à calculer le côté demandé.' }, { a: c - a, m: 'Tu as soustrait les longueurs. Dans le théorème de Pythagore, ce sont les carrés des longueurs qu\'on soustrait.' }, { a: c / 2, m: 'C\'est le rayon donné dans l\'énoncé. Quel côté du triangle est un diamètre du cercle ?' }]
+: [{ a: c, m: 'C\'est la longueur de l\'hypoténuse, donc d\'un diamètre du cercle. On demande une longueur qui part du centre.' }, { a: (a + b) / 2, m: 'Tu as additionné les côtés de l\'angle droit. L\'hypoténuse se calcule avec les carrés, grâce au théorème de Pythagore.' }, { a: c * c / 2, m: 'Tu as pris la moitié du carré de l\'hypoténuse. Il manque une racine carrée, avant de prendre la moitié.' }]).filter((x, i, l) => x.a !== ans && l.findIndex((y) => y.a === x.a) === i),
+_v: { k: '4G2.rayonPyth' }
 });
 },
 () => {
@@ -3950,6 +4130,23 @@ _v: { k: '4G2.cosDiag', AB, BC }
 };
 return T[t];
 },
+_h5_spec5G3({ sol, m, degs }) {
+return [
+[/Angles d'un triangle équilatéral/, () => `Note $a$ la mesure commune des trois angles : on a $a + a + a = 180^\\circ$.`],
+[/Somme des angles d'un triangle/, () => degs.length >= 2 ? `Additionne d'abord les angles connus : $${degs[0]}^\\circ + ${degs[1]}^\\circ$.` : null],
+[/isocèle \(Angle à la base connu\)/, () => degs[0] ? `Les deux angles à la base mesurent chacun $${degs[0]}^\\circ$ : additionne-les, puis pense à la somme des angles du triangle.` : null],
+[/figure combinée/, () => degs[0] ? `Première étape, dans le triangle rectangle : les deux angles aigus ont pour somme $90^\\circ$, et l'un d'eux mesure $${degs[0]}^\\circ$.` : null],
+[/Reconnaître une paire d'angles/, () => {
+const a = sol.match(/même sommet \$([A-Z])\$/), b = sol.match(/sommets différents \(\$([A-Z])\$ et \$([A-Z])\$\)/);
+if (a) return `Ici, les angles $x$ et $y$ ont le même sommet $${a[1]}$ : ont-ils un côté commun, ou leurs côtés sont-ils dans le prolongement l'un de l'autre ?`;
+if (b) return `Ici, les angles $x$ et $y$ ont deux sommets différents, $${b[1]}$ et $${b[2]}$ : sont-ils du même côté de la sécante ou de part et d'autre ? Sont-ils entre les deux droites ?`;
+return null;
+}],
+[/Démontrer que deux droites/, () => { const k = sol.match(/marqués sont (alternes-internes|correspondants)/); return k ? `Ici, les deux angles marqués sont ${k[1]} : si les droites étaient parallèles, que saurais-tu de leurs mesures ? Compare ensuite avec ce que tu lis sur la figure.` : null; }],
+[/les droites sont-elles parallèles/, () => { const k = sol.match(/angle de \$(\d+)°\$ mesure/); return k ? `Ici, commence par l'angle de $${k[1]}°$ : calcule l'angle qui lui est adjacent, puis compare-le à l'autre angle marqué.` : null; }],
+[/Quelle mesure pour que les droites/, () => "Ici, repère le nom de la paire formée par l'angle $x$ et l'angle dont la mesure est écrite. Pour que $(d)$ et $(d')$ soient parallèles, que doit-on avoir entre ces deux mesures ?"]
+];
+},
 _h5_secant(theta, marks, tilt = 0) {
 const r = Math.PI / 180, A = [150, 60], dy = 100, B = [A[0] - dy / Math.tan(theta * r), A[1] + dy];
 const tl = Math.tan(tilt * r);
@@ -3988,6 +4185,43 @@ const [enonceRi, valeurRi, suiteRi] = this.randChoice([
 ["Le triangle $RST$ est rectangle et isocèle en $R$. Le point $U$ est sur la demi-droite $[ST)$, au-delà de $T$. **Quelle est la mesure de l'angle $\\widehat{RTU}$ en degrés ?**", 135, "\nLes angles $\\widehat{RTS}$ et $\\widehat{RTU}$ forment un angle plat : $180^\\circ - 45^\\circ = 135^\\circ$."],
 ["Le triangle $RST$ est rectangle et isocèle en $R$. Le triangle équilatéral $STU$ est construit à l'extérieur du triangle $RST$. **Quelle est la mesure de l'angle $\\widehat{RSU}$ en degrés ?**", 105, "\nL'angle $\\widehat{RSU}$ réunit un angle de chaque triangle : $45^\\circ + 60^\\circ = 105^\\circ$."]
 ]);
+if ((subType === 'triangle_equi' || subType === 'triangle_right_iso') && this.randInt(0, 3)) {
+const equi = subType === 'triangle_equi', un = equi ? 60 : 45, forme = this.randInt(0, equi ? 6 : 5);
+const [a, b, c, d] = this.randChoice([['A', 'B', 'C', 'D'], ['R', 'S', 'T', 'U'], ['E', 'F', 'G', 'H'], ['L', 'M', 'N', 'P']]);
+const base = equi ? `$${a}${b}${c}$ est un triangle équilatéral.` : `Le triangle $${a}${b}${c}$ est rectangle et isocèle en $${a}$.`, angle = (x, y, z) => `$\\widehat{${x}${y}${z}}$`;
+const debut = equi ? `Les trois angles d'un triangle équilatéral sont égaux : $180^\\circ \\div 3 = 60^\\circ$.` : `Les deux angles aigus sont égaux et se partagent $90^\\circ$ : $90^\\circ \\div 2 = 45^\\circ$.`;
+let q;
+if (forme === 6) {
+const n = this.randChoice([2, 3, 4]), libre = n === 4, v = libre ? 360 - 60 * n : 60 * n, mot = { 2: 'Deux', 3: 'Trois', 4: 'Quatre' }[n];
+q = {
+statement: `${mot} triangles équilatéraux identiques ont le même sommet $${a}$. Ils sont posés côte à côte autour de $${a}$, sans vide ni superposition.\n**Quelle est la mesure en degrés de l'angle ${libre ? `laissé libre autour de $${a}$` : `formé en $${a}$ par l'ensemble de ces triangles`} ?**`, answer: v,
+hint2: `Chaque triangle occupe un seul de ses angles au point $${a}$. Combien d'angles égaux sont côte à côte ?${libre ? ' Un tour complet mesure $360^\\circ$.' : ''}`,
+solution: `${debut}\nEn $${a}$, il y a $${n}$ angles côte à côte : $${n} \\times 60^\\circ = ${60 * n}^\\circ$.${libre ? `\nUn tour complet mesure $360^\\circ$ : il reste $360^\\circ - ${60 * n}^\\circ = ${v}^\\circ$.` : ''}`,
+fautes: [[60, 'C\'est l\'angle d\'un seul triangle. Combien de triangles ont ce sommet ?'], [libre ? 60 * n : 360 - 60 * n, 'Relis la question : cherche-t-on l\'angle occupé par les triangles, ou l\'angle laissé libre ?'], [180 * n, 'Tu as pris les trois angles de chaque triangle. Un seul de ces angles se trouve au point commun.']]
+};
+} else if (forme % 2) {
+const x = equi ? this.randInt(8, 52, [15, 30, 45]) : this.randInt(6, 39), v = un - x;
+q = {
+statement: `${base} Le point $${d}$ est sur le côté $[${a}${c}]$ et ${angle(a, b, d)} mesure $${x}^\\circ$.\n**Quelle est la mesure de l'angle ${angle(d, b, c)} en degrés ?**`, answer: v,
+hint2: `La demi-droite $[${b}${d})$ partage l'angle ${angle(a, b, c)} en deux parties. L'une d'elles mesure $${x}^\\circ$.`,
+solution: `${debut} Donc ${angle(a, b, c)} mesure $${un}^\\circ$.\nLe point $${d}$ est sur $[${a}${c}]$, donc les angles ${angle(a, b, d)} et ${angle(d, b, c)} forment ensemble l'angle ${angle(a, b, c)} : $${un}^\\circ - ${x}^\\circ = ${v}^\\circ$.`,
+fautes: [[un, `C'est l'angle ${angle(a, b, c)} en entier. Le point $${d}$ le partage en deux parties.`], [un + x, `Tu as ajouté les deux mesures. L'angle cherché est à l'intérieur de l'angle ${angle(a, b, c)}.`], [90 - x, `Tu as fait comme si l'angle en $${b}$ était droit. Calcule d'abord cet angle.`], [180 - x, 'Tu as retiré l\'angle donné d\'un angle plat. Cherche plutôt l\'angle du triangle qui est partagé.'], [x, `C'est l'angle donné. Rien ne dit que la demi-droite $[${b}${d})$ partage l'angle en deux parties égales.`]]
+};
+} else {
+const x = this.randInt(15, 110, [30, 45, 60, 90]), v = un + x;
+q = {
+statement: `${base} Les points $${a}$ et $${d}$ sont de part et d'autre de la droite $(${b}${c})$, et ${angle(c, b, d)} mesure $${x}^\\circ$.\n**Quelle est la mesure de l'angle ${angle(a, b, d)} en degrés ?**`, answer: v,
+hint2: `Fais un dessin : l'angle ${angle(a, b, d)} réunit l'angle ${angle(a, b, c)} du triangle et l'angle de $${x}^\\circ$.`,
+solution: `${debut} Donc ${angle(a, b, c)} mesure $${un}^\\circ$.\nLes points $${a}$ et $${d}$ sont de part et d'autre de $(${b}${c})$ : les angles ${angle(a, b, c)} et ${angle(c, b, d)} sont côte à côte. On les ajoute : $${un}^\\circ + ${x}^\\circ = ${v}^\\circ$.`,
+fautes: [[un, 'C\'est l\'angle du triangle seul. L\'angle demandé réunit deux angles côte à côte.'], [Math.abs(un - x), `Tu as soustrait. Fais un dessin : les points $${a}$ et $${d}$ ne sont pas du même côté de $(${b}${c})$.`], [90 + x, `Tu as fait comme si l'angle ${angle(a, b, c)} était droit. Relis où se trouvent les angles égaux du triangle.`], [180 - x, 'Tu as retiré l\'angle donné d\'un angle plat. Aucun angle plat n\'est annoncé ici.'], [x, 'C\'est l\'angle donné. Il faut aussi compter l\'angle du triangle.']]
+};
+}
+return Object.assign(q, {
+chapterId: '5G3', tier: 1, title: equi ? "Angles d'un triangle équilatéral" : "Angles d'un triangle rectangle isocèle", type: 'exact', answer: String(q.answer),
+hint1: equi ? 'Les trois angles sont égaux : partage la somme des angles du triangle en trois.' : 'Retire l\'angle droit de la somme des angles, puis partage le reste entre les deux angles égaux.',
+fautes: q.fautes.filter(([y], i, l) => y !== q.answer && l.findIndex(([z]) => z === y) === i).map(([y, m]) => ({ a: String(y), m })), _v: { k: '5G3.voisin' }
+});
+}
 if (subType === 'triangle_any') {
 const a = this.randInt(35, 75);
 const b = this.randInt(35, 75);
@@ -5500,4 +5734,4 @@ return tire(tier, {
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["crpe-09"] = "bd2428";
+(window.MathsChapitres = window.MathsChapitres || {})["crpe-09"] = "322ec9";

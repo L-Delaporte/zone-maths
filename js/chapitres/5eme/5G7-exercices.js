@@ -676,4 +676,4 @@ fautes: [{ a: Math.abs(une - Lg * l), m: `Tu as compté la bordure d'un seul cô
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["5G7"] = "5e7d5b";
+(window.MathsChapitres = window.MathsChapitres || {})["5G7"] = "0fbc98";

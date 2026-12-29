@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/atelier.js, js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFiguresTale.js, js/erreursLycee.js, js/schemas.js, js/methodes.js, js/complementairesGenerators.js, js/complementsLycee.js, js/familles/TA1.js, js/familles/TA2.js, js/familles/TA3.js, js/familles/TA4.js, js/familles/TA5.js, js/familles/TA6.js, js/familles/TA7.js, js/familles/TA8.js, js/familles/TA9.js, js/familles/TG1.js, js/familles/TG2.js, js/familles/TS1.js, js/familles/TS2.js, js/familles/TS3.js, js/familles/TS4.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/atelier.js, js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFiguresTale.js, js/erreursLycee.js, js/schemas.js, js/methodes.js, js/complementairesGenerators.js, js/complementsLycee.js, js/familles/TA1.js, js/familles/TA2.js, js/familles/TA3.js, js/familles/TA4.js, js/familles/TA5.js, js/familles/TA6.js, js/familles/TA7.js, js/familles/TA8.js, js/familles/TA9.js, js/familles/TG1.js, js/familles/TG2.js, js/familles/TS1.js, js/familles/TS2.js, js/familles/TS3.js, js/familles/TS4.js, js/familles/TX1.js, js/familles/TX2.js, js/familles/TX3.js, js/familles/TX4.js, js/familles/TX5.js, js/familles/TC1.js, js/familles/TC2.js : ne pas modifier.
 window.MathsLyceeGenerators = Object.assign(window.MathsLyceeGenerators || {}, {
 _TS3_fact(n) { let r = 1; for (let i = 2; i <= n; i++) r *= i; return r; },
 _TS3_A(n, k) { let r = 1; for (let i = 0; i < k; i++) r *= n - i; return r; },
@@ -22,7 +22,7 @@ const A = (n, k) => this._TS3_A(n, k);
 const C = (n, k) => this._TS3_C(n, k);
 const N = (v) => this._TS3_n(v);
 const pw = (n, k) => n ** k;
-const sg = (i, t) => (i > 1 ? t : { as: 'as', rois: 'roi', 'cœurs': 'cœur', piques: 'pique', 'boules rouges': 'boule rouge' }[t]);
+const sg = (i, t) => (i > 1 ? t : { as: 'as', rois: 'roi', figures: 'figure', 'cœurs': 'cœur', piques: 'pique', 'boules rouges': 'boule rouge' }[t]);
 if (tier === 1) {
 const fam = this.randInt(0, 3);
 if (fam === 0) {
@@ -46,7 +46,10 @@ const n = this.randInt(4, 9);
 const ctx = this.randChoice([
 `De combien de façons peut-on ranger ${n} livres distincts côte à côte sur une étagère ?`,
 `${n} élèves passent un oral l'un après l'autre. Combien d'ordres de passage sont possibles ?`,
-`${n} personnes s'assoient sur ${n} chaises alignées. Combien de placements sont possibles ?`
+`${n} personnes s'assoient sur ${n} chaises alignées. Combien de placements sont possibles ?`,
+`${n} coureurs franchissent la ligne d'arrivée l'un après l'autre, sans ex æquo. Combien d'ordres d'arrivée sont possibles ?`,
+`${n} morceaux différents sont au programme d'un concert, chacun étant joué une seule fois. Combien d'ordres de passage sont possibles ?`,
+`On accroche ${n} tableaux différents en ligne sur un mur. Combien de dispositions sont possibles ?`
 ]);
 return this._TS3_mcq(1, 'Permutations', 'Dénombrer les permutations : $n!$',
 `${ctx} On note $N$ ce nombre.`,
@@ -87,7 +90,7 @@ C(n, k), [A(n, k), pw(n, k), n * k, C(n, k - 1), C(n, k + 1)],
 if (tier === 2) {
 const fam = this.randInt(0, 3);
 if (fam === 0) {
-const word = this.randChoice(['MATHS', 'CHIEN', 'PIANO', 'FLEUR', 'NOMBRE', 'POMME', 'LYCEE', 'BANANE', 'ANANAS', 'CALCUL', 'PAPILLON', 'ELEVE', 'RADAR', 'COLLEGE', 'ALGEBRE', 'TOMATE', 'CERISE', 'VECTEUR']);
+const word = this.randChoice(['CUBE', 'AIRE', 'TETE', 'COCO', 'SENS', 'RARE', 'MATHS', 'CHIEN', 'PIANO', 'FLEUR', 'CARRE', 'POMME', 'LYCEE', 'ANANAS', 'ERREUR', 'RADAR', 'KAYAK', 'TENTE', 'CACAO', 'ELEVE', 'NONNE', 'NOMBRE', 'JARDIN', 'VOLUME', 'TOMATE', 'CERISE', 'SOLEIL', 'TENNIS', 'BANANE', 'CALCUL', 'CERCLE', 'SUCCES', 'FENETRE', 'ELEMENT', 'ASSASSIN', 'TARTARE', 'COCOTTE', 'COLLEGE', 'MEMOIRE', 'NAVETTE', 'ALGEBRE', 'VECTEUR', 'TABLEAU', 'DIVISION', 'THEOREME', 'PAPILLON', 'PARABOLE', 'FRACTION']);
 const cnt = {};
 for (const ch of word) cnt[ch] = (cnt[ch] || 0) + 1;
 const reps = Object.entries(cnt).filter(([, m]) => m > 1);
@@ -139,7 +142,7 @@ const val = mode === 0 ? pw(2, n) : mode === 1 ? pw(2, n) - 1 : C(n, k);
 const what = mode === 0 ? 'parties de $E$ (y compris l\'ensemble vide et $E$ lui-même)' : mode === 1 ? 'parties non vides de $E$' : `parties de $E$ à ${k} éléments`;
 return this._TS3_mcq(2, 'Parties d\'un ensemble', 'Dénombrer les parties d\'un ensemble fini',
 `Un ensemble $E$ possède ${n} éléments. Déterminer le nombre $N$ de ${what}.`,
-val, [pw(2, n), pw(2, n) - 1, pw(n, 2), C(n, k), 2 * n, fa(n)],
+val, [pw(2, n), pw(2, n) - 1, ...(mode === 2 ? [A(n, k), n * k] : [pw(2, n - 1)]), pw(n, 2), 2 * n, fa(n)],
 'Pour former une partie, chaque élément est soit pris, soit laissé.',
 mode === 2 ? 'Une partie à $k$ éléments est une combinaison.' : `Il y a $2^{${n}}$ parties au total.`,
 mode === 0 ? `Chaque élément est pris ou non : $N = 2^{${n}} = ${N(val)}$.` : mode === 1 ? `Il y a $2^{${n}} = ${N(val + 1)}$ parties, dont une seule est vide : $N = ${N(val)}$.` : `$N = \\binom{${n}}{${k}} = ${N(val)}$.`);
@@ -173,7 +176,7 @@ mode === 1 ? 'Le contraire de « au moins une fille » est « aucune fille ».' 
 sol);
 }
 if (fam === 1) {
-const deck = this.randChoice([[32, 4, 'as'], [52, 4, 'rois'], [32, 8, 'cœurs'], [52, 13, 'piques']]);
+const deck = this.randChoice([[32, 4, 'as'], [52, 4, 'rois'], [32, 8, 'cœurs'], [52, 13, 'piques'], [32, 12, 'figures'], [52, 12, 'figures']]);
 const [D, a, type] = deck;
 const k = this.randInt(3, 5);
 const i = this.randInt(1, Math.min(3, k - 1));
@@ -186,25 +189,34 @@ val, [C(D, k), C(a, i), C(a, i) + C(D - a, k - i), C(a, i) * C(D, k - i), A(a, i
 `$N = \\binom{${a}}{${i}} \\times \\binom{${D - a}}{${k - i}} = ${N(C(a, i))} \\times ${N(C(D - a, k - i))} = ${N(val)}$.`);
 }
 if (fam === 2) {
-const l = this.randInt(1, 3); const c = this.randInt(1, 4);
-const distinct = Math.random() < 0.5;
-const val = (distinct ? A(26, l) : pw(26, l)) * pw(10, c);
+const l = this.randInt(1, 3), c = this.randInt(1, 4), dl = l > 1 && Math.random() < 0.5, dc = c > 1 && Math.random() < 0.5;
+const [u, u2] = dl ? [A(26, l), pw(26, l)] : [pw(26, l), A(26, l)], [w, w2] = dc ? [A(10, c), pw(10, c)] : [pw(10, c), A(10, c)], val = u * w;
+const tex = (b, n, d) => (n < 2 ? String(b) : d ? Array.from({ length: n }, (_, i) => b - i).join(' \\times ') : `${b}^{${n}}`);
+const regle = dl && dc ? 'Les lettres sont deux à deux distinctes, les chiffres aussi. ' : dl ? `Les lettres sont deux à deux distinctes${c > 1 ? ', les chiffres peuvent se répéter' : ''}. ` : dc ? `Les chiffres sont deux à deux distincts${l > 1 ? ', les lettres peuvent se répéter' : ''}. ` : l + c > 2 ? 'Les répétitions sont autorisées. ' : '';
+const [sujet, quoi] = this.randChoice([['Un identifiant', 'd\'identifiants'], ['Un code d\'accès', 'de codes'], ['Un mot de passe', 'de mots de passe']]);
 return this._TS3_mcq(3, 'Codes mixtes', 'Appliquer le principe multiplicatif à des codes',
-`Un identifiant est formé de ${l} lettre${l > 1 ? 's' : ''} (choisie${l > 1 ? 's' : ''} dans l'alphabet de 26 lettres) suivie${l > 1 ? 's' : ''} de ${c} chiffre${c > 1 ? 's' : ''} (de 0 à 9). ${distinct && l > 1 ? 'Les lettres sont deux à deux distinctes, les chiffres peuvent se répéter.' : 'Les répétitions sont autorisées.'} Déterminer le nombre $N$ d'identifiants possibles.`,
-val, [pw(26, l) * pw(10, c), A(26, l) * pw(10, c), A(26, l) * A(10, c), pw(26, l) + pw(10, c), pw(36, l + c), C(26, l) * pw(10, c)],
+`${sujet} est formé de ${l} lettre${l > 1 ? 's' : ''} (choisie${l > 1 ? 's' : ''} dans l'alphabet de 26 lettres) suivie${l > 1 ? 's' : ''} de ${c} chiffre${c > 1 ? 's' : ''} (de 0 à 9). ${regle}Déterminer le nombre $N$ ${quoi} possibles.`,
+val, [u2 * w, u * w2, u2 * w2, u + w, u * (dc ? A(9, c) : pw(9, c)), C(26, l) * w, pw(36, l + c)],
 'Les choix des lettres et des chiffres sont successifs : on multiplie.',
-distinct && l > 1 ? 'Pour les lettres distinctes : $26 \\times 25 \\times \\dots$' : 'Chaque position offre 26 (lettre) ou 10 (chiffre) possibilités.',
-`$N = ${distinct && l > 1 ? Array.from({ length: l }, (_, i) => 26 - i).join(' \\times ') : (l > 1 ? `26^{${l}}` : '26')} \\times ${c > 1 ? `10^{${c}}` : '10'} = ${N(val)}$.`);
+dl || dc ? `Quand ${dl && dc ? 'les lettres ou les chiffres' : dl ? 'les lettres' : 'les chiffres'} sont distincts, il reste une possibilité de moins à chaque choix.`.replace(/(les lettres) sont distincts/, '$1 sont distinctes') : 'Chaque position offre 26 (lettre) ou 10 (chiffre) possibilités.',
+`$N = ${tex(26, l, dl)} \\times ${tex(10, c, dc)} = ${N(val)}$.`);
 }
-const k = this.randInt(2, 6);
-const ev = Math.random() < 0.5;
-const val = ev ? 9 * A(9, k - 1) : 9 * pw(10, k - 1);
+const ev = this.randInt(0, 6), k = this.randInt(ev > 3 ? 3 : 2, ev > 1 ? 5 : 6), c = this.randInt(1, 9), t = 9 * pw(10, k - 1), e = (b, n) => (n > 1 ? `${b}^{${n}}` : String(b));
+const [cond, val, faux, h2, calc] = [
+['(sans autre contrainte)', t, [9 * A(9, k - 1), A(10, k), pw(10, k), pw(9, k)], 'Le premier chiffre : 9 choix ; chacun des autres : 10 choix.', `9 \\times ${e(10, k - 1)}`],
+['dont les chiffres sont deux à deux distincts', 9 * A(9, k - 1), [t, pw(10, k), A(9, k), pw(9, k), A(10, k)], 'Le premier chiffre : 9 choix ; ensuite il reste 9, puis 8, … chiffres disponibles.', `9 \\times ${Array.from({ length: k - 1 }, (_, i) => 9 - i).join(' \\times ')}`],
+[`qui ne contiennent pas le chiffre ${c}`, 8 * pw(9, k - 1), [pw(9, k), t, t - pw(9, k - 1), pw(8, k)], `Deux chiffres sont interdits à la première place, et un seul ensuite.`, `8 \\times ${e(9, k - 1)}`],
+[`qui contiennent au moins une fois le chiffre ${c}`, t - 8 * pw(9, k - 1), [8 * pw(9, k - 1), pw(10, k) - pw(9, k), k * pw(10, k - 1), t], `Compte plutôt les entiers à ${k} chiffres qui ne contiennent jamais le chiffre ${c}.`, `9 \\times ${e(10, k - 1)} - 8 \\times ${e(9, k - 1)} = ${N(t)} - ${N(8 * pw(9, k - 1))}`],
+['dont tous les chiffres sont pairs', 4 * pw(5, k - 1), [pw(5, k), t / 2, pw(4, k), 5 * pw(10, k - 1)], 'Parmi les chiffres pairs, 0, 2, 4, 6 et 8, lesquels peuvent être en première place ?', `4 \\times ${e(5, k - 1)}`],
+['qui sont pairs', t / 2, [4 * pw(5, k - 1), 5 * pw(10, k - 1), t, 5 * pw(9, k - 1)], 'La parité ne dépend que du dernier chiffre. Combien de choix à la première place, à la dernière, et entre les deux ?', `9 \\times ${e(10, k - 2)} \\times 5`],
+['qui sont des multiples de 5', t / 5, [t / 10, 2 * pw(10, k - 1), t, t / 2], 'Un multiple de 5 se termine par 0 ou par 5. Combien de choix à la première place, à la dernière, et entre les deux ?', `9 \\times ${e(10, k - 2)} \\times 2`]
+][ev];
 return this._TS3_mcq(3, 'Nombres entiers et chiffres', 'Dénombrer avec une contrainte sur la première position',
-`On considère les entiers naturels qui s'écrivent avec exactement ${k} chiffres (le premier chiffre n'est donc pas 0). Déterminer le nombre $N$ de ces entiers ${ev ? 'dont les chiffres sont deux à deux distincts' : '(sans autre contrainte)'}.`,
-val, [9 * A(9, k - 1), 9 * pw(10, k - 1), A(10, k), pw(10, k), 9 * pw(9, k - 1)],
+`On considère les entiers naturels qui s'écrivent avec exactement ${k} chiffres (le premier chiffre n'est donc pas 0). Déterminer le nombre $N$ de ces entiers ${cond}.`,
+val, faux,
 'Traite d\'abord le premier chiffre, qui ne peut pas être 0.',
-ev ? 'Le premier chiffre : 9 choix ; ensuite il reste 9, puis 8, … chiffres disponibles.' : 'Le premier chiffre : 9 choix ; chacun des autres : 10 choix.',
-ev ? `$N = 9 \\times ${Array.from({ length: k - 1 }, (_, i) => 9 - i).join(' \\times ')} = ${N(val)}$.` : `$N = 9 \\times ${k - 1 > 1 ? `10^{${k - 1}}` : '10'} = ${N(val)}$.`);
+h2,
+`$N = ${calc} = ${N(val)}$.`);
 }
 const fam = this.randInt(0, 4);
 if (fam === 0) {
@@ -244,24 +256,36 @@ diag ? `Parmi les $\\binom{${n}}{2}$ segments joignant deux sommets, ${n} sont d
 diag ? `$N = \\binom{${n}}{2} - ${n} = ${C(n, 2)} - ${n} = ${val}$.` : `$N = \\binom{${n}}{2} = \\frac{${n} \\times ${n - 1}}{2} = ${val}$.`);
 }
 if (fam === 3) {
-const n = this.randChoice([6, 8, 10]);
-const k = this.randInt(2, 4);
-const fav = A(n, k); const tot = pw(n, k);
+const obj = this.randInt(0, 2), n = this.randChoice([[4, 6, 6, 8, 10, 12], [5, 6, 8, 10, 12], [5, 7, 8, 9, 10]][obj]);
+const k = this.randInt(2, n < 6 ? 3 : 4), contr = Math.random() < 0.5;
+const dis = A(n, k); const tot = pw(n, k), fav = contr ? tot - dis : dis, P = Array.from({ length: k }, (_, i) => n - i).join(' \\times ');
 const Fr = (x, y) => `$${this.frac(x, y)}$`;
 return this.makeMcq('TS3', 4, 'Probabilité et listes', 'Comparer arrangements et $k$-uplets',
-`On lance ${k} fois un dé équilibré à ${n} faces numérotées de 1 à ${n} et on note la liste des résultats. Quelle est la probabilité que les ${k} résultats soient deux à deux distincts ?`,
+`${[`On lance ${k} fois un dé équilibré à ${n} faces numérotées de 1 à ${n}`, `On fait tourner ${k} fois une roue partagée en ${n} secteurs égaux, numérotés de 1 à ${n},`, `On tire ${k} fois une boule, en la remettant à chaque fois, dans une urne de ${n} boules numérotées de 1 à ${n}`][obj]} et on note la liste des résultats. Quelle est la probabilité ${!contr ? k === 2 ? 'que les deux résultats soient distincts' : `que les ${k} résultats soient deux à deux distincts` : k === 2 ? 'que les deux résultats soient identiques' : `qu'au moins deux des ${k} résultats soient identiques`} ?`,
 Fr(fav, tot),
-[Fr(C(n, k), tot), Fr(fav, tot * 2), Fr(tot - fav, tot), Fr(1, fa(k)), Fr(n - k, n)],
+[Fr(C(n, k), tot), Fr(tot - fav, tot), ...(contr && k > 2 ? [Fr(n, tot)] : []), Fr(fav, tot * 2), Fr(1, fa(k)), Fr(n - k, n)],
 `Il y a $${n}^{${k}}$ listes équiprobables.`,
-`Les listes sans répétition sont des arrangements : $${Array.from({ length: k }, (_, i) => n - i).join(' \\times ')}$.`,
-`$P = \\frac{${Array.from({ length: k }, (_, i) => n - i).join(' \\times ')}}{${n}^{${k}}} = \\frac{${fav}}{${tot}}${this.gcd(fav, tot) > 1 ? ` = ${this.frac(fav, tot)}` : ''}$.`);
+contr ? `L'événement contraire est « les résultats sont deux à deux distincts ». Il correspond à $${P}$ listes.` : `Les listes sans répétition sont des arrangements : $${P}$.`,
+contr ? `Le contraire est « les résultats sont deux à deux distincts », de probabilité $\\frac{${P}}{${n}^{${k}}}$.\n\nDonc $P = 1 - \\frac{${P}}{${n}^{${k}}} = \\frac{${tot} - ${dis}}{${tot}} = \\frac{${fav}}{${tot}}${this.gcd(fav, tot) > 1 ? ` = ${this.frac(fav, tot)}` : ''}$.`
+: `$P = \\frac{${P}}{${n}^{${k}}} = \\frac{${fav}}{${tot}}${this.gcd(fav, tot) > 1 ? ` = ${this.frac(fav, tot)}` : ''}$.`);
 }
-const n = this.randInt(4, 14);
+const forme = this.randInt(0, 5), n = this.randInt(4, forme < 2 ? 14 : 10);
 const val = pw(2, n) - 1 - n;
+if (forme === 1) {
 return this._TS3_mcq(4, 'Parties d\'au moins deux éléments', 'Utiliser $\\sum \\binom{n}{k} = 2^n$',
-`Un ensemble $E$ possède ${n} éléments. Déterminer le nombre $N$ de parties de $E$ comportant au moins deux éléments.`,
+`Un ensemble $E$ possède exactement $${N(val)}$ parties comportant au moins deux éléments. Déterminer le nombre $N$ d'éléments de $E$.`,
+n, [n + 1, n - 1, n + 2, n - 2],
+'Si $E$ a $n$ éléments, exprime en fonction de $n$ le nombre de parties qui ont au moins deux éléments.',
+`Il y a $2^n - 1 - n$ parties d'au moins deux éléments. Cherche une puissance de $2$ un peu plus grande que $${N(val)}$.`,
+`Un ensemble à $n$ éléments a $2^n$ parties, dont $1$ à 0 élément et $n$ à 1 élément. Il en reste $2^n - 1 - n$ : ce nombre augmente avec $n$.\n\nOr $2^{${n}} - 1 - ${n} = ${N(pw(2, n))} - ${n + 1} = ${N(val)}$, donc $N = ${n}$.`);
+}
+return this._TS3_mcq(4, 'Parties d\'au moins deux éléments', 'Utiliser $\\sum \\binom{n}{k} = 2^n$',
+['', '', `Un glacier propose ${n} parfums de sorbet. Une coupe « découverte » mélange au moins deux parfums, tous différents. Déterminer le nombre $N$ de coupes possibles, sans tenir compte de l'ordre des parfums.`,
+`Un club compte ${n} bénévoles. Pour tenir le stand, il faut former une équipe d'au moins deux personnes. Déterminer le nombre $N$ d'équipes possibles.`,
+`Une table de mixage possède ${n} pistes, que l'on active ou non. Déterminer le nombre $N$ de réglages où au moins deux pistes sont actives.`,
+`Un atelier dispose de ${n} pigments. Une teinte est définie par les pigments mélangés, à parts égales, et il en faut au moins deux. Déterminer le nombre $N$ de mélanges possibles.`][forme] || `Un ensemble $E$ possède ${n} éléments. Déterminer le nombre $N$ de parties de $E$ comportant au moins deux éléments.`,
 val, [pw(2, n), pw(2, n) - 1, pw(2, n) - n, C(n, 2), pw(2, n) - 2],
-'Compte toutes les parties, puis retire celles qui ont 0 ou 1 élément.',
+`${forme ? 'Un choix, sans ordre, est une partie d\'un ensemble. ' : ''}Compte toutes les parties, puis retire celles qui ont 0 ou 1 élément.`,
 `Il y a $2^{${n}}$ parties, dont $\\binom{${n}}{0} = 1$ à 0 élément et $\\binom{${n}}{1} = ${n}$ à 1 élément.`,
 `$N = 2^{${n}} - 1 - ${n} = ${N(pw(2, n))} - ${n + 1} = ${N(val)}$.`);
 }
@@ -367,21 +391,24 @@ const n = mot.length, r = [...new Set(mot)].map((c) => mot.split(c).length - 1).
 return garde([v(F(n), 'Tu as compté comme si toutes les lettres étaient différentes. Échange deux lettres identiques : le mot change-t-il ?'),
 v(n ** n, 'Cette puissance permet d\'utiliser plusieurs fois la même lettre du mot. Ici, chaque lettre sert une seule fois.'),
 r.length > 1 && v(F(n) / F(r[0]), 'Tu as tenu compte d\'une seule lettre répétée. Relis bien le mot.'),
-r.length > 1 && v(F(n) / r.map(F).reduce((x, y) => x + y, 0), 'Tu as additionné les deux factorielles. Ces échanges se combinent : on multiplie les nombres de façons.'),
+r.length > 1 && v(F(n) / r.map(F).reduce((x, y) => x + y, 0), 'Tu as additionné les factorielles. Ces échanges se combinent : on multiplie les nombres de façons.'),
 r.length === 1 && v(F(n) / r[0], 'Tu as divisé par le nombre de lettres identiques, et non par le nombre de façons de les échanger entre elles.'),
-new Set(mot).size === n - 1 ? null : v(F(n - 1), 'Il manque un facteur : compte de nouveau les lettres du mot.'), v(F(new Set(mot).size), 'Tu as oublié les lettres répétées : elles occupent aussi une place dans le mot.')]);
+new Set(mot).size === n - 1 ? null : v(F(n - 1), 'Il manque un facteur : compte de nouveau les lettres du mot.'), v(F(new Set(mot).size), 'Tu as oublié les lettres répétées : elles occupent aussi une place dans le mot.'),
+v(2 * F(n) / r.map(F).reduce((x, y) => x * y, 1), 'Reprends les deux étapes : la factorielle du nombre de lettres, puis la division par le nombre d\'échanges qui ne changent pas le mot, s\'il y en a.')]);
 }
 case 'Relation de Pascal': case 'Triangle de Pascal': {
-const x = [...s.matchAll(/\\binom\{(\d+)\}\{(\d+)\}/g)].map((m) => B(+m[1], +m[2]));
+const x = [...s.matchAll(/\\binom\{(\d+)\}\{(\d+)\}/g)].map((m) => B(+m[1], +m[2])), [, n, k] = (/N = \\binom\{(\d+)\}\{(\d+)\}/.exec(s) || []).map(Number);
 return garde([v(x[0] * x[1], 'Tu as multiplié les deux coefficients. Dans le triangle de Pascal, on additionne.'), v(Math.abs(x[1] - x[0]), 'Tu as soustrait les deux coefficients. Dans le triangle de Pascal, on additionne.'),
 v(2 * x[1], 'Tu as doublé le second coefficient. La relation utilise les deux nombres donnés.'), v(2 * x[0], 'Tu as doublé le premier coefficient. La relation utilise les deux nombres donnés.'),
-v(x[0] + x[1] + 1, 'Pose de nouveau l\'opération, puis contrôle le chiffre des unités.')]);
+v(x[0] + x[1] + 1, 'Pose de nouveau l\'opération, puis contrôle le chiffre des unités.'),
+k ? v(B(n, k - 1), 'C\'est un autre coefficient de la même ligne du triangle. Relis le nombre du bas dans le coefficient demandé.') : null]);
 }
 case 'Parties d\'un ensemble': {
 const [n, k] = N;
 return garde([k ? v(A(n, k), M.arr) : null, k ? v(n * k, M.prod) : null, v(2 ** n, k ? 'Tu as compté toutes les parties. On demande seulement celles d\'une taille donnée.' : 'Tu as compté toutes les parties. Relis la question : l\'une d\'elles est-elle exclue ?'),
-v(2 ** n - 1, k ? 'Tu as compté des parties de toutes les tailles. Relis la question.' : 'Tu as retiré une partie. Relis la question : laquelle faudrait-il exclure ?'),
-v(n * n, 'Vérifie les rôles : pour chaque élément, il y a $2$ possibilités, pris ou non.'), v(2 * n, 'Tu as multiplié par $2$ une seule fois. Il y a un choix à faire pour chaque élément.'),
+v(2 ** n - 1, k ? 'Tu as compté des parties de toutes les tailles. Relis la question.' : 'Tu as retiré une partie du total. Relis la question : quelles parties faut-il compter ?'),
+...(k ? [v(n * n, 'Ce carré compte des couples d\'éléments, où l\'ordre et les répétitions comptent. Une partie n\'a ni l\'un ni l\'autre.'), v(2 * n, 'Ce nombre ne tient pas compte de la taille demandée. Combien d\'éléments faut-il choisir, sans ordre ?')]
+: [v(2 ** (n - 1), 'Refais le compte choix par choix : combien d\'éléments faut-il examiner, et combien de possibilités pour chacun ?'), v(n * n, 'Vérifie les rôles : pour chaque élément, il y a $2$ possibilités, pris ou non.'), v(2 * n, 'Tu as multiplié par $2$ une seule fois. Il y a un choix à faire pour chaque élément.')]),
 v(F(n), 'La factorielle compte des rangements. Une partie n\'a pas d\'ordre.')]);
 }
 case 'Trouver l\'erreur : l\'ordre compte-t-il ?':
@@ -408,20 +435,30 @@ v(B(a, i) + B(D - a, k - i), 'Tu as additionné. Les deux choix se suivent : on 
 v(B(D - a, k - i), 'Tu as choisi les autres cartes. Il manque le choix de celles qui sont imposées.'), v(A(a, i) * A(D - a, k - i), 'Tu as compté des listes ordonnées. Dans une main, l\'ordre ne compte pas.'), v(B(a, i) * B(D - a, k), 'Compte de nouveau les cartes qui restent à tirer après les cartes imposées.')]);
 }
 case 'Codes mixtes': {
-const l = N[0], c = o.nombres((s.match(/suivies? de [^.]*/) || [''])[0])[0], dis = /deux à deux distinctes/.test(s);
-return garde([v(26 ** l + 10 ** c, 'Tu as additionné. Le code contient des lettres, puis des chiffres : ces choix se suivent.'), c > 1 ? v(A(26, l) * A(10, c), 'Tu as interdit de répéter un chiffre. Relis l\'énoncé.') : null,
-dis ? v(26 ** l * 10 ** c, 'Tu as permis de répéter une lettre. Relis l\'énoncé.') : v(A(26, l) * 10 ** c, 'Tu as interdit de répéter une lettre. Relis l\'énoncé.'),
-v(B(26, l) * 10 ** c, 'Tu as compté des groupes de lettres. Dans un code, l\'ordre des lettres compte.'), v(36 ** (l + c), 'Tu as permis une lettre ou un chiffre à chaque place. Or les places des lettres sont fixées.'),
-v(26 ** l * 9 ** c, 'De $0$ à $9$, compte les chiffres : n\'oublie pas le zéro.'), v(26 * l * 10 * c, 'Tu as multiplié par le nombre de places. Il faut un facteur pour chaque place.')]);
+const l = N[0], c = o.nombres((s.match(/suivies? de [^.]*/) || [''])[0])[0], dl = /lettres sont deux à deux distinctes/.test(s), dc = /deux à deux distincts|les chiffres aussi/.test(s);
+const [u, u2] = dl ? [A(26, l), 26 ** l] : [26 ** l, A(26, l)], [w, w2] = dc ? [A(10, c), 10 ** c] : [10 ** c, A(10, c)], mal = (d, x) => (d ? `Tu as permis de répéter ${x}. Relis l'énoncé.` : `Tu as interdit de répéter ${x}. Relis l'énoncé.`);
+return garde([v(u + w, 'Tu as additionné. Le code contient des lettres, puis des chiffres : ces choix se suivent.'), l > 1 && v(u2 * w, mal(dl, 'une lettre')), c > 1 && v(u * w2, mal(dc, 'un chiffre')),
+l > 1 && c > 1 && v(u2 * w2, 'Deux règles à relire dans l\'énoncé : celle des lettres et celle des chiffres. Les répétitions sont-elles permises ?'),
+l > 1 && v(B(26, l) * w, 'Tu as compté des groupes de lettres. Dans un code, l\'ordre des lettres compte.'), v(36 ** (l + c), 'Tu as permis une lettre ou un chiffre à chaque place. Or les places des lettres sont fixées.'),
+v(u * (dc ? A(9, c) : 9 ** c), 'De $0$ à $9$, compte les chiffres : n\'oublie pas le zéro.'), v(26 * l * 10 * c, 'Tu as multiplié par le nombre de places. Il faut un facteur pour chaque place.')]);
 }
 case 'Nombres entiers et chiffres': {
-const k = N[0], dis = /distincts/.test(s);
+const k = N[0], dis = /distincts/.test(s), t = 9 * 10 ** (k - 1), cas = /ne contiennent pas/.test(s) ? 0 : /au moins une fois/.test(s) ? 1 : /tous les chiffres sont pairs/.test(s) ? 2 : /qui sont pairs/.test(s) ? 3 : /multiples de 5/.test(s) ? 4 : -1;
+if (cas >= 0) {
+const ZERO = 'Un nombre ne commence pas par $0$ : la première place a moins de choix que les autres.', TOUS = 'Ce sont tous les entiers qui ont ce nombre de chiffres. Tiens compte de la condition de l\'énoncé.';
+return garde([
+[v(9 ** k, ZERO), v(t, TOUS), v(t - 9 ** (k - 1), 'As-tu retiré seulement les entiers qui commencent par ce chiffre ? Il est interdit à toutes les places.'), v(8 ** k, 'Le zéro est interdit en première place seulement. Ensuite, il est de nouveau disponible.')],
+[v(8 * 9 ** (k - 1), 'Ce sont les entiers qui ne contiennent jamais ce chiffre. On demande le contraire.'), v(10 ** k - 9 ** k, ZERO), v(k * 10 ** (k - 1), 'Un entier où ce chiffre figure deux fois est compté deux fois. Le premier chiffre pose aussi problème.'), v(t, TOUS)],
+[v(5 ** k, ZERO), v(t / 2, 'As-tu compté tous les nombres pairs ? Ici, **chaque** chiffre doit être pair.'), v(4 ** k, 'Le zéro est interdit en première place seulement. Ensuite, il est de nouveau disponible.'), v(5 * 10 ** (k - 1), 'As-tu imposé la parité à un seul chiffre ? Ici, **chaque** chiffre doit être pair.')],
+[v(4 * 5 ** (k - 1), 'As-tu imposé à tous les chiffres d\'être pairs ? Seul le dernier compte pour la parité.'), v(5 * 10 ** (k - 1), ZERO), v(t, TOUS), v(5 * 9 ** (k - 1), 'Entre le premier et le dernier chiffre, tous les chiffres sont permis, le zéro aussi.')],
+[v(t / 10, 'Quels sont les derniers chiffres possibles pour un multiple de $5$ ? Il y en a plus d\'un.'), v(2 * 10 ** (k - 1), ZERO), v(t, TOUS), v(t / 2, 'Ce serait le nombre d\'entiers pairs. Quels derniers chiffres donnent un multiple de $5$ ?')]][cas]);
+}
 return garde([v(dis ? A(10, k) : 10 ** k, 'Tu as permis au premier chiffre d\'être $0$. Le nombre aurait alors un chiffre de moins.'), dis ? v(9 * 10 ** (k - 1), 'Tu as permis de répéter un chiffre. Relis l\'énoncé.') : v(9 * A(9, k - 1), 'Tu as interdit de répéter un chiffre. Relis l\'énoncé.'),
-v(9 ** k, 'Le zéro est interdit en première place seulement. Ensuite, il est de nouveau disponible.'), dis ? v(A(9, k), 'Le zéro est interdit en première place seulement. Ensuite, il est de nouveau disponible.') : null, dis ? v(10 ** k, 'Tu as compté tous les codes, sans aucune des deux conditions de l\'énoncé.') : v(A(10, k), 'Tu as interdit les répétitions et permis un zéro au début. Relis l\'énoncé.')]);
+v(9 ** k, 'Le zéro est interdit en première place seulement. Ensuite, il est de nouveau disponible.'), dis ? v(A(9, k), 'Le zéro est interdit en première place seulement. Ensuite, il est de nouveau disponible.') : null, dis ? v(10 ** k, 'Tu as compté tous les codes, sans aucune des deux conditions de l\'énoncé.') : v(A(10, k), 'Tu as interdit les répétitions et permis un zéro au début. Relis l\'énoncé.')]).filter((f) => f.a.replace(/\D/g, '') !== String(dis ? 9 * A(9, k - 1) : t));
 }
 case 'Probabilité par dénombrement': case 'Probabilité d\'une main': {
 const [D, a, k, i] = /deux as/.test(s) ? [32, 4, 2, 2] : N, t = B(D, k), f = B(a, i) * B(D - a, k - i);
-return garde([k > i ? p(B(a, i), t, 'Tu as choisi les cartes ou les boules imposées. Il faut aussi choisir les autres.') : null, p(f, A(D, k), 'Tu comptes des groupes en haut et des listes ordonnées en bas. Garde le même modèle.'),
+return garde([/deux as/.test(s) ? p(12, 62, 'Compte de nouveau les mains possibles : de combien de façons peut-on choisir $2$ cartes parmi $32$, sans ordre ?') : null, k > i ? p(B(a, i), t, 'Tu as choisi les cartes ou les boules imposées. Il faut aussi choisir les autres.') : null, p(f, A(D, k), 'Tu comptes des groupes en haut et des listes ordonnées en bas. Garde le même modèle.'),
 p(a, D, 'C\'est la probabilité pour un seul tirage. Ici, on en tire plusieurs en même temps.'), p(t - f, t, 'C\'est la probabilité de l\'événement contraire.'), p(B(D - a, k), t, 'C\'est la probabilité de n\'obtenir aucun élément du type cherché.'),
 p(i, k, 'Tu as comparé le nombre voulu au nombre tiré. Compte les tirages possibles, puis ceux qui conviennent.'), p(a ** i * (D - a) ** (k - i) * B(k, i), D ** k, 'Ce calcul correspond à des tirages avec remise. Ici, tout est tiré en même temps.')]);
 }
@@ -439,14 +476,15 @@ v(n * n, di ? 'Un sommet ne se relie pas à lui-même, et $[AB]$ est le même se
 di ? v(n * (n - 3), 'Chaque diagonale a deux extrémités : tu l\'as comptée à partir de chacune.') : null, v(n * (n + 1) / 2, 'Vérifie le nombre de partenaires possibles pour chacun : on ne se choisit pas soi-même.'), v(n - 1, 'C\'est le nombre de liaisons d\'un seul point ou d\'une seule personne.')]);
 }
 case 'Probabilité et listes': {
-const k = N[0], n = N[1], t = n ** k;
-return garde([p(B(n, k), t, 'En haut, tu comptes des groupes ; en bas, des listes ordonnées. Garde le même modèle.'), p(t - A(n, k), t, 'C\'est la probabilité du contraire : au moins deux résultats identiques.'), p(1, F(k), 'La factorielle compte des rangements. Compte plutôt les listes possibles, puis celles qui conviennent.'),
-p(n - k, n, 'Construis les listes lancer par lancer : combien de résultats restent permis à chaque fois ?'), p(k, n, 'Tu as comparé le nombre de lancers au nombre de faces. Il faut compter des listes.'), k === 2 ? null : p(A(n, k), 2 * t, 'Compte de nouveau toutes les listes possibles : à chaque lancer, combien de résultats ?')]);
+const k = N[0], n = N[1], t = n ** k, id = /identiques/.test(s), bon = o.fraction(id ? t - A(n, k) : A(n, k), t);
+return garde([p(B(n, k), t, 'En haut, tu comptes des groupes ; en bas, des listes ordonnées. Garde le même modèle.'), id ? p(A(n, k), t, 'C\'est la probabilité du contraire : des résultats deux à deux distincts.') : p(t - A(n, k), t, 'C\'est la probabilité du contraire : au moins deux résultats identiques.'), id && k > 2 ? p(n, t, 'C\'est la probabilité que tous les résultats soient égaux. « Au moins deux » en demande moins.') : null, p(1, F(k), 'La factorielle compte des rangements. Compte plutôt les listes possibles, puis celles qui conviennent.'),
+p(n - k, n, 'Construis les listes résultat après résultat : combien de résultats restent permis à chaque fois ?'), p(k, n, 'Tu as comparé le nombre de tirages au nombre de résultats possibles. Il faut compter des listes.'), p(id ? t - A(n, k) : A(n, k), 2 * t, 'Compte de nouveau toutes les listes possibles : à chaque fois, combien de résultats ?')]).filter((f) => f.a !== bon);
 }
 case 'Parties d\'au moins deux éléments': {
 const [n] = N;
+if (/possède exactement/.test(s)) { const r = [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14].find((i) => 2 ** i - 1 - i === n); return garde([r - 2, r - 1, r + 1, r + 2].map((i) => v(i, `Contrôle : avec $${i}$ éléments, il y a $2^{${i}} - 1 - ${i} = ${String(2 ** i - 1 - i).replace(/\B(?=(\d{3})+$)/g, '\\,')}$ parties d'au moins deux éléments.`))); }
 return garde([v(2 ** n, 'Tu as compté toutes les parties. Lesquelles ont moins de deux éléments ?'), v(2 ** n - 1, 'Tu as retiré la partie vide. D\'autres parties sont aussi trop petites.'), v(2 ** n - n, 'Tu as retiré les parties à un élément. Il existe une partie encore plus petite.'),
-v(B(n, 2), 'Ce sont les parties qui ont exactement deux éléments. « Au moins » permet d\'en avoir plus.'), v(2 ** n - 2, 'Combien de parties ont un seul élément ? Il y en a une pour chaque élément de $E$.'), v(2 ** n - 1 - n - B(n, 2), 'Tu as aussi retiré les parties à deux éléments. « Au moins deux » les garde.')]);
+v(B(n, 2), 'Ce sont les parties qui ont exactement deux éléments. « Au moins » permet d\'en avoir plus.'), v(2 ** n - 2, 'Combien de parties ont un seul élément ? Pense à toutes celles qui ne contiennent qu\'un élément.'), v(2 ** n - 1 - n - B(n, 2), 'Tu as aussi retiré les parties à deux éléments. « Au moins deux » les garde.')]);
 }
 default: return [];
 }

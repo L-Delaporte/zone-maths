@@ -1098,4 +1098,4 @@ fautes: prevues(juste, [[y, 'C\'est la nouvelle distance entre la lampe et la ma
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["G1"] = "bcb9d3";
+(window.MathsChapitres = window.MathsChapitres || {})["G1"] = "4f615e";

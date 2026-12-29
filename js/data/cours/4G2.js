@@ -97,9 +97,9 @@
   window.MATHS_COURSES['4G2'] = {
     title: '4G2 : Triangle rectangle, cercle circonscrit et droite des milieux',
     domain: 'Espace et Géométrie',
-    intro: r`Inès veut connaître la hauteur d'un arbre sans y grimper. Elle se place pour que le bout de son ombre et celui de l'ombre de l'arbre soient au même endroit. Il lui suffit alors de sa taille et de deux longueurs mesurées au sol.
+    intro: r`Inès veut connaître la hauteur d'un arbre sans y grimper. Elle se place pour que son ombre et celle de l'arbre finissent au même endroit. Sa taille et deux longueurs au sol vont lui donner la réponse.
 
-**La question du chapitre :** comment calculer une longueur ou un angle qu'on ne peut pas mesurer ? Et comment **prouver** ce qu'on croit voir sur une figure ?`,
+**La question du chapitre :** comment calculer une longueur ou un angle qu'on ne peut pas mesurer, et comment **prouver** ce qu'on voit sur une figure ?`,
     prerequis: [
       { id: '4N2', pour: 'reconnaître des fractions égales avec un produit en croix' },
       { id: '4G1', pour: 'repérer l\'hypoténuse, utiliser le théorème de Pythagore' },
@@ -108,40 +108,38 @@
     ],
     objectives: [
       'Calculer une longueur avec le théorème de Thalès, dans un triangle.',
-      'Démontrer que deux droites sont parallèles, ou qu\'elles ne le sont pas.',
+      'Démontrer que deux droites sont parallèles, ou non.',
       'Démontrer que deux triangles sont égaux, puis en déduire des longueurs ou des angles.',
-      'Écrire le cosinus d\'un angle aigu dans un triangle rectangle.',
-      'Calculer une longueur ou un angle avec le cosinus.',
-      'Pour aller plus loin (non exigible en 4e) : utiliser la droite des milieux d\'un triangle.',
-      'Pour aller plus loin (non exigible en 4e) : relier triangle rectangle, cercle circonscrit et médiane.'
+      'Calculer une longueur ou un angle avec le cosinus, dans un triangle rectangle.',
+      'Pour aller plus loin (non exigible en 4e) : droite des milieux, triangle rectangle et cercle.',
     ],
     keyPoints: [
       {
         title: '1. Le théorème de Thalès : calculer une longueur',
         content: r`:::idee
-On coupe un triangle par une droite **parallèle** à l'un de ses côtés. Le petit triangle obtenu est une **réduction** du grand : toutes ses longueurs sont multipliées par le même nombre.
+On coupe un triangle par une droite **parallèle** à l'un de ses côtés. Le petit triangle est une **réduction** du grand : toutes ses longueurs sont multipliées par le même nombre.
 :::
 
 ` + THALES + r`
 
-Les côtés qui se correspondent ont la même couleur.
+Même couleur : côtés qui se correspondent.
 
 :::theoreme Théorème de Thalès (admis)
 **Si** $M$ est sur le côté $[AB]$ d'un triangle $ABC$, $N$ sur le côté $[AC]$, et si $(MN)$ est **parallèle** à $(BC)$, **alors** :
 $$\frac{AM}{AB} = \frac{AN}{AC} = \frac{MN}{BC}$$
 :::
 
-En haut, les longueurs du petit triangle $AMN$. En bas, celles du grand triangle $ABC$. « $(MN)$ est parallèle à $(BC)$ » s'écrit $(MN) \parallel (BC)$, ou $(MN) // (BC)$.
+En haut, le petit triangle $AMN$. En bas, le grand triangle $ABC$. « Est parallèle à » s'écrit $\parallel$ ou $//$.
 
 :::exemple La hauteur de l'arbre
-Inès et l'arbre sont verticaux, donc parallèles. Le sommet commun est $S$, au bout des ombres. Le schéma n'est pas à l'échelle.
+Inès et l'arbre sont verticaux, donc parallèles. Le sommet commun est $S$. Le dessin n'est pas à l'échelle.
 :::
 
 ` + ARBRE + r`
 
 $$\frac{2}{12} = \frac{1{,}60}{h} \quad \text{donc} \quad h = \frac{12 \times 1{,}60}{2} = 9{,}6$$
 
-L'arbre mesure $9{,}6$ m. On contrôle : $12$ m, c'est $6$ fois $2$ m, et $9{,}6$ m, c'est $6$ fois $1{,}60$ m.
+L'arbre mesure $9{,}6$ m.
 
 :::question A-t-on aussi $\dfrac{AM}{MB} = \dfrac{MN}{BC}$ ?
 Non. $[MB]$ n'est pas un côté du grand triangle. Pour comparer avec $\dfrac{MN}{BC}$, on part toujours du sommet commun : $\dfrac{AM}{AB}$.
@@ -150,23 +148,24 @@ Non. $[MB]$ n'est pas un côté du grand triangle. Pour comparer avec $\dfrac{MN
       {
         title: '2. La réciproque : prouver que des droites sont parallèles',
         content: r`:::idee
-Cette fois, on ne sait pas si les droites sont parallèles. On compare des quotients de longueurs.
+On ne sait pas si les droites sont parallèles. Pour le savoir, on compare deux quotients.
 :::
 
 ` + RECIPROQUE + r`
 
-$M$ et $N$ sont placés aux $\dfrac{2}{5}$ de leur côté : $(MN)$ et $(BC)$ sont parallèles. $P$ est aux $\dfrac{3}{5}$ : $(MP)$ et $(BC)$ ne le sont pas.
+• $M$ et $N$ sont aux $\dfrac{2}{5}$ de leur côté : $(MN) \parallel (BC)$.
+• $P$ est aux $\dfrac{3}{5}$ : $(MP)$ et $(BC)$ ne sont pas parallèles.
 
 :::theoreme Réciproque du théorème de Thalès (admise)
 **Si** $M$ est sur $[AB]$, $N$ sur $[AC]$, et si $\dfrac{AM}{AB} = \dfrac{AN}{AC}$, **alors** les droites $(MN)$ et $(BC)$ sont **parallèles**.
 :::
 
 :::propriete Si les deux quotients sont différents
-Les droites ne sont **pas parallèles** : si elles l'étaient, le théorème de Thalès donnerait l'égalité.
+Les droites ne sont **pas parallèles**. Sinon, le théorème de Thalès donnerait l'égalité.
 :::
 
 :::exemple
-$AM = 3$ cm, $AB = 4$ cm, $AN = 5$ cm et $AC = 7$ cm. On calcule séparément :
+$AM = 3$ cm, $AB = 4$ cm, $AN = 5$ cm et $AC = 7$ cm.
 $$\frac{AM}{AB} = 0{,}75 \quad \text{et} \quad \frac{AN}{AC} = \frac{5}{7} \approx 0{,}71$$
 Les quotients sont différents : $(MN)$ et $(BC)$ ne sont pas parallèles.
 :::
@@ -178,31 +177,29 @@ C'est inutile : les deux quotients pris sur les côtés $[AB]$ et $[AC]$ permett
       {
         title: '3. Des triangles égaux',
         content: r`:::definition Triangles égaux
-Deux triangles sont **égaux** quand on peut les superposer. Leurs côtés sont deux à deux de même longueur, et leurs angles deux à deux de même mesure.
-:::
-
-:::definition Éléments homologues
+Deux triangles sont **égaux** quand on peut les superposer. Leurs côtés ont alors les mêmes longueurs, et leurs angles les mêmes mesures.
 Les sommets, les côtés et les angles qui se superposent sont dits **homologues**.
 :::
 
 :::exemple
-Les triangles $ABC$ et $DEF$ sont égaux, les sommets homologues étant écrits dans le même ordre. $A$ va sur $D$, $B$ sur $E$ et $C$ sur $F$. Alors :
+$ABC$ et $DEF$ sont égaux. L'ordre des lettres dit quels sommets se superposent : $A$ et $D$, $B$ et $E$, $C$ et $F$. Alors :
 • $AB = DE$, $BC = EF$ et $AC = DF$ ;
-• $\widehat{ABC} = \widehat{DEF}$, et de même pour les deux autres angles.
+• $\widehat{ABC} = \widehat{DEF}$, et de même pour les autres angles.
 :::
 
 Pour prouver que deux triangles sont égaux, **trois** égalités bien choisies suffisent.
 
 :::propriete Les trois cas d'égalité (admis)
-1. Ils ont leurs **trois côtés** de même longueur, deux à deux.
-2. Ils ont un angle égal, **compris entre** deux côtés égaux.
-3. Ils ont un côté égal, **compris entre** deux angles égaux.
+Deux triangles sont égaux s'ils ont :
+1. **Trois côtés** égaux deux à deux.
+2. Un angle égal, **compris entre** deux côtés égaux.
+3. Un côté égal, **compris entre** deux angles égaux.
 :::
 
 ` + EGALITE + r`
 
-:::remarque Lien avec les constructions
-Chaque cas donne juste ce qu'il faut pour construire un triangle. Deux élèves qui partent des mêmes données obtiennent donc des triangles superposables.
+:::question Quel est le lien avec les constructions ?
+Chaque cas donne juste ce qu'il faut pour construire un triangle. Deux élèves qui partent des mêmes données obtiennent des triangles superposables.
 :::
 
 :::question Trois angles égaux : les triangles sont-ils égaux ?
@@ -210,12 +207,12 @@ Pas forcément. Un triangle et son agrandissement ont les mêmes angles, mais pa
 :::
 
 :::attention « Compris entre » est indispensable
-Ci-dessous, $ABC$ et $ABD$ ont le côté $[AB]$ et l'angle en $B$ en commun, et $AC = AD$. Pourtant, ils ne sont pas égaux : l'angle en $B$ n'est pas formé par les deux côtés dont on connaît l'égalité.
+Ci-dessous, $ABC$ et $ABD$ ont en commun $[AB]$ et l'angle en $B$, et $AC = AD$. Ils ne sont pas égaux : l'angle en $B$ n'est pas **entre** les deux côtés égaux.
 :::
 
 ` + NON_COMPRIS + r`
 
-:::remarque Deux angles égaux et un côté mal placé
+:::question Deux angles égaux, mais un côté égal ailleurs : que faire ?
 La somme des angles d'un triangle vaut $180^\circ$ : les troisièmes angles sont donc égaux aussi. On se ramène ainsi au cas 3.
 :::`
       },
@@ -225,9 +222,9 @@ La somme des angles d'un triangle vaut $180^\circ$ : les troisièmes angles sont
 
 ` + COSINUS + r`
 
-• L'**hypoténuse** est en face de l'angle droit.
-• Le **côté adjacent** forme l'angle avec l'hypoténuse.
-• Le **côté opposé** est en face de l'angle.
+• **Hypoténuse** : en face de l'angle droit.
+• **Côté adjacent** : il forme l'angle avec l'hypoténuse.
+• **Côté opposé** : en face de l'angle.
 
 :::definition Cosinus
 Dans un triangle rectangle :
@@ -236,23 +233,23 @@ Sur la figure : $\cos(\widehat{BAC}) = \dfrac{AB}{AC}$.
 :::
 
 :::propriete
-Le côté adjacent est plus court que l'hypoténuse. Le cosinus d'un angle aigu est donc un nombre **compris entre $0$ et $1$**. Il n'a pas d'unité.
+Le côté adjacent est plus court que l'hypoténuse : le cosinus d'un angle aigu est **compris entre $0$ et $1$**. Il n'a pas d'unité.
 :::
 
 :::question Quel est le côté adjacent à l'**autre** angle aigu, $\widehat{ACB}$ ?
 C'est $[BC]$. Le côté adjacent change avec l'angle : $\cos(\widehat{ACB}) = \dfrac{BC}{AC}$.
 :::
 
-**Un agrandissement change-t-il le cosinus ?** Voici deux triangles rectangles qui ont le même angle en $A$.
+**Un agrandissement change-t-il le cosinus ?** Ces deux triangles rectangles ont le même angle en $A$.
 
 ` + MEME_ANGLE + r`
 
 :::exemple
-Petit triangle : $\dfrac{4}{5} = 0{,}8$. Grand triangle : $\dfrac{6}{7{,}5} = 0{,}8$. Le cosinus est le même.
+Petit triangle : $\dfrac{4}{5} = 0{,}8$. Grand triangle : $\dfrac{6}{7{,}5} = 0{,}8$.
 :::
 
 :::propriete
-Le cosinus ne dépend pas de la taille du triangle, **seulement de la mesure de l'angle**.
+Le cosinus dépend **seulement de la mesure de l'angle**, pas de la taille du triangle.
 :::
 
 :::demonstration Pourquoi est-ce toujours vrai ?
@@ -264,7 +261,7 @@ Le cosinus ne dépend pas de la taille du triangle, **seulement de la mesure de 
       },
       {
         title: '5. Calculer avec le cosinus',
-        content: r`La calculatrice, en **mode degré**, connaît le cosinus de chaque angle.
+        content: r`On règle d'abord la calculatrice en **mode degré**.
 
 | On cherche | Touche | Exemple |
 |:---|:---|:---|
@@ -288,26 +285,28 @@ L'hypoténuse doit être le plus long côté : $7{,}7 < 12$ et $14 > 9$. Et plus
 :::
 
 :::attention
-On n'arrondit qu'**à la fin**. La valeur exacte d'un cosinus s'écrit en fraction : $\dfrac{2}{3}$, et non $0{,}67$.
+On n'arrondit qu'**à la fin**. La valeur exacte d'un cosinus s'écrit $\dfrac{2}{3}$, et non $0{,}67$.
 :::
 
-:::methode Quel outil choisir ?
-• Deux droites parallèles, une longueur cherchée : **Thalès**.
-• Des longueurs sur deux côtés, un parallélisme à prouver : **réciproque de Thalès**.
-• Un triangle rectangle et deux longueurs, sans angle : **Pythagore**.
-• Un triangle rectangle et un angle aigu, connu ou cherché : **cosinus**.
-:::`
+**Quel outil choisir ?**
+
+| On a… | On utilise |
+|:---|:---|
+| des droites parallèles, une longueur cherchée | **Thalès** |
+| des longueurs sur deux côtés, un parallélisme à prouver | **réciproque de Thalès** |
+| un triangle rectangle, deux longueurs, sans angle | **Pythagore** |
+| un triangle rectangle, un angle aigu connu ou cherché | **cosinus** |`
       },
       {
         title: '6. Pour aller plus loin : la droite des milieux',
-        content: r`Les parties 6 et 7 ne sont **pas exigibles en 4e**. Elles donnent de belles démonstrations.
+        content: r`Les parties 6 et 7 ne sont **pas exigibles en 4e**.
 
 ` + MILIEUX + r`
 
 :::theoreme Théorème de la droite des milieux
 **Si** $I$ est le milieu de $[AB]$ et $J$ le milieu de $[AC]$ dans un triangle $ABC$, **alors** :
-• $(IJ)$ est **parallèle** au troisième côté $(BC)$ ;
-• $IJ$ est la **moitié** de ce côté : $IJ = \dfrac{BC}{2}$, donc $BC = 2 \times IJ$.
+• $(IJ)$ est **parallèle** à $(BC)$ ;
+• $IJ = \dfrac{BC}{2}$, donc $BC = 2 \times IJ$.
 :::
 
 :::demonstration C'est Thalès, avec le quotient $\dfrac{1}{2}$
@@ -320,8 +319,8 @@ On n'arrondit qu'**à la fin**. La valeur exacte d'un cosinus s'écrit en fracti
 **Si** une droite passe par le milieu d'un côté et est parallèle à un deuxième côté, **alors** elle coupe le troisième côté en son milieu.
 :::
 
-:::exemple Le triangle des milieux
-Un triangle a des côtés de $5$ cm, $8$ cm et $11$ cm. On joint les milieux de ses côtés. Le petit triangle a des côtés de $2{,}5$ cm, $4$ cm et $5{,}5$ cm : son périmètre, $12$ cm, est la moitié de $24$ cm.
+:::question On joint les milieux des trois côtés. Que devient le périmètre ?
+Il est divisé par $2$, comme chaque côté. Avec des côtés de $5$ cm, $8$ cm et $11$ cm, on obtient $2{,}5$ cm, $4$ cm et $5{,}5$ cm : le périmètre passe de $24$ cm à $12$ cm.
 :::
 
 :::question On sait seulement que $I$ est le milieu de $[AB]$, et que $J$ est sur $[AC]$. Peut-on conclure ?
@@ -330,7 +329,7 @@ Non. $(IJ)$ peut avoir beaucoup de directions. Il faut une deuxième information
       },
       {
         title: '7. Pour aller plus loin : triangle rectangle et cercle',
-        content: r`Le **cercle circonscrit** à un triangle passe par ses trois sommets. La **médiane** issue de $A$ joint $A$ au milieu du côté opposé. Ne pas la confondre avec la hauteur, qui est perpendiculaire à ce côté.
+        content: r`Le **cercle circonscrit** à un triangle passe par ses trois sommets. La **médiane** issue de $A$ joint $A$ au milieu du côté opposé.
 
 ` + CERCLE + r`
 
@@ -341,6 +340,7 @@ $$OA = OB = OC = \frac{BC}{2}$$
 
 :::propriete Du cercle vers le triangle rectangle
 **Si** $A$ est un point du cercle de diamètre $[BC]$, autre que $B$ et $C$, **alors** $ABC$ est rectangle **en $A$**.
+C'est le cas dès que $O$ est le milieu de $[BC]$ et que $OA = \dfrac{BC}{2}$.
 :::
 
 :::demonstration Les deux propriétés avec un rectangle
@@ -349,14 +349,8 @@ $$OA = OB = OC = \frac{BC}{2}$$
 3. Si $A$ est sur le cercle, alors $AD = BC$. Un parallélogramme dont les diagonales ont la même longueur est un rectangle : l'angle en $A$ est droit.
 :::
 
-| On sait | On conclut |
-|:---|:---|
-| $ABC$ est rectangle en $A$ | $[BC]$ est un diamètre |
-| $A$ est sur le cercle de diamètre $[BC]$ | $ABC$ est rectangle en $A$ |
-| $O$ est le milieu de $[BC]$ et $OA = \dfrac{BC}{2}$ | $ABC$ est rectangle en $A$ |
-
-:::exemple
-$[EF]$ est un diamètre d'un cercle et $G$ est un autre point de ce cercle. Le triangle $EFG$ est rectangle en $G$. Si $EF = 9$ cm, la médiane issue de $G$ mesure $4{,}5$ cm.
+:::question $[EF]$ est un diamètre, $EF = 9$ cm, et $G$ est un autre point du cercle. Que dire de $EFG$ ?
+Il est rectangle en $G$, et la médiane issue de $G$ mesure $9 \div 2 = 4{,}5$ cm.
 :::
 
 :::question Un triangle a ses trois sommets sur un cercle. Est-il rectangle ?
@@ -373,10 +367,9 @@ Pas forcément : **tout** triangle a un cercle circonscrit. Il est rectangle seu
         steps: [
           r`**Citer les conditions.** Dans le triangle $RST$, $U \in [RS]$ et $V \in [RT]$ (le signe $\in$ se lit « appartient à »), et $(UV) \parallel (ST)$.`,
           r`**Écrire les trois quotients.** Petit triangle en haut, grand triangle en bas : $\dfrac{RU}{RS} = \dfrac{RV}{RT} = \dfrac{UV}{ST}$.`,
-          r`**Calculer le côté entier si besoin.** $RS = 4 + 6 = 10$ cm.`,
-          r`**Remplacer.** $\dfrac{4}{10} = \dfrac{3}{RT} = \dfrac{UV}{9}$.`,
+          r`**Remplacer.** Le côté entier est $RS = 4 + 6 = 10$ cm, donc $\dfrac{4}{10} = \dfrac{3}{RT} = \dfrac{UV}{9}$.`,
           r`**Faire les produits en croix.** $RT = \dfrac{10 \times 3}{4} = 7{,}5$ cm et $UV = \dfrac{4 \times 9}{10} = 3{,}6$ cm.`,
-          r`**Contrôler.** Le petit triangle a bien les côtés les plus courts : $3 < 7{,}5$ et $3{,}6 < 9$.`
+          r`**Contrôler.** Les côtés du petit triangle sont bien les plus courts.`
         ]
       },
       {
@@ -384,9 +377,8 @@ Pas forcément : **tout** triangle a un cercle circonscrit. Il est rectangle seu
         example: r`$M$ est sur le côté $[AB]$ d'un triangle $ABC$, et $N$ est sur le côté $[AC]$. On donne $AM = 6$ cm, $AB = 16$ cm, $AN = 4{,}5$ cm et $AC = 12$ cm. Les droites $(MN)$ et $(BC)$ sont-elles parallèles ?`,
         steps: [
           r`**Calculer le premier quotient.** $\dfrac{AM}{AB} = \dfrac{6}{16} = 0{,}375$.`,
-          r`**Calculer séparément le deuxième.** $\dfrac{AN}{AC} = \dfrac{4{,}5}{12} = 0{,}375$.`,
-          r`**Comparer.** Les deux quotients sont égaux, avec $M \in [AB]$ et $N \in [AC]$.`,
-          r`**Conclure.** D'après la réciproque du théorème de Thalès, $(MN) \parallel (BC)$. Avec des quotients différents, elles ne seraient pas parallèles.`
+          r`**Calculer le deuxième à part.** $\dfrac{AN}{AC} = \dfrac{4{,}5}{12} = 0{,}375$.`,
+          r`**Conclure.** Les quotients sont égaux, avec $M \in [AB]$ et $N \in [AC]$. D'après la réciproque du théorème de Thalès, $(MN) \parallel (BC)$. S'ils étaient différents, les droites ne seraient pas parallèles.`
         ]
       },
       {
@@ -409,7 +401,7 @@ Pas forcément : **tout** triangle a un cercle circonscrit. Il est rectangle seu
         steps: [
           r`**Repérer les côtés.** Pour l'angle en $P$, l'hypoténuse est $[PR]$ et le côté adjacent est $[PQ]$.`,
           r`**Écrire le cosinus.** $\cos(\widehat{QPR}) = \dfrac{PQ}{PR}$, donc $\cos(37^\circ) = \dfrac{PQ}{8}$.`,
-          r`**Isoler la longueur.** $PQ = 8 \times \cos(37^\circ)$. Si l'on cherchait l'hypoténuse $PR$ avec $PQ$ connu, on diviserait : $PR = \dfrac{PQ}{\cos(37^\circ)}$.`,
+          r`**Isoler la longueur.** $PQ = 8 \times \cos(37^\circ)$. Si l'on cherchait l'hypoténuse, on diviserait : $PR = \dfrac{PQ}{\cos(37^\circ)}$.`,
           r`**Calculer en mode degré, puis arrondir.** $PQ \approx 6{,}4$ cm. C'est moins que l'hypoténuse.`
         ]
       },
@@ -420,7 +412,6 @@ Pas forcément : **tout** triangle a un cercle circonscrit. Il est rectangle seu
           r`**Repérer les côtés.** L'hypoténuse est $[KM]$. Le côté adjacent à $\widehat{LKM}$ est $[KL]$. S'il manque l'un des deux, on le calcule d'abord avec Pythagore.`,
           r`**Écrire la valeur exacte du cosinus.** $\cos(\widehat{LKM}) = \dfrac{KL}{KM} = \dfrac{7}{10}$.`,
           r`**Utiliser la touche $\cos^{-1}$.** En mode degré, on obtient $\widehat{LKM} \approx 46^\circ$.`,
-          r`**Contrôler.** Un angle aigu mesure entre $0^\circ$ et $90^\circ$.`
         ]
       },
       {
@@ -429,10 +420,9 @@ Pas forcément : **tout** triangle a un cercle circonscrit. Il est rectangle seu
 
 ` + F6,
         steps: [
-          r`**Lister ce qu'on sait vraiment.** Un milieu, $I$, et une parallèle. On ne sait pas encore que $J$ est un milieu.`,
+          r`**Lister ce qu'on sait.** Un milieu, $I$, et une parallèle. Rien ne dit encore que $J$ est un milieu.`,
           r`**Prouver le deuxième milieu.** La droite passe par le milieu de $[AB]$ et est parallèle à $(BC)$ : elle coupe $[AC]$ en son milieu $J$. Donc $AJ = \dfrac{9}{2} = 4{,}5$ cm.`,
-          r`**Appliquer le théorème de la droite des milieux.** $I$ et $J$ sont les milieux de deux côtés, donc $IJ = \dfrac{BC}{2} = 6{,}5$ cm.`,
-          r`**Contrôler.** Le segment des milieux est le plus court : $6{,}5 < 13$.`
+          r`**Appliquer le théorème de la droite des milieux.** $IJ = \dfrac{BC}{2} = 6{,}5$ cm.`,
         ]
       },
       {
@@ -440,30 +430,26 @@ Pas forcément : **tout** triangle a un cercle circonscrit. Il est rectangle seu
         example: r`$[BC]$ est un diamètre d'un cercle de centre $O$ et de rayon $12{,}5$ cm. $A$ est un point du cercle tel que $AB = 7$ cm. Calculer $OA$, puis $AC$.`,
         steps: [
           r`**Reconnaître un rayon.** $A$ est sur le cercle : $OA = 12{,}5$ cm.`,
-          r`**Prouver l'angle droit.** $A$ est sur le cercle de diamètre $[BC]$, donc $ABC$ est rectangle en $A$, le sommet qui n'est pas sur le diamètre.`,
+          r`**Prouver l'angle droit.** $A$ est sur le cercle de diamètre $[BC]$, donc $ABC$ est rectangle en $A$.`,
           r`**Calculer l'hypoténuse.** $BC = 2 \times 12{,}5 = 25$ cm.`,
           r`**Continuer avec Pythagore.** $AC^2 = 25^2 - 7^2 = 625 - 49 = 576$, donc $AC = 24$ cm.`
         ]
       }
     ],
     traps: [
-      r`**Mélanger petit et grand triangle.** Avec Thalès, les longueurs du petit triangle vont toutes en haut, celles du grand toutes en bas.`,
+      r`**Mélanger petit et grand triangle.** Avec Thalès, le petit va toujours en haut, le grand en bas.`,
       r`**Prendre un morceau pour un côté.** On écrit $\dfrac{AM}{AB}$, et non $\dfrac{AM}{MB}$. Si $MB$ est donné, on calcule d'abord $AB = AM + MB$.`,
-      r`**Confondre théorème et réciproque.** Le théorème part de droites parallèles et donne une longueur. La réciproque part de longueurs et prouve le parallélisme.`,
-      r`**Oublier « compris entre ».** Deux côtés et un angle égaux ne suffisent que si l'angle est formé par ces deux côtés.`,
-      r`**Associer les sommets à vue d'œil.** Entre deux triangles égaux, on compare seulement des éléments homologues.`,
+      r`**Confondre théorème et réciproque.** Le théorème donne une longueur ; la réciproque prouve un parallélisme.`,
+      r`**Associer les sommets à vue d'œil.** On compare seulement des éléments homologues.`,
       r`**Écrire un cosinus sans angle droit.** Le triangle doit être rectangle, et l'hypoténuse va toujours en bas.`,
-      r`**Croire à un milieu parce qu'il a l'air au milieu.** Il faut un codage, une phrase de l'énoncé ou une démonstration.`,
-      r`**Croire que tout triangle inscrit dans un cercle est rectangle.** Il faut qu'un de ses côtés soit un diamètre.`
     ],
     recap: [
       r`**Thalès** : si $(MN) \parallel (BC)$, avec $M \in [AB]$ et $N \in [AC]$, alors $\dfrac{AM}{AB} = \dfrac{AN}{AC} = \dfrac{MN}{BC}$.`,
       r`**Réciproque** : avec $M \in [AB]$ et $N \in [AC]$, si $\dfrac{AM}{AB} = \dfrac{AN}{AC}$, alors $(MN) \parallel (BC)$. Si ces quotients sont différents, les droites ne sont pas parallèles.`,
       r`**Triangles égaux** : trois côtés ; un angle **entre** deux côtés ; un côté **entre** deux angles.`,
       r`**Cosinus** d'un angle aigu, dans un triangle rectangle : côté adjacent divisé par hypoténuse. Il est compris entre $0$ et $1$.`,
-      r`Longueur cherchée : touche $\cos$. Angle cherché : touche $\cos^{-1}$. On arrondit à la fin.`,
-      r`**Plus loin, droite des milieux** : elle est parallèle au troisième côté, et le segment des milieux en mesure la moitié.`,
-      r`**Plus loin, cercle** : un triangle rectangle a pour cercle circonscrit celui qui a pour diamètre son hypoténuse. Un point de ce cercle, joint aux deux extrémités du diamètre, donne un angle droit.`
+      r`**Plus loin, droite des milieux** : parallèle au troisième côté ; le segment des milieux en mesure la moitié.`,
+      r`**Plus loin, cercle** : un triangle est rectangle quand un de ses côtés est un diamètre de son cercle circonscrit.`
     ],
     flashcards: avant.flashcards // cartes d'origine, dans le même ordre : la progression des élèves est enregistrée par rang
   };

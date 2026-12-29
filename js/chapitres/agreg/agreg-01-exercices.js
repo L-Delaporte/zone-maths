@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/agregGenAlgebre.js, js/agregGenGroupes.js, js/agregGenArithmetique.js, js/agregGenGeometrie.js, js/agregGenSeries.js, js/agregGenEspaces.js, js/agregGenAnalyse.js, js/agregGenProbas.js, js/agregGenNumerique.js, js/agregGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/agregGenAlgebre.js, js/agregGenGroupes.js, js/agregGenArithmetique.js, js/agregGenGeometrie.js, js/agregGenSeries.js, js/agregGenEspaces.js, js/agregGenAnalyse.js, js/agregGenProbas.js, js/agregGenNumerique.js, js/agregGenOraux.js, js/agregGenerators.js : ne pas modifier.
 window.MathsAdvancedGenerators = Object.assign(window.MathsAdvancedGenerators || {}, {
 generateL2_DET(tier) {
 const more = this._L23_more('L2DET', tier);
@@ -165,6 +165,25 @@ F(nrm), bad.map(F),
 'Le vecteur $(a, b, c)$ est orthogonal à $u$ et à $v$ : pense au produit vectoriel $u \\wedge v = (u_2 v_3 - u_3 v_2, u_3 v_1 - u_1 v_3, u_1 v_2 - u_2 v_1)$.',
 `$u \\wedge v = ${this._L2_tuple(nrm.map((x) => x * g * (fnz < 0 ? -1 : 1)))}$, proportionnel à $${this._L2_tuple(nrm)}$. La forme ${F(nrm)} vérifie $\\varphi(u) = 0$ et $\\varphi(v) = 0$ ; comme $\\dim \\ker \\varphi = 2 = \\dim H$, on a $\\ker \\varphi = H$.`
 );
+},
+_L1rank(M) {
+const A = M.map((r) => r.slice());
+let rank = 0;
+const rows = A.length; const cols = A[0].length;
+for (let c = 0; c < cols && rank < rows; c++) {
+let p = rank;
+while (p < rows && A[p][c] === 0) p++;
+if (p === rows) continue;
+[A[rank], A[p]] = [A[p], A[rank]];
+for (let r = 0; r < rows; r++) {
+if (r !== rank && A[r][c] !== 0) {
+const f = A[r][c]; const g = A[rank][c];
+A[r] = A[r].map((x, j) => x * g - A[rank][j] * f);
+}
+}
+rank++;
+}
+return rank;
 },
 _L23_mat3(lo = -2, hi = 3, dmax = 6) {
 let M, d;
@@ -409,24 +428,30 @@ String(4 - r),
 { instruction: 'Saisir un nombre entier.' });
 },
 _L2DUA_dimOrth() {
-const u = [this.randInt(-3, 3), this.randInt(-3, 3), this.randInt(-3, 3), this.randInt(-3, 3)];
-if (u.every((x) => x === 0)) u[0] = 1;
-const prop = Math.random() < 0.35;
-let v;
-if (prop) { const k = this.randChoice([-2, -1, 2, 3]); v = u.map((x) => k * x); } else {
-do { v = [this.randInt(-3, 3), this.randInt(-3, 3), this.randInt(-3, 3), this.randInt(-3, 3)]; } while (v.every((x, i) => x * u.find((y) => y !== 0) === u[i] * v[u.findIndex((y) => y !== 0)]));
-}
-const r = prop ? 1 : 2;
-const ans = 4 - r;
-return this.makeMcq('L2-DUA', 1, "Dimension de l'orthogonal d'un sous-espace",
+const r = this.randInt(1, 3), nb = r === 3 || this.randInt(0, 2) ? 3 : 2, ans = 4 - r;
+const coef = () => this.randChoice([-2, -1, 2, 3]);
+let F; let k;
+do {
+const u = [0, 0, 0, 0].map(() => this.randInt(-3, 3)), v = [0, 0, 0, 0].map(() => this.randInt(-3, 3));
+k = [coef(), coef()];
+if (r === 1) F = [u, u.map((x) => k[0] * x), u.map((x) => k[1] * x)].slice(0, nb);
+else if (r === 2) F = [u, v, u.map((x, i) => k[0] * x + k[1] * v[i])].slice(0, nb);
+else F = this.shuffleArray([[this.randNonZero(-3, 3), ...v.slice(1)], [0, this.randNonZero(-3, 3), ...u.slice(2)], [0, 0, this.randNonZero(-3, 3), v[0]]]);
+} while (this._L1rank(F) !== r || new Set(F.map(String)).size < nb || F.some((w) => w.some((x) => Math.abs(x) > 12)));
+const nom = ['u', 'v', 'w'].slice(0, nb), R = (x, y) => this.poly([[x, 'u'], [y, 'v']]);
+const pourquoi = r === 3 ? '$u$, $v$ et $w$, rangés selon le nombre de zéros au début, forment un système échelonné : la famille est libre'
+: r === 2 ? `$u$ et $v$ ne sont pas colinéaires${nb === 3 ? ` et $w = ${R(k[0], k[1])}$` : ''}` : `$v = ${R(k[0], 0)}$${nb === 3 ? ` et $w = ${R(k[1], 0)}$` : ''}`;
+return Object.assign(this.makeMcq('L2-DUA', 1, "Dimension de l'orthogonal d'un sous-espace",
 'Utiliser $\\dim F^{\\circ} = \\dim E - \\dim F$',
-`Dans $E = \\mathbb{R}^4$, soit $F = \\mathrm{Vect}(u, v)$ avec $u = ${this._L2_tuple(u)}$ et $v = ${this._L2_tuple(v)}$. Quelle est la dimension de l'orthogonal $F^{\\circ} = \\{\\varphi \\in E^* : \\varphi_{|F} = 0\\}$ ?`,
+`Dans $E = \\mathbb{R}^4$, soit $F = \\mathrm{Vect}(${nom.join(', ')})$ avec ${nom.map((x, i) => `${i ? (i === nb - 1 ? ' et ' : ', ') : ''}$${x} = ${this._L2_tuple(F[i])}$`).join('')}. Quelle est la dimension de l'orthogonal $F^{\\circ} = \\{\\varphi \\in E^* : \\varphi_{|F} = 0\\}$ ?`,
 `$\\dim F^{\\circ} = ${ans}$`,
 [1, 2, 3, 4].filter((x) => x !== ans).map((x) => `$\\dim F^{\\circ} = ${x}$`),
 '$\\dim F^{\\circ} = \\dim E - \\dim F$.',
-'Commence par déterminer $\\dim F$ : les vecteurs $u$ et $v$ sont-ils colinéaires ?',
-`${prop ? '$v$ est colinéaire à $u$' : '$u$ et $v$ ne sont pas colinéaires'}, donc $\\dim F = ${r}$ et $\\dim F^{\\circ} = 4 - ${r} = ${ans}$.`
-);
+`Commence par déterminer $\\dim F$ : les vecteurs ${nb === 2 ? '$u$ et $v$ sont-ils colinéaires' : '$u$, $v$ et $w$ forment-ils une famille libre'} ?`,
+`${pourquoi}, donc $\\dim F = ${r}$ et $\\dim F^{\\circ} = 4 - ${r} = ${ans}$.`
+), {
+fautes: r === ans ? [] : [{ a: `$\\dim F^{\\circ} = ${r}$`, m: 'C\'est la dimension de $F$, et non celle de $F^{\\circ}$. Quelle égalité relie ces deux dimensions à celle de $E$ ?' }]
+});
 },
 _L2DUA_kerParam() {
 let c, p, r, m;
@@ -719,7 +744,8 @@ const EXTERNE = new Set([
 'Valeur d\'un polynôme cyclotomique', 'Nombre de facteurs irréductibles sur les rationnels', 'Nombre premier du critère d\'Eisenstein', 'Calcul d\'un résultant',
 'Composantes connexes d\'une partie de la droite', 'Convolution de deux fonctions en escalier', 'Exposants de convergence dans Lᵖ',
 'Localiser un spectre avec les disques', 'Conditionnement pour la norme infinie', 'Dernier pivot d\'une factorisation LU',
-'Facteur de convergence de la puissance inverse', 'Gauss-Seidel pour une matrice tridiagonale'
+'Facteur de convergence de la puissance inverse', 'Gauss-Seidel pour une matrice tridiagonale',
+'Degré d\'une extension de corps', 'Exposant d\'un groupe quotient'
 ]);
 const SKIPPED = {};
 const VOUS_SURS = {

@@ -620,6 +620,7 @@ indice2: { 2: 'Écris le carré comme un produit de deux parenthèses et compte 
 if (typeof window === 'undefined' || !window.MathsGenerators) return;
 const G = window.MathsGenerators;
 const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
 const R = (v) => Math.round(v * 100) / 100;
 const INK = 'var(--text-main, #0f172a)';
 const SOFT = 'var(--text-muted, #64748b)';
@@ -634,10 +635,10 @@ const un = { personnes: 'une personne', messages: 'un message', pièces: 'une pi
 window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
 schema_N2(tier) {
 if (tier > 3) return null;
-const a = rnd(2, tier === 3 ? 15 : 9), b = tier === 3 ? a : rnd(2, 9, [a]);
+const a = rnd(2, tier === 3 ? 12 : 9), b = tier === 3 ? a : rnd(2, 9, [a]), k = tier === 3 ? pick([1, 2, 3, 4, 5].filter((n) => n !== a && n * n !== a)) : 1, kx = `${k > 1 ? k : ''}x`;
 const body = (vals) => rect(50, 34, 120, 90, BLUE) + rect(170, 34, 80, 90, RED) + rect(50, 124, 120, 60, RED) + rect(170, 124, 80, 60, SOFT)
-+ T(110, 26, 'x') + T(210, 26, String(a)) + T(36, 84, 'x') + T(36, 159, String(b)) + T(110, 84, vals[0]) + T(210, 84, vals[1]) + T(110, 159, vals[2]) + T(210, 159, vals[3]);
-const label = `Rectangle de côtés x + ${a} et x + ${b}, partagé en quatre rectangles.`;
++ T(110, 26, kx) + T(210, 26, String(a)) + T(k > 1 ? 32 : 36, 84, kx) + T(36, 159, String(b)) + T(110, 84, vals[0]) + T(210, 84, vals[1]) + T(110, 159, vals[2]) + T(210, 159, vals[3]);
+const label = `${tier === 3 ? 'Carré' : 'Rectangle'} de côtés ${kx} + ${a} et ${kx} + ${b}, partagé en quatre rectangles.`;
 if (tier === 1) {
 const i = rnd(1, 3), v = ['x²', `${a}x`, `${b}x`, String(a * b)], ans = v[i], shown = v.map((e, j) => (j === i ? '?' : e));
 return exo({
@@ -649,9 +650,9 @@ solution: `Ce rectangle a pour côtés $${i === 2 ? 'x' : a}$ et $${i === 1 ? 'x
 }
 return exo({
 title: tier === 3 ? 'Le carré d\'une somme sur une figure' : 'Développer deux parenthèses avec une figure', skill: 'Relier double distributivité et aires', answerType: 'developpement', placeholder: 'Par exemple x^2 + 5x + 6',
-statement: `${svg(280, 200, label, body(['', '', '', '']))}${tier === 3 ? `Ce carré a pour côté $x + ${a}$, donc pour aire $(x + ${a})^2$.` : `Ce rectangle a pour aire $(x + ${a})(x + ${b})$.`} Écrire cette aire sous forme développée et réduite.`, answer: `x^2 + ${a + b}x + ${a * b}`,
+statement: `${svg(280, 200, label, body(['', '', '', '']))}${tier === 3 ? `Ce carré a pour côté $${kx} + ${a}$, donc pour aire $(${kx} + ${a})^2$.` : `Ce rectangle a pour aire $(x + ${a})(x + ${b})$.`} Écrire cette aire sous forme développée et réduite.`, answer: `${k > 1 ? k * k : ''}x^2 + ${k * (a + b)}x + ${a * b}`,
 hint1: 'Calcule l\'aire de chacune des quatre parties.', hint2: 'Deux des quatre parties ont une aire de la forme « nombre fois $x$ » : on peut les réunir.',
-solution: `Les quatre aires sont $x^2$, $${a}x$, $${b}x$ et $${a * b}$.\n\nLeur somme est $x^2 + ${a + b}x + ${a * b}$.${tier === 3 ? ` Les deux rectangles de même aire $${a}x$ donnent le **double produit** $2 \\times ${a} \\times x$.` : ''}`
+solution: `Les quatre aires sont $${k > 1 ? `${kx} \\times ${kx} = ${k * k}` : ''}x^2$, $${k * a}x$, $${k * b}x$ et $${a * b}$.\n\nLeur somme est $${k > 1 ? k * k : ''}x^2 + ${k * (a + b)}x + ${a * b}$.${tier === 3 ? ` Les deux rectangles de même aire $${k * a}x$ donnent le **double produit** $2 \\times ${a} \\times ${kx}$.` : ''}`
 });
 }
 });
@@ -1159,4 +1160,4 @@ indice2: `Avec $n = ${n}$, il y a $${N}$ dalles. Développe et réduis les expre
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["N2"] = "bcb9d3";
+(window.MathsChapitres = window.MathsChapitres || {})["N2"] = "4f615e";

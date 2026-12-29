@@ -68,16 +68,16 @@
   const ABSOLUE = fig(334, 218, 'Courbe de la fonction valeur absolue : deux demi-droites qui partent de l’origine. Celle de gauche descend, avec la pente −1. Celle de droite monte, avec la pente 1. Elles forment un angle à l’origine.',
     W.grille() + W.axes + W.nombres() + W.courbe(Math.abs) + W.texte(-2, 2, -10, 12, 'pente -1', C.orange, 'end') + W.texte(2, 2, 10, 12, 'pente 1', C.orange, 'start') + W.point(0, 0, C.rouge));
 
-  const PENTES = '\n\n' + ['```python', 'def f(x):', '    return x ** 2', '', 'def pentes(a, n):', '    L = []', '    h = 1', '    for k in range(n):', '        L.append((f(a + h) - f(a)) / h)', '        h = h / 10', '    return L', '```'].join('\n') + '\n\n';
+  const PENTES = '\n\n' + ['```python', 'def f(x):', '    return x ** 2', '', 'def pentes(a, n):', '    L = []', '    h = 1', '    for k in range(n):', '        t = (f(a + h) - f(a)) / h', '        L.append(t)', '        h = h / 10', '    return L', '```'].join('\n') + '\n\n';
 
   window.MATHS_COURSES = window.MATHS_COURSES || {};
   const avant = window.MATHS_COURSES['1A2'] || {};
   window.MATHS_COURSES['1A2'] = {
     title: '1A2 : Nombre dérivé, taux de variation et tangente à une courbe',
     domain: 'Analyse et Fonctions',
-    intro: r`Le compteur d'une voiture affiche $50$ km/h. Pourtant, en un instant, la voiture ne parcourt aucune distance. Que mesure donc ce compteur ? La vitesse moyenne sur une durée très courte : un dixième de seconde, un centième…
+    intro: r`Le compteur d'une voiture affiche $50$ km/h. Pourtant, en un instant, la voiture ne parcourt aucune distance. Que mesure donc ce compteur ? La vitesse moyenne sur une durée très courte.
 
-**La question du chapitre :** comment passer d'une variation **entre deux points** à une variation **en un seul point** ? La réponse est le **nombre dérivé**. Il donne une vitesse à un instant précis, et la pente d'une courbe en un point.`,
+**La question du chapitre :** comment passer d'une variation **entre deux points** à une variation **en un seul point** ? La réponse est le **nombre dérivé**.`,
     prerequis: [
       { id: '2G3', pour: 'calculer la pente d\'une droite, écrire son équation réduite' },
       { id: '2A3', pour: 'courbes des fonctions carré, inverse et valeur absolue' },
@@ -86,10 +86,10 @@
     objectives: [
       'Calculer un taux de variation, la pente d\'une sécante.',
       'Comprendre le nombre dérivé : la limite du taux de variation.',
-      'Lire un nombre dérivé sur un graphique, et tracer une tangente.',
+      'Lire un nombre dérivé sur un graphique, tracer une tangente.',
       'Déterminer l\'équation d\'une tangente.',
-      'Connaître les fonctions racine carrée et cube : courbe et variations.',
-      'Utiliser les nombres dérivés des fonctions usuelles.',
+      'Connaître les fonctions racine carrée et cube.',
+      'Utiliser les nombres dérivés usuels.',
       'Calculer une valeur approchée grâce à la tangente.',
       'Interpréter un nombre dérivé : vitesse instantanée, coût marginal.'
     ],
@@ -101,9 +101,9 @@ Entre deux points d'une courbe, de combien monte-t-on en moyenne quand on avance
 :::
 
 :::definition Taux de variation
-Soit $f$ une fonction définie sur un intervalle $I$, de courbe $\mathcal{C}_f$. On prend dans $I$ deux nombres $a$ et $b$, avec $a \neq b$. Le **taux de variation** de $f$ entre $a$ et $b$ est :
+Soit $f$ une fonction définie sur un intervalle $I$, et $a$ et $b$ deux nombres différents de $I$. Le **taux de variation** de $f$ entre $a$ et $b$ est :
 $$\frac{f(b) - f(a)}{b - a}$$
-C'est la pente (le coefficient directeur) de la **sécante** $(AB)$, la droite qui coupe la courbe en $A(a ; f(a))$ et en $B(b ; f(b))$.
+C'est la pente (le coefficient directeur) de la **sécante** $(AB)$, où $A(a ; f(a))$ et $B(b ; f(b))$ sont deux points de la courbe.
 :::
 
 :::exemple
@@ -112,7 +112,7 @@ $$\frac{f(3) - f(1)}{3 - 1} = \frac{9 - 1}{2} = 4$$
 Quand $x$ augmente de $1$, $f(x)$ augmente de $4$ en moyenne.
 :::
 
-On note souvent $h$ l'écart entre les abscisses : $b = a + h$, avec $h \neq 0$. Le taux de variation s'écrit alors :
+Si $h$ est l'écart entre les abscisses, $b = a + h$ et le taux s'écrit, pour $h \neq 0$ :
 $$\frac{f(a + h) - f(a)}{h}$$
 
 :::question Si le taux de variation est nul, la fonction est-elle constante ?
@@ -131,18 +131,20 @@ Pour $f(x) = x^2$, voici le taux de variation entre $1$ et $1 + h$ :
 | --- | --- | --- | --- | --- |
 | taux | $1{,}9$ | $1{,}99$ | $2{,}01$ | $2{,}1$ |
 
-Il se rapproche de $2$. Le calcul explique pourquoi : $(1 + h)^2 = 1 + 2h + h^2$, donc, pour $h \neq 0$ :
+Il se rapproche de $2$. Le calcul explique pourquoi. Pour $h \neq 0$ :
 $$\frac{(1 + h)^2 - 1}{h} = \frac{2h + h^2}{h} = 2 + h$$
-Quand $h$ se rapproche de $0$, on dit que $h$ **tend vers** $0$. Alors $2 + h$ tend vers $2$.
+Quand $h$ se rapproche de $0$ (on dit : $h$ **tend vers** $0$), $2 + h$ tend vers $2$.
 
 :::definition Nombre dérivé
-On dit que $f$ est **dérivable en $a$** si son taux de variation entre $a$ et $a + h$ tend vers un seul nombre réel quand $h$ tend vers $0$. Ce nombre, la **limite** du taux, est le **nombre dérivé** de $f$ en $a$, noté $f'(a)$ (« $f$ prime de $a$ ») :
+$f$ est **dérivable en $a$** si son taux de variation entre $a$ et $a + h$ tend vers un seul nombre réel quand $h$ tend vers $0$. Cette **limite** est le **nombre dérivé** de $f$ en $a$, noté $f'(a)$ (« $f$ prime de $a$ ») :
 $$f'(a) = \lim_{h \to 0} \frac{f(a + h) - f(a)}{h}$$
 :::
 
 Ainsi, pour $f(x) = x^2$, on a $f'(1) = 2$.
 
-Ce programme donne les pentes des sécantes pour $h = 1$ ; $0{,}1$ ; $0{,}01$…` + PENTES + 'L\'appel `pentes(1, 4)` renvoie, aux erreurs d\'arrondi près, `[3, 2.1, 2.01, 2.001]`.' + r`
+:::question Comment obtenir ces pentes avec un programme ?
+Celui-ci prend $h = 1$ ; $0{,}1$ ; $0{,}01$…` + PENTES + 'L\'appel `pentes(1, 4)` renvoie, aux erreurs d\'arrondi près, `[3, 2.1, 2.01, 2.001]`.' + r`
+:::
 
 :::question Pourquoi ne pas remplacer tout de suite $h$ par $0$ ?
 On obtiendrait $\dfrac{0}{0}$, qui n'a pas de sens. On simplifie d'abord par $h$.
@@ -154,19 +156,19 @@ On obtiendrait $\dfrac{0}{0}$, qui n'a pas de sens. On simplifie d'abord par $h$
 
 ` + SECANTES + r`
 
-Quand $h$ diminue, les sécantes tournent autour de $A$. Leurs pentes, $4$, puis $3$, puis $2{,}5$, se rapprochent de $2$. La droite rouge est leur position limite.
+Quand $h$ diminue, les pentes des sécantes, $4$, puis $3$, puis $2{,}5$, se rapprochent de $2$. La tangente est leur position limite.
 
 :::definition Tangente
-Si $f$ est dérivable en $a$, la **tangente** à la courbe au point $A(a ; f(a))$ est la droite qui passe par $A$ et qui a pour pente $f'(a)$.
+Si $f$ est dérivable en $a$, la **tangente** à la courbe en $A(a ; f(a))$ est la droite qui passe par $A$ et qui a pour pente $f'(a)$.
 :::
 
-Voici une autre courbe et sa tangente en $A$.
+Une autre courbe et sa tangente en $A$ :
 
 ` + LECTURE + r`
 
 :::methode Lire une pente, ou tracer une tangente
 • **Lire** : de $A(2 ; 1)$ à $(4 ; 4)$, deux points de la tangente, on avance de $2$ et on monte de $3$. Donc $f'(2) = \dfrac{3}{2}$.
-• **Tracer** : on connaît $A(2 ; 1)$ et $f'(2) = \dfrac{3}{2}$. À partir de $A$, on avance de $2$ et on monte de $3$. On joint $A$ au point obtenu.
+• **Tracer** : si on connaît $A$ et $f'(2) = \dfrac{3}{2}$, on part de $A$, on avance de $2$, on monte de $3$, puis on joint les deux points.
 :::
 
 :::propriete Le signe de $f'(a)$
@@ -184,7 +186,7 @@ $f(2) = 1$ est l'**ordonnée** du point $A$. $f'(2) = \dfrac{3}{2}$ est la **pen
         content: r`:::propriete
 Si $f$ est dérivable en $a$, la tangente à la courbe au point d'abscisse $a$ a pour équation :
 $$y = f'(a)(x - a) + f(a)$$
-Si $f'(a) = 0$, elle est horizontale : $y = f(a)$.
+Si $f'(a) = 0$, c'est $y = f(a)$.
 :::
 
 :::exemple
@@ -205,8 +207,8 @@ $y = -(x - 2) + 3$, soit $y = -x + 5$. On contrôle : pour $x = 2$, on trouve bi
       {
         title: '5. Deux nouvelles fonctions : la racine carrée et le cube',
         content: r`:::definition
-• La fonction **racine carrée** associe à chaque nombre $x \geqslant 0$ le nombre $\sqrt{x}$ : le nombre positif ou nul dont le carré est $x$.
-• La fonction **cube** associe à chaque réel $x$ le nombre $x^3 = x \times x \times x$.
+• La fonction **racine carrée** associe à chaque $x \geqslant 0$ le nombre positif ou nul dont le carré est $x$ : $\sqrt{x}$.
+• La fonction **cube** associe à chaque réel $x$ le nombre $x^3$.
 :::
 
 ` + RACINE_CUBE + r`
@@ -217,7 +219,7 @@ $y = -(x - 2) + 3$, soit $y = -x + 5$. On contrôle : pour $x = 2$, on trouve bi
 :::
 
 :::exemple Comparer sans calculatrice
-Ces fonctions sont croissantes : les images sont rangées comme les nombres.
+Les images sont rangées comme les nombres.
 • $50 < 53$, donc $\sqrt{50} < \sqrt{53}$.
 • $-2{,}4 < -2{,}1$, donc $(-2{,}4)^3 < (-2{,}1)^3$.
 :::
@@ -228,7 +230,7 @@ $\sqrt{x}$, jamais. Mais $x^3$ a le signe de $x$ : $(-2)^3 = -8$.
       },
       {
         title: '6. Calculer un nombre dérivé',
-        content: r`Deux démonstrations à connaître. Le même calcul pour d'autres fonctions : **pour aller plus loin**.
+        content: r`Deux démonstrations à connaître :
 
 :::demonstration Fonction carré : $f'(a) = 2a$
 1. Pour $h \neq 0$, le taux de variation est :
@@ -247,13 +249,15 @@ Résultats à connaître, où $f'(x)$ est le nombre dérivé en $x$ :
 
 | $f(x)$ | $f'(x)$ | pour |
 | --- | --- | --- |
-| $mx + p$ | $m$ | tout réel $x$ |
-| $x^2$ | $2x$ | tout réel $x$ |
-| $x^3$ | $3x^2$ | tout réel $x$ |
+| $mx + p$ | $m$ | tout réel |
+| $x^2$ | $2x$ | tout réel |
+| $x^3$ | $3x^2$ | tout réel |
 | $\dfrac{1}{x}$ | $-\dfrac{1}{x^2}$ | $x \neq 0$ |
 | $\sqrt{x}$ | $\dfrac{1}{2\sqrt{x}}$ | $x > 0$ |
 
-Pour le cube, le taux de variation est $3a^2 + 3ah + h^2$, qui tend vers $3a^2$. Pour la racine carrée, la formule est admise.
+:::question D'où vient la formule du cube ?
+Son taux de variation est $3a^2 + 3ah + h^2$, qui tend vers $3a^2$. Celle de la racine carrée est admise ici.
+:::
 
 :::propriete Somme et multiple (admis)
 Si $f(x) = k \times u(x) + v(x)$, où $k$ est un nombre fixé, alors $f'(x) = k \times u'(x) + v'(x)$.
@@ -268,18 +272,19 @@ Pour $f(x) = 2x^3 - x + 5$ : $f'(x) = 2 \times 3x^2 - 1 = 6x^2 - 1$. Donc $f'(2)
         content: r`:::propriete Approximation affine (ou linéaire)
 Si $f$ est dérivable en $a$, alors, pour $h$ proche de $0$ :
 $$f(a + h) \approx f(a) + f'(a) \times h$$
-On remplace $f$ par la **fonction affine tangente** $x \mapsto f(a) + f'(a)(x - a)$.
+On remplace $f$ par sa **fonction affine tangente** $x \mapsto f(a) + f'(a)(x - a)$.
 :::
 
 :::methode Estimer $\sqrt{1{,}02}$ sans calculatrice
-1. On choisit $f(x) = \sqrt{x}$, puis $a = 1$, car on connaît $\sqrt{1}$. L'écart est $h = 0{,}02$.
+1. On choisit $f(x) = \sqrt{x}$ et $a = 1$. L'écart est $h = 0{,}02$.
 2. On calcule $f(1) = 1$ et $f'(1) = \dfrac{1}{2}$.
 3. On applique la formule :
 $$\sqrt{1{,}02} \approx 1 + \frac{1}{2} \times 0{,}02 = 1{,}01$$
-La calculatrice donne $1{,}00995\ldots$
 :::
 
-De même, $\dfrac{1}{1{,}02} \approx 1 - 0{,}02 = 0{,}98$ et $1{,}02^2 \approx 1 + 2 \times 0{,}02 = 1{,}04$.
+:::question Et pour $\dfrac{1}{1{,}02}$ ou $1{,}02^2$ ?
+Même méthode : $\dfrac{1}{1{,}02} \approx 1 - 0{,}02 = 0{,}98$ et $1{,}02^2 \approx 1 + 2 \times 0{,}02 = 1{,}04$.
+:::
 
 La courbe est-elle au-dessus ou en dessous de sa tangente ? On étudie le signe de la **différence**.
 
@@ -287,11 +292,11 @@ La courbe est-elle au-dessus ou en dessous de sa tangente ? On étudie le signe 
 
 :::exemple La courbe de $x^2$ et sa tangente $y = 2x - 1$
 $$\begin{aligned} x^2 - (2x - 1) &= x^2 - 2x + 1 \\ &= (x - 1)^2 \end{aligned}$$
-Un carré n'est jamais négatif : la courbe est **au-dessus** de sa tangente. En $1{,}02$, l'écart est de $0{,}02^2 = 0{,}0004$.
+Un carré n'est jamais négatif : la courbe est **au-dessus** de sa tangente.
 :::
 
 :::question Une tangente peut-elle traverser la courbe ?
-Oui, comme à droite de la figure. Pour $f(x) = x^3$, on a $f'(0) = 0$ : la tangente en $O$ est l'axe des abscisses. Or $x^3$ est négatif avant $0$ et positif après.
+Oui, comme à droite de la figure. Pour $f(x) = x^3$, on a $f'(0) = 0$ : la tangente en $O$ est l'axe des abscisses. Or $x^3$ est négatif avant $0$ et positif après. Une tangente peut aussi recouper la courbe plus loin.
 :::`
       },
       {
@@ -305,7 +310,7 @@ Le taux de variation entre $0$ et $h$ est $\dfrac{|h| - 0}{h}$ :
 • si $h > 0$, alors $|h| = h$ et il vaut $1$ ;
 • si $h < 0$, alors $|h| = -h$ et il vaut $-1$.
 
-Il ne se rapproche pas d'un **seul** nombre : il n'a pas de limite. La courbe se trace sans lever le crayon, mais elle a un **point anguleux** à l'origine, sans tangente.
+Il ne se rapproche pas d'un **seul** nombre : il n'a pas de limite. La courbe a un **point anguleux** à l'origine, sans tangente.
 :::
 
 :::question Cette fonction est-elle dérivable en $3$ ?
@@ -328,24 +333,20 @@ L'unité de $f'(a)$ est celle de $f(x)$ **par** unité de $x$ : des mètres par 
 
 :::exemple Une bille qui tombe
 En $t$ secondes, elle parcourt $d(t) = 5t^2$ mètres. Entre $1$ et $1 + h$, sa vitesse moyenne est :
-$$\begin{aligned} \frac{5(1 + h)^2 - 5}{h} &= \frac{10h + 5h^2}{h} \\ &= 10 + 5h \end{aligned}$$
-Quand $h$ tend vers $0$, elle tend vers $10$. À l'instant $t = 1$ s, la vitesse est $d'(1) = 10$ m/s.
+$$\frac{5(1 + h)^2 - 5}{h} = \frac{10h + 5h^2}{h} = 10 + 5h$$
+Quand $h$ tend vers $0$, elle tend vers $10$ : à l'instant $t = 1$ s, la vitesse est $d'(1) = 10$ m/s.
 :::
 
 :::exemple Un objet de plus
-Le coût de $q$ objets est $C(q) = 0{,}5q^2 + 10q$ euros, donc $C'(q) = q + 10$. Après $20$ objets, en produire un de plus coûte environ $C'(20) = 30$ €. Le coût exact est $C(21) - C(20) = 30{,}5$ €.
+Le coût de $q$ objets est $C(q) = 0{,}5q^2 + 10q$ euros, donc $C'(q) = q + 10$. Après $20$ objets, en produire un de plus coûte environ $C'(20) = 30$ € (coût exact : $C(21) - C(20) = 30{,}5$ €).
 :::
 
 :::question Une cuve contient $V(t)$ litres au bout de $t$ minutes, et $V'(10) = -3$. Que se passe-t-il ?
 À cet instant, la cuve se vide, à la vitesse de $3$ litres par minute.
 :::
 
-:::remarque En physique
+:::question Quelles notations utilise-t-on en physique ?
 Si $y = f(x)$, on écrit $\dfrac{\Delta y}{\Delta x}$ pour un taux de variation et $\dfrac{\mathrm{d}y}{\mathrm{d}x}$ pour $f'(x)$.
-:::
-
-:::remarque Pour l'épreuve anticipée
-Elle est **sans calculatrice** : les questions repliées y préparent.
 :::`
       }
     ],
@@ -364,9 +365,9 @@ Elle est **sans calculatrice** : les questions repliées y préparent.
         title: 'Méthode : Lire graphiquement un nombre dérivé',
         example: r`Sur un graphique, la tangente à la courbe de $f$ en $A(1 ; 2)$ passe aussi par $B(3 ; -2)$. Déterminer $f(1)$, $f'(1)$ et l'équation de cette tangente.`,
         steps: [
-          r`**Lire l'ordonnée du point.** $A(1 ; 2)$ est sur la courbe, donc $f(1) = 2$.`,
+          r`**Lire l'ordonnée du point.** $A$ est sur la courbe, donc $f(1) = 2$.`,
           r`**Calculer la pente avec deux points de la tangente.** $f'(1) = \dfrac{y_B - y_A}{x_B - x_A} = \dfrac{-2 - 2}{3 - 1} = -2$. La tangente descend : ce signe convient.`,
-          r`**Écrire l'équation.** $y = -2(x - 1) + 2$, soit $y = -2x + 4$. Pour $x = 3$, on retrouve l'ordonnée de $B$ : $-6 + 4 = -2$.`
+          r`**Écrire l'équation.** $y = -2(x - 1) + 2$, soit $y = -2x + 4$. On vérifie avec $B$ : $-6 + 4 = -2$.`
         ]
       },
       {
@@ -376,7 +377,7 @@ Elle est **sans calculatrice** : les questions repliées y préparent.
           r`**Calculer $f(a)$.** $f(2) = -1$ : la tangente passe par $A(2 ; -1)$.`,
           r`**Calculer $f'(a)$.** $f'(x) = 2x - 3$, donc $f'(2) = 1$ : c'est sa pente.`,
           r`**Remplacer dans la formule.** $y = f'(2)(x - 2) + f(2)$ devient $y = (x - 2) - 1$, soit $y = x - 3$.`,
-          r`**Contrôler avec le point.** Pour $x = 2$, on trouve $y = 2 - 3 = -1$ : la droite passe bien par $A$.`
+          r`**Contrôler avec le point.** Pour $x = 2$, $y = 2 - 3 = -1$ : c'est bien $A$.`
         ]
       },
       {
@@ -385,23 +386,21 @@ Elle est **sans calculatrice** : les questions repliées y préparent.
         steps: [
           r`**Traduire par une équation.** Deux droites parallèles ont la même pente : on cherche $a$ tel que $f'(a) = 4$. (Pour une tangente horizontale, on résout $f'(a) = 0$.)`,
           r`**Résoudre.** $2a = 4$, donc $a = 2$.`,
-          r`**Conclure.** $f(2) = 4$ : le point est $A(2 ; 4)$. La tangente y a pour équation $y = 4(x - 2) + 4$, soit $y = 4x - 4$ : elle est bien parallèle à la droite donnée.`
+          r`**Conclure.** $f(2) = 4$ : le point est $A(2 ; 4)$. La tangente y a pour équation $y = 4x - 4$ : elle est bien parallèle à la droite donnée.`
         ]
       }
     ],
     traps: [
       r`**Confondre $f(a)$ et $f'(a)$.** $f(a)$ est l'ordonnée du point ; $f'(a)$, la pente de la tangente.`,
-      r`**Inverser la pente.** On divise la variation des ordonnées par celle des abscisses, en tenant compte des graduations. La droite qui passe par $(0 ; 2)$ et $(3 ; 0)$ a pour pente $-\dfrac{2}{3}$.`,
-      r`**Oublier $- a$ dans l'équation.** La droite $y = f'(a)\,x + f(a)$ a la bonne pente, mais en général, elle ne passe pas par $A$.`,
-      r`**Croire que $f'(a) = 0$ signifie $f(a) = 0$.** Pour $f(x) = x^2 + 1$, $f'(0) = 0$, mais $f(0) = 1$.`,
-      r`**Croire qu'une tangente ne touche la courbe qu'une fois.** Elle peut la recouper plus loin. Ce qui la définit : le point $A$ et la pente $f'(a)$.`
+      r`**Inverser la pente.** On divise la variation des ordonnées par celle des abscisses. La droite qui passe par $(0 ; 2)$ et $(3 ; 0)$ a pour pente $-\dfrac{2}{3}$.`,
+      r`**Oublier $- a$ dans l'équation.** La droite $y = f'(a)\,x + f(a)$ ne passe pas par $A$, en général.`,
+      r`**Croire que $f'(a) = 0$ signifie $f(a) = 0$.** Pour $f(x) = x^2 + 1$, $f'(0) = 0$, mais $f(0) = 1$.`
     ],
     recap: [
       r`**Taux de variation** entre $a$ et $a + h$ : $\dfrac{f(a + h) - f(a)}{h}$. C'est la pente d'une sécante.`,
-      r`**Nombre dérivé** $f'(a)$ : la limite de ce taux quand $h$ tend vers $0$. C'est la pente de la tangente, une vitesse instantanée, un coût marginal.`,
+      r`**Nombre dérivé** $f'(a)$ : la limite de ce taux quand $h$ tend vers $0$. C'est la pente de la tangente.`,
       r`**Tangente** au point d'abscisse $a$ : $$y = f'(a)(x - a) + f(a)$$`,
       r`**Nombres dérivés usuels** : $m$ pour $mx + p$ ; $2x$ pour $x^2$ ; $3x^2$ pour $x^3$ ; $-\dfrac{1}{x^2}$ pour $\dfrac{1}{x}$ ; $\dfrac{1}{2\sqrt{x}}$ pour $\sqrt{x}$.`,
-      r`**Racine carrée et cube** : croissantes, l'une sur $[0 ; +\infty[$, l'autre sur $\mathbb{R}$.`,
       r`**Valeur approchée** : $f(a + h) \approx f(a) + f'(a) \times h$, pour $h$ proche de $0$.`
     ],
     flashcards: avant.flashcards // cartes d'origine, dans le même ordre : la progression des élèves est enregistrée par rang

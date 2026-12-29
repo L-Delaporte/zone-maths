@@ -36,15 +36,16 @@ return this.makeMcq('2A3', 1, 'Image par la fonction carré',
 );
 }
 if (kind === 1) {
-const x = this.randNonZero(-5, 5);
+const [p, q] = Math.random() < 0.5 ? [this.randChoice([1, 2, 3, 4, 5, 6, 10]), 1] : this.randChoice([[1, 2], [3, 2], [5, 2], [1, 3], [2, 3], [4, 3], [1, 4], [3, 4], [1, 5], [2, 5], [1, 10], [3, 10]]);
+const s = this.randChoice([1, -1]), x = this.frac(s * p, q), P = q > 1 ? `\\left(${x}\\right)` : this.paren(s * p), y = this.frac(s * p ** 3, q ** 3);
 return this.makeMcq('2A3', 1, 'Image par la fonction cube',
-'Calculer le cube d\'un entier relatif',
+'Calculer le cube d\'un nombre',
 `**Pour aller plus loin** : calculer l'image de $${x}$ par la fonction cube $x \\mapsto x^3$.`,
-`$${x ** 3}$`,
-[`$${-(x ** 3)}$`, `$${3 * x}$`, `$${x * x}$`, `$${x ** 3 + x}$`],
+`$${y}$`,
+[`$${this.frac(-s * p ** 3, q ** 3)}$`, `$${3 * p % q || q < 2 ? this.frac(3 * s * p, q) : this.frac(s * p, q ** 3)}$`, ...(q > 1 ? [`$${this.frac(s * p ** 3, q)}$`] : []), `$${this.frac(p * p, q * q)}$`, ...(q > 1 ? [] : [`$${s * p ** 3 + s * p}$`])],
 'Le cube d\'un nombre a le même signe que ce nombre.',
-`$${this.paren(x)}^3 = ${this.paren(x)} \\times ${this.paren(x)} \\times ${this.paren(x)}$.`,
-`$${this.paren(x)}^3 = ${x ** 3}$.`
+`$${P}^3 = ${P} \\times ${P} \\times ${P}$.`,
+`$${P}^3 = ${y}$.`
 );
 }
 if (kind === 2) {
@@ -100,16 +101,17 @@ return this._xa(sub === 1 ? [`(${-Math.sqrt(k)};${Math.sqrt(k)})`, 'Saisir les d
 );
 }
 if (kind === 1) {
-const x = this.randNonZero(-5, 5);
-const k = x ** 3;
-return this._xa([String(x)], '2A3', 2, 'Équation $x^3 = k$',
+const [p, q] = Math.random() < 0.5 ? [this.randChoice([1, 2, 3, 4, 5, 6, 10]), 1] : this.randChoice([[1, 2], [3, 2], [5, 2], [1, 3], [2, 3], [4, 3], [1, 4], [3, 4], [1, 5], [2, 5], [1, 10], [3, 10]]);
+const s = this.randChoice([1, -1]), x = this.frac(s * p, q), a = this.frac(p, q), k = this.frac(s * p ** 3, q ** 3), P = q > 1 ? `\\left(${x}\\right)` : this.paren(s * p);
+const S = (t) => (q > 1 ? `$S = \\left\\{${t}\\right\\}$` : `$S = \\{${t}\\}$`);
+return this._xa([this._xf(s * p, q)], '2A3', 2, 'Équation $x^3 = k$',
 'Résoudre une équation avec la fonction cube',
 `**Pour aller plus loin** : résoudre dans $\\mathbb{R}$ l'équation $x^3 = ${k}$.`,
-`$S = \\{${x}\\}$`,
-[`$S = \\{-${Math.abs(x)} ; ${Math.abs(x)}\\}$`, `$S = \\{${-x}\\}$`, '$S = \\emptyset$', `$S = \\{${this.frac(k, 3)}\\}$`],
+S(x),
+[S(`-${a} ; ${a}`), S(this.frac(-s * p, q)), '$S = \\emptyset$', S(this.frac(s * p ** 3, 3 * q ** 3))],
 'La fonction cube est strictement croissante sur $\\mathbb{R}$ : chaque réel a un unique antécédent.',
-`Cherche le nombre dont le cube vaut $${k}$.`,
-`$${this.paren(x)}^3 = ${k}$ et la fonction cube est strictement croissante, donc l'unique solution est $${x}$ : $S = \\{${x}\\}$.`
+q > 1 ? 'Cherche un nombre dont le numérateur et le dénominateur ont pour cubes ceux du nombre de droite.' : `Cherche le nombre dont le cube vaut $${k}$.`,
+`$${P}^3 = ${k}$ et la fonction cube est strictement croissante, donc l'unique solution est $${x}$ : ${S(x)}.`
 );
 }
 let p = this.randNonZero(-9, 9);
@@ -228,42 +230,88 @@ return s;
 });
 },
 _x2A3gid(tier) {
-const kind = this.randChoice(['carre', 'abs', 'inv']);
-const R = this._figRef(kind);
-const fig = this._figRefPlot(R, { label: R.desc });
 const mode = this.randChoice(['id', 'sens', 'img']);
+const kind = this.randChoice(mode === 'id' ? ['carre', 'abs', 'inv', 'lin'] : ['carre', 'abs', 'inv']);
+const R = kind === 'lin' ? { f: (x) => x, tex: 'x', win: { xmin: -4, xmax: 4, ymin: -4, ymax: 4 } } : this._figRef(kind);
+const fig = kind === 'lin' ? '' : this._figRefPlot(R, { label: R.desc });
 if (mode === 'id') {
 const opt = { carre: '$x \\mapsto x^2$', abs: '$x \\mapsto |x|$', inv: '$x \\mapsto \\frac{1}{x}$', lin: '$x \\mapsto x$' };
-const h2 = {
-carre: 'La courbe passe par les points $(2 ; 4)$ et $(-2 ; 4)$ : quelle expression donne $4$ pour $x = 2$ comme pour $x = -2$ ?',
-abs: 'La courbe passe par les points $(3 ; 3)$ et $(-3 ; 3)$ : quelle expression donne $3$ pour $x = 3$ comme pour $x = -3$ ?',
-inv: 'La courbe passe par les points $(1 ; 1)$ et $\\left(2 ; \\frac{1}{2}\\right)$, et elle n\'a aucun point d\'abscisse $0$ : pour quelle expression $x = 0$ est-il interdit ?',
-};
-const sol = {
-carre: 'La courbe est une parabole de sommet l\'origine, symétrique par rapport à l\'axe des ordonnées, et elle passe par $(2 ; 4)$ et $(-2 ; 4)$ : c\'est la fonction carré $x \\mapsto x^2$.',
-abs: 'La courbe est formée de deux demi-droites de même origine, symétriques par rapport à l\'axe des ordonnées, et elle passe par $(3 ; 3)$ et $(-3 ; 3)$ : c\'est la fonction valeur absolue $x \\mapsto |x|$.',
-inv: 'La courbe est une hyperbole à deux branches, sans point d\'abscisse $0$, et elle passe par $(1 ; 1)$ et $\\left(2 ; \\frac{1}{2}\\right)$ : c\'est la fonction inverse $x \\mapsto \\frac{1}{x}$.',
-};
-return this._xa('keep', '2A3', tier, 'Reconnaître une courbe de référence',
-'Associer une fonction de référence à sa courbe',
-`La courbe ci-dessous représente une fonction de référence.\n${fig}Quelle est cette fonction ?`,
-opt[kind], Object.keys(opt).filter((c) => c !== kind).map((c) => opt[c]),
-'Compare la forme de la courbe à celles du cours, puis teste un ou deux points de la courbe.', h2[kind], sol[kind]);
+const nom = { carre: 'la fonction carré', abs: 'la fonction valeur absolue', inv: 'la fonction inverse', lin: 'la fonction affine' };
+const val = (c, x) => (c === 'inv' ? this.frac(1, x) : String({ carre: x * x, abs: Math.abs(x), lin: x }[c]));
+const trace = this.randInt(0, 1) === 1;
+let x0, x1, enonce;
+if (trace) {
+const [a, b] = this.randChoice({
+carre: [[-3, 3], [-3, 1], [-1, 3], [-2, 3], [-3, 2], [0, 3], [-3, 0], [-2, 1]],
+abs: [[-5, 5], [-4, 2], [-2, 4], [-3, 5], [-5, 3], [-2, 5], [-3, 2]],
+inv: [[-4, 4], [0, 4], [-4, 0], [-4, 2], [-2, 4]],
+lin: [[-4, 4], [-4, 2], [-3, 4], [-2, 3], [-3, 1], [-4, 0]]
+}[kind]);
+const pts = Array.from({ length: b - a + 1 }, (_, i) => a + i).filter((x) => (kind === 'inv' ? [1, 2, 4].includes(Math.abs(x)) : true));
+const lus = pts.filter((x) => (kind === 'inv' ? Math.abs(x) === 2 : Math.abs(x) >= 2 && (x < 0 || kind === 'carre')));
+x0 = this.randChoice(lus);
+const forme = { carre: 'Courbe arrondie', abs: 'Courbe formée de deux segments de même extrémité, l\'origine', inv: a < 0 && b > 0 ? 'Courbe formée de deux branches séparées par l\'axe des ordonnées' : 'Courbe d\'une seule branche, qui se rapproche de l\'axe des ordonnées sans le toucher', lin: 'Segment de droite' }[kind];
+const label = `${forme}, tracé${kind === 'lin' ? '' : 'e'} entre les abscisses ${a} et ${b}, passant par les points ${pts.map((x) => `(${x} ; ${String(R.f(x)).replace('.', ',')})`).join(', ')}.`;
+enonce = `La courbe ci-dessous représente une fonction de référence, entre les abscisses $${a}$ et $${b}$.\n${this._figRefPlot(R, { a, b, label })}Quelle est cette fonction ?`;
+} else {
+x0 = -this.randInt(2, 6);
+x1 = this.randInt(2, 6, [-x0]);
+const pt = (n, x) => `$${n}\\left(${x} ; ${val(kind, x)}\\right)$`;
+const [u, v] = this.randInt(0, 1) ? [x0, x1] : [x1, x0];
+enonce = `La courbe d'une fonction de référence passe par les points ${pt('A', u)} et ${pt('B', v)}.\nQuelle est cette fonction ?`;
+}
+const autres = Object.keys(opt).filter((c) => c !== kind);
+const q = this._xa('keep', '2A3', tier, 'Reconnaître une courbe de référence',
+'Associer une fonction de référence à sa courbe', enonce,
+opt[kind], autres.map((c) => opt[c]),
+trace ? 'Lis les coordonnées d\'un ou deux points de la courbe, puis teste chaque fonction proposée.' : 'Un point est sur la courbe de $f$ si son ordonnée est l\'image de son abscisse par $f$.',
+`Calcule l'image de $${x0}$ par chaque fonction proposée, puis compare avec l'ordonnée du point d'abscisse $${x0}$.`,
+`Le point d'abscisse $${x0}$ a pour ordonnée $${val(kind, x0)}$. Or l'image de $${x0}$ est $${val(kind, x0)}$ par $x \\mapsto ${R.tex}$. Par les autres fonctions proposées, elle est différente : ${autres.map((c) => `$${val(c, x0)}$ par $x \\mapsto ${{ carre: 'x^2', abs: '|x|', inv: '\\frac{1}{x}', lin: 'x' }[c]}$`).join(', ')}. C'est donc ${nom[kind]} ${opt[kind]}.`);
+q.fautes = autres.map((c) => ({ a: opt[c], m: `Cette fonction associe $${val(c, x0)}$ à $${x0}$. Est-ce bien l'ordonnée du point d'abscisse $${x0}$ ?` }));
+return q;
 }
 if (mode === 'sens') {
-const up = kind !== 'inv' && Math.random() < 0.5;
-const right = kind === 'inv' ? Math.random() < 0.5 : up;
-const mot = up ? 'croissante' : 'décroissante';
-const zone = kind === 'inv' ? (right ? ']0 ; +\\infty[' : ']-\\infty ; 0[') : (up ? '[0 ; +\\infty[' : ']-\\infty ; 0]');
-const wrong = kind === 'inv' ? ['\\mathbb{R}^{*}', ']-1 ; 1[', '[-2 ; 2]'] : [up ? ']-\\infty ; 0]' : '[0 ; +\\infty[', '\\mathbb{R}', '[-1 ; 1]'];
-return this._xa('keep', '2A3', tier, 'Sens de variation lu sur une courbe de référence',
-'Lire le sens de variation d\'une fonction de référence sur sa courbe',
-`La courbe ci-dessous représente la fonction $x \\mapsto ${R.tex}$.\n${fig}Sur lequel de ces intervalles cette fonction est-elle ${mot} ?`,
+const lim = kind === 'carre' ? 3 : kind === 'abs' ? 5 : 4;
+const T = 'Sens de variation lu sur une courbe de référence', SK = 'Lire le sens de variation d\'une fonction de référence sur sa courbe';
+const debut = `La courbe ci-dessous représente la fonction $x \\mapsto ${R.tex}$.\n${fig}`;
+if (this.randInt(0, 2) > 0) {
+const cas = kind === 'inv' ? this.randInt(0, 1) : this.randInt(0, 2), bas = kind === 'inv' ? 1 : 0;
+const u = this.randInt(bas, lim - 1), w = this.randInt(u + 1, lim);
+const [a, b] = cas === 2 ? [-this.randInt(1, lim), this.randInt(1, lim)] : cas === 1 ? [u, w] : [u ? -w : -w, u ? -u : 0];
+const CR = 'croissante', DE = 'décroissante', DC = 'décroissante, puis croissante', CD = 'croissante, puis décroissante', CO = 'constante';
+const bon = kind === 'inv' ? DE : [DE, CR, DC][cas];
+const suivre = `Repère $${a}$ et $${b}$ sur l'axe des abscisses, puis suis la courbe de gauche à droite, de l'un à l'autre.`;
+const M = {
+[CR]: cas === 2 ? 'Suis la courbe sur tout l\'intervalle, en partant de sa borne de gauche : va-t-elle toujours dans le même sens ?' : `${suivre} Monte-t-elle ?`,
+[DE]: cas === 2 ? 'Suis la courbe sur tout l\'intervalle, jusqu\'à sa borne de droite : va-t-elle toujours dans le même sens ?' : `${suivre} Descend-elle ?`,
+[DC]: kind === 'inv' ? `${suivre} Change-t-elle de sens en chemin ?` : 'Cherche où la courbe change de sens. Cette abscisse est-elle à l\'intérieur de l\'intervalle donné ?',
+[CD]: `${suivre} Que fait-elle en premier ?`,
+[CO]: 'La courbe d\'une fonction constante est horizontale. Est-ce le cas ici ?'
+};
+const q = this._xa('keep', '2A3', tier, T, SK, `${debut}Sur l'intervalle $[${a} ; ${b}]$, quel est le sens de variation de cette fonction ?`,
+`Elle est ${bon}.`, [CR, DE, DC, CD, CO].filter((x) => x !== bon).map((x) => `Elle est ${x}.`),
+'Une fonction est croissante si sa courbe monte quand on la parcourt de gauche à droite, décroissante si elle descend.', suivre,
+kind === 'inv' ? `L'intervalle $[${a} ; ${b}]$ ne contient pas $0$ : la courbe y est d'un seul tenant. De gauche à droite, elle descend. La fonction inverse est donc décroissante sur cet intervalle.`
+: `La courbe descend jusqu'à l'origine, puis remonte. ${cas === 2 ? `L'intervalle $[${a} ; ${b}]$ contient $0$ à l'intérieur : la fonction est décroissante sur $[${a} ; 0]$, puis croissante sur $[0 ; ${b}]$.` : `L'intervalle $[${a} ; ${b}]$ est entièrement ${cas ? 'du côté des nombres positifs : la courbe y monte, donc la fonction y est croissante' : 'du côté des nombres négatifs : la courbe y descend, donc la fonction y est décroissante'}.`}`);
+q.fautes = Object.keys(M).filter((x) => x !== bon).map((x) => ({ a: `Elle est ${x}.`, m: M[x] }));
+return q;
+}
+const up = kind !== 'inv' && Math.random() < 0.5, mot = up ? 'croissante' : 'décroissante', p0 = kind === 'inv' ? 1 : 0;
+const cote = (droite) => { const u = this.randInt(p0, lim - 1), w = this.randInt(u + 1, lim); return this.randInt(0, 2) === 0 ? (kind === 'inv' ? (droite ? ']0 ; +\\infty[' : ']-\\infty ; 0[') : droite ? '[0 ; +\\infty[' : ']-\\infty ; 0]') : droite ? `[${u} ; ${w}]` : `[${-w} ; ${u ? -u : 0}]`; };
+const travers = () => `[${-this.randInt(1, lim)} ; ${this.randInt(1, lim)}]`;
+const zone = cote(kind === 'inv' ? Math.random() < 0.5 : up);
+const x1 = travers();
+let x2 = travers();
+if (x2 === x1) x2 = x1 === '[-1 ; 1]' ? '[-2 ; 1]' : '[-1 ; 1]';
+const wrong = kind === 'inv' ? [x1, x2, ']-1 ; 1['] : [cote(!up), x1, '\\mathbb{R}'];
+const q = this._xa('keep', '2A3', tier, T, SK, `${debut}Sur lequel de ces intervalles cette fonction est-elle ${mot} ?`,
 `$${zone}$`, wrong.map((w) => `$${w}$`),
 `Une fonction est ${mot} sur un intervalle si sa courbe y ${up ? 'monte' : 'descend'} quand on la parcourt de gauche à droite.`,
 kind === 'inv' ? 'La courbe est coupée en deux branches de part et d\'autre de $x = 0$ : un intervalle qui contient $0$ peut-il convenir ?' : 'Parcours la courbe de gauche à droite et repère l\'abscisse à laquelle elle change de sens.',
-kind === 'inv' ? `La fonction inverse n'est pas définie en $0$ : on étudie chaque branche séparément. Sur $${zone}$, la courbe descend quand on la parcourt de gauche à droite, donc la fonction y est décroissante. Attention : elle n'est pas décroissante sur $\\mathbb{R}^{*}$, qui n'est pas un intervalle.`
-: `La courbe descend jusqu'à l'origine, puis remonte. La fonction est donc décroissante sur $]-\\infty ; 0]$ et croissante sur $[0 ; +\\infty[$ : la bonne réponse est $${zone}$.`);
+kind === 'inv' ? `La fonction inverse n'est pas définie en $0$ : on étudie chaque branche séparément, et un intervalle qui contient $0$ ne convient pas. Sur $${zone}$, la courbe descend quand on la parcourt de gauche à droite : la fonction y est décroissante.`
+: `La courbe descend jusqu'à l'origine, puis remonte. La fonction est donc décroissante sur $]-\\infty ; 0]$ et croissante sur $[0 ; +\\infty[$. Parmi les intervalles proposés, seul $${zone}$ est entièrement du bon côté.`);
+q.fautes = wrong.map((w, i) => ({ a: `$${w}$`, m: kind === 'inv' ? 'Cet intervalle contient $0$, qui n\'a pas d\'inverse : la courbe y est coupée en deux.' : i ? 'Cet intervalle contient des nombres négatifs et des nombres positifs : la courbe y change de sens.' : 'Sur cette partie de l\'axe, parcours la courbe de gauche à droite : monte-t-elle ou descend-elle ?' }));
+return q;
 }
 const a = kind === 'inv' ? this.randChoice([-1, 1]) : this.randNonZero(kind === 'abs' ? -4 : -3, kind === 'abs' ? 4 : 3);
 const v = R.f(a);
@@ -574,6 +622,7 @@ cube: { t: 'x^3', n: 'cube', f: (x) => x ** 3, e: (x) => nb(x ** 3) }
 const SENS = { '\\mathbbR': 'Suis toute la courbe de gauche à droite : elle change de sens en chemin.', '[-1;1]': 'Entre $-1$ et $1$, la courbe descend puis monte : elle change de sens en $0$.', '\\mathbbR^*': 'Compare les images de $-2$ et de $4$ : l\'ordre est-il inversé ? D\'une branche à l\'autre, la courbe saute vers le haut.', ']-1;1[': 'Cet intervalle contient $0$, qui n\'a pas d\'inverse : la courbe y est coupée en deux.', '[-2;2]': 'Cet intervalle contient $0$, qui n\'a pas d\'inverse : la courbe y est coupée en deux.' };
 window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
 fautes_2A3(q, o) {
+if (q.fautes && /^Reconnaître une courbe|^Sens de variation lu/.test(q.title)) return [];
 const s = q.statement, x = (n, d) => o.fraction(n, d);
 const LIGNE = [{ a: ['1', '2', '3', '4'], m: /inverses/.test(q.title) ? 'Ce n\'est pas la première ligne fausse. Écris chaque fraction sous forme décimale, puis contrôle les lignes une par une.' : 'Ce n\'est pas la première ligne fausse. Choisis plusieurs nombres, positifs et négatifs : vérifient-ils les mêmes lignes ?' }];
 switch (q.title) {
@@ -595,9 +644,11 @@ const l = /carré/.test(q.title) ? [
 return deux(q, l, () => (/carré/.test(q.title) ? 'Multiplie la fraction par elle-même : numérateurs entre eux, dénominateurs entre eux.' : 'Multiplie ce nombre par celui de l\'énoncé : le produit doit être égal à $1$.'));
 }
 case 'Image par la fonction cube': {
-const n = +s.match(/image de \$(-?\d+)\$/)[1];
-return deux(q, [[String(-(n ** 3)), 'Vérifie le signe : un produit de trois facteurs négatifs est négatif, un produit de trois facteurs positifs est positif.'],
-[String(3 * n), Math.abs(n) === 3 ? 'Le cube est un produit de **trois** facteurs égaux au nombre.' : 'Tu as multiplié par $3$. Le cube est un produit de trois facteurs égaux au nombre.'], ...([1, -1, 3].includes(n) ? [] : [[String(n * n), 'C\'est le carré du nombre. Pour le cube, il faut un facteur de plus.']])],
+const [n, d] = lu(s.match(/image de (\$[^$]*\$) par/)[1]);
+return deux(q, [[x(-(n ** 3), d ** 3), 'Vérifie le signe : un produit de trois facteurs négatifs est négatif, un produit de trois facteurs positifs est positif.'],
+...(n === 3 && d === 1 ? [['9', 'Le cube est un produit de **trois** facteurs égaux au nombre.']] : [[x(3 * n, d), 'Tu as multiplié par $3$. Le cube est un produit de trois facteurs égaux au nombre.']]),
+...(d === 1 && [1, -1, 3].includes(n) ? [] : [[x(n * n, d * d), 'C\'est le carré du nombre. Pour le cube, il faut un facteur de plus.']]),
+...(d === 1 ? [] : [[x(n ** 3, d), n * n === 1 ? 'Le dénominateur n\'a pas changé. Le cube est le produit de trois facteurs égaux à la fraction entière.' : 'Seul le numérateur est au cube. Le cube est le produit de trois facteurs égaux à la fraction entière.']]), ...(d === 1 || n * n === 1 ? [] : [[x(n, d ** 3), 'Seul le dénominateur est au cube. Le cube est le produit de trois facteurs égaux à la fraction entière.']])],
 () => 'Le cube est un produit de trois facteurs égaux au nombre, sans rien ajouter.');
 }
 case 'Image par la fonction racine carrée': {
@@ -653,9 +704,9 @@ return deux(q, [...(k > 0 ? [[String(r), 'Ce nombre convient. Un nombre négatif
 (t) => (k < 0 ? 'Élève un de ces nombres au carré, puis regarde le signe : retrouves-tu le nombre de droite ?' : /;/.test(t) ? 'Élève ces nombres au carré : retrouves-tu le nombre de droite ?' : 'Ce nombre convient. Un nombre négatif peut-il avoir le même carré ?'));
 }
 case 'Équation $x^3 = k$': {
-const k = +s.match(/x\^3 = (-?\d+)/)[1], c = Math.cbrt(k), a = Math.round(Math.abs(c));
-return deux(q, [[`-${a};${a}`, 'Calcule le cube de chacun : ils sont opposés, un seul peut convenir. C\'est le **carré** qui donne deux solutions.'], [String(-Math.round(c)), 'Vérifie le signe : le cube d\'un nombre a le même signe que ce nombre.'],
-['∅', 'La courbe du cube monte de tout en bas à tout en haut : elle coupe chaque droite horizontale.'], [x(k, 3), 'Tu as divisé par $3$. Or $x^3$ est $x \\times x \\times x$, et non $3 \\times x$.']]);
+const [k, e] = lu(s.match(/x\^3 = (.*?)\$/)[1]), c = Math.round(Math.cbrt(k)), g = Math.round(Math.cbrt(e)), a = x(Math.abs(c), g);
+return deux(q, [[`-${a};${a}`, 'Calcule le cube de chacun : ils sont opposés, un seul peut convenir. C\'est le **carré** qui donne deux solutions.'], [x(-c, g), 'Vérifie le signe : le cube d\'un nombre a le même signe que ce nombre.'],
+['∅', 'La courbe du cube monte de tout en bas à tout en haut : elle coupe chaque droite horizontale.'], [x(k, 3 * e), 'Tu as divisé par $3$. Or $x^3$ est $x \\times x \\times x$, et non $3 \\times x$.']]);
 }
 case 'Équation $\\frac{1}{x} = k$': {
 const [p, d] = lu(s.match(/\{x\} = (.*?)\$/)[1]), sg = p < 0 ? -1 : 1, P = Math.abs(p);
@@ -740,10 +791,20 @@ const l = cherche(() => tire(P, 4).map((g) => g()), (t) => t.some((p) => p[1]) &
 return multi({ titre: 'Signe d\'une image, sans la calculer', competence: 'Connaître le signe des fonctions de référence', sujet: 'Sans calculatrice, chercher les nombres **strictement négatifs** de cette liste.', question: 'Quels nombres sont strictement négatifs ?', propositions: l.map(([t, v, p]) => ({ t, v, p })), indice: 'Un carré, une valeur absolue et une racine carrée ne sont jamais négatifs. Et un cube, un inverse ?', indice2: 'Repère si le signe moins est à l\'intérieur ou à l\'extérieur du carré, de la racine ou de la valeur absolue.' });
 },
 () => {
-const rac = Math.random() < 0.5, img = Math.random() < 0.5, a = rac ? pick([1, 4, 4, 9, 9]) : pick([-2, -2, 1, 2, 2]), b = rac ? Math.sqrt(a) : a ** 3, f = rac ? F.rac : F.cube;
-const dessin = rac ? repere({ x: [-1, 10], y: [-1, 4], pasX: 1, pasY: 1, courbes: [{ f: Math.sqrt, de: 0, a: 0.2 }, { f: Math.sqrt, de: 0.2, a: 10 }], dit: 'Courbe de la fonction racine carrée, tracée de 0 à 10. Elle part de l\'origine et passe par les points (1 ; 1), (4 ; 2) et (9 ; 3).' })
+const rac = Math.random() < 0.5, img = Math.random() < 0.5, a = rac ? pick([0, 1, 4, 4, 9, 9]) : pick([-2, -2, 0, 1, 2, 2]), b = rac ? Math.sqrt(a) : a ** 3, f = rac ? F.rac : F.cube;
+const dessin = rac ? repere({ x: [-1, 10], y: [-1, 4], pasX: 1, pasY: 1, courbes: [{ f: Math.sqrt, de: 0, a: 0.2 }, { f: Math.sqrt, de: 0.2, a: 10 }], dit: 'Courbe de la fonction racine carrée, tracée de 0 à 10. Elle part de l\'origine (0 ; 0) et passe par les points (1 ; 1), (4 ; 2) et (9 ; 3).' })
 : repere({ x: [-4, 4], y: [-10, 10], pasX: 1, pasY: 2, h: 330, courbes: [{ f: f.f, de: -2.15, a: 2.15 }], points: [[-2, -8], [1, 1], [2, 8]], dit: 'Courbe de la fonction cube. Elle monte toujours et passe par les points (−2 ; −8), (−1 ; −1), (0 ; 0), (1 ; 1) et (2 ; 8).' });
 const meme = a === b;
+if (Math.random() < 0.55) {
+const c = rac ? pick([2, 3, 5, 6, 7, 8]) : pick([-7, -6, -5, -4, -3, 2, 3, 4, 5, 6, 7]), n = Math.floor(rac ? Math.sqrt(c) : Math.cbrt(c)), quoi = rac ? `l'image de $${c}$` : `l'antécédent de $${c}$`;
+return exo({
+title: 'Lire la courbe de la racine carrée ou du cube', skill: 'Lire une image ou un antécédent sur une courbe de référence',
+statement: `${PLUS}voici la courbe de la fonction ${f.n}.${dessin}${quoi[0].toUpperCase()}${quoi.slice(1)} n'est pas un entier : il est compris entre deux entiers consécutifs. Quel est le plus petit de ces deux entiers ?`.replace('un entier : il est compris', rac ? 'un entier : elle est comprise' : 'un entier : il est compris'), answer: String(n),
+hint1: rac ? 'On part de l\'axe des abscisses, on rejoint la courbe, puis on lit sur l\'axe des ordonnées.' : 'On part de l\'axe des ordonnées, on rejoint la courbe, puis on lit sur l\'axe des abscisses.', hint2: `${rac ? 'Place-toi à l\'abscisse' : 'Place-toi à la hauteur'} $${c}$. Entre quelles graduations entières arrive-t-on sur l'autre axe ?`,
+solution: `${rac ? `Le point de la courbe d'abscisse $${c}$ a une ordonnée comprise` : `Le point de la courbe d'ordonnée $${c}$ a une abscisse comprise`} entre $${n}$ et $${n + 1}$. Le plus petit de ces deux entiers est $${n}$.\n\nPar le calcul : ${rac ? `$${n}^2 = ${n * n}$ et $${n + 1}^2 = ${(n + 1) ** 2}$` : `$${par(n)}^3 = ${n ** 3}$ et $${par(n + 1)}^3 = ${(n + 1) ** 3}$`}, et $${c}$ est compris entre ces deux nombres.`,
+fautes: [{ a: String(n + 1), m: `As-tu trouvé les deux entiers qui encadrent la valeur lue ? Range-les${n < 0 ? ' : entre deux nombres négatifs, le plus petit est le plus éloigné de $0$' : ' dans l\'ordre avant de choisir'}.` }, ...(c === n || c === n + 1 ? [] : [{ a: String(c), m: 'C\'est le nombre de l\'énoncé. Rejoins la courbe, puis lis sur l\'autre axe.' }])]
+});
+}
 return exo({
 title: 'Lire la courbe de la racine carrée ou du cube', skill: 'Lire une image ou un antécédent sur une courbe de référence',
 statement: `${PLUS}voici la courbe de la fonction ${f.n}.${dessin}${img ? `Lire l'image de $${a}$.` : `Lire l'antécédent de $${b}$.`}`, answer: String(img ? b : a),

@@ -269,17 +269,34 @@ juste: r`Chaque groupe est compté $${C[1]}! = ${fact(C[1])}$ fois. Il y a $${bn
 });
 };
 const dnCritique = (juste) => {
-const f = rnd(3, 6), h = rnd(3, 7), k = 3, N = f + h, bad = juste === true ? pick([1, 2]) : rnd(1, 3), T0 = bino(N, k), H = bino(h, k), v = T0 - H;
-const e = bad === 1 ? [r`On choisit d'abord une femme, ce qui assure la condition : $${f}$ possibilités.`, r`On complète avec deux personnes quelconques parmi les $${N - 1}$ restantes : $${bn(N - 1, 2)} = ${bino(N - 1, 2)}$ possibilités. Chaque comité est obtenu une seule fois.`, r`Il y a donc $${f} \times ${bino(N - 1, 2)} = ${f * bino(N - 1, 2)}$ comités.`]
-: bad === 2 ? [r`Il y a $${bn(N, k)} = ${T0}$ comités de $${k}$ personnes au total.`, r`Le contraire de « au moins une femme » est « au plus une femme ». Il y a $${H} + ${f} \times ${bino(h, 2)} = ${H + f * bino(h, 2)}$ comités de ce type.`, r`Il y a donc $${T0} - ${H + f * bino(h, 2)} = ${T0 - H - f * bino(h, 2)}$ comités.`]
-: [r`On compte les listes ordonnées de $${k}$ personnes : il y a donc $${N} \times ${N - 1} \times ${N - 2} = ${nb(N * (N - 1) * (N - 2))}$ comités au total.`, r`Le contraire de « au moins une femme » est « aucune femme » : il y a $${bn(h, k)} = ${H}$ comités de ce type.`, r`Il y a donc $${nb(N * (N - 1) * (N - 2))} - ${H} = ${nb(N * (N - 1) * (N - 2) - H)}$ comités.`];
-const fausse = [2, 2, 1][bad - 1];
-if (T0 - H - f * bino(h, 2) <= 0) return dnCritique(juste);
+const f = rnd(3, 6), h = rnd(4, 7), k = 3, N = f + h, T0 = bino(N, k), H = bino(h, k), v = T0 - H, x1 = f * bino(h, 2), x2 = bino(f, 2) * h, x3 = bino(f, 3), q = bino(N - 1, 2);
+const tot = r`Il y a $${bn(N, k)} = ${T0}$ comités de $${k}$ personnes au total.`, sans = r`Le contraire de « au moins une femme » est « aucune femme » : il y a $${bn(h, k)} = ${H}$ comités de ce type.`;
+const une = r`Comités avec exactement une femme : $${f} \times ${bn(h, 2)} = ${x1}$.`, deux = r`Comités avec exactement deux femmes : $${bn(f, 2)} \times ${h} = ${x2}$.`, trois = r`Comités avec trois femmes : $${bn(f, 3)} = ${x3}$.`;
+const somme = (a, b, c) => r`On additionne les trois cas : il y a donc $${a} + ${b} + ${c} = ${nb(a + b + c)}$ comités.`, moins = (a, b) => r`Il y a donc $${nb(a)} - ${b} = ${nb(a - b)}$ comités.`, L = N * (N - 1) * (N - 2), B = H + x1;
+const bad = rnd(1, 3), [etapes, pourquoi] = pick([[
+() => [[r`On compte les listes ordonnées de $${k}$ personnes : il y a donc $${N} \times ${N - 1} \times ${N - 2} = ${nb(L)}$ comités au total.`, sans, moins(L, H)],
+r`Un comité est un ensemble : l'ordre ne compte pas. Chaque comité est compté $${k}! = 6$ fois dans les listes ordonnées. Il y en a $${bn(N, k)} = ${T0}$.`],
+() => [[r`Comités avec exactement une femme : on choisit cette femme, puis deux autres personnes, soit $${f} \times ${bn(N - 1, 2)} = ${f * q}$.`, deux, trois, somme(f * q, x2, x3)],
+r`Pour avoir **exactement** une femme, les deux autres personnes sont des hommes : il y a $${bn(h, 2)}$ choix, et non $${bn(N - 1, 2)}$.`]
+], [
+() => [[r`On choisit d'abord une femme, ce qui assure la condition : $${f}$ possibilités.`, r`On complète avec deux personnes quelconques parmi les $${N - 1}$ restantes : $${bn(N - 1, 2)} = ${q}$ possibilités. Chaque comité est obtenu une seule fois.`, r`Il y a donc $${f} \times ${q} = ${f * q}$ comités.`],
+r`Un comité qui contient deux femmes $F_1$ et $F_2$ est compté deux fois : une fois avec $F_1$ choisie d'abord, une fois avec $F_2$. Avec trois femmes, il est compté trois fois.`],
+() => [[tot, r`Le contraire de « au moins une femme » est « au plus une femme ». Il y a $${H} + ${f} \times ${bino(h, 2)} = ${B}$ comités de ce type.`, moins(T0, B)],
+r`Le contraire de « au moins une » est « **aucune** ». Ici, on a retiré aussi les comités qui ont exactement une femme.`],
+() => [[une, r`Comités avec exactement deux femmes : $${f} \times ${f - 1} \times ${h} = ${f * (f - 1) * h}$.`, trois, somme(x1, 2 * x2, x3)],
+r`Les deux femmes ne sont pas ordonnées : choisir $F_1$ puis $F_2$, ou $F_2$ puis $F_1$, donne le même comité. Il y a $${bn(f, 2)} = ${bino(f, 2)}$ paires, et non $${f * (f - 1)}$.`]
+], [
+() => [[une, deux, r`« Au moins une femme » veut dire une ou deux femmes : il y a donc $${x1} + ${x2} = ${x1 + x2}$ comités.`],
+r`« Au moins une » veut dire une, deux **ou trois** : on a oublié ${x3 === 1 ? 'le comité formé' : r`les $${bn(f, 3)} = ${x3}$ comités formés`} seulement de femmes.`],
+() => [[tot, sans, r`Les autres comités ont une femme et deux hommes : il y en a donc $${f} \times ${bn(h, 2)} = ${x1}$.`],
+r`Les comités qui ont au moins une femme peuvent aussi en avoir deux ou trois. Il suffisait de soustraire les deux nombres précédents.`],
+() => [[une, deux, r`Comités avec trois femmes : $${f} \times ${f - 1} \times ${f - 2} = ${6 * x3}$.`, somme(x1, x2, 6 * x3)],
+r`Les trois femmes ne sont pas ordonnées : chaque comité est compté $3! = 6$ fois. Il y en a $${bn(f, 3)} = ${x3}$.`]
+]][bad - 1])();
 return critique({
-titre: 'comité avec au moins une femme', enonce: r`Un groupe compte $${f}$ femmes et $${h}$ hommes. Combien de comités de $${k}$ personnes contiennent au moins une femme ?`, etapes: e, fausse,
-pourquoi: [r`Un comité qui contient deux femmes $F_1$ et $F_2$ est compté deux fois : une fois avec $F_1$ choisie d'abord, une fois avec $F_2$. Avec trois femmes, il est compté trois fois.`, r`Le contraire de « au moins une » est « **aucune** ». Ici, on a retiré aussi les comités qui ont exactement une femme.`, r`Un comité est un ensemble : l'ordre ne compte pas. Chaque comité est compté $${k}! = 6$ fois dans les listes ordonnées. Il y en a $${bn(N, k)} = ${T0}$.`][bad - 1],
+titre: 'comité avec au moins une femme', enonce: r`Un groupe compte $${f}$ femmes et $${h}$ hommes. Combien de comités de $${k}$ personnes contiennent au moins une femme ?`, etapes, fausse: bad, pourquoi,
 correction: r`Il y a $${bn(N, k)} = ${T0}$ comités au total, dont $${bn(h, k)} = ${H}$ sans aucune femme. Il y a donc $${T0} - ${H} = ${v}$ comités avec au moins une femme.`,
-indice: r`Prendre un comité qui contient deux femmes et regarder combien de fois il est compté.`, indice2: 'Passer par le complémentaire : « au moins une » a pour contraire « aucune ».',
+indice: r`À chaque étape : l'ordre compte-t-il ? Un même comité est-il compté plusieurs fois ? Un cas est-il oublié ?`, indice2: r`Prendre des comités particuliers (une, deux ou trois femmes) et regarder combien de fois chaque étape les compte.`,
 juste: juste === true ? { demande: '**Quel est le bon nombre de comités ?**', answer: String(v), placeholder: 'Un entier' } : null
 });
 };

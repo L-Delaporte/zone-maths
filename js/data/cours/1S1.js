@@ -55,7 +55,7 @@
   window.MATHS_COURSES['1S1'] = {
     title: '1S1 : Probabilités conditionnelles et indépendance d\'événements',
     domain: 'Probabilités et Statistiques',
-    intro: r`Une caméra contrôle des verres à la sortie d'une usine. Elle repère $90\,\%$ des verres fêlés. Mais elle rejette aussi, par erreur, $2{,}5\,\%$ des bons verres. Un verre vient d'être rejeté. Est-il vraiment fêlé ?
+    intro: r`Une caméra contrôle des verres à la sortie d'une usine. Elle rejette $90\,\%$ des verres fêlés, mais aussi, par erreur, $2{,}5\,\%$ des bons verres. Un verre vient d'être rejeté. Est-il vraiment fêlé ?
 
 **La question du chapitre :** comment une information change-t-elle une probabilité, et que veut dire « ne rien changer » ?`,
     prerequis: [
@@ -66,16 +66,16 @@
       'Calculer $P_A(B)$ avec la formule ou un tableau croisé.',
       'Construire un arbre pondéré et s\'en servir.',
       'Utiliser la formule des probabilités totales.',
-      'Distinguer et calculer $P_A(B)$ et $P_B(A)$.',
+      'Distinguer $P_A(B)$ et $P_B(A)$.',
       'Démontrer que deux événements sont indépendants, ou non.',
-      'Représenter deux épreuves indépendantes par un arbre ou un tableau.',
+      'Représenter deux épreuves indépendantes.',
       'Répéter au plus quatre fois une épreuve de Bernoulli.',
       'Estimer une aire par la méthode de Monte-Carlo.'
     ],
     keyPoints: [
       {
         title: '1. La probabilité de $B$ sachant $A$',
-        content: r`Une médiathèque compte $200$ abonnés. On en choisit un au hasard. Soit $J$ : « il a moins de $25$ ans » et $M$ : « il emprunte des mangas ».
+        content: r`On choisit au hasard un des $200$ abonnés d'une médiathèque. $J$ : « il a moins de $25$ ans ». $M$ : « il emprunte des mangas ».
 
 | | $M$ | $\overline{M}$ | Total |
 |---|---|---|---|
@@ -86,7 +86,7 @@
 :::definition
 Soit $A$ un événement de probabilité non nulle. La **probabilité de $B$ sachant $A$** est
 $$P_A(B) = \frac{P(A \cap B)}{P(A)}$$
-Pour un tirage au hasard dans une population : $P_A(B) = \dfrac{\text{Card}(A \cap B)}{\text{Card}(A)}$, où $\text{Card}(A)$ est le nombre d'éléments de $A$.
+Pour un tirage au hasard : $P_A(B) = \dfrac{\text{Card}(A \cap B)}{\text{Card}(A)}$, où $\text{Card}(A)$ est le nombre d'éléments de $A$.
 :::
 
 :::exemple Une même case, trois questions
@@ -95,12 +95,11 @@ Pour un tirage au hasard dans une population : $P_A(B) = \dfrac{\text{Card}(A \c
 • Jeune, **parmi les lecteurs de mangas** : $P_M(J) = \dfrac{60}{100} = 0{,}6$.
 :::
 
-L'indice désigne le groupe déjà connu. Son total va au dénominateur.
+L'indice désigne le groupe déjà connu : son total va au dénominateur.
 
 :::propriete
 • $0 \le P_A(B) \le 1$ et $P_A(\overline{B}) = 1 - P_A(B)$.
-• $P(A \cap B) = P(A) \times P_A(B)$.
-• Si $P(B) \neq 0$, on a aussi $P(A \cap B) = P(B) \times P_B(A)$.
+• $P(A \cap B) = P(A) \times P_A(B)$, et aussi $P(B) \times P_B(A)$ si $P(B) \neq 0$.
 :::
 
 :::question $P_A(\overline{B})$ et $P_{\overline{A}}(B)$ : est-ce la même chose ?
@@ -109,7 +108,7 @@ Non. $P_J(\overline{M}) = 1 - 0{,}75 = 0{,}25$ : on reste parmi les jeunes. $P_{
       },
       {
         title: '2. Traduire une situation par un arbre',
-        content: r`Revenons aux verres. $4\,\%$ des verres sont fêlés. Soit $F$ : « le verre est fêlé » et $R$ : « le verre est rejeté ».
+        content: r`Revenons aux verres. $F$ : « le verre est fêlé ». $R$ : « il est rejeté ».
 
 | Phrase | Notation |
 |---|---|
@@ -122,25 +121,25 @@ On place ces nombres, puis on complète chaque nœud à $1$ :
 ` + VERRES + r`
 
 :::propriete Règles de l'arbre
-• **Nœud** : les branches issues d'un même nœud ont pour somme $1$.
+• **Nœud** : ses branches ont pour somme $1$.
 • **Seconde branche** : elle porte une probabilité **sachant** le début du chemin.
-• **Chemin** : on **multiplie** ses branches. $P(F \cap R) = P(F) \times P_F(R)$.
+• **Chemin** : on **multiplie** ses branches.
 :::
 
 :::exemple
-$P(F \cap R) = 0{,}04 \times 0{,}9 = 0{,}036$ : $3{,}6\,\%$ des verres sont fêlés et rejetés.
-$P(\overline{F} \cap R) = 0{,}96 \times 0{,}025 = 0{,}024$ : $2{,}4\,\%$ sont de bons verres rejetés par erreur.
+• Fêlé et rejeté : $P(F \cap R) = P(F) \times P_F(R) = 0{,}04 \times 0{,}9 = 0{,}036$.
+• Bon, mais rejeté : $P(\overline{F} \cap R) = 0{,}96 \times 0{,}025 = 0{,}024$.
 :::`
       },
       {
         title: '3. La formule des probabilités totales',
-        content: r`Quelle part des verres est rejetée ? Deux chemins mènent à $R$. On les additionne : $P(R) = 0{,}036 + 0{,}024 = 0{,}06$.
+        content: r`Quelle part des verres est rejetée ? On additionne les deux chemins qui mènent à $R$ : $P(R) = 0{,}036 + 0{,}024 = 0{,}06$.
 
 :::definition Partition de l'univers
 Des événements $A_1, A_2, \ldots, A_n$ de probabilités non nulles forment une **partition** de l'univers $\Omega$ si :
 • ils sont deux à deux incompatibles ;
 • leur réunion est $\Omega$.
-Chaque issue est donc dans un seul d'entre eux. C'est le cas de $A$ et $\overline{A}$.
+Chaque issue est donc dans un seul d'entre eux, comme avec $A$ et $\overline{A}$.
 :::
 
 :::theoreme Formule des probabilités totales
@@ -158,12 +157,12 @@ $$P(B) = P(A_1) \times P_{A_1}(B) + \ldots + P(A_n) \times P_{A_n}(B)$$
 :::
 
 :::exemple Trois écrans
-Une vidéo est lancée sur un téléphone ($T$) dans $50\,\%$ des cas, un ordinateur ($O$) dans $30\,\%$ et un téléviseur ($V$) dans $20\,\%$. Elle est regardée en entier ($E$) dans $20\,\%$, $50\,\%$ et $80\,\%$ de ces cas.
+Une vidéo est lancée sur un téléphone ($T$, $50\,\%$ des cas), un ordinateur ($O$, $30\,\%$) ou un téléviseur ($V$, $20\,\%$). Elle est regardée en entier ($E$) dans $20\,\%$, $50\,\%$ et $80\,\%$ de ces cas.
 :::
 
 ` + PARTITION + r`
 
-Largeur d'une colonne : probabilité de l'écran. Hauteur colorée : probabilité de $E$ sachant cet écran. Chaque aire colorée est donc un produit, et le total est
+Chaque aire colorée est un produit : largeur (probabilité de l'écran) × hauteur (probabilité de $E$ sachant cet écran). Le total est
 $$P(E) = 0{,}1 + 0{,}15 + 0{,}16 = 0{,}41$$
 
 :::question Peut-on écrire $P(E) = 0{,}2 + 0{,}5 + 0{,}8$ ?
@@ -172,23 +171,27 @@ Non : on trouverait $1{,}5$. Ces nombres sont des probabilités **sachant** l'é
       },
       {
         title: '4. Remonter l\'arbre : $P_B(A)$',
-        content: r`L'arbre donne $P_F(R)$ : la probabilité d'un rejet, sachant que le verre est fêlé. La question du début est inverse : le verre est rejeté, est-il fêlé ?
+        content: r`L'arbre donne $P_F(R)$. La question du début est inverse : le verre est rejeté, est-il fêlé ? On cherche $P_R(F)$.
 
 :::methode
-On divise le chemin voulu par le total de tous les chemins qui mènent à l'événement connu :
+On divise le chemin voulu par le total des chemins qui mènent à l'événement connu :
 $$P_B(A) = \frac{P(A \cap B)}{P(B)}$$
 :::
 
 :::exemple Réponse à la question du début
 $$P_R(F) = \frac{P(F \cap R)}{P(R)} = \frac{0{,}036}{0{,}06} = 0{,}6$$
-Un verre rejeté est fêlé six fois sur dix seulement. Les autres rejets sont de bons verres : ce sont des **faux positifs**.
+Un verre rejeté n'est fêlé que six fois sur dix. Les autres rejets sont de bons verres : des **faux positifs**.
 :::
 
-Les bons verres sont bien plus nombreux : même un faible taux d'erreur en rejette beaucoup.`
+:::question Pourquoi y a-t-il autant de faux positifs ?
+Les bons verres sont bien plus nombreux : même un faible taux d'erreur en rejette beaucoup.
+:::`
       },
       {
         title: '5. Événements indépendants',
-        content: r`Parfois, savoir que $A$ est réalisé ne change pas la probabilité de $B$.
+        content: r`:::idee
+Parfois, savoir que $A$ est réalisé ne change pas la probabilité de $B$.
+:::
 
 :::definition
 $A$ et $B$ sont **indépendants** si
@@ -196,19 +199,19 @@ $$P(A \cap B) = P(A) \times P(B)$$
 :::
 
 :::propriete
-Si $P(A) \neq 0$, $A$ et $B$ sont indépendants si et seulement si $P_A(B) = P(B)$. En effet, $P(A \cap B) = P(A) \times P_A(B)$.
+Si $P(A) \neq 0$, $A$ et $B$ sont indépendants si et seulement si $P_A(B) = P(B)$, car $P(A \cap B) = P(A) \times P_A(B)$.
 :::
 
 ` + INDEP + r`
 
-La partie colorée est $B$. À gauche, sa hauteur est la même dans les deux colonnes : connaître la colonne n'apprend rien sur $B$. À droite, $B$ est bien plus probable avec $A$.
+La partie colorée est $B$. À gauche, même hauteur dans les deux colonnes : connaître la colonne n'apprend rien sur $B$. À droite, $B$ est bien plus probable avec $A$.
 
 :::exemple
-À la médiathèque, $P(M) = 0{,}5$ et $P_J(M) = 0{,}75$. Ces nombres sont différents : $J$ et $M$ ne sont pas indépendants.
+À la médiathèque, $P(M) = 0{,}5$ mais $P_J(M) = 0{,}75$ : $J$ et $M$ ne sont pas indépendants.
 :::
 
 :::propriete Avec les contraires
-Si $A$ et $B$ sont indépendants, alors $A$ et $\overline{B}$ le sont aussi. De même pour $\overline{A}$ et $B$, et pour $\overline{A}$ et $\overline{B}$.
+Si $A$ et $B$ sont indépendants, alors $A$ et $\overline{B}$ le sont aussi, de même que $\overline{A}$ et $B$, et $\overline{A}$ et $\overline{B}$.
 :::
 
 :::demonstration
@@ -228,17 +231,19 @@ Non, si leurs probabilités ne sont pas nulles. Quand $A$ est réalisé, $B$ dev
       },
       {
         title: '6. Deux épreuves indépendantes',
-        content: r`Deux épreuves sont indépendantes quand le résultat de l'une n'influence pas l'autre : deux lancers de dé, deux tirages **avec remise**. C'est souvent une **hypothèse** du modèle.
+        content: r`Deux épreuves sont indépendantes quand le résultat de l'une n'influence pas l'autre : deux lancers de dé, deux tirages **avec remise**. C'est souvent une **hypothèse**.
 
 :::exemple
-Sur un trajet, deux feux non coordonnés sont verts avec les probabilités $0{,}4$ ($A$) et $0{,}8$ ($B$).
+Deux feux non coordonnés sont verts avec les probabilités $0{,}4$ ($A$) et $0{,}8$ ($B$).
 :::
 
 ` + FEUX + r`
 
-Après $A$ ou après $\overline{A}$, les branches portent les mêmes nombres : c'est la marque de l'indépendance. Les deux feux sont verts avec la probabilité $0{,}4 \times 0{,}8 = 0{,}32$. Un seul est vert avec la probabilité $0{,}4 \times 0{,}2 + 0{,}6 \times 0{,}8 = 0{,}56$.
+Après $A$ ou après $\overline{A}$, les branches portent les mêmes nombres : c'est la marque de l'indépendance.
+• Deux feux verts : $0{,}4 \times 0{,}8 = 0{,}32$.
+• Un seul : $0{,}4 \times 0{,}2 + 0{,}6 \times 0{,}8 = 0{,}56$.
 
-Un tableau dit la même chose. Chaque case est le produit des deux totaux :
+Dans un tableau, chaque case est le produit des deux totaux :
 
 | | $B$ | $\overline{B}$ | Total |
 |---|---|---|---|
@@ -246,8 +251,12 @@ Un tableau dit la même chose. Chaque case est le produit des deux totaux :
 | $\overline{A}$ | $0{,}48$ | $0{,}12$ | $0{,}6$ |
 | Total | $0{,}8$ | $0{,}2$ | $1$ |
 
-:::remarque Produit cartésien
-On lance un dé à quatre faces, puis un dé à six faces. Soit $E$ et $F$ les ensembles de leurs résultats. L'univers est l'ensemble des couples $(x ; y)$ avec $x \in E$ et $y \in F$, noté $E \times F$. On a $\text{Card}(E \times F) = \text{Card}(E) \times \text{Card}(F)$. Ici, $4 \times 6 = 24$ couples, de probabilité $\dfrac{1}{4} \times \dfrac{1}{6} = \dfrac{1}{24}$ chacun si les dés sont équilibrés.
+:::definition Produit cartésien
+$E \times F$ est l'ensemble des couples $(x ; y)$ avec $x \in E$ et $y \in F$ : c'est l'univers de deux épreuves successives. $\text{Card}(E \times F) = \text{Card}(E) \times \text{Card}(F)$.
+:::
+
+:::question Combien d'issues avec un dé à quatre faces, puis un dé à six faces ?
+$4 \times 6 = 24$ couples, de probabilité $\dfrac{1}{4} \times \dfrac{1}{6} = \dfrac{1}{24}$ chacun si les dés sont équilibrés.
 :::`
       },
       {
@@ -256,22 +265,24 @@ On lance un dé à quatre faces, puis un dé à six faces. Soit $E$ et $F$ les e
 Une **épreuve de Bernoulli** a deux issues : le succès $S$, de probabilité $p$, et l'échec $\overline{S}$, de probabilité $1 - p$.
 :::
 
-On la répète $n$ fois, de façon indépendante, avec $n \le 4$. Toutes les branches $S$ de l'arbre portent $p$, et toutes les branches $\overline{S}$ portent $1 - p$.
+On la répète $n$ fois, de façon indépendante, avec $n \le 4$. Toutes les branches $S$ portent $p$, toutes les branches $\overline{S}$ portent $1 - p$.
 
 :::exemple
-Un gardien arrête un penalty avec la probabilité $0{,}2$. On suppose les tirs indépendants. Voici l'arbre pour trois tirs :
+Un gardien arrête un penalty avec la probabilité $0{,}2$. Pour trois tirs supposés indépendants :
 :::
 
 ` + BERNOULLI + r`
 
-• **Exactement deux arrêts** : trois chemins, chacun de probabilité $0{,}2 \times 0{,}2 \times 0{,}8 = 0{,}032$. La probabilité est $3 \times 0{,}032 = 0{,}096$.
-• **Au moins un arrêt** : c'est le contraire de « aucun arrêt », un seul chemin. La probabilité est $1 - 0{,}8^3 = 1 - 0{,}512 = 0{,}488$.
+• **Exactement deux arrêts** : trois chemins, chacun de probabilité $0{,}2 \times 0{,}2 \times 0{,}8 = 0{,}032$. En tout, $3 \times 0{,}032 = 0{,}096$.
+• **Au moins un arrêt** : c'est le contraire de « aucun arrêt ». On calcule $1 - 0{,}8^3 = 1 - 0{,}512 = 0{,}488$.
 
 :::question Trois tirs à $0{,}2$ : a-t-on $0{,}6$ pour « au moins un arrêt » ?
 Non. En ajoutant $0{,}2$ trois fois, on compte plusieurs fois les cas avec deux ou trois arrêts.
 :::
 
-Si la probabilité de succès change d'une épreuve à l'autre, les règles de l'arbre restent les mêmes.`
+:::question Et si la probabilité de succès change d'une épreuve à l'autre ?
+Les règles de l'arbre restent les mêmes : on multiplie le long d'un chemin, on additionne les chemins.
+:::`
       },
       {
         title: '8. Choisir le bon calcul',
@@ -285,36 +296,40 @@ Si la probabilité de succès change d'une épreuve à l'autre, les règles de l
       },
       {
         title: '9. La méthode de Monte-Carlo',
-        content: r`On veut une valeur approchée de $\pi$ avec du hasard. On place des points au hasard dans un carré de côté $1$.
+        content: r`On cherche une valeur approchée de $\pi$ avec des points placés au hasard dans un carré de côté $1$.
 
 ` + MONTE + r`
 
-Le quart de disque a pour aire $\dfrac{\pi}{4}$, et le carré $1$. Un point tombe donc dans le quart de disque avec la probabilité $\dfrac{\pi}{4}$. Ici, ` + '$' + DEDANS + r`$ points sur $100$ y sont, et $4 \times ` + tex(DEDANS / 100) + ' = ' + tex(DEDANS / 25) + r`$ est une première estimation de $\pi$.
+Un point tombe dans le quart de disque avec la probabilité $\dfrac{\pi}{4}$ : c'est son aire, et celle du carré est $1$. Ici, ` + '$' + DEDANS + r`$ points sur $100$ y sont, et $4 \times ` + tex(DEDANS / 100) + ' = ' + tex(DEDANS / 25) + r`$ est une première estimation de $\pi$.
 
-En Python, random() donne un nombre au hasard entre $0$ et $1$ :
+:::question Comment programmer cette estimation en Python ?
+La fonction random() donne un nombre au hasard entre $0$ et $1$ :
 
 ` + '```python\nfrom random import random\n\ndef estimer_pi(N):\n    c = 0\n    for k in range(N):\n        x = random()\n        y = random()\n        if x*x + y*y <= 1:\n            c = c + 1\n    return 4 * c / N\n```' + r`
 
 Avec $N = 100\,000$, on obtient en général $\pi$ à $0{,}01$ près.
+:::
 
 :::propriete Estimer une aire
 Si $c$ points sur $N$ tombent dans une région d'un rectangle :
 $$\text{aire de la région} \approx \text{aire du rectangle} \times \frac{c}{N}$$
 :::
 
-Sous la parabole d'équation $y = x^2$, entre $0$ et $1$, on compte les points tels que $y \le x^2$. La fréquence est proche de $\dfrac{1}{3}$, l'aire exacte (démontrée en Terminale).`
+:::question Et l'aire sous la parabole d'équation $y = x^2$, entre $0$ et $1$ ?
+On compte les points tels que $y \le x^2$. La fréquence est proche de $\dfrac{1}{3}$, l'aire exacte (démontrée en Terminale).
+:::`
       }
     ],
     methods: [
       {
         title: 'Méthode : Calculer une probabilité « inverse » $P_B(A)$',
-        example: r`Parmi les enfants qui ont une angine, $20\,\%$ ont une angine à streptocoque ($S$). Un test rapide est positif ($T$) pour $90\,\%$ d'entre eux, et pour $5\,\%$ des autres. Le test est positif : quelle est la probabilité que ce soit un streptocoque ?`,
+        example: r`Parmi les enfants qui ont une angine, $20\,\%$ ont un streptocoque ($S$). Un test est positif ($T$) pour $90\,\%$ d'entre eux, et pour $5\,\%$ des autres. Le test est positif : quelle est la probabilité que ce soit un streptocoque ?`,
         steps: [
           r`**Traduire les données.** $P(S) = 0{,}2$, $P_S(T) = 0{,}9$ et $P_{\overline{S}}(T) = 0{,}05$. On cherche $P_T(S)$.`,
           r`**Calculer le chemin voulu.** $P(S \cap T) = 0{,}2 \times 0{,}9 = 0{,}18$.`,
           r`**Calculer le total $P(T)$.** $P(T) = 0{,}18 + 0{,}8 \times 0{,}05 = 0{,}18 + 0{,}04 = 0{,}22$.`,
           r`**Diviser.** $P_T(S) = \dfrac{0{,}18}{0{,}22} = \dfrac{9}{11} \approx 0{,}82$.`,
-          r`**Refaire le test.** Si deux tests sont positifs, et indépendants dans chaque groupe, on remplace $0{,}9$ par $0{,}9^2$ et $0{,}05$ par $0{,}05^2$.`
+          r`**Refaire le test.** Pour deux tests positifs, indépendants dans chaque groupe, on remplace $0{,}9$ par $0{,}9^2$ et $0{,}05$ par $0{,}05^2$.`
         ]
       },
       {
@@ -322,7 +337,7 @@ Sous la parabole d'équation $y = x^2$, entre $0$ et $1$, on compte les points t
         example: r`On choisit au hasard un entier de $1$ à $12$. $A$ : « multiple de $3$ », $B$ : « au plus $6$ », $C$ : « au plus $8$ ». $A$ et $B$ sont-ils indépendants ? Et $A$ et $C$ ?`,
         steps: [
           r`**Calculer chaque probabilité.** $A = \{3 ; 6 ; 9 ; 12\}$, donc $P(A) = \dfrac{1}{3}$. De même, $P(B) = \dfrac{1}{2}$ et $P(C) = \dfrac{2}{3}$.`,
-          r`**Comparer pour $A$ et $B$.** $A \cap B = \{3 ; 6\}$, donc $P(A \cap B) = \dfrac{1}{6}$. Et $P(A) \times P(B) = \dfrac{1}{3} \times \dfrac{1}{2} = \dfrac{1}{6}$. Il y a égalité.`,
+          r`**Comparer pour $A$ et $B$.** $A \cap B = \{3 ; 6\}$, donc $P(A \cap B) = \dfrac{1}{6}$. Et $P(A) \times P(B) = \dfrac{1}{3} \times \dfrac{1}{2} = \dfrac{1}{6}$ aussi.`,
           r`**Comparer pour $A$ et $C$.** $A \cap C = \{3 ; 6\}$, donc $P(A \cap C) = \dfrac{1}{6}$. Mais $P(A) \times P(C) = \dfrac{2}{9}$.`,
           r`**Conclure.** $A$ et $B$ sont indépendants, $A$ et $C$ ne le sont pas.`
         ]
@@ -335,9 +350,8 @@ Sous la parabole d'équation $y = x^2$, entre $0$ et $1$, on compte les points t
 
 ` + TROIS,
           r`**Multiplier le long de chaque chemin vers $R$.** $0{,}6 \times 0{,}04 = 0{,}024$ ; $0{,}25 \times 0{,}08 = 0{,}02$ ; $0{,}15 \times 0{,}12 = 0{,}018$.`,
-          r`**Additionner.** $P(R) = 0{,}024 + 0{,}02 + 0{,}018 = 0{,}062$.`,
-          r`**Remonter l'arbre.** $P_R(C) = \dfrac{0{,}018}{0{,}062} \approx 0{,}29$.`,
-          r`**Contrôler.** $P(R)$ est bien entre les taux extrêmes, $0{,}04$ et $0{,}12$.`
+          r`**Additionner.** $P(R) = 0{,}024 + 0{,}02 + 0{,}018 = 0{,}062$ : c'est bien entre $0{,}04$ et $0{,}12$.`,
+          r`**Remonter l'arbre.** $P_R(C) = \dfrac{0{,}018}{0{,}062} \approx 0{,}29$.`
         ]
       },
       {
@@ -347,7 +361,7 @@ Sous la parabole d'équation $y = x^2$, entre $0$ et $1$, on compte les points t
           r`**Nommer l'inconnue.** On pose $x = P_{\overline{A}}(B)$. De plus, $P(\overline{A}) = 0{,}7$.`,
           r`**Écrire les probabilités totales.** $0{,}41 = 0{,}3 \times 0{,}9 + 0{,}7x$.`,
           r`**Résoudre.** $0{,}7x = 0{,}41 - 0{,}27 = 0{,}14$, donc $x = \dfrac{0{,}14}{0{,}7} = 0{,}2$.`,
-          r`**Contrôler.** $0{,}27 + 0{,}7 \times 0{,}2 = 0{,}41$. Si on cherche plutôt $x = P(A)$, on remplace $P(\overline{A})$ par $1 - x$ dans la formule.`
+          r`**Contrôler.** $0{,}27 + 0{,}7 \times 0{,}2 = 0{,}41$. Si on cherche $x = P(A)$, on remplace $P(\overline{A})$ par $1 - x$.`
         ]
       },
       {
@@ -363,15 +377,15 @@ Sous la parabole d'équation $y = x^2$, entre $0$ et $1$, on compte les points t
 | Total | $130$ | $120$ | $250$ |`,
           r`**Choisir le bon total.** $P(C) = \dfrac{130}{250} = 0{,}52$. Parmi les $130$ campeurs, $60$ sont venus en train : $P_C(T) = \dfrac{60}{130} = \dfrac{6}{13}$.`,
           r`**Tester l'indépendance.** $P(T \cap C) = \dfrac{60}{250} = 0{,}24$ et $P(T) \times P(C) = 0{,}6 \times 0{,}52 = 0{,}312$.`,
-          r`**Conclure.** $T$ et $C$ ne sont pas indépendants. Avec ces totaux, il aurait fallu $\dfrac{150 \times 130}{250} = 78$ campeurs venus en train.`
+          r`**Conclure.** $T$ et $C$ ne sont pas indépendants. Il aurait fallu $\dfrac{150 \times 130}{250} = 78$ campeurs venus en train.`
         ]
       },
       {
         title: 'Méthode : Calculer la probabilité de « au moins un succès »',
         example: r`Un QCM a quatre questions, avec quatre choix chacune, dont un seul juste. On répond au hasard. Probabilité d'avoir au moins une bonne réponse ?`,
         steps: [
-          r`**Modéliser.** On répète $4$ fois, de façon indépendante, une épreuve de Bernoulli de succès « la réponse est bonne », avec $p = \dfrac{1}{4}$.`,
-          r`**Passer au contraire.** « Aucune bonne réponse » est un seul chemin : $\left(\dfrac{3}{4}\right)^4 = \dfrac{81}{256}$.`,
+          r`**Modéliser.** On répète $4$ fois, de façon indépendante, une épreuve de Bernoulli avec $p = \dfrac{1}{4}$.`,
+          r`**Passer au contraire.** « Aucune bonne réponse » : $\left(\dfrac{3}{4}\right)^4 = \dfrac{81}{256}$.`,
           r`**Conclure.** $1 - \dfrac{81}{256} = \dfrac{175}{256} \approx 0{,}68$.`,
           r`**Dans l'autre sens.** Si on connaît $1 - (1 - p)^n$, on calcule d'abord $(1 - p)^n$, puis $1 - p$, et enfin $p$.`
         ]
@@ -379,17 +393,15 @@ Sous la parabole d'équation $y = x^2$, entre $0$ et $1$, on compte les points t
     ],
     traps: [
       r`Confondre $P_A(B)$, portée par une seconde branche, et $P(A \cap B)$, donnée par le chemin entier.`,
-      r`Confondre $P_A(B)$ et $P_B(A)$. $90\,\%$ des verres fêlés sont rejetés, mais $60\,\%$ des verres rejetés sont fêlés.`,
-      r`Oublier un chemin dans les probabilités totales, ou ajouter des branches sans les multiplier.`,
-      r`Confondre indépendants et incompatibles. Incompatibles : $P(A \cap B) = 0$. Indépendants : $P(A \cap B) = P(A) \times P(B)$.`
+      r`Confondre $P_A(B)$ et $P_B(A)$ : $90\,\%$ des verres fêlés sont rejetés, $60\,\%$ des rejetés sont fêlés.`,
+      r`Dans les probabilités totales, oublier un chemin, ou ajouter des branches sans multiplier.`,
+      r`Confondre indépendants, $P(A \cap B) = P(A) \times P(B)$, et incompatibles, $P(A \cap B) = 0$.`
     ],
     recap: [
-      r`$P_A(B) = \dfrac{P(A \cap B)}{P(A)}$ : on ne regarde que $A$.`,
-      r`$P(A \cap B) = P(A) \times P_A(B)$ : le produit d'un chemin.`,
+      r`$P_A(B) = \dfrac{P(A \cap B)}{P(A)}$ et $P(A \cap B) = P(A) \times P_A(B)$.`,
       r`Probabilités totales : la somme de tous les chemins qui mènent à $B$.`,
-      r`$P_B(A)$ : un chemin divisé par $P(B)$. En général, $P_B(A) \neq P_A(B)$.`,
+      r`$P_B(A)$ : un chemin divisé par $P(B)$.`,
       r`Indépendants : $P(A \cap B) = P(A) \times P(B)$, ou $P_A(B) = P(B)$ si $P(A) \neq 0$.`,
-      r`Épreuves répétées : produit le long d'un chemin, somme des chemins.`,
       r`« Au moins un » : $1$ moins la probabilité de « aucun ».`
     ],
     flashcards: avant.flashcards

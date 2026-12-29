@@ -384,7 +384,7 @@
 
   Object.assign(G, {
     fautes_Org4(q, o) {
-      const [, erreurs] = FAUTES.find(([titre]) => titre.test(q.title)) || [], vus = [], [, n, d] = String(q.answer).match(/^(\d+)\/(\d+)$/) || [];
+      const [, erreurs] = (!q.fautes && FAUTES.find(([titre]) => titre.test(q.title))) || [], vus = [], [, n, d] = String(q.answer).match(/^(\d+)\/(\d+)$/) || [];
       // une réponse juste, ou déjà expliquée, est retirée
       const garde = (a) => !juste(a, q.answer) && !vus.includes(valeur(a)) && vus.push(valeur(a));
       const l = erreurs ? erreurs(o.nombres(q.statement), q.statement, q, o).map(([a, m]) => ({ a: [].concat(a).filter(garde), m })).filter((f) => f.a.length) : [];

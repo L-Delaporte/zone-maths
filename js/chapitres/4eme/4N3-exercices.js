@@ -3,27 +3,57 @@ window.MathsGenerators.registerCollege({
 generate4N3(tier = 1, mastery = 0) {
 return this._h4_run('4N3', tier, mastery);
 },
+_h4_cfg4N3() {
+const P10 = 'Pour $n$ entier positif : $10^n = 1\\underbrace{0\\dots0}_{n \\text{ zéros}}$ et $10^{-n} = \\frac{1}{10^n}$, dont l\'écriture décimale a son chiffre 1 au $n$-ième rang après la virgule.';
+const R10 = 'Règles de calcul : $10^n \\times 10^m = 10^{n+m}$, $\\frac{10^n}{10^m} = 10^{n-m}$ et $(10^n)^m = 10^{n \\times m}$.';
+const SCI = 'Écriture scientifique : $a \\times 10^k$ avec $1 \\le a < 10$ et $k$ entier relatif.';
+return {
+bw: [4, 2.5, 2, 1],
+h2: R10,
+patch: [
+[/Écriture décimale d'une puissance/, { h1: 'Regarde le signe de l\'exposant : positif, on écrit des zéros après le 1 ; négatif, le 1 se place après la virgule.', h2: P10 , pre: '**Méthode.** Pour $n > 0$, $10^n$ s\'écrit avec un 1 suivi de $n$ zéros et $10^{-n} = \\frac{1}{10^n}$ a son chiffre 1 au $n$-ième rang après la virgule.' }],
+[/Puissance d'un nombre entier/, { h1: 'L\'exposant indique combien de fois le nombre est écrit comme facteur : écris le produit puis calcule-le étape par étape.', h2: 'Pour $n$ entier positif, $a^n = a \\times a \\times \\dots \\times a$ ($n$ facteurs égaux à $a$).' , pre: '**Méthode.** On écrit la puissance comme un produit de facteurs égaux, puis on calcule de proche en proche.' }],
+[/Nombre de zéros/, { h1: 'Écris quelques puissances de 10 simples ($10^1$, $10^2$…) et observe le lien entre l\'exposant et le nombre de zéros.', h2: P10 , pre: '**Méthode.** Pour $n$ entier positif, $10^n$ s\'écrit avec un 1 suivi de $n$ zéros.' }],
+[/Exposant 0 ou 1/, { h1: 'Pense à la suite des puissances : chaque fois que l\'exposant diminue de 1, on divise par le nombre. Que se passe-t-il quand on descend jusqu\'aux petits exposants ?', h2: 'Une puissance d\'exposant $n$ est un produit de $n$ facteurs égaux. Avec un seul facteur, le nombre reste inchangé ; pour l\'exposant zéro, on prolonge la suite des puissances en divisant encore une fois par le nombre (la convention vaut pour tout nombre non nul).' }],
+[/Puissance d'un nombre négatif/, { h1: 'Écris la puissance comme un produit de facteurs négatifs et compte-les pour trouver le signe.', h2: 'Un produit de facteurs négatifs est positif si leur nombre est pair, négatif s\'il est impair. Attention : $(-a)^n$ n\'est pas $-a^n$.' , pre: '**Méthode.** On écrit le produit des facteurs négatifs ; le signe dépend de la parité de l\'exposant.' }],
+[/Regrouper des facteurs 2 et 5/, { h1: 'Écris chaque puissance sous forme développée, puis forme des paires $2 \\times 5$ : chaque paire vaut 10.', h2: 'Un produit de facteurs tous égaux à 10 s\'écrit comme une puissance de 10 : l\'exposant est le nombre de facteurs.' }],
+[/Puissance d'une puissance de/, { h1: 'Écris la puissance extérieure comme un produit de puissances de 10 identiques.', h2: R10 }],
+[/Calcul combiné de puissances/, { h1: 'Traite d\'abord le numérateur (produit de puissances de 10), puis la division.', h2: R10 }],
+[/Produit de puissances de/, { h1: 'Même base 10 : seuls les exposants se combinent. Attention aux exposants négatifs.', h2: R10 }],
+[/Quotient de puissances de/, { h1: 'Même base 10 : on soustrait l\'exposant du dénominateur à celui du numérateur, avec des parenthèses si l\'exposant est négatif.', h2: R10 }],
+[/Écriture décimale à partir/, { h1: 'Multiplier par une puissance de 10 d\'exposant positif revient à décaler la virgule vers la droite (en ajoutant des zéros).', h2: P10 , pre: '**Méthode.** Multiplier par $10^n$ ($n > 0$) décale la virgule de $n$ rangs vers la droite.' }],
+[/petit nombre décimal/, { h1: 'Repère le premier chiffre non nul : c\'est lui qui doit se retrouver seul avant la virgule. Compte de combien de rangs la virgule se déplace.', h2: `${SCI} Un nombre compris entre 0 et 1 a un exposant $k$ négatif.` , pre: '**Méthode.** On place la virgule après le premier chiffre non nul et on compte de combien de rangs elle s\'est déplacée vers la droite : l\'exposant est l\'opposé de ce nombre.' }],
+[/grand nombre/, { h1: 'Place la virgule juste après le premier chiffre et compte de combien de rangs elle s\'est déplacée vers la gauche.', h2: `${SCI} Un nombre supérieur à 10 a un exposant $k$ positif.` , pre: '**Méthode.** On place la virgule après le premier chiffre et on compte de combien de rangs elle s\'est déplacée vers la gauche : c\'est l\'exposant.' }],
+[/Grand quotient de puissances/, { h1: 'Regroupe les nombres décimaux d\'un côté et les puissances de 10 de l\'autre, puis normalise l\'écriture obtenue.', h2: `${R10} ${SCI}` }]
+]
+};
+},
 _h4_base4N3(tier = 1, mastery = 0) {
 const t = this.resolveTier(tier);
 if (t === 1) {
 const subType = this.randChoice(['power_of_10', 'power_small_int', 'power_neg_base', 'power_one_zero', 'count_zeros']);
 if (subType === 'power_of_10') {
-const exp = this.randInt(2, 5);
-const isPos = Math.random() > 0.4;
-const actualExp = isPos ? exp : -exp;
-const ans = Math.pow(10, actualExp);
-const ansStr = isPos ? String(ans) : ans.toFixed(exp);
-return {
-chapterId: '4N3',
-tier: 1,
+const dec = (e) => (e < 0 ? `0,${'0'.repeat(-e - 1)}1` : `1${'0'.repeat(e)}`), forme = this.randInt(0, 2);
+const [u, eu, w] = this.randChoice([
+['Un kilooctet', 3, 'octets'], ['Un mégaoctet', 6, 'octets'], ['Un gigaoctet', 9, 'octets'], ['Un hectare', 4, 'mètres carrés'], ['Un kilomètre carré', 6, 'mètres carrés'], ['Un hectomètre', 2, 'mètres'],
+['Un mètre cube', 6, 'centimètres cubes'], ['Une tonne', 6, 'grammes'], ['Un mètre carré', 4, 'centimètres carrés'], ['Un kilomètre', 5, 'centimètres'], ['Un décilitre', -1, 'litre'], ['Un centimètre', -2, 'mètre'],
+['Un millilitre', -3, 'litre'], ['Un litre', -3, 'mètre cube'], ['Un centimètre carré', -4, 'mètre carré'], ['Un micromètre', -6, 'mètre'], ['Un milligramme', -6, 'kilogramme'], ['Un mètre', -3, 'kilomètre'], ['Un centimètre', -5, 'kilomètre']]);
+const e = forme === 1 ? eu : forme === 2 ? -this.randInt(1, 6) : this.randChoice([2, 3, 4, 5, 6, 7, 8, 9, -1, -2, -3, -4, -5, -6]), n = Math.abs(e), neg = e < 0;
+return this._h4_Q('4N3', 1, {
 title: "Écriture décimale d'une puissance de 10",
-statement: `Écrire sous forme décimale le nombre suivant :\n$$N = 10^{${actualExp}}$$`,
-type: 'exact',
-answer: ansStr,
-placeholder: isPos ? "Ex : 1000" : "Ex : 0,01",
-hint1: actualExp > 0 ? `Un 1 suivi de ${actualExp} zéros.` : `Le chiffre 1 placé au rang ${Math.abs(actualExp)} après la virgule.`,
-solution: `$$10^{${actualExp}} = ${ansStr}$$`
-};
+statement: forme === 1 ? `${u} vaut $10^{${e}}$ ${w}.\nÉcrire cette puissance de $10$ sous forme décimale.` : `Écrire sous forme décimale le nombre suivant :\n$$N = ${forme === 2 ? `\\frac{1}{10^{${n}}}` : `10^{${e}}`}$$`,
+answer: dec(e).replace(',', '.'), placeholder: neg ? 'Ex : 0,01' : 'Ex : 1000',
+hint1: neg ? 'Ce nombre est-il plus grand ou plus petit que $1$ ? Pense à une division par $10$, répétée plusieurs fois.' : 'Pense à un produit de facteurs tous égaux à $10$ : chaque facteur ajoute un zéro.',
+hint2: neg ? `On divise $1$ par $10$, $${n}$ fois de suite : le chiffre $1$ est au rang $${n}$ après la virgule.` : `On écrit un $1$, puis $${n}$ zéros.`,
+solution: neg ? `${forme === 2 ? '' : `Un exposant négatif annonce un inverse : $10^{${e}} = \\dfrac{1}{10^{${n}}}$.\n`}Le chiffre $1$ est au rang $${n}$ après la virgule :\n$$${forme === 2 ? `\\frac{1}{10^{${n}}}` : `10^{${e}}`} = ${dec(e).replace(',', '{,}')}$$` : `On écrit un $1$ suivi de $${n}$ zéros :\n$$10^{${n}} = ${this.formatThousands(10 ** n)}$$`,
+fautes: neg ? [
+{ a: [`-${dec(n)}`, `-${dec(e)}`], m: 'Le résultat n\'est pas un nombre négatif : on divise $1$ par $10$ plusieurs fois, et on obtient un petit nombre positif.' },
+{ a: dec(n), m: forme === 2 ? 'C\'est la valeur du dénominateur. On divise $1$ par ce nombre.' : 'Tu as oublié le signe de l\'exposant. Il annonce un inverse : on divise $1$ par ce nombre.' },
+{ a: [dec(e - 1), dec(e + 1)], m: 'Le chiffre $1$ n\'est pas au bon rang. Compte les divisions par $10$, une par une, en partant de $1$.' },
+...(forme === 2 || n === 1 ? [] : [{ a: String(10 * e), m: `Tu as multiplié $10$ par $${e}$. Une puissance n'est pas un produit par l'exposant.` }])]
+: [{ a: String(10 * n), m: `Tu as multiplié $10$ par $${n}$. Ici, $10$ est multiplié par lui-même.` }, { a: [dec(n + 1), dec(n - 1)], m: 'Compte les zéros écrits après le $1$ : leur nombre est égal à l\'exposant.' }],
+_v: { k: '4N3.ecrDec' }
+});
 } else if (subType === 'power_small_int') {
 const pairs = [
 { a: 2, n: this.randInt(2, 6) },
@@ -52,20 +82,23 @@ hint1: `$${c.a}^{${c.n}}$ est le produit de ${c.n} facteurs tous égaux à ${c.a
 solution: `$$${c.a}^{${c.n}} = ${Array(c.n).fill(c.a).join(' \\times ')} = ${ans}$$`
 };
 } else if (subType === 'power_neg_base') {
-const base = this.randChoice([-2, -3, -4, -5, -6, -7, -10]);
-const n = (Math.abs(base) === 2) ? this.randInt(2, 5) : ((Math.abs(base) === 3) ? this.randInt(2, 4) : 2);
-const ans = Math.pow(base, n);
-const isOdd = n % 2 !== 0;
-return {
-chapterId: '4N3',
-tier: 1,
+const [b, n] = this.randChoice([[2, 3], [2, 4], [2, 5], [2, 6], [3, 2], [3, 3], [3, 4], [4, 2], [4, 3], [5, 2], [5, 3], [6, 2], [7, 2], [8, 2], [9, 2], [10, 2], [10, 3], [10, 4], [10, 5], [1, this.randInt(5, 20)]]);
+const pair = n % 2 === 0, val = (pair ? 1 : -1) * Math.pow(b, n), fT = (x) => this.formatThousands(x), forme = b > 1 && n < 4 ? this.randInt(0, 2) : this.randInt(0, 1), ans = forme === 2 ? -b : val;
+const NOM = { 2: 'carré', 3: 'cube' }[n], prod = n > 6 ? '' : `${Array(n).fill(`(-${b})`).join(' \\times ')}`;
+return this._h4_Q('4N3', 1, {
 title: "Puissance d'un nombre négatif",
-statement: `Calculer la valeur de :\n$$B = (${base})^{${n}}$$`,
-type: 'exact',
+statement: forme === 2 ? `Quel nombre **négatif** a pour ${NOM} $${fT(val)}$ ?` : forme === 1 ? `Calculer la valeur de $x^{${n}}$ pour $x = -${b}$.` : `Calculer la valeur de :\n$$B = (-${b})^{${n}}$$`,
 answer: String(ans),
-hint1: `L'exposant est ${n} (${isOdd ? 'impair' : 'pair'}), donc le résultat est ${isOdd ? 'négatif' : 'positif'}.`,
-solution: `$$(${base})^{${n}} = ${Array(n).fill(`(${base})`).join(' \\times ')} = ${ans}$$`
-};
+hint1: forme === 2 ? `Le ${NOM} d'un nombre est un produit de ${n === 2 ? 'deux' : 'trois'} facteurs égaux. Essaie quelques nombres négatifs.` : 'Écris un produit de facteurs négatifs, puis compte-les pour trouver le signe.',
+hint2: 'Un produit est positif si le nombre de facteurs négatifs est pair, et négatif si ce nombre est impair.',
+solution: `${prod ? `$$${prod} = ${fT(val)}$$` : `Il y a $${n}$ facteurs égaux à $-1$ : leur produit est $${val}$.`}\nIl y a $${n}$ facteurs négatifs, un nombre ${pair ? 'pair' : 'impair'} : le résultat est ${pair ? 'positif' : 'négatif'}.\n**Conclusion :** ${forme === 2 ? `le nombre cherché est $-${b}$.` : `$(-${b})^{${n}} = ${fT(val)}$.`}`,
+fautes: (forme === 2 ? [
+{ a: b, m: 'Relis la condition écrite en gras dans l\'énoncé, puis calcule la puissance de ton nombre pour contrôler.' },
+{ a: val / n, m: `Tu as divisé par $${n}$. Le produit de $${n}$ facteurs égaux au nombre cherché doit donner le résultat de l'énoncé.` }]
+: [{ a: -val, m: 'Écris le produit en entier et compte les facteurs négatifs : leur nombre est-il pair ou impair ? Relis la règle des signes d\'un produit.' },
+{ a: -b * n, m: `Tu as multiplié par $${n}$. L'exposant compte les facteurs : on multiplie le nombre par lui-même.` }, { a: b * n, m: `Tu as multiplié par $${n}$. L'exposant compte les facteurs : on multiplie le nombre par lui-même.` }]).filter((x) => x.a !== ans).map((x) => ({ a: this.roundNum(x.a, 4), m: x.m })),
+_v: { k: '4N3.puisNeg' }
+});
 } else if (subType === 'power_one_zero') {
 const a = this.randInt(3, 19);
 const isZero = Math.random() > 0.5;
@@ -82,16 +115,36 @@ hint1: isZero ? "Règle : pour tout nombre non nul $a$, on a $a^0 = 1$." : "Règ
 solution: isZero ? `**Méthode.** Par convention, $a^0 = 1$ pour tout nombre $a$ non nul.\n\n$$${b} \\times ${a}^{0} = ${b} \\times 1 = ${b}$$` : `**Méthode.** Par convention, $a^1 = a$ pour tout nombre $a$ (un seul facteur égal à $a$).\n\n$$${b} \\times ${a}^{1} = ${b} \\times ${a} = ${b * a}$$`
 };
 } else {
-const exp = this.randInt(3, 8);
+const forme = this.randChoice(['zeros', 'mots', 'produit', 'produit', 'chiffres']);
+const MOTS = { 4: 'dix mille', 5: 'cent mille', 6: 'un million', 7: 'dix millions', 8: 'cent millions', 9: 'un milliard', 10: 'dix milliards', 11: 'cent milliards' };
+const exp = forme === 'mots' ? this.randInt(4, 11) : this.randInt(3, 12);
+const k = forme === 'produit' ? this.randChoice([2, 3, 4, 5, 6, 7, 8, 9, 12, 15, 24, 36, 45]) : 1;
+const ecrit = this.formatThousands(k * 10 ** exp);
+const ans = forme === 'chiffres' ? exp + 1 : exp;
+const base = exp - exp % 3;
 return {
 chapterId: '4N3',
 tier: 1,
 title: "Nombre de zéros d'une puissance de 10",
-statement: `Combien de zéros comporte l'écriture décimale du nombre $10^{${exp}}$ ?`,
+statement: forme === 'mots' ? `On écrit en chiffres le nombre « ${MOTS[exp]} ».\n**Combien de zéros comporte cette écriture ?**`
+: forme === 'chiffres' ? `On écrit en entier le nombre $10^{${exp}}$.\n**Combien de chiffres comporte cette écriture en tout ?**`
+: `Combien de zéros comporte l'écriture décimale du nombre $${forme === 'produit' ? `${k} \\times ` : ''}10^{${exp}}$ ?`,
 type: 'exact',
-answer: String(exp),
-hint1: "Pour $n > 0$, $10^n$ s'écrit avec un 1 suivi de $n$ zéros.",
-solution: `$$10^{${exp}} = 1\\underbrace{00\\dots0}_{${exp}\\text{ zéros}}$$ Il y a donc **${exp}** zéros.`
+answer: String(ans),
+hint1: forme === 'mots' ? 'Écris d\'abord « mille », « un million » ou « un milliard » en chiffres, puis occupe-toi du mot placé devant.'
+: forme === 'produit' ? `Que se passe-t-il quand on multiplie un nombre entier par $10$, puis encore par $10$, et ainsi de suite ?`
+: 'Écris quelques puissances de 10 simples ($10^1$, $10^2$…) et observe le lien entre l\'exposant et le nombre de zéros.',
+hint2: forme === 'mots' ? 'Un million, c\'est mille fois mille. Un milliard, c\'est mille fois un million. Chaque « fois mille » écrit trois zéros de plus.'
+: `Exemple : $${k > 1 ? '4 \\times ' : ''}10^2 = ${k > 1 ? 4 : 1}00$. Combien l'exposant $2$ a-t-il fait écrire de zéros ?${forme === 'chiffres' ? ' Et combien y a-t-il de chiffres ?' : ''}`,
+solution: forme === 'mots' ? `En chiffres, ${MOTS[exp]} s'écrit $${ecrit}$, c'est-à-dire $10^{${exp}}$.\n**Conclusion :** cette écriture comporte $${exp}$ zéros.`
+: `**Méthode.** Pour $n$ entier positif, $10^n$ s'écrit avec un 1 suivi de $n$ zéros.\n\n$$${k > 1 ? `${k} \\times ` : ''}10^{${exp}} = ${ecrit}$$\n**Conclusion :** ${forme === 'chiffres' ? `il y a un $1$ et $${exp}$ zéros, soit $${exp + 1}$ chiffres en tout.` : `il y a $${exp}$ zéros.`}`,
+fautes: [
+...(forme === 'chiffres' ? [{ a: String(exp), m: 'Tu as compté seulement les zéros. On demande tous les chiffres de l\'écriture.' }]
+: [{ a: String(exp + String(k).length), m: 'C\'est le nombre de chiffres en tout. On demande seulement les zéros.' }]),
+...(forme === 'mots' ? (exp % 3 ? [{ a: String(base), m: `Ce sont les zéros de « mille », « million » ou « milliard » seulement. Le mot « ${exp % 3 === 1 ? 'dix' : 'cent'} » en ajoute.` }] : [])
+: [{ a: String(10 * exp), m: 'Tu as fait une multiplication par l\'exposant. Écris plutôt le nombre en entier, puis compte.' }])
+],
+_v: { k: '4N3.zeros' }
 };
 }
 } else if (t === 2) {
@@ -156,19 +209,23 @@ hint1: `Conserve la fraction dans les étapes : $\\frac{10^{${a}} \\times 10^{${
 solution: `$$\\frac{10^{${a}} \\times 10^{${b}}}{10^{${c}}} = \\frac{10^{${a + b}}}{10^{${c}}} = 10^{${a + b} - ${c}} = 10^{${ansExp}}$$\nDonc $n = ${ansExp}$.`
 };
 } else {
-const n = this.randInt(2, 5);
-const [b1, b2] = Math.random() < 0.5 ? [2, 5] : [5, 2];
-const dev = (b) => `(${Array(n).fill(b).join(' \\times ')})`;
-return {
-chapterId: '4N3',
-tier: 2,
+const forme = this.randInt(0, 2), n = this.randInt(forme ? 2 : 3, forme === 2 ? 7 : 9), p = this.randInt(2, 6, [n]), g = this.randInt(1, 3);
+const [b1, b2] = Math.random() < 0.5 ? [2, 5] : [5, 2], k = forme === 1 ? n + p : n, reste = Math.pow(b1, g);
+const E = forme === 2 ? `${b1}^{${n + g}} \\times ${b2}^{${n}}` : `${forme === 1 ? `10^{${p}} \\times ` : ''}${b1}^{${n}} \\times ${b2}^{${n}}`;
+return this._h4_Q('4N3', 2, {
 title: "Regrouper des facteurs 2 et 5",
-statement: `Écrire sous la forme d'une puissance de 10 : $10^k$.\n**Quelle est la valeur de l'exposant $k$** pour le produit :\n$$${b1}^{${n}} \\times ${b2}^{${n}}$$`,
-type: 'exact',
-answer: String(n),
-hint1: "Écris chaque puissance sous forme développée, puis forme des paires $2 \\times 5$ : chaque paire vaut 10.",
-solution: `$$${b1}^{${n}} \\times ${b2}^{${n}} = ${dev(b1)} \\times ${dev(b2)}$$\nOn forme ${n} paires $2 \\times 5$, chacune égale à 10 :\n$$${Array(n).fill('(2 \\times 5)').join(' \\times ')} = ${Array(n).fill('10').join(' \\times ')} = 10^{${n}}$$\nDonc $k = ${n}$.`
-};
+statement: forme === 2 ? `Le nombre $${E}$ peut s'écrire sous la forme $${reste} \\times 10^k$.\n**Quelle est la valeur de l'exposant $k$ ?**` : `Écrire sous la forme d'une puissance de 10 : $10^k$.\n**Quelle est la valeur de l'exposant $k$** pour le produit :\n$$${E}$$`,
+answer: String(k),
+hint1: 'Imagine chaque puissance écrite en entier, puis forme des paires $2 \\times 5$ : chaque paire vaut $10$.',
+hint2: forme === 2 ? 'Les deux exposants sont différents : quand un des deux facteurs est épuisé, on ne peut plus former de paire.' : forme === 1 ? 'Compte les paires $2 \\times 5$, sans oublier les facteurs $10$ déjà écrits au début.' : 'Le produit a autant de facteurs $2$ que de facteurs $5$ : combien de paires peut-on former ?',
+solution: `Il y a $${b1 === 2 && forme === 2 ? n + g : n}$ facteurs $2$ et $${b1 === 5 && forme === 2 ? n + g : n}$ facteurs $5$ : on forme $${n}$ paires $2 \\times 5$, chacune égale à $10$.\nLeur produit est $10^{${n}}$.\n${forme === 2 ? `Il reste ${g === 1 ? 'un facteur' : `$${g}$ facteurs`} $${b1}$ : $${b1}^{${g}} = ${reste}$.\n$$${E} = ${reste} \\times 10^{${n}}$$` : forme === 1 ? `Il y a déjà $${p}$ facteurs $10$, donc en tout $${p} + ${n} = ${k}$ facteurs $10$.\n$$${E} = 10^{${k}}$$` : `$$${E} = 10^{${n}}$$`}\n**Conclusion :** $k = ${k}$.`,
+fautes: [
+{ a: forme === 1 ? p + 2 * n : 2 * n + (forme === 2 ? g : 0), m: 'Tu as ajouté les exposants, mais les facteurs ne sont pas tous égaux. Forme des paires $2 \\times 5$ et compte les paires.' },
+{ a: forme === 2 ? n + g : forme === 1 ? n : 0, m: forme === 2 ? 'Peut-on vraiment former autant de paires ? Compte les facteurs $2$ et les facteurs $5$ séparément.' : 'Tu as compté les paires $2 \\times 5$. Le produit commence par une autre puissance, à compter aussi.' },
+{ a: forme === 1 ? p : 0, m: 'Les facteurs $2$ et $5$ comptent aussi : forme des paires $2 \\times 5$ et ajoute-les.' },
+{ a: forme === 2 ? n * (n + g) : n * n, m: 'Tu as multiplié les exposants. Forme des paires $2 \\times 5$ et compte les paires.' }
+].filter((x, i, l) => x.a && x.a !== k && l.findIndex((y) => y.a === x.a) === i), _v: { k: '4N3.paires' }
+});
 }
 } else if (t === 3) {
 const subType = this.randChoice(['large_sci', 'small_sci', 'dec_from_sci']);
@@ -261,17 +318,49 @@ const SAISIE_SCI = '\n*(Saisir par exemple `4,2*10^5`.)*';
 const T = {
 1: [
 () => {
-const m = this.randChoice([3.2, 4.5, 7.1, 1.25, 6.8, 2.5, 9.3, 1.7, 5.04, 8.6]);
-const k = this.randInt(3, 8);
-const ecr = (c, e) => `$${fd(this.roundNum(c))} \\times 10^{${e}}$`;
-return this._h4_mcq('4N3', t, {
+const forme = this.randChoice(['nombre', 'nombre', 'contexte', 'une', 'intrus']);
+const CTX = [
+['La distance entre la Terre et le Soleil est d\'environ $150\\,000\\,000$ km.', 1.5, 8], ['La distance entre la Terre et la Lune est d\'environ $384\\,000$ km.', 3.84, 5],
+['En 2025, la population mondiale est d\'environ $8\\,200\\,000\\,000$ habitants.', 8.2, 9], ['Le rayon de la Terre est d\'environ $6\\,400$ km.', 6.4, 3],
+['La lumière parcourt environ $300\\,000$ km par seconde.', 3, 5], ['Un cheveu a une épaisseur d\'environ $0{,}00007$ m.', 7, -5],
+['Un globule rouge a un diamètre d\'environ $0{,}000007$ m.', 7, -6], ['Une bactérie mesure environ $0{,}000002$ m.', 2, -6], ['Une fourmi a une masse d\'environ $0{,}000003$ kg.', 3, -6]
+];
+const ctx = this.randChoice(CTX);
+const mant = () => { const d = this.randInt(1, 9), u = this.randInt(1, 9); return this.roundNum(Math.random() < 0.6 ? d + u / 10 : d + this.randInt(0, 9) / 10 + u / 100); };
+const expo = () => this.randChoice([-7, -6, -5, -4, -3, 3, 4, 5, 6, 7, 8]);
+const [m, k0] = forme === 'contexte' ? [ctx[1], ctx[2]] : [mant(), expo()];
+const k = Math.max(k0, (String(m).split('.')[1] || '').length - 6);
+const ecr = (c, e, b = 10) => `$${fd(this.roundNum(c))} \\times ${b}^{${e}}$`;
+const entier = k > 0 ? this.formatThousands(Math.round(m * 10 ** k)) : (m * 10 ** k).toFixed(2 - k).replace(/0+$/, '').replace('.', '{,}');
+const PETIT = 'Le nombre placé devant est plus petit que $1$ : son chiffre avant la virgule est $0$.';
+const GRAND = 'Le nombre placé devant vaut $10$ ou plus : il doit avoir un seul chiffre avant la virgule.';
+const BASE = 'Regarde le nombre qui porte l\'exposant : une écriture scientifique utilise les puissances de $10$.';
+const OUI = 'Cette écriture convient : un seul chiffre avant la virgule, différent de $0$, puis une puissance de $10$. Le signe de l\'exposant ne compte pas.';
+const o = {
 title: 'Reconnaître une écriture scientifique',
-statement: 'Les quatre écritures proposées désignent le même nombre.\n**Laquelle est son écriture scientifique ?**',
-hint1: 'Dans chaque écriture, regarde le nombre placé devant la puissance de 10.',
+hint1: 'Dans chaque écriture, regarde le nombre placé devant, puis le nombre qui porte l\'exposant.',
 hint2: 'Une écriture scientifique est de la forme $a \\times 10^k$ avec $1 \\le a < 10$ et $k$ entier relatif : le nombre $a$ a un seul chiffre avant la virgule, et ce chiffre n\'est pas 0.',
-solution: `Dans une écriture scientifique, le nombre placé devant la puissance de 10 est compris entre 1 (inclus) et 10 (exclu).\nParmi les quatre écritures, seul $${fd(m)}$ vérifie $1 \\le ${fd(m)} < 10$.\n**Conclusion :** l'écriture scientifique est ${ecr(m, k)}.`,
 _v: { k: '4N3.estSci' }
-}, ecr(m, k), [ecr(m * 10, k - 1), ecr(m / 10, k + 1), ecr(m * 100, k - 2)]);
+};
+if (forme === 'intrus') {
+const [c, e, b, regle] = this.randChoice([[m * 10, k, 10, 'n\'est pas plus petit que $10$'], [m / 10, k, 10, 'est plus petit que $1$'], [10, k, 10, 'est égal à $10$, et non strictement plus petit que $10$'], [m, Math.abs(k), 100, '']]);
+const intrus = ecr(c, e, b), justes = [ecr(this.randInt(1, 9), expo())];
+while (justes.length < 3) { const x = ecr(mant(), expo()); if (!justes.includes(x)) justes.push(x); }
+return this._h4_mcq('4N3', t, Object.assign(o, {
+statement: 'Trois de ces écritures sont scientifiques.\n**Laquelle ne l\'est pas ?**',
+solution: `${regle ? `Dans l'écriture ${intrus}, le nombre placé devant ${regle}.` : `Dans l'écriture ${intrus}, l'exposant porte sur $100$, et non sur $10$.`}\nDans les trois autres, le nombre placé devant est compris entre 1 (inclus) et 10 (exclu), et il est multiplié par une puissance de 10.\n**Conclusion :** ${intrus} n'est pas une écriture scientifique.`,
+fautes: justes.map((a) => ({ a, m: OUI }))
+}), intrus, justes);
+}
+const bon = ecr(m, k);
+const faux = forme === 'une' ? this.shuffle([ecr(mant() * 10, expo()), ecr(mant() / 10, expo()), ecr(mant(), this.randInt(2, 6), this.randChoice([2, 100])), ecr(10, expo())]).slice(0, 3)
+: [ecr(m * 10, k - 1), ecr(m / 10, k + 1), ecr(m * 100, k - 2)];
+return this._h4_mcq('4N3', t, Object.assign(o, {
+statement: forme === 'une' ? 'Une seule de ces écritures est une écriture scientifique.\n**Laquelle ?**'
+: `${forme === 'contexte' ? `${ctx[0]}\nLes quatre écritures proposées sont égales à ce nombre.` : `Les quatre écritures proposées sont égales à $${entier}$.`}\n**Laquelle est son écriture scientifique ?**`,
+solution: `Dans une écriture scientifique, le nombre placé devant la puissance de 10 est compris entre 1 (inclus) et 10 (exclu).\nParmi les quatre écritures, seule ${bon} convient : $1 \\le ${fd(m)} < 10$${forme === 'une' ? ', et l\'exposant porte sur 10' : ''}.\n**Conclusion :** l'écriture scientifique est ${bon}.`,
+fautes: [{ a: /^0\{,\}/, m: PETIT }, { a: /^\d{2,}/, m: GRAND }, { a: /times (2|100)\^/, m: BASE }]
+}), bon, faux);
 },
 () => {
 const a = this.randChoice([3.7, 4.2, 1.5, 6.4, 8.1, 2.9, 5.6, 7.3, 9.5, 1.08, 2.35]);
@@ -307,6 +396,29 @@ _v: { k: '4N3.prodA', e: [n, m, third] }
 });
 },
 () => {
+if (Math.random() < 0.5) {
+const EXP = { téra: 12, giga: 9, méga: 6, kilo: 3, '': 0, milli: -3, micro: -6, nano: -9 }, SYM = { téra: 'T', giga: 'G', méga: 'M', kilo: 'k', '': '', milli: 'm', micro: 'µ', nano: 'n' };
+const [u, s, l] = this.randChoice([['mètre', 'm', ['kilo', 'milli', 'micro', 'nano']], ['gramme', 'g', ['kilo', 'milli', 'micro']], ['watt', 'W', ['kilo', 'méga', 'giga']], ['octet', 'o', ['kilo', 'méga', 'giga', 'téra']], ['seconde', 's', ['milli', 'micro', 'nano']], ['hertz', 'Hz', ['kilo', 'méga', 'giga']]]);
+const x = this.randChoice(l), y = this.randChoice([...l.filter((z) => z !== x), '', '']);
+const [de, vers] = Math.random() < 0.5 ? [x, y] : [y, x], n = EXP[de] - EXP[vers];
+const enU = (p) => `$1$ ${SYM[p]}${s} $= 10^{${EXP[p]}}$ ${s}`;
+return Q({
+title: 'Préfixes : retrouver la puissance de 10',
+statement: `On convertit $1$ ${de}${u} (${SYM[de]}${s}) en ${vers}${u}${u === 'hertz' ? '' : 's'} (${SYM[vers]}${s}).\nOn écrit : $1$ ${SYM[de]}${s} $= 10^n$ ${SYM[vers]}${s}.\n**Quelle est la valeur de l'entier relatif $n$ ?**`,
+answer: String(n),
+hint1: 'Laquelle de ces deux unités est la plus grande ? Faut-il donc un grand nombre ou un petit nombre de la seconde pour faire la première ?',
+hint2: 'Du plus petit au plus grand : nano, micro, milli, l\'unité seule, kilo, méga, giga, téra. À chaque pas, l\'unité devient mille fois plus grande. Compte les pas.',
+solution: de && vers
+? `On écrit les deux unités avec l'unité seule : ${enU(de)} et ${enU(vers)}.\nOn cherche $n$ tel que $10^{${EXP[de]}} = 10^n \\times 10^{${EXP[vers]}}$ : les exposants s'ajoutent, donc $n = ${EXP[de]} - ${this._h4_r(EXP[vers])} = ${n}$.\n**Conclusion :** $1$ ${SYM[de]}${s} $= 10^{${n}}$ ${SYM[vers]}${s}, donc $n = ${n}$.`
+: `Le préfixe ${x} correspond à $10^{${EXP[x]}}$ : ${enU(x)}.${de ? '' : `\nDans l'autre sens, $1$ ${s} $= \\frac{1}{10^{${EXP[x]}}}$ ${SYM[x]}${s} $= 10^{${n}}$ ${SYM[x]}${s}.`}\n**Conclusion :** $n = ${n}$.`,
+fautes: [
+{ a: String(-n), m: `Compare les deux unités : combien faut-il ${/^o/.test(vers + u) ? 'd\'' : 'de '}${vers}${u}${u === 'hertz' ? '' : 's'} pour faire $1$ ${de}${u}, un très grand nombre ou une toute petite partie ?` },
+...(vers && de ? [{ a: [EXP[de], EXP[vers]].filter((z) => Math.abs(z) !== Math.abs(n)).map(String), m: 'C\'est l\'exposant d\'un seul des deux préfixes, par rapport à l\'unité seule. Ici, on passe d\'un préfixe à l\'autre.' }] : []),
+{ a: [3, 6, 9, 12, -3, -6, -9, -12].filter((z) => Math.abs(z) !== Math.abs(n) && !(vers && de && [EXP[de], EXP[vers]].includes(z))).map(String), m: 'Range les préfixes du plus petit au plus grand, sans oublier l\'unité seule, puis compte les pas : l\'exposant change de trois à chaque pas.' }
+].filter((f) => f.a.length),
+_v: { k: '4N3.prefDeux' }
+});
+}
 const P = this.randChoice([
 { p: 'giga', s: 'G', e: 9, txt: 'Une clé USB a une capacité de', u: 'Go', base: 'octets' },
 { p: 'méga', s: 'M', e: 6, txt: 'Une éolienne a une puissance de', u: 'MW', base: 'watts' },
@@ -451,16 +563,29 @@ _v: complet ? { k: '4N3.sciProd', a: ctx.a, b: ctx.b, n: ctx.n, m: ctx.m } : { k
 () => {
 const kind = this.randChoice(['prod', 'val']);
 if (kind === 'val') {
-const [b, n] = this.randChoice([[2, 5], [2, 6], [2, 7], [3, 4], [3, 5], [5, 3], [2, 10], [10, -3], [10, -2], [10, 6]]);
-const val = b === 10 ? (n < 0 ? fd(Math.pow(10, n)) : this.formatThousands(Math.pow(10, n))) : String(Math.pow(b, n));
+const forme = this.randInt(0, 2), fT = (x) => this.formatThousands(x);
+const [b, n] = this.randChoice(forme === 1 ? [[2, 4], [2, 5], [2, 6], [2, 7], [2, 8], [2, 9], [2, 10], [3, 3], [3, 4], [3, 5], [3, 6], [4, 3], [4, 4], [5, 3], [5, 4], [6, 3]]
+: forme === 2 ? [[2, 4], [2, 5], [2, 6], [2, 7], [2, 8], [3, 3], [3, 4], [3, 5], [4, 3], [5, 3], [10, 4], [10, 6]]
+: [[2, 6], [2, 7], [2, 8], [2, 9], [2, 10], [3, 4], [3, 5], [3, 6], [4, 3], [4, 4], [5, 3], [5, 4], [6, 3], [7, 3], [10, -2], [10, -3], [10, -4], [10, -5], [10, -6], [10, 6], [10, 7], [10, 8]]);
+const P = Math.pow(b, n), c = forme === 2 ? this.randInt(2, 7, [b, 4, 6]) : 1, val = n < 0 ? fd(P) : fT(c * P), LET = ['deux', 'trois', 'quatre', 'cinq', 'six'][b - 2];
+const sit = forme === 1 ? this.randChoice([
+...(b === 2 ? [`À chaque tour d'un tournoi, la moitié des joueurs est éliminée. Il y a $${val}$ joueurs au départ.\n**Après combien de tours ne reste-t-il que le vainqueur ?**`,
+`Une cellule se divise en deux toutes les heures, et les nouvelles cellules font de même. On part d'une seule cellule.\n**Au bout de combien d'heures y a-t-il $${val}$ cellules ?**`] : []),
+...(b <= 4 ? [`Une rumeur part d'une seule personne. À la première étape, cette personne prévient ${LET} personnes nouvelles ; ensuite, chaque personne prévenue à une étape en prévient ${LET} nouvelles à l'étape suivante.\n**À quelle étape prévient-on $${val}$ personnes ?**`] : []),
+`Un code secret est une suite de symboles, choisis parmi ${LET} symboles différents ; un symbole peut être utilisé plusieurs fois. Il y a $${val}$ codes possibles.\n**Combien de symboles un code contient-il ?**`]) : '';
+const c10 = b === 10 && forme === 0;
 return Q({
 title: 'Défi : retrouver un exposant',
-statement: `Trouver l'entier $n$ tel que :\n$$${b}^n = ${val}$$`,
+statement: sit || `Trouver l'entier $n$ tel que :\n$$${c > 1 ? `${c} \\times ` : ''}${b}^n = ${val}$$`,
 answer: String(n),
-hint1: b === 10 ? 'Compte les zéros (ou le rang du chiffre 1 après la virgule).' : `Multiplie $${b}$ par lui-même plusieurs fois et compte les facteurs jusqu'à obtenir le nombre voulu.`,
-hint2: `$${b}^n$ est le produit de $n$ facteurs égaux à $${b}$${b === 10 ? ' ; et $10^{-n} = \\frac{1}{10^n}$' : ''}.`,
-solution: b === 10 ? `${n < 0 ? `$${val}$ a son chiffre 1 au rang $${-n}$ après la virgule` : `$${val}$ s'écrit avec un 1 suivi de $${n}$ zéros`}, donc $${val} = 10^{${n}}$.\n**Conclusion :** $n = ${n}$.` : `$${Array(n).fill(b).join(' \\times ')} = ${val}$ : il y a $${n}$ facteurs.\n**Conclusion :** $n = ${n}$.`,
-_v: { k: '4N3.expo', b, val: b === 10 ? Math.pow(10, n) : Math.pow(b, n) }
+hint1: c10 ? 'Compte les zéros (ou le rang du chiffre 1 après la virgule).' : forme === 2 ? 'Commence par trouver la valeur de la puissance toute seule.' : forme === 1 ? 'Que se passe-t-il à chaque étape : on ajoute, ou on multiplie toujours par le même nombre ?' : `Multiplie $${b}$ par lui-même plusieurs fois et compte les facteurs jusqu'à obtenir le nombre voulu.`,
+hint2: forme === 2 ? `Divise d'abord les deux membres par $${c}$, puis cherche combien de facteurs $${b}$ contient le résultat.` : forme === 1 ? `${/code/.test(sit) ? 'Chaque symbole ajouté' : 'Chaque étape'} multiplie ou divise le nombre par $${b}$. Divise plusieurs fois $${val}$ par $${b}$, jusqu'à obtenir $1$, et compte les divisions.` : `$${b}^n$ est le produit de $n$ facteurs égaux à $${b}$${c10 ? ' ; et $10^{-n} = \\frac{1}{10^n}$' : ' : divise plusieurs fois par ce nombre, et compte les divisions'}.`,
+solution: c10 ? `${n < 0 ? `$${val}$ a son chiffre $1$ au rang $${-n}$ après la virgule` : `$${val}$ s'écrit avec un $1$ suivi de $${n}$ zéros`}, donc $${val} = 10^{${n}}$.\n**Conclusion :** $n = ${n}$.`
+: `${forme === 1 ? `${/code/.test(sit) ? `Chaque symbole ajouté multiplie le nombre de codes par $${b}$` : /tournoi/.test(sit) ? 'Le nombre de joueurs est divisé par $2$ à chaque tour, jusqu\'à $1$' : `Le nombre est multiplié par $${b}$ à chaque étape`} : on cherche $n$ tel que $${b}^n = ${val}$.\n` : ''}${c > 1 ? `**Étape 1.** $${val} \\div ${c} = ${fT(P)}$, donc $${b}^n = ${fT(P)}$.\n**Étape 2.** ` : ''}$${Array(n).fill(b).join(' \\times ')} = ${fT(P)}$ : il y a $${n}$ facteurs.\n**Conclusion :** ${forme === 1 ? `le nombre cherché est $${n}$.` : `$n = ${n}$.`}`,
+fautes: (c10 ? [{ a: -n, m: 'Le nombre donné est-il plus grand ou plus petit que $1$ ? Calcule $10^1$ et $10^{-1}$, puis compare.' }]
+: [{ a: c * P / b, m: c > 1 ? `Occupe-toi d'abord du facteur $${c}$ : divise les deux membres par $${c}$. Cherche ensuite combien de facteurs $${b}$ contient le résultat.` : `Tu as divisé une seule fois par $${b}$. Continue à diviser par $${b}$ jusqu'à $1$, et compte les divisions.` },
+{ a: c > 1 ? P : 0, m: 'C\'est la valeur de la puissance. On demande l\'exposant : combien y a-t-il de facteurs ?' }, { a: c > 1 ? P / b : 0, m: 'Tu as divisé une seule fois par ce nombre. Continue jusqu\'à obtenir $1$, et compte toutes les divisions.' }]).filter((x) => x.a && x.a !== n),
+_v: { k: '4N3.expo', b, sit: forme === 1 }
 });
 }
 const a = this.randChoice([2, 3, 5, 7]);
@@ -584,11 +709,12 @@ const uniq = (l, juste) => { const v = (x) => S(x).replace('.', ','), vus = [v(j
 const net = (x) => Number(x.toPrecision(10));
 const SUP = { '-': '⁻', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
 const haut = (n) => '10' + S(n).replace(/./g, (c) => SUP[c]);
-const LETTRES = { 3: 'mille', 6: 'million', 9: 'milliard', '-3': 'millième', '-6': 'millionième', '-9': 'milliardième' };
+const LETTRES = { 3: 'mille', 6: 'million', 9: 'milliard', '-1': 'dixième', '-2': 'centième', '-3': 'millième', '-6': 'millionième', '-9': 'milliardième' };
 const expos = (t) => [...t.matchAll(/\^\{?(-?\d+)\}?/g)].map((m) => +m[1]);
 const TAILLES = [[-10, 'un atome'], [-8, 'la membrane d\'une cellule'], [-7, 'un virus'], [-6, 'une bactérie'], [-5, 'un globule rouge'], [-4, 'l\'épaisseur d\'un cheveu'], [-3, 'une tête d\'épingle'], [-2, 'la largeur d\'un doigt'], [0, 'un grand pas'], [1, 'un autobus'], [2, 'un terrain de football'], [4, 'l\'altitude de l\'Everest'], [7, 'le diamètre de la Terre'], [9, 'le diamètre du Soleil'], [11, 'la distance Terre-Soleil']];
 window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
 fautes_4N3(q, o) {
+if (q.fautes && /^Nombre de zéros|^Reconnaître une écriture|^Préfixes : retrouver|^Écriture décimale d'une|^Puissance d'un nombre négatif|^Regrouper des|retrouver un exposant/.test(q.title)) return [];
 const s = q.statement, E = expos(s), [a, b, c] = E, rep = Number(S(q.answer).replace(',', '.')), N = o.nombres(s);
 const SIGNE = 'La taille de l\'exposant est bonne, mais pas son signe. Un nombre plus petit que $1$ a un exposant négatif, un nombre plus grand que $10$ a un exposant positif.';
 const COEF = 'Le nombre placé devant a-t-il un seul chiffre avant la virgule ?';
@@ -651,7 +777,7 @@ case 'Regrouper des facteurs 2 et 5':
 return [{ a: S(2 * a), m: 'Tu as ajouté les exposants, mais les facteurs ne sont pas tous égaux. Forme des paires $2 \\times 5$ et compte les paires.' },
 { a: S(a * a), m: 'Tu as multiplié les exposants. Forme des paires $2 \\times 5$ et compte les paires.' }];
 case 'Préfixes : convertir avec une puissance de 10': case 'Préfixes : retrouver la puissance de 10':
-return [{ a: S(-rep), m: 'La taille de l\'exposant est bonne, mais pas son signe. Ce préfixe rend-il l\'unité plus grande ou plus petite ?' },
+return [{ a: S(-rep), m: 'Ce préfixe rend-il l\'unité plus grande ou plus petite ?' },
 { a: [3, 6, 9].map((x) => S(Math.sign(rep) * x)).filter((x) => x !== S(rep)), m: 'C\'est l\'exposant d\'un autre préfixe. Récite-les dans l\'ordre, de trois en trois, à partir de l\'unité.' }];
 case 'Corriger l\'erreur : produit de puissances':
 return uniq([{ a: S(E[E.length - 1]), m: 'C\'est le résultat du travail proposé, qui contient une erreur. Refais toi-même le calcul, ligne par ligne.' },
@@ -760,18 +886,22 @@ const [t, v, e, u] = pick([
 ['La Terre compte environ', 8, 9, 'd\'habitants'], ['La France compte environ', 69, 6, 'd\'habitants'], ['Un cerveau humain contient environ', 86, 9, 'de neurones'],
 ['La distance de la Terre au Soleil est d\'environ', 150, 6, 'de kilomètres'], ['Le cœur bat environ', 100, 3, 'fois par jour'], ['La lumière parcourt environ', 300, 3, 'kilomètres par seconde'],
 ['La Lune se trouve à environ', 384, 3, 'kilomètres de la Terre'], ['Un cheveu a une épaisseur d\'environ', 70, -6, 'de mètre'], ['Un globule rouge a un diamètre d\'environ', 7, -6, 'de mètre'],
-['Une fourmi mesure environ', 5, -3, 'de mètre'], ['Un grain de riz mesure environ', 6, -3, 'de mètre'], ['Un brin d\'ADN a une largeur d\'environ', 2, -9, 'de mètre'], ['Un virus de la grippe mesure environ', 100, -9, 'de mètre'], ['Notre galaxie compte environ', 200, 9, 'd\'étoiles']]);
+['Une fourmi mesure environ', 5, -3, 'de mètre'], ['Un grain de riz mesure environ', 6, -3, 'de mètre'], ['Un brin d\'ADN a une largeur d\'environ', 2, -9, 'de mètre'], ['Un virus de la grippe mesure environ', 100, -9, 'de mètre'], ['Notre galaxie compte environ', 200, 9, 'd\'étoiles'],
+['L\'Univers a environ', 14, 9, 'd\'années'], ['Les dinosaures ont disparu il y a environ', 66, 6, 'd\'années'], ['La température au centre du Soleil est d\'environ', 15, 6, 'de degrés'], ['Le sommet de l\'Everest est à environ', 9, 3, 'mètres d\'altitude'],
+['Un sprinteur réagit au signal du départ en environ', 2, -1, 'de seconde'], ['Un clignement d\'œil dure environ', 3, -1, 'de seconde'], ['Une carte bancaire a une épaisseur d\'environ', 8, -1, 'de millimètre'],
+['Une balle de tennis de table a un diamètre de', 4, -2, 'de mètre'], ['À l\'arrivée d\'une course, deux nageurs sont séparés par', 7, -2, 'de seconde'], ['Une souris, sans sa queue, mesure environ', 8, -2, 'de mètre'],
+['Une pièce de $1$ euro a un diamètre d\'environ', 23, -3, 'de mètre'], ['Une bactérie mesure environ', 2, -6, 'de mètre'], ['Un acarien mesure environ', 300, -6, 'de mètre'], ['Une feuille d\'or a une épaisseur d\'environ', 100, -9, 'de mètre']]);
 const mot = LETTRES[e] + (e === 3 ? '' : 's');
 return exo({
 title: 'Des mots aux puissances de 10', skill: 'Traduire million, milliard, millième… par une puissance de 10',
 statement: `${t} $${v}$ **${mot}** ${u}.\n\nOn écrit ce nombre sous la forme $${v} \\times 10^n$. Combien vaut l'entier $n$ ?`, answer: S(e),
 hint1: e > 0 ? 'Écris le mot en chiffres, puis compte les zéros.' : 'Écris ce nombre comme une fraction dont le numérateur est $1$, puis compte les zéros du dénominateur.',
-hint2: { 3: 'Mille s\'écrit $1\\,000$.', 6: 'Un million, c\'est mille fois mille : $1\\,000\\,000$.', 9: 'Un milliard, c\'est mille millions : $1\\,000\\,000\\,000$.', '-3': 'Un millième, c\'est $\\dfrac{1}{1\\,000}$.', '-6': 'Un millionième, c\'est $\\dfrac{1}{1\\,000\\,000}$.', '-9': 'Un milliardième, c\'est $\\dfrac{1}{1\\,000\\,000\\,000}$.' }[e],
+hint2: { 3: 'Mille s\'écrit $1\\,000$.', 6: 'Un million, c\'est mille fois mille : $1\\,000\\,000$.', 9: 'Un milliard, c\'est mille millions : $1\\,000\\,000\\,000$.', '-1': 'Un dixième, c\'est $\\dfrac{1}{10}$.', '-2': 'Un centième, c\'est $\\dfrac{1}{100}$.', '-3': 'Un millième, c\'est $\\dfrac{1}{1\\,000}$.', '-6': 'Un millionième, c\'est $\\dfrac{1}{1\\,000\\,000}$.', '-9': 'Un milliardième, c\'est $\\dfrac{1}{1\\,000\\,000\\,000}$.' }[e],
 solution: e > 0 ? `${e === 3 ? 'Mille' : `Un ${LETTRES[e]}`} s'écrit $${tex(1, e)}$, avec $${e}$ zéros : c'est $10^{${e}}$.\n\nCe nombre s'écrit donc $${v} \\times 10^{${e}}$, et $n = ${e}$.`
-: `Un ${LETTRES[e]}, c'est :\n$$\\frac{1}{${tex(1, -e)}} = \\frac{1}{10^{${-e}}} = 10^{${e}}$$\nCe nombre s'écrit donc $${v} \\times 10^{${e}}$, et $n = ${e}$.`,
-fautes: [{ a: S(-e), m: e < 0 ? 'La terminaison « -ième » change tout : on divise. L\'exposant n\'a pas le bon signe.' : 'Un exposant négatif donne un nombre plus petit que $1$. Ici, le nombre est très grand.' },
-{ a: [3, 6, 9].filter((x) => x !== Math.abs(e)).map((x) => S(Math.sign(e) * x)), m: 'Tu as confondu deux mots proches. Écris le mot de l\'énoncé en chiffres : mille, million et milliard ont chacun trois zéros de plus que le précédent.' },
-{ a: S(e + Math.sign(e)), m: 'On compte les zéros, et non tous les chiffres.' }]
+: `Un ${LETTRES[e]}, c'est :\n$$\\frac{1}{${tex(1, -e)}} = ${e === -1 ? '' : `\\frac{1}{10^{${-e}}} = `}10^{${e}}$$\nCe nombre s'écrit donc $${v} \\times 10^{${e}}$, et $n = ${e}$.`,
+fautes: [{ a: S(-e), m: e < 0 ? 'Le mot se termine par « -ième » : écris-le comme une fraction de numérateur $1$, puis pense à un inverse.' : 'Un exposant négatif donne un nombre plus petit que $1$. Ici, le nombre est très grand.' },
+{ a: (e < 0 ? [1, 2, 3, 6, 9] : [3, 6, 9]).filter((x) => x !== Math.abs(e)).map((x) => S(Math.sign(e) * x)), m: e > -3 && e < 0 ? 'Tu as confondu deux mots proches. En combien de parts égales partage-t-on l\'unité ?' : 'Tu as confondu deux mots proches. Écris le mot de l\'énoncé en chiffres : mille, million et milliard ont chacun trois zéros de plus que le précédent.' },
+...(e < 0 && e > -3 ? [] : [{ a: S(e + Math.sign(e)), m: 'On compte les zéros, et non tous les chiffres.' }])]
 });
 }
 ],
@@ -980,4 +1110,4 @@ indice: 'Fais chaque calcul avec des puissances de $10$, puis change d\'unité.'
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["4N3"] = "49b511";
+(window.MathsChapitres = window.MathsChapitres || {})["4N3"] = "1b84b3";

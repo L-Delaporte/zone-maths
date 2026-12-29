@@ -67,6 +67,7 @@
 
   Object.assign(G, {
     fautes_2N1(q, o) {
+      if (q.fautes && /^Irrationalité de \$\\sqrt\{2\}/.test(q.title)) return []; // messages écrits par le générateur
       const s = String(q.statement).replace(/<svg[\s\S]*?<\/svg>/g, ''), N = nums(s), d = (x, k = 6) => o.decimal(x, k), faux = (q.options || []).filter((_, i) => i !== q.correctIndex);
       switch (q.title) {
         case 'Plus grand multiple inférieur à un entier': {

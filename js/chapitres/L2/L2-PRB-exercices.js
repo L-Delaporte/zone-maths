@@ -297,9 +297,10 @@ const INK = 'var(--text-main, #0f172a)', SOFT = 'var(--text-muted, #64748b)', BL
 const R2 = (v) => Math.round(v * 100) / 100;
 const L = (x1, y1, x2, y2, o = {}) => `<line x1="${R2(x1)}" y1="${R2(y1)}" x2="${R2(x2)}" y2="${R2(y2)}" stroke="${o.c || INK}" stroke-width="${o.w || 2}"${o.d ? ` stroke-dasharray="${o.d}"` : ''}/>`;
 const aire = (pts, c = BLUE) => `<polygon points="${pts.map((p) => p.map(R2).join(',')).join(' ')}" fill="${c}" fill-opacity="0.16" stroke="none"/>`;
+const autresLignes = (fausse) => [1, 2, 3, 4, 5, 6].filter((i) => i !== fausse).map((i) => ({ a: String(i), m: 'Reprends les lignes dans l\'ordre, depuis le début. Pour chacune, cherche la règle ou le théorème qui la justifie, puis vérifie toutes ses hypothèses.' }));
 const erreur = (sujet, competence, banque, indice, indice2) => {
-const e = pick(banque)();
-return G._errorQuestion({ sujet, competence, intro: e.i, lignes: e.l, fausse: e.k, pourquoi: e.p, correction: e.c, indice: e.h || indice, indice2: e.h2 || indice2 });
+const e = pick(banque)(), j = rnd(0, Math.max(0, Math.min(e.k - 1, e.l.length - 2)));
+return Object.assign(G._errorQuestion({ sujet, competence, intro: j ? `${e.i}\n\n**Déjà vérifié, sans erreur.** ${e.l.slice(0, j).join(' ')}` : e.i, lignes: e.l.slice(j), fausse: e.k - j, pourquoi: e.p, correction: e.c, indice: e.h || indice, indice2: e.h2 || indice2 }), { fautes: autresLignes(e.k - j) });
 };
 const tableau = (tete, lignes) => `\n\n| ${tete.join(' | ')} |\n|${tete.map(() => ':---:').join('|')}|\n${lignes.map((l) => `| ${l.join(' | ')} |`).join('\n')}\n\n`;
 const surN = (n, N) => (n ? r`\frac{${n}}{${N}}` : '0');
@@ -532,14 +533,21 @@ solution: r`**Décomposition.** ${pose} Alors $X$ est la somme de ces indicatric
 La linéarité de l'espérance est vraie même si les indicatrices ne sont pas indépendantes : c'est tout l'intérêt de la méthode.`
 });
 const prbErreur = () => erreur('couples et variances', 'Contrôler l\'usage de l\'indépendance et de la variance', [
+() => { const [V, a] = pick([[1, 2], [4, 4], [9, 6], [1, 3], [4, 6], [9, 9], [2, 4], [3, 6], [5, 5], [4, 8]]), m = rnd(10, 60); return { i: r`$X$ a pour espérance $${m}$ et pour variance $${V}$. On ne sait rien d'autre de sa loi. Un étudiant majore $P(X \ge ${m + a})$.`, k: 4, l: [
+r`L'inégalité de Bienaymé-Tchebychev donne $P(|X - ${m}| \ge ${a}) \le \frac{${V}}{${a}^2} = ${ff(V, a * a)}$.`, r`Si $X \ge ${m + a}$, alors $|X - ${m}| \ge ${a}$.`, r`Donc $P(X \ge ${m + a}) \le ${ff(V, a * a)}$.`, r`Les écarts vers le haut et vers le bas ont la même probabilité, donc $P(X \ge ${m + a}) \le ${ff(V, 2 * a * a)}$.`, r`On a ainsi divisé la majoration par $2$.`],
+p: r`Rien ne dit que la loi de $X$ est symétrique autour de $${m}$.`, c: r`On garde $P(X \ge ${m + a}) \le ${ff(V, a * a)}$. La moitié peut être dépassée : si $X$ prend la valeur $${m + a}$ avec la probabilité $p = ${ff(V, V + a * a)}$ et la valeur $${m} - ${ff(V, a)}$ sinon, on retrouve la même espérance et la même variance, et $p > ${ff(V, 2 * a * a)}$.` }; },
+() => { const n = pick([4, 6, 8, 10, 12, 20]); return { i: r`On lance deux dés équilibrés à $${n}$ faces, numérotées de $1$ à $${n}$. $M$ est le plus grand des deux résultats $X$ et $Y$. Un étudiant cherche $P(M = ${n - 1})$.`, k: 4, l: [
+r`$X$ et $Y$ sont indépendantes et suivent la loi uniforme sur les entiers de $1$ à $${n}$.`,
+r`L'événement $\{M \le k\}$ est l'intersection de $\{X \le k\}$ et de $\{Y \le k\}$.`, r`Par indépendance, $P(M \le k) = \left(\frac{k}{${n}}\right)^2$ pour $1 \le k \le ${n}$.`, r`L'événement $\{M = k\}$ est, lui aussi, l'intersection de $\{X = k\}$ et de $\{Y = k\}$.`, r`Donc $P(M = ${n - 1}) = ${ff(1, n * n)}$.`],
+p: r`$M = k$ demande que **l'un** des résultats soit $k$ et que l'autre soit au plus $k$. L'intersection oublie par exemple $X = ${n - 1}$ et $Y = 1$.`, c: r`$P(M = ${n - 1}) = P(M \le ${n - 1}) - P(M \le ${n - 2}) = \frac{${(n - 1) ** 2} - ${(n - 2) ** 2}}{${n * n}} = ${ff(2 * n - 3, n * n)}$.` }; },
 () => { const a = rnd(2, 5); return { i: r`$X$ est uniforme sur $\{-${a}, 0, ${a}\}$ et $Y = X^2$. Un étudiant étudie leur indépendance.`, k: 3, l: [
-r`$E(X) = 0$ et $E(XY) = E(X^3) = 0$.`, r`Donc $\text{Cov}(X, Y) = E(XY) - E(X)\,E(Y) = 0$.`, r`La covariance est nulle, donc $X$ et $Y$ sont indépendantes.`],
+r`$E(X) = 0$ et $E(XY) = E(X^3) = 0$.`, r`Donc $\text{Cov}(X, Y) = E(XY) - E(X)\,E(Y) = 0$.`, r`La covariance est nulle, donc $X$ et $Y$ sont indépendantes.`, r`En particulier, $P(X = 0, Y = 0) = P(X = 0)\,P(Y = 0)$.`],
 p: r`La réciproque est fausse : une covariance nulle ne donne pas l'indépendance.`, c: r`$P(X = 0, Y = 0) = \frac{1}{3}$, alors que $P(X = 0)\,P(Y = 0) = \frac{1}{9}$ : $X$ et $Y$ ne sont pas indépendantes. D'ailleurs, $X$ détermine $Y$.` }; },
 () => { const a = rnd(2, 9), b = rnd(1, a - 1); return { i: r`$X$ et $Y$ sont indépendantes, avec $V(X) = ${a}$ et $V(Y) = ${b}$. Un étudiant calcule $V(X - Y)$.`, k: 2, l: [
 r`Les variables sont indépendantes, donc $\text{Cov}(X, Y) = 0$.`, r`On en déduit $V(X - Y) = V(X) - V(Y)$.`, r`Donc $V(X - Y) = ${a - b}$.`],
 p: r`$V(-Y) = (-1)^2\,V(Y) = V(Y)$ : les variances s'**ajoutent**, même pour une différence.`, c: r`$V(X - Y) = V(X) + V(Y) - 2\,\text{Cov}(X, Y) = ${a} + ${b} = ${a + b}$.` }; },
 () => { const n = rnd(3, 9), V = rnd(2, 6); return { i: r`$X$ a pour variance $${V}$. Un étudiant compare $${n}X$ et la somme $S$ de $${n}$ variables indépendantes de même loi que $X$.`, k: 3, l: [
-r`Par linéarité, $E(${n}X) = E(S) = ${n}\,E(X)$.`, r`Par indépendance, $V(S) = ${n} \times ${V} = ${n * V}$.`, r`De même, $V(${n}X) = ${n} \times ${V} = ${n * V}$.`],
+r`Par linéarité, $E(${n}X) = E(S) = ${n}\,E(X)$.`, r`Par indépendance, $V(S) = ${n} \times ${V} = ${n * V}$.`, r`De même, $V(${n}X) = ${n} \times ${V} = ${n * V}$.`, r`Les variables $${n}X$ et $S$ ont donc la même espérance et la même variance.`],
 p: r`Dans $${n}X$, c'est la **même** variable qui est répétée. Le coefficient sort au carré.`, c: r`$V(${n}X) = ${n}^2 \times ${V} = ${n * n * V}$. Répéter la même mesure amplifie les écarts, alors que des mesures indépendantes se compensent en partie.` }; },
 () => { const k = pick([2, 4, 5, 10]); return { i: r`Un étudiant calcule $E\left(\frac{1}{X}\right)$ pour $X$ uniforme sur $\{1, ${k}\}$.`, k: 2, l: [
 r`On a $E(X) = \frac{1 + ${k}}{2} = ${ff(k + 1, 2)}$.`, r`Donc $E\left(\frac{1}{X}\right) = \frac{1}{E(X)}$.`, r`On trouve $E\left(\frac{1}{X}\right) = ${ff(2, k + 1)}$.`],

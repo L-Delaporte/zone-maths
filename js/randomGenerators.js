@@ -1492,22 +1492,50 @@
     };
 
     // Palier 2 : situations sans figure (contexte) et pièges
-    const CTX = [
-      ['P', "Une échelle de $5\\text{ m}$ est appuyée contre un mur vertical ; son pied est posé sur le sol horizontal à $1{,}4\\text{ m}$ du mur. On veut savoir à quelle hauteur elle touche le mur.", { rt: true, par: false, data: 'cotes2', want: 'longueur' }],
-      ['TR', "Une échelle de $5\\text{ m}$ est appuyée contre un mur vertical et fait un angle de $70^\\circ$ avec le sol horizontal. On veut savoir à quelle hauteur elle touche le mur.", { rt: true, par: false, data: 'coteAngle', want: 'longueur' }],
-      ['TR', "Une rampe rectiligne de $6\\text{ m}$ de long permet de monter une marche de $0{,}5\\text{ m}$. On veut connaître l'angle que fait la rampe avec le sol horizontal.", { rt: true, par: false, data: 'cotes2', want: 'angle' }],
-      ['T', "Au même instant, un bâton vertical de $1\\text{ m}$ a une ombre de $1{,}5\\text{ m}$ et un arbre vertical a une ombre de $12\\text{ m}$. Les rayons du soleil sont parallèles. On veut la hauteur de l'arbre.", { rt: false, par: true, data: 'longueurs', want: 'longueur' }],
-      ['RP', "Un maçon veut vérifier que son mur est bien perpendiculaire au sol. Il mesure $60\\text{ cm}$ sur le sol, $80\\text{ cm}$ sur le mur, puis $1\\text{ m}$ entre les deux marques.", { rt: false, par: false, data: 'cotes3', want: 'rect' }],
-      ['RT', "Sur un plan, les droites $(AB)$ et $(CD)$ se coupent en $O$. On connaît $OA$, $OB$, $OC$ et $OD$, et on se demande si les allées $(AC)$ et $(BD)$ sont parallèles.", { rt: false, par: false, data: 'longueurs', want: 'para' }],
-      ['P', "Un écran rectangulaire mesure $52\\text{ cm}$ de long et $30\\text{ cm}$ de large. On veut connaître la longueur de sa diagonale.", { rt: true, par: false, data: 'cotes2', want: 'longueur' }],
-      ['TR', "Un avion décolle en ligne droite selon un angle de $15^\\circ$ avec le sol horizontal. On veut connaître son altitude après $2\\text{ km}$ parcourus.", { rt: true, par: false, data: 'coteAngle', want: 'longueur' }],
-      ['P', "Un bateau parcourt $3\\text{ km}$ vers l'est puis $4\\text{ km}$ vers le nord. On veut connaître la distance qui le sépare de son point de départ.", { rt: true, par: false, data: 'cotes2', want: 'longueur' }],
-      ['T', "Sur la charpente d'un toit en forme de triangle, une poutre horizontale est parallèle à la base. On connaît la longueur de la base et des deux pans, ainsi que la position de la poutre sur un pan. On veut la longueur de la poutre.", { rt: false, par: true, data: 'longueurs', want: 'longueur' }],
-      ['TR', "Depuis un point situé à $30\\text{ m}$ du pied d'une tour verticale, on voit son sommet sous un angle de $40^\\circ$ avec le sol horizontal. On veut la hauteur de la tour.", { rt: true, par: false, data: 'coteAngle', want: 'longueur' }],
-      ['RP', "Un menuisier a découpé une équerre en bois dont les côtés mesurent $15\\text{ cm}$, $20\\text{ cm}$ et $26\\text{ cm}$. Il se demande si son équerre a vraiment un angle droit.", { rt: false, par: false, data: 'cotes3', want: 'rect' }]
-    ];
+    const m = (x) => `$${this.formatDecimal(x)}\\text{ m}$`, cm = (x) => `$${this.formatDecimal(x)}\\text{ cm}$`, km = (x) => `$${this.formatDecimal(x)}\\text{ km}$`;
+    const deg = (a, b) => `$${this.randInt(a, b)}^\\circ$`, R = (a, b, n = 1) => this.randInt(a * n, b * n) / n;
+    // Pour chaque outil : ce que l'énoncé donne et demande, puis les situations
+    const V2 = { P: { rt: true, par: false, data: 'cotes2', want: 'longueur' }, T: { rt: false, par: true, data: 'longueurs', want: 'longueur' }, RP: { rt: false, par: false, data: 'cotes3', want: 'rect' }, RT: { rt: false, par: false, data: 'longueurs', want: 'para' }, TR: { rt: true, par: false, data: 'coteAngle', want: 'longueur' } };
+    const ANGLE = { rt: true, par: false, data: 'cotes2', want: 'angle' };
+    const CTX = {
+      P: [
+        () => `Une échelle de ${m(R(4, 6))} est appuyée contre un mur vertical ; son pied est posé sur le sol horizontal à ${m(R(1, 1.8, 10))} du mur. On veut savoir à quelle hauteur elle touche le mur.`,
+        () => { const [a, b] = this.randChoice([[52, 30], [60, 34], [71, 40], [89, 50], [111, 62]]); return `Un écran rectangulaire mesure ${cm(a)} de long et ${cm(b)} de large. On veut connaître la longueur de sa diagonale.`; },
+        () => `Un bateau parcourt ${km(R(2, 9))} vers l'est puis ${km(R(2, 9))} vers le nord. On veut connaître la distance qui le sépare de son point de départ.`,
+        () => `Un câble tendu relie le sommet d'un mât vertical de ${m(R(6, 15))} à un piquet planté dans le sol horizontal, à ${m(R(2, 5))} du pied du mât. On veut connaître la longueur du câble.`,
+        () => `Pour éviter de longer deux côtés d'un terrain rectangulaire de ${m(R(80, 120))} sur ${m(R(45, 70))}, Noé le traverse en diagonale. On veut connaître la longueur de son trajet.`
+      ],
+      TR: [
+        () => `Une échelle de ${m(R(4, 6))} est appuyée contre un mur vertical et fait un angle de ${deg(65, 75)} avec le sol horizontal. On veut savoir à quelle hauteur elle touche le mur.`,
+        [() => `Une rampe rectiligne de ${m(R(5, 9))} de long permet de monter une marche verticale de ${m(R(0.3, 0.6, 10))}. On veut connaître l'angle que fait la rampe avec le sol horizontal.`, ANGLE],
+        () => `Un avion décolle en ligne droite selon un angle de ${deg(10, 18)} avec le sol horizontal. On veut connaître son altitude après ${km(R(2, 6))} parcourus.`,
+        () => `Depuis un point du sol situé à ${m(R(25, 60))} du pied d'une tour verticale, on voit son sommet sous un angle de ${deg(35, 60)} avec le sol horizontal. On veut la hauteur de la tour.`,
+        [() => `Un funiculaire suit une voie rectiligne de ${m(10 * R(40, 90))} de long. Il s'élève de ${m(10 * R(12, 25))}. On veut connaître l'angle que fait la voie avec l'horizontale.`, ANGLE]
+      ],
+      T: [
+        () => `Au même instant, un bâton vertical de ${m(1)} a une ombre de ${m(R(1.2, 1.9, 10))} et un arbre vertical a une ombre de ${m(R(9, 20))}. Les rayons du soleil sont parallèles. On veut la hauteur de l'arbre.`,
+        () => `Sur la charpente d'un toit en forme de triangle, une poutre horizontale est parallèle à la base. La base mesure ${m(R(8, 12))} et l'un des pans mesure ${m(R(6, 7.5, 2))}. La poutre rejoint ce pan à ${m(R(2, 4))} du sommet. On veut la longueur de la poutre.`,
+        () => `Deux chemins rectilignes partent d'un même carrefour $O$. Deux allées parallèles les relient : la première à ${m(R(40, 70))} de $O$ sur un chemin et à ${m(R(50, 80))} sur l'autre, la seconde à ${m(R(90, 150))} de $O$ sur le premier chemin. On veut sa distance à $O$ sur le second chemin.`,
+        () => `Zoé tient une règle verticale de ${cm(30)} à ${cm(R(50, 65))} de son œil. Elle cache exactement un immeuble vertical situé à ${m(R(60, 120))}. On veut la hauteur de cet immeuble.`,
+        () => `Un escabeau ouvert forme un triangle avec le sol. Une barre parallèle au sol relie ses deux montants, à ${cm(R(60, 90))} du sommet. Chaque montant mesure ${cm(R(150, 200))} et leurs pieds sont écartés de ${cm(R(80, 110))}. On veut la longueur de la barre.`
+      ],
+      RP: [
+        // égalité toujours vérifiée : sinon, on conclurait par la contraposée, c'est-à-dire par le théorème lui-même, qui est un des choix
+        () => { const k = this.randChoice([10, 12, 15, 18, 20, 25]); return `Un maçon veut vérifier que son mur est bien perpendiculaire au sol. Il mesure ${cm(3 * k)} sur le sol, ${cm(4 * k)} sur le mur, puis ${cm(5 * k)} entre les deux marques.`; },
+        () => { const [a, b, c] = this.randChoice([[9, 12, 15], [12, 16, 20], [15, 20, 25], [18, 24, 30], [21, 28, 35], [10, 24, 26], [16, 30, 34]]); return `Un menuisier a découpé une équerre en bois dont les côtés mesurent ${cm(a)}, ${cm(b)} et ${cm(c)}. Il se demande si son équerre a vraiment un angle droit.`; },
+        () => { const [a, b, c] = this.randChoice([[60, 80, 100], [50, 120, 130], [80, 150, 170], [90, 120, 150]]); return `Léa a fabriqué un cadre de ${cm(a)} sur ${cm(b)}. Une de ses diagonales mesure ${cm(c)}. Elle veut savoir si le cadre a bien un angle droit entre ces deux côtés.`; },
+        () => { const k = this.randInt(1, 4); return `Sur une carte, trois villages forment un triangle. Les distances qui les séparent sont ${km(5 * k)}, ${km(12 * k)} et ${km(13 * k)}. On se demande si ce triangle est rectangle.`; }
+      ],
+      RT: [
+        // quotients toujours égaux, pour la même raison
+        () => { const [p, q] = this.randChoice([[2, 3], [3, 4], [3, 5], [2, 5]]), [u, v] = this.randChoice([[2, 2.5], [2.5, 2], [2, 3], [3, 2], [1.5, 2], [2, 1.5]]); return `Sur le plan d'un parc, les allées $(AB)$ et $(CD)$ se coupent en $O$. On mesure $OA = ${this.formatDecimal(p * u)}\\text{ cm}$, $OB = ${this.formatDecimal(q * u)}\\text{ cm}$, $OC = ${this.formatDecimal(p * v)}\\text{ cm}$ et $OD = ${this.formatDecimal(q * v)}\\text{ cm}$. On se demande si les allées $(AC)$ et $(BD)$ sont parallèles.`; },
+        () => { const k = this.randChoice([0.4, 0.5]), a = 10 * R(15, 17), b = 10 * R(18, 20); return `Un escabeau ouvert a deux montants, de ${cm(a)} et de ${cm(b)}. Une barre les relie, à ${cm(k * a)} du sommet sur le premier et à ${cm(k * b)} sur le second. On veut savoir si la barre est parallèle au sol, qui passe par les pieds des montants.`; },
+        () => { const a = 20 * R(10, 16), b = a + 20 * R(1, 5), k = this.randChoice([2, 2.5, 3].filter((x) => x * b < 1000)); return `Deux rues rectilignes partent d'une même place. Une piste cyclable va de l'une à l'autre : elle les rejoint à ${m(a)} et à ${m(b)} de la place. Une avenue rejoint les mêmes rues, dans le même ordre, à ${m(k * a)} et à ${m(k * b)} de la place. On se demande si la piste et l'avenue sont parallèles.`; },
+        () => { const a = 15 * R(16, 17), b = 15 * R(18, 20), [p, q] = this.randChoice([[1, 3], [2, 5]]); return `Les deux pans d'un toit forment un triangle avec le sol d'un grenier. Ils mesurent ${cm(a)} et ${cm(b)}. Une étagère touche le premier pan à ${cm(p * a / q)} du sommet et le second à ${cm(p * b / q)} du sommet. On veut savoir si l'étagère est parallèle au sol.`; }
+      ]
+    };
     const o2Ctx = () => {
-      const [key, txt, v] = this.randChoice(CTX);
+      const key = this.randChoice(Object.keys(CTX)), it = this.randChoice(CTX[key]), [txt, v] = Array.isArray(it) ? [it[0](), it[1]] : [it(), V2[key]];
       return outilQ(key, 'Quel outil pour ce problème ?', txt, v,
         "Fais un schéma à main levée : y a-t-il un triangle rectangle (mur et sol, directions est et nord…) ? des droites parallèles ? un angle donné ou cherché ?");
     };
@@ -1555,32 +1583,78 @@
         _v: { k: 'G2bis.ratio', R, A, T, known, want }
       });
     };
-    // Dans quel ordre ? (problèmes à deux étapes)
-    const ORD = {
-      pyTh: ['Pythagore, puis Thalès', "Le triangle $ABC$ est rectangle en $A$ ; $M \\in [AB]$, $N \\in [AC]$ et $(MN) \\parallel (BC)$. On connaît $AB$, $AC$ et $AM$, et on veut calculer $MN$.", "Pour utiliser Thalès avec $MN$, il faut connaître $BC$ : on le calcule d'abord avec Pythagore dans le triangle $ABC$ rectangle en $A$ ($AB$ et $AC$ connus), puis Thalès donne $MN = \\frac{AM \\times BC}{AB}$."],
-      thPy: ['Thalès, puis Pythagore', "Le triangle $ABC$ est rectangle en $A$ ; $M \\in [AB]$, $N \\in [AC]$ et $(MN) \\parallel (BC)$. On connaît $AM$, $MN$ et $AB$, et on veut calculer $AC$.", "Thalès donne d'abord $BC = \\frac{AB \\times MN}{AM}$ ; ensuite, dans le triangle $ABC$ rectangle en $A$, on connaît l'hypoténuse $BC$ et le côté $AB$ : Pythagore donne $AC$."],
-      trPy: ['Trigonométrie, puis Pythagore', "Un poteau vertical $[AB]$ est planté sur un sol horizontal. Un câble $[AD]$ fait un angle connu avec le sol et on connaît $BD$. Un second câble $[AC]$ est fixé au sol en $C$, avec $BC$ connu. On veut la longueur $AC$.", "Dans le triangle $ABD$ rectangle en $B$, l'angle en $D$ et $BD$ sont connus : la tangente donne la hauteur $AB$. Ensuite, dans le triangle $ABC$ rectangle en $B$, on connaît $AB$ et $BC$ : Pythagore donne $AC$."],
-      rpTr: ['Réciproque de Pythagore, puis trigonométrie', "On connaît les trois côtés d'un triangle $EFG$ et on veut calculer la mesure de l'angle $\\widehat{EGF}$.", "Pour utiliser la trigonométrie, il faut d'abord prouver que le triangle est rectangle : c'est la réciproque de Pythagore. Ensuite, le cosinus (ou le sinus, ou la tangente) donne l'angle."],
-      rtTh: ['Réciproque de Thalès, puis Thalès', "Les points $A$, $M$, $B$ et $A$, $N$, $C$ sont alignés dans cet ordre. On connaît $AM$, $AB$, $AN$, $AC$ et $BC$ ; on veut d'abord prouver que $(MN) \\parallel (BC)$, puis calculer $MN$.", "On prouve le parallélisme en comparant $\\frac{AM}{AB}$ et $\\frac{AN}{AC}$ (réciproque de Thalès), puis, les droites étant parallèles, le théorème de Thalès donne $MN$."]
+    // Dans quel ordre ? (problèmes à deux étapes) : un seul ordre possible avec les données, les choix qui marcheraient aussi par un détour sont écartés
+    const OUTILS = {
+      pyTh: 'Pythagore, puis Thalès', thPy: 'Thalès, puis Pythagore', trPy: 'Trigonométrie, puis Pythagore', pyTr: 'Pythagore, puis trigonométrie', trTh: 'Trigonométrie, puis Thalès', thTr: 'Thalès, puis trigonométrie',
+      rpTr: 'Réciproque de Pythagore, puis trigonométrie', rpPy: 'Réciproque de Pythagore, puis Pythagore', rtTh: 'Réciproque de Thalès, puis Thalès'
     };
-    const ORDH = {
-      pyTh: "Pour obtenir $MN$ avec des quotients égaux, il faudrait connaître $BC$. Or $[BC]$ est l'hypoténuse d'un triangle rectangle dont on connaît les deux autres côtés.",
-      thPy: "$AC$ est un côté du triangle rectangle $ABC$ : il faudrait connaître son hypoténuse $BC$. Les droites parallèles permettent-elles de l'obtenir à partir de $AM$, $AB$ et $MN$ ?",
-      trPy: "Pour calculer $AC$ dans le triangle $ABC$ rectangle en $B$, il faudrait connaître $AB$. Dans quel autre triangle rectangle, avec quelles données, peux-tu l'obtenir ?",
-      rpTr: "On cherche un angle, mais rien ne dit que le triangle $EFG$ est rectangle. Que faut-il établir avant de pouvoir utiliser un rapport trigonométrique ?",
-      rtTh: "L'énoncé demande d'abord de prouver un parallélisme : ce n'est donc pas encore une donnée. Quand il est prouvé, que permet-il de calculer ?"
-    };
+    const RETOUR = { pyTh: 'thPy', thPy: 'pyTh', trPy: 'pyTr', pyTr: 'trPy', trTh: 'thTr', thTr: 'trTh', rpTr: 'rpPy', rpPy: 'pyTh', rtTh: 'thPy' };
+    const DETOUR = { pyTh: ['trTh'], thPy: ['thTr'], rpPy: ['rpTr'] };
     const o2Ordre = () => {
-      const s = this.randChoice(Object.keys(ORD));
-      const others = this.shuffle(Object.keys(ORD).filter(x => x !== s)).slice(0, 3);
+      const [A, B, C, D, M, N] = this.randChoice(['ABCDMN', 'EFGHRS', 'KLMPUV', 'RSTUIJ', 'PQRSMN']).split('');
+      const s = this.randChoice(Object.keys(OUTILS)), v = this.randInt(0, 1);
+      const deux = `Le triangle $${A}${B}${C}$ est rectangle en $${A}$. De l'autre côté de $[${B}${C}]$, on place un point $${D}$. Le point $${M}$ est sur $[${D}${B}]$, le point $${N}$ est sur $[${D}${C}]$, et $(${M}${N}) \\parallel (${B}${C})$.`;
+      const thales = `$${B}${C}$`, mn = `$${M}${N}$`;
+      const [texte, aide, corrige] = {
+        pyTh: () => [`${deux} On connaît $${A}${B}$, $${A}${C}$, $${D}${M}$ et $${D}${B}$. On veut calculer ${mn}.`,
+          `Pour obtenir ${mn} avec des quotients égaux, il faudrait connaître ${thales}. Dans quel autre triangle ce côté se trouve-t-il ?`,
+          `Pour calculer ${mn} dans le triangle $${D}${B}${C}$, il faut connaître ${thales}. On le calcule d'abord avec le théorème de Pythagore dans le triangle $${A}${B}${C}$, rectangle en $${A}$. Ensuite, le théorème de Thalès donne $\\frac{${M}${N}}{${B}${C}} = \\frac{${D}${M}}{${D}${B}}$, donc ${mn}.`],
+        thPy: () => [`${deux} On connaît $${D}${M}$, $${D}${B}$, ${mn} et $${A}${B}$. On veut calculer $${A}${C}$.`,
+          `$${A}${C}$ est un côté du triangle rectangle $${A}${B}${C}$ : il faudrait connaître aussi son hypoténuse ${thales}. Que permettent les droites parallèles ?`,
+          `Le théorème de Thalès, dans le triangle $${D}${B}${C}$, donne d'abord ${thales} : $\\frac{${M}${N}}{${B}${C}} = \\frac{${D}${M}}{${D}${B}}$. Ensuite, dans le triangle $${A}${B}${C}$ rectangle en $${A}$, on connaît l'hypoténuse et le côté $[${A}${B}]$ : le théorème de Pythagore donne $${A}${C}$.`],
+        trTh: () => [`${deux} On connaît $${A}${B}$, l'angle $\\widehat{${A}${B}${C}}$, $${D}${M}$ et $${D}${B}$. On veut calculer ${mn}.`,
+          `Pour obtenir ${mn} avec des quotients égaux, il faudrait connaître ${thales}. Dans quel triangle, avec quelles données, peut-on l'obtenir ?`,
+          `Dans le triangle $${A}${B}${C}$ rectangle en $${A}$, on connaît un angle aigu et son côté adjacent : le cosinus donne l'hypoténuse ${thales}. Ensuite, dans le triangle $${D}${B}${C}$, le théorème de Thalès donne $\\frac{${M}${N}}{${B}${C}} = \\frac{${D}${M}}{${D}${B}}$, donc ${mn}.`],
+        thTr: () => [`${deux} On connaît $${D}${M}$, $${D}${B}$, ${mn} et $${A}${B}$. On veut calculer la mesure de l'angle $\\widehat{${A}${B}${C}}$.`,
+          `Dans le triangle rectangle $${A}${B}${C}$, on ne connaît que $${A}${B}$. Quel autre côté les droites parallèles permettent-elles de calculer ?`,
+          `Le théorème de Thalès, dans le triangle $${D}${B}${C}$, donne d'abord ${thales}. Ensuite, dans le triangle $${A}${B}${C}$ rectangle en $${A}$, on connaît le côté adjacent à l'angle et l'hypoténuse : $\\cos(\\widehat{${A}${B}${C}}) = \\frac{${A}${B}}{${B}${C}}$ donne l'angle.`],
+        trPy: () => [v ? `Une falaise verticale $[${A}${B}]$ domine la mer, supposée horizontale. D'un bateau situé en $${D}$, on voit le sommet $${A}$ sous un angle $\\widehat{${A}${D}${B}}$ connu, et on connaît $${B}${D}$. Un second bateau est en $${C}$, avec $${B}${C}$ connu. On veut calculer la distance $${A}${C}$ du second bateau au sommet.`
+          : `Un poteau vertical $[${A}${B}]$ est planté en $${B}$ sur un sol horizontal. Un câble $[${A}${D}]$ fait avec le sol un angle $\\widehat{${A}${D}${B}}$ connu, et on connaît $${B}${D}$. Un second câble $[${A}${C}]$ est fixé au sol en $${C}$, avec $${B}${C}$ connu. On veut calculer la longueur $${A}${C}$.`,
+          `Pour calculer $${A}${C}$ dans le triangle $${A}${B}${C}$ rectangle en $${B}$, il faudrait connaître $${A}${B}$. Dans quel autre triangle rectangle peux-tu l'obtenir ?`,
+          `Dans le triangle $${A}${B}${D}$ rectangle en $${B}$, on connaît l'angle en $${D}$ et $${B}${D}$ : la tangente donne la hauteur $${A}${B}$. Ensuite, dans le triangle $${A}${B}${C}$ rectangle en $${B}$, on connaît $${A}${B}$ et $${B}${C}$ : le théorème de Pythagore donne $${A}${C}$.`],
+        pyTr: () => [v ? `Un drone part d'un point $${A}$ du sol, horizontal. Il va en ligne droite jusqu'en $${B}$, tourne à angle droit et va jusqu'en $${C}$, au ras du sol. Il monte ensuite à la verticale jusqu'en $${D}$. On connaît $${A}${B}$, $${B}${C}$ et $${C}${D}$. On veut calculer la mesure de l'angle $\\widehat{${C}${A}${D}}$ sous lequel on voit le drone depuis $${A}$.`
+          : `Le triangle $${A}${B}${C}$ est rectangle en $${B}$. Le triangle $${A}${C}${D}$ est rectangle en $${C}$. On connaît $${A}${B}$, $${B}${C}$ et $${C}${D}$. On veut calculer la mesure de l'angle $\\widehat{${C}${A}${D}}$.`,
+          `Dans le triangle $${A}${C}${D}$ rectangle en $${C}$, on ne connaît que $${C}${D}$. Quel autre côté peut-on calculer grâce au triangle $${A}${B}${C}$ ?`,
+          `Dans le triangle $${A}${B}${C}$ rectangle en $${B}$, le théorème de Pythagore donne d'abord $${A}${C}$. Ensuite, dans le triangle $${A}${C}${D}$ rectangle en $${C}$, on connaît le côté opposé et le côté adjacent à l'angle : $\\tan(\\widehat{${C}${A}${D}}) = \\frac{${C}${D}}{${A}${C}}$ donne l'angle.`],
+        rpTr: () => [`${v ? `Une voile a la forme d'un triangle $${A}${B}${C}$, dont on connaît les trois côtés et qui semble rectangle en $${A}$` : `On connaît les trois côtés d'un triangle $${A}${B}${C}$, qui semble rectangle en $${A}$`}. On veut calculer la mesure de l'angle $\\widehat{${A}${C}${B}}$ ${v ? 'pour découper le tissu' : 'avec un cosinus, un sinus ou une tangente'}.`,
+          `On cherche un angle, mais « semble rectangle » n'est pas une preuve. Que faut-il établir avant d'utiliser un rapport trigonométrique ?`,
+          `Pour utiliser un cosinus, un sinus ou une tangente, il faut un triangle rectangle. La réciproque du théorème de Pythagore, avec les trois côtés, prouve d'abord que $${A}${B}${C}$ est rectangle en $${A}$. Ensuite, un rapport trigonométrique donne l'angle.`],
+        rpPy: () => [v ? `Un mur $[${A}${B}]$ est posé en $${B}$ sur un sol plat ; $${C}$ est un point du sol. On connaît les trois côtés du triangle $${A}${B}${C}$. Un câble doit relier $${A}$ à un point $${D}$ du sol, sur la droite $(${B}${C})$, avec $${B}${D}$ connu. On veut calculer sa longueur $${A}${D}$, sans supposer que le mur est bien droit.`
+          : `On connaît les trois côtés d'un triangle $${A}${B}${C}$, qui semble rectangle en $${B}$. Le point $${D}$ est sur la droite $(${B}${C})$, et on connaît $${B}${D}$. On veut calculer la longueur $${A}${D}$.`,
+          `Dans le triangle $${A}${B}${D}$, on connaît $${A}${B}$ et $${B}${D}$. Que faudrait-il savoir de l'angle en $${B}$ pour calculer $${A}${D}$ ? Comment l'établir ?`,
+          `On prouve d'abord que le triangle $${A}${B}${C}$ est rectangle en $${B}$, avec la réciproque du théorème de Pythagore : ses trois côtés sont connus. Alors $(${A}${B})$ est perpendiculaire à $(${B}${C})$, et le triangle $${A}${B}${D}$ est rectangle en $${B}$ : le théorème de Pythagore donne $${A}${D}$.`],
+        rtTh: () => (v ? [`Les segments $[${A}${B}]$ et $[${C}${D}]$ se coupent en $${M}$. On connaît $${M}${A}$, $${M}${B}$, $${M}${C}$, $${M}${D}$ et $${A}${C}$. On veut d'abord prouver que $(${A}${C}) \\parallel (${B}${D})$, puis calculer $${B}${D}$.`,
+          'L\'énoncé demande d\'abord de prouver un parallélisme : ce n\'est donc pas encore une donnée. Quand il est prouvé, que permet-il de calculer ?',
+          `On compare $\\frac{${M}${A}}{${M}${B}}$ et $\\frac{${M}${C}}{${M}${D}}$ : s'ils sont égaux, la réciproque du théorème de Thalès prouve que les droites sont parallèles. Ensuite, le théorème de Thalès donne $${B}${D}$.`]
+          : [`Les points $${A}$, $${M}$, $${B}$ sont alignés dans cet ordre, ainsi que les points $${A}$, $${N}$, $${C}$. On connaît $${A}${M}$, $${A}${B}$, $${A}${N}$, $${A}${C}$ et $${B}${C}$. On veut d'abord prouver que $(${M}${N}) \\parallel (${B}${C})$, puis calculer ${mn}.`,
+            'L\'énoncé demande d\'abord de prouver un parallélisme : ce n\'est donc pas encore une donnée. Quand il est prouvé, que permet-il de calculer ?',
+            `On compare $\\frac{${A}${M}}{${A}${B}}$ et $\\frac{${A}${N}}{${A}${C}}$ : s'ils sont égaux, la réciproque du théorème de Thalès prouve que les droites sont parallèles. Ensuite, le théorème de Thalès donne ${mn}.`])
+      }[s]();
+      const autres = this.shuffle(Object.keys(OUTILS).filter((x) => x !== s && x !== RETOUR[s] && !(DETOUR[s] || []).includes(x)));
+      const choix = [...(DETOUR[s] || []).includes(RETOUR[s]) ? [] : [RETOUR[s]], ...autres].slice(0, 3);
+      const par = ['pyTh', 'thPy', 'trTh', 'thTr'].includes(s), angle = /tr/i.test(s);
+      /** Pourquoi commencer par w ne convient pas */
+      const dit = (w) => {
+        const o = OUTILS[w];
+        if (s === 'rtTh') return 'L\'énoncé demande d\'abord de prouver que des droites sont parallèles. Quel outil sert à cela ?';
+        if (s[1] === 'p') return w[1] === 'p' ? 'Relis la question : cherche-t-on une longueur ou un angle ?' : `L'angle droit du triangle $${A}${B}${C}$ est-il donné, ou faut-il l'établir avant de s'en servir ?`;
+        if (w[1] === 'p') return 'L\'angle droit est déjà donné : on peut s\'en servir tout de suite, sans le prouver.';
+        if (w === 'rtTh') return par ? 'Les droites parallèles sont déjà données : on peut s\'en servir tout de suite, sans le prouver.' : 'Aucune droite parallèle n\'intervient ici. Cherche plutôt les triangles rectangles.';
+        if (!par && /Thalès/.test(o)) return 'Aucune droite parallèle n\'est donnée. Cherche deux triangles rectangles qui ont un côté en commun.';
+        if (!angle && /rigono/.test(o)) return 'Aucun angle aigu n\'est donné ni cherché : l\'énoncé ne parle que de longueurs.';
+        if (angle && !/rigono/.test(o)) return 'Un angle aigu intervient, donné ou cherché. Ces deux outils ne relient que des longueurs.';
+        if (o.split(',')[0] === OUTILS[s].split(',')[0]) return 'Fais la liste des données de l\'énoncé : avec ces deux outils, lesquelles ne serviraient jamais ?';
+        return 'Essaie de commencer par le premier outil de ce choix : connaît-on déjà toutes les longueurs dont il a besoin ?';
+      };
       return this._h3b_mk({
         title: 'Problème en deux étapes : dans quel ordre ?', type: 'mcq',
-        statement: `${ORD[s][1]}\n**Quels outils faut-il utiliser, et dans quel ordre ?**`,
-        options: [ORD[s][0], ...others.map(x => ORD[x][0])],
+        statement: `${texte}\n**Quels outils faut-il utiliser, et dans quel ordre ?**`,
+        options: [OUTILS[s], ...choix.map((x) => OUTILS[x])],
         hint1: "Pars de la longueur (ou de l'angle) cherchée : de quelle donnée manquante as-tu besoin pour l'obtenir ? Calcule d'abord celle-là.",
-        hint2: ORDH[s],
-        solution: ORD[s][2],
-        _v: { k: 'G2bis.ordre', s }
+        hint2: aide,
+        solution: corrige,
+        fautes: choix.map((x) => ({ a: OUTILS[x], m: dit(x) })),
+        _v: { k: 'G2bis.ordre' }
       });
     };
 
@@ -1694,19 +1768,28 @@
       });
     };
     const e3RecipT = () => {
-      const { p, q } = this._h3b_thRatio(); const u = this.randInt(1, 3), w = this.randInt(2, 5, [u]); // deux quotients écrits avec des nombres différents
-      const AM = p * u, AB = q * u, AC = q * w; const isP = Math.random() < 0.5;
-      let AN = p * w; if (!isP) AN += AN > 1 ? this.randChoice([-1, 1]) : 1;
-      const yes = 'Oui, $(MN)$ et $(BC)$ sont parallèles', no = 'Non, $(MN)$ et $(BC)$ ne sont pas parallèles';
-      const pr1 = AM * AC, pr2 = AN * AB;
+      // Longueurs prises sur les deux sécantes (depuis A, ou en deux morceaux) : on conclut toujours. Avec MN et BC : des quotients différents excluent le parallélisme, des quotients égaux ne prouvent rien.
+      const { p, q } = this._h3b_thRatio(), donnees = this.randChoice(['entier', 'entier', 'morceaux', 'morceaux', 'bases', 'bases', 'bases', 'bases']), bases = donnees === 'bases';
+      let u = this.randInt(1, 3), w = this.randInt(2, 5, [u]); // deux quotients écrits avec des nombres différents
+      if (bases) [u, w] = [Math.max(u, w), Math.min(u, w)]; // AB > BC : le point N peut alors être placé de deux façons
+      const egal = Math.random() < (bases ? 0.68 : 0.62), AM = p * u, AB = q * u, C = q * w; let N = p * w;
+      if (!egal) N += N > 1 ? this.randChoice([-1, 1]) : 1;
+      if (N >= C) return e3RecipT();
+      const L = donnees === 'morceaux' ? { AM, MB: AB - AM, AN: N, NC: C - N } : bases ? { AM, AB, MN: N, BC: C } : { AM, AB, AN: N, AC: C }, [n, g] = bases ? ['MN', 'BC'] : ['AN', 'AC'];
+      const rep = ['Oui, $(MN)$ et $(BC)$ sont parallèles', 'Non, $(MN)$ et $(BC)$ ne sont pas parallèles', 'On ne peut pas conclure avec ces longueurs'], bon = egal ? (bases ? 2 : 0) : 1;
+      const croix = `$${AM} \\times ${C}$ et $${N} \\times ${AB}$`, quotients = `$\\frac{AM}{AB} = \\frac{${AM}}{${AB}}$ et $\\frac{${n}}{${g}} = \\frac{${N}}{${C}}$`;
       return this._h3b_mk({
         title: 'Ces droites sont-elles parallèles ?', type: 'mcq',
-        statement: `${this.buildThalesEmboiteSvg({ lengths: { AM, AB, AN, AC } })}Les points $A$, $M$, $B$ d'une part et $A$, $N$, $C$ d'autre part sont alignés dans cet ordre. On donne $AM = ${AM}\\text{ cm}$, $AB = ${AB}\\text{ cm}$, $AN = ${AN}\\text{ cm}$ et $AC = ${AC}\\text{ cm}$.\n**Les droites $(MN)$ et $(BC)$ sont-elles parallèles ?**`,
-        options: [isP ? yes : no, isP ? no : yes, 'On ne peut pas le savoir sans mesurer les angles'],
-        hint1: "Le parallélisme n'est pas donné, c'est la question : compare deux quotients de longueurs prises sur les sécantes.", hint2: `Forme les quotients $\\frac{AM}{AB} = \\frac{${AM}}{${AB}}$ et $\\frac{AN}{AC} = \\frac{${AN}}{${AC}}$, puis compare-les par les produits en croix : calcule $${AM} \\times ${AC}$ et $${AN} \\times ${AB}$.`,
-        solution: `Outil : on veut prouver (ou réfuter) un parallélisme, avec des points alignés dans le même ordre : **réciproque (ou contraposée) de Thalès**.\nOn compare $\\frac{AM}{AB} = \\frac{${AM}}{${AB}}$ et $\\frac{AN}{AC} = \\frac{${AN}}{${AC}}$ par les produits en croix : $${AM} \\times ${AC} = ${pr1}$ et $${AN} \\times ${AB} = ${pr2}$.\n` +
-          (pr1 === pr2 ? `Les quotients sont égaux : d'après la réciproque du théorème de Thalès, $(MN) \\parallel (BC)$.` : `Les quotients sont différents : d'après la contraposée du théorème de Thalès, $(MN)$ et $(BC)$ ne sont pas parallèles.`),
-        _v: { k: 'G2bis.recipT', AM, AB, AN, AC }
+        statement: `${this.buildThalesEmboiteSvg({ lengths: L })}*La figure n'est pas à l'échelle.* Les points $A$, $M$, $B$ d'une part et $A$, $N$, $C$ d'autre part sont alignés dans cet ordre. On donne ${Object.keys(L).map((k, i) => `${i === 3 ? 'et ' : ''}$${k} = ${L[k]}\\text{ cm}$`).join(', ').replace(', et', ' et')}.\n**Les droites $(MN)$ et $(BC)$ sont-elles parallèles ?**`,
+        options: [rep[bon], ...rep.filter((x, i) => i !== bon)],
+        hint1: 'Le parallélisme n\'est pas donné, c\'est la question. Repère d\'abord sur quelles droites sont prises les quatre longueurs.',
+        hint2: `${donnees === 'morceaux' ? `Calcule d'abord $AB = ${AB}\\text{ cm}$ et $AC = ${C}\\text{ cm}$. ` : ''}Compare ${quotients} par les produits en croix : calcule ${croix}. Relis ensuite le théorème de Thalès et sa réciproque : que permettent-ils de dire avec ces longueurs ?`,
+        solution: (donnees === 'morceaux' ? `On calcule d'abord les côtés : $AB = ${AM} + ${AB - AM} = ${AB}\\text{ cm}$ et $AC = ${N} + ${C - N} = ${C}\\text{ cm}$.\n` : '') +
+          `On compare ${quotients} par les produits en croix : $${AM} \\times ${C} = ${AM * C}$ et $${N} \\times ${AB} = ${N * AB}$.\n` +
+          (!egal ? `Les quotients sont différents. Si les droites étaient parallèles, le théorème de Thalès donnerait des quotients égaux : $(MN)$ et $(BC)$ ne sont pas parallèles (**contraposée de Thalès**).`
+            : !bases ? 'Les quotients sont égaux, avec des points alignés dans le même ordre : d\'après la **réciproque du théorème de Thalès**, $(MN) \\parallel (BC)$.'
+              : `Les quotients sont égaux. Mais la réciproque de Thalès demande $\\frac{AM}{AB}$ et $\\frac{AN}{AC}$, avec des longueurs prises sur les deux sécantes. Ici, on ne connaît ni $AN$ ni $AC$.\nLe compas le montre : le cercle de centre $M$ et de rayon $${N}\\text{ cm}$ peut couper $[AC]$ en deux points. Un seul donne une parallèle à $(BC)$. **On ne peut pas conclure.**`),
+        _v: { k: 'G2bis.recipT' }
       });
     };
 
@@ -2093,7 +2176,7 @@
 
     // --- Volume d'une boule (nπ)
     const volBoule = (hard) => () => {
-      const R = hard ? this.randChoice([2, 4, 5, 7, 8, 10, 11]) : this.randChoice([6, 9, 12, 15, 18, 21, 24, 30]); // jamais 3 : 4 × 3³ ÷ 3 = 4 × 3², la formule de l'aire donnerait aussi 36
+      const R = hard ? this.randChoice([2, 4, 5, 7, 8, 10, 11, 13, 14, 16, 17, 19, 20, 22]) : this.randChoice([6, 9, 12, 15, 18, 21, 24, 30]); // jamais 3 : 4 × 3³ ÷ 3 = 4 × 3², la formule de l'aire donnerait aussi 36
       const D = Math.random() < (hard ? 0.6 : 0.4);
       const num = 4 * R ** 3; const ans = this.fracAnswer(num, 3);
       return this._h3b_mk({
@@ -2150,31 +2233,33 @@
 
     // --- Valeur approchée (calculatrice)
     const arrondi = () => {
-      const mode = this.randChoice(['aire', 'vol']); const R = this.randChoice([1.5, 2.5, 3.5, 4, 4.5, 5, 5.5, 6, 6.5, 7, 7.5, 8, 9, 10]);
-      const v = mode === 'aire' ? 4 * Math.PI * R * R : 4 / 3 * Math.PI * R ** 3;
-      if (this._h3b_edge(v, 0)) return arrondi();
+      const mode = this.randChoice(['aire', 'vol']), A = mode === 'aire';
+      // [objet, plus petit et plus grand diamètre] : une sphère quelconque une fois sur deux
+      const [nom, lo, hi] = Math.random() < 0.5 ? [A ? 'Une sphère' : 'Une boule', 3, 24] : this.randChoice(A ? [['Un ballon', 18, 25], ['Un globe terrestre', 20, 40], ['Une bulle de savon', 3, 10]] : [['Une orange bien ronde', 6, 10], ['Une boule de pétanque', 7, 8], ['Une balle de tennis', 6.5, 6.8], ['Une pastèque bien ronde', 18, 26]]);
+      const D = lo % 1 || hi - lo < 2 ? this.randInt(lo * 10, hi * 10) / 10 : this.randInt(lo, hi), R = D / 2, donneD = !/^Une (?:sphère|boule)$/.test(nom) || Math.random() < 0.4;
+      const v = A ? 4 * Math.PI * R * R : 4 / 3 * Math.PI * R ** 3;
+      if (this._h3b_edge(v, 0) || R === 2 || R === 3) return arrondi();
       return this._h3b_mk({
-        title: mode === 'aire' ? "Aire d'une sphère (valeur arrondie)" : "Volume d'une boule (valeur arrondie)",
-        statement: `${mode === 'aire' ? 'Une sphère' : 'Une boule'} a un rayon de $${f(R)}\\text{ cm}$.${mode === 'aire' ? " On rappelle que l'aire d'une sphère de rayon $R$ est $4\\pi R^2$." : ''}\n**Calculer ${mode === 'aire' ? 'son aire, en $\\text{cm}^2$' : 'son volume, en $\\text{cm}^3$'}, arrondi${mode === 'aire' ? 'e' : ''} à l'unité.**`,
+        title: A ? "Aire d'une sphère (valeur arrondie)" : "Volume d'une boule (valeur arrondie)",
+        statement: `${nom} a un ${donneD ? `diamètre de $${f(D)}` : `rayon de $${f(R)}`}\\text{ cm}$.${A ? " On rappelle que l'aire d'une sphère de rayon $R$ est $4\\pi R^2$." : ''}\n**Calculer ${A ? 'son aire, en $\\text{cm}^2$' : 'son volume, en $\\text{cm}^3$'}, arrondi${A ? 'e' : ''} à l'unité.**`,
         answer: String(Math.round(v)),
-        hint1: mode === 'aire' ? "Applique la formule de l'aire avec le carré du rayon, puis utilise la touche $\\pi$ de la calculatrice." : "Applique la formule du volume avec le cube du rayon, puis utilise la touche $\\pi$ de la calculatrice.",
-        hint2: mode === 'aire' ? `Ici $\\mathcal{A} = 4 \\times \\pi \\times ${f(R)}^2$ : tape ce calcul à la calculatrice, puis arrondis.` : H2F.split(' ; ')[1].replace(/^v/, 'Rappel : v'),
-        solution: mode === 'aire' ? `$$\\mathcal{A} = 4\\pi R^2 = 4 \\times \\pi \\times ${f(R)}^2 = ${f(4 * R * R)}\\pi \\approx ${Math.round(v)}$$\nL'aire est d'environ $${Math.round(v)}\\text{ cm}^2$.` : `$$\\mathcal{V} = \\frac{4}{3}\\pi R^3 = \\frac{4}{3} \\times \\pi \\times ${f(R)}^3 \\approx ${Math.round(v)}$$\nLe volume est d'environ $${Math.round(v)}\\text{ cm}^3$.`,
+        hint1: `${donneD ? 'La formule utilise le rayon : commence par le trouver. ' : ''}${A ? "Applique la formule de l'aire avec le carré du rayon" : 'Applique la formule du volume avec le cube du rayon'}, puis utilise la touche $\\pi$ de la calculatrice.`,
+        hint2: A ? `Ici $\\mathcal{A} = 4 \\times \\pi \\times ${f(R)}^2$ : tape ce calcul à la calculatrice, puis arrondis.` : H2F.split(' ; ')[1].replace(/^v/, 'Rappel : v'),
+        solution: `${donneD ? `Le rayon est la moitié du diamètre : $R = ${f(R)}\\text{ cm}$.\n` : ''}${A ? `$$\\mathcal{A} = 4\\pi R^2 = 4 \\times \\pi \\times ${f(R)}^2 = ${f(4 * R * R)}\\pi \\approx ${Math.round(v)}$$\nL'aire est d'environ $${Math.round(v)}\\text{ cm}^2$.` : `$$\\mathcal{V} = \\frac{4}{3}\\pi R^3 = \\frac{4}{3} \\times \\pi \\times ${f(R)}^3 \\approx ${Math.round(v)}$$\nLe volume est d'environ $${Math.round(v)}\\text{ cm}^3$.`}`,
         _v: { k: 'G4.arrondi', mode, R }
       });
     };
 
     // --- Section d'une sphère : rayon du cercle
     const sectionR = () => {
-      const tr = this.randChoice([[3, 4, 5], [6, 8, 10], [5, 12, 13], [9, 12, 15], [8, 15, 17], [12, 16, 20]]); const sw = Math.random() < 0.5;
-      const d = sw ? tr[0] : tr[1], r = sw ? tr[1] : tr[0], R = tr[2];
+      const [x, y, R] = this.randChoice(this._h3b_triples(41, false)), [d, r] = Math.random() < 0.5 ? [x, y] : [y, x], eau = R >= 10 && R <= 26 && Math.random() < 0.5;
       return this._h3b_mk({
         title: "Section d'une sphère : rayon du cercle",
-        statement: `${this._h3b_figSphere({ OM: `R = ${R} cm`, OH: `${d} cm`, HM: '? cm' })}Une sphère de centre $O$ et de rayon $${R}\\text{ cm}$ est coupée par un plan situé à $${d}\\text{ cm}$ du centre : $OH = ${d}\\text{ cm}$. La section est un cercle de centre $H$ ; $M$ est un point de ce cercle.\n**Calculer le rayon $HM$ du cercle de section, en cm.**`,
+        statement: `${this._h3b_figSphere({ OM: `R = ${R} cm`, OH: `${d} cm`, HM: '? cm' })}${eau ? `Un aquarium a la forme d'une sphère de centre $O$ et de rayon $${R}\\text{ cm}$. La surface de l'eau est à $${d}\\text{ cm}$ au-dessus du centre : $OH = ${d}\\text{ cm}$. Le bord de l'eau est un cercle de centre $H$ ; $M$ est un point de ce cercle.\n**Calculer le rayon $HM$ de ce cercle, en cm.**` : `Une sphère de centre $O$ et de rayon $${R}\\text{ cm}$ est coupée par un plan situé à $${d}\\text{ cm}$ du centre : $OH = ${d}\\text{ cm}$. La section est un cercle de centre $H$ ; $M$ est un point de ce cercle.\n**Calculer le rayon $HM$ du cercle de section, en cm.**`}`,
         answer: String(r),
         hint1: "Le triangle $OHM$ est rectangle en $H$ ; son hypoténuse est un rayon de la sphère.",
         hint2: H2S,
-        solution: `Le triangle $OHM$ est rectangle en $H$ et $OM = ${R}\\text{ cm}$ (rayon de la sphère). D'après le théorème de Pythagore :\n$$HM^2 = OM^2 - OH^2 = ${R}^2 - ${d}^2 = ${R * R} - ${d * d} = ${r * r}$$\n$$HM = \\sqrt{${r * r}} = ${r}$$\nLe cercle de section a un rayon de $${r}\\text{ cm}$.`,
+        solution: `Le triangle $OHM$ est rectangle en $H$ et $OM = ${R}\\text{ cm}$ (rayon de la sphère). D'après le théorème de Pythagore :\n$$HM^2 = OM^2 - OH^2 = ${R}^2 - ${d}^2 = ${R * R} - ${d * d} = ${r * r}$$\n$$HM = \\sqrt{${r * r}} = ${r}$$\n${eau ? 'Le bord de l\'eau est un cercle de rayon' : 'Le cercle de section a un rayon de'} $${r}\\text{ cm}$.`,
         _v: { k: 'G4.sectionR', R, d }
       });
     };
@@ -2199,8 +2284,8 @@
 
     // --- Aire de la section (nπ)
     const sectionAire = () => {
-      const tr = this.randChoice([[3, 4, 5], [6, 8, 10], [5, 12, 13], [9, 12, 15], [8, 15, 17], [7, 24, 25]]); const sw = Math.random() < 0.5;
-      const d = sw ? tr[0] : tr[1], r = sw ? tr[1] : tr[0], R = tr[2];
+      const tr = this.randChoice(this._h3b_triples(41, false)), sw = Math.random() < 0.5;
+      const d = sw ? tr[0] : tr[1], r = sw ? tr[1] : tr[0], R = tr[2]; // aire de la section
       return this._h3b_mk({
         title: "Section d'une boule : aire du disque",
         statement: `${this._h3b_figSphere({ OM: `${R} cm`, OH: `${d} cm` })}Une boule de centre $O$ et de rayon $${R}\\text{ cm}$ est coupée par un plan situé à $${d}\\text{ cm}$ du centre. La section est un disque de centre $H$ ($OH = ${d}\\text{ cm}$).\n**L'aire de cette section s'écrit $n\\pi\\text{ cm}^2$ : donner $n$.**`,
@@ -2214,8 +2299,8 @@
 
     // --- Distance du plan au centre
     const sectionDist = () => {
-      const tr = this.randChoice([[3, 4, 5], [6, 8, 10], [5, 12, 13], [9, 12, 15], [8, 15, 17], [12, 16, 20], [20, 21, 29]]); const sw = Math.random() < 0.5;
-      const d = sw ? tr[0] : tr[1], r = sw ? tr[1] : tr[0], R = tr[2];
+      const tr = this.randChoice(this._h3b_triples(41, false)), sw = Math.random() < 0.5;
+      const d = sw ? tr[0] : tr[1], r = sw ? tr[1] : tr[0], R = tr[2]; // distance du plan au centre
       return this._h3b_mk({
         title: "Section d'une sphère : distance du plan au centre",
         statement: `${this._h3b_figSphere({ OM: `${R} cm`, HM: `${r} cm`, OH: '? cm' })}Une sphère de centre $O$ et de rayon $${R}\\text{ cm}$ est coupée par un plan selon un cercle de centre $H$ et de rayon $${r}\\text{ cm}$ ($M$ est un point de ce cercle).\n**À quelle distance $OH$ du centre se trouve le plan, en cm ?**`,
@@ -2296,31 +2381,46 @@
 
     // --- P4 : distance le long d'un méridien
     const meridien = () => {
-      const C = 40000; const d9 = this.randChoice([1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 14]) * 9; /* 126° au plus : au-delà, les deux villes seraient près des deux pôles */ const back = Math.random() < 0.4;
-      const dist = C * d9 / 360;
+      const back = Math.random() < 0.4, lat = Math.random() < 0.5, mil = (x) => this.formatThousands(x);
+      // écart de latitude : 126° au plus, au-delà les deux villes seraient près des deux pôles ; 63° au plus depuis l'équateur
+      const d9 = lat ? 9 * this.randInt(1, back ? 7 : 12, [5]) : 4.5 * this.randInt(2, 28, [10]), dist = 1000 * d9 / 9, TERRE = "On modélise la Terre par une boule ; un méridien complet (grand cercle passant par les pôles) mesure $40\\,000\\text{ km}$.";
+      if (back) {
+        const F = this._h3b_fautes(d9, [[d9 / 2, 'As-tu compté $180$ degrés pour un tour complet ? Relis à quel angle correspondent les $40\\,000$ km.'], [40000 / dist, 'C\'est le nombre de fois que la distance tient dans un tour. Il reste à trouver l\'angle.'], [dist / 40000, 'C\'est la fraction du tour. Il reste à trouver l\'angle qui lui correspond.'], [d9 < 90 ? 90 - d9 : -1, 'As-tu compté l\'angle à partir du pôle ? Il se mesure ici entre les deux villes, au centre de la Terre.'], [+(dist / 111).toFixed(2), 'As-tu pris une valeur arrondie pour un degré ? Calcule avec la fraction de tour, sans arrondir.']]);
+        return this._h3b_mk({
+          title: "Problème type brevet : écart de latitude d'après une distance",
+          statement: lat ? `${TERRE} Une ville $A$ est sur l'équateur. Une ville $B$ est sur le même méridien, $${mil(dist)}\\text{ km}$ plus au ${this.randChoice(['nord', 'sud'])}.\n**Quelle est la latitude de $B$, en degrés ?** *(Donner seulement le nombre.)*`
+            : `${TERRE} Deux villes du même méridien sont distantes de $${mil(dist)}\\text{ km}$ le long de ce méridien.\n**Quel est leur écart de latitude, en degrés ?**`,
+          answer: String(d9), fautes: F,
+          hint1: `${lat ? 'La latitude se compte à partir de l\'équateur. ' : ''}La longueur d'un arc de cercle est proportionnelle à l'angle au centre : un tour complet correspond à $360^\\circ$.`,
+          hint2: `Quelle fraction des $40\\,000\\text{ km}$ la distance de $${mil(dist)}\\text{ km}$ représente-t-elle ? Prends la même fraction de $360^\\circ$.`,
+          solution: `Proportionnalité : $40\\,000\\text{ km} \\leftrightarrow 360^\\circ$. L'arc de $${mil(dist)}$ km correspond à $\\frac{${mil(dist)} \\times 360}{40\\,000} = ${f(d9)}$ degrés.${lat ? `\nL'équateur a pour latitude $0^\\circ$ : la latitude de $B$ est donc de $${f(d9)}$ degrés.` : ''}`,
+          _v: { k: 'G4.meridien', d9, back }
+        });
+      }
+      let l1 = 0, l2 = 0;
+      if (lat) do { l1 = this.randInt(5, 68); l2 = Math.random() < 0.5 ? l1 - d9 : d9 - l1; } while (l2 < 5 || l2 > 68 || l2 === l1); // l2 = l1 - d9 : même côté de l'équateur
+      const meme = l1 - l2 === d9, [n1, n2] = Math.random() < 0.5 ? [l1, l2] : [l2, l1], h1 = this.randChoice(['N', 'S']), h2 = meme ? h1 : h1 === 'N' ? 'S' : 'N';
       return this._h3b_mk({
-        title: back ? "Problème type brevet : écart de latitude d'après une distance" : 'Problème type brevet : distance le long d\'un méridien',
-        statement: back
-          ? `On modélise la Terre par une boule ; un méridien complet (grand cercle passant par les pôles) mesure $40\\,000\\text{ km}$. Deux villes du même méridien sont distantes de $${this.formatThousands(dist)}\\text{ km}$ le long de ce méridien.\n**Quel est leur écart de latitude, en degrés ?**`
-          : `On modélise la Terre par une boule ; un méridien complet (grand cercle passant par les pôles) mesure $40\\,000\\text{ km}$. Deux villes sont situées sur le même méridien, avec un écart de latitude de $${d9}^\\circ$.\n**Quelle distance, en km, les sépare le long de ce méridien ?**`,
-        answer: String(back ? d9 : dist),
-        hint1: "La longueur d'un arc de cercle est proportionnelle à l'angle au centre : un tour complet correspond à $360^\\circ$.",
-        hint2: back ? `Quelle fraction des $40\\,000\\text{ km}$ la distance de $${this.formatThousands(dist)}\\text{ km}$ représente-t-elle ? Prends la même fraction de $360^\\circ$.` : `Quelle fraction d'un tour complet un angle de $${d9}^\\circ$ représente-t-il ? Prends la même fraction de $40\\,000\\text{ km}$.`,
-        solution: back
-          ? `Proportionnalité : $40\\,000\\text{ km} \\leftrightarrow 360^\\circ$. Écart $= \\frac{${this.formatThousands(dist)} \\times 360}{40\\,000} = ${d9}$ degrés.`
-          : `Proportionnalité : $360^\\circ \\leftrightarrow 40\\,000\\text{ km}$. Distance $= \\frac{${d9}}{360} \\times 40\\,000 = ${this.formatThousands(dist)}$ km.`,
+        title: 'Problème type brevet : distance le long d\'un méridien',
+        statement: `${TERRE} Deux villes sont situées sur le même méridien, ${lat ? `aux latitudes ${n1}° ${h1} et ${n2}° ${h2}` : `avec un écart de latitude de $${f(d9)}^\\circ$`}.\n**Quelle distance, en km, les sépare le long de ce méridien ?**`,
+        answer: String(dist),
+        fautes: this._h3b_fautes(dist, [...(lat ? [[Math.round(1000 * (meme ? l1 + l2 : Math.abs(l1 - l2)) / 9), 'Vérifie l\'écart de latitude : les deux villes sont-elles du même côté de l\'équateur ?'], [+(1000 * (meme ? l1 + l2 : Math.abs(l1 - l2)) / 9).toFixed(1), 'Vérifie l\'écart de latitude : les deux villes sont-elles du même côté de l\'équateur ?'], [d9, 'C\'est un angle, en degrés. Quelle distance représente-t-il sur le méridien ?']] : []), [2 * dist, 'As-tu compté $180$ degrés pour un tour complet ? Relis à quel angle correspondent les $40\\,000$ km.'], [111 * d9, 'As-tu pris une valeur arrondie pour un degré ? Calcule avec la fraction de tour, sans arrondir.'], [40000 * d9, 'Le résultat dépasse le tour de la Terre. Quelle fraction du tour l\'angle représente-t-il ?'], [Math.round(40000 / d9), 'As-tu divisé par l\'angle ? Plus l\'angle est grand, plus la distance est grande.']]),
+        hint1: `${lat ? 'Cherche d\'abord l\'écart de latitude, en degrés. ' : ''}La longueur d'un arc de cercle est proportionnelle à l'angle au centre : un tour complet correspond à $360^\\circ$.`,
+        hint2: lat ? `La latitude se compte à partir de l'équateur. Fais un schéma : faut-il ajouter ou soustraire les deux angles ? Prends ensuite la même fraction de $40\\,000\\text{ km}$ que de $360^\\circ$.` : `Quelle fraction d'un tour complet un angle de $${f(d9)}^\\circ$ représente-t-il ? Prends la même fraction de $40\\,000\\text{ km}$.`,
+        solution: `${lat ? `Les deux villes sont ${meme ? `du même côté de l'équateur : l'écart est $${l1} - ${l2} = ${d9}$` : `de part et d'autre de l'équateur : l'écart est $${n1} + ${n2} = ${d9}$`} degrés.\n` : ''}Proportionnalité : $360^\\circ \\leftrightarrow 40\\,000\\text{ km}$. Distance $= \\frac{${f(d9)}}{360} \\times 40\\,000 = ${mil(dist)}$ km.`,
         _v: { k: 'G4.meridien', d9, back }
       });
     };
 
     // --- P4 : air restant dans un tube de balles
     const tube = () => {
-      const n = this.randChoice([2, 3, 4]); const D = this.randChoice([4, 5, 6, 6.5, 7]); const R = D / 2;
+      const [sorte, DD, NN] = this.randChoice([['balles de tennis', [6.5, 6.6, 6.7], [3, 4]], ['balles de ping-pong', [4], [3, 5, 6]], ['balles de golf', [4.3], [2, 3, 4]], ['balles de squash', [4], [2, 4]], ['balles de jonglage', [6, 6.5, 7, 7.5], [3, 4, 5]], ['balles en mousse', [5, 7, 8, 9], [2, 3, 4]], ['balles rebondissantes', [2.5, 3, 3.5, 4.5], [4, 5, 6]]]);
+      const n = this.randChoice(NN), D = this.randChoice(DD), R = D / 2;
       const Vcyl = Math.PI * R * R * n * D, Vb = n * 4 / 3 * Math.PI * R ** 3; const air = Vcyl - Vb;
       if (this._h3b_edge(air, 0)) return tube();
       return this._h3b_mk({
         title: 'Problème type brevet : balles dans un tube',
-        statement: `Un tube cylindrique contient exactement ${n} balles de diamètre $${f(D)}\\text{ cm}$ empilées : le diamètre intérieur du tube est égal à celui des balles et sa hauteur vaut ${n} diamètres.\n**Quel est le volume d'air restant dans le tube, en $\\text{cm}^3$, arrondi à l'unité ?**`,
+        statement: `Un tube cylindrique contient exactement ${n} ${sorte} de diamètre $${f(D)}\\text{ cm}$ empilées : le diamètre intérieur du tube est égal à celui des balles et sa hauteur vaut ${n} diamètres.\n**Quel est le volume d'air restant dans le tube, en $\\text{cm}^3$, arrondi à l'unité ?**`,
         answer: String(Math.round(air)),
         hint1: "Calcule le volume intérieur du tube (rayon et hauteur à déduire du diamètre des balles), puis soustrais le volume total des balles.",
         hint2: "Rappels : volume d'un cylindre $\\pi R^2 h$ ; " + H2F.split(' ; ')[1],
@@ -2430,11 +2530,21 @@
           _v: { k: 'G5.natNum', kind, r, h }
         });
       }
-      const i = this.randInt(0, items.length - 1); const [sol, pl, good, bad] = items[i];
+      const RECT = 'Ce solide n\'est pas un pavé : un plan parallèle à la base donne la **forme** de la base.', TAILLE = 'Une pyramide rétrécit quand on monte : la section ne peut pas être aussi grande que la base.', FACES = 'Les triangles sont les faces de côté. Un plan parallèle à la base donne la forme de la base.', AXE = 'Le plan contient l\'axe : il traverse les deux bases et suit la hauteur. La largeur est la même en haut et en bas.', CREUX = 'Une sphère est creuse, comme un ballon : la section n\'est qu\'une ligne.', PLEIN = 'Une boule est pleine, comme une bille : la section a un intérieur.', CENTRE = 'La section est plus grande quand le plan se rapproche du centre. Où passe-t-il ici ?', ROND = 'Ce solide est rond : le plan ne coupe aucune arête droite.';
+      items.push(
+        ['un cylindre de révolution', 'qui contient son axe', 'Un rectangle', [['Un disque', 'Un disque s\'obtient quand le plan est perpendiculaire à l\'axe.'], ['Un triangle', AXE], ['Un trapèze', AXE]]],
+        ['une pyramide à base rectangulaire', 'parallèle à sa base', 'Un rectangle, réduction de la base', [['Un triangle', FACES], ['Un rectangle superposable à la base', TAILLE], ['Un trapèze', 'Les trapèzes sont les morceaux des faces de côté. Un plan parallèle à la base donne la forme de la base.']]],
+        ['un prisme droit à base hexagonale', 'parallèle à ses bases', 'Un hexagone superposable à la base', [['Un rectangle', RECT], ['Un hexagone plus petit que la base', 'Un prisme garde la même largeur du bas jusqu\'en haut.'], ['Un disque', 'Ce solide n\'a que des faces planes : la section n\'a que des bords droits.']]],
+        ['une pyramide à base hexagonale', 'parallèle à sa base', 'Un hexagone, réduction de la base', [['Un triangle', FACES], ['Un hexagone superposable à la base', TAILLE], ['Un rectangle', RECT]]],
+        ['une sphère', 'qui passe par son centre', 'Un cercle de même rayon que la sphère', [['Un disque de même rayon que la sphère', CREUX], ['Un cercle de rayon plus petit que celui de la sphère', CENTRE], ['Un carré', ROND]]],
+        ['une boule', 'qui passe par son centre', 'Un disque de même rayon que la boule', [['Un cercle de même rayon que la boule', PLEIN], ['Un disque de rayon plus petit que celui de la boule', CENTRE], ['Un carré', ROND]]]);
+      const OBJET = { 'un cylindre de révolution': ['une bûche en forme de cylindre de révolution', 'un fromage en forme de cylindre de révolution'], 'un cône de révolution': ['une bougie en forme de cône de révolution', 'un tas de sable en forme de cône de révolution'], 'un pavé droit': ['une brique en forme de pavé droit', 'une plaque de beurre en forme de pavé droit'], 'un cube': ['un morceau de fromage en forme de cube'], 'une pyramide à base carrée': ['une bougie en forme de pyramide à base carrée'], 'une boule': ['une orange, assimilée à une boule,'], 'une sphère': ['un ballon, assimilé à une sphère,'], 'un prisme droit à base triangulaire': ['un chocolat en forme de prisme droit à base triangulaire'] };
+      const forme = this.randChoice(['Un rectangle', 'Un carré', 'Un disque', 'Un cercle', 'Un triangle', 'Un hexagone']), i = this.randChoice(items.map((x, k) => k).filter((k) => items[k][2].startsWith(forme)));
+      const [solide, plan, good, faux] = items[i], bad = faux.map((x) => (Array.isArray(x) ? x[0] : x)), sol = OBJET[solide] && Math.random() < 0.5 ? this.randChoice(OBJET[solide]) : solide, pl = /^un ballon/.test(sol) ? plan.replace('qui la', 'qui le') : plan;
       return this._h3b_mk({
         title: "Nature d'une section plane", type: 'mcq',
         statement: `On coupe ${sol} par un plan ${pl}.\n**Quelle est la nature de la section obtenue ?**`,
-        options: [good, ...bad],
+        options: [good, ...bad], fautes: faux.filter(Array.isArray).map(([a, m]) => ({ a, m })),
         hint1: "Imagine le solide coupé « en tranche » dans la direction indiquée : quelle forme a la tranche ?",
         hint2: /cylindre/.test(sol) ? "Pense à une bûche : le plan en fait-il des rondelles, ou la fend-il dans la longueur ?" : /cône|pyramide/.test(sol) ? "La section a la forme de la base. Et sa taille ? Que devient la largeur du solide quand on s'approche du sommet ?" : /sphère|boule/.test(sol) ? "Une sphère est creuse, comme un ballon ; une boule est pleine, comme une bille. La section est-elle creuse ou pleine ?" : "Quelles faces le plan coupe-t-il ? Chaque face coupée donne un côté de la section.",
         solution: `En coupant ${sol} par un plan ${pl}, on obtient : **${good.toLowerCase()}**.`,
@@ -2765,11 +2875,34 @@
         ['prisme', 'dessus', 'Un triangle', ['Un rectangle', 'Un disque', 'Un carré'], 'on voit la base triangulaire du prisme'],
         ['boule', 'face', 'Un disque', ['Un rectangle', 'Un triangle isocèle', 'Un carré'], 'une boule a le même contour dans toutes les directions']
       ];
-      const it = this.randChoice(items); const [s, vu, good, wrong, expl] = it;
+      if (Math.random() < 0.35) {
+        // Sens inverse : deux vues données, le solide est à retrouver
+        const S = { 'Un cylindre de révolution': ['un rectangle', 'un disque'], 'Un cône de révolution': ['un triangle isocèle', 'un disque'], 'Une pyramide régulière à base carrée': ['un triangle isocèle', 'un carré et ses deux diagonales'], 'Un cube': ['un carré', 'un carré'], 'Un prisme droit à base triangulaire': ['un rectangle', 'un triangle'], 'Une boule': ['un disque', 'un disque'], 'Un prisme droit à base hexagonale régulière': ['un rectangle', 'un hexagone régulier'] };
+        const noms = Object.keys(S), bon = this.randChoice(noms), [F, D] = S[bon], autres = this.shuffle(noms.filter((n) => n !== bon)).slice(0, 3);
+        const vues = (n) => (S[n][0] !== F ? `De face, ce solide montre ${S[n][0]}. Compare avec la vue de face de l'énoncé.` : `De dessus, ce solide montre ${S[n][1]}. Compare avec la vue de dessus de l'énoncé.`);
+        return this._h3b_mk({
+          title: "Vue d'un solide", type: 'mcq',
+          statement: `Un solide est posé sur une table, sur une de ses bases s'il en a. De face, on voit **${F}**. De dessus, on voit **${D}**.\n**Quel est ce solide ?**`,
+          options: [bon, ...autres], fautes: autres.map((n) => ({ a: n, m: vues(n) })),
+          hint1: 'La vue de dessus montre la forme de la base. La vue de face montre si le solide garde la même largeur ou s\'il finit en pointe.',
+          hint2: 'Dessine à main levée chacun des solides proposés, vu de face puis de dessus. Un seul convient pour les deux vues.',
+          solution: `Vu de dessus, le solide montre ${D} ; vu de face, il montre ${F}. C'est **${bon.charAt(0).toLowerCase() + bon.slice(1)}**.`,
+          _v: { k: 'G5.vueNat', inverse: [F, D] }
+        });
+      }
+      Object.assign(solides, { couche: 'un cylindre de révolution couché sur la table', hexa: 'un prisme droit à base hexagonale régulière posé sur une de ses bases' });
+      const COUCHE = 'Ce cylindre est couché. Regarde de quel côté se trouvent ses deux bases rondes.', POINTE = 'Ce solide ne finit pas en pointe : sa largeur est la même d\'un bout à l\'autre.';
+      items.push(['couche', 'face', 'Un disque', [['Un rectangle', COUCHE], ['Un triangle isocèle', POINTE], ['Un carré', COUCHE]], 'on voit une base du cylindre, puisqu\'on regarde dans la direction de son axe'],
+        ['couche', 'dessus', 'Un rectangle', [['Un disque', COUCHE], ['Un triangle isocèle', POINTE], ['Un trapèze', POINTE]], 'on voit la longueur du cylindre et son diamètre'],
+        ['hexa', 'dessus', 'Un hexagone régulier', [['Un rectangle', 'Les rectangles sont les faces de côté. De dessus, on voit une base.'], ['Un disque', 'Ce solide n\'a que des faces planes : sa vue n\'a que des bords droits.'], ['Un triangle', 'La base de ce prisme est un hexagone : compte ses côtés.']], 'on voit la base hexagonale du prisme']);
+      const vueForme = this.randChoice(['Un rectangle', 'Un disque', 'Un triangle', 'Un carré', 'Un hexagone régulier', 'Un disque', 'Un triangle', 'Un carré', 'Un rectangle']);
+      const it = this.randChoice(items.filter((x) => x[2].startsWith(vueForme))); const [s, vu, good, faux, expl] = it, wrong = faux.map((x) => (Array.isArray(x) ? x[0] : x));
+      const OBJET = { cyl: ['une boîte de conserve (un cylindre de révolution) posée debout', 'un tambour (un cylindre de révolution) posé sur une de ses bases'], cone: ['un chapeau pointu (un cône de révolution) posé sur sa base'], pyr: ['une tente en forme de pyramide régulière à base carrée posée sur sa base'], cube: ['un dé en forme de cube posé sur une de ses faces'], pave: ['une boîte à chaussures (un pavé droit dont les trois dimensions sont différentes) posée sur une de ses faces'], boule: ['un ballon (une boule)'], couche: ['un tronc d\'arbre (un cylindre de révolution) couché sur le sol'] };
+      if (OBJET[s] && Math.random() < 0.5) solides[s] = this.randChoice(OBJET[s]);
       const vuTxt = vu === 'dessus' ? 'de dessus ' : s === 'boule' ? '' : 'de face ';
-      const precis = vu === 'dessus' ? '' : s === 'pyr' ? " (on se place en face d'un côté de sa base)" : s === 'prisme' ? " (on se place en face d'une de ses faces rectangulaires)" : s === 'boule' ? ', dans une direction quelconque' : '';
+      const precis = vu === 'dessus' ? '' : s === 'pyr' ? " (on se place en face d'un côté de sa base)" : s === 'couche' ? " (on se place en face d'une de ses bases)" : s === 'prisme' ? " (on se place en face d'une de ses faces rectangulaires)" : s === 'boule' ? ' dans une direction quelconque' : '';
       return this._h3b_mk({
-        title: "Vue d'un solide", type: 'mcq',
+        title: "Vue d'un solide", type: 'mcq', fautes: faux.filter(Array.isArray).map(([a, m]) => ({ a, m })),
         statement: `On regarde ${vuTxt}${solides[s]}${precis}.\n**Quelle figure voit-on ?**`,
         options: [good, ...wrong],
         hint1: 'Imagine que tu dessines le contour du solide sur une vitre placée bien en face de lui.',
@@ -2852,15 +2985,17 @@
           _v: { k: 'G5.patronConeAng', r, g }
         });
       }
-      const [r, h, g] = this.randChoice([[3, 4, 5], [6, 8, 10], [9, 12, 15], [4, 3, 5], [8, 6, 10], [12, 9, 15], [5, 12, 13], [12, 5, 13], [8, 15, 17], [15, 8, 17]]);
+      const [x, y, z] = this.randChoice([[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25], [20, 21, 29], [12, 35, 37], [9, 40, 41]]), tailles = [0.5, 1, 1.5, 2, 3, 4, 5].filter((c) => c * z >= 5 && c * z <= 41), c = this.randChoice(tailles);
+      const [r, h] = (Math.random() < 0.5 ? [x, y] : [y, x]).map((u) => u * c), g = z * c;
       const a = 360 * r / g; const entier = Number.isInteger(a); const aR = Math.round(a);
+      const quoi = r >= 3 && r <= 12 && h > r ? this.randChoice(['Un cône de révolution', 'Un chapeau en carton, en forme de cône de révolution,', 'Un cornet en papier, en forme de cône de révolution,']) : 'Un cône de révolution';
       return this._h3b_mk({
         title: "Patron d'un cône : génératrice et angle du secteur",
-        statement: `Un cône de révolution a pour rayon de base $${r}\\text{ cm}$ et pour hauteur $${h}\\text{ cm}$. On construit son patron.\n**Quelle est la mesure de l'angle du secteur de disque${entier ? ', en degrés' : ', arrondie au degré'} ?**`,
+        statement: `${quoi} a pour rayon de base $${f(r)}\\text{ cm}$ et pour hauteur $${f(h)}\\text{ cm}$. On construit son patron.\n**Quelle est la mesure de l'angle du secteur de disque${entier ? ', en degrés' : ', arrondie au degré'} ?**`,
         answer: String(aR),
         hint1: "Calcule d'abord la génératrice avec le théorème de Pythagore, puis compare le rayon de la base à la génératrice.",
-        hint2: `La génératrice $g$ vérifie $g^2 = ${r}^2 + ${h}^2$. L'angle du secteur vaut ensuite $\\dfrac{r}{g} \\times 360^\\circ$, où $r$ est le rayon de la base.`,
-        solution: `Dans le triangle rectangle formé par la hauteur, le rayon et la génératrice, d'après le théorème de Pythagore : $g^2 = ${r}^2 + ${h}^2 = ${r * r + h * h}$, donc $g = ${g}\\text{ cm}$.\nL'arc du secteur a pour longueur le périmètre de la base : il représente la fraction $\\dfrac{2\\pi \\times ${r}}{2\\pi \\times ${g}} = \\dfrac{${r}}{${g}}$ du cercle de rayon $${g}$.\n$$\\dfrac{${r}}{${g}} \\times 360^\\circ ${entier ? '=' : '\\approx'} ${aR}^\\circ$$\nL'angle du secteur mesure ${entier ? '' : 'environ '}$${aR}^\\circ$.`,
+        hint2: `La génératrice $g$ vérifie $g^2 = ${f(r)}^2 + ${f(h)}^2$. L'angle du secteur vaut ensuite $\\dfrac{r}{g} \\times 360^\\circ$, où $r$ est le rayon de la base.`,
+        solution: `Dans le triangle rectangle formé par la hauteur, le rayon et la génératrice, d'après le théorème de Pythagore : $g^2 = ${f(r)}^2 + ${f(h)}^2 = ${f(r * r + h * h)}$, donc $g = ${f(g)}\\text{ cm}$.\nL'arc du secteur a pour longueur le périmètre de la base : il représente la fraction $\\dfrac{2\\pi \\times ${f(r)}}{2\\pi \\times ${f(g)}} = \\dfrac{${f(r)}}{${f(g)}}$ du cercle de rayon $${f(g)}$.\n$$\\dfrac{${f(r)}}{${f(g)}} \\times 360^\\circ ${entier ? '=' : '\\approx'} ${aR}^\\circ$$\nL'angle du secteur mesure ${entier ? '' : 'environ '}$${aR}^\\circ$.`,
         _v: { k: 'G5.patronConeAng', r, h }
       });
     };
@@ -3836,6 +3971,15 @@
     return list[list.length - 1][0]();
   },
 
+  _h3b_fautes(juste, liste) {
+    // Erreurs prévues [réponse fausse, message] : ni la bonne réponse, ni deux messages pour un même nombre, ni une valeur à plus de quatre décimales
+    const val = (x) => { const [n, d] = String(x).replace(',', '.').split('/'); return d ? n / d : +n; }, vus = [val(juste)];
+    return liste.filter(([x]) => {
+      const v = val(x);
+      if (!(v >= 0) || !Number.isFinite(v) || Math.abs(v * 1e4 - Math.round(v * 1e4)) > 1e-6 && typeof x === 'number' || vus.some((y) => Math.abs(y - v) < 1e-6)) return false;
+      vus.push(v); return true;
+    }).map(([x, m]) => ({ a: typeof x === 'number' ? this.formatDecimal(x, { text: true }) : x, m }));
+  },
   _h3b_num(x, d = 2) {
     // Réponse à saisir : nombre arrondi (point décimal accepté par le correcteur)
     return String(+(+x).toFixed(d));
@@ -4574,7 +4718,7 @@
     } else if (t === 2) {
       const vtype = this.randChoice(['cos60', 'sin30', 'tan45', 'cos60_hyp']);
       if (vtype === 'cos60') {
-        const hyp = this.randInt(4, 12) * 2;
+        const hyp = this.randInt(4, 32) * 2;
         const adj = hyp / 2;
         const figSvg = this.renderTrigFigure({
           vertices: ['A', 'B', 'C'],
@@ -4595,48 +4739,72 @@
           solution: `Dans le triangle $ABC$ rectangle en $A$ :\n$$\\cos(\\widehat{B}) = \\frac{AB}{BC} \\implies AB = BC \\times \\cos(60^\\circ) = ${hyp} \\times 0{,}5 = ${adj}\\text{ cm}$$`
         };
       } else if (vtype === 'sin30') {
-        const hyp = this.randInt(4, 12) * 2;
-        const opp = hyp / 2;
-        const figSvg = this.renderTrigFigure({
-          vertices: ['A', 'B', 'C'],
-          rightVertex: 'A',
-          angleVertex: 'B',
-          angleVal: '30°',
-          lengths: { 'BC': `${hyp} cm`, 'AC': '?' },
-          highlightUnknown: 'AC'
+        const f = (x) => this.formatDecimal(x), base = { chapterId: 'G2', tier: 2, title: "Calcul du côté opposé avec le sinus", type: 'exact' };
+        const RAPPEL = '\n*(On rappelle que $\\sin(30^\\circ) = 0{,}5$)*\n\n';
+        if (Math.random() < 0.45) {
+          const [A, B, C] = this.randChoice([['A', 'B', 'C'], ['R', 'S', 'T'], ['K', 'L', 'M'], ['E', 'F', 'G']]), hyp = this.randInt(5, 40), opp = hyp / 2;
+          const figSvg = this.renderTrigFigure({ vertices: [A, B, C], rightVertex: A, angleVertex: B, angleVal: '30°', lengths: { [B + C]: `${hyp} cm`, [A + C]: '?' }, highlightUnknown: A + C });
+          return Object.assign(base, {
+            statement: `${figSvg}Soit $${A}${B}${C}$ un triangle rectangle en $${A}$ tel que $\\widehat{${B}} = 30^\\circ$ et l'hypoténuse $${B}${C} = ${hyp}\\text{ cm}$.${RAPPEL}**Calculer la longueur du côté opposé $${A}${C}$ en cm.**`,
+            answer: String(opp),
+            hint1: `Le sinus est le quotient « opposé sur hypoténuse » : $\\sin(\\widehat{${B}}) = \\frac{${A}${C}}{${B}${C}}$. Remplace ce que tu connais.`,
+            solution: `Dans le triangle $${A}${B}${C}$ rectangle en $${A}$ :\n$$\\sin(\\widehat{${B}}) = \\frac{${A}${C}}{${B}${C}}$$\nDonc $${A}${C} = ${B}${C} \\times \\sin(30^\\circ) = ${hyp} \\times 0{,}5 = ${f(opp)}$. Le côté $[${A}${C}]$ mesure $${f(opp)}\\text{ cm}$.`,
+            fautes: this._h3b_fautes(opp, [[2 * hyp, 'Tu as divisé par $0{,}5$. Or l\'hypoténuse est le plus long côté : aucun autre côté ne peut la dépasser.'], [hyp, 'C\'est la longueur de l\'hypoténuse. On cherche un autre côté, plus court.']])
+          });
+        }
+        // [situation, question, plus petite et plus grande longueur, pas, hauteur du départ]
+        const [texte, question, lo, hi, pas, bas] = this.randChoice([
+          [(l) => `Un tapis roulant de carrière, rectiligne, mesure $${l}\\text{ m}$ de long. Il part du sol et fait un angle de $30^\\circ$ avec le sol horizontal.`, 'À quelle hauteur, en m, arrivent les graviers en haut du tapis ?', 9, 31, 1, 0],
+          [(l) => `La planche d'un tremplin mesure $${l}\\text{ m}$ de long. Elle part du sol et fait un angle de $30^\\circ$ avec le sol horizontal.`, 'À quelle hauteur, en m, se trouve le haut de la planche ?', 2, 9, 1, 0],
+          [(l) => `Un skieur descend tout droit une pente de $${l}\\text{ m}$ de long, inclinée de $30^\\circ$ par rapport à l'horizontale.`, 'De quelle hauteur, en m, est-il descendu ?', 60, 300, 10, 0],
+          [(l) => `La flèche d'une grue mesure $${l}\\text{ m}$ de long. Elle est fixée à $2\\text{ m}$ du sol et fait un angle de $30^\\circ$ avec l'horizontale.`, 'À quelle hauteur au-dessus du sol, en m, se trouve le bout de la flèche ?', 15, 40, 1, 2],
+          [(l) => `Une échelle de pompiers, longue de $${l}\\text{ m}$, est fixée sur le toit d'un camion, à $3\\text{ m}$ du sol. Elle fait un angle de $30^\\circ$ avec l'horizontale.`, 'À quelle hauteur au-dessus du sol, en m, se trouve le haut de l\'échelle ?', 12, 30, 1, 3]
+        ]);
+        const L = pas * this.randInt(lo / pas, hi / pas), h = L / 2, r = h + bas;
+        return Object.assign(base, {
+          statement: `${texte(L)}${RAPPEL}**${question}**`, answer: String(r),
+          hint1: 'Fais un schéma avec un triangle rectangle. La longueur en pente est l\'hypoténuse, la différence de hauteur est le côté opposé à l\'angle de $30^\\circ$.',
+          solution: `La longueur en pente est l'hypoténuse d'un triangle rectangle. La différence de hauteur $h$ est le côté opposé à l'angle de $30^\\circ$ :\n$$\\sin(30^\\circ) = \\frac{h}{${L}}$$\nDonc $h = ${L} \\times 0{,}5 = ${f(h)}$ : la différence de hauteur est de $${f(h)}\\text{ m}$.${bas ? `\nLe départ est déjà à $${bas}\\text{ m}$ du sol : $${f(h)} + ${bas} = ${f(r)}$. La hauteur cherchée est $${f(r)}\\text{ m}$.` : ''}`,
+          fautes: this._h3b_fautes(r, [[h, 'C\'est seulement la différence de hauteur le long de la pente. À quelle hauteur le départ se trouve-t-il ?'], [L, 'C\'est la longueur en pente, l\'hypoténuse. La hauteur est un autre côté du triangle.'], [2 * L + bas, 'As-tu divisé par $0{,}5$ ? La différence de hauteur ne peut pas dépasser la longueur en pente, qui est l\'hypoténuse.'], [2 * L, 'As-tu divisé par $0{,}5$ ? La différence de hauteur ne peut pas dépasser la longueur en pente, qui est l\'hypoténuse.'], [(L + bas) / 2, 'As-tu ajouté la hauteur du départ trop tôt ? Seule la longueur en pente est l\'hypoténuse du triangle.']])
         });
-        return {
-          chapterId: 'G2',
-          tier: 2,
-          title: "Calcul du côté opposé avec le sinus",
-          statement: `${figSvg}Soit $ABC$ un triangle rectangle en $A$ tel que $\\widehat{B} = 30^\\circ$ et l'hypoténuse $BC = ${hyp}\\text{ cm}$.\n*(On rappelle que $\\sin(30^\\circ) = 0{,}5$)*\n\n**Calculer la longueur du côté opposé $AC$ en cm.**`,
-          type: 'exact',
-          answer: String(opp),
-          hint1: `$\\sin(\\widehat{B}) = \\frac{AC}{BC} \\implies AC = BC \\times \\sin(30^\\circ)$.`,
-          solution: `Dans le triangle $ABC$ rectangle en $A$ :\n$$\\sin(\\widehat{B}) = \\frac{AC}{BC} \\implies AC = BC \\times \\sin(30^\\circ) = ${hyp} \\times 0{,}5 = ${opp}\\text{ cm}$$`
-        };
       } else if (vtype === 'tan45') {
-        const side = this.randInt(4, 15);
-        const figSvg = this.renderTrigFigure({
-          vertices: ['A', 'B', 'C'],
-          rightVertex: 'A',
-          angleVertex: 'B',
-          angleVal: '45°',
-          lengths: { 'AB': `${side} cm`, 'AC': '?' },
-          highlightUnknown: 'AC'
+        const f = (x) => this.formatDecimal(x), base = { chapterId: 'G2', tier: 2, title: "Calcul avec la tangente d'un angle de 45°", type: 'exact' };
+        const RAPPEL = '\n*(On rappelle que $\\tan(45^\\circ) = 1$)*\n\n', cas = this.randChoice(['cote', 'aire', 'yeux', 'yeux', 'ombre', 'ombre']);
+        if (cas === 'cote' || cas === 'aire') {
+          const [A, B, C] = this.randChoice([['A', 'B', 'C'], ['R', 'S', 'T'], ['K', 'L', 'M'], ['E', 'F', 'G']]), side = cas === 'aire' ? this.randInt(3, 14, [4]) : this.randInt(7, 40) / 2;
+          const figSvg = this.renderTrigFigure({ vertices: [A, B, C], rightVertex: A, angleVertex: B, angleVal: '45°', lengths: { [A + B]: `${this.formatDecimal(side, { text: true })} cm`, [A + C]: cas === 'aire' ? '' : '?' } });
+          const debut = `${figSvg}Dans un triangle $${A}${B}${C}$ rectangle en $${A}$, $\\widehat{${B}} = 45^\\circ$ et le côté adjacent $${A}${B} = ${f(side)}\\text{ cm}$.${RAPPEL}`;
+          const calcul = `$$\\tan(45^\\circ) = \\frac{${A}${C}}{${A}${B}} = 1$$\nDonc $${A}${C} = ${A}${B} = ${f(side)}\\text{ cm}$ : le triangle est isocèle.`, TAN = 'Cette tangente ne vaut ni $0{,}5$, ni $2$. Relis le rappel de l\'énoncé, puis écris « opposé sur adjacent ».';
+          if (cas === 'cote') return Object.assign(base, {
+            statement: `${debut}**Calculer la longueur du côté opposé $${A}${C}$ en cm.**`, answer: String(side), hint1: `La tangente est le quotient « opposé sur adjacent » : $\\tan(\\widehat{${B}}) = \\frac{${A}${C}}{${A}${B}}$. Remplace la tangente par sa valeur.`, solution: calcul,
+            fautes: this._h3b_fautes(side, [[side / 2, TAN], [side * 2, TAN]])
+          });
+          return Object.assign(base, {
+            statement: `${debut}**Calculer l'aire du triangle $${A}${B}${C}$, en $\\text{cm}^2$.**`, answer: String(side * side / 2),
+            hint1: `Il manque la longueur $${A}${C}$ : écris $\\tan(\\widehat{${B}}) = \\frac{${A}${C}}{${A}${B}}$ pour la trouver.`,
+            solution: `${calcul}\nLes côtés $[${A}${B}]$ et $[${A}${C}]$ sont perpendiculaires. L'aire vaut $${side} \\times ${side} \\div 2 = ${f(side * side / 2)}$, en $\\text{cm}^2$.`,
+            fautes: this._h3b_fautes(side * side / 2, [[side * side, 'C\'est l\'aire d\'un carré. Le triangle n\'en occupe qu\'une partie.'], [side, `C'est la longueur de $[${A}${B}]$. On demande une aire.`], [2 * side, 'As-tu additionné les deux côtés de l\'angle droit ? On demande une aire.'], [side / 2, 'Une aire se calcule avec deux longueurs : la base et la hauteur.']])
+          });
+        }
+        if (cas === 'yeux') {
+          const qui = this.randChoice(['Lina', 'Hugo', 'Inès', 'Malo', 'Awa']), e = this.randChoice([1.4, 1.5, 1.6, 1.7]), [objet, un, lo, hi] = this.randChoice([['cet arbre', 'un arbre vertical', 6, 25], ['cette tour', 'une tour verticale', 15, 60], ['ce lampadaire', 'un lampadaire vertical', 4, 10], ['ce phare', 'un phare vertical', 15, 45]]), d = this.randInt(lo, hi), h = +(d + e).toFixed(1);
+          return Object.assign(base, {
+            statement: `${qui} se tient à $${d}\\text{ m}$ du pied d'${un}. Ses yeux sont à $${f(e)}\\text{ m}$ du sol. Le sommet se voit sous un angle de $45^\\circ$ au-dessus de l'horizontale.${RAPPEL}**Quelle est la hauteur de ${objet}, en m ?**`, answer: String(h),
+            hint1: 'Fais un schéma. Le triangle rectangle part des yeux, pas du sol : son côté horizontal est la distance donnée.',
+            solution: `Dans le triangle rectangle qui part des yeux, le côté adjacent à l'angle mesure $${d}\\text{ m}$. Le côté opposé $x$ vérifie :\n$$\\tan(45^\\circ) = \\frac{x}{${d}} = 1$$\nDonc $x = ${d}$. Il reste à ajouter la hauteur des yeux : $${d} + ${f(e)} = ${f(h)}$. La hauteur est $${f(h)}\\text{ m}$.`,
+            fautes: this._h3b_fautes(h, [[d, 'C\'est la hauteur au-dessus des yeux. Le triangle ne part pas du sol.'], [+(d - e).toFixed(1), 'As-tu retiré la hauteur des yeux ? Place les yeux, le sol et le sommet sur un schéma.'], [+(d / 2 + e).toFixed(2), 'La tangente ne vaut pas $0{,}5$. Relis le rappel de l\'énoncé.'], [+(2 * d + e).toFixed(1), 'La tangente ne vaut pas $2$. Relis le rappel de l\'énoncé.']])
+          });
+        }
+        const h = this.randInt(6, 20), s = this.randInt(Math.ceil(0.45 * h), h - 1, h % 2 ? [] : [h / 2]), // à midi, en France, le Soleil reste sous 66° : une ombre n'est jamais très courte
+          [objet, du] = this.randChoice([['un poteau vertical', 'du poteau'], ['un mât vertical', 'du mât'], ['un arbre vertical', 'de l\'arbre']]);
+        return Object.assign(base, {
+          statement: `Sur un sol horizontal, l'ombre d'${objet} de $${h}\\text{ m}$ de haut mesure $${s}\\text{ m}$ à midi. Plus tard, les rayons du Soleil font un angle de $45^\\circ$ avec le sol.${RAPPEL}**De combien de mètres l'ombre ${du} s'est-elle allongée ?**`, answer: String(h - s),
+          hint1: 'Fais un schéma au moment où l\'angle mesure $45^\\circ$ : la hauteur est le côté opposé, l\'ombre est le côté adjacent.',
+          solution: `La hauteur est le côté opposé à l'angle, l'ombre $x$ est le côté adjacent :\n$$\\tan(45^\\circ) = \\frac{${h}}{x} = 1$$\nDonc la nouvelle ombre mesure $${h}\\text{ m}$. Et $${h} - ${s} = ${h - s}$ : l'ombre s'est allongée de $${h - s}\\text{ m}$.`,
+          fautes: this._h3b_fautes(h - s, [[h, 'C\'est la nouvelle longueur de l\'ombre. On demande de combien elle s\'est allongée.'], [s, 'C\'est la longueur de l\'ombre à midi. Compare-la à la nouvelle longueur.'], [h + s, 'As-tu additionné les deux longueurs ? On demande ce que l\'ombre a gagné.']])
         });
-        return {
-          chapterId: 'G2',
-          tier: 2,
-          title: "Calcul avec la tangente d'un angle de 45°",
-          statement: `${figSvg}Dans un triangle $ABC$ rectangle en $A$, $\\widehat{B} = 45^\\circ$ et le côté adjacent $AB = ${side}\\text{ cm}$.\n*(On rappelle que $\\tan(45^\\circ) = 1$)*\n\n**Calculer la longueur du côté opposé $AC$ en cm.**`,
-          type: 'exact',
-          answer: String(side),
-          hint1: `$\\tan(45^\\circ) = \\frac{AC}{AB} = 1 \\implies AC = AB$.`,
-          solution: `$$\\tan(45^\\circ) = \\frac{AC}{AB} \\implies AC = AB \\times 1 = ${side}\\text{ cm}$$`
-        };
       } else {
-        const adj = this.randInt(3, 10);
+        const adj = this.randInt(3, 32);
         const hyp = adj * 2;
         const figSvg = this.renderTrigFigure({
           vertices: ['A', 'B', 'C'],
@@ -4884,11 +5052,11 @@
 
   /**
    * 4e — aiguillage commun : tire soit une famille « historique » (_h4_base4XX), soit une nouvelle famille
-   * (_h4_fams4XX), avec un poids par palier (_h4_cfg), puis complète indices, corrections et typographie (_h4_finish).
+   * (_h4_fams4XX), avec un poids par palier (_h4_cfg4XX), puis complète indices, corrections et typographie (_h4_finish).
    */
   _h4_run(ch, tier, mastery) {
     const t = this.resolveTier(tier);
-    const cfg = this._h4_cfg()[ch] || {};
+    const cfg = this['_h4_cfg' + ch]();
     const fams = this['_h4_fams' + ch](t) || [];
     const wBase = cfg.bw && cfg.bw[t - 1] !== undefined ? cfg.bw[t - 1] : 2;
     let q = null;
@@ -5098,331 +5266,338 @@
   },
 
   /** Réglages par chapitre de 4e : poids des familles historiques par palier (bw), titres écartés (skip), indices/méthodes complétés (patch). */
-  _h4_cfg() {
-    if (this._h4_cfgCache) return this._h4_cfgCache;
-    const C = {};
-    {
-      const VAR = 'Une variable contient une valeur ; « mettre [V] à … » remplace cette valeur, « ajouter … à [V] » l\'augmente. Les instructions s\'exécutent dans l\'ordre, de haut en bas.';
-      const SI = 'Instruction « si … alors … sinon … » : si la condition est vraie, seul le bloc « alors » est exécuté ; sinon, seul le bloc « sinon ».';
-      C['4A1'] = {
-        bw: [2, 2, 2, 2],
-        h2: VAR,
-        patch: [
-          [/Programme de calcul Scratch avec variables/, { h1: 'Suis les instructions dans l\'ordre en notant la valeur des variables après chaque ligne.', h2: `${VAR} Ici, la multiplication est faite avant l'ajout car elle est écrite avant dans le script.` }],
-          [/Affectation d'une variable/, { h1: 'La variable a une valeur de départ, puis l\'instruction « ajouter » modifie cette valeur.', h2: VAR }],
-          [/Test conditionnel Si/, { h1: 'Compare la valeur de la variable au nombre de la condition : la condition est-elle vraie ou fausse ?', h2: SI }],
-          [/nombre relatif/, { h1: 'Exécute les deux instructions dans l\'ordre, en commençant par la multiplication. Regarde bien le signe du nombre choisi.', h2: `${VAR} Règle des signes : le produit de deux nombres de signes contraires est négatif.` }],
-          [/Retrouver le nombre de départ/, { h1: 'Remonte le script en partant du résultat : chaque instruction est remplacée par l\'opération inverse, dans l\'ordre inverse.', h2: 'L\'opération inverse de « multiplier par $k$ » est « diviser par $k$ » ; celle de « ajouter $a$ » est « soustraire $a$ ».' }],
-          [/variable et condition/, { h1: 'Teste la condition avec la valeur donnée, puis effectue uniquement le calcul de la branche correspondante.', h2: SI }],
-          [/mise au carré/, { h1: 'Exécute les instructions dans l\'ordre : la mise au carré porte sur la nouvelle valeur de x.', h2: `${VAR} Mettre au carré : $x \\times x$.` }],
-          [/Boucle répéter jusqu'à/, { h1: 'Note la valeur du compteur après chaque tour et arrête-toi dès que la condition devient vraie.', h2: 'Boucle « répéter jusqu\'à ce que condition » : la condition est testée avant chaque tour ; dès qu\'elle est vraie, la boucle s\'arrête.' }]
-        ]
-      };
-    }
-    {
-      const MOY = 'Moyenne d\'une série : $\\bar{x} = \\frac{\\text{somme des valeurs}}{\\text{effectif total}}$.';
-      const POND = 'Moyenne pondérée : $\\bar{x} = \\frac{\\text{somme des (valeur} \\times \\text{coefficient ou effectif)}}{\\text{somme des coefficients ou des effectifs}}$.';
-      C['4D1'] = {
-        bw: [1.5, 1.5, 0, 0],
-        h2: MOY,
-        patch: [
-          [/Calcul de la moyenne d'une série/, { h1: 'Additionne toutes les valeurs de la série, puis divise par le nombre de valeurs.', h2: MOY }],
-          [/Moyenne de \d+ notes/, { h1: 'Compte les notes, fais leur somme, puis partage cette somme équitablement entre les notes.', h2: MOY }],
-          [/Note manquante/, { h1: 'Calcule le total des points nécessaire pour atteindre la moyenne visée sur toutes les notes, puis retire les points déjà obtenus.', h2: `${MOY} Donc somme des valeurs = moyenne $\\times$ effectif.` }],
-          [/pondérée par les effectifs/, { h1: 'Chaque note compte autant de fois que d\'élèves l\'ont obtenue : multiplie chaque note par son effectif, additionne, puis divise par l\'effectif total.', h2: POND }],
-          [/coefficients d'évaluation/, { h1: 'Multiplie chaque note par son coefficient, additionne, puis divise par la somme des coefficients.', h2: POND }]
-        ]
-      };
-    }
-    {
-      const CONTR = 'Événement contraire : $P(\\text{non } A) = 1 - P(A)$. La somme des probabilités de toutes les issues d\'une expérience vaut 1.';
-      const EQUI = 'Situation d\'équiprobabilité : $P = \\frac{\\text{nombre d\'issues favorables}}{\\text{nombre total d\'issues}}$.';
-      const ARBRE = 'Sur un arbre, on multiplie les probabilités le long d\'un chemin, et on additionne les probabilités des chemins qui réalisent l\'événement.';
-      C['4D2'] = {
-        bw: [2.5, 2.5, 0.5, 0.5],
-        h2: CONTR,
-        patch: [
-          [/Calcul de l'événement contraire/, { h1: 'L\'événement et son contraire se partagent toutes les issues : leurs probabilités se complètent jusqu\'à 1.', h2: CONTR }],
-          [/contraire sous forme de fraction/, { h1: 'Écris 1 sous la forme d\'une fraction de même dénominateur, puis soustrais.', h2: `${CONTR} Et $1 = \\frac{n}{n}$.` }],
-          [/Somme des probabilités/, { h1: 'Pense à un exemple simple (une pièce : pile ou face). Que vaut la somme des deux probabilités ?', h2: 'Une probabilité est comprise entre 0 et 1. L\'événement certain (« obtenir l\'une des issues possibles ») a pour probabilité 1.' }],
-          [/Tirage sans succès/, { h1: 'Compte les billets perdants, ou utilise l\'événement contraire de « gagner ».', h2: `${CONTR} ${EQUI}` }],
-          [/ne pas tirer une couleur/, { h1: 'Compte toutes les boules qui ne sont pas de la couleur citée, ou calcule la probabilité de cette couleur puis passe au contraire.', h2: `${CONTR} ${EQUI}` }],
-          [/Ne pas obtenir un résultat donné/, { h1: 'Commence par la probabilité d\'obtenir ce résultat, puis utilise l\'événement contraire.', h2: `${CONTR} ${EQUI}` }],
-          [/Deux lancers de pièces/, { h1: 'Dessine l\'arbre des deux lancers : combien y a-t-il de chemins, et lesquels conviennent ?', h2: `${ARBRE} Chaque chemin a ici la même probabilité.` }],
-          [/deux épreuves successives/, { h1: 'Fais un arbre : première épreuve la pièce, deuxième épreuve le dé. Cherche la probabilité de chaque branche du chemin demandé.', h2: ARBRE }],
-          [/tirage successif avec remise/i, { h1: 'Avec remise, la composition de l\'urne est la même aux deux tirages : la probabilité sur chaque branche du chemin est identique.', h2: ARBRE }],
-          [/couleurs distinctes avec remise/, { h1: 'Deux chemins de l\'arbre donnent deux couleurs différentes (l\'ordre compte) : calcule chacun puis additionne.', h2: ARBRE }]
-        ]
-      };
-    }
-    {
-      const TH = '**Théorème de Pythagore** : si un triangle est rectangle, alors le carré de la longueur de l\'hypoténuse est égal à la somme des carrés des longueurs des deux autres côtés.';
-      const REC = '**Réciproque** : si le carré du plus grand côté est égal à la somme des carrés des deux autres côtés, alors le triangle est rectangle (l\'angle droit est opposé au plus grand côté).';
-      const CONTRAP = `${REC} **Pour aller plus loin** (contraposée) : s'il n'y a pas égalité, le triangle n'est pas rectangle.`;
-      const HYP = 'Dans un triangle rectangle, l\'hypoténuse est le côté opposé à l\'angle droit ; c\'est le plus long des trois côtés.';
-      C['4G1'] = {
-        bw: [2, 1, 2, 2],
-        h2: TH,
-        patch: [
-          [/Égalité de Pythagore/, { h1: 'Commence par repérer l\'angle droit sur la figure : le côté qui lui fait face joue un rôle particulier dans l\'égalité.', h2: `${HYP} ${TH}` }],
-          [/Identifier l'hypoténuse/, { h1: 'Place ton doigt sur le sommet de l\'angle droit : l\'hypoténuse est le seul côté qui ne passe pas par ce sommet.', h2: HYP }],
-          [/Sommet de l'angle droit/, { h1: 'Dans l\'égalité, un côté est seul dans un membre : c\'est l\'hypoténuse. Cherche ensuite le sommet commun aux deux autres côtés.', h2: `${TH} L'angle droit est le sommet opposé à l'hypoténuse.` }],
-          [/Calcul de l'hypoténuse/, { h1: 'Écris l\'égalité de Pythagore en commençant par l\'hypoténuse, remplace les longueurs connues, puis termine par une racine carrée.', h2: TH }],
-          [/Calcul d'un côté de l'angle droit/, { h1: 'L\'inconnue est un côté de l\'angle droit : après avoir écrit l\'égalité de Pythagore, isole son carré par une soustraction.', h2: `${TH} Si $a^2 = c^2 - b^2$ avec $a > 0$, alors $a = \\sqrt{c^2 - b^2}$.` }],
-          [/Réciproque du théorème/, { h1: 'Repère le plus long côté, calcule séparément son carré et la somme des carrés des deux autres côtés, puis compare.', h2: REC }],
-          [/contraposée du théorème/i, { h1: 'Calcule d\'une part le carré du plus long côté, d\'autre part la somme des carrés des deux autres côtés : les deux résultats sont-ils égaux ?', h2: CONTRAP }],
-          [/Hauteur atteinte par une échelle/, { h1: 'Le mur et le sol sont perpendiculaires : l\'échelle est l\'hypoténuse du triangle rectangle et la hauteur cherchée est un côté de l\'angle droit.', h2: `${TH} Pour un côté de l'angle droit, on soustrait : $h^2 = L^2 - d^2$.` }],
-          [/Longueur de l'échelle/, { h1: 'Le mur et le sol sont perpendiculaires : l\'échelle est l\'hypoténuse du triangle rectangle formé avec le mur et le sol.', h2: `${TH} Ici $L^2 = d^2 + h^2$.` }]
-        ]
-      };
-    }
-    {
-      const CERC = '**Propriété** : si un triangle est rectangle, alors le centre de son cercle circonscrit est le milieu de l\'hypoténuse ; l\'hypoténuse est un diamètre et le rayon en est la moitié.';
-      const MED = '**Propriété** : dans un triangle rectangle, la médiane issue du sommet de l\'angle droit mesure la moitié de l\'hypoténuse. **Réciproque** : si, dans un triangle, la médiane issue d\'un sommet mesure la moitié du côté opposé, alors le triangle est rectangle en ce sommet.';
-      const MIL = '**Théorème de la droite des milieux** : dans un triangle, le segment qui joint les milieux de deux côtés est parallèle au troisième côté et mesure la moitié de sa longueur.';
-      const INSC = '**Propriété** : si un triangle est inscrit dans un cercle et a pour côté un diamètre de ce cercle, alors il est rectangle et le diamètre est son hypoténuse.';
-      C['4G2'] = {
-        bw: [3, 3, 2, 2],
-        h2: CERC,
-        patch: [
-          [/Rayon du cercle circonscrit/, { h1: 'Quel segment du triangle rectangle est un diamètre du cercle circonscrit ? Le rayon s\'en déduit.', h2: CERC }],
-          [/hypoténuse via le cercle/, { h1: 'L\'hypoténuse est un diamètre du cercle circonscrit : compare un diamètre et un rayon.', h2: CERC }],
-          [/Position du centre/, { h1: 'Le centre d\'un cercle est le milieu de chacun de ses diamètres. Quel côté du triangle rectangle est un diamètre ?', h2: 'Propriété : l\'hypoténuse d\'un triangle rectangle est un diamètre de son cercle circonscrit.' }],
-          [/Médiane issue de l'angle droit/, { h1: 'La médiane cherchée relie le sommet de l\'angle droit au milieu de l\'hypoténuse : ce milieu est aussi le centre du cercle circonscrit.', h2: MED }],
-          [/Réciproque de la médiane/, { h1: 'Compare la longueur de la médiane avec celle du côté opposé au sommet d\'où elle part.', h2: MED }],
-          [/Distance du centre/, { h1: 'Le point $O$ est le centre du cercle circonscrit : il est à la même distance des trois sommets.', h2: CERC }],
-          [/Théorème de la droite des milieux/, { h1: '$[IJ]$ relie les milieux de deux côtés : il est associé au troisième côté du triangle.', h2: MIL }],
-          [/troisième côté via les milieux/, { h1: 'On connaît le segment qui joint deux milieux ; le troisième côté est dans le rapport inverse.', h2: MIL }],
-          [/Périmètre et droite des milieux/, { h1: 'Applique le théorème de la droite des milieux à chacun des trois côtés du petit triangle, puis additionne.', h2: MIL }],
-          [/demi-cercle/, { h1: 'Repère le côté qui est un diamètre du cercle : l\'angle droit est au sommet qui n\'appartient pas à ce côté.', h2: INSC }],
-          [/Angles d'un triangle inscrit/, { h1: 'Commence par démontrer que le triangle est rectangle, puis utilise la somme des angles d\'un triangle.', h2: `${INSC} Dans un triangle rectangle, les deux angles aigus sont complémentaires (leur somme vaut $90^\\circ$).` }]
-        ]
-      };
-    }
-    {
-      const CONS = '**Propriété** : une translation conserve les longueurs, les angles, les aires, le parallélisme et les milieux : l\'image d\'une figure est une figure superposable.';
-      const DEF = 'Une translation fait glisser tous les points dans la même direction, dans le même sens et de la même longueur. Dans un repère, elle ajoute à chaque point le même décalage en abscisse et le même décalage en ordonnée.';
-      C['4G3'] = {
-        bw: [1, 2, 1, 0.6],
-        h2: CONS,
-        patch: [
-          [/Conservation de la distance/, { h1: 'Une lettre et la même lettre avec un prime désignent un point et son image : repère le côté de départ qui correspond au côté demandé.', h2: CONS }],
-          [/Conservation des angles/, { h1: 'Une lettre et la même lettre avec un prime désignent un point et son image : repère l\'angle de départ qui correspond à l\'angle demandé.', h2: CONS }],
-          [/Conservation de l'aire/, { h1: 'L\'image d\'une figure par translation est superposable à la figure de départ : calcule l\'aire du rectangle de départ.', h2: CONS }],
-          [/Image d'un point par une translation \(repère\)/, { h1: 'Calcule le décalage en abscisse et en ordonnée pour passer du premier point au deuxième, puis applique ce même décalage au troisième point.', h2: DEF }],
-          [/Nature du quadrilatère/, { h1: 'Les segments joignant chaque point à son image sont parallèles, de même longueur et de même sens.', h2: '**Propriété** : si une translation transforme un premier point en un deuxième, et un troisième point en un quatrième, alors ces quatre points (pris dans l\'ordre point, image, image, point) forment un parallélogramme.' }],
-          [/Image d'une droite/, { h1: 'Une translation fait glisser tous les points dans la même direction : la direction de la droite change-t-elle ?', h2: CONS }],
-          [/Glissement d'une translation/, { h1: 'Une translation fait glisser une figure sans la tourner ni la déformer : compare le déplacement de chaque point.', h2: 'Tous les points d\'une figure subissent exactement le même déplacement que celui qui mène un point à son image.' }],
-          [/Image d'un cercle et parallélogramme/, { h1: 'Les points $O$ et $M$ ont glissé de la même façon : quelle est la nature du quadrilatère $OO\'M\'M$ ?', h2: 'C\'est un parallélogramme : un de ses côtés a la longueur du glissement et un autre est un rayon du cercle.' }],
-          [/Image du milieu/, { h1: 'Les points $A$ et $I$ ont glissé de la même façon : quelle est la nature du quadrilatère $AII\'A\'$ ?', h2: 'C\'est un parallélogramme : un de ses côtés est la moitié du segment $[AB]$ et un autre a la longueur du glissement.' }],
-          [/Périmètre d'un parallélogramme formé/, { h1: 'Deux sommets du triangle ont glissé de la même façon : quelle est la nature du quadrilatère dont on cherche le périmètre ?', h2: 'C\'est un parallélogramme : un de ses côtés est un côté du triangle et un autre a la longueur du glissement.' }],
-          [/Coordonnées et translation/, { h1: 'Ajoute le décalage horizontal à l\'abscisse et le décalage vertical à l\'ordonnée.', h2: DEF }],
-          [/coordonnées négatives/, { h1: 'Un décalage vers la gauche diminue l\'abscisse ; un décalage vers le haut augmente l\'ordonnée.', h2: DEF }],
-          [/Translation de points relatifs/, { h1: 'Ajoute à chaque coordonnée le décalage correspondant, en respectant les règles d\'addition des nombres relatifs.', h2: DEF }],
-          [/Retrouver les coordonnées de départ/, { h1: 'Pour revenir au point de départ, on fait le déplacement inverse : on retranche chaque décalage.', h2: `${DEF} La translation inverse annule ce décalage.` }]
-        ]
-      };
-    }
-    {
-      const PRISME = 'Volume d\'un prisme droit : $\\mathcal{V} = \\mathcal{B} \\times h$ (aire de la base $\\times$ hauteur).';
-      const CYL = 'Volume d\'un cylindre de rayon $R$ et de hauteur $h$ : $\\mathcal{V} = \\mathcal{B} \\times h$, avec $\\mathcal{B} = \\pi R^2$.';
-      const PYRA = 'Volume d\'une pyramide : $\\mathcal{V} = \\frac{1}{3} \\times \\mathcal{B} \\times h$ (aire de la base $\\times$ hauteur, le tout divisé par trois).';
-      const CONE = 'Volume d\'un cône de rayon $R$ et de hauteur $h$ : $\\mathcal{V} = \\frac{1}{3} \\times \\mathcal{B} \\times h$, avec $\\mathcal{B} = \\pi R^2$.';
-      const PYR = 'Volume d\'une pyramide ou d\'un cône : $\\mathcal{V} = \\frac{1}{3} \\times \\mathcal{B} \\times h$. Pour un cône de rayon $R$ : $\\mathcal{B} = \\pi R^2$.';
-      C['4G4'] = {
-        bw: [1, 1, 2, 0.5],
-        h2: PYR,
-        patch: [
-          [/Volume d'un pavé droit/, { h1: 'Le pavé droit est un prisme dont la base est un rectangle : multiplie les trois dimensions.', h2: PRISME }],
-          [/Volume d'un cube/, { h1: 'Les trois dimensions d\'un cube sont égales à son arête.', h2: `${PRISME} Pour un cube d'arête $c$ : $\\mathcal{V} = c^3$.` }],
-          [/prisme droit à base triangulaire/, { h1: 'Calcule d\'abord l\'aire du triangle de base (triangle rectangle), puis multiplie par la hauteur du prisme.', h2: `${PRISME} Aire d'un triangle rectangle : produit des côtés de l'angle droit divisé par 2.` }],
-          [/Volume d'un cylindre/, { h1: 'Calcule l\'aire du disque de base en gardant $\\pi$, puis multiplie par la hauteur.', h2: CYL }],
-          [/Hauteur d'un cylindre/, { h1: 'Écris le volume sous la forme « aire de la base $\\times$ hauteur » : la hauteur s\'obtient par une division.', h2: CYL }],
-          [/Aire de la base d'un cylindre/, { h1: 'La base d\'un cylindre est un disque : élève le rayon au carré.', h2: 'Aire d\'un disque de rayon $R$ : $\\mathcal{A} = \\pi R^2$.' }],
-          [/Volume d'un cône de révolution/, { h1: 'Calcule d\'abord l\'aire du disque de base (en gardant $\\pi$), puis multiplie par la hauteur et divise par 3.', h2: CONE }],
-          [/pyramide à base carrée/, { h1: 'L\'aire de la base est celle d\'un carré ; n\'oublie pas le facteur $\\frac{1}{3}$ propre aux pyramides.', h2: PYRA }],
-          [/Contenance d'un prisme/, { h1: 'Pour obtenir directement des litres, convertis toutes les longueurs en décimètres avant de calculer.', h2: `${PRISME} Conversion : $1\\text{ L} = 1\\text{ dm}^3$.` }]
-        ]
-      };
-    }
-    {
-      const SIG = "**Règle des signes** : le produit (ou le quotient) de deux nombres de même signe est positif ; de deux nombres de signes contraires, il est négatif.";
-      const PRIO = "**Priorités opératoires** : parenthèses, puis puissances, puis multiplications et divisions (de gauche à droite), puis additions et soustractions.";
-      C['4N1'] = {
-        bw: [3, 3, 3, 1],
-        h2: SIG,
-        patch: [
-          [/Produit de deux nombres|Quotient de deux nombres relatifs/, { h2: SIG, pre: '**Méthode.** On détermine le signe avec la règle des signes, puis on calcule le produit (ou le quotient) des distances à zéro.' }],
-          [/Carré d'un nombre négatif entre parenthèses/, { h1: 'Le carré d\'un nombre est le produit de ce nombre par lui-même : écris ce produit en gardant les parenthèses.', h2: '$(-a)^2 = (-a) \\times (-a)$ : produit de deux nombres négatifs, donc positif.' }],
-          [/Opposé d'un carré/, { h1: 'Sans parenthèses, l\'exposant ne porte que sur le nombre, pas sur le signe « $-$ ».', h2: 'Les puissances sont prioritaires : $-a^2 = -(a \\times a)$, alors que $(-a)^2 = (-a) \\times (-a)$.' }],
-          [/Facteur manquant/, { h1: 'Pour trouver un facteur manquant, on divise le produit par le facteur connu.', h2: `Si $a \\times x = b$ (avec $a \\neq 0$), alors $x = \\frac{b}{a}$. ${SIG}`, pre: '**Méthode.** On cherche le nombre qui, multiplié par le facteur connu, donne le produit : c\'est un quotient.' }],
-          [/Produit de trois nombres/, { h1: 'Avec trois facteurs : compte combien sont négatifs pour fixer le signe, puis multiplie les trois distances à zéro.', h2: 'Un produit de nombres relatifs non nuls est positif si le nombre de facteurs négatifs est pair, négatif s\'il est impair.' }],
-          [/Produit de quatre nombres/, { h1: 'Regroupe les facteurs deux par deux : chaque paire de facteurs négatifs donne un produit positif. Il ne reste qu\'à regarder s\'il reste un signe « $-$ » isolé.', h2: 'Un produit de nombres relatifs non nuls est positif si le nombre de facteurs négatifs est pair, négatif s\'il est impair.' }],
-          [/facteur nul/, { h2: 'Propriété : si l\'un des facteurs d\'un produit est nul, alors le produit est nul.' }],
-          [/Signe d'un produit/, { h1: 'Les facteurs sans signe « $-$ » n\'influencent pas le signe du produit : concentre-toi uniquement sur les facteurs précédés d\'un signe « $-$ ».', h2: 'Regroupe ces facteurs deux par deux et applique la règle des signes à chaque paire ; regarde ensuite s\'il reste un facteur seul à la fin.' }],
-          [/différence de deux produits/, { h1: 'Calcule séparément chacun des deux produits (attention aux signes), puis soustrais le second du premier.', h2: `Soustraire un nombre relatif, c'est ajouter son opposé : $a - (-b) = a + b$. ${PRIO}` }],
-          [/addition et produit/, { h1: 'Le produit est prioritaire sur l\'addition : calcule-le d\'abord, puis ajoute le premier nombre.', h2: `${PRIO} ${SIG}` }],
-          [/avec parenthèses/, { h1: 'Commence par la différence entre parenthèses, puis multiplie le résultat obtenu.', h2: `Soustraire un nombre, c'est ajouter son opposé. ${SIG}` }],
-          [/Somme de deux produits/, { h1: 'Calcule séparément les deux produits en appliquant la règle des signes, puis additionne les deux résultats.', h2: `Pour additionner deux nombres de signes contraires, on soustrait les distances à zéro et on garde le signe de celui qui a la plus grande distance à zéro. ${PRIO}` }],
-          [/Chaîne complexe/, { h1: 'Sépare l\'expression en deux blocs : la fraction d\'un côté, le produit de puissances de l\'autre. Pour chaque bloc, commence par le signe.', h2: `Puissances : $(-1)^n$ vaut $1$ si $n$ est pair et $-1$ si $n$ est impair. ${SIG}` }]
-        ]
-      };
-    }
-    {
-      const PROD = 'Produit de fractions : $\\frac{a}{b} \\times \\frac{c}{d} = \\frac{a \\times c}{b \\times d}$ ; on simplifie les facteurs communs au numérateur et au dénominateur.';
-      const DIV = 'Diviser par un nombre non nul, c\'est multiplier par son inverse : $\\frac{a}{b} \\div \\frac{c}{d} = \\frac{a}{b} \\times \\frac{d}{c}$.';
-      const SUM = 'Somme de fractions : on les réduit au même dénominateur, puis on additionne les numérateurs en gardant ce dénominateur.';
-      C['4N2'] = {
-        bw: [2.5, 2.5, 2.5, 1],
-        h2: PROD,
-        patch: [
-          [/^Produit de deux fractions/, { h1: 'Avant de multiplier, cherche si un numérateur et un dénominateur ont un diviseur commun : simplifier d\'abord évite les grands nombres.', h2: PROD }],
-          [/Produit d'un entier et d'une fraction/, { h1: 'Un entier peut s\'écrire comme une fraction de dénominateur 1 : seul le numérateur est multiplié par l\'entier.', h2: `${PROD} Ici $n = \\frac{n}{1}$.` }],
-          [/trois fractions en cascade/, { h1: 'Écris le produit sur une seule barre de fraction sans effectuer les multiplications, puis barre les facteurs présents à la fois en haut et en bas.', h2: PROD }],
-          [/simplification croisée/, { h1: 'Repère le nombre qui apparaît à la fois dans un numérateur et dans un dénominateur : il se simplifie avant tout calcul.', h2: `${PROD} Un même facteur au numérateur et au dénominateur se simplifie : $\\frac{a \\times k}{k \\times b} = \\frac{a}{b}$.` }],
-          [/Division de fractions/, { h1: 'Transforme la division en multiplication : garde la première fraction et renverse la seconde.', h2: DIV }],
-          [/Division d'une fraction par un entier/, { h1: 'Écris l\'entier comme une fraction, puis multiplie par son inverse.', h2: `${DIV} L'inverse de l'entier $n$ est $\\frac{1}{n}$.` }],
-          [/Division d'un entier par une fraction/, { h1: 'Remplace « diviser par la fraction » par « multiplier par la fraction renversée ».', h2: DIV }],
-          [/Inverse d'une fraction/, { h1: 'Deux nombres sont inverses l\'un de l\'autre lorsque leur produit est égal à 1.', h2: 'L\'inverse de $\\frac{a}{b}$ (avec $a \\neq 0$ et $b \\neq 0$) est $\\frac{b}{a}$ : on échange numérateur et dénominateur.' }],
-          [/soustraction et produit/, { h1: 'Le produit est prioritaire : commence par lui, puis soustrais en mettant au même dénominateur.', h2: `${PROD} ${SUM}` }],
-          [/division puis addition/, { h1: 'La division est prioritaire sur l\'addition : remplace-la par une multiplication par l\'inverse, puis additionne.', h2: `${DIV} ${SUM}` }],
-          [/addition et produit/, { h1: 'Ne commence pas par l\'addition : la multiplication est prioritaire.', h2: `${PROD} ${SUM}` }],
-          [/parenthèses prioritaires/, { h1: 'Calcule d\'abord la somme entre parenthèses (même dénominateur), puis multiplie le résultat par la dernière fraction.', h2: `${SUM} ${PROD}` }],
-          [/Fraction à étages/, { h1: 'Calcule séparément le numérateur et le dénominateur de la grande fraction, chacun sous la forme d\'une seule fraction, puis divise.', h2: `Une fraction de fractions est un quotient : $\\dfrac{\\frac{a}{b}}{\\frac{c}{d}} = \\frac{a}{b} \\times \\frac{d}{c}$. ${SUM}` }]
-        ]
-      };
-    }
-    {
-      const P10 = 'Pour $n$ entier positif : $10^n = 1\\underbrace{0\\dots0}_{n \\text{ zéros}}$ et $10^{-n} = \\frac{1}{10^n}$, dont l\'écriture décimale a son chiffre 1 au $n$-ième rang après la virgule.';
-      const R10 = 'Règles de calcul : $10^n \\times 10^m = 10^{n+m}$, $\\frac{10^n}{10^m} = 10^{n-m}$ et $(10^n)^m = 10^{n \\times m}$.';
-      const SCI = 'Écriture scientifique : $a \\times 10^k$ avec $1 \\le a < 10$ et $k$ entier relatif.';
-      C['4N3'] = {
-        bw: [4, 2.5, 2, 1],
-        h2: R10,
-        patch: [
-          [/Écriture décimale d'une puissance/, { h1: 'Regarde le signe de l\'exposant : positif, on écrit des zéros après le 1 ; négatif, le 1 se place après la virgule.', h2: P10 , pre: '**Méthode.** Pour $n > 0$, $10^n$ s\'écrit avec un 1 suivi de $n$ zéros et $10^{-n} = \\frac{1}{10^n}$ a son chiffre 1 au $n$-ième rang après la virgule.' }],
-          [/Puissance d'un nombre entier/, { h1: 'L\'exposant indique combien de fois le nombre est écrit comme facteur : écris le produit puis calcule-le étape par étape.', h2: 'Pour $n$ entier positif, $a^n = a \\times a \\times \\dots \\times a$ ($n$ facteurs égaux à $a$).' , pre: '**Méthode.** On écrit la puissance comme un produit de facteurs égaux, puis on calcule de proche en proche.' }],
-          [/Nombre de zéros/, { h1: 'Écris quelques puissances de 10 simples ($10^1$, $10^2$…) et observe le lien entre l\'exposant et le nombre de zéros.', h2: P10 , pre: '**Méthode.** Pour $n$ entier positif, $10^n$ s\'écrit avec un 1 suivi de $n$ zéros.' }],
-          [/Exposant 0 ou 1/, { h1: 'Pense à la suite des puissances : chaque fois que l\'exposant diminue de 1, on divise par le nombre. Que se passe-t-il quand on descend jusqu\'aux petits exposants ?', h2: 'Une puissance d\'exposant $n$ est un produit de $n$ facteurs égaux. Avec un seul facteur, le nombre reste inchangé ; pour l\'exposant zéro, on prolonge la suite des puissances en divisant encore une fois par le nombre (la convention vaut pour tout nombre non nul).' }],
-          [/Puissance d'un nombre négatif/, { h1: 'Écris la puissance comme un produit de facteurs négatifs et compte-les pour trouver le signe.', h2: 'Un produit de facteurs négatifs est positif si leur nombre est pair, négatif s\'il est impair. Attention : $(-a)^n$ n\'est pas $-a^n$.' , pre: '**Méthode.** On écrit le produit des facteurs négatifs ; le signe dépend de la parité de l\'exposant.' }],
-          [/Regrouper des facteurs 2 et 5/, { h1: 'Écris chaque puissance sous forme développée, puis forme des paires $2 \\times 5$ : chaque paire vaut 10.', h2: 'Un produit de facteurs tous égaux à 10 s\'écrit comme une puissance de 10 : l\'exposant est le nombre de facteurs.' }],
-          [/Puissance d'une puissance de/, { h1: 'Écris la puissance extérieure comme un produit de puissances de 10 identiques.', h2: R10 }],
-          [/Calcul combiné de puissances/, { h1: 'Traite d\'abord le numérateur (produit de puissances de 10), puis la division.', h2: R10 }],
-          [/Produit de puissances de/, { h1: 'Même base 10 : seuls les exposants se combinent. Attention aux exposants négatifs.', h2: R10 }],
-          [/Quotient de puissances de/, { h1: 'Même base 10 : on soustrait l\'exposant du dénominateur à celui du numérateur, avec des parenthèses si l\'exposant est négatif.', h2: R10 }],
-          [/Écriture décimale à partir/, { h1: 'Multiplier par une puissance de 10 d\'exposant positif revient à décaler la virgule vers la droite (en ajoutant des zéros).', h2: P10 , pre: '**Méthode.** Multiplier par $10^n$ ($n > 0$) décale la virgule de $n$ rangs vers la droite.' }],
-          [/petit nombre décimal/, { h1: 'Repère le premier chiffre non nul : c\'est lui qui doit se retrouver seul avant la virgule. Compte de combien de rangs la virgule se déplace.', h2: `${SCI} Un nombre compris entre 0 et 1 a un exposant $k$ négatif.` , pre: '**Méthode.** On place la virgule après le premier chiffre non nul et on compte de combien de rangs elle s\'est déplacée vers la droite : l\'exposant est l\'opposé de ce nombre.' }],
-          [/grand nombre/, { h1: 'Place la virgule juste après le premier chiffre et compte de combien de rangs elle s\'est déplacée vers la gauche.', h2: `${SCI} Un nombre supérieur à 10 a un exposant $k$ positif.` , pre: '**Méthode.** On place la virgule après le premier chiffre et on compte de combien de rangs elle s\'est déplacée vers la gauche : c\'est l\'exposant.' }],
-          [/Grand quotient de puissances/, { h1: 'Regroupe les nombres décimaux d\'un côté et les puissances de 10 de l\'autre, puis normalise l\'écriture obtenue.', h2: `${R10} ${SCI}` }]
-        ]
-      };
-    }
-    {
-      const DEF = 'Définition : pour $a \\ge 0$, $\\sqrt{a}$ est le nombre positif dont le carré vaut $a$. Ainsi $(\\sqrt{a})^2 = a$ et, pour $b \\ge 0$, $\\sqrt{b^2} = b$.';
-      const CAR = 'Le carré d\'un nombre $a$ est $a^2 = a \\times a$ ; il est toujours positif ou nul.';
-      C['4N4'] = {
-        bw: [3, 3, 2, 1],
-        h2: DEF,
-        patch: [
-          [/Carré d'un nombre entier/, { h1: 'Élever au carré, c\'est multiplier le nombre par lui-même.', h2: CAR , pre: '**Méthode.** Le carré d\'un nombre est le produit de ce nombre par lui-même.' }],
-          [/Carré d'une dizaine/, { h1: 'Écris le nombre comme un produit par 10, puis élève chaque facteur au carré.', h2: `${CAR} De plus $(a \\times b)^2 = a^2 \\times b^2$ et $10^2 = 100$.` , pre: '**Méthode.** $(a \\times 10)^2 = a^2 \\times 10^2 = a^2 \\times 100$.' }],
-          [/Carré d'un nombre négatif/, { h1: 'Écris le carré sous forme de produit de deux facteurs égaux, en gardant les parenthèses, puis applique la règle des signes.', h2: `${CAR} Le produit de deux nombres négatifs est positif.` , pre: '**Méthode.** $(-a)^2 = (-a) \\times (-a)$ : produit de deux nombres négatifs, donc positif.' }],
-          [/Carré d'un nombre décimal/, { h1: 'Multiplie comme des entiers, puis place la virgule : le résultat a deux fois plus de chiffres après la virgule que le nombre de départ.', h2: CAR , pre: '**Méthode.** On multiplie comme des entiers puis on place la virgule (deux fois plus de décimales).' }],
-          [/carré d'une racine carrée/, { h1: 'Relis la définition de la racine carrée : quel est le carré du nombre $\\sqrt{a}$ ?', h2: DEF , pre: '**Méthode.** Par définition, $\\sqrt{a}$ est le nombre positif dont le carré vaut $a$ : donc $(\\sqrt{a})^2 = a$.' }],
-          [/Racine carrée exacte/, { h1: 'Cherche parmi les carrés que tu connais celui qui est égal au nombre sous le radical.', h2: DEF , pre: '**Méthode.** On cherche le nombre positif dont le carré est égal au nombre sous le radical.' }],
-          [/centaine entière/, { h1: 'Le nombre sous la racine se termine par deux zéros : sa racine est un nombre terminé par un zéro. Utilise la table des carrés.', h2: `${DEF} Le carré d'un nombre terminé par un zéro se termine par deux zéros.` , pre: '**Méthode.** On cherche le nombre positif dont le carré est égal au nombre sous le radical (un multiple de 10).' }],
-          [/somme de carrés/, { h1: 'Calcule d\'abord l\'expression sous le radical (carrés puis somme), puis cherche sa racine carrée.', h2: `${DEF} Attention : $\\sqrt{a^2 + b^2} \\neq a + b$.` }],
-          [/Encadrement d'une racine/, { h1: 'Encadre le nombre sous le radical par deux carrés parfaits consécutifs.', h2: 'Pour des nombres positifs, $a^2 < N < b^2$ entraîne $a < \\sqrt{N} < b$.' }],
-          [/Somme et différence de racines/, { h1: 'Chaque radical contient un carré parfait : remplace chaque racine par sa valeur entière, puis calcule de gauche à droite.', h2: `${DEF} Attention : $\\sqrt{a} + \\sqrt{b} \\neq \\sqrt{a + b}$.` }],
-          [/différence de carrés/, { h1: 'Calcule les deux carrés, fais la différence sous le radical, puis cherche la racine carrée du résultat.', h2: `${DEF} Attention : $\\sqrt{a^2 - b^2} \\neq a - b$.` }],
-          [/Opérations combinées sous le radical/, { h2: `${DEF} Priorités : on calcule sous le radical avant d'extraire la racine, puis les produits avant les sommes.` }]
-        ]
-      };
-    }
-    {
-      const DIST = 'Distributivité : $k(a + b) = k \\times a + k \\times b$ et $k(a - b) = k \\times a - k \\times b$ (attention au signe de $k$).';
-      const EQ = 'On ne change pas les solutions d\'une équation en ajoutant ou en soustrayant un même nombre aux deux membres, ni en les multipliant ou divisant par un même nombre non nul.';
-      const DD = 'Double distributivité : $(a + b)(c + d) = ac + ad + bc + bd$.';
-      C['4N5'] = {
-        bw: [3, 3, 4, 3],
-        skip: /degré 3|degré 4/,
-        h2: EQ,
-        patch: [
-          [/simple distributivité/, { h1: 'Multiplie le facteur placé devant la parenthèse par chacun des termes de la parenthèse, en gardant le signe qui précède chaque terme.', h2: DIST }],
-          [/Développer un produit par un nombre/, { h1: 'Écris les deux produits : le nombre placé devant la parenthèse fois le terme en $x$, puis ce nombre fois le second terme, avec son signe.', h2: DIST }],
-          [/facteur négatif/, { h1: 'Le facteur devant la parenthèse est négatif : multiplie-le par chacun des deux termes de la parenthèse, en appliquant la règle des signes.', h2: `${DIST} Le produit de deux nombres de signes contraires est négatif.` }],
-          [/Développer puis réduire avec constante/, { h1: 'Développe la parenthèse, puis regroupe les nombres sans $x$ entre eux.', h2: `${DIST} Réduire : on additionne les nombres entre eux et les termes en $x$ entre eux.` }],
-          [/Factorisation par un facteur commun/, { h1: 'Factoriser, c\'est faire le chemin inverse du développement : quel nombre faut-il multiplier par le facteur commun pour retrouver le second terme ?', h2: 'Factorisation : $k \\times a + k \\times b = k(a + b)$.' }],
-          [/ax \+ b = c/, { h1: 'Commence par éliminer le nombre ajouté au terme en $x$ (opération inverse dans les deux membres), puis divise par le coefficient de $x$.', h2: EQ }],
-          [/ax - b = c/, { h1: 'Commence par éliminer le nombre soustrait (ajoute-le aux deux membres), puis divise par le coefficient de $x$.', h2: EQ }],
-          [/b - ax = c/, { h1: 'Isole le terme en $x$ en soustrayant le nombre de gauche aux deux membres ; le coefficient de $x$ est alors négatif.', h2: `${EQ} Diviser par un nombre négatif change le signe du résultat.` }],
-          [/quotient \$\\frac\{x\}\{a\} \+ b = c\$|Équation avec quotient(?!s)/, { h1: 'Isole d\'abord le quotient $\\frac{x}{a}$, puis multiplie les deux membres par son dénominateur.', h2: EQ }],
-          [/Tester si un nombre est solution/, { h1: 'Remplace $x$ par la valeur proposée dans le membre de gauche, calcule, puis compare avec le membre de droite.', h2: 'Un nombre est solution d\'une équation si, en remplaçant l\'inconnue par ce nombre, les deux membres sont égaux.' }],
-          [/inconnue des deux côtés \(terme/, { h1: 'Rassemble les termes en $x$ dans un même membre et les nombres dans l\'autre ; le coefficient obtenu peut être négatif.', h2: EQ }],
-          [/l'inconnue des deux côtés/, { h1: 'Soustrais le plus petit terme en $x$ aux deux membres pour que $x$ n\'apparaisse plus que d\'un côté.', h2: EQ }],
-          [/parenthèses \$k\(x \+ a\) = b\$|Équation avec parenthèses/, { h1: 'Deux méthodes : développer le membre de gauche, ou diviser d\'abord les deux membres par le facteur placé devant la parenthèse.', h2: `${DIST} ${EQ}` }],
-          [/précédées d'un « - »/, { h1: 'Une parenthèse précédée d\'un signe « $-$ » : on la supprime en changeant le signe de chacun des termes qu\'elle contient.', h2: 'Règle de suppression des parenthèses : $a - (b + c) = a - b - c$ et $a - (b - c) = a - b + c$.' }],
-          [/parenthèse et inconnue des deux côtés/, { h1: 'Développe d\'abord le membre de gauche, puis regroupe les termes en $x$ d\'un côté et les nombres de l\'autre.', h2: `${DIST} ${EQ}` }],
-          [/forme fractionnaire/, { h1: 'Multiplie les deux membres par le dénominateur pour supprimer la fraction, puis résous l\'équation obtenue.', h2: EQ }],
-          [/somme de deux parenthèses/, { h1: 'Développe les deux produits, réduis le membre de gauche, puis résous.', h2: `${DIST} ${EQ}` }],
-          [/carré d'une parenthèse/, { h1: 'Écris le carré comme le produit de deux parenthèses identiques, puis multiplie chaque terme de la première par chaque terme de la seconde.', h2: `${DD} De plus $ax \\times ax = a^2x^2$.` }],
-          [/produit de deux parenthèses/, { h1: 'Multiplie chaque terme de la première parenthèse par chaque terme de la seconde : tu obtiens quatre produits. Réduis ensuite les deux termes en $x$.', h2: `${DD} De plus $ax \\times cx = (a \\times c)x^2$.` }],
-          [/distributivité des deux côtés/, { h1: 'Développe chacun des deux membres, puis regroupe les termes en $x$ d\'un côté et les nombres de l\'autre.', h2: `${DIST} ${EQ}` }],
-          [/termes en \$x\^2\$ se simplifient/, { h1: 'Développe le membre de gauche par double distributivité : que remarques-tu pour les termes en $x^2$ des deux côtés ?', h2: `${DD} Si un même terme apparaît dans les deux membres, on peut le soustraire des deux côtés.` }],
-          [/produits en croix/, { h1: 'Supprime les dénominateurs grâce à l\'égalité des produits en croix, puis développe et résous.', h2: `Pour $b \\neq 0$ et $d \\neq 0$ : $\\frac{a}{b} = \\frac{c}{d}$ équivaut à $a \\times d = b \\times c$. ${EQ}` }],
-          [/Équation complexe : suppression/, { h1: 'Développe le premier produit, puis supprime la parenthèse précédée d\'un « $-$ » en changeant les signes de ses termes.', h2: `${DIST} Et $a - (b + c) = a - b - c$.` }]
-        ]
-      };
-    }
-    {
-      const PROP = 'Dans une situation de proportionnalité, on passe d\'une grandeur à l\'autre en multipliant toujours par le même nombre (coefficient de proportionnalité) ; on peut aussi utiliser le passage à l\'unité.';
-      const PCT = 'Prendre $t\\,\\%$ d\'une quantité $Q$, c\'est calculer $\\frac{t}{100} \\times Q$.';
-      const VIT = 'Vitesse moyenne : $v = \\frac{d}{t}$, donc $d = v \\times t$ et $t = \\frac{d}{v}$ ; la durée doit être exprimée dans l\'unité de la vitesse (en heures pour des km/h).';
-      C['4P1'] = {
-        bw: [3, 2, 2.5, 1],
-        h2: PROP,
-        patch: [
-          [/Quatrième proportionnelle/, { h1: 'Cherche par quel nombre on multiplie la première valeur pour obtenir celle qui lui correspond, puis applique ce même nombre.', h2: PROP }],
-          [/recette de cuisine/, { h1: 'Passe par la quantité nécessaire pour une seule personne, puis multiplie.', h2: PROP }],
-          [/Prix proportionnel/, { h1: 'Calcule le prix d\'un kilogramme (prix unitaire), puis multiplie par la masse voulue.', h2: PROP }],
-          [/montant d'une réduction/, { h1: 'La réduction est un pourcentage du prix de départ : traduis « $p$ % de » par une multiplication.', h2: PCT }],
-          [/Prix final après réduction/, { h1: 'Calcule le montant de la réduction, puis retire-le du prix de départ.', h2: PCT }],
-          [/Montant d'une augmentation/, { h1: 'L\'augmentation est un pourcentage du loyer de départ : traduis « $p$ % de » par une multiplication.', h2: PCT }],
-          [/Calculer un pourcentage/, { h1: 'Écris la proportion sous forme de fraction (partie sur total), puis exprime-la sur 100.', h2: 'Pourcentage $= \\frac{\\text{partie}}{\\text{total}} \\times 100$.' }],
-          [/Vitesse moyenne sur un trajet de \d+h/, { h1: 'Convertis la durée en heures décimales (une demi-heure, c\'est 0,5 h), puis divise la distance par la durée.', h2: VIT }],
-          [/Vitesse moyenne sur un trajet de \d+ min/, { h1: 'La vitesse est demandée en km/h : convertis d\'abord les minutes en fraction d\'heure (division par 60).', h2: VIT }],
-          [/Distance parcourue/, { h1: 'Convertis la durée en heures décimales, puis multiplie par la vitesse.', h2: VIT }],
-          [/Durée d'un trajet/, { h1: 'Calcule la durée en heures (distance divisée par vitesse), puis convertis-la en minutes.', h2: `${VIT} Et $1\\text{ h} = 60\\text{ min}$.` }],
-          [/Vitesse moyenne sur deux étapes/, { h1: 'La vitesse moyenne n\'est pas la moyenne des deux vitesses : calcule la durée de chaque tronçon, puis divise la distance totale par la durée totale.', h2: VIT }]
-        ]
-      };
-    }
-    {
-      const IMG = 'Pour calculer la valeur obtenue à partir d\'une formule, on remplace $x$ par la valeur de départ (entre parenthèses si elle est négative) et on respecte les priorités opératoires.';
-      const ANT = 'Pour retrouver une valeur de départ, on remplace $y$ par la valeur obtenue dans la formule et on résout l\'équation ; dans un tableau de valeurs, on repère la colonne correspondante.';
-      const PROG = 'Un programme de calcul s\'effectue étape par étape, dans l\'ordre ; chaque étape porte sur le résultat de l\'étape précédente.';
-      C['4P2'] = {
-        bw: [2.5, 2, 2, 2],
-        h2: IMG,
-        patch: [
-          [/Calcul direct à partir d'une formule/, { h1: 'Remplace la lettre par le nombre donné, puis effectue d\'abord la multiplication.', h2: IMG }],
-          [/Formule avec soustraction/, { h1: 'Après avoir remplacé $x$, la multiplication passe avant la soustraction.', h2: IMG }],
-          [/Formule et valeur de départ négative/, { h1: 'Remplace $x$ par le nombre négatif entre parenthèses, applique la règle des signes au produit, puis ajoute.', h2: IMG }],
-          [/Formule avec un carré/, { h1: 'Le carré ne porte que sur $x$ : calcule-le d\'abord, puis multiplie par le coefficient.', h2: `${IMG} Les puissances passent avant les multiplications.` }],
-          [/Programme de calcul : résultat obtenu/, { h1: 'Suis le programme dans l\'ordre : la multiplication porte sur le résultat de l\'addition (pense aux parenthèses).', h2: PROG }],
-          [/Programme de calcul à deux opérations/, { h1: 'Effectue les deux étapes du programme dans l\'ordre où elles sont écrites.', h2: PROG }],
-          [/Lecture dans un tableau/, { h1: 'Dans un tableau de valeurs, la valeur obtenue se lit sous la valeur de départ, sur la ligne des $y$.', h2: 'Dans un tableau de valeurs, la première ligne contient les valeurs de départ $x$, la seconde les valeurs obtenues $y$.' }],
-          [/Carré d'un nombre négatif dans une formule/, { h1: 'Remplace $x$ par le nombre négatif entre parenthèses : le carré d\'un nombre négatif est positif.', h2: `${IMG} Attention : $(-a)^2 = a^2$ alors que $-a^2$ est négatif.` }],
-          [/parenthèse et carré/, { h1: 'Calcule d\'abord la parenthèse, puis le carré, et ajoute en dernier.', h2: `${IMG} Ordre : parenthèses, puissances, puis additions.` }],
-          [/Retrouver une valeur de départ$/, { h1: 'Remplace $y$ par la valeur donnée : tu obtiens une équation d\'inconnue $x$ à résoudre.', h2: ANT }],
-          [/Valeur de départ avec soustraction/, { h1: 'Écris l\'équation « formule = valeur donnée », puis isole $x$ en commençant par le nombre soustrait.', h2: ANT }],
-          [/Lire une valeur de départ dans un tableau/, { h1: 'Cette fois, cherche le nombre sur la ligne des $y$, puis remonte sur la ligne des $x$.', h2: ANT }],
-          [/Valeur de départ qui donne 0/, { h1: 'Écris l\'équation « formule = 0 », puis isole $x$.', h2: ANT }]
-        ]
-      };
-    }
-    this._h4_cfgCache = C;
-    return C;
+  _h4_cfg4A1() {
+    const VAR = 'Une variable contient une valeur ; « mettre [V] à … » remplace cette valeur, « ajouter … à [V] » l\'augmente. Les instructions s\'exécutent dans l\'ordre, de haut en bas.';
+    const SI = 'Instruction « si … alors … sinon … » : si la condition est vraie, seul le bloc « alors » est exécuté ; sinon, seul le bloc « sinon ».';
+    return {
+      bw: [2, 2, 2, 2],
+      h2: VAR,
+      patch: [
+        [/Programme de calcul Scratch avec variables/, { h1: 'Suis les instructions dans l\'ordre en notant la valeur des variables après chaque ligne.', h2: `${VAR} Ici, la multiplication est faite avant l'ajout car elle est écrite avant dans le script.` }],
+        [/Affectation d'une variable/, { h1: 'La variable a une valeur de départ, puis l\'instruction « ajouter » modifie cette valeur.', h2: VAR }],
+        [/Test conditionnel Si/, { h1: 'Compare la valeur de la variable au nombre de la condition : la condition est-elle vraie ou fausse ?', h2: SI }],
+        [/nombre relatif/, { h1: 'Exécute les deux instructions dans l\'ordre, en commençant par la multiplication. Regarde bien le signe du nombre choisi.', h2: `${VAR} Règle des signes : le produit de deux nombres de signes contraires est négatif.` }],
+        [/Retrouver le nombre de départ/, { h1: 'Remonte le script en partant du résultat : chaque instruction est remplacée par l\'opération inverse, dans l\'ordre inverse.', h2: 'L\'opération inverse de « multiplier par $k$ » est « diviser par $k$ » ; celle de « ajouter $a$ » est « soustraire $a$ ».' }],
+        [/variable et condition/, { h1: 'Teste la condition avec la valeur donnée, puis effectue uniquement le calcul de la branche correspondante.', h2: SI }],
+        [/mise au carré/, { h1: 'Exécute les instructions dans l\'ordre : la mise au carré porte sur la nouvelle valeur de x.', h2: `${VAR} Mettre au carré : $x \\times x$.` }],
+        [/Boucle répéter jusqu'à/, { h1: 'Note la valeur du compteur après chaque tour et arrête-toi dès que la condition devient vraie.', h2: 'Boucle « répéter jusqu\'à ce que condition » : la condition est testée avant chaque tour ; dès qu\'elle est vraie, la boucle s\'arrête.' }]
+      ]
+    };
+  },
+
+  _h4_cfg4D1() {
+    const MOY = 'Moyenne d\'une série : $\\bar{x} = \\frac{\\text{somme des valeurs}}{\\text{effectif total}}$.';
+    const POND = 'Moyenne pondérée : $\\bar{x} = \\frac{\\text{somme des (valeur} \\times \\text{coefficient ou effectif)}}{\\text{somme des coefficients ou des effectifs}}$.';
+    return {
+      bw: [1.5, 1.5, 0, 0],
+      h2: MOY,
+      patch: [
+        [/Calcul de la moyenne d'une série/, { h1: 'Additionne toutes les valeurs de la série, puis divise par le nombre de valeurs.', h2: MOY }],
+        [/Moyenne de \d+ notes/, { h1: 'Compte les notes, fais leur somme, puis partage cette somme équitablement entre les notes.', h2: MOY }],
+        [/Note manquante/, { h1: 'Calcule le total des points nécessaire pour atteindre la moyenne visée sur toutes les notes, puis retire les points déjà obtenus.', h2: `${MOY} Donc somme des valeurs = moyenne $\\times$ effectif.` }],
+        [/pondérée par les effectifs/, { h1: 'Chaque note compte autant de fois que d\'élèves l\'ont obtenue : multiplie chaque note par son effectif, additionne, puis divise par l\'effectif total.', h2: POND }],
+        [/coefficients d'évaluation/, { h1: 'Multiplie chaque note par son coefficient, additionne, puis divise par la somme des coefficients.', h2: POND }]
+      ]
+    };
+  },
+
+  _h4_cfg4D2() {
+    const CONTR = 'Événement contraire : $P(\\text{non } A) = 1 - P(A)$. La somme des probabilités de toutes les issues d\'une expérience vaut 1.';
+    const EQUI = 'Situation d\'équiprobabilité : $P = \\frac{\\text{nombre d\'issues favorables}}{\\text{nombre total d\'issues}}$.';
+    const ARBRE = 'Sur un arbre, on multiplie les probabilités le long d\'un chemin, et on additionne les probabilités des chemins qui réalisent l\'événement.';
+    return {
+      bw: [2.5, 2.5, 0.5, 0.5],
+      h2: CONTR,
+      patch: [
+        [/Calcul de l'événement contraire/, { h1: 'L\'événement et son contraire se partagent toutes les issues : leurs probabilités se complètent jusqu\'à 1.', h2: CONTR }],
+        [/contraire sous forme de fraction/, { h1: 'Écris 1 sous la forme d\'une fraction de même dénominateur, puis soustrais.', h2: `${CONTR} Et $1 = \\frac{n}{n}$.` }],
+        [/Somme des probabilités/, { h1: 'Pense à un exemple simple (une pièce : pile ou face). Que vaut la somme des deux probabilités ?', h2: 'Une probabilité est comprise entre 0 et 1. L\'événement certain (« obtenir l\'une des issues possibles ») a pour probabilité 1.' }],
+        [/Tirage sans succès/, { h1: 'Compte les billets perdants, ou utilise l\'événement contraire de « gagner ».', h2: `${CONTR} ${EQUI}` }],
+        [/ne pas tirer une couleur/, { h1: 'Compte toutes les boules qui ne sont pas de la couleur citée, ou calcule la probabilité de cette couleur puis passe au contraire.', h2: `${CONTR} ${EQUI}` }],
+        [/Ne pas obtenir un résultat donné/, { h1: 'Commence par la probabilité d\'obtenir ce résultat, puis utilise l\'événement contraire.', h2: `${CONTR} ${EQUI}` }],
+        [/Deux lancers de pièces/, { h1: 'Dessine l\'arbre des deux lancers : combien y a-t-il de chemins, et lesquels conviennent ?', h2: `${ARBRE} Chaque chemin a ici la même probabilité.` }],
+        [/deux épreuves successives/, { h1: 'Fais un arbre : première épreuve la pièce, deuxième épreuve le dé. Cherche la probabilité de chaque branche du chemin demandé.', h2: ARBRE }],
+        [/tirage successif avec remise/i, { h1: 'Avec remise, la composition de l\'urne est la même aux deux tirages : la probabilité sur chaque branche du chemin est identique.', h2: ARBRE }],
+        [/couleurs distinctes avec remise/, { h1: 'Deux chemins de l\'arbre donnent deux couleurs différentes (l\'ordre compte) : calcule chacun puis additionne.', h2: ARBRE }]
+      ]
+    };
+  },
+
+  _h4_cfg4G1() {
+    const TH = '**Théorème de Pythagore** : si un triangle est rectangle, alors le carré de la longueur de l\'hypoténuse est égal à la somme des carrés des longueurs des deux autres côtés.';
+    const REC = '**Réciproque** : si le carré du plus grand côté est égal à la somme des carrés des deux autres côtés, alors le triangle est rectangle (l\'angle droit est opposé au plus grand côté).';
+    const CONTRAP = `${REC} **Pour aller plus loin** (contraposée) : s'il n'y a pas égalité, le triangle n'est pas rectangle.`;
+    const HYP = 'Dans un triangle rectangle, l\'hypoténuse est le côté opposé à l\'angle droit ; c\'est le plus long des trois côtés.';
+    return {
+      bw: [2, 1, 2, 2],
+      h2: TH,
+      patch: [
+        [/Égalité de Pythagore/, { h1: 'Commence par repérer l\'angle droit sur la figure : le côté qui lui fait face joue un rôle particulier dans l\'égalité.', h2: `${HYP} ${TH}` }],
+        [/Identifier l'hypoténuse/, { h1: 'Place ton doigt sur le sommet de l\'angle droit : l\'hypoténuse est le seul côté qui ne passe pas par ce sommet.', h2: HYP }],
+        [/Sommet de l'angle droit/, { h1: 'Dans l\'égalité, un côté est seul dans un membre : c\'est l\'hypoténuse. Cherche ensuite le sommet commun aux deux autres côtés.', h2: `${TH} L'angle droit est le sommet opposé à l'hypoténuse.` }],
+        [/Calcul de l'hypoténuse/, { h1: 'Écris l\'égalité de Pythagore en commençant par l\'hypoténuse, remplace les longueurs connues, puis termine par une racine carrée.', h2: TH }],
+        [/Calcul d'un côté de l'angle droit/, { h1: 'L\'inconnue est un côté de l\'angle droit : après avoir écrit l\'égalité de Pythagore, isole son carré par une soustraction.', h2: `${TH} Si $a^2 = c^2 - b^2$ avec $a > 0$, alors $a = \\sqrt{c^2 - b^2}$.` }],
+        [/Réciproque du théorème/, { h1: 'Repère le plus long côté, calcule séparément son carré et la somme des carrés des deux autres côtés, puis compare.', h2: REC }],
+        [/contraposée du théorème/i, { h1: 'Calcule d\'une part le carré du plus long côté, d\'autre part la somme des carrés des deux autres côtés : les deux résultats sont-ils égaux ?', h2: CONTRAP }],
+        [/Hauteur atteinte par une échelle/, { h1: 'Le mur et le sol sont perpendiculaires : l\'échelle est l\'hypoténuse du triangle rectangle et la hauteur cherchée est un côté de l\'angle droit.', h2: `${TH} Pour un côté de l'angle droit, on soustrait : $h^2 = L^2 - d^2$.` }],
+        [/Longueur de l'échelle/, { h1: 'Le mur et le sol sont perpendiculaires : l\'échelle est l\'hypoténuse du triangle rectangle formé avec le mur et le sol.', h2: `${TH} Ici $L^2 = d^2 + h^2$.` }]
+      ]
+    };
+  },
+
+  _h4_cfg4G2() {
+    const CERC = '**Propriété** : si un triangle est rectangle, alors le centre de son cercle circonscrit est le milieu de l\'hypoténuse ; l\'hypoténuse est un diamètre et le rayon en est la moitié.';
+    const MED = '**Propriété** : dans un triangle rectangle, la médiane issue du sommet de l\'angle droit mesure la moitié de l\'hypoténuse. **Réciproque** : si, dans un triangle, la médiane issue d\'un sommet mesure la moitié du côté opposé, alors le triangle est rectangle en ce sommet.';
+    const MIL = '**Théorème de la droite des milieux** : dans un triangle, le segment qui joint les milieux de deux côtés est parallèle au troisième côté et mesure la moitié de sa longueur.';
+    const INSC = '**Propriété** : si un triangle est inscrit dans un cercle et a pour côté un diamètre de ce cercle, alors il est rectangle et le diamètre est son hypoténuse.';
+    return {
+      bw: [3, 3, 2, 2],
+      h2: CERC,
+      patch: [
+        [/Rayon du cercle circonscrit/, { h1: 'Quel segment du triangle rectangle est un diamètre du cercle circonscrit ? Le rayon s\'en déduit.', h2: CERC }],
+        [/hypoténuse via le cercle/, { h1: 'L\'hypoténuse est un diamètre du cercle circonscrit : compare un diamètre et un rayon.', h2: CERC }],
+        [/Position du centre/, { h1: 'Le centre d\'un cercle est le milieu de chacun de ses diamètres. Quel côté du triangle rectangle est un diamètre ?', h2: 'Propriété : l\'hypoténuse d\'un triangle rectangle est un diamètre de son cercle circonscrit.' }],
+        [/Médiane issue de l'angle droit/, { h1: 'La médiane cherchée relie le sommet de l\'angle droit au milieu de l\'hypoténuse : ce milieu est aussi le centre du cercle circonscrit.', h2: MED }],
+        [/Réciproque de la médiane/, { h1: 'Compare la longueur de la médiane avec celle du côté opposé au sommet d\'où elle part.', h2: MED }],
+        [/Distance du centre/, { h1: 'Le point $O$ est le centre du cercle circonscrit : il est à la même distance des trois sommets.', h2: CERC }],
+        [/Théorème de la droite des milieux/, { h1: '$[IJ]$ relie les milieux de deux côtés : il est associé au troisième côté du triangle.', h2: MIL }],
+        [/troisième côté via les milieux/, { h1: 'On connaît le segment qui joint deux milieux ; le troisième côté est dans le rapport inverse.', h2: MIL }],
+        [/Périmètre et droite des milieux/, { h1: 'Applique le théorème de la droite des milieux à chacun des trois côtés du petit triangle, puis additionne.', h2: MIL }],
+        [/demi-cercle/, { h1: 'Repère le côté qui est un diamètre du cercle : l\'angle droit est au sommet qui n\'appartient pas à ce côté.', h2: INSC }],
+        [/Angles d'un triangle inscrit/, { h1: 'Commence par démontrer que le triangle est rectangle, puis utilise la somme des angles d\'un triangle.', h2: `${INSC} Dans un triangle rectangle, les deux angles aigus sont complémentaires (leur somme vaut $90^\\circ$).` }]
+      ]
+    };
+  },
+
+  _h4_cfg4G3() {
+    const CONS = '**Propriété** : une translation conserve les longueurs, les angles, les aires, le parallélisme et les milieux : l\'image d\'une figure est une figure superposable.';
+    const DEF = 'Une translation fait glisser tous les points dans la même direction, dans le même sens et de la même longueur. Dans un repère, elle ajoute à chaque point le même décalage en abscisse et le même décalage en ordonnée.';
+    return {
+      bw: [1, 2, 1, 0.6],
+      h2: CONS,
+      patch: [
+        [/Conservation de la distance/, { h1: 'Une lettre et la même lettre avec un prime désignent un point et son image : repère le côté de départ qui correspond au côté demandé.', h2: CONS }],
+        [/Conservation des angles/, { h1: 'Une lettre et la même lettre avec un prime désignent un point et son image : repère l\'angle de départ qui correspond à l\'angle demandé.', h2: CONS }],
+        [/Conservation de l'aire/, { h1: 'L\'image d\'une figure par translation est superposable à la figure de départ : calcule l\'aire du rectangle de départ.', h2: CONS }],
+        [/Image d'un point par une translation \(repère\)/, { h1: 'Calcule le décalage en abscisse et en ordonnée pour passer du premier point au deuxième, puis applique ce même décalage au troisième point.', h2: DEF }],
+        [/Nature du quadrilatère/, { h1: 'Les segments joignant chaque point à son image sont parallèles, de même longueur et de même sens.', h2: '**Propriété** : si une translation transforme un premier point en un deuxième, et un troisième point en un quatrième, alors ces quatre points (pris dans l\'ordre point, image, image, point) forment un parallélogramme.' }],
+        [/Image d'une droite/, { h1: 'Une translation fait glisser tous les points dans la même direction : la direction de la droite change-t-elle ?', h2: CONS }],
+        [/Glissement d'une translation/, { h1: 'Une translation fait glisser une figure sans la tourner ni la déformer : compare le déplacement de chaque point.', h2: 'Tous les points d\'une figure subissent exactement le même déplacement que celui qui mène un point à son image.' }],
+        [/Image d'un cercle et parallélogramme/, { h1: 'Les points $O$ et $M$ ont glissé de la même façon : quelle est la nature du quadrilatère $OO\'M\'M$ ?', h2: 'C\'est un parallélogramme : un de ses côtés a la longueur du glissement et un autre est un rayon du cercle.' }],
+        [/Image du milieu/, { h1: 'Les points $A$ et $I$ ont glissé de la même façon : quelle est la nature du quadrilatère $AII\'A\'$ ?', h2: 'C\'est un parallélogramme : un de ses côtés est la moitié du segment $[AB]$ et un autre a la longueur du glissement.' }],
+        [/Périmètre d'un parallélogramme formé/, { h1: 'Deux sommets du triangle ont glissé de la même façon : quelle est la nature du quadrilatère dont on cherche le périmètre ?', h2: 'C\'est un parallélogramme : un de ses côtés est un côté du triangle et un autre a la longueur du glissement.' }],
+        [/Coordonnées et translation/, { h1: 'Ajoute le décalage horizontal à l\'abscisse et le décalage vertical à l\'ordonnée.', h2: DEF }],
+        [/coordonnées négatives/, { h1: 'Un décalage vers la gauche diminue l\'abscisse ; un décalage vers le haut augmente l\'ordonnée.', h2: DEF }],
+        [/Translation de points relatifs/, { h1: 'Ajoute à chaque coordonnée le décalage correspondant, en respectant les règles d\'addition des nombres relatifs.', h2: DEF }],
+        [/Retrouver les coordonnées de départ/, { h1: 'Pour revenir au point de départ, on fait le déplacement inverse : on retranche chaque décalage.', h2: `${DEF} La translation inverse annule ce décalage.` }]
+      ]
+    };
+  },
+
+  _h4_cfg4G4() {
+    const PRISME = 'Volume d\'un prisme droit : $\\mathcal{V} = \\mathcal{B} \\times h$ (aire de la base $\\times$ hauteur).';
+    const CYL = 'Volume d\'un cylindre de rayon $R$ et de hauteur $h$ : $\\mathcal{V} = \\mathcal{B} \\times h$, avec $\\mathcal{B} = \\pi R^2$.';
+    const PYRA = 'Volume d\'une pyramide : $\\mathcal{V} = \\frac{1}{3} \\times \\mathcal{B} \\times h$ (aire de la base $\\times$ hauteur, le tout divisé par trois).';
+    const CONE = 'Volume d\'un cône de rayon $R$ et de hauteur $h$ : $\\mathcal{V} = \\frac{1}{3} \\times \\mathcal{B} \\times h$, avec $\\mathcal{B} = \\pi R^2$.';
+    const PYR = 'Volume d\'une pyramide ou d\'un cône : $\\mathcal{V} = \\frac{1}{3} \\times \\mathcal{B} \\times h$. Pour un cône de rayon $R$ : $\\mathcal{B} = \\pi R^2$.';
+    return {
+      bw: [1, 1, 2, 0.5],
+      h2: PYR,
+      patch: [
+        [/Volume d'un pavé droit/, { h1: 'Le pavé droit est un prisme dont la base est un rectangle : multiplie les trois dimensions.', h2: PRISME }],
+        [/Volume d'un cube/, { h1: 'Les trois dimensions d\'un cube sont égales à son arête.', h2: `${PRISME} Pour un cube d'arête $c$ : $\\mathcal{V} = c^3$.` }],
+        [/prisme droit à base triangulaire/, { h1: 'Calcule d\'abord l\'aire du triangle de base (triangle rectangle), puis multiplie par la hauteur du prisme.', h2: `${PRISME} Aire d'un triangle rectangle : produit des côtés de l'angle droit divisé par 2.` }],
+        [/Volume d'un cylindre/, { h1: 'Calcule l\'aire du disque de base en gardant $\\pi$, puis multiplie par la hauteur.', h2: CYL }],
+        [/Hauteur d'un cylindre/, { h1: 'Écris le volume sous la forme « aire de la base $\\times$ hauteur » : la hauteur s\'obtient par une division.', h2: CYL }],
+        [/Aire de la base d'un cylindre/, { h1: 'La base d\'un cylindre est un disque : élève le rayon au carré.', h2: 'Aire d\'un disque de rayon $R$ : $\\mathcal{A} = \\pi R^2$.' }],
+        [/Volume d'un cône de révolution/, { h1: 'Calcule d\'abord l\'aire du disque de base (en gardant $\\pi$), puis multiplie par la hauteur et divise par 3.', h2: CONE }],
+        [/pyramide à base carrée/, { h1: 'L\'aire de la base est celle d\'un carré ; n\'oublie pas le facteur $\\frac{1}{3}$ propre aux pyramides.', h2: PYRA }],
+        [/Contenance d'un prisme/, { h1: 'Pour obtenir directement des litres, convertis toutes les longueurs en décimètres avant de calculer.', h2: `${PRISME} Conversion : $1\\text{ L} = 1\\text{ dm}^3$.` }]
+      ]
+    };
+  },
+
+  _h4_cfg4N1() {
+    const SIG = "**Règle des signes** : le produit (ou le quotient) de deux nombres de même signe est positif ; de deux nombres de signes contraires, il est négatif.";
+    const PRIO = "**Priorités opératoires** : parenthèses, puis puissances, puis multiplications et divisions (de gauche à droite), puis additions et soustractions.";
+    return {
+      bw: [3, 3, 3, 1],
+      h2: SIG,
+      patch: [
+        [/Produit de deux nombres|Quotient de deux nombres relatifs/, { h2: SIG, pre: '**Méthode.** On détermine le signe avec la règle des signes, puis on calcule le produit (ou le quotient) des distances à zéro.' }],
+        [/Carré d'un nombre négatif entre parenthèses/, { h1: 'Le carré d\'un nombre est le produit de ce nombre par lui-même : écris ce produit en gardant les parenthèses.', h2: '$(-a)^2 = (-a) \\times (-a)$ : produit de deux nombres négatifs, donc positif.' }],
+        [/Opposé d'un carré/, { h1: 'Sans parenthèses, l\'exposant ne porte que sur le nombre, pas sur le signe « $-$ ».', h2: 'Les puissances sont prioritaires : $-a^2 = -(a \\times a)$, alors que $(-a)^2 = (-a) \\times (-a)$.' }],
+        [/Facteur manquant/, { h1: 'Pour trouver un facteur manquant, on divise le produit par le facteur connu.', h2: `Si $a \\times x = b$ (avec $a \\neq 0$), alors $x = \\frac{b}{a}$. ${SIG}`, pre: '**Méthode.** On cherche le nombre qui, multiplié par le facteur connu, donne le produit : c\'est un quotient.' }],
+        [/Produit de trois nombres/, { h1: 'Avec trois facteurs : compte combien sont négatifs pour fixer le signe, puis multiplie les trois distances à zéro.', h2: 'Un produit de nombres relatifs non nuls est positif si le nombre de facteurs négatifs est pair, négatif s\'il est impair.' }],
+        [/Produit de quatre nombres/, { h1: 'Regroupe les facteurs deux par deux : chaque paire de facteurs négatifs donne un produit positif. Il ne reste qu\'à regarder s\'il reste un signe « $-$ » isolé.', h2: 'Un produit de nombres relatifs non nuls est positif si le nombre de facteurs négatifs est pair, négatif s\'il est impair.' }],
+        [/facteur nul/, { h2: 'Propriété : si l\'un des facteurs d\'un produit est nul, alors le produit est nul.' }],
+        [/Signe d'un produit/, { h1: 'Les facteurs sans signe « $-$ » n\'influencent pas le signe du produit : concentre-toi uniquement sur les facteurs précédés d\'un signe « $-$ ».', h2: 'Regroupe ces facteurs deux par deux et applique la règle des signes à chaque paire ; regarde ensuite s\'il reste un facteur seul à la fin.' }],
+        [/différence de deux produits/, { h1: 'Calcule séparément chacun des deux produits (attention aux signes), puis soustrais le second du premier.', h2: `Soustraire un nombre relatif, c'est ajouter son opposé : $a - (-b) = a + b$. ${PRIO}` }],
+        [/addition et produit/, { h1: 'Le produit est prioritaire sur l\'addition : calcule-le d\'abord, puis ajoute le premier nombre.', h2: `${PRIO} ${SIG}` }],
+        [/avec parenthèses/, { h1: 'Commence par la différence entre parenthèses, puis multiplie le résultat obtenu.', h2: `Soustraire un nombre, c'est ajouter son opposé. ${SIG}` }],
+        [/Somme de deux produits/, { h1: 'Calcule séparément les deux produits en appliquant la règle des signes, puis additionne les deux résultats.', h2: `Pour additionner deux nombres de signes contraires, on soustrait les distances à zéro et on garde le signe de celui qui a la plus grande distance à zéro. ${PRIO}` }],
+        [/Chaîne complexe/, { h1: 'Sépare l\'expression en deux blocs : la fraction d\'un côté, le produit de puissances de l\'autre. Pour chaque bloc, commence par le signe.', h2: `Puissances : $(-1)^n$ vaut $1$ si $n$ est pair et $-1$ si $n$ est impair. ${SIG}` }]
+      ]
+    };
+  },
+
+  _h4_cfg4N2() {
+    const PROD = 'Produit de fractions : $\\frac{a}{b} \\times \\frac{c}{d} = \\frac{a \\times c}{b \\times d}$ ; on simplifie les facteurs communs au numérateur et au dénominateur.';
+    const DIV = 'Diviser par un nombre non nul, c\'est multiplier par son inverse : $\\frac{a}{b} \\div \\frac{c}{d} = \\frac{a}{b} \\times \\frac{d}{c}$.';
+    const SUM = 'Somme de fractions : on les réduit au même dénominateur, puis on additionne les numérateurs en gardant ce dénominateur.';
+    return {
+      bw: [2.5, 2.5, 2.5, 1],
+      h2: PROD,
+      patch: [
+        [/^Produit de deux fractions/, { h1: 'Avant de multiplier, cherche si un numérateur et un dénominateur ont un diviseur commun : simplifier d\'abord évite les grands nombres.', h2: PROD }],
+        [/Produit d'un entier et d'une fraction/, { h1: 'Un entier peut s\'écrire comme une fraction de dénominateur 1 : seul le numérateur est multiplié par l\'entier.', h2: `${PROD} Ici $n = \\frac{n}{1}$.` }],
+        [/trois fractions en cascade/, { h1: 'Écris le produit sur une seule barre de fraction sans effectuer les multiplications, puis barre les facteurs présents à la fois en haut et en bas.', h2: PROD }],
+        [/simplification croisée/, { h1: 'Repère le nombre qui apparaît à la fois dans un numérateur et dans un dénominateur : il se simplifie avant tout calcul.', h2: `${PROD} Un même facteur au numérateur et au dénominateur se simplifie : $\\frac{a \\times k}{k \\times b} = \\frac{a}{b}$.` }],
+        [/Division de fractions/, { h1: 'Transforme la division en multiplication : garde la première fraction et renverse la seconde.', h2: DIV }],
+        [/Division d'une fraction par un entier/, { h1: 'Écris l\'entier comme une fraction, puis multiplie par son inverse.', h2: `${DIV} L'inverse de l'entier $n$ est $\\frac{1}{n}$.` }],
+        [/Division d'un entier par une fraction/, { h1: 'Remplace « diviser par la fraction » par « multiplier par la fraction renversée ».', h2: DIV }],
+        [/Inverse d'une fraction/, { h1: 'Deux nombres sont inverses l\'un de l\'autre lorsque leur produit est égal à 1.', h2: 'L\'inverse de $\\frac{a}{b}$ (avec $a \\neq 0$ et $b \\neq 0$) est $\\frac{b}{a}$ : on échange numérateur et dénominateur.' }],
+        [/soustraction et produit/, { h1: 'Le produit est prioritaire : commence par lui, puis soustrais en mettant au même dénominateur.', h2: `${PROD} ${SUM}` }],
+        [/division puis addition/, { h1: 'La division est prioritaire sur l\'addition : remplace-la par une multiplication par l\'inverse, puis additionne.', h2: `${DIV} ${SUM}` }],
+        [/addition et produit/, { h1: 'Ne commence pas par l\'addition : la multiplication est prioritaire.', h2: `${PROD} ${SUM}` }],
+        [/parenthèses prioritaires/, { h1: 'Calcule d\'abord la somme entre parenthèses (même dénominateur), puis multiplie le résultat par la dernière fraction.', h2: `${SUM} ${PROD}` }],
+        [/Fraction à étages/, { h1: 'Calcule séparément le numérateur et le dénominateur de la grande fraction, chacun sous la forme d\'une seule fraction, puis divise.', h2: `Une fraction de fractions est un quotient : $\\dfrac{\\frac{a}{b}}{\\frac{c}{d}} = \\frac{a}{b} \\times \\frac{d}{c}$. ${SUM}` }]
+      ]
+    };
+  },
+
+  _h4_cfg4N3() {
+    const P10 = 'Pour $n$ entier positif : $10^n = 1\\underbrace{0\\dots0}_{n \\text{ zéros}}$ et $10^{-n} = \\frac{1}{10^n}$, dont l\'écriture décimale a son chiffre 1 au $n$-ième rang après la virgule.';
+    const R10 = 'Règles de calcul : $10^n \\times 10^m = 10^{n+m}$, $\\frac{10^n}{10^m} = 10^{n-m}$ et $(10^n)^m = 10^{n \\times m}$.';
+    const SCI = 'Écriture scientifique : $a \\times 10^k$ avec $1 \\le a < 10$ et $k$ entier relatif.';
+    return {
+      bw: [4, 2.5, 2, 1],
+      h2: R10,
+      patch: [
+        [/Écriture décimale d'une puissance/, { h1: 'Regarde le signe de l\'exposant : positif, on écrit des zéros après le 1 ; négatif, le 1 se place après la virgule.', h2: P10 , pre: '**Méthode.** Pour $n > 0$, $10^n$ s\'écrit avec un 1 suivi de $n$ zéros et $10^{-n} = \\frac{1}{10^n}$ a son chiffre 1 au $n$-ième rang après la virgule.' }],
+        [/Puissance d'un nombre entier/, { h1: 'L\'exposant indique combien de fois le nombre est écrit comme facteur : écris le produit puis calcule-le étape par étape.', h2: 'Pour $n$ entier positif, $a^n = a \\times a \\times \\dots \\times a$ ($n$ facteurs égaux à $a$).' , pre: '**Méthode.** On écrit la puissance comme un produit de facteurs égaux, puis on calcule de proche en proche.' }],
+        [/Nombre de zéros/, { h1: 'Écris quelques puissances de 10 simples ($10^1$, $10^2$…) et observe le lien entre l\'exposant et le nombre de zéros.', h2: P10 , pre: '**Méthode.** Pour $n$ entier positif, $10^n$ s\'écrit avec un 1 suivi de $n$ zéros.' }],
+        [/Exposant 0 ou 1/, { h1: 'Pense à la suite des puissances : chaque fois que l\'exposant diminue de 1, on divise par le nombre. Que se passe-t-il quand on descend jusqu\'aux petits exposants ?', h2: 'Une puissance d\'exposant $n$ est un produit de $n$ facteurs égaux. Avec un seul facteur, le nombre reste inchangé ; pour l\'exposant zéro, on prolonge la suite des puissances en divisant encore une fois par le nombre (la convention vaut pour tout nombre non nul).' }],
+        [/Puissance d'un nombre négatif/, { h1: 'Écris la puissance comme un produit de facteurs négatifs et compte-les pour trouver le signe.', h2: 'Un produit de facteurs négatifs est positif si leur nombre est pair, négatif s\'il est impair. Attention : $(-a)^n$ n\'est pas $-a^n$.' , pre: '**Méthode.** On écrit le produit des facteurs négatifs ; le signe dépend de la parité de l\'exposant.' }],
+        [/Regrouper des facteurs 2 et 5/, { h1: 'Écris chaque puissance sous forme développée, puis forme des paires $2 \\times 5$ : chaque paire vaut 10.', h2: 'Un produit de facteurs tous égaux à 10 s\'écrit comme une puissance de 10 : l\'exposant est le nombre de facteurs.' }],
+        [/Puissance d'une puissance de/, { h1: 'Écris la puissance extérieure comme un produit de puissances de 10 identiques.', h2: R10 }],
+        [/Calcul combiné de puissances/, { h1: 'Traite d\'abord le numérateur (produit de puissances de 10), puis la division.', h2: R10 }],
+        [/Produit de puissances de/, { h1: 'Même base 10 : seuls les exposants se combinent. Attention aux exposants négatifs.', h2: R10 }],
+        [/Quotient de puissances de/, { h1: 'Même base 10 : on soustrait l\'exposant du dénominateur à celui du numérateur, avec des parenthèses si l\'exposant est négatif.', h2: R10 }],
+        [/Écriture décimale à partir/, { h1: 'Multiplier par une puissance de 10 d\'exposant positif revient à décaler la virgule vers la droite (en ajoutant des zéros).', h2: P10 , pre: '**Méthode.** Multiplier par $10^n$ ($n > 0$) décale la virgule de $n$ rangs vers la droite.' }],
+        [/petit nombre décimal/, { h1: 'Repère le premier chiffre non nul : c\'est lui qui doit se retrouver seul avant la virgule. Compte de combien de rangs la virgule se déplace.', h2: `${SCI} Un nombre compris entre 0 et 1 a un exposant $k$ négatif.` , pre: '**Méthode.** On place la virgule après le premier chiffre non nul et on compte de combien de rangs elle s\'est déplacée vers la droite : l\'exposant est l\'opposé de ce nombre.' }],
+        [/grand nombre/, { h1: 'Place la virgule juste après le premier chiffre et compte de combien de rangs elle s\'est déplacée vers la gauche.', h2: `${SCI} Un nombre supérieur à 10 a un exposant $k$ positif.` , pre: '**Méthode.** On place la virgule après le premier chiffre et on compte de combien de rangs elle s\'est déplacée vers la gauche : c\'est l\'exposant.' }],
+        [/Grand quotient de puissances/, { h1: 'Regroupe les nombres décimaux d\'un côté et les puissances de 10 de l\'autre, puis normalise l\'écriture obtenue.', h2: `${R10} ${SCI}` }]
+      ]
+    };
+  },
+
+  _h4_cfg4N4() {
+    const DEF = 'Définition : pour $a \\ge 0$, $\\sqrt{a}$ est le nombre positif dont le carré vaut $a$. Ainsi $(\\sqrt{a})^2 = a$ et, pour $b \\ge 0$, $\\sqrt{b^2} = b$.';
+    const CAR = 'Le carré d\'un nombre $a$ est $a^2 = a \\times a$ ; il est toujours positif ou nul.';
+    return {
+      bw: [3, 3, 2, 1],
+      h2: DEF,
+      patch: [
+        [/Carré d'un nombre entier/, { h1: 'Élever au carré, c\'est multiplier le nombre par lui-même.', h2: CAR , pre: '**Méthode.** Le carré d\'un nombre est le produit de ce nombre par lui-même.' }],
+        [/Carré d'une dizaine/, { h1: 'Écris le nombre comme un produit par 10, puis élève chaque facteur au carré.', h2: `${CAR} De plus $(a \\times b)^2 = a^2 \\times b^2$ et $10^2 = 100$.` , pre: '**Méthode.** $(a \\times 10)^2 = a^2 \\times 10^2 = a^2 \\times 100$.' }],
+        [/Carré d'un nombre négatif/, { h1: 'Écris le carré sous forme de produit de deux facteurs égaux, en gardant les parenthèses, puis applique la règle des signes.', h2: `${CAR} Le produit de deux nombres négatifs est positif.` , pre: '**Méthode.** $(-a)^2 = (-a) \\times (-a)$ : produit de deux nombres négatifs, donc positif.' }],
+        [/Carré d'un nombre décimal/, { h1: 'Multiplie comme des entiers, puis place la virgule : le résultat a deux fois plus de chiffres après la virgule que le nombre de départ.', h2: CAR , pre: '**Méthode.** On multiplie comme des entiers puis on place la virgule (deux fois plus de décimales).' }],
+        [/carré d'une racine carrée/, { h1: 'Relis la définition de la racine carrée : quel est le carré du nombre $\\sqrt{a}$ ?', h2: DEF , pre: '**Méthode.** Par définition, $\\sqrt{a}$ est le nombre positif dont le carré vaut $a$ : donc $(\\sqrt{a})^2 = a$.' }],
+        [/Racine carrée exacte/, { h1: 'Cherche parmi les carrés que tu connais celui qui est égal au nombre sous le radical.', h2: DEF , pre: '**Méthode.** On cherche le nombre positif dont le carré est égal au nombre sous le radical.' }],
+        [/centaine entière/, { h1: 'Le nombre sous la racine se termine par deux zéros : sa racine est un nombre terminé par un zéro. Utilise la table des carrés.', h2: `${DEF} Le carré d'un nombre terminé par un zéro se termine par deux zéros.` , pre: '**Méthode.** On cherche le nombre positif dont le carré est égal au nombre sous le radical (un multiple de 10).' }],
+        [/somme de carrés/, { h1: 'Calcule d\'abord l\'expression sous le radical (carrés puis somme), puis cherche sa racine carrée.', h2: `${DEF} Attention : $\\sqrt{a^2 + b^2} \\neq a + b$.` }],
+        [/Encadrement d'une racine/, { h1: 'Encadre le nombre sous le radical par deux carrés parfaits consécutifs.', h2: 'Pour des nombres positifs, $a^2 < N < b^2$ entraîne $a < \\sqrt{N} < b$.' }],
+        [/Somme et différence de racines/, { h1: 'Chaque radical contient un carré parfait : remplace chaque racine par sa valeur entière, puis calcule de gauche à droite.', h2: `${DEF} Attention : $\\sqrt{a} + \\sqrt{b} \\neq \\sqrt{a + b}$.` }],
+        [/différence de carrés/, { h1: 'Calcule les deux carrés, fais la différence sous le radical, puis cherche la racine carrée du résultat.', h2: `${DEF} Attention : $\\sqrt{a^2 - b^2} \\neq a - b$.` }],
+        [/Opérations combinées sous le radical/, { h2: `${DEF} Priorités : on calcule sous le radical avant d'extraire la racine, puis les produits avant les sommes.` }]
+      ]
+    };
+  },
+
+  _h4_cfg4N5() {
+    const DIST = 'Distributivité : $k(a + b) = k \\times a + k \\times b$ et $k(a - b) = k \\times a - k \\times b$ (attention au signe de $k$).';
+    const EQ = 'On ne change pas les solutions d\'une équation en ajoutant ou en soustrayant un même nombre aux deux membres, ni en les multipliant ou divisant par un même nombre non nul.';
+    const DD = 'Double distributivité : $(a + b)(c + d) = ac + ad + bc + bd$.';
+    return {
+      bw: [3, 3, 4, 3],
+      skip: /degré 3|degré 4/,
+      h2: EQ,
+      patch: [
+        [/simple distributivité/, { h1: 'Multiplie le facteur placé devant la parenthèse par chacun des termes de la parenthèse, en gardant le signe qui précède chaque terme.', h2: DIST }],
+        [/Développer un produit par un nombre/, { h1: 'Écris les deux produits : le nombre placé devant la parenthèse fois le terme en $x$, puis ce nombre fois le second terme, avec son signe.', h2: DIST }],
+        [/facteur négatif/, { h1: 'Le facteur devant la parenthèse est négatif : multiplie-le par chacun des deux termes de la parenthèse, en appliquant la règle des signes.', h2: `${DIST} Le produit de deux nombres de signes contraires est négatif.` }],
+        [/Développer puis réduire avec constante/, { h1: 'Développe la parenthèse, puis regroupe les nombres sans $x$ entre eux.', h2: `${DIST} Réduire : on additionne les nombres entre eux et les termes en $x$ entre eux.` }],
+        [/Factorisation par un facteur commun/, { h1: 'Factoriser, c\'est faire le chemin inverse du développement : quel nombre faut-il multiplier par le facteur commun pour retrouver le second terme ?', h2: 'Factorisation : $k \\times a + k \\times b = k(a + b)$.' }],
+        [/ax \+ b = c/, { h1: 'Commence par éliminer le nombre ajouté au terme en $x$ (opération inverse dans les deux membres), puis divise par le coefficient de $x$.', h2: EQ }],
+        [/ax - b = c/, { h1: 'Commence par éliminer le nombre soustrait (ajoute-le aux deux membres), puis divise par le coefficient de $x$.', h2: EQ }],
+        [/b - ax = c/, { h1: 'Isole le terme en $x$ en soustrayant le nombre de gauche aux deux membres ; le coefficient de $x$ est alors négatif.', h2: `${EQ} Diviser par un nombre négatif change le signe du résultat.` }],
+        [/quotient \$\\frac\{x\}\{a\} \+ b = c\$|Équation avec quotient(?!s)/, { h1: 'Isole d\'abord le quotient $\\frac{x}{a}$, puis multiplie les deux membres par son dénominateur.', h2: EQ }],
+        [/Tester si un nombre est solution/, { h1: 'Remplace $x$ par la valeur proposée dans le membre de gauche, calcule, puis compare avec le membre de droite.', h2: 'Un nombre est solution d\'une équation si, en remplaçant l\'inconnue par ce nombre, les deux membres sont égaux.' }],
+        [/inconnue des deux côtés \(terme/, { h1: 'Rassemble les termes en $x$ dans un même membre et les nombres dans l\'autre ; le coefficient obtenu peut être négatif.', h2: EQ }],
+        [/l'inconnue des deux côtés/, { h1: 'Soustrais le plus petit terme en $x$ aux deux membres pour que $x$ n\'apparaisse plus que d\'un côté.', h2: EQ }],
+        [/parenthèses \$k\(x \+ a\) = b\$|Équation avec parenthèses/, { h1: 'Deux méthodes : développer le membre de gauche, ou diviser d\'abord les deux membres par le facteur placé devant la parenthèse.', h2: `${DIST} ${EQ}` }],
+        [/précédées d'un « - »/, { h1: 'Une parenthèse précédée d\'un signe « $-$ » : on la supprime en changeant le signe de chacun des termes qu\'elle contient.', h2: 'Règle de suppression des parenthèses : $a - (b + c) = a - b - c$ et $a - (b - c) = a - b + c$.' }],
+        [/parenthèse et inconnue des deux côtés/, { h1: 'Développe d\'abord le membre de gauche, puis regroupe les termes en $x$ d\'un côté et les nombres de l\'autre.', h2: `${DIST} ${EQ}` }],
+        [/forme fractionnaire/, { h1: 'Multiplie les deux membres par le dénominateur pour supprimer la fraction, puis résous l\'équation obtenue.', h2: EQ }],
+        [/somme de deux parenthèses/, { h1: 'Développe les deux produits, réduis le membre de gauche, puis résous.', h2: `${DIST} ${EQ}` }],
+        [/carré d'une parenthèse/, { h1: 'Écris le carré comme le produit de deux parenthèses identiques, puis multiplie chaque terme de la première par chaque terme de la seconde.', h2: `${DD} De plus $ax \\times ax = a^2x^2$.` }],
+        [/produit de deux parenthèses/, { h1: 'Multiplie chaque terme de la première parenthèse par chaque terme de la seconde : tu obtiens quatre produits. Réduis ensuite les deux termes en $x$.', h2: `${DD} De plus $ax \\times cx = (a \\times c)x^2$.` }],
+        [/distributivité des deux côtés/, { h1: 'Développe chacun des deux membres, puis regroupe les termes en $x$ d\'un côté et les nombres de l\'autre.', h2: `${DIST} ${EQ}` }],
+        [/termes en \$x\^2\$ se simplifient/, { h1: 'Développe le membre de gauche par double distributivité : que remarques-tu pour les termes en $x^2$ des deux côtés ?', h2: `${DD} Si un même terme apparaît dans les deux membres, on peut le soustraire des deux côtés.` }],
+        [/produits en croix/, { h1: 'Supprime les dénominateurs grâce à l\'égalité des produits en croix, puis développe et résous.', h2: `Pour $b \\neq 0$ et $d \\neq 0$ : $\\frac{a}{b} = \\frac{c}{d}$ équivaut à $a \\times d = b \\times c$. ${EQ}` }],
+        [/Équation complexe : suppression/, { h1: 'Développe le premier produit, puis supprime la parenthèse précédée d\'un « $-$ » en changeant les signes de ses termes.', h2: `${DIST} Et $a - (b + c) = a - b - c$.` }]
+      ]
+    };
+  },
+
+  _h4_cfg4P1() {
+    const PROP = 'Dans une situation de proportionnalité, on passe d\'une grandeur à l\'autre en multipliant toujours par le même nombre (coefficient de proportionnalité) ; on peut aussi utiliser le passage à l\'unité.';
+    const PCT = 'Prendre $t\\,\\%$ d\'une quantité $Q$, c\'est calculer $\\frac{t}{100} \\times Q$.';
+    const VIT = 'Vitesse moyenne : $v = \\frac{d}{t}$, donc $d = v \\times t$ et $t = \\frac{d}{v}$ ; la durée doit être exprimée dans l\'unité de la vitesse (en heures pour des km/h).';
+    return {
+      bw: [3, 2, 2.5, 1],
+      h2: PROP,
+      patch: [
+        [/Quatrième proportionnelle/, { h1: 'Cherche par quel nombre on multiplie la première valeur pour obtenir celle qui lui correspond, puis applique ce même nombre.', h2: PROP }],
+        [/recette de cuisine/, { h1: 'Passe par la quantité nécessaire pour une seule personne, puis multiplie.', h2: PROP }],
+        [/Prix proportionnel/, { h1: 'Calcule le prix d\'un kilogramme (prix unitaire), puis multiplie par la masse voulue.', h2: PROP }],
+        [/montant d'une réduction/, { h1: 'La réduction est un pourcentage du prix de départ : traduis « $p$ % de » par une multiplication.', h2: PCT }],
+        [/Prix final après réduction/, { h1: 'Calcule le montant de la réduction, puis retire-le du prix de départ.', h2: PCT }],
+        [/Montant d'une augmentation/, { h1: 'L\'augmentation est un pourcentage du loyer de départ : traduis « $p$ % de » par une multiplication.', h2: PCT }],
+        [/Calculer un pourcentage/, { h1: 'Écris la proportion sous forme de fraction (partie sur total), puis exprime-la sur 100.', h2: 'Pourcentage $= \\frac{\\text{partie}}{\\text{total}} \\times 100$.' }],
+        [/Vitesse moyenne sur un trajet de \d+h/, { h1: 'Convertis la durée en heures décimales (une demi-heure, c\'est 0,5 h), puis divise la distance par la durée.', h2: VIT }],
+        [/Vitesse moyenne sur un trajet de \d+ min/, { h1: 'La vitesse est demandée en km/h : convertis d\'abord les minutes en fraction d\'heure (division par 60).', h2: VIT }],
+        [/Distance parcourue/, { h1: 'Convertis la durée en heures décimales, puis multiplie par la vitesse.', h2: VIT }],
+        [/Durée d'un trajet/, { h1: 'Calcule la durée en heures (distance divisée par vitesse), puis convertis-la en minutes.', h2: `${VIT} Et $1\\text{ h} = 60\\text{ min}$.` }],
+        [/Vitesse moyenne sur deux étapes/, { h1: 'La vitesse moyenne n\'est pas la moyenne des deux vitesses : calcule la durée de chaque tronçon, puis divise la distance totale par la durée totale.', h2: VIT }]
+      ]
+    };
+  },
+
+  _h4_cfg4P2() {
+    const IMG = 'Pour calculer la valeur obtenue à partir d\'une formule, on remplace $x$ par la valeur de départ (entre parenthèses si elle est négative) et on respecte les priorités opératoires.';
+    const ANT = 'Pour retrouver une valeur de départ, on remplace $y$ par la valeur obtenue dans la formule et on résout l\'équation ; dans un tableau de valeurs, on repère la colonne correspondante.';
+    const PROG = 'Un programme de calcul s\'effectue étape par étape, dans l\'ordre ; chaque étape porte sur le résultat de l\'étape précédente.';
+    return {
+      bw: [2.5, 2, 2, 2],
+      h2: IMG,
+      patch: [
+        [/Calcul direct à partir d'une formule/, { h1: 'Remplace la lettre par le nombre donné, puis effectue d\'abord la multiplication.', h2: IMG }],
+        [/Formule avec soustraction/, { h1: 'Après avoir remplacé $x$, la multiplication passe avant la soustraction.', h2: IMG }],
+        [/Formule et valeur de départ négative/, { h1: 'Remplace $x$ par le nombre négatif entre parenthèses, applique la règle des signes au produit, puis ajoute.', h2: IMG }],
+        [/Formule avec un carré/, { h1: 'Le carré ne porte que sur $x$ : calcule-le d\'abord, puis multiplie par le coefficient.', h2: `${IMG} Les puissances passent avant les multiplications.` }],
+        [/Programme de calcul : résultat obtenu/, { h1: 'Suis le programme dans l\'ordre : la multiplication porte sur le résultat de l\'addition (pense aux parenthèses).', h2: PROG }],
+        [/Programme de calcul à deux opérations/, { h1: 'Effectue les deux étapes du programme dans l\'ordre où elles sont écrites.', h2: PROG }],
+        [/Lecture dans un tableau/, { h1: 'Dans un tableau de valeurs, la valeur obtenue se lit sous la valeur de départ, sur la ligne des $y$.', h2: 'Dans un tableau de valeurs, la première ligne contient les valeurs de départ $x$, la seconde les valeurs obtenues $y$.' }],
+        [/Carré d'un nombre négatif dans une formule/, { h1: 'Remplace $x$ par le nombre négatif entre parenthèses : le carré d\'un nombre négatif est positif.', h2: `${IMG} Attention : $(-a)^2 = a^2$ alors que $-a^2$ est négatif.` }],
+        [/parenthèse et carré/, { h1: 'Calcule d\'abord la parenthèse, puis le carré, et ajoute en dernier.', h2: `${IMG} Ordre : parenthèses, puissances, puis additions.` }],
+        [/Retrouver une valeur de départ$/, { h1: 'Remplace $y$ par la valeur donnée : tu obtiens une équation d\'inconnue $x$ à résoudre.', h2: ANT }],
+        [/Valeur de départ avec soustraction/, { h1: 'Écris l\'équation « formule = valeur donnée », puis isole $x$ en commençant par le nombre soustrait.', h2: ANT }],
+        [/Lire une valeur de départ dans un tableau/, { h1: 'Cette fois, cherche le nombre sur la ligne des $y$, puis remonte sur la ligne des $x$.', h2: ANT }],
+        [/Valeur de départ qui donne 0/, { h1: 'Écris l\'équation « formule = 0 », puis isole $x$.', h2: ANT }]
+      ]
+    };
   },
 
   _h4_base4A1(tier = 1, mastery = 0) {
@@ -5698,7 +5873,7 @@
             seq = Array.from({ length: n }, () => this.randChoice(['A', 'A', 'B']));
             vals = [s0];
             seq.forEach(c => { const v = vals[vals.length - 1]; vals.push(c === 'A' ? v + g : mode === 'reset' ? 0 : v - p); });
-          } while (!seq.includes('B') || vals[n] === vals[1]);
+          } while (!seq.includes('B') || [s0, vals[1]].some(v => Math.abs(v) === Math.abs(vals[n]))); // l'indice 2 cite s0 et vals[1]
           const nom = c => (c === 'A' ? kA : kB);
           return Q({
             title: 'Scripts déclenchés par des touches',
@@ -7192,26 +7367,22 @@
           solution: `Le côté opposé à l'angle droit $${tri.right}$ est l'hypoténuse : **${tri.hyp}**.`
         };
       } else {
-        const cases = [
-          { expr: "AB^2 = AC^2 + BC^2", vertex: "C", tri: "ABC" },
-          { expr: "EF^2 = EG^2 + FG^2", vertex: "G", tri: "EFG" },
-          { expr: "RT^2 = RS^2 + ST^2", vertex: "S", tri: "RST" },
-          { expr: "KM^2 = KL^2 + LM^2", vertex: "L", tri: "KLM" }, { expr: "BC^2 = AB^2 + AC^2", vertex: "A", tri: "ABC" }, { expr: "AC^2 = AB^2 + BC^2", vertex: "B", tri: "ABC" }, { expr: "FG^2 = EF^2 + EG^2", vertex: "E", tri: "EFG" }, { expr: "EG^2 = EF^2 + FG^2", vertex: "F", tri: "EFG" }, { expr: "RS^2 = RT^2 + ST^2", vertex: "T", tri: "RST" }, { expr: "ST^2 = RS^2 + RT^2", vertex: "R", tri: "RST" }, { expr: "KL^2 = KM^2 + LM^2", vertex: "M", tri: "KLM" }, { expr: "LM^2 = KL^2 + KM^2", vertex: "K", tri: "KLM" }
-        ];
-        const c = this.randChoice(cases);
-        const letters = c.tri.split('');
-        const opts = this.shuffle(letters);
+        const tri = this.randChoice(['EFG', 'RST', 'KLM', 'MNP', 'PQR', 'UVW', 'IJK', 'HKL', 'FGH', 'STU']), S = this.randChoice([...tri]), [P, Q2] = this.shuffle([...tri].filter((x) => x !== S));
+        const cote = (x, y) => [x, y].sort().join(''), H = cote(P, Q2), c1 = cote(S, P), c2 = cote(S, Q2), forme = this.randInt(0, 2), opts = this.shuffle([...tri]);
         return {
           chapterId: '4G1',
           tier: 1,
           title: "Sommet de l'angle droit à partir de l'égalité",
-          statement: `Dans un triangle $${c.tri}$, on a l'égalité : $$${c.expr}$$\n**En quel sommet ce triangle est-il rectangle ?**`,
-          type: "mcq",
+          statement: `Dans un triangle $${tri}$, on a l'égalité : $$${forme === 0 ? `${H}^2 = ${c1}^2 + ${c2}^2` : forme === 1 ? `${c1}^2 + ${c2}^2 = ${H}^2` : `${c1}^2 = ${H}^2 - ${c2}^2`}$$\n**En quel sommet ce triangle est-il rectangle ?**`,
+          type: 'mcq',
           options: opts,
-          answer: c.vertex,
-          correctIndex: opts.indexOf(c.vertex),
-          hint1: "L'hypoténuse est le côté isolé à gauche de l'égalité. L'angle droit est le sommet commun aux deux autres côtés.",
-          solution: `L'égalité montre que le triangle est rectangle en **${c.vertex}**.`
+          answer: S,
+          correctIndex: opts.indexOf(S),
+          hint1: 'Cherche d\'abord l\'hypoténuse : son carré est égal à la somme des carrés des deux autres côtés.',
+          hint2: 'L\'angle droit est en face de l\'hypoténuse : son sommet est le point commun aux deux autres côtés.',
+          solution: `${forme === 2 ? `L'égalité s'écrit aussi $${H}^2 = ${c1}^2 + ${c2}^2$.\n` : ''}D'après la réciproque du théorème de Pythagore, le triangle est rectangle et son hypoténuse est $[${H}]$.\nL'angle droit est en face de $[${H}]$ : le triangle est rectangle en **${S}**.`,
+          fautes: [P, Q2].map((x) => ({ a: x, m: 'Ce point est une extrémité de l\'hypoténuse, le côté dont le carré est la somme des deux autres. L\'angle droit est en face.' })),
+          _v: { k: '4G1.sommet' }
         };
       }
     } else if (t === 2) {
@@ -7397,63 +7568,44 @@
       }
     } else {
       // Palier 4 : Défi (Problème concret de modélisation avec triplets pythagoriciens)
-      const ladders = [
-        { d: 6, h: 8, l: 10 },
-        { d: 9, h: 12, l: 15 },
-        { d: 5, h: 12, l: 13 },
-        { d: 8, h: 15, l: 17 },
-        { d: 12, h: 16, l: 20 },
-        { d: 3, h: 4, l: 5 },
-        { d: 15, h: 20, l: 25 },
-        { d: 7, h: 24, l: 25 },
-        { d: 10, h: 24, l: 26 }
-      ];
-      const lad = this.randChoice(ladders);
-      const dSol = lad.d;
-      const hMur = lad.h;
-      const lEchelle = lad.l;
+      // Pied assez proche du mur pour que l'échelle tienne ; au-delà de 10 m, échelle de pompiers.
+      const [dSol, hMur, lEchelle] = this.randChoice([[0.7, 2.4, 2.5], [1.4, 4.8, 5], [2.1, 7.2, 7.5], [2.8, 9.6, 10], [1.5, 3.6, 3.9], [2, 4.8, 5.2], [2.5, 6, 6.5], [1, 2.4, 2.6], [1.6, 3, 3.4], [2.4, 4.5, 5.1], [0.9, 4, 4.1], [1.8, 8, 8.2], [1.2, 3.5, 3.7], [2.4, 7, 7.4], [1.1, 6, 6.1], [7, 24, 25], [5, 12, 13], [6, 17.5, 18.5], [3.5, 12, 12.5], [8, 15, 17]]);
+      const f = (x) => this.formatDecimal(x), ft = (x) => this.formatDecimal(x, { text: true }), net = (x) => this.roundNum(x, 6), car = (x) => f(net(x * x)), pompiers = lEchelle > 10, plus = Math.random() < 0.45;
+      const DROIT = 'Le mur et le sol sont perpendiculaires : l\'échelle est l\'hypoténuse du triangle rectangle formé.';
 
-      const isFindingHypotenuse = Math.random() < 0.5;
-
-      if (!isFindingHypotenuse) {
-        // Variante 1 : Hauteur atteinte sur le mur (Calcul d'un côté de l'angle droit)
-        const figSvg = this.buildLadderSvg({
-          L: lEchelle,
-          d: dSol,
-          h: '?',
-          unknown: 'h'
-        });
-
+      if (Math.random() < 0.5) {
+        // Hauteur atteinte (côté de l'angle droit) ; ou distance qui reste jusqu'au bord d'une fenêtre
+        const e = this.randChoice([0.3, 0.4, 0.5, 0.6, 0.8, 1.2].filter((x) => net(hMur + x) !== lEchelle)), H = net(hMur + e), ans = plus ? e : hMur, naif = net(lEchelle - dSol), racine = Math.sqrt(lEchelle * lEchelle + dSol * dSol);
         return {
           chapterId: '4G1',
           tier: 4,
           title: "Défi : Hauteur atteinte par une échelle (Pythagore)",
-          statement: `${figSvg}${lEchelle > 10 ? 'Une grande échelle de pompiers' : 'Une échelle'} de longueur $L = ${lEchelle}\\text{ m}$ est posée contre un mur vertical. Le pied de l'échelle est situé à une distance $d = ${dSol}\\text{ m}$ de la base du mur.\n\n**À quelle hauteur $h$ sur le mur le sommet de l'échelle parvient-il (en mètres) ?**`,
-          type: "exact",
-          answer: String(hMur),
-          hint1: "Le mur vertical et le sol horizontal forment un angle droit. L'échelle correspond à l'hypoténuse.",
-          hint2: `D'après le théorème de Pythagore : $L^2 = d^2 + h^2 \\implies h^2 = L^2 - d^2 = ${lEchelle}^2 - ${dSol}^2$.`,
-          solution: `Dans le triangle rectangle formé par le mur vertical, le sol horizontal et l'échelle (hypoténuse) :\n$$L^2 = d^2 + h^2 \\implies h^2 = L^2 - d^2$$\n$$h^2 = ${lEchelle}^2 - ${dSol}^2 = ${lEchelle*lEchelle} - ${dSol*dSol} = ${hMur*hMur}$$\nComme une hauteur est positive ($h > 0$) :\n$$h = \\sqrt{${hMur*hMur}} = ${hMur}\\text{ m}$$`
+          statement: `${this.buildLadderSvg({ L: ft(lEchelle), d: ft(dSol), h: '?', unknown: 'h' })}${pompiers ? 'Une grande échelle de pompiers' : 'Une échelle'} de longueur $L = ${f(lEchelle)}\\text{ m}$ est posée contre un mur vertical. Le pied de l'échelle est à une distance $d = ${f(dSol)}\\text{ m}$ de la base du mur. La figure n'est pas en vraie grandeur.\n\n${plus ? `On note $h$ la hauteur à laquelle l'échelle touche le mur. Le bord d'une fenêtre se trouve à $${f(H)}\\text{ m}$ du sol, au-dessus de l'échelle.\n**Quelle distance, en mètres, sépare le haut de l'échelle du bord de la fenêtre ?**` : '**À quelle hauteur $h$, en mètres, le haut de l\'échelle touche-t-il le mur ?**'}`,
+          type: 'exact',
+          answer: String(ans),
+          hint1: plus ? `${DROIT} Cherche d'abord la hauteur atteinte.` : `${DROIT} Quel côté cherches-tu ?`,
+          hint2: `D'après le théorème de Pythagore, $L^2 = d^2 + h^2$, donc $h^2 = ${f(lEchelle)}^2 - ${f(dSol)}^2$.`,
+          solution: `Dans le triangle rectangle formé par le mur, le sol et l'échelle (hypoténuse) :\n$$L^2 = d^2 + h^2$$\nDonc :\n$$h^2 = ${f(lEchelle)}^2 - ${f(dSol)}^2 = ${car(lEchelle)} - ${car(dSol)} = ${car(hMur)}$$\nUne hauteur est positive : $h = \\sqrt{${car(hMur)}} = ${f(hMur)}\\text{ m}$.${plus ? `\n**Distance jusqu'à la fenêtre.** $${f(H)} - ${f(hMur)} = ${f(e)}$, soit $${f(e)}$ m.` : ''}`,
+          fautes: [...(plus ? [{ a: hMur, m: 'C\'est la hauteur atteinte par l\'échelle. Il reste à la comparer à la hauteur de la fenêtre.' }, { a: net(Math.abs(H - lEchelle)), m: 'Tu as comparé la fenêtre à la longueur de l\'échelle. L\'échelle est penchée : calcule d\'abord la hauteur qu\'elle atteint.' }] : [{ a: naif, m: 'Tu as soustrait les longueurs. Dans le théorème de Pythagore, ce sont les carrés des longueurs qu\'on soustrait.' }]),
+            { a: net(hMur * hMur), m: 'C\'est le carré de la hauteur. Il reste à prendre la racine carrée.' }, { a: [String(this.roundNum(racine, 1)), String(this.roundNum(racine, 2))], m: 'Tu as ajouté les carrés. L\'échelle est déjà le plus long côté du triangle rectangle : son carré est la somme des deux autres.' }].filter((x) => x.a !== ans && ![].concat(x.a).includes(String(ans))),
+          _v: { k: '4G1.echelle', f: plus ? 'reste' : 'h' }
         };
       } else {
-        // Variante 2 : Longueur de l'échelle nécessaire (Calcul de l'hypoténuse)
-        const figSvg = this.buildLadderSvg({
-          L: '?',
-          d: dSol,
-          h: hMur,
-          unknown: 'L'
-        });
-
+        // Longueur de l'échelle (hypoténuse) ; ou longueur totale quand l'échelle dépasse du toit
+        const sup = plus && !pompiers && hMur >= 2.4, ans = sup ? net(lEchelle + 1) : lEchelle, somme = net(dSol + hMur);
         return {
           chapterId: '4G1',
           tier: 4,
           title: "Défi : Longueur de l'échelle nécessaire (Calcul de l'hypoténuse)",
-          statement: `${figSvg}Pour atteindre une hauteur $h = ${hMur}\\text{ m}$ sur un mur vertical, ${lEchelle > 10 ? 'des pompiers placent le pied de leur échelle' : "on place le pied d'une échelle"} à une distance $d = ${dSol}\\text{ m}$ de la base du mur.\n\n**Quelle doit être la longueur $L$ de l'échelle pour atteindre cette hauteur (en mètres) ?**`,
-          type: "exact",
-          answer: String(lEchelle),
-          hint1: "Le mur vertical et le sol horizontal forment un angle droit. L'échelle correspond à l'hypoténuse.",
-          hint2: `D'après le théorème de Pythagore : $L^2 = d^2 + h^2 = ${dSol}^2 + ${hMur}^2$.`,
-          solution: `Dans le triangle rectangle formé par le mur vertical, le sol horizontal et l'échelle (qui joue le rôle de l'hypoténuse) :\n$$L^2 = d^2 + h^2$$\n$$L^2 = ${dSol}^2 + ${hMur}^2 = ${dSol*dSol} + ${hMur*hMur} = ${lEchelle*lEchelle}$$\nComme une longueur est positive ($L > 0$) :\n$$L = \\sqrt{${lEchelle*lEchelle}} = ${lEchelle}\\text{ m}$$`
+          statement: `${this.buildLadderSvg({ L: '?', d: ft(dSol), h: ft(hMur), unknown: 'L' })}${sup ? `Pour monter sur un toit plat, on appuie une échelle sur le bord du toit, à une hauteur $h = ${f(hMur)}\\text{ m}$. Le pied de l'échelle est à $d = ${f(dSol)}\\text{ m}$ du mur. Par sécurité, l'échelle doit dépasser le bord du toit de $1$ m, mesuré le long de l'échelle. Sur la figure, qui n'est pas en vraie grandeur, $L$ est la longueur entre le sol et le bord du toit.\n**Quelle doit être la longueur totale de l'échelle, en mètres ?**` : `Pour atteindre une hauteur $h = ${f(hMur)}\\text{ m}$ sur un mur vertical, ${pompiers ? 'des pompiers placent le pied de leur échelle' : 'on place le pied d\'une échelle'} à une distance $d = ${f(dSol)}\\text{ m}$ de la base du mur. La figure n'est pas en vraie grandeur.\n\n**Quelle doit être la longueur $L$ de l'échelle, en mètres ?**`}`,
+          type: 'exact',
+          answer: String(ans),
+          hint1: sup ? `${DROIT} Calcule d'abord la longueur $L$ entre le sol et le bord du toit.` : `${DROIT} Quelle égalité peux-tu écrire ?`,
+          hint2: `D'après le théorème de Pythagore : $L^2 = d^2 + h^2 = ${f(dSol)}^2 + ${f(hMur)}^2$.`,
+          solution: `Dans le triangle rectangle formé par le mur, le sol et l'échelle (hypoténuse) :\n$$L^2 = d^2 + h^2$$\n$$L^2 = ${f(dSol)}^2 + ${f(hMur)}^2 = ${car(dSol)} + ${car(hMur)} = ${car(lEchelle)}$$\nUne longueur est positive : $L = \\sqrt{${car(lEchelle)}} = ${f(lEchelle)}\\text{ m}$.${sup ? `\n**Longueur totale.** $${f(lEchelle)} + 1 = ${f(ans)}$, soit $${f(ans)}$ m.` : ''}`,
+          fautes: [...(sup ? [{ a: lEchelle, m: 'C\'est la longueur entre le sol et le bord du toit. Relis ce que demande la règle de sécurité.' }, { a: net(somme + 1), m: 'Tu as additionné les longueurs. Dans le théorème de Pythagore, ce sont les carrés des longueurs qu\'on additionne.' }] : []),
+            { a: somme, m: 'Tu as additionné les longueurs. Dans le théorème de Pythagore, ce sont les carrés des longueurs qu\'on additionne.' }, { a: net(lEchelle * lEchelle), m: 'C\'est le carré de la longueur. Il reste à prendre la racine carrée.' }].filter((x, i, l) => x.a !== ans && l.findIndex((y) => y.a === x.a) === i),
+          _v: { k: '4G1.echelle', f: sup ? 'total' : 'L' }
         };
       }
     }
@@ -7594,17 +7746,21 @@
           });
         },
         () => {
-          const [[a, b, c], [, e, f]] = this.randChoice([[[3, 4, 5], [5, 12, 13]], [[6, 8, 10], [10, 24, 26]], [[9, 12, 15], [15, 20, 25]], [[9, 12, 15], [15, 36, 39]], [[12, 16, 20], [20, 21, 29]], [[8, 6, 10], [10, 24, 26]], [[4, 3, 5], [5, 12, 13]], [[12, 9, 15], [15, 8, 17]], [[15, 20, 25], [25, 60, 65]], [[7, 24, 25], [25, 60, 65]], [[16, 12, 20], [20, 15, 25]], [[18, 24, 30], [30, 16, 34]], [[24, 18, 30], [30, 40, 50]], [[12, 16, 20], [20, 48, 52]]]);
+          const SUITE = { 5: [[12, 13]], 10: [[24, 26]], 15: [[20, 25], [8, 17], [36, 39]], 20: [[15, 25], [21, 29], [48, 52]], 25: [[60, 65]], 30: [[16, 34], [40, 50]], 39: [[52, 65], [80, 89]], 40: [[9, 41], [30, 50], [42, 58]] };
+          const [u, v, c] = this.randChoice([[3, 4, 5], [6, 8, 10], [9, 12, 15], [9, 12, 15], [12, 16, 20], [12, 16, 20], [15, 20, 25], [7, 24, 25], [18, 24, 30], [18, 24, 30], [15, 36, 39], [24, 32, 40], [24, 32, 40]]), [a, b] = this.shuffle([u, v]), [e, f] = this.randChoice(SUITE[c]);
+          const tour = Math.random() < 0.4, ans = tour ? a + b + e + f : f;
           const B = { n: 'B', x: 1, y: 0.6 }, A = { n: 'A', x: 1, y: 4.2 }, Cc = { n: 'C', x: 5.2, y: 0.6 }, D = { n: 'D', x: 9.2, y: 4.6 };
           const svg = this._h4_svgTri([A, B, Cc], [D], [[A, D], [Cc, D]]);
           return Q({
             title: 'Défi : deux triangles rectangles accolés',
-            statement: `${svg}Le triangle $ABC$ est rectangle en $B$ avec $AB = ${a}$ cm et $BC = ${b}$ cm.\nLe triangle $ACD$ est rectangle en $C$ avec $CD = ${e}$ cm.\n**Calculer la longueur $AD$ (en cm).**`,
-            answer: String(f),
-            hint1: 'Le segment $[AC]$ est commun aux deux triangles : calcule d\'abord $AC$ dans le premier triangle, puis utilise-le dans le second.',
+            statement: `${svg}Le triangle $ABC$ est rectangle en $B$ avec $AB = ${a}$ cm et $BC = ${b}$ cm.\nLe triangle $ACD$ est rectangle en $C$ avec $CD = ${e}$ cm. La figure n'est pas en vraie grandeur.\n**Calculer ${tour ? 'le périmètre du quadrilatère $ABCD$' : 'la longueur $AD$'} (en cm).**`,
+            answer: String(ans),
+            hint1: tour ? 'Quel côté du quadrilatère manque ? Il est dans un triangle rectangle dont on ne connaît qu\'un seul côté : commence par l\'autre triangle.' : 'Le segment $[AC]$ est commun aux deux triangles : calcule d\'abord $AC$ dans le premier triangle, puis utilise-le dans le second.',
             hint2: `${TH(null)} Dans $ACD$ rectangle en $C$, l'hypoténuse est $[AD]$.`,
-            solution: `**Étape 1 (triangle $ABC$ rectangle en $B$).** $AC^2 = AB^2 + BC^2 = ${a * a} + ${b * b} = ${c * c}$, donc $AC = ${c}$ cm.\n**Étape 2 (triangle $ACD$ rectangle en $C$).** $AD^2 = AC^2 + CD^2 = ${c * c} + ${e * e} = ${f * f}$.\n**Étape 3.** $AD = \\sqrt{${f * f}} = ${f}$.\n**Conclusion :** $AD = ${f}$ cm.`,
-            _v: { k: '4G1.deuxTri', a, b, e }
+            solution: `**Étape 1 (triangle $ABC$ rectangle en $B$).** $AC^2 = AB^2 + BC^2 = ${a * a} + ${b * b} = ${c * c}$, donc $AC = ${c}$ cm.\n**Étape 2 (triangle $ACD$ rectangle en $C$).** $AD^2 = AC^2 + CD^2 = ${c * c} + ${e * e} = ${f * f}$, donc $AD = \\sqrt{${f * f}} = ${f}$ cm.\n${tour ? `**Étape 3 (périmètre).** $AB + BC + CD + DA = ${a} + ${b} + ${e} + ${f} = ${ans}$.\n**Conclusion :** le périmètre de $ABCD$ est $${ans}$ cm.` : `**Conclusion :** $AD = ${f}$ cm.`}`,
+            fautes: [{ a: c, m: 'C\'est la longueur $AC$. Elle sert maintenant dans le triangle $ACD$.' }, ...(tour ? [{ a: f, m: 'C\'est la longueur $AD$. Il reste à calculer le périmètre du quadrilatère.' }, { a: ans + c, m: 'Tu as compté aussi $[AC]$. C\'est une diagonale : elle est à l\'intérieur du quadrilatère, pas sur son contour.' }, { a: a + b + e, m: 'Tu as ajouté les trois longueurs données. Un quadrilatère a quatre côtés : lequel manque ?' }]
+              : [{ a: c + e, m: 'Tu as ajouté $AC$ et $CD$. Dans le triangle $ACD$, rectangle en $C$, ce sont les carrés qui s\'ajoutent.' }, { a: f * f, m: 'C\'est le carré de $AD$. Il reste à prendre la racine carrée.' }, { a: a + b + e, m: 'Tu as ajouté les longueurs des trois côtés donnés. Calcule d\'abord $AC$ avec le théorème de Pythagore.' }])].filter((x, i, l) => x.a !== ans && l.findIndex((y) => y.a === x.a) === i),
+            _v: { k: '4G1.deuxTri' }
           });
         },
         () => {
@@ -7620,16 +7776,23 @@
           });
         },
         () => {
-          const [L, H] = this.randChoice([[80, 45], [100, 56], [70, 40], [120, 68], [60, 34], [90, 51], [48, 27], [53, 30], [66, 37], [110, 62], [140, 79], [36, 24]]);
-          const s = L * L + H * H, v = Math.round(Math.sqrt(s));
+          let quoi, L, H, s, x;
+          const inv = Math.random() < 0.4;
+          do { // on écarte les racines entières et les valeurs trop proches d'un demi
+            const [o, lo, hi, p, r] = this.randChoice([['un téléviseur', 70, 165, 16, 9], ['un ordinateur portable', 29, 38, 16, 10], ['un ordinateur de bureau', 47, 70, 16, 9], ['une tablette', 20, 28, 4, 3], ['une salle de réunion', 180, 260, 16, 9]]);
+            quoi = o; L = this.randInt(lo, hi); H = Math.round(L * r / p); if (inv) H = Math.round(Math.hypot(L, H)); s = inv ? H * H - L * L : L * L + H * H; x = Math.sqrt(s);
+          } while (Number.isInteger(x) || Math.abs(x - Math.floor(x) - 0.5) < 0.1);
+          const v = Math.round(x), petit = Math.round(Math.sqrt(H * H + L * L));
           return Q({
             title: 'Défi : diagonale d\'un écran',
-            statement: `La taille d'un écran se mesure par la longueur de sa diagonale. Un écran rectangulaire mesure $${L}$ cm de large et $${H}$ cm de haut.\n**Quelle est la longueur de sa diagonale, arrondie au centimètre ?**`,
+            statement: inv ? `L'écran rectangulaire d'${quoi} mesure $${L}$ cm de large. Sa diagonale mesure $${H}$ cm.\n**Quelle est la hauteur de cet écran, arrondie au centimètre ?**`
+              : `La taille d'un écran se mesure par la longueur de sa diagonale. L'écran rectangulaire d'${quoi} mesure $${L}$ cm de large et $${H}$ cm de haut.\n**Quelle est la longueur de sa diagonale, arrondie au centimètre ?**`,
             answer: String(v),
             hint1: 'Fais un schéma : la largeur, la hauteur et la diagonale forment un triangle rectangle. Quelle est son hypoténuse ?',
             hint2: `${TH(null)} Arrondir à l'unité : on regarde le chiffre des dixièmes.`,
-            solution: `**Étape 1.** La largeur et la hauteur sont perpendiculaires : la diagonale est l'hypoténuse d'un triangle rectangle.\n**Étape 2.** $d^2 = ${L}^2 + ${H}^2 = ${L * L} + ${H * H} = ${s}$.\n**Étape 3.** $d = \\sqrt{${s}} \\approx ${v}$.\n**Conclusion :** la diagonale mesure environ $${v}$ cm.`,
-            _v: { k: '4G1.ecran', L, H }
+            solution: `**Étape 1.** La largeur et la hauteur sont perpendiculaires : la diagonale est l'hypoténuse d'un triangle rectangle.\n${inv ? `**Étape 2.** On note $h$ la hauteur : $${H}^2 = ${L}^2 + h^2$, donc $h^2 = ${H * H} - ${L * L} = ${s}$.\n**Étape 3.** $h = \\sqrt{${s}} \\approx ${v}$.\n**Conclusion :** l'écran a une hauteur d'environ $${v}$ cm.` : `**Étape 2.** $d^2 = ${L}^2 + ${H}^2 = ${L * L} + ${H * H} = ${s}$.\n**Étape 3.** $d = \\sqrt{${s}} \\approx ${v}$.\n**Conclusion :** la diagonale mesure environ $${v}$ cm.`}`,
+            fautes: [{ a: inv ? H - L : L + H, m: `Tu as ${inv ? 'soustrait' : 'additionné'} les longueurs. Dans le théorème de Pythagore, on utilise les carrés des longueurs.` }, { a: s, m: 'C\'est un carré. Il reste à prendre la racine carrée, puis à arrondir.' }, ...(inv ? [{ a: petit, m: 'Tu as ajouté les carrés. La diagonale est déjà le plus long côté du triangle rectangle : la hauteur est plus courte.' }] : []), { a: x > v ? v + 1 : v - 1, m: 'Regarde le chiffre des dixièmes affiché par la calculatrice : de quel entier le résultat est-il le plus proche ?' }].filter((y) => y.a !== v),
+            _v: { k: '4G1.ecran' }
           });
         }
       ]
@@ -7736,57 +7899,69 @@
             : `La médiane $[${D}M]$ mesure $${am}$ cm. Si le triangle était rectangle en $${D}$, elle mesurerait la moitié de l'hypoténuse $[${E}]$, soit $${m}$ cm. Le triangle $ABC$ n'est donc pas rectangle en $${D}$.`)
         };
       } else {
-        const r = this.randInt(4, 12);
-        return {
-          chapterId: '4G2',
-          tier: 2,
+        const tri = this.randChoice(['ABC', 'DEF', 'KLM', 'RST', 'EFG', 'MNP']), S = this.randChoice([...tri]), [P, R] = [...tri].filter((x) => x !== S), forme = this.randInt(0, 2), fd = (x) => this.formatDecimal(x);
+        const hyp = this.randInt(7, 30), cote = this.randInt(Math.ceil(hyp / 3), hyp - 2, [hyp / 2]), r = hyp / 2, ans = forme === 0 ? r : forme === 1 ? hyp : hyp + cote;
+        return this._h4_Q('4G2', 2, {
           title: "Distance du centre du cercle aux sommets (4ème)",
-          statement: `Dans un triangle $ABC$ rectangle en $A$, l'hypoténuse mesure $BC = ${r * 2}\\text{ cm}$ et $O$ est le milieu de $[BC]$.\n**Quelle est la distance $OA$ en cm ?**`,
-          type: "exact",
-          answer: String(r),
-          hint1: "$O$ est le centre du cercle circonscrit, donc $OA = OB = OC = R$.",
-          solution: `$$OA = \\frac{BC}{2} = \\frac{${r * 2}}{2} = ${r}\\text{ cm}$$`
-        };
+          statement: `Le triangle $${tri}$ est rectangle en $${S}$ et $O$ est le milieu de $[${P}${R}]$. ${forme === 0 ? `L'hypoténuse mesure $${hyp}$ cm.\n**Quelle est la longueur $O${S}$, en cm ?**` : forme === 1 ? `La longueur $O${S}$ est égale à $${fd(r)}$ cm.\n**Quelle est la longueur $${P}${R}$, en cm ?**` : `On donne $O${S} = ${fd(r)}$ cm et $${P}${S} = ${cote}$ cm.\n**Quel est le périmètre du triangle $O${P}${S}$, en cm ?**`}`,
+          answer: String(ans),
+          hint1: 'Où se trouve le centre du cercle qui passe par les trois sommets d\'un triangle rectangle ?',
+          hint2: `$O$ est le centre de ce cercle : $O${S}$, $O${P}$ et $O${R}$ sont trois rayons.`,
+          solution: `Le triangle $${tri}$ est rectangle en $${S}$ : le milieu $O$ de l'hypoténuse $[${P}${R}]$ est le centre du cercle circonscrit, donc $O${S} = O${P} = O${R}$.\n${forme === 0 ? `$$O${S} = \\frac{${P}${R}}{2} = \\frac{${hyp}}{2} = ${fd(r)}$$\n**Conclusion :** $O${S} = ${fd(r)}$ cm.` : forme === 1 ? `L'hypoténuse est un diamètre : $${P}${R} = 2 \\times ${fd(r)} = ${hyp}$ cm.` : `En particulier, $O${P} = O${S} = ${fd(r)}$ cm.\n**Périmètre.** $${fd(r)} + ${fd(r)} + ${cote} = ${ans}$ cm.`}`,
+          fautes: (forme === 0 ? [{ a: hyp, m: 'C\'est la longueur de l\'hypoténuse, donc d\'un diamètre. Le segment cherché part du centre du cercle.' }, { a: 2 * hyp, m: 'Tu as doublé l\'hypoténuse. Le segment cherché est un rayon du cercle, plus court que le diamètre.' }]
+            : forme === 1 ? [{ a: r, m: 'C\'est la longueur d\'un rayon. L\'hypoténuse traverse tout le cercle, en passant par son centre.' }, { a: r / 2, m: 'Tu as divisé par deux. L\'hypoténuse est plus longue que le rayon : elle traverse tout le cercle.' }]
+              : [{ a: r + cote, m: `As-tu compté un seul rayon ? Dans le triangle $O${P}${S}$, deux côtés sont des rayons du cercle.` }, { a: 2 * hyp + cote, m: `Relis les côtés du triangle $O${P}${S}$ : deux d'entre eux partent du centre du cercle.` }, { a: r, m: 'C\'est la longueur d\'un seul côté. On demande le périmètre du triangle.' }]),
+          _v: { k: '4G2.centre' }
+        });
       }
     } else if (t === 3) {
       const vtype = this.randChoice(['midsegment_direct', 'midsegment_reciprocal', 'midsegment_perim']);
       if (vtype === 'midsegment_direct') {
-        const bc = this.randInt(6, 18) * 2;
-        return {
-          chapterId: '4G2',
-          tier: 3,
+        const [A, B, C] = this.shuffle([...this.randChoice(['ABC', 'DEF', 'KLM', 'RST', 'EFG', 'MNP'])]), forme = this.randInt(0, 2), fd = (x) => this.formatDecimal(x); let ab, ac, bc;
+        do { ab = this.randInt(5, 18); ac = this.randInt(5, 18, [ab]); bc = this.randInt(5, 24, [ab, ac]); } while (bc >= ab + ac || ab >= bc + ac || ac >= ab + bc);
+        const ans = bc / 2, m = forme === 2 ? this.randInt(120, 230) : 0, rep = forme === 2 ? m / 2 : ans;
+        return this._h4_Q('4G2', 3, {
           title: "Théorème de la droite des milieux (4ème)",
-          statement: `Dans un triangle $ABC$, $I$ et $J$ sont les milieux respectifs de $[AB]$ et $[AC]$. Sachant que $BC = ${bc}\\text{ cm}$, calculer la longueur $IJ$ en cm :`,
-          type: "exact",
-          answer: String(bc / 2),
-          hint1: "D'après le théorème de la droite des milieux, la longueur du segment joignant les milieux de deux côtés est égale à la moitié de la longueur du troisième côté.",
-          solution: `$$IJ = \\frac{BC}{2} = \\frac{${bc}}{2} = ${bc / 2}\\text{ cm}$$`
-        };
+          statement: forme === 2 ? `Vu de côté, le portique d'une balançoire a deux montants de même longueur, qui se rejoignent en haut. Au sol, leurs pieds sont écartés de $${m}$ cm. Une barre horizontale relie les milieux des deux montants.\n**Quelle est la longueur de cette barre, en cm ?**`
+            : `Dans un triangle $${[A, B, C].sort().join('')}$, $I$ est le milieu de $[${A}${B}]$ et $J$ est le milieu de $[${A}${C}]$. ${forme === 1 ? `On donne $${A}${B} = ${ab}$ cm, $${A}${C} = ${ac}$ cm et $${B}${C} = ${bc}$ cm.` : `On sait que $${B}${C} = ${bc}$ cm.`}\n**Calculer la longueur $IJ$, en cm.**`,
+          answer: String(rep),
+          hint1: forme === 2 ? 'Les deux montants et le sol forment un triangle. Que joint la barre ?' : 'Le segment $[IJ]$ joint les milieux de deux côtés. Lequel des trois côtés du triangle ne contient ni $I$ ni $J$ ?',
+          hint2: 'D\'après le théorème de la droite des milieux, le segment qui joint les milieux de deux côtés mesure la moitié du troisième côté.',
+          solution: forme === 2 ? `Les montants et le sol forment un triangle. La barre joint les milieux de deux côtés : elle mesure la moitié du troisième côté.\n$$${m} \\div 2 = ${fd(rep)}$$\n**Conclusion :** la barre mesure $${fd(rep)}$ cm.` : `$I$ est le milieu de $[${A}${B}]$ et $J$ celui de $[${A}${C}]$. D'après le théorème de la droite des milieux, $IJ$ est la moitié du troisième côté, $[${B}${C}]$ :\n$$IJ = \\frac{${B}${C}}{2} = \\frac{${bc}}{2} = ${fd(ans)}$$\n**Conclusion :** $IJ = ${fd(ans)}$ cm.`,
+          fautes: (forme === 2 ? [{ a: 2 * m, m: 'Tu as doublé l\'écartement. La barre est à mi-hauteur : est-elle plus longue ou plus courte que l\'écartement au sol ?' }, { a: m, m: 'C\'est l\'écartement au sol. À mi-hauteur, les montants sont plus rapprochés.' }]
+            : [...(forme ? [{ a: ab / 2, m: `Tu as pris la moitié de $${A}${B}$. Le segment $[IJ]$ est parallèle à un autre côté : lequel ?` }, { a: ac / 2, m: `Tu as pris la moitié de $${A}${C}$. Le segment $[IJ]$ est parallèle à un autre côté : lequel ?` }] : []), { a: 2 * bc, m: 'Tu as doublé. Le segment des milieux est-il plus long ou plus court que le côté qui lui est parallèle ?' }, { a: bc, m: 'C\'est la longueur du côté parallèle à $[IJ]$. Le segment des milieux est plus court.' }]).filter((x, i, l) => x.a !== rep && l.findIndex((y) => y.a === x.a) === i),
+          _v: { k: '4G2.milieux', f: 'demi' }
+        });
       } else if (vtype === 'midsegment_reciprocal') {
-        const ij = this.randInt(4, 15);
-        const bc = ij * 2;
-        return {
-          chapterId: '4G2',
-          tier: 3,
+        const [A, B, C] = this.shuffle([...this.randChoice(['ABC', 'DEF', 'KLM', 'RST', 'EFG', 'MNP'])]), forme = this.randInt(0, 2), fd = (x) => this.formatDecimal(x), lieu = this.randChoice(['un étang', 'une mare', 'un bosquet']);
+        const ij = forme === 0 ? this.randInt(7, 31) / 2 : forme === 1 ? this.randInt(12, 45) : this.randInt(28, 55), v = 2 * ij, u = forme === 1 ? 'm' : 'cm';
+        return this._h4_Q('4G2', 3, {
           title: "Calcul du troisième côté via les milieux (4ème)",
-          statement: `Dans un triangle $ABC$, $I$ est le milieu de $[AB]$ et $J$ est le milieu de $[AC]$. On sait que $IJ = ${ij}\\text{ cm}$.\n**Quelle est la longueur de la base $BC$ en cm ?**`,
-          type: "exact",
-          answer: String(bc),
-          hint1: "D'après le théorème de la droite des milieux : $BC = 2 \\times IJ$.",
-          solution: `$$BC = 2 \\times IJ = 2 \\times ${ij} = ${bc}\\text{ cm}$$`
-        };
+          statement: forme === 0 ? `Dans un triangle $${[A, B, C].sort().join('')}$, $I$ est le milieu de $[${A}${B}]$ et $J$ est le milieu de $[${A}${C}]$. On sait que $IJ = ${fd(ij)}$ cm.\n**Quelle est la longueur $${B}${C}$, en cm ?**`
+            : forme === 1 ? `Les points $${B}$ et $${C}$ sont de part et d'autre d${lieu.replace(/^u/, '\'u')} : on ne peut pas mesurer $${B}${C}$. On choisit un point $${A}$ sur la terre ferme et on place les milieux $I$ de $[${A}${B}]$ et $J$ de $[${A}${C}]$. On mesure $IJ = ${ij}$ m.\n**Quelle est la distance $${B}${C}$, en mètres ?**`
+              : `Vu de côté, un escabeau ouvert forme un triangle avec le sol. Une barre horizontale relie les milieux des deux montants ; elle mesure $${ij}$ cm.\n**Quel est l'écartement des pieds de l'escabeau, en cm ?**`,
+          answer: String(v),
+          hint1: 'On connaît le segment qui joint deux milieux. Fais un schéma : est-il plus court ou plus long que le troisième côté ?',
+          hint2: 'D\'après le théorème de la droite des milieux, le segment qui joint les milieux de deux côtés mesure la moitié du troisième côté.',
+          solution: `Le segment connu joint les milieux de deux côtés du triangle. D'après le théorème de la droite des milieux, il mesure la moitié du troisième côté, qui est donc deux fois plus long :\n$$2 \\times ${fd(ij)} = ${v}$$\n**Conclusion :** ${forme === 2 ? 'les pieds sont écartés de' : `$${B}${C}$ est égal à`} $${v}$ ${u}.`,
+          fautes: [{ a: ij + 2, m: `Tu as ajouté $2$. « Deux fois plus long » se calcule avec une multiplication.` }, { a: ij / 2, m: 'Tu as divisé par deux. Le troisième côté est plus long que le segment qui joint les milieux.' }, { a: ij, m: 'C\'est la longueur du segment des milieux. Le troisième côté lui est parallèle, mais il est plus long.' }],
+          _v: { k: '4G2.milieux', f: 'double' }
+        });
       } else {
-        const pGrand = this.randInt(12, 25) * 2;
-        return {
-          chapterId: '4G2',
-          tier: 3,
+        const nom = this.randChoice(['ABC', 'DEF', 'KLM', 'RST', 'EFG', 'MNP']), forme = this.randInt(0, 2), fd = (x) => this.formatDecimal(x); let a, b, c;
+        do { a = this.randInt(6, 20); b = this.randInt(6, 20); c = this.randInt(6, 20); } while (a >= b + c || b >= a + c || c >= a + b);
+        const P = a + b + c, ans = forme === 1 ? P : P / 2, [x, y, z] = nom;
+        return this._h4_Q('4G2', 3, {
           title: "Périmètre et droite des milieux (4ème)",
-          statement: `Un triangle $ABC$ a un périmètre de $${pGrand}\\text{ cm}$. On relie les milieux de ses trois côtés pour former un petit triangle.\n**Quel est le périmètre de ce petit triangle en cm ?**`,
-          type: "exact",
-          answer: String(pGrand / 2),
-          hint1: "Chaque côté du petit triangle mesure la moitié du côté correspondant du grand triangle.",
-          solution: `$$P_{\\text{petit}} = \\frac{P_{\\text{grand}}}{2} = \\frac{${pGrand}}{2} = ${pGrand / 2}\\text{ cm}$$`
-        };
+          statement: `${forme === 0 ? `Un triangle $${nom}$ a un périmètre de $${P}$ cm.` : forme === 1 ? `On considère un triangle $${nom}$.` : `Un triangle $${nom}$ a pour côtés $${x}${y} = ${a}$ cm, $${y}${z} = ${b}$ cm et $${x}${z} = ${c}$ cm.`} On joint les milieux de ses trois côtés : on obtient un petit triangle${forme === 1 ? `, dont le périmètre est $${fd(P / 2)}$ cm.\n**Quel est le périmètre du triangle $${nom}$, en cm ?**` : '.\n**Quel est le périmètre de ce petit triangle, en cm ?**'}`,
+          answer: String(ans),
+          hint1: 'Compare chaque côté du petit triangle avec le côté du grand triangle qui lui est parallèle.',
+          hint2: 'D\'après le théorème de la droite des milieux, chaque côté du petit triangle mesure la moitié d\'un côté du grand.',
+          solution: `Chaque côté du petit triangle joint deux milieux : il mesure la moitié d'un côté de $${nom}$. Le périmètre du petit triangle est donc la moitié de celui du grand.\n${forme === 1 ? `Le grand périmètre est deux fois plus long : $2 \\times ${fd(P / 2)} = ${P}$ cm.` : `${forme === 2 ? `**Grand triangle.** $${a} + ${b} + ${c} = ${P}$ cm.\n` : ''}**Petit triangle.** $${P} \\div 2 = ${fd(P / 2)}$ cm.`}`,
+          fautes: forme === 1 ? [{ a: P / 4, m: 'Tu as divisé par deux. Le grand triangle contient le petit : son périmètre est plus grand.' }, { a: P / 2, m: 'C\'est le périmètre du petit triangle. Compare un côté du petit triangle avec le côté du grand qui lui est parallèle.' }, { a: 2 * P, m: 'Tu as multiplié par quatre : c\'est la règle des aires. Un périmètre est une longueur.' }]
+            : [{ a: P, m: 'C\'est le périmètre du grand triangle. Compare un côté du petit triangle avec le côté du grand qui lui est parallèle.' }, { a: 2 * P, m: 'Tu as doublé. Le petit triangle est à l\'intérieur du grand : son périmètre est plus petit.' }, { a: P / 4, m: 'C\'est l\'aire qui est divisée par quatre. Chaque côté du petit triangle mesure la moitié d\'un côté du grand.' }],
+          _v: { k: '4G2.milieux', f: 'perim' }
+        });
       }
     } else {
       const vtype = this.randChoice(['semicircle_right', 'complementary_angles']);
@@ -7995,6 +8170,36 @@
           });
         },
         () => {
+          if (Math.random() < 0.8) {
+            // la place de chaque point est donnée par un mot ou par deux longueurs : deux milieux, un seul milieu, ou un point mal connu
+            const noms = this.randChoice(['ABCIJ', 'EFGMN', 'RSTUV', 'KLMPQ', 'DEFIJ', 'ABCMN']).split(''), [i, j, k] = this.shuffle([0, 1, 2]);
+            const V = [A, B, C].map((p, z) => ({ ...p, n: noms[z] })), S = V[i], U = V[j], W = V[k], sg = (p, q) => [p.n, q.n].sort().join('');
+            const cas = this.randChoice([0, 1, 2]), demi = this.randInt(4, 9), y = this.randInt(4, 9, [demi]), long = cas === 1 ? 2 * y + this.randChoice([-2, -1, 1, 2]) : 2 * y;
+            const flou = Math.random() < 0.5, dit = cas === 0 && Math.random() < 0.4, ditI = !dit && Math.random() < 0.4;
+            const I = mid(S, U, noms[3]), p = cas === 1 ? y / long : cas === 0 ? 0.5 : this.randChoice([0.35, 0.4, 0.62]), J = { n: noms[4], x: S.x + (W.x - S.x) * p, y: S.y + (W.y - S.y) * p };
+            const nI = noms[3], nJ = noms[4], d = sg(I, J), t3 = sg(U, W), sI = `${S.n}${nI}`, sJ = `${S.n}${nJ}`, su = sg(S, U), sw = sg(S, W);
+            const texI = ditI ? `$${nI}$ est le point de $[${su}]$ tel que $${sI} = ${demi}$ cm, et $${su} = ${2 * demi}$ cm` : `$${nI}$ est le milieu de $[${su}]$`;
+            const texJ = dit ? `$${nJ}$ est le milieu de $[${sw}]$` : cas < 2 ? `$${nJ}$ est le point de $[${sw}]$ tel que $${sJ} = ${y}$ cm, et $${sw} = ${long}$ cm` : flou ? `$${nJ}$ est un point de $[${sw}]$` : `$${nJ}$ est le point de $[${sw}]$ tel que $${sJ} = ${y}$ cm`;
+            const PAR = 'Elles sont parallèles', SEC = 'Elles sont sécantes', RIEN = 'On ne peut rien affirmer', PERP = 'Elles sont perpendiculaires', bon = [PAR, SEC, RIEN][cas];
+            const mI = ditI ? `$${sI} = ${demi}$ cm est la moitié de $${su} = ${2 * demi}$ cm : $${nI}$ est le milieu de $[${su}]$.` : `$${nI}$ est le milieu de $[${su}]$.`;
+            const M = {
+              [PAR]: cas === 1 ? `Compare $${sJ}$ avec la moitié de $${sw}$ : que peux-tu dire de la place de $${nJ}$ ?` : `Le théorème de la droite des milieux demande deux milieux. Que sait-on vraiment de $${nJ}$ ?`,
+              [SEC]: cas === 0 ? 'Cherche où est chaque point sur son côté, puis relis le théorème de la droite des milieux.' : `La figure n'est pas à l'échelle. Avec les seules données de l'énoncé, connaît-on la place de $${nJ}$ ?`,
+              [RIEN]: `L'énoncé permet de placer $${nI}$ et $${nJ}$ sur leurs côtés. Compare leur place avec celle des milieux.`,
+              [PERP]: 'Rien ne parle ici d\'angle droit : ni l\'énoncé, ni la propriété sur les milieux.'
+            };
+            return this._h4_mcq('4G2', t, {
+              title: 'Droite des milieux et parallélisme',
+              statement: `${this._h4_svgTri(V, [I, J], [[I, J]])}Dans le triangle $${noms.slice(0, 3).join('')}$, ${texI} ; ${texJ}. La figure n'est pas à l'échelle.\n**Que peut-on affirmer des droites $(${d})$ et $(${t3})$ ?**`,
+              hint1: `Que sait-on exactement du point $${nI}$ ? Et du point $${nJ}$ ? Relis l'énoncé, sans te fier à la figure.`,
+              hint2: `**Théorème de la droite des milieux** : dans un triangle, la droite qui passe par les milieux de deux côtés est parallèle au troisième. Et si une parallèle à un côté passe par le milieu d'un deuxième côté, elle coupe le troisième en son milieu.`,
+              solution: cas === 0 ? `${mI}\n${dit ? `$${nJ}$ est le milieu de $[${sw}]$.` : `$${sJ} = ${y}$ cm est la moitié de $${sw} = ${long}$ cm : $${nJ}$ est le milieu de $[${sw}]$.`}\nLa droite $(${d})$ passe par les milieux de deux côtés du triangle.\n**Conclusion :** d'après le théorème de la droite des milieux, $(${d}) \\parallel (${t3})$.`
+                : cas === 1 ? `${mI}\nLa moitié de $${sw}$ est $${fd(long / 2)}$ cm, et $${sJ} = ${y}$ cm : $${nJ}$ n'est pas le milieu de $[${sw}]$.\nSi $(${d})$ était parallèle à $(${t3})$, elle passerait par le milieu de $[${su}]$, donc elle couperait $[${sw}]$ en son milieu. Ce n'est pas le cas.\n**Conclusion :** les droites $(${d})$ et $(${t3})$ ne sont pas parallèles : elles sont sécantes.`
+                  : `${mI}\n${flou ? `$${nJ}$ peut être n'importe où sur $[${sw}]$.` : `On connaît $${sJ}$, mais pas $${sw}$ : on ne sait pas si $${nJ}$ est le milieu de $[${sw}]$.`}\nSi $${nJ}$ est le milieu, les droites sont parallèles ; sinon, elles sont sécantes.\n**Conclusion :** on ne peut rien affirmer.`,
+              fautes: Object.keys(M).filter((a) => a !== bon).map((a) => ({ a, m: M[a] })),
+              _v: { k: '4G2.parLu' }
+            }, bon, [PAR, SEC, RIEN, PERP].filter((a) => a !== bon));
+          }
           const PAR = 'Elles sont parallèles', RIEN = 'On ne peut rien affirmer', cas = this.randChoice([0, 1, 2, 2]), k = this.randChoice([0.35, 0.4, 0.62]);
           const I = mid(A, B, 'I'), J = cas === 0 ? mid(A, C, 'J') : cas === 1 ? mid(B, C, 'J') : { n: 'J', x: A.x + (C.x - A.x) * k, y: A.y + (C.y - A.y) * k };
           const cote = cas === 1 ? 'BC' : 'AC', autre = cas === 1 ? 'AC' : 'BC';
@@ -8116,15 +8321,19 @@
           });
         },
         () => {
-          const [a, b, c] = this.randChoice([[6, 8, 10], [5, 12, 13], [9, 12, 15], [8, 15, 17], [12, 16, 20], [7, 24, 25], [3, 4, 5], [20, 21, 29]]);
+          const [u, v, c] = this.randChoice([[6, 8, 10], [5, 12, 13], [9, 12, 15], [8, 15, 17], [12, 16, 20], [7, 24, 25], [3, 4, 5], [20, 21, 29], [15, 20, 25], [10, 24, 26], [18, 24, 30], [16, 30, 34], [9, 40, 41], [21, 28, 35], [12, 35, 37]]), [a, b] = this.shuffle([u, v]);
+          const tri = this.randChoice(['EFG', 'ABC', 'KLM', 'RST', 'MNP']), S = this.randChoice([...tri]), [P, R] = [...tri].filter((x) => x !== S), forme = this.randInt(0, 2), h = `${P}${R}`, sa = `${S}${P}`, sb = `${S}${R}`, ans = forme === 2 ? b : c / 2;
           return Q({
             title: 'Rayon du cercle circonscrit après Pythagore',
-            statement: `Le triangle $EFG$ est rectangle en $E$, avec $EF = ${a}$ cm et $EG = ${b}$ cm.\n**Calculer le rayon (en cm) du cercle circonscrit au triangle $EFG$.**`,
-            answer: String(c / 2),
-            hint1: 'Le rayon dépend de l\'hypoténuse, qui n\'est pas donnée : calcule-la d\'abord.',
-            hint2: `${CERC} Théorème de Pythagore : $FG^2 = EF^2 + EG^2$.`,
-            solution: `**Étape 1 (Pythagore).** $EFG$ est rectangle en $E$ : $FG^2 = ${a}^2 + ${b}^2 = ${a * a} + ${b * b} = ${c * c}$, donc $FG = ${c}$ cm.\n**Étape 2 (cercle circonscrit).** L'hypoténuse $[FG]$ est un diamètre du cercle circonscrit, donc $R = \\frac{FG}{2} = \\frac{${c}}{2} = ${fd(c / 2)}$.\n**Conclusion :** le rayon est $${fd(c / 2)}$ cm.`,
-            _v: { k: '4G2.rayonPyth', a, b }
+            statement: forme === 2 ? `Le triangle $${tri}$ est rectangle en $${S}$, avec $${sa} = ${a}$ cm. Son cercle circonscrit a un rayon de $${fd(c / 2)}$ cm.\n**Calculer la longueur $${sb}$ (en cm).**` : `Le triangle $${tri}$ est rectangle en $${S}$, avec $${sa} = ${a}$ cm et $${sb} = ${b}$ cm.\n**Calculer ${forme ? `la distance (en cm) du point $${S}$ au milieu de $[${h}]$` : `le rayon (en cm) du cercle circonscrit au triangle $${tri}$`}.**`,
+            answer: String(ans),
+            hint1: forme === 2 ? 'Le rayon donne la longueur d\'un côté du triangle rectangle : lequel ?' : forme ? 'Que représente le milieu de l\'hypoténuse pour le cercle circonscrit ? Calcule ensuite l\'hypoténuse.' : 'Le rayon dépend de l\'hypoténuse, qui n\'est pas donnée : calcule-la d\'abord.',
+            hint2: `${CERC} Théorème de Pythagore : $${h}^2 = ${sa}^2 + ${sb}^2$.`,
+            solution: forme === 2 ? `**Étape 1 (cercle circonscrit).** L'hypoténuse $[${h}]$ est un diamètre : $${h} = 2 \\times ${fd(c / 2)} = ${c}$ cm.\n**Étape 2 (Pythagore).** $${sb}^2 = ${c}^2 - ${a}^2 = ${c * c} - ${a * a} = ${b * b}$.\n**Conclusion :** $${sb} = \\sqrt{${b * b}} = ${b}$ cm.`
+              : `**Étape 1 (Pythagore).** $${tri}$ est rectangle en $${S}$ : $${h}^2 = ${a}^2 + ${b}^2 = ${a * a} + ${b * b} = ${c * c}$, donc $${h} = ${c}$ cm.\n**Étape 2 (cercle circonscrit).** L'hypoténuse $[${h}]$ est un diamètre du cercle circonscrit : son milieu est le centre du cercle, et le rayon est $${c} \\div 2 = ${fd(c / 2)}$ cm.\n**Conclusion :** ${forme ? `$${S}$ est sur le cercle, donc la distance cherchée est un rayon : $${fd(c / 2)}$ cm.` : `le rayon est $${fd(c / 2)}$ cm.`}`,
+            fautes: (forme === 2 ? [{ a: c, m: 'C\'est la longueur de l\'hypoténuse. Elle sert maintenant à calculer le côté demandé.' }, { a: c - a, m: 'Tu as soustrait les longueurs. Dans le théorème de Pythagore, ce sont les carrés des longueurs qu\'on soustrait.' }, { a: c / 2, m: 'C\'est le rayon donné dans l\'énoncé. Quel côté du triangle est un diamètre du cercle ?' }]
+              : [{ a: c, m: 'C\'est la longueur de l\'hypoténuse, donc d\'un diamètre du cercle. On demande une longueur qui part du centre.' }, { a: (a + b) / 2, m: 'Tu as additionné les côtés de l\'angle droit. L\'hypoténuse se calcule avec les carrés, grâce au théorème de Pythagore.' }, { a: c * c / 2, m: 'Tu as pris la moitié du carré de l\'hypoténuse. Il manque une racine carrée, avant de prendre la moitié.' }]).filter((x, i, l) => x.a !== ans && l.findIndex((y) => y.a === x.a) === i),
+            _v: { k: '4G2.rayonPyth' }
           });
         },
         () => {
@@ -9314,20 +9523,20 @@
       const subType = this.randChoice(['cone', 'pyramide_carree']);
 
       if (subType === 'cone') {
-        const r = this.randChoice([3, 6]);
-        const h = this.randChoice([4, 5, 7, 8, 10, 11, 12]);
-        const coeff = (r * r * h) / 3;
-
-        return {
-          chapterId: '4G4',
-          tier: 3,
+        const forme = this.randInt(0, 2), [objet, lr, lh] = this.randChoice([['Un cornet de glace', [3], [10, 11, 12, 13, 14]], ['Un chapeau de clown', [6, 9], [20, 22, 25, 28]], ['Un entonnoir', [5, 6, 7], [9, 12]], ['Une bougie', [3, 4, 5], [9, 10, 12, 15]], ['Un gobelet pointu', [3, 4], [9, 11, 12]]]);
+        let r, h; do { r = forme === 1 ? this.randChoice(lr) : this.randInt(3, 12); h = forme === 1 ? this.randChoice(lh) : this.randInt(4, 15); } while (r * r * h % 3 || r === h);
+        const B = r * r, n = B * h / 3, TIERS = 'As-tu divisé par $3$ ? Un cône finit en pointe : son volume est le tiers de celui du cylindre de même base et de même hauteur.';
+        return this._h4_Q('4G4', 3, {
           title: "Volume d'un cône de révolution",
-          statement: `Un cône de révolution a un rayon de base $R = ${r}\\text{ cm}$ et une hauteur $h = ${h}\\text{ cm}$.\nDonner la valeur exacte de son volume sous la forme $n\\pi\\text{ cm}^3$ (saisir le nombre $n$).`,
-          type: "exact",
-          answer: String(coeff),
-          hint1: "Formule du cône : $\\mathcal{V} = \\frac{1}{3}\\pi R^2 h$.",
-          solution: `$$\\mathcal{V} = \\frac{1}{3} \\times \\pi \\times ${r}^2 \\times ${h} = \\frac{${r*r * h}}{3}\\pi = ${coeff}\\pi\\text{ cm}^3$$`
-        };
+          statement: `${forme === 0 ? `Un cône de révolution a un rayon de base $R = ${r}\\text{ cm}$ et une hauteur $h = ${h}\\text{ cm}$.` : forme === 1 ? `${objet} a la forme d'un cône de révolution. Sa base a un rayon de $${r}$ cm et sa hauteur est de $${h}$ cm.` : `La base d'un cône de révolution a une aire de $${B}\\pi$ cm². Sa hauteur est de $${h}$ cm.`}\nDonner la valeur exacte de son volume sous la forme $n\\pi\\text{ cm}^3$ (saisir le nombre $n$).`,
+          answer: String(n),
+          hint1: forme === 2 ? 'L\'aire de la base est déjà donnée : que reste-t-il à faire pour obtenir le volume ?' : 'Calcule d\'abord l\'aire du disque de base, en gardant $\\pi$, puis utilise la hauteur.',
+          hint2: 'Volume d\'un cône : $\\mathcal{V} = \\frac{1}{3} \\times \\mathcal{B} \\times h$, où $\\mathcal{B}$ est l\'aire de la base.',
+          solution: `**Aire de la base.** ${forme === 2 ? `Elle est donnée : $\\mathcal{B} = ${B}\\pi$ cm².` : `$\\mathcal{B} = \\pi \\times ${r}^2 = ${B}\\pi$ cm².`}\n**Volume.**\n$$\\mathcal{V} = \\frac{1}{3} \\times ${B}\\pi \\times ${h} = \\frac{${B * h}}{3}\\pi = ${n}\\pi\\text{ cm}^3$$\n**Conclusion :** $n = ${n}$.`,
+          fautes: [{ a: B * h, m: TIERS }, ...(forme === 2 ? [{ a: B * B * h / 3, m: 'Tu as mis au carré le nombre de l\'énoncé. C\'est déjà une aire, et non un rayon.' }, { a: r * h / 3, m: 'As-tu cherché le rayon ? Il ne sert plus : la formule utilise l\'aire de la base, qui est donnée.' }]
+            : [{ a: r * h / 3, m: 'Le rayon est au carré dans l\'aire du disque : $\\pi \\times r \\times r$. Tu ne l\'as compté qu\'une fois.' }, { a: 2 * r * h / 3, m: '$r^2$ veut dire $r \\times r$, et non $2 \\times r$.' }, { a: r * h * h / 3, m: 'Tu as échangé le rayon et la hauteur : c\'est le rayon qui est au carré.' }]), { a: B * h / 2, m: 'Tu as divisé par $2$, comme pour l\'aire d\'un triangle. Pour un cône, on divise par un autre nombre.' }].map((x) => ({ a: this.roundNum(x.a, 4), m: x.m })).filter((x, i, l) => x.a !== n && l.findIndex((y) => y.a === x.a) === i),
+          _v: { k: '4G4.coneBase' }
+        });
       } else {
         const c = this.randInt(3, 8);
         const h = this.randChoice([3, 6, 9, 12]);
@@ -9393,22 +9602,25 @@
           // Autres solides (pyramide, prisme droit, cylindre) : distracteurs = patrons des solides voisins.
           const s = this.randInt(0, 3);
           if (s > 0) {
-            const n = this.randChoice([3, 4, 5, 6]), NB = { 3: 'trois', 4: 'quatre', 5: 'cinq', 6: 'six' }, PL = { 3: 'triangles', 4: 'carrés', 5: 'pentagones', 6: 'hexagones' };
-            const SG = { 3: 'Un triangle', 4: 'Un carré', 5: 'Un pentagone', 6: 'Un hexagone' };
-            const sol = s === 1 ? `une pyramide à base ${POLY[n]}` : s === 2 ? `un prisme droit à base ${POLY[n]}` : 'un cylindre de révolution';
-            const good = s === 1 ? `${SG[n]} et ${NB[n]} triangles` : s === 2 ? `Deux ${PL[n]} et ${NB[n]} rectangles` : 'Deux disques et un rectangle';
-            const dis = s === 1 ? [`Deux ${PL[n]} et ${NB[n]} triangles`, `${SG[n]} et ${NB[n]} rectangles`, `${SG[n]} et ${NB[n === 6 ? 5 : n + 1]} triangles`]
-              : s === 2 ? [`${SG[n]} et ${NB[n]} triangles`, `Deux ${PL[n]} et ${NB[n === 6 ? 5 : n + 1]} rectangles`, `Deux ${PL[n]} et ${NB[n]} triangles`]
-                : ['Un disque et une portion de disque', 'Deux disques et un triangle', 'Un disque et un rectangle'];
+            const g = this.randChoice(['pyr', 'pyr', 'pri', 'pri', 'cyl']), n = this.randChoice(g === 'pyr' ? [4, 5, 6, 8] : [3, 4, 5, 6, 8]), n2 = n === 8 ? 6 : n === 6 ? 5 : n + 1, NB = { 3: 'trois', 4: 'quatre', 5: 'cinq', 6: 'six', 8: 'huit' }, PL = { 3: 'triangles', 4: 'carrés', 5: 'pentagones', 6: 'hexagones', 8: 'octogones' };
+            const SG = { 3: 'Un triangle', 4: 'Un carré', 5: 'Un pentagone', 6: 'Un hexagone', 8: 'Un octogone' }, inv = Math.random() < 0.5, min = (x) => x.charAt(0).toLowerCase() + x.slice(1);
+            const PYR = (m) => `Une pyramide à base ${POLY[m]}`, PRI = (m) => `Un prisme droit à base ${POLY[m]}`, CYL = 'Un cylindre de révolution', fP = (m, l) => m === 3 ? 'Quatre triangles' : `${SG[m]} et ${NB[l]} triangles`, fD = (m, l) => `Deux ${PL[m]} et ${NB[l]} rectangles`;
+            const BASE = g === 'pyr' ? 'Compte les bases : une pyramide n\'en a qu\'une, et de l\'autre côté elle finit en pointe.' : g === 'pri' ? 'Compte les bases : un prisme droit en a deux, identiques, une en bas et une en haut.' : 'Compte les bases : un cylindre a un disque en bas et un autre en haut.';
+            const COMPTE = 'Compte les côtés d\'une base, puis les faces latérales : il y a une face latérale par côté de la base.', objet = this.randChoice(['cylindre de révolution', 'boîte de conserve cylindrique', 'bidon cylindrique fermé', 'boîte de thé cylindrique', 'pot cylindrique à couvercle plat', 'boîte ronde à couvercle plat']);
+            const solide = g === 'pyr' ? PYR(n) : g === 'pri' ? PRI(n) : /^bo/.test(objet) ? `Une ${objet}` : `Un ${objet}`, patron = g === 'pyr' ? fP(n, n) : g === 'pri' ? fD(n, n) : 'Deux disques et un rectangle';
+            const LAT = g === 'cyl' ? 'Déroule l\'étiquette d\'une boîte de conserve : ses quatre coins sont des angles droits.' : g === 'pyr' ? 'Les faces latérales d\'une pyramide se rejoignent en un seul point : quelle forme ont-elles ?' : 'Les faces latérales d\'un prisme droit relient deux bases identiques : quelle forme ont-elles ?';
+            const POINTE = 'Des faces latérales triangulaires se rejoignent en un point ; des rectangles relient deux bases identiques. Regarde les faces de ce patron.';
+            const faux = inv ? (g === 'pyr' ? [[PRI(n), POINTE], [PYR(n2), COMPTE], [PRI(n2), POINTE]] : g === 'pri' ? [[PYR(n), POINTE], [PRI(n2), COMPTE], [PYR(n2), POINTE]] : [['Un cône de révolution', 'Un cône n\'a qu\'une base et finit en pointe. Compte les disques de ce patron.'], ['Un prisme droit à base carrée', 'Les bases d\'un prisme droit sont des polygones. Regarde la forme des deux bases de ce patron.'], ['Une boule', 'Une boule n\'a pas de patron : sa surface ne peut pas être mise à plat.']])
+              : g === 'pyr' ? [[`Deux ${PL[n]} et ${NB[n]} triangles`, BASE], [`${SG[n]} et ${NB[n]} rectangles`, LAT], [fP(n, n2), COMPTE]] : g === 'pri' ? [[fP(n, n), BASE], [fD(n, n2), COMPTE], [`Deux ${PL[n]} et ${NB[n]} triangles`, LAT]] : [['Un disque et une portion de disque', 'Une portion de disque donne une surface qui finit en pointe : c\'est le patron d\'un cône.'], ['Deux disques et un triangle', LAT], ['Un disque et un rectangle', BASE]];
+            const good = inv ? (g === 'cyl' ? CYL : solide) : patron;
             return this._h4_mcq('4G4', t, {
               title: 'Patron d\'un solide',
-              statement: `De quelles figures se compose le **patron d'${sol}** ?`,
-              hint1: 'Compte les bases (une ou deux ?) puis les faces latérales (une par côté de la base).',
+              statement: inv ? `Un patron est formé de ces figures : **${min(patron)}**.\nQuel solide obtient-on en le pliant ?` : `De quelles figures se compose le **patron d'${min(solide)}** ?`,
+              hint1: inv ? 'Repère d\'abord la ou les bases, puis la forme des faces latérales.' : 'Compte les bases (une ou deux ?) puis les faces latérales (une par côté de la base).',
               hint2: 'Une pyramide a **une** base et des faces latérales triangulaires ; un prisme droit a **deux** bases superposables et des faces latérales rectangulaires ; la surface latérale d\'un cylindre, déroulée, est un rectangle.',
-              solution: s === 3 ? 'Un cylindre de révolution a deux bases qui sont des **disques** de même rayon ; sa surface latérale, une fois déroulée, est un **rectangle** dont une dimension est la hauteur et l\'autre le périmètre de la base.\n**Conclusion :** deux disques et un rectangle.'
-                : `Le solide est ${sol}. ${s === 1 ? `Il a une base (${SG[n].toLowerCase()}) et une face latérale triangulaire par côté de la base, soit ${n} triangles.` : `Il a deux bases (des ${PL[n]} superposables) et une face latérale rectangulaire par côté de la base, soit ${n} rectangles.`}\n**Conclusion :** ${good.charAt(0).toLowerCase() + good.slice(1)}.`,
-              _v: { k: '4G4.patron', good }
-            }, good, dis);
+              solution: `${g === 'cyl' ? 'Un cylindre de révolution a deux bases qui sont des **disques** de même rayon ; sa surface latérale, une fois déroulée, est un **rectangle** dont une dimension est la hauteur et l\'autre le périmètre de la base.' : `${solide} a ${g === 'pyr' ? `une base (${min(SG[n])}) et une face latérale triangulaire` : `deux bases (des ${PL[n]} superposables) et une face latérale rectangulaire`} par côté de la base, soit $${n}$ ${g === 'pyr' ? 'triangles' : 'rectangles'}.`}\n**Conclusion :** ${inv ? `on obtient ${min(good)}` : min(good)}.`,
+              fautes: faux.map(([a, m]) => ({ a, m })), _v: { k: '4G4.patSolide' }
+            }, good, faux.map((x) => x[0]));
           }
           const vc = this.randInt(0, 4);
           if (vc > 0) {
@@ -9508,29 +9720,65 @@
       ],
       4: [
         () => {
-          const [r, h, g] = this.randChoice([[3, 4, 5], [6, 8, 10], [5, 12, 13], [9, 12, 15], [8, 15, 17], [12, 9, 15], [4, 3, 5], [12, 5, 13]]);
-          const k = r * r * h / 3;
-          if (!Number.isInteger(k)) return null;
+          const [u, v, g] = this.randChoice([[3, 4, 5], [6, 8, 10], [9, 12, 15], [12, 16, 20], [15, 20, 25], [5, 12, 13], [10, 24, 26], [8, 15, 17], [7, 24, 25], [20, 21, 29], [12, 35, 37]]), [r, h] = this.shuffle([u, v]), inv = Math.random() < 0.5, k = r * r * h / 3;
           return Q({
             title: 'Défi : cône connaissant sa génératrice',
-            statement: `Un cône de révolution a pour rayon de base $${r}$ cm et ses génératrices (segments reliant le sommet au cercle de base) mesurent $${g}$ cm.\nSon volume exact s'écrit $k\\pi$ cm³. **Donner $k$.**`,
+            statement: `Un cône de révolution a pour ${inv ? 'hauteur' : 'rayon de base'} $${inv ? h : r}$ cm et ses génératrices (segments reliant le sommet au cercle de base) mesurent $${g}$ cm.\nSon volume exact s'écrit $k\\pi$ cm³. **Donner $k$.**`,
             answer: String(k),
-            hint1: 'La hauteur manque : le sommet, le centre de la base et un point du cercle de base forment un triangle rectangle dont la génératrice est l\'hypoténuse.',
+            hint1: `Il manque ${inv ? 'le rayon' : 'la hauteur'} : le sommet, le centre de la base et un point du cercle de base forment un triangle rectangle dont la génératrice est l'hypoténuse.`,
             hint2: `${VCONE} Théorème de Pythagore : $g^2 = r^2 + h^2$.`,
-            solution: `**Étape 1 (hauteur).** Dans le triangle rectangle formé par la hauteur, un rayon et une génératrice : $h^2 = ${g}^2 - ${r}^2 = ${g * g} - ${r * r} = ${h * h}$, donc $h = ${h}$ cm.\n**Étape 2 (volume).** $\\mathcal{V} = \\frac{1}{3} \\times \\pi \\times ${r}^2 \\times ${h} = \\frac{${r * r * h}}{3}\\pi = ${k}\\pi$.\n**Conclusion :** $k = ${k}$.`,
-            _v: { k: '4G4.coneG', r, g }
+            solution: `**Étape 1 (${inv ? 'rayon' : 'hauteur'}).** Dans le triangle rectangle formé par la hauteur, un rayon et une génératrice : ${inv ? `$r^2 = ${g}^2 - ${h}^2 = ${g * g} - ${h * h} = ${r * r}$, donc $r = ${r}$ cm.` : `$h^2 = ${g}^2 - ${r}^2 = ${g * g} - ${r * r} = ${h * h}$, donc $h = ${h}$ cm.`}\n**Étape 2 (volume).** $\\mathcal{V} = \\frac{1}{3} \\times \\pi \\times ${r}^2 \\times ${h} = \\frac{${r * r * h}}{3}\\pi = ${k}\\pi$.\n**Conclusion :** $k = ${k}$.`,
+            fautes: [{ a: r * r * h, m: 'As-tu divisé par $3$ ? Un cône finit en pointe : son volume est le tiers de celui du cylindre de même base et de même hauteur.' },
+              { a: inv ? g * g * h / 3 : r * r * g / 3, m: `Tu as pris la génératrice pour ${inv ? 'le rayon' : 'la hauteur'}. Elle est penchée : c'est l'hypoténuse d'un triangle rectangle.` }, { a: h * h * r / 3, m: 'Tu as échangé le rayon et la hauteur : c\'est le rayon qui est au carré.' }].map((x) => ({ a: this.roundNum(x.a, 4), m: x.m })).filter((x) => x.a !== k),
+            _v: { k: '4G4.coneG' }
           });
         },
         () => {
-          const c = this.randChoice([3, 6, 9, 12, 15]);
+          // volume de la pyramide, volume restant, arête retrouvée, eau versée dans le cube, ou sommet au centre du cube
+          const forme = this.randChoice(['volume', 'volume', 'reste', 'reste', 'arete', 'eau', 'centre']);
+          const c = this.randChoice(forme === 'centre' ? [12, 18, 24] : forme === 'eau' ? [6, 9, 12, 15, 18, 24] : forme === 'arete' ? [6, 9, 12, 15, 30] : [6, 9, 12, 15, 18]), V = c * c * c, P = V / 3;
+          const ou = this.randChoice(['le centre de la face opposée', 'l\'un des quatre sommets de la face opposée', 'le milieu d\'une arête de la face opposée']);
+          const nb = (x) => this.formatThousands(x);
+          const pyr = `pour base une face du cube et pour sommet ${ou}`;
+          const HAUT = 'Le sommet est dans le plan de la face opposée : la distance de ce plan à la base est l\'arête du cube.';
+          const TIERS = 'As-tu divisé par $3$ ? La pyramide finit en pointe : elle n\'occupe pas tout le cube.';
+          const MOITIE = 'Tu as pris la moitié du cube. Pour un solide en pointe de même base et de même hauteur, on divise par $3$.';
+          const F = {
+            volume: {
+              s: `Un cube a pour arête $${c}$ cm. On construit la pyramide qui a ${pyr}.\n**Calculer le volume de cette pyramide (en cm³).**`, r: P,
+              h1: 'Quelle est l\'aire de la base de la pyramide ? Et quelle est sa hauteur, c\'est-à-dire la distance de son sommet à cette base ?', h2: VPYR,
+              c: `**Étape 1 (base).** C'est une face du cube : $\\mathcal{B} = ${c}^2 = ${c * c}$ cm².\n**Étape 2 (hauteur).** ${HAUT} $h = ${c}$ cm.\n**Étape 3 (volume).** $\\mathcal{V} = \\frac{1}{3} \\times ${c * c} \\times ${c} = ${nb(P)}$.\n**Conclusion :** $${nb(P)}$ cm³, soit le tiers du volume du cube.`,
+              f: [[V, TIERS], [V / 2, MOITIE], [V / 6, 'As-tu pris la moitié de l\'arête pour hauteur ? La hauteur va de la base jusqu\'à la face opposée.'], [c * c, 'C\'est l\'aire de la base, en cm². Il reste à utiliser la hauteur.']]
+            },
+            reste: {
+              s: `Dans un cube en bois d'arête $${c}$ cm, un menuisier taille la pyramide qui a ${pyr}.\n**Quel volume de bois enlève-t-il (en cm³) ?**`, r: V - P,
+              h1: 'Le bois enlevé est ce qui reste du cube quand on retire la pyramide. Quels volumes faut-il connaître ?', h2: VPYR,
+              c: `**Étape 1 (cube).** $${c}^3 = ${nb(V)}$ cm³.\n**Étape 2 (pyramide).** Sa base est une face du cube, d'aire $${c * c}$ cm². ${HAUT} $\\mathcal{V} = \\frac{1}{3} \\times ${c * c} \\times ${c} = ${nb(P)}$ cm³.\n**Étape 3 (différence).** $${nb(V)} - ${nb(P)} = ${nb(V - P)}$.\n**Conclusion :** il enlève $${nb(V - P)}$ cm³ de bois.`,
+              f: [[P, 'C\'est le volume de la pyramide. On demande le bois qui est enlevé autour.'], [V, 'C\'est le volume du cube entier. Il reste la pyramide : le menuisier n\'enlève pas tout.'], [V / 2, MOITIE]]
+            },
+            arete: {
+              s: `Dans un cube, on construit la pyramide qui a ${pyr}. Son volume est $${nb(P)}$ cm³.\n**Quelle est l'arête du cube (en cm) ?**`, r: c,
+              h1: 'Quelle fraction du volume du cube la pyramide occupe-t-elle ? Retrouve d\'abord le volume du cube.', h2: `${VPYR} Ici, la base est une face du cube, et la hauteur est égale à l'arête.`,
+              c: `**Étape 1.** Notons $a$ l'arête du cube. La base a pour aire $a^2$ et la hauteur est $a$ : le volume de la pyramide est $\\frac{1}{3} \\times a^3$, le tiers du volume du cube.\n**Étape 2 (volume du cube).** $3 \\times ${nb(P)} = ${nb(V)}$ cm³.\n**Étape 3 (arête).** $${c} \\times ${c} \\times ${c} = ${nb(V)}$.\n**Conclusion :** l'arête du cube mesure $${c}$ cm.`,
+              f: [[V, 'C\'est le volume du cube. Il reste à trouver le nombre qui, multiplié trois fois comme facteur, donne ce volume.'], [P / 3, 'As-tu divisé le volume par $3$ ? Le cube est plus grand que la pyramide qu\'il contient.'], [c * c, 'C\'est l\'aire d\'une face du cube. On demande la longueur de son arête.']]
+            },
+            eau: {
+              s: `Un récipient a la forme d'un cube d'arête $${c}$ cm. Un autre a la forme d'une pyramide : sa base est un carré identique à une face de ce cube, et sa hauteur est égale à l'arête du cube. On remplit d'eau la pyramide, puis on verse toute cette eau dans le cube vide.\n**Quelle est la hauteur d'eau dans le cube (en cm) ?**`, r: c / 3,
+              h1: 'Dans le cube, l\'eau prend la forme d\'un pavé droit. Quelle est l\'aire de sa base, et quel est son volume ?', h2: VPYR,
+              c: `**Étape 1 (volume d'eau).** $\\mathcal{V} = \\frac{1}{3} \\times ${c}^2 \\times ${c} = \\frac{1}{3} \\times ${c * c} \\times ${c} = ${nb(P)}$ cm³.\n**Étape 2 (hauteur).** Dans le cube, l'eau forme un pavé droit de base $${c * c}$ cm² : $${nb(P)} \\div ${c * c} = ${c / 3}$.\n**Conclusion :** l'eau monte à $${c / 3}$ cm, le tiers de la hauteur du cube.`,
+              f: [[c, 'Le cube serait alors plein. La pyramide contient-elle autant d\'eau que le cube ?'], [c / 2, 'Tu as pris la moitié. Compare le volume de la pyramide et celui du cube : dans la formule, par combien divise-t-on ?'], [P, 'C\'est le volume d\'eau, en cm³. Il reste à trouver la hauteur du pavé droit formé par cette eau.']]
+            },
+            centre: {
+              s: `Un cube a pour arête $${c}$ cm. On construit la pyramide qui a pour base une face du cube et pour sommet le centre du cube.\n**Calculer le volume de cette pyramide (en cm³).**`, r: V / 6,
+              h1: 'À quelle distance d\'une face se trouve le centre du cube ?', h2: VPYR,
+              c: `**Étape 1 (base).** $\\mathcal{B} = ${c}^2 = ${c * c}$ cm².\n**Étape 2 (hauteur).** Le centre du cube est à égale distance de deux faces opposées : $h = ${c} \\div 2 = ${c / 2}$ cm.\n**Étape 3 (volume).** $\\mathcal{V} = \\frac{1}{3} \\times ${c * c} \\times ${c / 2} = ${nb(V / 6)}$.\n**Conclusion :** $${nb(V / 6)}$ cm³. Six pyramides comme celle-ci remplissent le cube.`,
+              f: [[P, 'Tu as pris l\'arête entière pour hauteur. Le sommet est au centre du cube, et non sur la face opposée.'], [V / 2, 'As-tu divisé par $3$ ? Ce solide finit en pointe.'], [V, 'C\'est le volume du cube entier. La pyramide n\'en occupe qu\'une partie.']]
+            }
+          }[forme];
           return Q({
-            title: 'Défi : pyramide dans un cube',
-            statement: `Un cube a pour arête $${c}$ cm. On construit la pyramide qui a pour base une face du cube et pour sommet le centre de la face opposée.\n**Calculer le volume de cette pyramide (en cm³).**`,
-            answer: String(c * c * c / 3),
-            hint1: 'Identifie l\'aire de la base de la pyramide (une face du cube) et sa hauteur (la distance entre deux faces opposées).',
-            hint2: VPYR,
-            solution: `**Étape 1 (base).** C'est une face du cube : $\\mathcal{B} = ${c}^2 = ${c * c}$ cm².\n**Étape 2 (hauteur).** Le sommet est sur la face opposée : $h = ${c}$ cm.\n**Étape 3 (volume).** $\\mathcal{V} = \\frac{1}{3} \\times ${c * c} \\times ${c} = ${c * c * c / 3}$.\n**Conclusion :** $${c * c * c / 3}$ cm³, soit le tiers du volume du cube.`,
-            _v: { k: '4G4.pyrCube', c }
+            title: 'Défi : pyramide dans un cube', statement: F.s, answer: String(F.r), hint1: F.h1, hint2: F.h2, solution: F.c,
+            fautes: F.f.filter(([a], i, l) => a !== F.r && l.findIndex((x) => x[0] === a) === i).map(([a, m]) => ({ a: this.formatDecimal(a, { text: true }), m })),
+            _v: { k: '4G4.pyrCube' }
           });
         },
         () => {
@@ -9601,7 +9849,45 @@
           });
         },
         () => {
-          const it = this.randChoice([
+          // autres questions sur le dessin : base, hauteur, milieu, angle, longueurs, arêtes à tracer, arêtes sur une fuyante
+          const nouvelle = (q, good, faux, h1, h2, sol) => ({ q, good, bad: faux.map((f) => f[0]), h1, h2, sol, m: faux.map(([a, m]) => ({ a, m })) });
+          const BIAIS = 'C\'est la forme réelle, vue d\'en haut. Sur le dessin, cette face est vue de biais.', PASFACE = 'Ce n\'est pas le contour de cette face. Combien de côtés a-t-elle, et sont-ils droits ?';
+          const FUYANTE = 'Une fuyante représente une arête qui s\'enfonce vers l\'arrière. Est-ce le cas ici ?';
+          const autres = [
+            () => { const [s, f] = this.randChoice([['Un cube est posé', 'sa face du dessus'], ['Un pavé droit est posé', 'sa face du dessus'], ['Une pyramide à base rectangulaire est posée', 'sa base'], ['Un pavé droit est posé', 'sa face de droite']]);
+              return nouvelle(`${s} sur une table, ${/pyramide/.test(s) ? 'un côté de cette base tourné' : 'une face tournée'} vers nous. En perspective cavalière, quelle figure dessine-t-on pour ${f} ?`, 'Un parallélogramme sans angle droit', [[/cube/.test(s) ? 'Un carré' : 'Un rectangle', /droite/.test(f) ? 'C\'est la forme réelle, vue de côté. Sur le dessin, cette face est vue de biais.' : BIAIS], ['Un ovale', PASFACE], ['Un triangle', PASFACE]],
+                'Parmi les côtés de cette face, lesquels sont de face, et lesquels s\'enfoncent ?', 'Les côtés qui s\'enfoncent sont dessinés sur des fuyantes : inclinées, réduites et parallèles entre elles.', `Deux côtés de cette face sont sur des fuyantes, parallèles et inclinées. Les deux autres sont parallèles et en vraie grandeur. Les angles droits ne se voient plus.\n**Conclusion :** on dessine un parallélogramme sans angle droit.`); },
+            () => { const h = this.randInt(0, 1), s = ['Un cylindre est posé debout', 'Un cylindre est couché, une de ses bases tournée vers nous et dessinée en vraie grandeur'][h];
+              return nouvelle(`${s}. En perspective cavalière, quelle figure dessine-t-on pour ${h ? 'cette base' : 'sa base du dessus'} ?`, h ? 'Un cercle' : 'Un ovale aplati', [[h ? 'Un ovale aplati' : 'Un cercle', h ? 'Un disque paraît écrasé quand on le voit de biais. Cette base est-elle vue de biais ?' : BIAIS], ['Un rectangle', 'C\'est la forme de la surface latérale une fois déroulée. On demande une base.'], ['Un parallélogramme', PASFACE]],
+                'La base est un disque. Est-il vu de face ou de biais ?', 'Une face tournée vers nous est dessinée en vraie grandeur ; une face horizontale est vue de biais, comme écrasée.', h ? 'La base est tournée vers nous : elle est dessinée en vraie grandeur.\n**Conclusion :** on dessine un cercle.' : 'La base du dessus est un disque horizontal, vu de biais : sa profondeur est réduite.\n**Conclusion :** on dessine un ovale aplati.'); },
+            () => { const x = this.randChoice([40, 50, 55, 65, 70]), y = 180 - x;
+              return nouvelle(`La base $ABCD$ d'une pyramide est un carré, posé sur une table. Sur un dessin en perspective cavalière, l'angle $\\widehat{ABC}$ dessiné mesure $${x}^\\circ$. Combien mesure cet angle dans la réalité ?`, '$90^\\circ$', [[`$${x}^\\circ$`, 'C\'est la mesure prise sur le dessin. La perspective cavalière déforme les angles : cherche plutôt la nature de $ABCD$.'], [`$${y}^\\circ$`, 'C\'est la mesure de l\'angle voisin, sur le dessin. Ne mesure rien sur le dessin : utilise la nature de $ABCD$.'], [`$${2 * x}^\\circ$`, 'Un angle dessiné ne se corrige pas en le doublant : le coefficient de réduction concerne les longueurs des fuyantes.']],
+                'Un dessin en perspective donne-t-il les vraies mesures des angles ?', 'On ne mesure rien sur un dessin en perspective : on lit les données de l\'énoncé. Quelle est la nature de la base ?', 'La perspective cavalière ne conserve pas les angles. L\'énoncé dit que $ABCD$ est un carré : ses angles sont droits.\n**Conclusion :** l\'angle $\\widehat{ABC}$ mesure $90^\\circ$ dans la réalité.'); },
+            () => { const L = 2 * this.randInt(2, 7), f = Math.random() < 0.5, objet = this.randChoice(['un pavé droit', 'une pyramide à base rectangulaire', 'un prisme droit']);
+              return nouvelle(`On dessine ${objet} en perspective cavalière. Les fuyantes sont réduites avec le coefficient $0{,}5$. Une arête de $${L}$ cm ${f ? 's\'enfonce vers l\'arrière, perpendiculairement au plan de face' : 'est parallèle au plan de face'}. Quelle est sa longueur sur le dessin ?`, `$${f ? L / 2 : L}$ cm`, [[`$${f ? L : L / 2}$ cm`, f ? 'Cette longueur est celle d\'une arête parallèle au plan de face. Celle-ci s\'enfonce vers l\'arrière.' : 'Le coefficient de réduction ne concerne que les fuyantes. Cette arête en est-elle une ?'], [`$${2 * L}$ cm`, 'Aucune arête n\'est agrandie sur ce dessin : le coefficient $0{,}5$ est plus petit que $1$.'], [`$${this.formatDecimal(L - 0.5)}$ cm`, 'Un coefficient de réduction se multiplie : il ne se soustrait pas.']],
+                'Cette arête est-elle dessinée sur une fuyante ?', 'Les arêtes parallèles au plan de face gardent leur longueur ; les fuyantes sont multipliées par le coefficient.', f ? `L'arête est sur une fuyante : $${L} \\times 0{,}5 = ${L / 2}$.\n**Conclusion :** elle mesure $${L / 2}$ cm sur le dessin.` : `L'arête est parallèle au plan de face : elle est dessinée en vraie grandeur.\n**Conclusion :** elle mesure $${L}$ cm sur le dessin.`); },
+            () => { const [b, n] = this.randChoice([['triangulaire', 3], ['carrée', 4], ['pentagonale', 5], ['hexagonale', 6]]), tout = Math.random() < 0.5;
+              return nouvelle(`On dessine une pyramide à base ${b}, arêtes cachées comprises. Combien de segments faut-il tracer pour ${tout ? 'représenter toutes ses arêtes' : 'relier son sommet principal à la base, sans compter la hauteur'} ?`, `$${tout ? 2 * n : n}$`, tout ? [[`$${n}$`, 'Tu n\'as compté qu\'une partie des arêtes : il y a le contour de la base, et les arêtes qui montent au sommet principal.'], [`$${n + 1}$`, 'C\'est le nombre de sommets, qui est aussi celui des faces. On demande les arêtes.'], [`$${3 * n}$`, 'C\'est le nombre d\'arêtes du prisme de même base. Une pyramide n\'a qu\'une seule base.']] : [[`$${2 * n}$`, 'Tu as compté aussi les côtés de la base. On demande seulement les arêtes latérales.'], [`$${n + 1}$`, 'As-tu compté la hauteur ? Ce n\'est pas une arête, et l\'énoncé demande de ne pas la compter.'], [`$${n - 1}$`, 'As-tu oublié une arête cachée ? Elle est en pointillés, mais on la trace aussi.']],
+                'Fais un croquis : trace la base, place le sommet principal, puis relie.', 'Chaque sommet de la base est relié au sommet principal par une arête latérale.', `La base a $${n}$ côtés, donc $${n}$ sommets. Chacun est relié au sommet principal : cela fait $${n}$ arêtes latérales${tout ? `, qui s'ajoutent aux $${n}$ côtés de la base : $${n} + ${n} = ${2 * n}$` : ''}.\n**Conclusion :** il faut tracer $${tout ? 2 * n : n}$ segments.`); },
+            () => { const s = this.randChoice(['une pyramide à base carrée, posée sur sa base, dont le sommet est à la verticale du centre de la base', 'un cône de révolution posé sur sa base', 'un cylindre posé debout']);
+              return nouvelle(`On dessine ${s}. En perspective cavalière, comment trace-t-on sa hauteur ?`, 'Un segment vertical, en vraie grandeur', [['Un segment vertical, réduit', 'La réduction concerne les fuyantes. La hauteur s\'enfonce-t-elle vers l\'arrière ?'], ['Un segment incliné, en vraie grandeur', 'Ce sont les fuyantes qui sont inclinées. La hauteur est perpendiculaire à la table.'], ['Un segment incliné, réduit', FUYANTE]],
+                'La hauteur est perpendiculaire à la table. Est-elle parallèle au plan de face ?', 'Tout ce qui est parallèle au plan de face garde sa direction et sa longueur.', 'La hauteur est verticale, donc parallèle au plan de face : elle garde sa direction et sa longueur.\n**Conclusion :** on trace un segment vertical, en vraie grandeur.'); },
+            () => { const [x, y, z] = this.randChoice([['A', 'B', 'I'], ['E', 'F', 'M'], ['R', 'S', 'K']]), f = Math.random() < 0.5;
+              return nouvelle(`$[${x}${y}]$ est une arête d'un pavé droit, dessinée en perspective cavalière ${f ? 'sur une fuyante' : 'en vraie grandeur'}. $${z}$ est le milieu de cette arête. Où faut-il le placer sur le dessin ?`, 'Au milieu du segment dessiné', [[`Plus près de $${x}$`, `Sur le dessin, les deux moitiés de l'arête sont ${f ? 'réduites avec le même coefficient' : 'en vraie grandeur'}. Restent-elles égales ?`], [`Plus près de $${y}$`, `Sur le dessin, les deux moitiés de l'arête sont ${f ? 'réduites avec le même coefficient' : 'en vraie grandeur'}. Restent-elles égales ?`], ['À l\'extérieur du segment dessiné', 'Un point de l\'arête est dessiné sur le segment qui représente cette arête.']],
+                'Compare les deux moitiés de l\'arête, dans la réalité puis sur le dessin.', 'Sur une même arête, toutes les longueurs sont dessinées avec le même coefficient.', `Dans la réalité, les deux moitiés de l'arête ont la même longueur. Sur le dessin, elles sont ${f ? 'multipliées par le même coefficient' : 'en vraie grandeur'} : elles restent égales.\n**Conclusion :** $${z}$ se place au milieu du segment dessiné.`); },
+            () => { const a = this.randInt(3, 9), f = Math.random() < 0.5;
+              return nouvelle(`On dessine un cube de $${a}$ cm d'arête en perspective cavalière : la face de devant est en vraie grandeur, les fuyantes sont réduites. Combien d'arêtes ${f ? 'sont dessinées plus courtes que' : 'mesurent aussi'} $${a}$ cm sur le dessin ?`, `$${f ? 4 : 8}$`, f ? [['$8$', 'La face de derrière a ses côtés parallèles à ceux de la face de devant : ils ne sont pas réduits.'], ['$3$', 'As-tu oublié une arête cachée ? Une arête en pointillés compte aussi.'], ['$12$', 'C\'est le nombre total d\'arêtes du cube. Certaines sont en vraie grandeur.']] : [['$4$', 'As-tu pensé à la face de derrière ? Ses côtés sont parallèles à ceux de la face de devant.'], ['$12$', 'C\'est le nombre total d\'arêtes du cube. Celles qui s\'enfoncent sont réduites.'], ['$6$', 'C\'est le nombre de faces du cube. On demande des arêtes.']],
+                'Un cube a une face de devant, une face de derrière, et des arêtes qui les relient.', 'Les arêtes parallèles au plan de face sont en vraie grandeur. Lesquelles sont sur des fuyantes ?', `La face de devant et la face de derrière ont chacune $4$ côtés, en vraie grandeur : cela fait $8$ arêtes de $${a}$ cm. Les $4$ arêtes qui relient ces deux faces sont sur des fuyantes, donc plus courtes.\n**Conclusion :** il y en a $${f ? 4 : 8}$.`); },
+            () => { const V = this.randChoice(['ABCDEFGH', 'IJKLMNOP', 'RSTUVWXY']).split(''), e = ([i, j]) => `$[${V[i]}${V[j]}]$`, fuy = [[0, 3], [1, 2], [4, 7], [5, 6]], face = [[0, 1], [4, 5], [0, 4], [1, 5]], der = [[3, 2], [7, 6], [3, 7], [2, 6]], inv = Math.random() < 0.5;
+              const noms = `$${V[0]}${V[1]}${V[5]}${V[4]}$`, dos = `$${V[3]}${V[2]}${V[6]}${V[7]}$`, good = this.randChoice(inv ? [...face, ...der] : fuy), faux = inv ? this.shuffle(fuy).slice(0, 3) : [this.randChoice(face), ...this.shuffle([...face, ...der])];
+              const vus = new Set(), bad = faux.map(e).filter((x) => !vus.has(x) && vus.add(x)).slice(0, 3);
+              return nouvelle(`Le pavé droit $${V.join('')}$ est dessiné en perspective cavalière. Sa face de devant est ${noms}, sa face de derrière est ${dos}. Laquelle de ces arêtes est dessinée ${inv ? 'en vraie grandeur' : 'sur une fuyante'} ?`, e(good), bad.map((x) => [x, inv ? 'Une extrémité de cette arête est devant, l\'autre est derrière : elle s\'enfonce.' : 'Les deux extrémités de cette arête sont sur une même face, devant ou derrière : elle ne s\'enfonce pas.']),
+                'Pour chaque arête, cherche si ses deux extrémités sont devant, derrière, ou une de chaque côté.', 'Une fuyante représente une arête qui s\'enfonce : elle joint la face de devant à la face de derrière.', `${e(good)} ${inv ? 'a ses deux extrémités sur la même face, devant ou derrière : elle est parallèle au plan de face, donc en vraie grandeur' : 'joint un sommet de la face de devant à un sommet de la face de derrière : elle s\'enfonce, donc elle est dessinée sur une fuyante'}.\n**Conclusion :** c'est l'arête ${e(good)}.`); },
+            () => { const s = this.randChoice(['un cube', 'un pavé droit', 'un prisme droit']);
+              return nouvelle(`On dessine ${s} en perspective cavalière. Laquelle de ces propriétés n'est pas toujours conservée sur le dessin ?`, 'Deux arêtes perpendiculaires restent perpendiculaires', [['Deux arêtes parallèles restent parallèles', 'Pense aux fuyantes : elles ont toutes la même direction. Cette propriété est conservée.'], ['Le milieu d\'une arête reste au milieu', 'Sur une même arête, tout est réduit avec le même coefficient. Cette propriété est conservée.'], ['Des points alignés restent alignés', 'Une arête est dessinée par un segment : ses points restent alignés.']],
+                'Imagine un cube dessiné en perspective, et contrôle chaque propriété sur une fuyante.', 'Regarde la face du dessus d\'un cube : quelle figure la représente ? Qu\'ont perdu ses angles ?', 'Le parallélisme, les milieux et l\'alignement sont conservés. En revanche, la face du dessus d\'un pavé, qui est un rectangle, est dessinée comme un parallélogramme sans angle droit.\n**Conclusion :** la perpendicularité n\'est pas toujours conservée.'); }
+          ];
+          const it = Math.random() < 0.8 ? this.randChoice(autres)() : this.randChoice([
             { q: 'Une pyramide à base carrée est posée sur une table. En perspective cavalière, quelle figure dessine-t-on pour sa base ?', good: 'Un parallélogramme', bad: ['Un carré', 'Un cercle', 'Un triangle'], h1: 'La base est horizontale : deux de ses côtés partent vers l\'arrière.', h2: 'Les côtés qui partent vers l\'arrière suivent des fuyantes, inclinées et réduites : ils restent parallèles deux à deux, mais les angles droits ne se voient plus.', sol: 'La base est horizontale : deux côtés sont dessinés sur des fuyantes, inclinées et réduites. Les côtés restent parallèles deux à deux, mais les angles droits disparaissent.\n**Conclusion :** on dessine un parallélogramme.' },
             { q: 'En perspective cavalière, comment dessine-t-on les arêtes **cachées** d\'une pyramide ?', good: 'En pointillés', bad: ['En trait plein', 'On ne les dessine pas', 'En trait plus épais'], h1: 'Le dessin doit montrer tout le solide, y compris ce qu\'on ne voit pas de face.', h2: 'On distingue sur le dessin les arêtes visibles des arêtes cachées par un type de trait différent.', sol: 'Les arêtes visibles sont en trait plein. Les arêtes cachées sont dessinées, mais avec un autre trait.\n**Conclusion :** on les dessine en pointillés.' },
             { q: 'Un cône de révolution est posé sur une table. En perspective cavalière, quelle figure dessine-t-on pour sa base ?', good: 'Un ovale aplati', bad: ['Un cercle', 'Un carré', 'Un triangle'], h1: 'La base est un disque horizontal, vu en biais.', h2: 'Vu en biais, un disque paraît écrasé : sa largeur reste égale au diamètre, mais sa profondeur est réduite.', sol: 'La base est un disque horizontal, vu en biais : sa largeur est le diamètre en vraie grandeur et sa profondeur est réduite.\n**Conclusion :** on dessine un ovale aplati, dont la moitié arrière est en pointillés.' },
@@ -9614,6 +9900,7 @@
             hint1: it.h1,
             hint2: it.h2,
             solution: it.sol,
+            fautes: it.m,
             _v: { k: '4G4.perspQ', good: it.good }
           }, it.good, it.bad);
         },
@@ -9621,15 +9908,25 @@
           const [n, d] = this.randChoice([[2, 1], [3, 1], [4, 1], [5, 1], [1, 2], [1, 3], [3, 2], [2, 3], [3, 4]]);
           const agr = n > d;
           if (this.randInt(0, 2) === 0) {
-            const good = agr ? 'Un agrandissement' : 'Une réduction';
+            const cas = this.randInt(0, 2), REP = ['Un agrandissement', 'Une réduction', 'Ni l\'un ni l\'autre'], good = REP[cas], forme = cas === 2 && Math.random() < 0.85 ? this.randInt(1, 2) : cas === 2 ? 0 : this.randInt(0, 2);
+            const [k, num, den] = this.randChoice([[['2', 2, 1], ['3', 3, 1], ['\\dfrac{3}{2}', 3, 2], ['\\dfrac{5}{4}', 5, 4], ['\\dfrac{4}{3}', 4, 3], ['1{,}2', 6, 5], ['2{,}5', 5, 2], ['1{,}5', 3, 2]], [['\\dfrac{1}{2}', 1, 2], ['\\dfrac{2}{3}', 2, 3], ['\\dfrac{3}{4}', 3, 4], ['\\dfrac{4}{5}', 4, 5], ['0{,}5', 1, 2], ['0{,}75', 3, 4], ['0{,}9', 9, 10], ['0{,}2', 1, 5]], [['1', 1, 1]]][cas]);
+            const objet = this.randChoice(['Un rectangle', 'Une photo rectangulaire', 'Un drapeau rectangulaire', 'Un logo rectangulaire']), il = /^Une/.test(objet) ? 'Elle' : 'Il', x = this.randInt(2, 4), y = x + this.randInt(1, 4), e = this.randInt(2, 6);
+            const plus = Math.random() < 0.5, un = Math.random() < 0.4; let a = den * x, b = den * y, a2 = num * x, b2 = num * y;
+            if (cas === 2 && forme) { a = 5 + x; b = a + this.randInt(2, 6); [a2, b2] = un ? [a, plus ? 2 * b : b + e] : plus ? [a + e, b + e] : [a - 3, b - 3]; }
+            const quoi = cas < 2 ? `On ${num > den || Math.random() < 0.5 ? `multiplie par $${k}$` : num === 1 ? `divise par $${den}$` : `multiplie par $${k}$`} toutes les longueurs d'un${this.randChoice([' triangle', 'e pyramide', ' pavé droit', ' cône'])}.`
+              : un ? `On double la longueur d'un rectangle de $${a}$ cm sur $${b}$ cm, sans changer sa largeur.` : `On ${plus ? 'ajoute' : 'retire'} $${plus ? e : 3}$ cm à la longueur et à la largeur d'un rectangle de $${a}$ cm sur $${b}$ cm.`;
+            const [p, q, p2, q2] = cas === 2 && forme === 2 ? (un ? [a, b, a, 2 * b] : [a, b, a2, b2]) : [a, b, a2, b2], qt = (n, d) => { const [u, v] = this.simplifyFraction(n, d); return v === 1 ? String(u) : `\\dfrac{${u}}{${v}}`; };
             return this._h4_mcq('4G4', t, {
               title: 'Agrandissement ou réduction ?',
-              statement: `On multiplie toutes les longueurs d'une figure par $k = ${kT(n, d)}$.\nQu'obtient-on ?`,
-              hint1: 'Compare le rapport $k$ au nombre $1$.',
-              hint2: 'Si toutes les longueurs sont multipliées par un nombre plus grand que $1$, la figure grandit ; si ce nombre est compris entre $0$ et $1$, elle rétrécit.',
-              solution: `Ici $k = ${kT(n, d)}$ et $k ${agr ? '>' : '<'} 1$.\n**Conclusion :** on obtient ${agr ? 'un agrandissement' : 'une réduction'}.`,
-              _v: { k: '4G4.agrNat', n, d }
-            }, good, [agr ? 'Une réduction' : 'Un agrandissement', 'Ni l\'un ni l\'autre']);
+              statement: `${forme === 0 ? `On multiplie toutes les longueurs d'une figure par $k = ${k}$.` : forme === 1 ? `${objet} mesure $${a}$ cm sur $${b}$ cm. ${il} est transformé${il === 'Elle' ? 'e' : ''} : ${il.toLowerCase()} mesure maintenant $${a2}$ cm sur $${b2}$ cm.` : quoi}\nQu'obtient-on ?`,
+              hint1: 'Toutes les longueurs sont-elles multipliées par un même nombre ? Si oui, compare ce nombre à $1$.',
+              hint2: 'Un nombre plus grand que $1$ donne un agrandissement, un nombre compris entre $0$ et $1$ donne une réduction. Si les longueurs ne sont pas multipliées par un même nombre, ou si ce nombre est $1$, ce n\'est ni l\'un ni l\'autre.',
+              solution: cas === 2 && !forme ? 'Multiplier par $1$ ne change aucune longueur : la figure garde la même taille.\n**Conclusion :** ni agrandissement, ni réduction.'
+                : forme === 1 || cas === 2 ? `On compare les quotients des longueurs : $\\dfrac{${p2}}{${p}} = ${qt(p2, p)}$ et $\\dfrac{${q2}}{${q}} = ${qt(q2, q)}$.\n${cas === 2 ? 'Ils sont différents : les longueurs ne sont pas multipliées par un même nombre.\n**Conclusion :** ni agrandissement, ni réduction.' : `Ils sont égaux : toutes les longueurs sont multipliées par $${qt(p2, p)}$, un nombre plus ${cas ? 'petit' : 'grand'} que $1$.\n**Conclusion :** c'est ${cas ? 'une réduction' : 'un agrandissement'}.`}`
+                  : `Toutes les longueurs sont multipliées par $${qt(num, den)}$, un nombre plus ${cas ? 'petit' : 'grand'} que $1$.\n**Conclusion :** on obtient ${cas ? 'une réduction' : 'un agrandissement'}.`,
+              fautes: REP.filter((r) => r !== good).map((r) => ({ a: r, m: cas === 2 ? 'Dans ce cas, toutes les longueurs seraient multipliées par un même nombre, différent de $1$. Vérifie-le pour chaque longueur.' : r === REP[2] ? 'Cherche par quel nombre chaque longueur est multipliée : est-ce toujours le même, et est-il différent de $1$ ?' : 'Prends une longueur de la figure de départ : devient-elle plus grande ou plus petite ?' })),
+              _v: { k: '4G4.agrNat' }
+            }, good, REP.filter((r) => r !== good));
           }
           const L = d * this.randInt(2, 7);
           const v = L * n / d;
@@ -9813,16 +10110,18 @@
           });
         },
         () => {
-          const [r, h, g] = this.randChoice(TRIPLES);
-          const a = 360 * r / g, n = r * r * h / 3;
+          const arc = Math.random() < 0.5, z = this.randInt(1, 6), [u, v, g] = arc ? this.randChoice([[3, 4, 5], [6, 8, 10], [5, 12, 13], [8, 15, 17], [7, 24, 25], [9, 12, 15], [20, 21, 29], [10, 24, 26], [12, 16, 20]]) : [3 * z, 4 * z, 5 * z], [r, h] = this.shuffle([u, v]);
+          const a = 360 * r / g, haut = Math.random() < 0.3, n = r * r * h / 3, ans = haut ? h : n;
           return Q({
             title: 'Défi : retrouver un cône à partir de son patron',
-            statement: `Le patron d'un cône de révolution est formé d'un disque et d'un secteur circulaire de rayon $${g}$ cm et d'angle $${a}^\\circ$.\n**Déterminer la valeur exacte du volume de ce cône sous la forme $n\\pi$ cm³ (saisir le nombre $n$).**`,
-            answer: String(n),
-            hint1: 'L\'angle du secteur donne le rayon de la base, car $\\dfrac{\\alpha}{360^\\circ} = \\dfrac{r}{g}$. Cherche ensuite la hauteur.',
-            hint2: 'Le rayon, la hauteur et la génératrice forment un triangle rectangle dont l\'hypoténuse est $g$ : $h^2 = g^2 - r^2$. Termine avec $\\mathcal{V} = \\frac{1}{3} \\pi r^2 h$.',
-            solution: `**Rayon.** $\\dfrac{r}{${g}} = \\dfrac{${a}}{360}$, donc $r = ${g} \\times \\dfrac{${a}}{360} = ${r}$ cm.\n**Hauteur.** $h^2 = ${g}^2 - ${r}^2 = ${g * g} - ${r * r} = ${h * h}$, donc $h = ${h}$ cm.\n**Volume.** $\\mathcal{V} = \\dfrac{\\pi \\times ${r}^2 \\times ${h}}{3} = ${n}\\pi$ cm³.\n**Conclusion :** $n = ${n}$.`,
-            _v: { k: '4G4.patInverse', r, h }
+            statement: `Le patron d'un cône de révolution est formé d'un disque et d'un secteur circulaire de rayon $${g}$ cm${arc ? `. L'arc de ce secteur mesure $${2 * r}\\pi$ cm` : ` et d'angle $${a}^\\circ$`}.\n${haut ? '**Quelle est la hauteur de ce cône, en cm ?**' : '**Déterminer la valeur exacte du volume de ce cône sous la forme $n\\pi$ cm³ (saisir le nombre $n$).**'}`,
+            answer: String(ans),
+            hint1: arc ? 'L\'arc du secteur s\'enroule autour du disque de base : que peux-tu en déduire pour ce disque ? Cherche ensuite la hauteur.' : 'L\'angle du secteur donne le rayon de la base, car $\\dfrac{\\alpha}{360^\\circ} = \\dfrac{r}{g}$. Cherche ensuite la hauteur.',
+            hint2: `Le rayon, la hauteur et la génératrice forment un triangle rectangle dont l'hypoténuse est $g$ : $h^2 = g^2 - r^2$.${haut ? '' : ' Termine avec $\\mathcal{V} = \\frac{1}{3} \\pi r^2 h$.'}`,
+            solution: `**Rayon.** ${arc ? `L'arc a la même longueur que le cercle de base : $2 \\times \\pi \\times r = ${2 * r}\\pi$, donc $r = ${r}$ cm.` : `$\\dfrac{r}{${g}} = \\dfrac{${a}}{360}$, donc $r = ${g} \\times \\dfrac{${a}}{360} = ${r}$ cm.`}\n**Hauteur.** Le rayon du secteur est la génératrice du cône : $h^2 = ${g}^2 - ${r}^2 = ${g * g} - ${r * r} = ${h * h}$, donc $h = ${h}$ cm.\n${haut ? `**Conclusion :** la hauteur est $${h}$ cm.` : `**Volume.** $\\mathcal{V} = \\dfrac{\\pi \\times ${r}^2 \\times ${h}}{3} = ${n}\\pi$ cm³.\n**Conclusion :** $n = ${n}$.`}`,
+            fautes: (haut ? [{ a: r, m: 'C\'est le rayon de la base. Il reste à calculer la hauteur dans un triangle rectangle.' }, { a: g, m: 'C\'est la génératrice : elle est penchée. La hauteur est perpendiculaire à la base.' }, { a: g - r, m: 'Tu as soustrait les longueurs. Dans le théorème de Pythagore, ce sont les carrés des longueurs qu\'on soustrait.' }]
+              : [{ a: r * r * h, m: 'As-tu divisé par $3$ ? Un cône finit en pointe : son volume est le tiers de celui du cylindre de même base et de même hauteur.' }, { a: r * r * g / 3, m: 'Tu as pris la génératrice pour la hauteur. Le rayon, la hauteur et la génératrice forment un triangle rectangle.' }, { a: g * g * h / 3, m: 'Tu as pris le rayon du secteur pour celui de la base : c\'est la génératrice.' }]).map((x) => ({ a: this.roundNum(x.a, 4), m: x.m })).filter((x) => x.a !== ans),
+            _v: { k: '4G4.patInverse' }
           });
         },
         () => {
@@ -9899,22 +10198,31 @@
           solution: `$$Q = \\frac{${num}}{${den}} = ${ans}$$`
         };
       } else if (subType === 'square_rel') {
-        const a = this.randInt(3, 12);
-        const hasParentheses = Math.random() > 0.5;
-        const ans = hasParentheses ? a * a : -(a * a);
-        const expr = hasParentheses ? `(-${a})^2` : `-${a}^2`;
-        return {
-          chapterId: '4N1',
-          tier: 1,
-          title: hasParentheses ? "Carré d'un nombre négatif entre parenthèses" : "Opposé d'un carré sans parenthèses",
-          statement: `Calculer la valeur exacte du nombre suivant :\n$$C = ${expr}$$`,
-          type: "exact",
-          answer: String(ans),
-          hint1: hasParentheses ? `$(-${a})^2 = (-${a}) \\times (-${a}) = +${a * a}$.` : `Attention à la priorité : $-${a}^2 = -(${a} \\times ${a}) = -${a * a}$.`,
-          solution: hasParentheses ?
-            `$$(-${a})^2 = (-${a}) \\times (-${a}) = ${ans}$$` :
-            `$$-${a}^2 = -(${a}^2) = -(${a * a}) = ${ans}$$`
-        };
+        const par = Math.random() > 0.5, forme = this.randInt(0, 3), fd = (x) => this.formatDecimal(x);
+        const a = forme === 0 && Math.random() < 0.4 ? this.randChoice([0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.1, 1.2, 20, 30, 40, 50]) : this.randInt(3, 12);
+        const c = this.roundNum(a * a), k = this.randInt(2, 30, [a, 2 * a, c, 2 * c]), moins = !par || Math.random() < 0.5;
+        const base = par ? `(-${fd(a)})` : fd(a), signe = par ? '' : '-';
+        const ans = forme === 3 ? (par ? -a : a) : forme === 1 ? (moins ? k - c : k + c) : par ? c : -c;
+        const PORTE = par ? 'Les parenthèses sont là : le carré porte aussi sur le signe $-$. Écris le produit des deux facteurs égaux.' : 'Il n\'y a pas de parenthèses autour du nombre et de son signe : le carré ne porte que sur le nombre, et le signe $-$ reste devant.';
+        const DOUBLE = 'Tu as multiplié par $2$. Le carré d\'un nombre, c\'est ce nombre multiplié par lui-même.';
+        const carre = par ? `(-${fd(a)}) \\times (-${fd(a)}) = ${fd(c)}` : `${fd(a)} \\times ${fd(a)} = ${fd(c)}`;
+        const q = [
+          () => ({ s: `Calculer la valeur exacte du nombre suivant :\n$$C = ${signe}${base}^2$$`, r: par ? `$$C = ${carre}$$` : `On calcule d'abord le carré : $${carre}$. Le signe $-$ reste devant :\n$$C = -${fd(c)}$$`, f: [{ a: -ans, m: PORTE }, { a: 2 * a, m: DOUBLE }, { a: -2 * a, m: DOUBLE }] }),
+          () => ({ s: `Calculer la valeur exacte du nombre suivant :\n$$C = ${k} ${moins ? '-' : '+'} ${base}^2$$`, r: `Le carré est prioritaire : $${carre}$.\n$$C = ${k} ${moins ? '-' : '+'} ${c} = ${ans}$$`,
+            f: [{ a: moins ? k + c : k - c, m: par ? 'Calcule d\'abord le carré tout seul, en écrivant ses deux facteurs : quel est son signe ? Fais ensuite l\'opération écrite devant.' : 'Le carré est soustrait : relis le signe écrit devant lui, puis termine le calcul.' },
+              { a: (k + (par ? (moins ? a : -a) : -a)) ** 2, m: 'Le carré est prioritaire et ne porte que sur le dernier nombre. Calcule-le avant de faire l\'opération écrite devant.' },
+              { a: c, m: 'C\'est la valeur du carré. Il reste à faire l\'opération avec le premier nombre.' }, { a: moins ? k - 2 * a : k + 2 * a, m: DOUBLE }] }),
+          () => ({ s: `Calculer la valeur de $${signe}x^2$ pour $x = ${par ? -a : a}$.`, r: par ? `On remplace $x$ par $-${a}$, avec des parenthèses :\n$$x^2 = ${carre}$$` : `On remplace $x$ par $${a}$ : $x^2 = ${carre}$.\nLe signe $-$ est devant le carré :\n$$-x^2 = -${c}$$`, f: [{ a: -ans, m: par ? 'On remplace $x$ par un nombre négatif : il faut des parenthèses. Écris alors le produit des deux facteurs égaux.' : PORTE }, { a: 2 * a, m: DOUBLE }, { a: -2 * a, m: DOUBLE }] }),
+          () => ({ s: par ? `Quel nombre **négatif** a pour carré $${c}$ ?` : `Trouver le nombre **positif** $x$ tel que $-x^2 = -${c}$.`, r: par ? `$${carre}$ : le nombre négatif dont le carré est $${c}$ est $-${a}$.` : `Si $-x^2 = -${c}$, alors $x^2 = ${c}$. Or $${carre}$, et $x$ est positif.\n**Conclusion :** $x = ${a}$.`,
+            f: [{ a: -ans, m: 'Relis la condition écrite en gras dans l\'énoncé : ta réponse la respecte-t-elle ?' }, { a: c / 2, m: 'Tu as pris la moitié. On cherche un nombre qui, multiplié par lui-même, donne ce carré.' }, { a: -c / 2, m: 'Tu as pris la moitié. On cherche un nombre qui, multiplié par lui-même, donne ce carré.' }] })
+        ][forme]();
+        return this._h4_Q('4N1', 1, {
+          title: par ? "Carré d'un nombre négatif entre parenthèses" : "Opposé d'un carré sans parenthèses",
+          statement: q.s, answer: String(ans),
+          hint1: forme === 3 ? 'Récite les carrés que tu connais, puis pense au signe demandé.' : par ? 'Le carré d\'un nombre est le produit de ce nombre par lui-même : écris les deux facteurs, chacun entre parenthèses.' : 'Sur quoi porte le carré : sur le nombre seul, ou sur le nombre et son signe ?',
+          hint2: forme === 1 ? 'Un carré se calcule avant une addition ou une soustraction.' : par ? 'Le produit de deux nombres négatifs est positif.' : `$-a^2$ est l'opposé de $a^2$ : on calcule d'abord le carré, puis on écrit le signe $-$ devant.`,
+          solution: q.r, fautes: q.f.filter((x) => Math.abs(x.a - ans) > 1e-9 && x.a !== 0).map((x) => ({ a: this.roundNum(x.a), m: x.m })), _v: { k: '4N1.carre' }
+        });
       } else {
         const a = this.randInt(2, 9);
         const xVal = this.randInt(-8, 8, [0]);
@@ -10180,6 +10488,39 @@
           });
         },
         () => {
+          if (Math.random() < 0.6) {
+            // un cube dans un calcul (produit, opposé, somme), un cube de décimal ou de dizaine, ou le nombre qui a un cube donné
+            const forme = this.randChoice(['facteur', 'facteur', 'somme', 'somme', 'oppose', 'decimal', 'inverse']);
+            const a = forme === 'decimal' ? this.randChoice([0.1, 0.2, 0.3, 0.4, 0.5, 20, 30]) : this.randChoice(forme === 'facteur' || forme === 'somme' ? [2, 3, 4, 5, 10] : [2, 3, 4, 5, 6, 10]);
+            const k = forme === 'facteur' ? this.randInt(-5, 5, [-1, 0, 1]) : forme === 'somme' ? this.randInt(1, 20) : 0, moins = forme === 'somme' && Math.random() < 0.5;
+            const c = this.roundNum(-(a ** 3)), cube = `(-${fd(a)})^3`, T = (x) => this.formatDecimal(x, { text: true });
+            const expr = forme === 'facteur' ? `${k} \\times ${cube}` : forme === 'somme' ? `${k} ${moins ? '-' : '+'} ${cube}` : forme === 'oppose' ? `-${cube}` : cube;
+            const v = forme === 'inverse' ? -a : forme === 'facteur' ? k * c : forme === 'somme' ? (moins ? k - c : k + c) : forme === 'oppose' ? -c : c;
+            const avec = (x) => (forme === 'facteur' ? k * x : forme === 'somme' ? (moins ? k - x : k + x) : forme === 'oppose' ? -x : x); // le même calcul avec un cube faux
+            const SIGNE = forme === 'decimal' ? 'Vérifie le signe du cube : écris les trois facteurs égaux, puis compte ceux qui sont négatifs.' : 'Vérifie les signes en deux temps : d\'abord celui du cube, en écrivant ses trois facteurs, puis celui du calcul complet.';
+            return Q({
+              title: 'Cube d\'un nombre négatif',
+              statement: forme === 'inverse' ? `On cherche un nombre relatif dont le cube est égal à $${c}$.\n**Quel est ce nombre ?**` : `Calculer :\n$$C = ${expr}$$`,
+              answer: T(v),
+              hint1: forme === 'inverse' ? 'Un nombre et son cube ont-ils toujours le même signe ? Essaie avec un nombre positif, puis avec un nombre négatif.' : forme === 'decimal' ? 'Écris la puissance comme un produit de 3 facteurs égaux, puis compte les facteurs négatifs.' : 'La puissance est prioritaire : calcule d\'abord le cube, à part, puis termine le calcul.',
+              hint2: forme === 'inverse' ? 'Le cube d\'un nombre est le produit de trois facteurs égaux à ce nombre. Cherche d\'abord un entier positif dont le cube a la bonne distance à zéro.' : 'Un produit de facteurs négatifs est **positif** si le nombre de facteurs est **pair**, **négatif** s\'il est **impair**. Ici, le cube a trois facteurs égaux.',
+              solution: forme === 'inverse'
+                ? `**Étape 1 (signe).** Le cube est négatif : le nombre cherché est négatif, car un produit de trois facteurs positifs est positif.\n**Étape 2.** $${a} \\times ${a} \\times ${a} = ${a ** 3}$, donc $(-${a})^3 = ${c}$.\n**Conclusion :** le nombre cherché est $-${a}$.`
+                : `**Étape 1 (cube).** $${cube} = (-${fd(a)}) \\times (-${fd(a)}) \\times (-${fd(a)}) = ${this.formatThousands(c).includes('.') ? fd(c) : this.formatThousands(c)}$ : trois facteurs négatifs, nombre impair, donc le cube est négatif.\n${forme === 'decimal' ? '' : `**Étape 2.** $${forme === 'facteur' ? `${k} \\times (${this.formatThousands(c)})` : forme === 'somme' ? `${k} ${moins ? '-' : '+'} (${this.formatThousands(c)})` : `-(${this.formatThousands(c)})`} = ${this.formatThousands(v)}$${forme === 'oppose' ? ' : c\'est l\'opposé du cube' : ''}.\n`}**Conclusion :** $$C = ${Number.isInteger(v) ? this.formatThousands(v) : fd(v)}$$`,
+              fautes: (forme === 'inverse' ? [
+                { a: T(a), m: 'Calcule le cube de ta réponse : trois facteurs positifs donnent-ils un produit négatif ?' },
+                { a: [T(c / 3)].filter(() => a % 3 === 0), m: 'Tu as divisé par $3$. On cherche un nombre écrit trois fois comme facteur, pas comme terme d\'une somme.' }
+              ] : [
+                { a: T(avec(-c)), m: SIGNE },
+                { a: [T(avec(-3 * a)), T(avec(3 * a))], m: a === 3 ? 'Tu as pris $3 \\times 3$ à la place du cube : cela ne fait que deux facteurs. Le cube est un produit de trois facteurs égaux.' : 'Tu as remplacé le cube par une multiplication par $3$. Le cube est un produit de trois facteurs égaux.' },
+                { a: [T(avec(a * a)), T(avec(-a * a))].filter(() => a !== 3), m: 'Compte les facteurs : avec deux facteurs égaux, on obtient le carré. Ici, l\'exposant est $3$.' },
+                ...(forme === 'facteur' ? [{ a: [T((k * a) ** 3), T(-((k * a) ** 3))], m: `L'exposant porte seulement sur la parenthèse : le nombre $${k}$ n'est pas élevé au cube.` }] : []),
+                ...(forme === 'somme' ? [{ a: T((moins ? k + a : k - a) ** 3), m: 'La puissance est prioritaire : on calcule le cube avant d\'ajouter ou de soustraire.' }] : []),
+                ...(forme === 'decimal' ? [{ a: [10, 100, 0.1].flatMap((z) => [T(this.roundNum(c * z)), T(this.roundNum(-c * z))]), m: a < 1 ? 'Vérifie la place de la virgule : chacun des trois facteurs a un chiffre après la virgule.' : 'Compte les zéros : chacun des trois facteurs se termine par un zéro.' }] : [])
+              ]).map((f) => ({ a: [].concat(f.a).filter((x) => x !== T(v)), m: f.m })).filter((f) => f.a.length),
+              _v: { k: '4N1.cube' }
+            });
+          }
           const cube = Math.random() < 0.6;
           const a = cube ? this.randChoice([2, 3, 4, 5, 6, 10]) : 1;
           const n = cube ? 3 : this.randInt(5, 20);
@@ -10545,30 +10886,28 @@
           solution: `1. Parenthèse prioritaire :\n$$\\frac{${a}}{${b}} + \\frac{${c}}{${b}} = \\frac{${sumNum}}{${b}}${rD !== b ? ` = ${sumF}` : ''}$$\n2. Produit :\n${this._h4_prodSol('C', [rN, e], rD === 1 ? [f] : [rD, f], { lead: `${sumF} \\times \\frac{${e}}{${f}}` })}`
         };
       } else {
-        const a = this.randChoice([1, 3, 5]);
-        const b = 2;
-        const c = this.randChoice([3, 5]);
-        const d = 4;
-        const divNum = a * d;
-        const divDen = b * c;
-        const e = this.randChoice([1, 2]);
-        const f = 3;
-        const [sDivN, sDivD] = this.simplifyFraction(divNum, divDen);
-        const numTotal = sDivN * f + e * sDivD;
-        const denTotal = sDivD * f;
-        const [sN, sD] = this.simplifyFraction(numTotal, denTotal);
-
-        return {
-          chapterId: '4N2',
-          tier: 3,
-          title: "Opérations combinées : division puis addition",
-          statement: `Calculer et simplifier si possible :\n$$D = \\frac{${a}}{${b}} \\div \\frac{${c}}{${d}} + \\frac{${e}}{${f}}$$`,
-          type: 'exact',
-          answer: sD === 1 ? String(sN) : `${sN}/${sD}`,
-          placeholder: "Ex: 1",
-          hint1: `Effectue la division en gardant toute l'expression : $D = \\frac{${a}}{${b}} \\times \\frac{${d}}{${c}} + \\frac{${e}}{${f}}$.`,
-          solution: `1. La division est prioritaire : on multiplie par l'inverse du diviseur.\n${this._h4_prodSol(`\\frac{${a}}{${b}} \\div \\frac{${c}}{${d}}`, [a, d], [b, c], { lead: `\\frac{${a}}{${b}} \\times \\frac{${d}}{${c}}` })}\n2. Addition, au même dénominateur :\n${this._h4_sumSol('D', sDivN, sDivD, '+', e, f)}`
-      };
+        let a, b, c, d, e, f, n1, d1, N, D, L;
+        do {
+          a = this.randInt(1, 9); b = this.randInt(2, 9); c = this.randInt(1, 9); d = this.randInt(2, 9); e = this.randInt(1, 7); f = this.randInt(2, 9);
+          [n1, d1] = this.simplifyFraction(a * d, b * c); [N, D] = this.simplifyFraction(n1 * f + e * d1, d1 * f); L = d1 * f / this.gcd(d1, f);
+        } while (this.gcd(a, b) > 1 || this.gcd(c, d) > 1 || this.gcd(e, f) > 1 || c === 1 || d1 > 12 || n1 > 15 || L > 30 || N > 50);
+        const avant = Math.random() < 0.5, fr = (n, m) => this._h4_fr(n, m, false), div = `${fr(a, b)} \\div ${fr(c, d)}`;
+        const rep = (n, m) => { const [x, y] = this.simplifyFraction(n, m); return y === 1 ? String(x) : `${x}/${y}`; }, ans = rep(N, D);
+        return this._h4_Q('4N2', 3, {
+          title: 'Opérations combinées : division puis addition',
+          statement: `Calculer et simplifier si possible :\n$$D = ${avant ? `${fr(e, f)} + ${div}` : `${div} + ${fr(e, f)}`}$$`,
+          answer: ans,
+          placeholder: 'Ex: 4/5',
+          hint1: 'Il n\'y a pas de parenthèses : par quelle opération faut-il commencer ? Recopie l\'autre fraction sans y toucher.',
+          hint2: `Diviser par une fraction, c'est multiplier par son inverse : $${div} = ${fr(a, b)} \\times ${fr(d, c)}$.`,
+          solution: `1. La division est prioritaire : on multiplie par l'inverse du diviseur.\n${this._h4_prodSol(div, [a, d], [b, c], { lead: `${fr(a, b)} \\times ${fr(d, c)}` })}\n2. Addition, au même dénominateur :\n${avant ? this._h4_sumSol('D', e, f, '+', n1, d1) : this._h4_sumSol('D', n1, d1, '+', e, f)}`,
+          fautes: [
+            { a: rep(a * c * f + b * d * e, b * d * f), m: 'Tu as multiplié au lieu de diviser : la fraction placée après le signe $\\div$ n\'a pas été inversée.' },
+            { a: avant ? rep((e * b + a * f) * d, f * b * c) : rep(a * d * f, b * (c * f + e * d)), m: 'Tu as commencé par l\'addition. La division est prioritaire : calcule-la d\'abord.' },
+            { a: rep(n1, d1), m: 'C\'est le résultat de la division. Il reste une addition à faire.' },
+            { a: rep(n1 + e, d1 + f), m: 'Pour additionner, tu as ajouté les numérateurs et les dénominateurs. Cherche d\'abord un dénominateur commun.' }
+          ].filter((x, i, l) => x.a !== ans && l.findIndex((y) => y.a === x.a) === i), _v: { k: '4N2.divAdd' }
+      });
     }
     } else {
       // F = (a/b − c/d) / (e/f + g/h), fractions irréductibles, numérateur du haut positif
@@ -11180,23 +11519,27 @@
       const subType = this.randChoice(['power_of_10', 'power_small_int', 'power_neg_base', 'power_one_zero', 'count_zeros']);
 
       if (subType === 'power_of_10') {
-        const exp = this.randInt(2, 5);
-        const isPos = Math.random() > 0.4;
-        const actualExp = isPos ? exp : -exp;
-        const ans = Math.pow(10, actualExp);
-        const ansStr = isPos ? String(ans) : ans.toFixed(exp);
-
-        return {
-          chapterId: '4N3',
-          tier: 1,
+        const dec = (e) => (e < 0 ? `0,${'0'.repeat(-e - 1)}1` : `1${'0'.repeat(e)}`), forme = this.randInt(0, 2);
+        const [u, eu, w] = this.randChoice([
+          ['Un kilooctet', 3, 'octets'], ['Un mégaoctet', 6, 'octets'], ['Un gigaoctet', 9, 'octets'], ['Un hectare', 4, 'mètres carrés'], ['Un kilomètre carré', 6, 'mètres carrés'], ['Un hectomètre', 2, 'mètres'],
+          ['Un mètre cube', 6, 'centimètres cubes'], ['Une tonne', 6, 'grammes'], ['Un mètre carré', 4, 'centimètres carrés'], ['Un kilomètre', 5, 'centimètres'], ['Un décilitre', -1, 'litre'], ['Un centimètre', -2, 'mètre'],
+          ['Un millilitre', -3, 'litre'], ['Un litre', -3, 'mètre cube'], ['Un centimètre carré', -4, 'mètre carré'], ['Un micromètre', -6, 'mètre'], ['Un milligramme', -6, 'kilogramme'], ['Un mètre', -3, 'kilomètre'], ['Un centimètre', -5, 'kilomètre']]);
+        const e = forme === 1 ? eu : forme === 2 ? -this.randInt(1, 6) : this.randChoice([2, 3, 4, 5, 6, 7, 8, 9, -1, -2, -3, -4, -5, -6]), n = Math.abs(e), neg = e < 0;
+        return this._h4_Q('4N3', 1, {
           title: "Écriture décimale d'une puissance de 10",
-          statement: `Écrire sous forme décimale le nombre suivant :\n$$N = 10^{${actualExp}}$$`,
-          type: 'exact',
-          answer: ansStr,
-          placeholder: isPos ? "Ex : 1000" : "Ex : 0,01",
-          hint1: actualExp > 0 ? `Un 1 suivi de ${actualExp} zéros.` : `Le chiffre 1 placé au rang ${Math.abs(actualExp)} après la virgule.`,
-          solution: `$$10^{${actualExp}} = ${ansStr}$$`
-        };
+          statement: forme === 1 ? `${u} vaut $10^{${e}}$ ${w}.\nÉcrire cette puissance de $10$ sous forme décimale.` : `Écrire sous forme décimale le nombre suivant :\n$$N = ${forme === 2 ? `\\frac{1}{10^{${n}}}` : `10^{${e}}`}$$`,
+          answer: dec(e).replace(',', '.'), placeholder: neg ? 'Ex : 0,01' : 'Ex : 1000',
+          hint1: neg ? 'Ce nombre est-il plus grand ou plus petit que $1$ ? Pense à une division par $10$, répétée plusieurs fois.' : 'Pense à un produit de facteurs tous égaux à $10$ : chaque facteur ajoute un zéro.',
+          hint2: neg ? `On divise $1$ par $10$, $${n}$ fois de suite : le chiffre $1$ est au rang $${n}$ après la virgule.` : `On écrit un $1$, puis $${n}$ zéros.`,
+          solution: neg ? `${forme === 2 ? '' : `Un exposant négatif annonce un inverse : $10^{${e}} = \\dfrac{1}{10^{${n}}}$.\n`}Le chiffre $1$ est au rang $${n}$ après la virgule :\n$$${forme === 2 ? `\\frac{1}{10^{${n}}}` : `10^{${e}}`} = ${dec(e).replace(',', '{,}')}$$` : `On écrit un $1$ suivi de $${n}$ zéros :\n$$10^{${n}} = ${this.formatThousands(10 ** n)}$$`,
+          fautes: neg ? [
+            { a: [`-${dec(n)}`, `-${dec(e)}`], m: 'Le résultat n\'est pas un nombre négatif : on divise $1$ par $10$ plusieurs fois, et on obtient un petit nombre positif.' },
+            { a: dec(n), m: forme === 2 ? 'C\'est la valeur du dénominateur. On divise $1$ par ce nombre.' : 'Tu as oublié le signe de l\'exposant. Il annonce un inverse : on divise $1$ par ce nombre.' },
+            { a: [dec(e - 1), dec(e + 1)], m: 'Le chiffre $1$ n\'est pas au bon rang. Compte les divisions par $10$, une par une, en partant de $1$.' },
+            ...(forme === 2 || n === 1 ? [] : [{ a: String(10 * e), m: `Tu as multiplié $10$ par $${e}$. Une puissance n'est pas un produit par l'exposant.` }])]
+            : [{ a: String(10 * n), m: `Tu as multiplié $10$ par $${n}$. Ici, $10$ est multiplié par lui-même.` }, { a: [dec(n + 1), dec(n - 1)], m: 'Compte les zéros écrits après le $1$ : leur nombre est égal à l\'exposant.' }],
+          _v: { k: '4N3.ecrDec' }
+        });
       } else if (subType === 'power_small_int') {
         const pairs = [
           { a: 2, n: this.randInt(2, 6) },
@@ -11225,20 +11568,23 @@
           solution: `$$${c.a}^{${c.n}} = ${Array(c.n).fill(c.a).join(' \\times ')} = ${ans}$$`
         };
       } else if (subType === 'power_neg_base') {
-        const base = this.randChoice([-2, -3, -4, -5, -6, -7, -10]);
-        const n = (Math.abs(base) === 2) ? this.randInt(2, 5) : ((Math.abs(base) === 3) ? this.randInt(2, 4) : 2);
-        const ans = Math.pow(base, n);
-        const isOdd = n % 2 !== 0;
-        return {
-          chapterId: '4N3',
-          tier: 1,
+        const [b, n] = this.randChoice([[2, 3], [2, 4], [2, 5], [2, 6], [3, 2], [3, 3], [3, 4], [4, 2], [4, 3], [5, 2], [5, 3], [6, 2], [7, 2], [8, 2], [9, 2], [10, 2], [10, 3], [10, 4], [10, 5], [1, this.randInt(5, 20)]]);
+        const pair = n % 2 === 0, val = (pair ? 1 : -1) * Math.pow(b, n), fT = (x) => this.formatThousands(x), forme = b > 1 && n < 4 ? this.randInt(0, 2) : this.randInt(0, 1), ans = forme === 2 ? -b : val;
+        const NOM = { 2: 'carré', 3: 'cube' }[n], prod = n > 6 ? '' : `${Array(n).fill(`(-${b})`).join(' \\times ')}`;
+        return this._h4_Q('4N3', 1, {
           title: "Puissance d'un nombre négatif",
-          statement: `Calculer la valeur de :\n$$B = (${base})^{${n}}$$`,
-          type: 'exact',
+          statement: forme === 2 ? `Quel nombre **négatif** a pour ${NOM} $${fT(val)}$ ?` : forme === 1 ? `Calculer la valeur de $x^{${n}}$ pour $x = -${b}$.` : `Calculer la valeur de :\n$$B = (-${b})^{${n}}$$`,
           answer: String(ans),
-          hint1: `L'exposant est ${n} (${isOdd ? 'impair' : 'pair'}), donc le résultat est ${isOdd ? 'négatif' : 'positif'}.`,
-          solution: `$$(${base})^{${n}} = ${Array(n).fill(`(${base})`).join(' \\times ')} = ${ans}$$`
-        };
+          hint1: forme === 2 ? `Le ${NOM} d'un nombre est un produit de ${n === 2 ? 'deux' : 'trois'} facteurs égaux. Essaie quelques nombres négatifs.` : 'Écris un produit de facteurs négatifs, puis compte-les pour trouver le signe.',
+          hint2: 'Un produit est positif si le nombre de facteurs négatifs est pair, et négatif si ce nombre est impair.',
+          solution: `${prod ? `$$${prod} = ${fT(val)}$$` : `Il y a $${n}$ facteurs égaux à $-1$ : leur produit est $${val}$.`}\nIl y a $${n}$ facteurs négatifs, un nombre ${pair ? 'pair' : 'impair'} : le résultat est ${pair ? 'positif' : 'négatif'}.\n**Conclusion :** ${forme === 2 ? `le nombre cherché est $-${b}$.` : `$(-${b})^{${n}} = ${fT(val)}$.`}`,
+          fautes: (forme === 2 ? [
+            { a: b, m: 'Relis la condition écrite en gras dans l\'énoncé, puis calcule la puissance de ton nombre pour contrôler.' },
+            { a: val / n, m: `Tu as divisé par $${n}$. Le produit de $${n}$ facteurs égaux au nombre cherché doit donner le résultat de l'énoncé.` }]
+            : [{ a: -val, m: 'Écris le produit en entier et compte les facteurs négatifs : leur nombre est-il pair ou impair ? Relis la règle des signes d\'un produit.' },
+              { a: -b * n, m: `Tu as multiplié par $${n}$. L'exposant compte les facteurs : on multiplie le nombre par lui-même.` }, { a: b * n, m: `Tu as multiplié par $${n}$. L'exposant compte les facteurs : on multiplie le nombre par lui-même.` }]).filter((x) => x.a !== ans).map((x) => ({ a: this.roundNum(x.a, 4), m: x.m })),
+          _v: { k: '4N3.puisNeg' }
+        });
       } else if (subType === 'power_one_zero') {
         const a = this.randInt(3, 19);
         const isZero = Math.random() > 0.5;
@@ -11255,16 +11601,37 @@
           solution: isZero ? `**Méthode.** Par convention, $a^0 = 1$ pour tout nombre $a$ non nul.\n\n$$${b} \\times ${a}^{0} = ${b} \\times 1 = ${b}$$` : `**Méthode.** Par convention, $a^1 = a$ pour tout nombre $a$ (un seul facteur égal à $a$).\n\n$$${b} \\times ${a}^{1} = ${b} \\times ${a} = ${b * a}$$`
         };
       } else {
-        const exp = this.randInt(3, 8);
+        // zéros d'une puissance de 10, d'un nombre écrit en lettres ou d'un produit par un entier ; ou nombre total de chiffres
+        const forme = this.randChoice(['zeros', 'mots', 'produit', 'produit', 'chiffres']);
+        const MOTS = { 4: 'dix mille', 5: 'cent mille', 6: 'un million', 7: 'dix millions', 8: 'cent millions', 9: 'un milliard', 10: 'dix milliards', 11: 'cent milliards' };
+        const exp = forme === 'mots' ? this.randInt(4, 11) : this.randInt(3, 12);
+        const k = forme === 'produit' ? this.randChoice([2, 3, 4, 5, 6, 7, 8, 9, 12, 15, 24, 36, 45]) : 1;
+        const ecrit = this.formatThousands(k * 10 ** exp);
+        const ans = forme === 'chiffres' ? exp + 1 : exp;
+        const base = exp - exp % 3;
         return {
           chapterId: '4N3',
           tier: 1,
           title: "Nombre de zéros d'une puissance de 10",
-          statement: `Combien de zéros comporte l'écriture décimale du nombre $10^{${exp}}$ ?`,
+          statement: forme === 'mots' ? `On écrit en chiffres le nombre « ${MOTS[exp]} ».\n**Combien de zéros comporte cette écriture ?**`
+            : forme === 'chiffres' ? `On écrit en entier le nombre $10^{${exp}}$.\n**Combien de chiffres comporte cette écriture en tout ?**`
+              : `Combien de zéros comporte l'écriture décimale du nombre $${forme === 'produit' ? `${k} \\times ` : ''}10^{${exp}}$ ?`,
           type: 'exact',
-          answer: String(exp),
-          hint1: "Pour $n > 0$, $10^n$ s'écrit avec un 1 suivi de $n$ zéros.",
-          solution: `$$10^{${exp}} = 1\\underbrace{00\\dots0}_{${exp}\\text{ zéros}}$$ Il y a donc **${exp}** zéros.`
+          answer: String(ans),
+          hint1: forme === 'mots' ? 'Écris d\'abord « mille », « un million » ou « un milliard » en chiffres, puis occupe-toi du mot placé devant.'
+            : forme === 'produit' ? `Que se passe-t-il quand on multiplie un nombre entier par $10$, puis encore par $10$, et ainsi de suite ?`
+              : 'Écris quelques puissances de 10 simples ($10^1$, $10^2$…) et observe le lien entre l\'exposant et le nombre de zéros.',
+          hint2: forme === 'mots' ? 'Un million, c\'est mille fois mille. Un milliard, c\'est mille fois un million. Chaque « fois mille » écrit trois zéros de plus.'
+            : `Exemple : $${k > 1 ? '4 \\times ' : ''}10^2 = ${k > 1 ? 4 : 1}00$. Combien l'exposant $2$ a-t-il fait écrire de zéros ?${forme === 'chiffres' ? ' Et combien y a-t-il de chiffres ?' : ''}`,
+          solution: forme === 'mots' ? `En chiffres, ${MOTS[exp]} s'écrit $${ecrit}$, c'est-à-dire $10^{${exp}}$.\n**Conclusion :** cette écriture comporte $${exp}$ zéros.`
+            : `**Méthode.** Pour $n$ entier positif, $10^n$ s'écrit avec un 1 suivi de $n$ zéros.\n\n$$${k > 1 ? `${k} \\times ` : ''}10^{${exp}} = ${ecrit}$$\n**Conclusion :** ${forme === 'chiffres' ? `il y a un $1$ et $${exp}$ zéros, soit $${exp + 1}$ chiffres en tout.` : `il y a $${exp}$ zéros.`}`,
+          fautes: [
+            ...(forme === 'chiffres' ? [{ a: String(exp), m: 'Tu as compté seulement les zéros. On demande tous les chiffres de l\'écriture.' }]
+              : [{ a: String(exp + String(k).length), m: 'C\'est le nombre de chiffres en tout. On demande seulement les zéros.' }]),
+            ...(forme === 'mots' ? (exp % 3 ? [{ a: String(base), m: `Ce sont les zéros de « mille », « million » ou « milliard » seulement. Le mot « ${exp % 3 === 1 ? 'dix' : 'cent'} » en ajoute.` }] : [])
+              : [{ a: String(10 * exp), m: 'Tu as fait une multiplication par l\'exposant. Écris plutôt le nombre en entier, puis compte.' }])
+          ],
+          _v: { k: '4N3.zeros' }
         };
       }
     } else if (t === 2) {
@@ -11331,20 +11698,24 @@
           solution: `$$\\frac{10^{${a}} \\times 10^{${b}}}{10^{${c}}} = \\frac{10^{${a + b}}}{10^{${c}}} = 10^{${a + b} - ${c}} = 10^{${ansExp}}$$\nDonc $n = ${ansExp}$.`
         };
       } else {
-        // Sans formule générale : écriture développée, puis paires 2 × 5
-        const n = this.randInt(2, 5);
-        const [b1, b2] = Math.random() < 0.5 ? [2, 5] : [5, 2];
-        const dev = (b) => `(${Array(n).fill(b).join(' \\times ')})`;
-        return {
-          chapterId: '4N3',
-          tier: 2,
+        // Sans formule générale : on forme des paires 2 × 5. forme 1 : une puissance de 10 déjà écrite ; forme 2 : exposants différents.
+        const forme = this.randInt(0, 2), n = this.randInt(forme ? 2 : 3, forme === 2 ? 7 : 9), p = this.randInt(2, 6, [n]), g = this.randInt(1, 3);
+        const [b1, b2] = Math.random() < 0.5 ? [2, 5] : [5, 2], k = forme === 1 ? n + p : n, reste = Math.pow(b1, g);
+        const E = forme === 2 ? `${b1}^{${n + g}} \\times ${b2}^{${n}}` : `${forme === 1 ? `10^{${p}} \\times ` : ''}${b1}^{${n}} \\times ${b2}^{${n}}`;
+        return this._h4_Q('4N3', 2, {
           title: "Regrouper des facteurs 2 et 5",
-          statement: `Écrire sous la forme d'une puissance de 10 : $10^k$.\n**Quelle est la valeur de l'exposant $k$** pour le produit :\n$$${b1}^{${n}} \\times ${b2}^{${n}}$$`,
-          type: 'exact',
-          answer: String(n),
-          hint1: "Écris chaque puissance sous forme développée, puis forme des paires $2 \\times 5$ : chaque paire vaut 10.",
-          solution: `$$${b1}^{${n}} \\times ${b2}^{${n}} = ${dev(b1)} \\times ${dev(b2)}$$\nOn forme ${n} paires $2 \\times 5$, chacune égale à 10 :\n$$${Array(n).fill('(2 \\times 5)').join(' \\times ')} = ${Array(n).fill('10').join(' \\times ')} = 10^{${n}}$$\nDonc $k = ${n}$.`
-        };
+          statement: forme === 2 ? `Le nombre $${E}$ peut s'écrire sous la forme $${reste} \\times 10^k$.\n**Quelle est la valeur de l'exposant $k$ ?**` : `Écrire sous la forme d'une puissance de 10 : $10^k$.\n**Quelle est la valeur de l'exposant $k$** pour le produit :\n$$${E}$$`,
+          answer: String(k),
+          hint1: 'Imagine chaque puissance écrite en entier, puis forme des paires $2 \\times 5$ : chaque paire vaut $10$.',
+          hint2: forme === 2 ? 'Les deux exposants sont différents : quand un des deux facteurs est épuisé, on ne peut plus former de paire.' : forme === 1 ? 'Compte les paires $2 \\times 5$, sans oublier les facteurs $10$ déjà écrits au début.' : 'Le produit a autant de facteurs $2$ que de facteurs $5$ : combien de paires peut-on former ?',
+          solution: `Il y a $${b1 === 2 && forme === 2 ? n + g : n}$ facteurs $2$ et $${b1 === 5 && forme === 2 ? n + g : n}$ facteurs $5$ : on forme $${n}$ paires $2 \\times 5$, chacune égale à $10$.\nLeur produit est $10^{${n}}$.\n${forme === 2 ? `Il reste ${g === 1 ? 'un facteur' : `$${g}$ facteurs`} $${b1}$ : $${b1}^{${g}} = ${reste}$.\n$$${E} = ${reste} \\times 10^{${n}}$$` : forme === 1 ? `Il y a déjà $${p}$ facteurs $10$, donc en tout $${p} + ${n} = ${k}$ facteurs $10$.\n$$${E} = 10^{${k}}$$` : `$$${E} = 10^{${n}}$$`}\n**Conclusion :** $k = ${k}$.`,
+          fautes: [
+            { a: forme === 1 ? p + 2 * n : 2 * n + (forme === 2 ? g : 0), m: 'Tu as ajouté les exposants, mais les facteurs ne sont pas tous égaux. Forme des paires $2 \\times 5$ et compte les paires.' },
+            { a: forme === 2 ? n + g : forme === 1 ? n : 0, m: forme === 2 ? 'Peut-on vraiment former autant de paires ? Compte les facteurs $2$ et les facteurs $5$ séparément.' : 'Tu as compté les paires $2 \\times 5$. Le produit commence par une autre puissance, à compter aussi.' },
+            { a: forme === 1 ? p : 0, m: 'Les facteurs $2$ et $5$ comptent aussi : forme des paires $2 \\times 5$ et ajoute-les.' },
+            { a: forme === 2 ? n * (n + g) : n * n, m: 'Tu as multiplié les exposants. Forme des paires $2 \\times 5$ et compte les paires.' }
+          ].filter((x, i, l) => x.a && x.a !== k && l.findIndex((y) => y.a === x.a) === i), _v: { k: '4N3.paires' }
+        });
       }
     } else if (t === 3) {
       // Palier 3 : Brevet (Notation scientifique)
@@ -11445,17 +11816,50 @@
     const T = {
       1: [
         () => {
-          const m = this.randChoice([3.2, 4.5, 7.1, 1.25, 6.8, 2.5, 9.3, 1.7, 5.04, 8.6]);
-          const k = this.randInt(3, 8);
-          const ecr = (c, e) => `$${fd(this.roundNum(c))} \\times 10^{${e}}$`;
-          return this._h4_mcq('4N3', t, {
+          // quatre écritures d'un même nombre (donné, ou tiré d'une situation), une seule écriture scientifique parmi quatre nombres, ou l'intrus
+          const forme = this.randChoice(['nombre', 'nombre', 'contexte', 'une', 'intrus']);
+          const CTX = [
+            ['La distance entre la Terre et le Soleil est d\'environ $150\\,000\\,000$ km.', 1.5, 8], ['La distance entre la Terre et la Lune est d\'environ $384\\,000$ km.', 3.84, 5],
+            ['En 2025, la population mondiale est d\'environ $8\\,200\\,000\\,000$ habitants.', 8.2, 9], ['Le rayon de la Terre est d\'environ $6\\,400$ km.', 6.4, 3],
+            ['La lumière parcourt environ $300\\,000$ km par seconde.', 3, 5], ['Un cheveu a une épaisseur d\'environ $0{,}00007$ m.', 7, -5],
+            ['Un globule rouge a un diamètre d\'environ $0{,}000007$ m.', 7, -6], ['Une bactérie mesure environ $0{,}000002$ m.', 2, -6], ['Une fourmi a une masse d\'environ $0{,}000003$ kg.', 3, -6]
+          ];
+          const ctx = this.randChoice(CTX);
+          const mant = () => { const d = this.randInt(1, 9), u = this.randInt(1, 9); return this.roundNum(Math.random() < 0.6 ? d + u / 10 : d + this.randInt(0, 9) / 10 + u / 100); };
+          const expo = () => this.randChoice([-7, -6, -5, -4, -3, 3, 4, 5, 6, 7, 8]);
+          const [m, k0] = forme === 'contexte' ? [ctx[1], ctx[2]] : [mant(), expo()];
+          const k = Math.max(k0, (String(m).split('.')[1] || '').length - 6); // six décimales au plus dans l'énoncé
+          const ecr = (c, e, b = 10) => `$${fd(this.roundNum(c))} \\times ${b}^{${e}}$`;
+          const entier = k > 0 ? this.formatThousands(Math.round(m * 10 ** k)) : (m * 10 ** k).toFixed(2 - k).replace(/0+$/, '').replace('.', '{,}');
+          const PETIT = 'Le nombre placé devant est plus petit que $1$ : son chiffre avant la virgule est $0$.';
+          const GRAND = 'Le nombre placé devant vaut $10$ ou plus : il doit avoir un seul chiffre avant la virgule.';
+          const BASE = 'Regarde le nombre qui porte l\'exposant : une écriture scientifique utilise les puissances de $10$.';
+          const OUI = 'Cette écriture convient : un seul chiffre avant la virgule, différent de $0$, puis une puissance de $10$. Le signe de l\'exposant ne compte pas.';
+          const o = {
             title: 'Reconnaître une écriture scientifique',
-            statement: 'Les quatre écritures proposées désignent le même nombre.\n**Laquelle est son écriture scientifique ?**',
-            hint1: 'Dans chaque écriture, regarde le nombre placé devant la puissance de 10.',
+            hint1: 'Dans chaque écriture, regarde le nombre placé devant, puis le nombre qui porte l\'exposant.',
             hint2: 'Une écriture scientifique est de la forme $a \\times 10^k$ avec $1 \\le a < 10$ et $k$ entier relatif : le nombre $a$ a un seul chiffre avant la virgule, et ce chiffre n\'est pas 0.',
-            solution: `Dans une écriture scientifique, le nombre placé devant la puissance de 10 est compris entre 1 (inclus) et 10 (exclu).\nParmi les quatre écritures, seul $${fd(m)}$ vérifie $1 \\le ${fd(m)} < 10$.\n**Conclusion :** l'écriture scientifique est ${ecr(m, k)}.`,
             _v: { k: '4N3.estSci' }
-          }, ecr(m, k), [ecr(m * 10, k - 1), ecr(m / 10, k + 1), ecr(m * 100, k - 2)]);
+          };
+          if (forme === 'intrus') {
+            const [c, e, b, regle] = this.randChoice([[m * 10, k, 10, 'n\'est pas plus petit que $10$'], [m / 10, k, 10, 'est plus petit que $1$'], [10, k, 10, 'est égal à $10$, et non strictement plus petit que $10$'], [m, Math.abs(k), 100, '']]);
+            const intrus = ecr(c, e, b), justes = [ecr(this.randInt(1, 9), expo())];
+            while (justes.length < 3) { const x = ecr(mant(), expo()); if (!justes.includes(x)) justes.push(x); }
+            return this._h4_mcq('4N3', t, Object.assign(o, {
+              statement: 'Trois de ces écritures sont scientifiques.\n**Laquelle ne l\'est pas ?**',
+              solution: `${regle ? `Dans l'écriture ${intrus}, le nombre placé devant ${regle}.` : `Dans l'écriture ${intrus}, l'exposant porte sur $100$, et non sur $10$.`}\nDans les trois autres, le nombre placé devant est compris entre 1 (inclus) et 10 (exclu), et il est multiplié par une puissance de 10.\n**Conclusion :** ${intrus} n'est pas une écriture scientifique.`,
+              fautes: justes.map((a) => ({ a, m: OUI }))
+            }), intrus, justes);
+          }
+          const bon = ecr(m, k);
+          const faux = forme === 'une' ? this.shuffle([ecr(mant() * 10, expo()), ecr(mant() / 10, expo()), ecr(mant(), this.randInt(2, 6), this.randChoice([2, 100])), ecr(10, expo())]).slice(0, 3)
+            : [ecr(m * 10, k - 1), ecr(m / 10, k + 1), ecr(m * 100, k - 2)];
+          return this._h4_mcq('4N3', t, Object.assign(o, {
+            statement: forme === 'une' ? 'Une seule de ces écritures est une écriture scientifique.\n**Laquelle ?**'
+              : `${forme === 'contexte' ? `${ctx[0]}\nLes quatre écritures proposées sont égales à ce nombre.` : `Les quatre écritures proposées sont égales à $${entier}$.`}\n**Laquelle est son écriture scientifique ?**`,
+            solution: `Dans une écriture scientifique, le nombre placé devant la puissance de 10 est compris entre 1 (inclus) et 10 (exclu).\nParmi les quatre écritures, seule ${bon} convient : $1 \\le ${fd(m)} < 10$${forme === 'une' ? ', et l\'exposant porte sur 10' : ''}.\n**Conclusion :** l'écriture scientifique est ${bon}.`,
+            fautes: [{ a: /^0\{,\}/, m: PETIT }, { a: /^\d{2,}/, m: GRAND }, { a: /times (2|100)\^/, m: BASE }] // des écritures égales : reconnues à leur forme
+          }), bon, faux);
         },
         () => {
           const a = this.randChoice([3.7, 4.2, 1.5, 6.4, 8.1, 2.9, 5.6, 7.3, 9.5, 1.08, 2.35]);
@@ -11491,6 +11895,30 @@
           });
         },
         () => {
+          if (Math.random() < 0.5) {
+            // d'une unité à une autre : avec un préfixe vers l'unité, de l'unité vers un préfixe, ou entre deux préfixes
+            const EXP = { téra: 12, giga: 9, méga: 6, kilo: 3, '': 0, milli: -3, micro: -6, nano: -9 }, SYM = { téra: 'T', giga: 'G', méga: 'M', kilo: 'k', '': '', milli: 'm', micro: 'µ', nano: 'n' };
+            const [u, s, l] = this.randChoice([['mètre', 'm', ['kilo', 'milli', 'micro', 'nano']], ['gramme', 'g', ['kilo', 'milli', 'micro']], ['watt', 'W', ['kilo', 'méga', 'giga']], ['octet', 'o', ['kilo', 'méga', 'giga', 'téra']], ['seconde', 's', ['milli', 'micro', 'nano']], ['hertz', 'Hz', ['kilo', 'méga', 'giga']]]);
+            const x = this.randChoice(l), y = this.randChoice([...l.filter((z) => z !== x), '', '']);
+            const [de, vers] = Math.random() < 0.5 ? [x, y] : [y, x], n = EXP[de] - EXP[vers];
+            const enU = (p) => `$1$ ${SYM[p]}${s} $= 10^{${EXP[p]}}$ ${s}`;
+            return Q({
+              title: 'Préfixes : retrouver la puissance de 10',
+              statement: `On convertit $1$ ${de}${u} (${SYM[de]}${s}) en ${vers}${u}${u === 'hertz' ? '' : 's'} (${SYM[vers]}${s}).\nOn écrit : $1$ ${SYM[de]}${s} $= 10^n$ ${SYM[vers]}${s}.\n**Quelle est la valeur de l'entier relatif $n$ ?**`,
+              answer: String(n),
+              hint1: 'Laquelle de ces deux unités est la plus grande ? Faut-il donc un grand nombre ou un petit nombre de la seconde pour faire la première ?',
+              hint2: 'Du plus petit au plus grand : nano, micro, milli, l\'unité seule, kilo, méga, giga, téra. À chaque pas, l\'unité devient mille fois plus grande. Compte les pas.',
+              solution: de && vers
+                ? `On écrit les deux unités avec l'unité seule : ${enU(de)} et ${enU(vers)}.\nOn cherche $n$ tel que $10^{${EXP[de]}} = 10^n \\times 10^{${EXP[vers]}}$ : les exposants s'ajoutent, donc $n = ${EXP[de]} - ${this._h4_r(EXP[vers])} = ${n}$.\n**Conclusion :** $1$ ${SYM[de]}${s} $= 10^{${n}}$ ${SYM[vers]}${s}, donc $n = ${n}$.`
+                : `Le préfixe ${x} correspond à $10^{${EXP[x]}}$ : ${enU(x)}.${de ? '' : `\nDans l'autre sens, $1$ ${s} $= \\frac{1}{10^{${EXP[x]}}}$ ${SYM[x]}${s} $= 10^{${n}}$ ${SYM[x]}${s}.`}\n**Conclusion :** $n = ${n}$.`,
+              fautes: [
+                { a: String(-n), m: `Compare les deux unités : combien faut-il ${/^o/.test(vers + u) ? 'd\'' : 'de '}${vers}${u}${u === 'hertz' ? '' : 's'} pour faire $1$ ${de}${u}, un très grand nombre ou une toute petite partie ?` },
+                ...(vers && de ? [{ a: [EXP[de], EXP[vers]].filter((z) => Math.abs(z) !== Math.abs(n)).map(String), m: 'C\'est l\'exposant d\'un seul des deux préfixes, par rapport à l\'unité seule. Ici, on passe d\'un préfixe à l\'autre.' }] : []),
+                { a: [3, 6, 9, 12, -3, -6, -9, -12].filter((z) => Math.abs(z) !== Math.abs(n) && !(vers && de && [EXP[de], EXP[vers]].includes(z))).map(String), m: 'Range les préfixes du plus petit au plus grand, sans oublier l\'unité seule, puis compte les pas : l\'exposant change de trois à chaque pas.' }
+              ].filter((f) => f.a.length),
+              _v: { k: '4N3.prefDeux' }
+            });
+          }
           const P = this.randChoice([
             { p: 'giga', s: 'G', e: 9, txt: 'Une clé USB a une capacité de', u: 'Go', base: 'octets' },
             { p: 'méga', s: 'M', e: 6, txt: 'Une éolienne a une puissance de', u: 'MW', base: 'watts' },
@@ -11636,16 +12064,29 @@
         () => {
           const kind = this.randChoice(['prod', 'val']);
           if (kind === 'val') {
-            const [b, n] = this.randChoice([[2, 5], [2, 6], [2, 7], [3, 4], [3, 5], [5, 3], [2, 10], [10, -3], [10, -2], [10, 6]]);
-            const val = b === 10 ? (n < 0 ? fd(Math.pow(10, n)) : this.formatThousands(Math.pow(10, n))) : String(Math.pow(b, n));
+            const forme = this.randInt(0, 2), fT = (x) => this.formatThousands(x);
+            const [b, n] = this.randChoice(forme === 1 ? [[2, 4], [2, 5], [2, 6], [2, 7], [2, 8], [2, 9], [2, 10], [3, 3], [3, 4], [3, 5], [3, 6], [4, 3], [4, 4], [5, 3], [5, 4], [6, 3]]
+              : forme === 2 ? [[2, 4], [2, 5], [2, 6], [2, 7], [2, 8], [3, 3], [3, 4], [3, 5], [4, 3], [5, 3], [10, 4], [10, 6]]
+                : [[2, 6], [2, 7], [2, 8], [2, 9], [2, 10], [3, 4], [3, 5], [3, 6], [4, 3], [4, 4], [5, 3], [5, 4], [6, 3], [7, 3], [10, -2], [10, -3], [10, -4], [10, -5], [10, -6], [10, 6], [10, 7], [10, 8]]);
+            const P = Math.pow(b, n), c = forme === 2 ? this.randInt(2, 7, [b, 4, 6]) : 1, val = n < 0 ? fd(P) : fT(c * P), LET = ['deux', 'trois', 'quatre', 'cinq', 'six'][b - 2];
+            const sit = forme === 1 ? this.randChoice([
+              ...(b === 2 ? [`À chaque tour d'un tournoi, la moitié des joueurs est éliminée. Il y a $${val}$ joueurs au départ.\n**Après combien de tours ne reste-t-il que le vainqueur ?**`,
+                `Une cellule se divise en deux toutes les heures, et les nouvelles cellules font de même. On part d'une seule cellule.\n**Au bout de combien d'heures y a-t-il $${val}$ cellules ?**`] : []),
+              ...(b <= 4 ? [`Une rumeur part d'une seule personne. À la première étape, cette personne prévient ${LET} personnes nouvelles ; ensuite, chaque personne prévenue à une étape en prévient ${LET} nouvelles à l'étape suivante.\n**À quelle étape prévient-on $${val}$ personnes ?**`] : []),
+              `Un code secret est une suite de symboles, choisis parmi ${LET} symboles différents ; un symbole peut être utilisé plusieurs fois. Il y a $${val}$ codes possibles.\n**Combien de symboles un code contient-il ?**`]) : '';
+            const c10 = b === 10 && forme === 0;
             return Q({
               title: 'Défi : retrouver un exposant',
-              statement: `Trouver l'entier $n$ tel que :\n$$${b}^n = ${val}$$`,
+              statement: sit || `Trouver l'entier $n$ tel que :\n$$${c > 1 ? `${c} \\times ` : ''}${b}^n = ${val}$$`,
               answer: String(n),
-              hint1: b === 10 ? 'Compte les zéros (ou le rang du chiffre 1 après la virgule).' : `Multiplie $${b}$ par lui-même plusieurs fois et compte les facteurs jusqu'à obtenir le nombre voulu.`,
-              hint2: `$${b}^n$ est le produit de $n$ facteurs égaux à $${b}$${b === 10 ? ' ; et $10^{-n} = \\frac{1}{10^n}$' : ''}.`,
-              solution: b === 10 ? `${n < 0 ? `$${val}$ a son chiffre 1 au rang $${-n}$ après la virgule` : `$${val}$ s'écrit avec un 1 suivi de $${n}$ zéros`}, donc $${val} = 10^{${n}}$.\n**Conclusion :** $n = ${n}$.` : `$${Array(n).fill(b).join(' \\times ')} = ${val}$ : il y a $${n}$ facteurs.\n**Conclusion :** $n = ${n}$.`,
-              _v: { k: '4N3.expo', b, val: b === 10 ? Math.pow(10, n) : Math.pow(b, n) }
+              hint1: c10 ? 'Compte les zéros (ou le rang du chiffre 1 après la virgule).' : forme === 2 ? 'Commence par trouver la valeur de la puissance toute seule.' : forme === 1 ? 'Que se passe-t-il à chaque étape : on ajoute, ou on multiplie toujours par le même nombre ?' : `Multiplie $${b}$ par lui-même plusieurs fois et compte les facteurs jusqu'à obtenir le nombre voulu.`,
+              hint2: forme === 2 ? `Divise d'abord les deux membres par $${c}$, puis cherche combien de facteurs $${b}$ contient le résultat.` : forme === 1 ? `${/code/.test(sit) ? 'Chaque symbole ajouté' : 'Chaque étape'} multiplie ou divise le nombre par $${b}$. Divise plusieurs fois $${val}$ par $${b}$, jusqu'à obtenir $1$, et compte les divisions.` : `$${b}^n$ est le produit de $n$ facteurs égaux à $${b}$${c10 ? ' ; et $10^{-n} = \\frac{1}{10^n}$' : ' : divise plusieurs fois par ce nombre, et compte les divisions'}.`,
+              solution: c10 ? `${n < 0 ? `$${val}$ a son chiffre $1$ au rang $${-n}$ après la virgule` : `$${val}$ s'écrit avec un $1$ suivi de $${n}$ zéros`}, donc $${val} = 10^{${n}}$.\n**Conclusion :** $n = ${n}$.`
+                : `${forme === 1 ? `${/code/.test(sit) ? `Chaque symbole ajouté multiplie le nombre de codes par $${b}$` : /tournoi/.test(sit) ? 'Le nombre de joueurs est divisé par $2$ à chaque tour, jusqu\'à $1$' : `Le nombre est multiplié par $${b}$ à chaque étape`} : on cherche $n$ tel que $${b}^n = ${val}$.\n` : ''}${c > 1 ? `**Étape 1.** $${val} \\div ${c} = ${fT(P)}$, donc $${b}^n = ${fT(P)}$.\n**Étape 2.** ` : ''}$${Array(n).fill(b).join(' \\times ')} = ${fT(P)}$ : il y a $${n}$ facteurs.\n**Conclusion :** ${forme === 1 ? `le nombre cherché est $${n}$.` : `$n = ${n}$.`}`,
+              fautes: (c10 ? [{ a: -n, m: 'Le nombre donné est-il plus grand ou plus petit que $1$ ? Calcule $10^1$ et $10^{-1}$, puis compare.' }]
+                : [{ a: c * P / b, m: c > 1 ? `Occupe-toi d'abord du facteur $${c}$ : divise les deux membres par $${c}$. Cherche ensuite combien de facteurs $${b}$ contient le résultat.` : `Tu as divisé une seule fois par $${b}$. Continue à diviser par $${b}$ jusqu'à $1$, et compte les divisions.` },
+                  { a: c > 1 ? P : 0, m: 'C\'est la valeur de la puissance. On demande l\'exposant : combien y a-t-il de facteurs ?' }, { a: c > 1 ? P / b : 0, m: 'Tu as divisé une seule fois par ce nombre. Continue jusqu\'à obtenir $1$, et compte toutes les divisions.' }]).filter((x) => x.a && x.a !== n),
+              _v: { k: '4N3.expo', b, sit: forme === 1 }
             });
           }
           const a = this.randChoice([2, 3, 5, 7]);
@@ -11718,65 +12159,62 @@
       const subType = this.randChoice(['square_int', 'square_tens', 'square_neg', 'square_decimal', 'square_root_prop']);
 
       if (subType === 'square_int') {
-        const a = this.randInt(3, 15);
-        return {
-          chapterId: '4N4',
-          tier: 1,
+        const forme = this.randInt(0, 2), dbl = Math.random() < 0.5, a = forme === 2 ? this.randInt(3, 9) : this.randInt(3, 15);
+        const ans = forme < 2 ? a * a : dbl ? 4 * a * a : 2 * a * a;
+        const sit = this.randChoice([
+          `Un parking a $${a}$ rangées de $${a}$ places.\n**Combien de places a-t-il ?**`, `Un verger a $${a}$ rangées de $${a}$ pommiers.\n**Combien de pommiers y a-t-il ?**`,
+          `Une mosaïque a $${a}$ lignes de $${a}$ carreaux.\n**Combien de carreaux contient-elle ?**`, `Une salle a $${a}$ rangs de $${a}$ chaises.\n**Combien de chaises y a-t-il ?**`]);
+        return this._h4_Q('4N4', 1, {
           title: "Carré d'un nombre entier",
-          statement: `Calculer le carré du nombre $${a}$ :\n$$C = ${a}^2$$`,
-          type: "exact",
-          answer: String(a * a),
-          hint1: `Le carré d'un nombre est le produit de ce nombre par lui-même : $${a} \\times ${a}$.`,
-          solution: `$$${a}^2 = ${a} \\times ${a} = ${a * a}$$`
-        };
+          statement: forme === 0 ? `Calculer le carré du nombre $${a}$ :\n$$C = ${a}^2$$` : forme === 1 ? sit : dbl ? `Calculer le carré du double de $${a}$.` : `Calculer le double du carré de $${a}$.`,
+          answer: String(ans),
+          hint1: forme === 2 ? 'Lis l\'expression en partant de la fin : quel est le premier calcul à faire sur le nombre ?' : 'Élever au carré, c\'est multiplier le nombre par lui-même.',
+          hint2: forme === 2 ? (dbl ? 'On cherche d\'abord le double du nombre, puis on multiplie ce double par lui-même.' : 'On cherche d\'abord le carré du nombre, puis on le multiplie par $2$.') : `Ici, il faut calculer $${a} \\times ${a}$.`,
+          solution: forme < 2 ? `$$${a}^2 = ${a} \\times ${a} = ${a * a}$$` : dbl ? `**Le double.** $2 \\times ${a} = ${2 * a}$.\n**Le carré de ce double.** $${2 * a}^2 = ${2 * a} \\times ${2 * a} = ${ans}$.` : `**Le carré.** $${a}^2 = ${a * a}$.\n**Le double de ce carré.** $2 \\times ${a * a} = ${ans}$.`,
+          fautes: forme < 2 ? [{ a: 2 * a, m: forme ? 'Tu as additionné les deux nombres. Chaque ligne en contient autant : quelle opération donne le total ?' : 'Tu as multiplié par $2$. Mettre un nombre au carré, c\'est le multiplier par lui-même.' }, ...(forme && a !== 4 ? [{ a: 4 * a, m: 'As-tu compté ce qui est au bord ? On cherche le nombre total : une multiplication suffit.' }] : [])]
+            : [{ a: dbl ? 2 * a * a : 4 * a * a, m: 'Les deux calculs ne sont pas faits dans le bon ordre : relis la phrase en commençant par la fin.' }, { a: a * a, m: 'C\'est le carré du nombre. Il manque une étape : relis la phrase.' }, { a: 4 * a, m: 'Tu as multiplié deux fois par $2$. Un carré, c\'est un nombre multiplié par lui-même.' }].filter((x, i, l) => x.a !== ans && l.findIndex((y) => y.a === x.a) === i),
+          _v: { k: '4N4.lire', f: forme < 2 ? 'carre' : dbl ? 'carreDouble' : 'doubleCarre' }
+        });
       } else if (subType === 'square_tens') {
-        const k = this.randChoice([20, 30, 40, 50, 60, 70, 80, 90]);
-        return {
-          chapterId: '4N4',
-          tier: 1,
+        const forme = this.randInt(0, 2), d = forme === 2 ? this.randInt(13, 35, [20, 30]) : this.randChoice([2, 3, 4, 5, 6, 7, 8, 9, 11, 12, ...(forme ? [] : [20, 30, 40, 50, 60])]), k = 10 * d, ans = k * k, fT = (x) => this.formatThousands(x);
+        return this._h4_Q('4N4', 1, {
           title: "Carré d'une dizaine entière",
-          statement: `Calculer le carré du nombre $${k}$ :\n$$D = ${k}^2$$`,
-          type: "exact",
-          answer: String(k * k),
-          hint1: `Calcule $(${k / 10})^2$ puis ajoute deux zéros ($10^2 = 100$).`,
-          solution: `$$${k}^2 = (${k / 10} \\times 10)^2 = ${k / 10}^2 \\times 100 = ${(k / 10) ** 2} \\times 100 = ${k * k}$$`
-        };
+          statement: forme === 0 ? `Calculer le carré du nombre $${k}$ :\n$$D = ${k}^2$$` : forme === 1 ? `Un ${this.randChoice(d < 6 ? ['terrain', 'jardin'] : ['terrain', 'champ', 'parc'])} carré a un côté de $${k}$ m.\n**Quelle est son aire, en m² ?**` : `On sait que $${d}^2 = ${fT(d * d)}$.\n**En déduire la valeur de $${k}^2$.**`,
+          answer: String(ans),
+          hint1: 'Écris le nombre comme un produit par $10$, puis élève chaque facteur au carré.',
+          hint2: `$${k} \\times ${k} = ${d} \\times ${d} \\times 10 \\times 10$. Que vaut $10 \\times 10$ ?`,
+          solution: `$$${k}^2 = (${d} \\times 10)^2 = ${d}^2 \\times 100 = ${fT(d * d)} \\times 100 = ${fT(ans)}$$${forme === 1 ? `\nL'aire est $${fT(ans)}$ m².` : ''}`,
+          fautes: [...(d === 2 ? [] : [{ a: 2 * k, m: 'Tu as multiplié par $2$. Mettre un nombre au carré, c\'est le multiplier par lui-même.' }]), { a: ans / 10, m: 'Compte les zéros : chacun des deux facteurs se termine par un zéro.' }, { a: d * d, m: 'C\'est le carré du nombre sans son zéro. Chacun des deux facteurs contient aussi un facteur $10$.' }, ...(forme === 1 ? [{ a: 4 * k, m: 'C\'est le périmètre du carré. On demande son aire.' }] : [])].filter((x, i, l) => x.a !== ans && l.findIndex((y) => y.a === x.a) === i),
+          _v: { k: '4N4.lire', f: 'dizaine' }
+        });
       } else if (subType === 'square_neg') {
-        const a = this.randInt(3, 12);
-        return {
-          chapterId: '4N4',
-          tier: 1,
+        const forme = this.randInt(0, 2), a = forme === 0 && Math.random() < 0.5 ? this.randChoice([0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.1, 1.2, 20, 30, 40, 50]) : this.randInt(3, 12);
+        const c = this.roundNum(a * a), ans = forme === 2 ? -a : c, fd = (x) => this.formatDecimal(x);
+        return this._h4_Q('4N4', 1, {
           title: "Carré d'un nombre négatif",
-          statement: `Calculer le nombre suivant (attention aux parenthèses) :\n$$N = (-${a})^2$$`,
-          type: "exact",
-          answer: String(a * a),
-          hint1: "Le carré d'un nombre est toujours positif : $(-a)^2 = (-a) \\times (-a) = +a^2$.",
-          solution: `$$(-${a})^2 = (-${a}) \\times (-${a}) = +${a * a}$$`
-        };
+          statement: forme === 0 ? `Calculer le nombre suivant (attention aux parenthèses) :\n$$N = (-${fd(a)})^2$$` : forme === 1 ? `Calculer $x^2$ pour $x = -${a}$.` : `Deux nombres ont pour carré $${c}$.\n**Donner celui qui est négatif.**`,
+          answer: String(ans),
+          hint1: forme === 2 ? 'Cherche d\'abord un nombre positif qui convient. Un autre nombre a le même carré : lequel ?' : 'Écris le carré sous forme de produit de deux facteurs égaux, en gardant les parenthèses.',
+          hint2: forme === 2 ? 'Deux nombres opposés ont le même carré.' : 'Le produit de deux nombres négatifs est positif.',
+          solution: `$$(-${fd(a)})^2 = (-${fd(a)}) \\times (-${fd(a)}) = ${fd(c)}$$${forme === 2 ? `\nLes deux nombres dont le carré est $${c}$ sont $${a}$ et $-${a}$ ; celui qui est négatif est $-${a}$.` : ''}`,
+          fautes: (forme === 2 ? [{ a, m: 'Ce nombre a bien ce carré. Relis la question en gras : quel nombre demande-t-on ?' }, { a: c / 2, m: 'Tu as pris la moitié. On cherche un nombre qui, multiplié par lui-même, donne ce carré.' }, { a: -c / 2, m: 'Tu as pris la moitié. On cherche un nombre qui, multiplié par lui-même, donne ce carré.' }]
+            : [{ a: -c, m: 'Le nombre négatif est multiplié par lui-même : quel est le signe du produit de deux nombres négatifs ?' }, { a: this.roundNum(2 * a), m: 'Tu as multiplié par $2$. Mettre un nombre au carré, c\'est le multiplier par lui-même.' }, { a: this.roundNum(-2 * a), m: 'Tu as multiplié par $2$. Mettre un nombre au carré, c\'est le multiplier par lui-même.' }]).filter((x) => x.a !== ans),
+          _v: { k: '4N4.lire', f: forme === 2 ? 'racineNeg' : 'carre' }
+        });
       } else if (subType === 'square_decimal') {
-        const cases = [
-          { val: 0.2, ans: 0.04 },
-          { val: 0.3, ans: 0.09 },
-          { val: 0.4, ans: 0.16 },
-          { val: 0.5, ans: 0.25 },
-          { val: 0.6, ans: 0.36 },
-          { val: 0.7, ans: 0.49 },
-          { val: 0.8, ans: 0.64 },
-          { val: 0.9, ans: 0.81 },
-          { val: 1.1, ans: 1.21 },
-          { val: 1.2, ans: 1.44 }
-        ];
-        const c = this.randChoice(cases);
-        return {
-          chapterId: '4N4',
-          tier: 1,
+        const forme = this.randInt(0, 2), [objet, tailles] = this.randChoice([['Un carreau de carrelage', [0.2, 0.3, 0.4, 0.6]], ['Une dalle de jardin', [0.4, 0.5, 0.6]], ['Une table', [0.7, 0.8, 0.9, 1.1, 1.2]], ['Un tapis', [0.8, 0.9, 1.1, 1.2, 1.5, 2.5]], ['Un foulard', [0.5, 0.6, 0.7, 0.9]], ['Une fenêtre', [0.4, 0.6, 0.8, 1.2]]]);
+        const a = this.randChoice(forme === 1 ? tailles : [0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.1, 1.2, 1.3, 1.5, ...(forme ? [] : [0.01, 0.03, 0.05, 0.11, 0.12, 2.5])]), c = this.roundNum(a * a), ans = forme === 2 ? a : c, fd = (x) => this.formatDecimal(x), dec = String(a).split('.')[1].length;
+        return this._h4_Q('4N4', 1, {
           title: "Carré d'un nombre décimal",
-          statement: `Calculer la valeur exacte de :\n$$M = (${c.val})^2$$`,
-          type: "exact",
-          answer: String(c.ans),
-          hint1: `Multiplie $${c.val} \\times ${c.val}$. Compte le nombre de décimales (2 chiffres après la virgule).`,
-          solution: `$$(${c.val})^2 = ${c.val} \\times ${c.val} = ${c.ans}$$`
-        };
+          statement: forme === 0 ? `Calculer la valeur exacte de :\n$$M = ${fd(a)}^2$$` : forme === 1 ? `${objet} de forme carrée a un côté de $${fd(a)}$ m.\n**Quelle est son aire, en m² ?**` : `Quel est le nombre positif dont le carré est égal à $${fd(c)}$ ?`,
+          answer: String(ans),
+          hint1: forme === 2 ? 'Oublie la virgule un instant : de quel nombre entier reconnais-tu le carré ? Place ensuite la virgule.' : 'Multiplie comme avec des entiers, puis place la virgule.',
+          hint2: forme === 2 ? `Contrôle ta réponse en la multipliant par elle-même : tu dois retrouver $${fd(c)}$.` : `Chaque facteur a ${dec > 1 ? 'deux chiffres' : 'un chiffre'} après la virgule : combien le produit en a-t-il ?`,
+          solution: forme === 2 ? `$${fd(a)} \\times ${fd(a)} = ${fd(c)}$ et $${fd(a)}$ est positif.\n**Conclusion :** le nombre cherché est $${fd(a)}$.` : `$$${fd(a)}^2 = ${fd(a)} \\times ${fd(a)} = ${fd(c)}$$${forme === 1 ? `\nL'aire est $${fd(c)}$ m².` : ''}`,
+          fautes: (forme === 2 ? [{ a: c / 2, m: 'Tu as pris la moitié. On cherche un nombre qui, multiplié par lui-même, donne ce carré.' }, { a: a * 10, m: 'Multiplie ta réponse par elle-même, en comptant les chiffres après la virgule : retrouves-tu le nombre de l\'énoncé ?' }, { a: a / 10, m: 'Multiplie ta réponse par elle-même, en comptant les chiffres après la virgule : retrouves-tu le nombre de l\'énoncé ?' }]
+            : [{ a: 2 * a, m: a === 0.2 ? 'Un carré est le produit de deux facteurs égaux. Calcule sans la virgule, puis compte les chiffres après la virgule dans les deux facteurs.' : 'Tu as multiplié par $2$. Mettre un nombre au carré, c\'est le multiplier par lui-même.' }, ...(forme ? [{ a: 4 * a, m: 'C\'est le périmètre du carré. On demande son aire.' }] : []), ...[10, 100, 0.1].map((x) => ({ a: c * x, m: 'Vérifie la place de la virgule : le produit a autant de chiffres après la virgule que les deux facteurs réunis.' }))]).map((x) => ({ a: this.roundNum(x.a), m: x.m })).filter((x, i, l) => x.a !== ans && l.findIndex((y) => y.a === x.a) === i),
+          _v: { k: '4N4.lire', f: forme === 2 ? 'racine' : 'carre' }
+        });
       } else {
         const a = this.randInt(7, 35);
         return {
@@ -11795,42 +12233,34 @@
       const subType = this.randChoice(['exact_sqrt', 'sqrt_tens', 'sqrt_pythagorean', 'sqrt_framing']);
 
       if (subType === 'exact_sqrt') {
-        const roots = [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16];
-        const r = this.randChoice(roots);
-        const sq = r * r;
-        return {
-          chapterId: '4N4',
-          tier: 2,
+        const forme = this.randChoice([0, 0, 1, 2]), [m, n] = this.randChoice([[2, 3], [2, 5], [2, 7], [3, 4], [3, 5], [2, 9], [4, 5], [2, 8], [3, 7], [5, 6], [2, 6], [3, 10], [4, 10]]);
+        const r = forme === 0 ? this.randChoice([3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 20, 25, 30]) : forme === 1 ? this.randInt(17, 49) : m * n, sq = r * r;
+        return this._h4_Q('4N4', 2, {
           title: "Racine carrée exacte",
-          statement: `Calculer la racine carrée exacte suivante :\n$$R = \\sqrt{${sq}}$$`,
-          type: "exact",
+          statement: `Calculer la racine carrée exacte suivante :\n$$R = \\sqrt{${forme === 0 ? sq : forme === 1 ? `${r}^2` : `${m * m} \\times ${n * n}`}}$$`,
           answer: String(r),
-          hint1: `Trouve le nombre positif dont le carré vaut ${sq} : $?^2 = ${sq}$.`,
-          solution: `Comme $${r}^2 = ${sq}$, on a :\n$$\\sqrt{${sq}} = ${r}$$`
-        };
+          hint1: forme === 0 ? 'Cherche parmi les carrés que tu connais celui qui est égal au nombre sous le radical.' : forme === 1 ? 'Inutile de calculer ce carré : relis la définition de la racine carrée.' : 'Le trait du radical joue le rôle de parenthèses : calcule d\'abord le produit, ou reconnais deux carrés.',
+          hint2: 'La racine carrée d\'un nombre positif est le nombre positif dont le carré est égal à ce nombre.',
+          solution: forme === 0 ? `Comme $${r}^2 = ${sq}$ et que $${r}$ est positif, on a :\n$$\\sqrt{${sq}} = ${r}$$` : forme === 1 ? `$\\sqrt{${r}^2}$ est le nombre positif dont le carré est $${r}^2$ : c'est $${r}$.\n$$\\sqrt{${r}^2} = ${r}$$` : `$${m * m} \\times ${n * n} = ${sq}$, et $${r}^2 = ${sq}$ :\n$$\\sqrt{${m * m} \\times ${n * n}} = \\sqrt{${sq}} = ${r}$$`,
+          fautes: [
+            ...(forme === 1 ? [{ a: r * r, m: 'C\'est le nombre écrit sous le radical. Il reste à prendre sa racine carrée.' }, { a: 2 * r, m: 'L\'exposant $2$ ne veut pas dire « multiplié par $2$ ». Et la racine carrée défait le carré.' }, { a: r / 2, m: 'Prendre la racine carrée, ce n\'est pas diviser par $2$. Relis la définition.' }]
+              : [{ a: sq / 2, m: 'Tu as pris la moitié. La racine carrée est le nombre positif qui, multiplié par lui-même, donne le nombre de départ.' }, { a: sq / 4, m: 'Tu as divisé par $4$. On cherche le nombre positif qui, multiplié par lui-même, donne le nombre de départ.' }]),
+            ...(forme === 2 ? [{ a: sq, m: 'C\'est le nombre écrit sous le radical. Il reste à prendre sa racine carrée.' }, { a: m + n, m: 'Tu as additionné les deux racines carrées, mais le signe sous le radical est $\\times$.' }] : []),
+            { a: -r, m: 'Son carré convient, mais une racine carrée n\'est jamais négative.' }
+          ].filter((x, i, l) => x.a !== r && l.findIndex((y) => y.a === x.a) === i), _v: { k: '4N4.lire', f: 'exacte' }
+        });
       } else if (subType === 'sqrt_tens') {
-        const cases = [
-          { sq: 100, ans: 10 },
-          { sq: 400, ans: 20 },
-          { sq: 900, ans: 30 },
-          { sq: 1600, ans: 40 },
-          { sq: 2500, ans: 50 },
-          { sq: 3600, ans: 60 },
-          { sq: 4900, ans: 70 },
-          { sq: 6400, ans: 80 },
-          { sq: 8100, ans: 90 }
-        ];
-        const c = this.randChoice(cases);
-        return {
-          chapterId: '4N4',
-          tier: 2,
+        const forme = this.randInt(0, 2), d = forme === 2 ? this.randInt(13, 35, [20, 30]) : this.randChoice([2, 3, 4, 5, 6, 7, 8, 9, 11, 12, ...(forme ? [] : [1, 20, 30])]), r = 10 * d, sq = r * r, fT = (x) => this.formatThousands(x);
+        return this._h4_Q('4N4', 2, {
           title: "Racine carrée d'une centaine entière",
-          statement: `Calculer la racine carrée exacte :\n$$K = \\sqrt{${c.sq}}$$`,
-          type: "exact",
-          answer: String(c.ans),
-          hint1: `Pense au nombre terminé par un zéro dont le carré est ${c.sq}.`,
-          solution: `Comme $${c.ans}^2 = ${c.sq}$, on a :\n$$\\sqrt{${c.sq}} = ${c.ans}$$`
-        };
+          statement: forme === 0 ? `Calculer la racine carrée exacte :\n$$K = \\sqrt{${fT(sq)}}$$` : forme === 1 ? `Un ${this.randChoice(d < 6 ? ['terrain', 'jardin'] : ['terrain', 'champ', 'parc'])} carré a une aire de $${fT(sq)}$ m².\n**Quelle est la longueur de son côté, en mètres ?**` : `On sait que $${d}^2 = ${fT(d * d)}$.\n**En déduire la valeur de $\\sqrt{${fT(sq)}}$.**`,
+          answer: String(r),
+          hint1: 'Cherche un nombre terminé par un zéro : son carré se termine par deux zéros.',
+          hint2: `$${fT(sq)} = ${fT(d * d)} \\times 100$, et $100 = 10 \\times 10$.`,
+          solution: `$${fT(sq)} = ${fT(d * d)} \\times 100 = ${d}^2 \\times 10^2 = ${r}^2$, et $${r}$ est positif :\n$$\\sqrt{${fT(sq)}} = ${r}$$${forme === 1 ? `\nLe côté mesure $${r}$ m.` : ''}`,
+          fautes: [{ a: sq / 2, m: 'Tu as pris la moitié. La racine carrée est le nombre positif qui, multiplié par lui-même, donne le nombre de départ.' }, { a: d, m: 'Mets ta réponse au carré : retrouves-tu les deux zéros du nombre de départ ?' }, { a: r * 10, m: 'Mets ta réponse au carré : elle se termine par deux zéros, donc son carré se termine par quatre zéros.' }, ...(forme === 1 ? [{ a: sq / 4, m: 'Tu as divisé l\'aire par $4$. On divise par $4$ quand on connaît le périmètre, pas l\'aire.' }] : [])].filter((x, i, l) => x.a !== r && l.findIndex((y) => y.a === x.a) === i),
+          _v: { k: '4N4.lire', f: 'exacte' }
+        });
       } else if (subType === 'sqrt_pythagorean') {
         const trip = this.getPythagoreanTriple(false);
         return {
@@ -11945,28 +12375,60 @@
     const T = {
       1: [
         () => {
-          const r = this.randInt(2, 12), N = r * r;
-          const pieges = this.shuffle([N - 1, N + 1, N + 2, N + r, 2 * r, 10 * r].filter((x, i, a) => x > 1 && x !== N && !Number.isInteger(Math.sqrt(x)) && a.indexOf(x) === i)).slice(0, 3);
-          const encadre = x => { const a = Math.floor(Math.sqrt(x)); return `$${a * a} < ${x} < ${(a + 1) * (a + 1)}$`; };
+          // le carré parfait parmi quatre nombres, dans un intervalle ou dans une situation (objets rangés en carré), ou l'intrus
+          const forme = this.randChoice(['cherche', 'entre', 'entre', 'situation', 'situation', 'situation', 'intrus']);
+          const r = this.randInt(forme === 'cherche' ? 2 : 3, 12), N = r * r;
+          const carre = (x) => Number.isInteger(Math.sqrt(x));
+          const encadre = (x) => { const a = Math.floor(Math.sqrt(x)); return `$${a * a} < ${x} < ${(a + 1) * (a + 1)}$`; };
+          const AUCUN = 'Récite les carrés parfaits : ce nombre tombe entre deux carrés qui se suivent. Il n\'est donc le carré d\'aucun entier.';
+          const hint1 = 'Pour chaque nombre, cherche un entier qui, multiplié par lui-même, le donne : compare-le aux carrés que tu connais.';
+          if (forme === 'intrus') {
+            const trois = this.shuffle([2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]).slice(0, 3).map((x) => x * x);
+            const x = this.randChoice([8, 10, 12, 15, 18, 20, 24, 27, 32, 40, 48, 50, 63, 72, 80, 90, 99, 110, 120, 125, 140]);
+            return this._h4_mcq('4N4', t, {
+              title: 'Reconnaître un carré parfait',
+              statement: 'Trois de ces nombres sont des carrés parfaits (des carrés de nombres entiers).\n**Lequel n\'en est pas un ?**',
+              hint1, hint2: SQ,
+              solution: `${trois.map((n) => `$${n} = ${Math.sqrt(n)}^2$`).join(' ; ')} : ces trois nombres sont des carrés parfaits.\nEn revanche, ${encadre(x)} : $${x}$ est strictement compris entre les carrés de deux entiers consécutifs.\n**Conclusion :** $${x}$ n'est pas un carré parfait.`,
+              fautes: trois.map((n) => ({ a: String(n), m: 'Ce nombre est un carré parfait : trouve l\'entier qui, multiplié par lui-même, le donne.' })),
+              _v: { k: '4N4.estCarre', non: true }
+            }, String(x), trois.map(String));
+          }
+          let lo = 0, hi = 0;
+          if (forme !== 'cherche') do { lo = this.randInt((r - 1) * (r - 1) + 1, N - 1); hi = this.randInt(N + 1, (r + 1) * (r + 1) - 1); } while (hi - lo < 4);
+          const dedans = Array.from({ length: Math.max(0, hi - lo + 1) }, (_, i) => lo + i);
+          const pieges = this.shuffle((forme === 'cherche' ? [N - 1, N + 1, N + 2, N + r, 2 * r, 10 * r] : dedans).filter((x, i, a) => x > 1 && x !== N && !carre(x) && a.indexOf(x) === i)).slice(0, 3);
+          const [cadre, demande, quoi] = this.randChoice([
+            ['Un carreleur assemble des carreaux carrés identiques pour former un grand carré plein, sans en couper.', 'Combien de carreaux peut-il avoir utilisés ?', 'carreaux'],
+            ['Des élèves se rangent en carré dans la cour : il y a autant de rangs que d\'élèves par rang.', 'Combien d\'élèves peut-il y avoir ?', 'élèves'],
+            ['Un jardinier plante des salades en carré : il y a autant de rangées que de salades par rangée.', 'Combien de salades peut-il avoir plantées ?', 'salades'],
+            ['Un jeu se joue sur un plateau carré, avec autant de lignes que de colonnes. Chaque croisement d\'une ligne et d\'une colonne est une case.', 'Combien de cases ce plateau peut-il avoir ?', 'cases'],
+            ['Un pâtissier range des macarons en carré sur un plateau : il y a autant de rangées que de macarons par rangée.', 'Combien de macarons peut-il avoir rangés ?', 'macarons']
+          ]);
           return this._h4_mcq('4N4', t, {
             title: 'Reconnaître un carré parfait',
-            statement: `Parmi ces nombres, lequel est un carré parfait (c'est-à-dire le carré d'un nombre entier) ?`,
-            hint1: `Pour chaque nombre, cherche un entier qui, multiplié par lui-même, le donne : compare-le aux carrés que tu connais.`,
-            hint2: `${SQ} Un seul des nombres proposés est l'un de ces carrés.`,
-            solution: `$${r} \\times ${r} = ${N}$, donc $${N} = ${r}^2$ : **$${N}$ est un carré parfait** et $\\sqrt{${N}} = ${r}$.\nLes autres nombres sont strictement compris entre les carrés de deux entiers consécutifs : ${pieges.map(encadre).join(' ; ')}. Aucun n'est donc le carré d'un entier.`,
+            statement: forme === 'cherche' ? 'Parmi ces nombres, lequel est un carré parfait (c\'est-à-dire le carré d\'un nombre entier) ?'
+              : forme === 'entre' ? `Entre $${lo}$ et $${hi}$, il y a un seul carré parfait (carré d'un nombre entier).\n**Lequel ?**`
+                : `${cadre} Le nombre ${quoi === 'élèves' ? 'd\'' : 'de '}${quoi} est compris entre $${lo}$ et $${hi}$.\n**${demande}**`,
+            hint1: forme === 'situation' ? 'Le nombre total est le produit de deux nombres entiers. Que sait-on de ces deux nombres ?' : hint1,
+            hint2: SQ,
+            solution: `$${r} \\times ${r} = ${N}$, donc $${N} = ${r}^2$ : **$${N}$ est un carré parfait** et $\\sqrt{${N}} = ${r}$.\nLes autres nombres proposés sont strictement compris entre les carrés de deux entiers consécutifs : ${pieges.map(encadre).join(' ; ')}. Aucun n'est donc le carré d'un entier.${forme === 'situation' ? `\n**Conclusion :** il peut y avoir $${N}$ ${quoi}, en $${r}$ rangées de $${r}$.` : ''}`,
+            fautes: pieges.map((x) => ({ a: String(x), m: forme === 'situation' ? 'Essaie de former un carré avec ce nombre : trouves-tu un entier qui, multiplié par lui-même, le donne ?' : AUCUN })),
             _v: { k: '4N4.estCarre', N }
           }, String(N), pieges.map(String));
         },
         () => {
-          const r = this.randInt(1, 12), N = r * r;
+          const forme = this.randInt(0, 2), r = forme === 1 ? this.randChoice([0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.1, 1.2]) : this.randInt(forme ? 3 : 1, forme ? 15 : 12), N = this.roundNum(r * r), ans = forme === 2 ? N : r;
           return Q({
             title: 'Définition de la racine carrée',
-            statement: `Quel est le nombre positif dont le carré est égal à $${N}$ ?\n(On le note $\\sqrt{${N}}$.)`,
-            answer: String(r),
-            hint1: `Cherche dans la liste des carrés parfaits quel entier, multiplié par lui-même, donne $${N}$.`,
-            hint2: `${DEF} ${SQ}`,
-            solution: `On cherche le nombre positif $x$ tel que $x^2 = ${N}$.\nComme $${r} \\times ${r} = ${N}$ et que $${r}$ est positif, on a $$\\sqrt{${N}} = ${r}$$`,
-            _v: { k: '4N4.racine', N }
+            statement: forme === 2 ? `La racine carrée d'un nombre positif $a$ est égale à $${r}$ : $\\sqrt{a} = ${r}$.\n**Quel est ce nombre $a$ ?**` : `Quel est le nombre positif dont le carré est égal à $${fd(N)}$ ?\n(On le note $\\sqrt{${fd(N)}}$.)`,
+            answer: String(ans),
+            hint1: forme === 2 ? 'Relis la définition : quel lien y a-t-il entre un nombre positif et le carré de sa racine carrée ?' : forme === 1 ? 'Oublie la virgule un instant : de quel entier reconnais-tu le carré ? Place ensuite la virgule.' : `Cherche dans la liste des carrés parfaits quel entier, multiplié par lui-même, donne $${N}$.`,
+            hint2: forme === 2 ? DEF : `${DEF} ${SQ}`,
+            solution: forme === 2 ? `Par définition, $\\sqrt{a}$ est le nombre positif dont le carré est $a$ :\n$$a = (\\sqrt{a})^2 = ${r}^2 = ${N}$$` : `On cherche le nombre positif $x$ tel que $x^2 = ${fd(N)}$.\nComme $${fd(r)} \\times ${fd(r)} = ${fd(N)}$ et que $${fd(r)}$ est positif, on a $$\\sqrt{${fd(N)}} = ${fd(r)}$$`,
+            fautes: (forme === 2 ? [{ a: Math.sqrt(r), m: `Tu as pris la racine carrée de $${r}$. Or $${r}$ est déjà la racine carrée du nombre cherché.` }, { a: 2 * r, m: 'Tu as multiplié par $2$. Ici, il faut défaire une racine carrée : quelle opération le permet ?' }, { a: r / 2, m: 'Tu as pris la moitié. Ici, il faut défaire une racine carrée : quelle opération le permet ?' }]
+              : [{ a: N / 2, m: 'Tu as pris la moitié. La racine carrée est le nombre positif qui, multiplié par lui-même, donne le nombre de départ.' }, { a: N * N, m: 'Tu as mis ce nombre au carré. Ici, il faut faire le chemin inverse.' }, { a: -r, m: 'Son carré convient, mais relis l\'énoncé : une racine carrée n\'est jamais négative.' }, ...(forme ? [{ a: r * 10, m: 'Multiplie ta réponse par elle-même, en comptant les chiffres après la virgule : retrouves-tu le nombre de l\'énoncé ?' }, { a: r / 10, m: 'Multiplie ta réponse par elle-même, en comptant les chiffres après la virgule : retrouves-tu le nombre de l\'énoncé ?' }] : [])]).map((x) => ({ a: this.roundNum(x.a, 4), m: x.m })).filter((x, i, l) => x.a !== ans && Number.isInteger(1000 * x.a) && l.findIndex((y) => y.a === x.a) === i),
+            _v: { k: '4N4.lire', f: forme === 2 ? 'aDeRacine' : 'racine' }
           });
         },
         () => {
@@ -12097,15 +12559,20 @@
           });
         },
         () => {
-          const [p, q, r] = this.randChoice([[3, 4, 5], [6, 8, 10], [5, 12, 13], [8, 15, 17], [9, 12, 15], [12, 16, 20], [7, 24, 25], [10, 24, 26], [15, 20, 25], [20, 21, 29], [12, 35, 37], [18, 24, 30]]);
+          const forme = this.randInt(0, 3), L = this.randChoice(forme === 3 ? [[2, 3, 6, 7], [1, 4, 8, 9], [4, 4, 7, 9], [2, 6, 9, 11], [6, 6, 7, 11], [3, 4, 12, 13], [2, 5, 14, 15], [2, 10, 11, 15], [8, 9, 12, 17], [4, 6, 12, 14], [6, 10, 15, 19], [4, 5, 20, 21]]
+            : [[3, 4, 5], [6, 8, 10], [5, 12, 13], [8, 15, 17], [9, 12, 15], [12, 16, 20], [7, 24, 25], [10, 24, 26], [15, 20, 25], [20, 21, 29], [12, 35, 37], [18, 24, 30]]);
+          const r = L[L.length - 1], c = L.slice(0, -1), A = c.map((x) => x * x), ans = forme === 2 ? c[0] : r, som = A.reduce((x, y) => x + y, 0), plus = (l) => l.join(' + ');
+          const fT = (x) => this.formatThousands(x), naif = forme === 2 ? r - c[1] : c.reduce((x, y) => x + y, 0), aire = forme === 2 ? A[0] : som, tous = forme === 3 ? 'trois' : 'deux';
           return Q({
             title: 'Défi : carré dont l\'aire est une somme d\'aires',
-            statement: `Deux carrés ont pour aires $${p * p}$ cm² et $${q * q}$ cm². On construit un troisième carré dont l'aire est égale à la **somme** des aires des deux premiers.\n**Quelle est la longueur (en cm) du côté de ce troisième carré ?**`,
-            answer: String(r),
-            hint1: 'Calcule d\'abord l\'aire du troisième carré, puis cherche le nombre positif dont le carré est égal à cette aire.',
-            hint2: `${DEF} Attention : $\\sqrt{a + b}$ n'est pas égal à $\\sqrt{a} + \\sqrt{b}$ en général.`,
-            solution: `**Étape 1 (aire).** $${p * p} + ${q * q} = ${r * r}$ cm².\n**Étape 2 (côté).** $c = \\sqrt{${r * r}} = ${r}$ cm, car $${r}^2 = ${r * r}$.\n**Remarque :** les côtés des deux premiers carrés sont $${p}$ cm et $${q}$ cm, et $${p} + ${q} \\neq ${r}$ : on n'additionne pas les racines carrées.\n**Conclusion :** le côté mesure $${r}$ cm.`,
-            _v: { k: '4N4.sommeAires', a: p * p, b: q * q }
+            statement: forme === 2 ? `L'aire d'un grand carré est égale à la **somme** des aires de deux carrés plus petits. Le grand carré a une aire de $${fT(r * r)}$ cm², et l'un des petits a une aire de $${fT(A[1])}$ cm².\n**Quelle est la longueur (en cm) du côté de l'autre petit carré ?**`
+              : `${forme === 3 ? 'Trois' : 'Deux'} carrés ont pour ${forme === 1 ? 'côtés' : 'aires'} ${(forme === 1 ? c : A).slice(0, -1).map((x) => `$${fT(x)}$`).join(forme === 1 ? ' cm, ' : ' cm², ')} ${forme === 1 ? 'cm' : 'cm²'} et $${fT((forme === 1 ? c : A)[c.length - 1])}$ ${forme === 1 ? 'cm' : 'cm²'}. On construit un nouveau carré dont l'aire est égale à la **somme** des aires des ${tous} premiers.\n**Quelle est la longueur (en cm) du côté de ce nouveau carré ?**`,
+            answer: String(ans),
+            hint1: forme === 2 ? 'Calcule d\'abord l\'aire du carré cherché, puis le nombre positif dont le carré est égal à cette aire.' : 'Calcule d\'abord l\'aire du nouveau carré, puis cherche le nombre positif dont le carré est égal à cette aire.',
+            hint2: `${DEF} Attention : les aires s'ajoutent, pas les côtés.`,
+            solution: `**Étape 1 (aire).** ${forme === 2 ? `$${r * r} - ${A[1]} = ${A[0]}$ cm².` : `${forme === 1 ? `$${plus(c.map((x) => `${x}^2`))} = ` : '$'}${plus(A)} = ${som}$ cm².`}\n**Étape 2 (côté).** $\\sqrt{${aire}} = ${ans}$ cm, car $${ans}^2 = ${aire}$.\n**Remarque :** on n'${forme === 2 ? `enlève pas les côtés : $${r} - ${c[1]} = ${naif}$, et non $${ans}$` : `ajoute pas les côtés : $${plus(c)} = ${naif}$, et non $${ans}$`}.\n**Conclusion :** le côté mesure $${ans}$ cm.`,
+            fautes: [{ a: naif, m: 'Tu as fait le calcul sur les côtés. Ce sont les aires qui s\'additionnent.' }, { a: aire, m: 'C\'est l\'aire du carré cherché. On demande son côté.' }, { a: aire / 2, m: 'Tu as pris la moitié de l\'aire. Le côté est le nombre positif qui, multiplié par lui-même, donne l\'aire.' }, { a: aire / 4, m: 'Tu as divisé l\'aire par $4$. Le côté est le nombre positif qui, multiplié par lui-même, donne l\'aire.' }].filter((x, i, l) => x.a !== ans && l.findIndex((y) => y.a === x.a) === i),
+            _v: { k: '4N4.sommeAires' }
           });
         },
         () => {
@@ -12153,28 +12620,35 @@
             });
           }
           if (kind === 'prod') {
-            const [a, b] = this.randChoice([[2, 8], [3, 12], [2, 18], [5, 20], [2, 32], [2, 50], [3, 27], [6, 24], [7, 28], [8, 18], [5, 45], [8, 32]]);
-            const prod = a * b, root = Math.round(Math.sqrt(prod));
+            let k, m, n, a, b;
+            do { k = this.randChoice([2, 3, 5, 6, 7, 10]); m = this.randInt(1, 5); n = this.randInt(1, 7, [m]); a = k * m * m; b = k * n * n; } while (k * m * n > 60 || a > 150 || b > 150);
+            const prod = a * b, root = k * m * n, inv = Math.random() < 0.4;
             return Q({
               title: 'Pour aller plus loin : produit de racines carrées',
-              statement: `${noteProp}Calculer la valeur exacte du produit suivant :\n$$P = \\sqrt{${a}} \\times \\sqrt{${b}}$$`,
-              answer: String(root),
-              hint1: 'Regroupe les deux nombres sous un même radical, puis reconnais un carré parfait.',
+              statement: inv ? `${noteProp}Trouver le nombre positif $x$ tel que :\n$$\\sqrt{${a}} \\times \\sqrt{x} = ${root}$$` : `${noteProp}Calculer la valeur exacte du produit suivant :\n$$P = \\sqrt{${a}} \\times \\sqrt{${b}}$$`,
+              answer: String(inv ? b : root),
+              hint1: inv ? 'Regroupe les deux nombres sous un même radical : quel nombre doit-on trouver sous ce radical ?' : 'Regroupe les deux nombres sous un même radical, puis reconnais un carré parfait.',
               hint2: 'Pour $a \\ge 0$ et $b \\ge 0$ : $\\sqrt{a} \\times \\sqrt{b} = \\sqrt{a \\times b}$.',
-              solution: `**Méthode.** Pour $a \\ge 0$ et $b \\ge 0$ : $\\sqrt{a} \\times \\sqrt{b} = \\sqrt{a \\times b}$.\n$$P = \\sqrt{${a} \\times ${b}} = \\sqrt{${prod}} = ${root}$$`,
-              _v: { k: '4N4.prodRac', a, b }
+              solution: `**Méthode.** Pour $a \\ge 0$ et $b \\ge 0$ : $\\sqrt{a} \\times \\sqrt{b} = \\sqrt{a \\times b}$.\n${inv ? `Donc $\\sqrt{${a} \\times x} = ${root}$, c'est-à-dire $${a} \\times x = ${root}^2 = ${prod}$.\n**Conclusion :** $x = ${prod} \\div ${a} = ${b}$.` : `$$P = \\sqrt{${a} \\times ${b}} = \\sqrt{${prod}} = ${root}$$`}`,
+              fautes: (inv ? [{ a: root / a, m: 'Tu as divisé par le nombre écrit sous le radical, sans tenir compte des racines carrées.' }, { a: prod, m: 'C\'est le nombre à obtenir sous le radical. Il reste à trouver le facteur manquant.' }, { a: root, m: 'C\'est le résultat du produit. On cherche le nombre écrit sous le second radical.' }]
+                : [{ a: prod, m: 'C\'est le nombre à écrire sous le radical. Il reste à prendre sa racine carrée.' }, { a: a + b, m: 'Tu as additionné les deux nombres. Ici, on les multiplie sous un seul radical.' }, { a: prod / 2, m: 'Prendre la racine carrée, ce n\'est pas diviser par $2$. Reconnais plutôt un carré parfait.' }]).filter((x, i, l) => x.a !== (inv ? b : root) && Number.isInteger(x.a) && l.findIndex((y) => y.a === x.a) === i),
+              _v: { k: '4N4.prodRac' }
             });
           }
-          const [a, b] = this.randChoice([[50, 2], [72, 2], [75, 3], [48, 3], [98, 2], [200, 2], [108, 3], [147, 3], [180, 5], [242, 2], [288, 2]]);
-          const quot = a / b, root = Math.round(Math.sqrt(quot));
+          const forme = this.randInt(0, 2), k = this.randChoice([2, 3, 5, 6, 7]); let m, n;
+          do { m = this.randInt(1, 10); n = forme === 1 ? this.randInt(2, 7) : 1; } while (m === n || this.gcd(m, n) > 1 || k * m * m > 400 || (forme !== 1 && m < 2) || (forme === 2 && m === k));
+          const a = k * m * m, b = k * n * n, ans = forme === 2 ? String(a) : n === 1 ? String(m) : `${m}/${n}`;
           return Q({
             title: 'Pour aller plus loin : quotient de racines carrées',
-            statement: `${noteProp}Calculer la valeur exacte du quotient :\n$$Q = \\frac{\\sqrt{${a}}}{\\sqrt{${b}}}$$`,
-            answer: String(root),
-            hint1: 'Regroupe le quotient sous un seul radical, simplifie la fraction, puis reconnais un carré parfait.',
+            statement: forme === 2 ? `${noteProp}Trouver le nombre positif $x$ tel que :\n$$\\frac{\\sqrt{x}}{\\sqrt{${b}}} = ${m}$$` : `${noteProp}Calculer la valeur exacte du quotient${forme === 1 ? ' (écrire une fraction irréductible)' : ''} :\n$$Q = \\frac{\\sqrt{${a}}}{\\sqrt{${b}}}$$`,
+            answer: ans,
+            hint1: forme === 2 ? 'Regroupe le quotient sous un seul radical : quel nombre doit-on trouver sous ce radical ?' : 'Regroupe le quotient sous un seul radical, simplifie la fraction, puis reconnais un carré parfait.',
             hint2: 'Pour $a \\ge 0$ et $b > 0$ : $\\frac{\\sqrt{a}}{\\sqrt{b}} = \\sqrt{\\frac{a}{b}}$.',
-            solution: `**Méthode.** Pour $a \\ge 0$ et $b > 0$ : $\\frac{\\sqrt{a}}{\\sqrt{b}} = \\sqrt{\\frac{a}{b}}$.\n$$Q = \\sqrt{\\frac{${a}}{${b}}} = \\sqrt{${quot}} = ${root}$$`,
-            _v: { k: '4N4.quotRac', a, b }
+            solution: `**Méthode.** Pour $a \\ge 0$ et $b > 0$ : $\\frac{\\sqrt{a}}{\\sqrt{b}} = \\sqrt{\\frac{a}{b}}$.\n${forme === 2 ? `Donc $\\sqrt{\\dfrac{x}{${b}}} = ${m}$, c'est-à-dire $\\dfrac{x}{${b}} = ${m}^2 = ${m * m}$.\n**Conclusion :** $x = ${m * m} \\times ${b} = ${a}$.` : forme === 1 ? `$$Q = \\sqrt{\\frac{${a}}{${b}}} = \\sqrt{\\frac{${m * m}}{${n * n}}} = \\frac{${m}}{${n}}$$\nEn effet, $\\left(\\dfrac{${m}}{${n}}\\right)^2 = \\dfrac{${m * m}}{${n * n}}$.` : `$$Q = \\sqrt{\\frac{${a}}{${b}}} = \\sqrt{${m * m}} = ${m}$$`}`,
+            fautes: (forme === 2 ? [{ a: m * b, m: 'Tu as multiplié sans tenir compte des racines carrées. Sous le radical, on doit trouver le carré du résultat.' }, { a: m * m, m: 'C\'est la valeur du quotient écrit sous le radical. Il reste à trouver son numérateur.' }]
+              : forme === 1 ? [{ a: `${m * m}/${n * n}`, m: 'C\'est le nombre à écrire sous le radical. Il reste à prendre sa racine carrée.' }, { a: `${n}/${m}`, m: 'Compare le numérateur et le dénominateur de $Q$ : le quotient doit-il être plus grand ou plus petit que $1$ ?' }]
+                : [{ a: m * m, m: 'C\'est le nombre à écrire sous le radical. Il reste à prendre sa racine carrée.' }, { a: a - b, m: 'Tu as soustrait les deux nombres. Ici, on les divise sous un seul radical.' }]).filter((x) => String(x.a) !== ans),
+            _v: { k: '4N4.quotRac' }
           });
         }
       ]
@@ -12348,27 +12822,29 @@
           solution: `$$\\frac{x}{${a}} = ${c} - ${b} = ${c - b}$$\n$$x = ${c - b} \\times ${a} = ${x}$$`
         };
       } else {
-        const a = this.randInt(2, 5);
-        const b = this.randInt(1, 8);
-        const isGood = Math.random() > 0.5;
-        const testVal = this.randInt(1, 5);
-        const rightVal = isGood ? (a * testVal + b) : (a * testVal + b + this.randChoice([-3, -2, 2, 3]));
-        const correct = isGood ? "Oui" : "Non";
-        const wrong = isGood ? "Non" : "Oui";
-        const opts = [correct, wrong];
-
-        return {
-          chapterId: '4N5',
-          tier: 2,
+        // Deux choix « Oui » et deux choix « Non », avec les valeurs trouvées : il faut faire le calcul pour répondre.
+        const pl = (n) => (n < 0 ? `- ${-n}` : `+ ${n}`), par = (n) => (n < 0 ? `(${n})` : String(n));
+        let a, b, c, d, x, D, bon, faux1, faux2; const juste = Math.random() < 0.5, deux = Math.random() < 0.5;
+        do {
+          a = this.randInt(2, 7); x = this.randInt(-5, 8, [0, 1]); b = this.randInt(-9, 9, [0]); bon = a * x + b; c = deux ? this.randInt(2, 7, [a]) : 0;
+          D = juste ? bon : bon + this.randChoice([-6, -4, -3, -2, 2, 3, 4, 6]); d = D - c * x;
+          faux1 = a * (x + b); faux2 = x < 0 ? -a * x + b : a + x + b;
+        } while (d === 0 || Math.abs(d) > 30 || new Set([bon, D, faux1, faux2]).size < (juste ? 3 : 4) || (!deux && D < 0 && x > 0));
+        const eq = `${a}x ${pl(b)} = ${deux ? `${c}x ${pl(d)}` : d}`, Oui = (n) => `Oui : les deux membres valent $${n}$`, Non = (n) => `Non : on trouve $${n}$ à gauche et $${D}$ à droite`;
+        const m1 = `La multiplication est prioritaire : calcule d'abord $${a} \\times ${par(x)}$, puis ${b < 0 ? 'soustrais' : 'ajoute'} $${Math.abs(b)}$.`;
+        const m2 = x < 0 ? 'Vérifie le signe du produit : on multiplie un nombre positif par un nombre négatif.' : `$${a}x$ signifie $${a} \\times x$, et non $${a} + x$. Recommence le calcul du membre de gauche.`;
+        const good = juste ? Oui(bon) : Non(bon), bad = juste ? [Oui(faux1), Non(faux1), Non(faux2)] : [Oui(bon), Oui(D), Non(faux1 % 2 ? faux1 : faux2)];
+        const M = (t, m) => ({ a: t, m });
+        return this._h4_mcq('4N5', 2, {
           title: "Tester si un nombre est solution",
-          statement: `Le nombre $x = ${testVal}$ est-il solution de l'équation suivante ?\n$$${a}x + ${b} = ${rightVal}$$`,
-          type: "mcq",
-          options: opts,
-          answer: correct,
-          correctIndex: 0,
-          hint1: `Remplace $x$ par $${testVal}$ dans le membre de gauche : $${a} \\times ${testVal} + ${b} = ${a * testVal + b}$. Compare avec $${rightVal}$.`,
-          solution: `Pour $x = ${testVal}$ :\n$$${a} \\times ${testVal} + ${b} = ${a * testVal + b}$$\nComme $${a * testVal + b} ${isGood ? '=' : '\\neq'} ${rightVal}$, la réponse est **${correct}**.`
-        };
+          statement: `Le nombre $${x}$ est-il solution de l'équation suivante ?\n$$${eq}$$`,
+          hint1: `Remplace $x$ par $${par(x)}$ dans chaque membre où il apparaît, puis calcule les deux membres séparément.`,
+          hint2: 'Un nombre est solution d\'une équation si les deux membres ont la même valeur quand on remplace $x$ par ce nombre.',
+          solution: `**Membre de gauche.** $${a} \\times ${par(x)} ${pl(b)} = ${a * x} ${pl(b)} = ${bon}$.\n**Membre de droite.** ${deux ? `$${c} \\times ${par(x)} ${pl(d)} = ${c * x} ${pl(d)} = ${D}$` : `$${D}$`}.\n**Conclusion :** ${juste ? `les deux membres sont égaux : $${x}$ est solution de l'équation.` : `$${bon} \\neq ${D}$ : $${x}$ n'est pas solution de l'équation.`}`,
+          fautes: juste ? [M(Oui(faux1), m1), M(Non(faux1), m1), M(Non(faux2), m2)]
+            : [M(Oui(bon), 'As-tu calculé aussi le membre de droite ? Un nombre est solution si les deux membres ont la même valeur.'), M(Oui(D), `Refais le calcul du membre de gauche avec $x = ${x}$ : trouves-tu vraiment ce nombre ?`), M(Non(faux1 % 2 ? faux1 : faux2), faux1 % 2 ? m1 : m2)],
+          _v: { k: '4N5.tester' }
+        }, good, bad);
       }
     } else if (t === 3) {
       // Palier 3 : Brevet (ax + b = cx + d ou avec parenthèses)
@@ -13022,20 +13498,22 @@
           solution: `$$x = \\frac{${b} \\times ${c}}{${a}} = ${d}$$`
         };
       } else if (subType === 'recette') {
-        const persInit = 4;
-        const persFinal = this.randChoice([6, 8, 10, 12]);
-        const farineBase = this.randChoice([200, 250, 300]);
-        const farineAns = (farineBase / persInit) * persFinal;
-        return {
-          chapterId: '4P1',
-          tier: 1,
+        const [plat, ingr, u, parPers] = this.randChoice([
+          ['un gâteau au yaourt', 'de farine', 'g', [40, 45, 50, 60]], ['une mousse au chocolat', 'de chocolat', 'g', [30, 40, 50]], ['un riz au lait', 'de lait', 'mL', [200, 225, 250]], ['une soupe', 'de pommes de terre', 'g', [100, 120, 150]],
+          ['un taboulé', 'de semoule', 'g', [50, 60, 75]], ['des crêpes', 'de lait', 'mL', [120, 125, 150]], ['un crumble', 'de pommes', 'g', [150, 175, 200]], ['un risotto', 'de riz', 'g', [70, 75, 80]]]);
+        const p = this.randChoice([2, 4, 5, 6, 8]), c = this.randChoice([3, 6, 7, 9, 10, 12, 14, 15].filter((x) => x !== p && x < 5 * p)), q = this.randChoice(parPers), Q0 = p * q, Q1 = c * q, inv = Math.random() < 0.4, fT = (x) => this.formatThousands(x);
+        const ans = inv ? c : Q1;
+        return this._h4_Q('4P1', 1, {
           title: "Proportionnalité dans une recette de cuisine",
-          statement: `Une recette de gâteau pour $${persInit}$ personnes nécessite $${farineBase}\\text{ g}$ de farine.\n**Quelle quantité de farine en grammes faut-il pour $${persFinal}$ personnes ?**`,
-          type: "exact",
-          answer: String(farineAns),
-          hint1: `Calcule la quantité pour 1 personne : $\\frac{${farineBase}}{${persInit}} = ${farineBase / persInit}\\text{ g}$, puis multiplie par $${persFinal}$.`,
-          solution: `Quantité pour 1 personne : $\\frac{${farineBase}}{${persInit}} = ${farineBase / persInit}\\text{ g}$.\nPour $${persFinal}$ personnes : $${farineBase / persInit} \\times ${persFinal} = ${farineAns}\\text{ g}$.`
-        };
+          statement: `Pour préparer ${plat} pour $${p}$ personnes, il faut $${fT(Q0)}$ ${u} ${ingr}. ${inv ? `On dispose de $${fT(Q1)}$ ${u} ${ingr}, et on garde les mêmes proportions.\n**Pour combien de personnes peut-on cuisiner ?**` : `On garde les mêmes proportions.\n**Quelle quantité ${ingr} faut-il pour $${c}$ personnes, en ${u} ?**`}`,
+          answer: String(ans),
+          hint1: inv ? 'Quelle quantité faut-il pour une seule personne ? Combien de fois cette quantité est-elle contenue dans ce dont on dispose ?' : 'Passe par la quantité nécessaire pour une seule personne, puis multiplie.',
+          hint2: `Pour une personne : $${fT(Q0)} \\div ${p}$.`,
+          solution: `**Pour une personne.** $${fT(Q0)} \\div ${p} = ${q}$ ${u}.\n${inv ? `**Nombre de personnes.** $${fT(Q1)} \\div ${q} = ${c}$.\n**Conclusion :** on peut cuisiner pour $${c}$ personnes.` : `**Pour $${c}$ personnes.** $${q} \\times ${c} = ${fT(Q1)}$ ${u}.\n**Conclusion :** il faut $${fT(Q1)}$ ${u} ${ingr}.`}`,
+          fautes: [{ a: q, m: `C'est la quantité pour une seule personne. Il reste une étape.` }, ...(inv ? [{ a: this.roundNum(Q1 / p, 2), m: `Tu as divisé la quantité disponible par $${p}$. Cherche plutôt ce qu'il faut pour une seule personne.` }, { a: this.roundNum(p * Q0 / Q1, 2), m: 'Le quotient est à l\'envers : avec plus d\'ingrédients, peut-on cuisiner pour plus ou pour moins de personnes ?' }]
+            : [{ a: Q0 + c - p, m: 'Tu as ajouté le même nombre aux deux grandeurs. Dans une situation de proportionnalité, on **multiplie** par un même nombre.' }, { a: this.roundNum(Q0 * p / c, 2), m: 'Le quotient est à l\'envers : s\'il y a plus de personnes, faut-il plus ou moins d\'ingrédients ?' }, { a: Q0 * c, m: `La quantité donnée correspond déjà à $${p}$ personnes, et non à une seule. Il manque une division.` }])].filter((x, i, l) => x.a > 0 && x.a !== ans && l.findIndex((y) => y.a === x.a) === i),
+          _v: { k: '4P1.recette' }
+        });
       } else {
         const kg = this.randInt(3, 7);
         const prixUnitaire = this.randInt(2, 6);
@@ -13634,15 +14112,20 @@
           });
         },
         () => {
-          const v = this.randChoice([18, 36, 54, 72, 90, 108, 126, 144, 180, 216, 252, 288]);
+          const [qui, vit] = this.randChoice([['Un cycliste roule', [18, 27, 36]], ['Une voiture roule', [45, 72, 90, 108, 126]], ['Un train à grande vitesse roule', [252, 270, 288, 306]], ['Un guépard court', [81, 90, 99]], ['Un sprinteur court', [27, 36]], ['Un avion de ligne vole', [810, 864, 900]], ['Un faucon en piqué vole', [234, 270, 288]], ['Un cargo avance', [27, 36]], ['Un lièvre court', [54, 63]], ['Un train de marchandises roule', [81, 99, 108]], ['Un hélicoptère vole', [198, 216, 234]], ['Une trottinette électrique roule', [9, 18]]]);
+          const v = this.randChoice(vit), m = v / 3.6, ms = this.roundNum(m, 4), forme = this.randInt(0, 2), t = this.randInt(2, 9), d = this.roundNum(ms * t, 4), fT = (x) => this.formatThousands(x);
+          const ans = forme === 0 ? ms : forme === 1 ? v : d, net = (x) => this.roundNum(x, 2);
           return Q({
             title: 'Défi : convertir une vitesse',
-            statement: `Un véhicule roule à $${v}$ km/h.\n**Quelle est sa vitesse en mètres par seconde (m/s) ?**`,
-            answer: String(v / 3.6),
-            hint1: 'Convertis séparément : la distance parcourue en une heure (en mètres), puis le nombre de secondes dans une heure.',
+            statement: forme === 1 ? `${qui} à $${fd(ms)}$ mètres par seconde (m/s).\n**Quelle est cette vitesse en kilomètres par heure (km/h) ?**` : `${qui} à $${v}$ km/h.\n${forme ? `**À cette vitesse, quelle distance est parcourue en $${t}$ secondes, en mètres ?**` : '**Quelle est cette vitesse en mètres par seconde (m/s) ?**'}`,
+            answer: String(ans),
+            hint1: forme === 1 ? 'Convertis séparément : la distance parcourue en une heure (en mètres), puis cette distance en kilomètres.' : `Convertis séparément : la distance parcourue en une heure (en mètres), puis le nombre de secondes dans une heure.${forme ? ' Combien de mètres sont parcourus en une seconde ?' : ''}`,
             hint2: `${QUOT} Conversions : $1\\text{ km} = 1\\,000\\text{ m}$ et $1\\text{ h} = 3\\,600\\text{ s}$.`,
-            solution: `**Étape 1.** En une heure, le véhicule parcourt $${v}$ km, soit $${this.formatThousands(v * 1000)}$ m.\n**Étape 2.** Une heure dure $3\\,600$ s.\n**Étape 3.** $\\frac{${this.formatThousands(v * 1000)}}{3\\,600} = ${v / 3.6}$.\n**Conclusion :** $${v}$ km/h $= ${v / 3.6}$ m/s.`,
-            _v: { k: '4P1.conv', v }
+            solution: forme === 1 ? `**Étape 1.** Une heure dure $3\\,600$ s. En une heure, la distance parcourue est $${fd(ms)} \\times 3\\,600 = ${fT(v * 1000)}$ m.\n**Étape 2.** $${fT(v * 1000)}$ m $= ${v}$ km.\n**Conclusion :** la vitesse est de $${v}$ km/h.`
+              : `**Étape 1.** En une heure, la distance parcourue est $${v}$ km, soit $${fT(v * 1000)}$ m.\n**Étape 2.** Une heure dure $3\\,600$ s : en une seconde, la distance est $\\frac{${fT(v * 1000)}}{3\\,600} = ${fd(ms)}$ m.\n${forme ? `**Étape 3.** En $${t}$ secondes : $${fd(ms)} \\times ${t} = ${fd(d)}$ m.\n**Conclusion :** la distance parcourue est de $${fd(d)}$ m.` : `**Conclusion :** $${v}$ km/h $= ${fd(ms)}$ m/s.`}`,
+            fautes: (forme === 1 ? [{ a: net(ms * 3600), m: 'C\'est la distance en **mètres** parcourue en une heure. Il reste à la convertir en kilomètres.' }, { a: net(ms / 3.6), m: 'La conversion est à l\'envers : en une heure, on parcourt bien plus de chemin qu\'en une seconde.' }, { a: net(ms * 60), m: 'C\'est la distance en mètres parcourue en une **minute**. Combien de secondes y a-t-il dans une heure ?' }, { a: net(ms * 60 / 1000), m: 'C\'est la distance en kilomètres parcourue en une **minute**. On demande celle parcourue en une heure.' }]
+              : [...(forme ? [{ a: ms, m: 'C\'est la distance parcourue en une seule seconde. Relis la durée donnée dans la question.' }, { a: v * t, m: 'Tu as multiplié des kilomètres par heure par des secondes. Convertis d\'abord la vitesse en mètres par seconde.' }] : []), { a: v * 1000, m: 'C\'est la distance en mètres parcourue en une **heure**. Il reste à trouver celle parcourue en une seconde.' }, { a: net(v * 1000 / 60), m: 'C\'est la distance en mètres parcourue en une **minute**. Une heure a $3\\,600$ secondes.' }, { a: net(v * 3.6), m: 'La conversion est à l\'envers : en une seconde, on parcourt bien moins de chemin qu\'en une heure.' }]).filter((x, i, l) => x.a !== ans && l.findIndex((y) => y.a === x.a) === i),
+            _v: { k: '4P1.conv' }
           });
         },
         () => {
@@ -14947,33 +15430,30 @@
   },
 
   _h3a_N1_vf3(t) {
-    const claim = this.randChoice(['entier', 'décimal']);
-    // Fractions irréductibles dans l'énoncé ; la somme de deux telles fractions n'est entière que si elles ont le même dénominateur : on provoque ce cas une fois sur deux.
-    let a, b, c, d;
-    if (claim === 'entier' && this.randChoice([true, false])) {
-      b = this.randChoice([3, 4, 5, 6, 8]); d = b;
-      a = this._h3a_coprime(1, 11, b);
-      c = b * Math.ceil((a + 1) / b) - a;
-    } else {
-      b = this.randChoice([2, 3, 4, 5, 6, 8]); d = this.randChoice([3, 4, 6, 10, 12, 15]);
-      a = this._h3a_coprime(1, 11, b); c = this._h3a_coprime(1, 11, d);
-    }
-    const m = this._h3a_lcm(b, d), num = a * m / b + c * m / d;
-    const [p, q] = this.simplifyFraction(num, m);
-    const f = this._h3a_factors(q);
-    const isInt = q === 1, isDec = f.every(x => x === 2 || x === 5);
-    const truth = claim === 'entier' ? isInt : isDec;
+    // Trois cas équilibrés : A entier, A décimal non entier, A non décimal
+    const but = this.randChoice([0, 1, 2]);
+    let a, b, c, d, m, num, p, q, f, cas, i = 0;
+    do {
+      b = this.randChoice([2, 3, 4, 5, 6, 8, 10, 12, 15]); d = but === 0 ? b : this.randChoice([3, 4, 5, 6, 8, 10, 12, 15, 20]);
+      a = this._h3a_coprime(1, 11, b); c = this._h3a_coprime(1, 13, d);
+      m = this._h3a_lcm(b, d); num = a * m / b + c * m / d; [p, q] = this.simplifyFraction(num, m); f = this._h3a_factors(q);
+      cas = q === 1 ? 0 : f.every(x => x === 2 || x === 5) ? 1 : 2;
+    } while (cas !== but && ++i < 2000);
+    const inv = Math.random() < 0.5, seule = [1, 2].map((x) => `Seule l'affirmation ${x} est vraie`);
+    const R = ['Les deux affirmations sont vraies', seule[inv ? 0 : 1], 'Les deux affirmations sont fausses', seule[inv ? 1 : 0]], bon = R[cas], dit = inv ? ['décimal', 'entier'] : ['entier', 'décimal'];
+    const M = ['Simplifie la fraction obtenue. Pour que $A$ soit entier, son dénominateur doit alors valoir $1$.', 'Tout se lit sur le dénominateur, une fois la fraction simplifiée. Vaut-il $1$ ? A-t-il un facteur premier autre que $2$ et $5$ ?', 'As-tu simplifié la fraction avant de conclure ? Certains facteurs du dénominateur peuvent disparaître.', 'Un nombre entier est aussi un nombre décimal : $40 = 40{,}0$. Ce cas est donc impossible.'];
+    const options = this.shuffle(R.slice());
     return {
       title: 'Vrai ou faux argumenté : nature d\'une somme',
-      statement: `On considère $A = \\dfrac{${a}}{${b}} + \\dfrac{${c}}{${d}}$.\n**Affirmation : « $A$ est un nombre ${claim} ».** Répondre par vrai ou faux (en justifiant sur une feuille).`,
-      answer: truth ? 'vrai' : 'faux',
-      placeholder: 'vrai ou faux',
+      statement: `On considère $A = \\dfrac{${a}}{${b}} + \\dfrac{${c}}{${d}}$.\n• **Affirmation 1 : « $A$ est un nombre ${dit[0]} ».**\n• **Affirmation 2 : « $A$ est un nombre ${dit[1]} ».**\n\nLesquelles sont vraies ? *(Justifier sur une feuille.)*`,
+      type: 'mcq', options, correctIndex: options.indexOf(bon), answer: bon,
+      fautes: R.map((r, k) => ({ a: r, m: M[k] })).filter((x) => x.a !== bon),
       hint1: `Calcule $A$ sous forme de fraction irréductible, puis examine son dénominateur.`,
-      hint2: claim === 'entier' ? "Rappel : une fraction irréductible représente un entier seulement si son dénominateur vaut 1." : "Rappel : une fraction irréductible est un nombre décimal si et seulement si son dénominateur n'a pas d'autres facteurs premiers que 2 et 5.",
+      hint2: "Rappel : une fraction irréductible est un entier si son dénominateur vaut 1. C'est un nombre décimal si son dénominateur n'a pas d'autres facteurs premiers que 2 et 5.",
       solution: `**Calcul** : $$A = \\dfrac{${a * m / b}}{${m}} + \\dfrac{${c * m / d}}{${m}} = \\dfrac{${num}}{${m}}${this.gcd(num, m) > 1 ? ` = ${this._h3a_fr(num, m)}` : ''}$$\n` +
-        (q === 1 ? `$A$ est égal à l'entier ${p}.` : `La fraction irréductible a pour dénominateur $${q}${f.length > 1 ? ` = ${this._h3a_factTex(q)}` : ''}$ : ${isDec ? `seuls 2 et 5 apparaissent, donc $A$ est décimal ($A = ${this.formatDecimal(p / q)}$) mais pas entier.` : `un facteur premier autre que 2 et 5 apparaît, donc $A$ n'est pas décimal (ni entier).`}`) +
-        `\n**Conclusion** : l'affirmation est **${truth ? 'vraie' : 'fausse'}**.`,
-      _v: { k: '3N1.vf3', a, b, c, d, claim }
+        (q === 1 ? `$A$ est égal à l'entier ${p}. Un entier est aussi un nombre décimal.` : `La fraction irréductible a pour dénominateur $${q}${f.length > 1 ? ` = ${this._h3a_factTex(q)}` : ''}$ : ${cas === 1 ? `seuls 2 et 5 apparaissent, donc $A$ est décimal ($A = ${this.formatDecimal(p / q)}$) mais pas entier.` : `un facteur premier autre que 2 et 5 apparaît, donc $A$ n'est pas décimal (ni entier).`}`) +
+        `\n**Conclusion** : ${bon.charAt(0).toLowerCase() + bon.slice(1)}.`,
+      _v: { k: '3N1.vf3', inv, a, b, c, d }
     };
   },
 
@@ -15929,20 +16409,59 @@
   },
 
   _h3a_N4_check1(t) {
-    const a = this.randInt(2, 7), c = this.randInt(1, 6, [a]), x0 = this.randInt(-6, 9, [0]);
-    const b = this.randInt(-10, 10, [0]);
-    let d = (a - c) * x0 + b;
-    if (d === 0) return this._h3a_N4_check1(t);
+    // Trois questions : le nombre est-il solution ? lequel de ces nombres est solution ? quel nombre a été effacé de l'équation ?
+    const title = "Tester si un nombre est solution d'une équation", p = (x) => this._h3a_p(x), forme = this.randChoice(['oui', 'oui', 'lequel', 'efface', 'efface']);
+    const H2 = "Rappel : un nombre est solution d'une équation si, en remplaçant l'inconnue par ce nombre, l'égalité est vraie (les deux membres ont la même valeur).";
+    if (forme === 'efface') {
+      const devant = Math.random() < 0.5, x0 = this.randChoice(devant ? [2, 3, 4, 5, 6, 7, 8] : [-6, -5, -4, -3, -2, 2, 3, 4, 5, 6, 7, 8]);
+      let m, k;
+      do { m = devant ? this.randInt(-12, 12, [0]) : this.randInt(2, 9); k = devant ? this.randInt(2, 9) : this.randInt(-15, 15, [0]); } while (k === x0 || k === Math.abs(m) || (devant && k * x0 + m === k));
+      const c = devant ? k * x0 + m : m * x0 + k, s = m > 0 ? '+' : '-', u = Math.abs(m);
+      const essai = devant ? `Multiplie ton nombre par $${p(x0)}$, puis ${m > 0 ? 'ajoute' : 'soustrais'} $${u}$. Obtiens-tu $${c}$ ?` : `Ajoute ton nombre à $${m * x0}$, la valeur de $${m}x$. Obtiens-tu $${c}$ ?`;
+      const faux = [[x0, 'C\'est la solution donnée. On demande le nombre effacé.']].concat(devant ? [[c - m, `C'est la valeur de $k \\times ${p(x0)}$. Il reste à trouver $k$.`], [(c + m) / x0, essai], [c - m - x0, essai]]
+        : [[m * x0, `C'est la valeur de $${m}x$. Il reste à trouver ce qu'on lui ajoute pour obtenir $${c}$.`], [c - m, `Le nombre $${m}$ multiplie $x$ : commence par calculer $${m} \\times ${p(x0)}$.`], [c + m * x0, essai]]);
+      return {
+        title,
+        statement: `Dans l'équation $${devant ? `kx ${s} ${u}` : `${m}x + k`} = ${c}$, la lettre $k$ remplace un nombre effacé. On sait que $${x0}$ est solution de cette équation.\n**Quel est le nombre $k$ ?**`,
+        answer: `${k}`,
+        hint1: 'Que veut dire « ce nombre est solution de l\'équation » ? Remplace $x$ par ce nombre.',
+        hint2: devant ? `L'égalité devient $k \\times ${p(x0)} ${s} ${u} = ${c}$. Défais d'abord la dernière opération.` : `L'égalité devient $${m} \\times ${p(x0)} + k = ${c}$. Calcule d'abord le produit.`,
+        solution: `$${x0}$ est solution : l'égalité est vraie quand on remplace $x$ par $${x0}$.\n` + (devant ? `$$\\begin{aligned} k \\times ${p(x0)} ${s} ${u} &= ${c} \\\\ k \\times ${p(x0)} &= ${c} ${m > 0 ? '-' : '+'} ${u} = ${c - m} \\\\ k &= \\dfrac{${c - m}}{${x0}} = ${k} \\end{aligned}$$`
+          : `$$\\begin{aligned} ${m} \\times ${p(x0)} + k &= ${c} \\\\ ${m * x0} + k &= ${c} \\\\ k &= ${c} - ${p(m * x0)} = ${k} \\end{aligned}$$`) + `\n**Conclusion** : le nombre effacé est $${k}$.`,
+        fautes: faux.filter(([a], i) => Number.isInteger(a) && a !== k && faux.findIndex((f) => f[0] === a) === i).map(([a, m]) => ({ a: String(a), m })),
+        _v: { k: '3N4.checkb', forme }
+      };
+    }
+    let a, b, c, d, x0;
+    do { a = this.randInt(2, 7); c = this.randInt(1, 6, [a]); x0 = this.randInt(-6, 9, [0]); b = this.randInt(-10, 10, [0]); d = (a - c) * x0 + b; } while (d === 0);
+    const eq = `${this.formatPoly([a, b])} = ${this.formatPoly([c, d])}`, G1 = (x) => a * x + b, D1 = (x) => c * x + d;
+    const membres = (x) => `$${a} \\times ${p(x)} ${b > 0 ? '+' : '-'} ${Math.abs(b)} = ${G1(x)}$ et $${this._h3a_m(c, p(x))} ${d > 0 ? '+' : '-'} ${Math.abs(d)} = ${D1(x)}$`;
+    if (forme === 'lequel') {
+      const rang = this.randInt(0, 3), L = [x0]; // la solution est aussi souvent la plus petite, la plus grande ou au milieu
+      while (L.length <= rang) L.unshift(L[0] - this.randInt(1, 2));
+      while (L.length < 4) L.push(L[L.length - 1] + this.randInt(1, 2));
+      if (Math.random() < 0.5) { if (rang && x0 > 0) L[0] = Math.min(L[0], -x0); if (rang < 3 && x0 < 0) L[3] = Math.max(L[3], -x0); }
+      return {
+        title,
+        statement: `Parmi les nombres ${L.map((x) => `$${x}$`).join(' ; ')}, un seul est solution de l'équation $${eq}$.\n**Lequel ?**`,
+        answer: `${x0}`,
+        hint1: 'Choisis un des nombres proposés et remplace $x$ par ce nombre dans chacun des deux membres. Puis recommence avec un autre.',
+        hint2: H2,
+        solution: `On teste chaque nombre : membre de gauche, puis membre de droite.\n${L.map((x) => `• Pour $x = ${x}$ : ${membres(x)}.`).join('\n')}\n**Conclusion** : les deux membres sont égaux pour $x = ${x0}$ seulement. La solution est $${x0}$.`,
+        fautes: L.filter((x) => x !== x0).map((x) => ({ a: String(x), m: `Pour $x = ${x}$, le membre de gauche vaut $${G1(x)}$ et celui de droite $${D1(x)}$. Que doit-on obtenir avec une solution ?` })),
+        _v: { k: '3N4.checkb', forme }
+      };
+    }
     const test = Math.random() < 0.5 ? x0 : x0 + this.randChoice([1, -1, 2]);
-    const L = a * test + b, R = c * test + d;
+    const L = G1(test), R = D1(test);
     return {
-      title: "Tester si un nombre est solution d'une équation",
-      statement: `Le nombre $${test}$ est-il solution de l'équation $${this.formatPoly([a, b])} = ${this.formatPoly([c, d])}$ ?\nRépondre par oui ou non.`,
+      title,
+      statement: `Le nombre $${test}$ est-il solution de l'équation $${eq}$ ?\nRépondre par oui ou non.`,
       answer: L === R ? 'oui' : 'non',
       placeholder: 'oui ou non',
       hint1: `Remplace $x$ par $${test}$ dans chacun des deux membres, séparément, puis compare les deux résultats.`,
-      hint2: "Rappel : un nombre est solution d'une équation si, en remplaçant l'inconnue par ce nombre, l'égalité est vraie (les deux membres ont la même valeur).",
-      solution: `**Membre de gauche** : $${a} \\times ${this._h3a_p(test)} ${b > 0 ? '+' : '-'} ${Math.abs(b)} = ${L}$.\n**Membre de droite** : $${c === 1 ? '' : `${c} \\times `}${this._h3a_p(test)} ${d >= 0 ? '+' : '-'} ${Math.abs(d)} = ${R}$.\n**Conclusion** : ${L === R ? `les deux membres sont égaux : **oui**, $${test}$ est solution.` : `$${L} \\neq ${R}$ : **non**, $${test}$ n'est pas solution.`}`,
+      hint2: H2,
+      solution: `**Membre de gauche** : $${a} \\times ${p(test)} ${b > 0 ? '+' : '-'} ${Math.abs(b)} = ${L}$.\n**Membre de droite** : $${c === 1 ? '' : `${c} \\times `}${p(test)} ${d >= 0 ? '+' : '-'} ${Math.abs(d)} = ${R}$.\n**Conclusion** : ${L === R ? `les deux membres sont égaux : **oui**, $${test}$ est solution.` : `$${L} \\neq ${R}$ : **non**, $${test}$ n'est pas solution.`}`,
       _v: { k: '3N4.check', a, b, c, d, x: test }
     };
   },
@@ -15963,19 +16482,55 @@
   },
 
   _h3a_N4_sq1(t) {
-    const kind = this.randChoice(['pos', 'pos', 'zero', 'neg']);
-    const k = kind === 'pos' ? this.randChoice([4, 9, 16, 25, 36, 49, 64, 81, 100, 7, 13]) : kind === 'zero' ? 0 : -this.randInt(1, 30);
+    // Trois questions : combien de solutions ? l'autre solution ; laquelle de ces équations a autant de solutions que celle-ci ?
+    const title = 'Nombre de solutions de $x^2 = a$', forme = this.randChoice(['combien', 'combien', 'combien', 'autre', 'laquelle']);
+    const H2 = "Rappel : si $a > 0$, $x^2 = a$ a deux solutions $\\sqrt{a}$ et $-\\sqrt{a}$ ; si $a = 0$, une seule ($x = 0$) ; si $a < 0$, aucune, car un carré est toujours positif ou nul.";
+    const CARRES = [4, 9, 16, 25, 36, 49, 64, 81, 100, 7, 13, 121, 3, 20], fd = (x) => this.formatDecimal(x);
+    if (forme === 'autre') {
+      const r = this.randChoice([2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 0.5, 1.5, 2.5, 0.3]) * this.randChoice([1, -1]), k = Math.round(r * r * 100) / 100;
+      return {
+        title,
+        statement: `Le nombre $${fd(r)}$ est une solution de l'équation $x^2 = ${fd(k)}$.\n**Quelle est l'autre solution ?**`,
+        answer: `${-r}`.replace('.', ','),
+        hint1: `Cherche un autre nombre qui a le même carré que $${fd(r)}$.`,
+        hint2: 'Le produit de deux nombres de même signe est positif : pense aux nombres des deux signes.',
+        solution: `Deux nombres opposés ont le même carré : $${this._h3a_p(r)}^2 = ${fd(k)}$ et $${this._h3a_p(-r)}^2 = ${fd(k)}$.\n**Conclusion** : l'autre solution est $${fd(-r)}$.`,
+        fautes: [{ a: fd(r).replace('{,}', ','), m: 'C\'est la solution déjà donnée. On en cherche une autre, qui a le même carré.' }, { a: fd(k).replace('{,}', ','), m: 'C\'est le carré des solutions. On cherche un nombre dont le carré vaut cela.' }],
+        _v: { k: '3N4.sqb', forme }
+      };
+    }
+    if (forme === 'laquelle') {
+      const n = this.randChoice([0, 0, 1, 2, 2]), m = this.randInt(2, 9), e = this.randInt(2, 9), c = () => this.randChoice(CARRES);
+      const [c1, c2] = this.shuffle(CARRES), q = this.randInt(2, 6), u = this.randInt(2, 9);
+      const E = {
+        0: this.shuffle([[`x^2 = -${c()}`, 'Un carré n\'est jamais négatif, donc cette équation n\'a pas de solution.'], [`x^2 + ${m + e} = ${m}`, `En isolant $x^2$, on obtient $x^2 = -${e}$. Un carré n'est jamais négatif, donc il n'y a pas de solution.`]]),
+        1: this.shuffle([[this.randChoice(['x^2 = 0', `x^2 + ${m} = ${m}`, `x^2 - ${m} = -${m}`]), 'Cette équation revient à $x^2 = 0$. Seul $0$ a pour carré $0$, donc elle a une seule solution.'], [`${q}x = -${q * u}`, `Ici, $x$ n'est pas au carré. On divise par $${q}$, et on trouve une seule solution.`]]),
+        2: [[`x^2 = ${c1}`, `Comme $${c1}$ est positif, deux nombres opposés l'ont pour carré. Cette équation a deux solutions.`], [`x^2 - ${m} = ${c2}`, `En isolant $x^2$, on obtient $x^2 = ${c2 + m}$, un nombre positif. Cette équation a deux solutions.`]]
+      };
+      const [bon, donnee] = E[n], autres = this.shuffle([0, 1, 2].filter((i) => i !== n).map((i) => E[i])), faux = [autres[0][0], autres[1][0], this.randChoice([autres[0][1], autres[1][1]])];
+      return this._h3a_mcq({
+        title,
+        statement: `**Laquelle de ces équations a le même nombre de solutions que l'équation $${donnee[0]}$ ?**`,
+        hint1: 'Combien de solutions l\'équation de l\'énoncé a-t-elle ? Compte ensuite celles des équations proposées : isole $x^2$ s\'il le faut, puis regarde le nombre obtenu en face.',
+        hint2: H2,
+        solution: `**L'équation de l'énoncé.** ${donnee[1]}\n**Les équations proposées.**\n${[bon, ...faux].map(([x, y]) => `• $${x}$ : ${y[0].toLowerCase()}${y.slice(1)}`).join('\n')}\n**Conclusion** : c'est l'équation $${bon[0]}$.`,
+        fautes: faux.map(([x, y]) => ({ a: `$${x}$`, m: y })),
+        _v: { k: '3N4.sqb', forme, n }
+      }, `$${bon[0]}$`, faux.map(([x]) => `$${x}$`));
+    }
+    const kind = this.randChoice(['pos', 'zero', 'neg']);
+    const k = kind === 'pos' ? this.randChoice(CARRES) : kind === 'zero' ? 0 : -this.randInt(1, 30);
     const n = kind === 'pos' ? 2 : kind === 'zero' ? 1 : 0;
-    const r = Math.sqrt(Math.abs(k));
+    const r = Math.sqrt(Math.abs(k)), m = Math.random() < (kind === 'zero' ? 0.1 : 0.5) ? 0 : this.randInt(-12, 12, [0, -k]);
     return {
-      title: "Nombre de solutions de $x^2 = a$",
-      statement: `Combien de solutions l'équation $x^2 = ${k}$ admet-elle ?`,
+      title,
+      statement: `Combien de solutions l'équation $${m ? `x^2 ${m > 0 ? '+' : '-'} ${Math.abs(m)} = ${k + m}` : Math.random() < 0.7 ? `x^2 = ${k}` : `${k} = x^2`}$ admet-elle ?`,
       answer: `${n}`,
-      hint1: "Regarde le signe du nombre situé à droite du signe « = » : un carré peut-il être négatif ?",
-      hint2: "Rappel : si $a > 0$, $x^2 = a$ a deux solutions $\\sqrt{a}$ et $-\\sqrt{a}$ ; si $a = 0$, une seule ($x = 0$) ; si $a < 0$, aucune, car un carré est toujours positif ou nul.",
-      solution: kind === 'pos' ? `$${k} > 0$, donc l'équation a deux solutions : $${Number.isInteger(r) ? r : `\\sqrt{${k}}`}$ et $${Number.isInteger(r) ? -r : `-\\sqrt{${k}}`}$.\n**Conclusion** : 2 solutions.`
+      hint1: `${m ? 'Isole d\'abord $x^2$, puis regarde' : 'Regarde'} le signe du nombre auquel $x^2$ doit être égal : un carré peut-il être négatif ?`,
+      hint2: H2,
+      solution: (m ? `On isole $x^2$ : $x^2 = ${k + m} ${m > 0 ? '-' : '+'} ${Math.abs(m)} = ${k}$.\n` : '') + (kind === 'pos' ? `$${k} > 0$, donc l'équation a deux solutions : $${Number.isInteger(r) ? r : `\\sqrt{${k}}`}$ et $${Number.isInteger(r) ? -r : `-\\sqrt{${k}}`}$.\n**Conclusion** : 2 solutions.`
         : kind === 'zero' ? `$x^2 = 0$ seulement pour $x = 0$.\n**Conclusion** : 1 solution.`
-          : `Un carré est toujours positif ou nul, il ne peut pas être égal à $${k}$.\n**Conclusion** : 0 solution.`,
+          : `Un carré est toujours positif ou nul, il ne peut pas être égal à $${k}$.\n**Conclusion** : 0 solution.`),
       _v: { k: '3N4.sq1', k2: k }
     };
   },
@@ -16121,17 +16676,20 @@
   },
 
   _h3a_N4_geo4(t) {
-    const C = this.randChoice([[2, 1], [2, 2], [2, 4], [3, 1], [3, 3], [3, 9], [4, 2], [4, 4], [4, 8], [5, 5], [6, 4], [6, 9], [6, 12]]);
-    const [b, x0] = C;
-    const a = 2 * b + (b * b) / x0;
+    // (x + p)(x + q) = (x + b)² ⇔ (p + q − 2b)x = b² − pq ; q est calculé pour que la solution soit un entier strictement positif
+    let x0, b, p, q;
+    do { x0 = this.randInt(1, 12); b = this.randInt(2, 9); p = Math.random() < 0.4 ? 0 : this.randInt(1, 6); q = (x0 + b) ** 2 / (x0 + p) - x0; } while (p >= b || !Number.isInteger(q) || q > 30);
+    const [R, C, u] = this.randChoice([['Un rectangle', 'Un carré', 'cm', 99], ['Un potager rectangulaire', 'Un potager carré', 'm', 25], ['Une affiche rectangulaire', 'Une affiche carrée', 'dm', 14], ['Une terrasse rectangulaire', 'Une terrasse carrée', 'm', 18]].filter((o) => o[3] > 90 || x0 + q <= o[3] && x0 + p >= 3)); // objets réels : ni trop longs, ni trop étroits
+    const P = p ? `(x + ${p})` : 'x', s = p + q, k = s - 2 * b, r = b * b - p * q, gauche = p ? `x^2 + ${s}x + ${p * q}` : `x^2 + ${q}x`, F = (n, d) => this.fracAnswer(n, d);
     return {
       title: 'Défi : deux figures de même aire',
-      statement: `Un rectangle a pour dimensions $x$ cm et $(x + ${a})$ cm. Un carré a pour côté $(x + ${b})$ cm, avec $x > 0$.\n**Pour quelle valeur de $x$ (en cm) le rectangle et le carré ont-ils la même aire ?**`,
+      statement: `${R} a pour dimensions $${P}$ ${u} et $(x + ${q})$ ${u}. ${C} a pour côté $(x + ${b})$ ${u}, avec $x > 0$.\n**Pour quelle valeur de $x$ (en ${u}) ces deux figures ont-elles la même aire ?**`,
       answer: `${x0}`,
       hint1: 'Écris l\'aire de chaque figure en fonction de $x$, pose l\'égalité, développe : les $x^2$ se simplifient.',
       hint2: "Rappel : aire d'un rectangle $= L \\times \\ell$ ; aire d'un carré $= c^2$ ; $(x + b)^2 = (x + b)(x + b)$, à développer par double distributivité.",
-      solution: `$$x(x + ${a}) = (x + ${b})^2 \\iff x^2 + ${a}x = x^2 + ${2 * b}x + ${b * b} \\iff ${a - 2 * b === 1 ? '' : a - 2 * b}x = ${b * b}${a - 2 * b === 1 ? '' : ` \\iff x = ${x0}`}$$\n**Vérification** : $${x0} \\times ${x0 + a} = ${x0 * (x0 + a)}$ et $${x0 + b}^2 = ${(x0 + b) * (x0 + b)}$.\n**Conclusion** : $x = ${x0}$ cm.`,
-      _v: { k: '3N4.geo', a, b }
+      solution: `Les aires sont égales quand $${p ? P : 'x'}(x + ${q}) = (x + ${b})^2$.\n**On développe** : $${gauche} = x^2 + ${2 * b}x + ${b * b}$.\n**On enlève $x^2$ aux deux membres** : $${s}x${p ? ` + ${p * q}` : ''} = ${2 * b}x + ${b * b}$, donc $${k === 1 ? '' : k}x = ${r}$${k === 1 ? '' : ` et $x = ${x0}$`}.\n**Vérification** : $${x0 + p} \\times ${x0 + q} = ${(x0 + p) * (x0 + q)}$ et $${x0 + b}^2 = ${(x0 + b) * (x0 + b)}$.\n**Conclusion** : $x = ${x0}$ ${u}.`,
+      fautes: this._h3b_fautes(`${x0}`, [[F(r, s), `As-tu développé $(x + ${b})^2$ en entier ? Écris $(x + ${b})(x + ${b})$, puis utilise la double distributivité.`], [`${x0 + b}`, 'C\'est le côté du carré. On demande la valeur de $x$.'], [`${x0 + p}`, 'C\'est une dimension du rectangle. On demande la valeur de $x$.'], [`${x0 + q}`, 'C\'est une dimension du rectangle. On demande la valeur de $x$.'], [`${r}`, `Il reste une étape : combien de fois $x$ y a-t-il encore dans ton équation ?`], ...(p ? [[F(b * b, k), 'As-tu oublié un produit en développant l\'aire du rectangle ? La double distributivité en donne quatre.']] : [])]),
+      _v: { k: '3N4.geo', p, q, b }
     };
   },
 
@@ -17087,18 +17645,46 @@
   },
 
   _h3a_Org3_point1(t) {
+    // Trois questions : ce point est-il sur la droite ? lequel de ces points y est ? quelle fonction a une droite qui passe par ce point ?
+    const title = 'Un point appartient-il à une droite ?', forme = this.randChoice(['oui', 'lequel', 'fonction']);
+    const H2 = "Rappel : le point $M(x ; y)$ appartient à la droite représentative de $f$ si et seulement si $y = f(x)$.";
+    const detail = (a, b, x) => { const u = this._h3a_m(a, this._h3a_p(x)), s = `${u}${b === 0 ? '' : ` ${b > 0 ? '+' : '-'} ${Math.abs(b)}`}`, v = a * x + b; return s === String(v) ? s : `${s} = ${v}`; };
+    if (forme !== 'oui') {
+      const lequel = forme === 'lequel';
+      let a, b, x, y, faux, essais = 0;
+      do {
+        a = this.randInt(-5, 5, [0]); b = this.randInt(-9, 9, [0]); x = this.randInt(-6, 6, [0]); y = a * x + b;
+        const x2 = this.randInt(-5, 5, [0, x]), x3 = this.randInt(-5, 5, [0, x]), a2 = this.randInt(-3, 3, [0, a]), jumeau = ([u, v]) => (lequel ? [v, u] : [u, -v]);
+        const autres = this.shuffle(lequel ? [[a, b], [x2, a * x2 - b], [x3, a + x3 + b]] : [[x, y], [y, x], [a2, x - a2 * y]]);
+        // coordonnées échangées, ou signe de b changé : pour le bon choix et pour un choix faux, sinon la paire ferait deviner la réponse
+        faux = this.randInt(0, 1) ? [jumeau(lequel ? [x, y] : [a, b]), autres[0], jumeau(autres[0])] : autres;
+      } while ((!y || Math.abs(y) > 20 || new Set([lequel ? [x, y] : [a, b], ...faux].map(String)).size < 4
+        || faux.some(([u, v]) => Math.abs(u) > 25 || Math.abs(v) > 25 || (lequel ? a * u + b === v : !u || !v || u * x + v === y))) && ++essais < 5000);
+      faux = this.shuffle(faux);
+      const ecrit = ([u, v]) => (lequel ? `$(${u} ; ${v})$` : `$f(x) = ${this.formatPoly([u, v])}$`), bon = ecrit(lequel ? [x, y] : [a, b]);
+      return this._h3a_mcq({
+        title,
+        statement: lequel ? `Soit $f(x) = ${this.formatPoly([a, b])}$. **Lequel de ces points appartient à la droite représentative de $f$ ?**`
+          : `La droite représentative d'une fonction affine $f$ passe par le point $P(${x} ; ${y})$. **Laquelle de ces expressions peut être celle de $f$ ?**`,
+        hint1: lequel ? 'Pour chaque point, calcule l\'image de son abscisse par $f$ et compare-la à son ordonnée.' : 'Avec chaque expression, calcule l\'image de l\'abscisse de $P$ et compare-la à l\'ordonnée de $P$.',
+        hint2: H2,
+        solution: lequel ? `Pour l'abscisse $${x}$, on calcule $f(${x}) = ${detail(a, b, x)}$ : c'est l'ordonnée du point $(${x} ; ${y})$.\nPour les autres points, l'image de l'abscisse n'est pas l'ordonnée :\n${faux.map(([u, v]) => `• $(${u} ; ${v})$ : $f(${u}) = ${a * u + b}$, et $${a * u + b} \\neq ${v}$.`).join('\n')}\n**Conclusion** : c'est le point $(${x} ; ${y})$.`
+          : `On cherche l'expression pour laquelle l'image de $${x}$ est $${y}$.\nAvec ${bon}, on trouve $f(${x}) = ${detail(a, b, x)}$ : la droite passe par $P$.\nAvec les autres expressions, l'image de $${x}$ n'est pas $${y}$ :\n${faux.map(([u, v]) => `• ${ecrit([u, v])} donne $f(${x}) = ${u * x + v}$.`).join('\n')}`,
+        fautes: faux.map((w) => ({ a: ecrit(w), m: lequel ? `L'image de $${w[0]}$ par $f$ est $${a * w[0] + b}$. Est-ce l'ordonnée de ce point ?` : `Avec cette expression, l'image de $${x}$ est $${w[0] * x + w[1]}$. Est-ce l'ordonnée de $P$ ?` })),
+        _v: { k: '3Org3.pointb', forme }
+      }, bon, faux.map(ecrit));
+    }
     const a = this.randInt(-5, 5, [0]), b = this.randInt(-9, 9);
     const x = this.randInt(-6, 6, [0]);
-    const y = Math.random() < 0.5 ? a * x + b : a * x + b + this.randChoice([1, -1, 2]);
-    const v = a * x + b;
+    const v = a * x + b, y = Math.random() < 0.5 ? v : v + this.randChoice([1, -1, 2]);
     return {
-      title: 'Un point appartient-il à une droite ?',
+      title,
       statement: `Soit $f(x) = ${this.formatPoly([a, b])}$. Le point $A(${x} ; ${y})$ appartient-il à la droite représentative de $f$ ? Répondre par oui ou non.`,
       answer: v === y ? 'oui' : 'non',
       placeholder: 'oui ou non',
       hint1: `Calcule l'image de l'abscisse de $A$ par $f$ et compare-la à l'ordonnée de $A$.`,
-      hint2: "Rappel : le point $M(x ; y)$ appartient à la droite représentative de $f$ si et seulement si $y = f(x)$.",
-      solution: `$f(${x}) = ${this._h3a_m(a, this._h3a_p(x))}${b === 0 ? '' : ` ${b > 0 ? '+' : '-'} ${Math.abs(b)}`} = ${v}$.\n${v === y ? `On trouve l'ordonnée de $A$.` : `$${v} \\neq ${y}$.`}\n**Conclusion** : ${v === y ? '**oui**, $A$ appartient à la droite' : '**non**, $A$ n\'appartient pas à la droite'}.`,
+      hint2: H2,
+      solution: `$f(${x}) = ${detail(a, b, x)}$.\n${v === y ? `On trouve l'ordonnée de $A$.` : `$${v} \\neq ${y}$.`}\n**Conclusion** : ${v === y ? '**oui**, $A$ appartient à la droite' : '**non**, $A$ n\'appartient pas à la droite'}.`,
       _v: { k: '3Org3.point', a, b, x, y }
     };
   },
@@ -17719,18 +18305,26 @@
   },
 
   _h3a_Org4_atleast4(t) {
-    if (Math.random() < 0.5) {
-      const n = this.randInt(2, 6), [voulu, autre] = this.randChoice([['pile', 'face'], ['face', 'pile']]);
-      const N = Math.pow(2, n) - 1, D = Math.pow(2, n);
+    if (Math.random() < 0.6) {
+      // [phrase, issues par essai, issues qui ratent, ce qu'on veut, son contraire à chaque essai, nom d'un essai, issues ratées écrites]
+      const pion = this.randInt(3, 6), gagne = this.randInt(1, pion - 2), pl = gagne > 1 ? 's' : '';
+      const [phrase, D1, E1, voulu, aucun, essai] = this.randChoice([
+        () => { const [v, a] = this.randChoice([['pile', 'face'], ['face', 'pile']]); return [(n) => `On lance ${n} fois de suite une pièce équilibrée.`, 2, 1, `d'obtenir au moins une fois « ${v} »`, `obtenir ${a} à chaque lancer`, 'lancer']; },
+        () => { const [v, a, e] = this.randChoice([['un 6', 'un nombre différent de 6', 5], ['un 1', 'un nombre différent de 1', 5], ['un multiple de 3', 'un nombre qui n\'est pas un multiple de 3', 4], ['un nombre pair', 'un nombre impair', 3], ['un nombre inférieur ou égal à 4', 'un 5 ou un 6', 2]]); return [(n) => `On lance ${n} fois de suite un dé équilibré à 6 faces.`, 6, e, `d'obtenir au moins une fois ${v}`, `obtenir ${a} à chaque lancer`, 'lancer']; },
+        () => [(n) => `Une roue est partagée en ${pion} secteurs de même taille, dont ${gagne} gagnant${pl}. On la fait tourner ${n} fois de suite.`, pion, pion - gagne, 'de gagner au moins une fois', 'perdre à chaque tour', 'tour'],
+        () => [(n) => `Un sac contient ${pion} jetons, dont ${gagne} doré${pl}. On tire un jeton, puis on le remet dans le sac. On fait cela ${n} fois.`, pion, pion - gagne, 'de tirer au moins une fois un jeton doré', 'ne jamais tirer de jeton doré', 'tirage']
+      ])();
+      const n = D1 === 2 ? this.randInt(2, 6) : D1 > 4 ? 2 : this.randInt(2, 3), A = E1 ** n, D = D1 ** n, N = D - A, G1 = D1 - E1, fois = (x) => Array(n).fill(x).join(' \\times ');
       return {
         title: 'Défi : « au moins une fois »',
-        statement: `On lance ${n} fois de suite une pièce équilibrée.\n**Quelle est la probabilité d'obtenir au moins une fois « ${voulu} » ?** (fraction irréductible)`,
+        statement: `${phrase(n)}\n**Quelle est la probabilité ${voulu} ?** (fraction irréductible)`,
         answer: this.fracAnswer(N, D),
         placeholder: 'Ex : 3/4',
-        hint1: `Plutôt que de lister tous les cas favorables, pense à l'événement contraire de « au moins une fois ${voulu} ».`,
-        hint2: `Il y a $${Array(n).fill('2').join(' \\times ')}$ suites de ${n} résultats équiprobables : combien d'entre elles ne contiennent aucun « ${voulu} » ?`,
-        solution: `Chaque lancer a 2 résultats possibles : il y a $${Array(n).fill('2').join(' \\times ')} = ${D}$ suites équiprobables.\nLe contraire de « au moins un ${voulu} » est « aucun ${voulu} » : une seule suite convient (« ${autre} » à chacun des ${n} lancers), donc $P(\\text{aucun ${voulu}}) = \\dfrac{1}{${D}}$.\n$$P(\\text{au moins un ${voulu}}) = 1 - \\dfrac{1}{${D}} = \\dfrac{${N}}{${D}}$$\n**Conclusion** : $P = \\dfrac{${N}}{${D}}$.`,
-        _v: { k: '3Org4.atleast', p: [1, 2], n }
+        hint1: 'Plutôt que de lister tous les cas favorables, pense à l\'événement contraire de « au moins une fois ».',
+        hint2: `Il y a $${fois(D1)}$ suites de ${n} résultats équiprobables. Combien d'entre elles ne conviennent pas ?`,
+        solution: `Chaque ${essai} a ${D1} issues équiprobables : il y a $${fois(D1)} = ${D}$ suites de résultats équiprobables.\nLe contraire de l'événement est « ${aucun.replace(/,$/, '')} » : $${fois(E1)} = ${A}$ suite${A > 1 ? 's conviennent' : ' convient'}.\n$$P = 1 - \\dfrac{${A}}{${D}} = \\dfrac{${N}}{${D}}${this.gcd(N, D) > 1 ? ` = ${this._h3a_fr(N, D)}` : ''}$$\n**Conclusion** : $P = ${this._h3a_fr(N, D)}$.`,
+        fautes: this._h3b_fautes(this.fracAnswer(N, D), [[this.fracAnswer(A, D), `C'est la probabilité de l'événement contraire : « ${aucun.replace(/,$/, '')} ».`], [this.fracAnswer(G1, D1), `C'est la probabilité pour un seul ${essai}. Avec plusieurs, a-t-on plus ou moins de chances de réussir au moins une fois ?`], [this.fracAnswer(G1 ** n, D), `C'est la probabilité de réussir à **chaque** ${essai}. « Au moins une fois », c'est une fois ou plus.`], [this.fracAnswer(n * G1 * E1 ** (n - 1), D), 'C\'est la probabilité de réussir **une seule** fois. « Au moins une fois », c\'est une fois ou plus.'], [this.fracAnswer(n * G1, D1), `As-tu additionné les probabilités de chaque ${essai} ? Les suites où l'on réussit plusieurs fois sont alors comptées plusieurs fois.`]]),
+        _v: { k: '3Org4.atleast', p: [E1, D1], n }
       };
     }
     const r = this.randInt(1, 5), v = this.randInt(2, 7);
@@ -17770,20 +18364,29 @@
   },
 
   _h3a_Org4_game4(t) {
-    const k = this.randInt(5, 11);
-    const op = this.randChoice(['sum', 'prod']);
-    const kk = op === 'sum' ? k : this.randChoice([6, 8, 10, 12, 15, 18, 20]);
-    let fav = 0;
-    for (let i = 1; i <= 6; i++) for (let j = 1; j <= 6; j++) if ((op === 'sum' ? i + j : i * j) >= kk) fav++;
+    const OPS = { sum: ['la somme', 'e', 'des sommes', (i, j) => i + j], prod: ['le produit', '', 'des produits', (i, j) => i * j], diff: ['l\'écart', '', 'des écarts', (i, j) => Math.abs(i - j)] };
+    const [op, cmp, kk] = this.randChoice([
+      () => ['sum', 'ge', this.randInt(5, 11)], () => ['sum', 'le', this.randInt(3, 9)], () => ['prod', 'ge', this.randChoice([6, 8, 10, 12, 15, 18, 20])], () => ['prod', 'le', this.randChoice([4, 5, 6, 8, 9, 10, 12, 15])],
+      () => ['diff', 'ge', this.randInt(1, 4)], () => ['diff', 'le', this.randInt(1, 4)], () => ['sum', 'mul', this.randChoice([4, 5])], () => ['prod', 'mul', this.randChoice([2, 3, 4, 5, 6])], () => ['diff', 'eq', this.randInt(1, 4)]
+    ])();
+    const [le, e, des, f] = OPS[op], test = { ge: (x) => x >= kk, le: (x) => x <= kk, mul: (x) => x % kk === 0, eq: (x) => x === kk }[cmp];
+    const dit = { ge: `supérieur${e} ou égal${e} à ${kk}`, le: `inférieur${e} ou égal${e} à ${kk}`, mul: `un multiple de ${kk}`, eq: `égal${e} à ${kk}` }[cmp];
+    let fav = 0, bord = 0, demi = 0; const L = [];
+    for (let i = 1; i <= 6; i++) { let l = 0; for (let j = 1; j <= 6; j++) { const x = f(i, j); if (test(x)) { fav++; l++; if (i <= j) demi++; } if (x === kk) bord++; } L.push(l); }
+    const X = (n, d) => this.fracAnswer(n, d), RECOMPTE = 'Une erreur s\'est peut-être glissée dans le comptage. Remplis tout le tableau, puis recompte les cases gagnantes ligne par ligne.';
     return {
       title: 'Défi : probabilité de gagner à un jeu de dés',
-      statement: `Un jeu consiste à lancer deux dés équilibrés à 6 faces. On gagne si le ${op === 'sum' ? 'la somme' : 'produit'} des deux faces est supérieur${op === 'sum' ? 'e' : ''} ou égal${op === 'sum' ? 'e' : ''} à ${kk}.\n**Quelle est la probabilité de gagner ?** (fraction irréductible)`.replace('le la somme', 'la somme'),
-      answer: this.fracAnswer(fav, 36),
+      statement: `Un jeu consiste à lancer deux dés équilibrés à 6 faces. On gagne si ${le} des deux nombres obtenus est ${dit}.${op === 'diff' ? ' *(L\'écart est la différence entre le plus grand et le plus petit ; il vaut 0 si les deux nombres sont égaux.)*' : ''}\n**Quelle est la probabilité de gagner ?** (fraction irréductible)`,
+      answer: X(fav, 36),
       placeholder: 'Ex : 5/12',
-      hint1: `Dresse le tableau à double entrée des ${op === 'sum' ? 'sommes' : 'produits'} des deux dés, puis compte les cases qui valent au moins ${kk}.`,
+      hint1: `Dresse le tableau à double entrée ${des} des deux dés, puis compte les cases gagnantes.`,
       hint2: "Rappel : avec deux dés, il y a $6 \\times 6$ issues équiprobables ; $P = \\dfrac{\\text{issues favorables}}{\\text{issues possibles}}$.",
-      solution: `Dans le tableau des ${op === 'sum' ? 'sommes' : 'produits'}, ${fav} cases sur 36 valent au moins ${kk}.\n$$P(\\text{gagner}) = \\dfrac{${fav}}{36}${this.gcd(fav, 36) > 1 ? ` = ${this._h3a_fr(fav, 36)}` : ''}$$\n**Conclusion** : $P = ${this._h3a_fr(fav, 36)}$${fav * 2 === 36 ? ' : le jeu est équitable (une chance sur deux).' : fav * 2 > 36 ? ' : on a plus de chances de gagner que de perdre.' : ' : on a moins de chances de gagner que de perdre.'}`,
-      _v: { k: '3Org4.game', op, kk }
+      solution: `On dresse le tableau ${des} : 6 lignes et 6 colonnes, soit 36 cases équiprobables. On compte les cases gagnantes ligne par ligne, quand le premier dé donne 1, 2, 3, 4, 5, puis 6 : $${L.join(' + ')} = ${fav}$.\n$$P(\\text{gagner}) = \\dfrac{${fav}}{36}${this.gcd(fav, 36) > 1 ? ` = ${this._h3a_fr(fav, 36)}` : ''}$$\n**Conclusion** : $P = ${this._h3a_fr(fav, 36)}$${fav * 2 === 36 ? ' : on a une chance sur deux de gagner.' : fav * 2 > 36 ? ' : on a plus de chances de gagner que de perdre.' : ' : on a moins de chances de gagner que de perdre.'}`,
+      fautes: this._h3b_fautes(X(fav, 36), [
+        ...(cmp === 'ge' || cmp === 'le' ? [[X(fav - bord, 36), `« Ou égal » : on gagne aussi avec exactement $${kk}$. Recompte les cases favorables.`]] : []),
+        [X(36 - fav, 36), 'C\'est la probabilité de perdre. Relis la condition pour gagner.'], [X(demi, 36), 'Tu as peut-être compté une seule fois « $1$ et $2$ » et « $2$ et $1$ ». Chaque dé a sa place : ce sont deux cases différentes.'], [X(demi, 21), 'Tu as peut-être compté une seule fois « $1$ et $2$ » et « $2$ et $1$ ». Chaque dé a sa place : ce sont deux cases différentes.'],
+        [X(fav, 12), 'Tu as peut-être ajouté le nombre de lignes et le nombre de colonnes. Pour compter toutes les cases du tableau, il faut les multiplier.'], [X(fav + 1, 36), RECOMPTE], [X(fav - 1, 36), RECOMPTE]]),
+      _v: { k: '3Org4.game', op, cmp, kk }
     };
   },
 
@@ -19370,30 +19973,30 @@
       const subType = this.randChoice(['carre_x', 'carre_ax', 'carre_inv']);
 
       if (subType === 'carre_x') {
-        const b = this.randInt(2, 16);
-        const b2 = b * b;
-        const correctStr = `$(x - ${b})(x + ${b})$`;
+        const b = this.randInt(2, 16), x = this.randChoice(['x', 'x', 'x', 'y', 't', 'a']);
+        const b2 = b * b, envers = Math.random() < 0.3;
+        const correctStr = `$(${x} - ${b})(${x} + ${b})$`;
         return {
           chapterId: 'N2bis',
           tier: 2,
           title: "Identité remarquable : différence de deux carrés $x^2 - b^2$",
-          statement: `Factoriser complètement l'expression :\n$$E = x^2 - ${b2}$$`,
+          statement: `Factoriser complètement l'expression :\n$$E = ${envers ? `-${b2} + ${x}^2` : `${x}^2 - ${b2}`}$$`,
           type: 'mcq',
           options: [
             correctStr,
-            `$(x - ${b})^2$`,
-            `$(x + ${b})^2$`,
-            `$(x - ${b2})(x + ${b2})$`
+            `$(${x} - ${b})^2$`,
+            `$(${x} + ${b})^2$`,
+            `$(${x} - ${b2})(${x} + ${b2})$`
           ],
           correctIndex: 0,
           explanations: [
-            `Parfait ! $x^2 - ${b2} = x^2 - ${b}^2 = (x - ${b})(x + ${b})$.`,
-            `Attention, $(x-${b})^2 = x^2 - ${2*b}x + ${b2}$, il y aurait un double produit !`,
-            `Attention, $(x+${b})^2 = x^2 + ${2*b}x + ${b2}$.`,
+            `Parfait ! $${x}^2 - ${b2} = ${x}^2 - ${b}^2 = (${x} - ${b})(${x} + ${b})$.`,
+            `Attention, $(${x}-${b})^2 = ${x}^2 - ${2*b}${x} + ${b2}$, il y aurait un double produit !`,
+            `Attention, $(${x}+${b})^2 = ${x}^2 + ${2*b}${x} + ${b2}$.`,
             `Il faut prendre la racine carrée de $${b2}$, qui est $${b}$.`
           ],
-          hint1: `Reconnais la formule $a^2 - b^2 = (a - b)(a + b)$ avec $a = x$. Que vaut $b$ sachant que $b^2 = ${b2}$ ?`,
-          solution: `$$E = x^2 - ${b}^2 = (x - ${b})(x + ${b})$$`
+          hint1: envers ? `Écris d'abord le terme positif : $E = ${x}^2 - ${b2}$. Ce sont deux carrés que l'on soustrait : quel nombre a pour carré $${b2}$ ?` : `Ce sont deux carrés que l'on soustrait. Le premier est le carré de $${x}$ : quel nombre a pour carré $${b2}$ ?`,
+          solution: `$$E = ${x}^2 - ${b}^2 = (${x} - ${b})(${x} + ${b})$$`
         };
       } else if (subType === 'carre_ax') {
         const a = this.randInt(2, 9);
@@ -19720,20 +20323,38 @@
           solution: `On simplifie ${m} facteurs $10$, il en reste $${n} - ${m} = ${diff}$ :\n$$Q = 10^{${n} - ${m}} = 10^{${diff}}$$`
         };
       } else if (subType === 'pow_pow_10') {
-        const n = this.randInt(2, 6);
-        const m = this.randInt(2, 4, n === 2 ? [2] : []); // (2 ; 2) écarté : 2 + 2 = 2 × 2, ajouter les exposants tomberait juste
-        const prod = n * m;
-        return {
-          chapterId: 'N3',
-          tier: 1,
-          title: "Puissance d'une puissance de 10",
+        let n, m; do { n = this.randInt(2, 12); m = this.randInt(2, 6); } while (n * m > 40 || n === 2 && m === 2); // (2 ; 2) écarté : 2 + 2 = 2 × 2, ajouter les exposants tomberait juste
+        const prod = n * m, sorte = this.randChoice(['direct', 'direct', 'trou', 'figure']), base = { chapterId: 'N3', tier: 1, title: "Puissance d'une puissance de 10", type: 'exact' };
+        const AJOUT = 'Tu as ajouté les deux exposants. Écris le produit en entier, puis compte tous les facteurs $10$.', groupes = `${m} groupes de ${n}`;
+        const E10 = (l, bon, dix) => { const vus = [bon]; return l.filter(([x]) => Number.isInteger(x) && x > 0 && x < 1e6 && !vus.includes(x) && vus.push(x)).map(([x, msg]) => ({ a: dix ? `10^${x}` : String(x), m: msg })); };
+        if (sorte === 'trou') {
+          const dehors = Math.random() < 0.5, bon = dehors ? m : n;
+          return Object.assign(base, {
+            statement: `Dans cette égalité, un exposant est remplacé par la lettre $n$ :\n$$${dehors ? `(10^{${n}})^{n}` : `(10^{n})^{${m}}`} = 10^{${prod}}$$\n**Quel nombre entier faut-il mettre à la place de $n$ ?**`,
+            answer: String(bon), placeholder: 'Un nombre entier',
+            hint1: dehors ? `$10^{${prod}}$ est un produit de ${prod} facteurs $10$. Combien de groupes de ${n} facteurs peut-on faire ?` : `$10^{${prod}}$ est un produit de ${prod} facteurs $10$. On les partage en ${m} groupes égaux : combien y en a-t-il dans chaque groupe ?`,
+            solution: `$10^{${prod}}$ compte ${prod} facteurs $10$.\n${dehors ? `Chaque groupe $10^{${n}}$ en compte ${n} : il faut $${prod} \\div ${n} = ${m}$ groupes.` : `On les partage en ${m} groupes égaux : chaque groupe en compte $${prod} \\div ${m} = ${n}$.`}\nDonc $n = ${bon}$. On vérifie : $${n} \\times ${m} = ${prod}$.`,
+            fautes: E10([[prod - (dehors ? n : m), `Tu as soustrait les exposants. Écris le produit avec des groupes de facteurs : combien de facteurs cela fait-il en tout ?`], [prod, 'Tu as recopié l\'exposant du résultat. Il compte tous les facteurs : comment sont-ils groupés ?'], [prod * (dehors ? n : m), 'Tu as multiplié les deux exposants visibles. Or celui du résultat compte déjà tous les facteurs : il faut les partager en groupes.']], bon)
+          });
+        }
+        if (sorte === 'figure') {
+          const cube = Math.random() < 0.5, e = cube ? 3 : 2, c = this.randInt(cube ? 2 : 3, 9), [nom, grandeur, unite] = cube ? ['Un cube a des arêtes', 'son volume', 'm³'] : ['Un carré a des côtés', 'son aire', 'm²'];
+          return Object.assign(base, {
+            statement: `${nom} de $10^{${c}}$ m.\n**${cube ? 'Quel' : 'Quelle'} est ${grandeur}, en ${unite} ?** *(Écrire une seule puissance de 10.)*`,
+            answer: `10^${c * e}`, placeholder: 'Ex: 10^6',
+            hint1: cube ? `Le volume est $(10^{${c}})^{3}$ : écris ce produit en entier, puis compte les facteurs $10$.` : `L'aire est $(10^{${c}})^{2}$ : écris ce produit en entier, puis compte les facteurs $10$.`,
+            solution: `$$${`(10^{${c}})^{${e}}`} = ${Array(e).fill(`10^{${c}}`).join(' \\times ')} = 10^{${c * e}}$$\nIl y a $${c} \\times ${e} = ${c * e}$ facteurs $10$ : ${cube ? 'le volume' : 'l\'aire'} est de $10^{${c * e}}$ ${unite}.`,
+            fautes: E10([[c + e, AJOUT], [c, `C'est la longueur ${cube ? 'd\'une arête' : 'd\'un côté'}. On demande ${cube ? 'le volume' : 'l\'aire'}.`], [cube ? 2 * c : 3 * c, cube ? 'C\'est l\'aire d\'une face. On demande le volume du cube.' : 'Tu as calculé comme pour un cube. Un carré n\'a que deux dimensions.'], [c ** e, `L'exposant n'est pas $${c}^${e}$. Compte plutôt les facteurs $10$ : ${e} groupes de ${c}.`]], c * e, true)
+          });
+        }
+        return Object.assign(base, {
           statement: `Écrire sous la forme d'une seule puissance de 10 :\n$$P = (10^{${n}})^{${m}}$$`,
-          type: 'exact',
           answer: `10^${prod}`,
           placeholder: "Ex: 10^6",
           hint1: `$(10^{${n}})^{${m}}$ est le produit de ${m} puissances égales à $10^{${n}}$ : compte le nombre total de facteurs $10$.`,
-          solution: `$$P = ${Array(m).fill(`10^{${n}}`).join(' \\times ')} = 10^{${prod}}$$\nIl y a $${n} \\times ${m} = ${prod}$ facteurs $10$.`
-        };
+          solution: `$$P = ${Array(m).fill(`10^{${n}}`).join(' \\times ')} = 10^{${prod}}$$\nIl y a $${n} \\times ${m} = ${prod}$ facteurs $10$.`,
+          fautes: E10([[n + m, AJOUT], [n ** m, `Tu as calculé $${n}^{${m}}$ pour trouver l'exposant. Compte plutôt les facteurs $10$ : ${groupes}.`], [n, `C'est un seul facteur du produit. Combien de fois $10^{${n}}$ est-il écrit ?`]], prod, true)
+        });
       } else if (subType === 'small_base') {
         const [a, n] = this.randChoice([[2, 4], [2, 5], [2, 6], [3, 3], [3, 4], [5, 3], [7, 2], [9, 2], [-1, 5], [-1, 8], [-2, 2], [-2, 3], [-2, 4], [-2, 5], [-2, 6], [-3, 2], [-3, 3], [-3, 4], [-4, 2], [-4, 3], [-5, 2], [-5, 3], [-6, 2], [-7, 2], [-9, 2]]);
         const base = a < 0 ? `(${a})` : `${a}`;
@@ -20821,33 +21442,57 @@
           solution: `$$${a}x + ${b} = ${y} \\iff ${a}x = ${y} - ${b} = ${y - b} \\iff x = \\frac{${y - b}}{${a}} = ${ans}$$`
         };
       } else {
-        const a = this.randChoice([-5, -4, -3, -2, -1, 1, 2, 3, 4, 5, -0.5, 0.5, -1.5, 1.5, -2.5, 2.5, -0.2, 0.2]);
-        const b = this.randInt(-9, 9);
-        const ax = `${a === 1 ? '' : a === -1 ? '-' : this.formatDecimal(a)}x`;
+        // Quatre questions : lire le sens sur l'expression, dans une situation, comparer deux images, choisir la fonction. Le sens peut être croissant, décroissant ou constant.
+        const signe = this.randChoice([1, 1, -1, -1, 0]), forme = this.randChoice(['lire', 'lire', 'lire', 'situation', 'situation', 'comparer', 'laquelle']);
+        const pente = (s) => s * this.randChoice([1, 2, 3, 4, 5, 0.5, 1.5, 2.5, 0.2]);
         // écriture « ax + b » ou « b + ax » (le coefficient directeur n'est pas toujours en tête)
-        const expr = b === 0 ? ax : this.randInt(0, 2) ? `${ax} ${b > 0 ? '+' : '-'} ${Math.abs(b)}` : `${b} ${a > 0 ? '+' : '-'} ${(a === 1 || a === -1) ? '' : this.formatDecimal(Math.abs(a))}x`;
-        const isCroissante = a > 0;
-        const correct = isCroissante ? "Strictement croissante (la droite monte)" : "Strictement décroissante (la droite descend)";
-        const wrong = isCroissante ? "Strictement décroissante (la droite descend)" : "Strictement croissante (la droite monte)";
-
-        return {
-          chapterId: 'Org3',
-          tier: 2,
-          title: "Sens de variation d'une fonction affine",
-          h2: `Ici, le nombre qui multiplie $x$ est $${this.formatDecimal(a)}$. Est-il positif ou négatif ?`,
-          statement: `**Pour aller plus loin** (étudié en Seconde).\n\nOn considère la fonction affine $f$ définie par $f(x) = ${expr}$.\nQuel est son sens de variation ?`,
-          type: "mcq",
-          options: [
-            correct,
-            wrong,
-            "Constante (la droite est horizontale)",
-            "On ne peut pas savoir sans tracer la courbe"
-          ],
-          answer: correct,
-          correctIndex: 0,
-          hint1: "Le sens de variation dépend uniquement du signe du coefficient directeur $a$ devant $x$.",
-          solution: `Le coefficient directeur (le nombre qui multiplie $x$) est $a = ${this.formatDecimal(a)}$${b !== 0 ? ` ; l'ordonnée à l'origine $${b}$ n'intervient pas` : ''}. Comme $a ${isCroissante ? '> 0' : '< 0'}$, la fonction $f$ est **${correct.toLowerCase()}**.`
+        const ecrit = (a, b) => {
+          const k = Math.abs(a) === 1 ? '' : this.formatDecimal(Math.abs(a));
+          return !a ? `${b}` : b === 0 ? `${a < 0 ? '-' : ''}${k}x` : this.randInt(0, 2) ? `${a < 0 ? '-' : ''}${k}x ${b > 0 ? '+' : '-'} ${Math.abs(b)}` : `${b} ${a > 0 ? '+' : '-'} ${k}x`;
         };
+        const SENS = { 1: 'Strictement croissante (la droite monte)', '-1': 'Strictement décroissante (la droite descend)', 0: 'Constante (la droite est horizontale)' }, FLOU = 'On ne peut pas savoir sans tracer la courbe';
+        const pose = (o, bon, faux) => Object.assign({ chapterId: 'Org3', tier: 2, title: "Sens de variation d'une fonction affine", type: 'mcq', options: [bon, ...faux.map((f) => f[0])], answer: bon, correctIndex: 0 },
+          faux[0][1] ? { fautes: faux.map(([a, m]) => ({ a, m })) } : {}, o, { statement: `**Pour aller plus loin** (étudié en Seconde).\n\n${o.statement}` });
+        const H1 = "Le sens de variation dépend uniquement du signe du coefficient directeur $a$ devant $x$.";
+        if (forme === 'situation') {
+          const A = this.randInt(15, 30), B = this.randInt(2, 4), C = 50 * this.randInt(4, 12), D = this.randInt(5, 20);
+          const [recit, a, b, raison] = this.randChoice({
+            1: [[`Un club demande $${A}$ € d'inscription, puis $${B}$ € par séance. On note $f(x)$ le prix total, en euros, pour $x$ séances.`, B, A, `Chaque séance ajoute $${B}$ € au prix`], [`Une plante mesure $${A}$ cm et grandit de $${B}$ cm par semaine. On note $f(x)$ sa hauteur, en cm, au bout de $x$ semaines.`, B, A, `Chaque semaine ajoute $${B}$ cm`]],
+            '-1': [[`Une bougie de $${A}$ cm raccourcit de $${B}$ cm par heure. On note $f(x)$ sa hauteur, en cm, au bout de $x$ heures, tant qu'elle brûle.`, -B, A, `Chaque heure enlève $${B}$ cm`], [`Une cuve contient $${C}$ L d'eau. On la vide de $${D}$ L par minute. On note $f(x)$ le volume restant, en litres, au bout de $x$ minutes, tant que la cuve n'est pas vide.`, -D, C, `Chaque minute enlève $${D}$ L`]],
+            0: [[`Un forfait de téléphone coûte $${A}$ € par mois, quel que soit le nombre d'appels. On note $f(x)$ le prix, en euros, d'un mois avec $x$ appels.`, 0, A, 'Le nombre d\'appels ne change pas le prix'], [`Un parking demande $${B + 4}$ € pour la journée, quelle que soit la durée. On note $f(x)$ le prix, en euros, pour $x$ heures dans la journée.`, 0, B + 4, 'La durée ne change pas le prix']]
+          }[signe]), Q = 'Compare $f(1)$ et $f(2)$ : quand $x$ augmente, que devient $f(x)$ ?';
+          return pose({
+            statement: `${recit}\n**Quel est le sens de variation de la fonction affine $f$ ?**`, h2: Q,
+            hint1: 'Imagine la situation : quand $x$ augmente de 1, que se passe-t-il pour $f(x)$ ?',
+            solution: `On écrit $f(x) = ${a ? `${b} ${a > 0 ? '+' : '-'} ${Math.abs(a)}x` : b}$. ${raison} : le coefficient directeur est $a = ${a}$.\nLa fonction $f$ est **${SENS[signe].toLowerCase()}**.`
+          }, SENS[signe], [1, -1, 0].filter((s) => s !== signe).map((s) => [SENS[s], Q]).concat([[FLOU, 'L\'énoncé dit comment $f(x)$ change quand $x$ augmente de 1 : cela suffit pour répondre.']]));
+        }
+        if (forme === 'comparer') {
+          const a = pente(this.randChoice([1, -1])), b = this.randInt(-9, 9, [0]), u = this.randInt(-40, 60, [0]) / 10, v = u + this.randInt(1, 9) / 100, [m, n] = this.shuffle([u, v]).map((x) => this.formatDecimal(Math.round(x * 100) / 100));
+          const croit = a > 0, avant = this.formatDecimal(Math.round(u * 100) / 100) === m, S = avant === croit ? '<' : '>', dire = (s) => `$f(${m}) ${s} f(${n})$`;
+          return pose({
+            statement: `On considère la fonction affine $f$ définie par $f(x) = ${ecrit(a, b)}$.\n**Sans calculer ces images, comparer $f(${m})$ et $f(${n})$.**`,
+            h2: `Compare d'abord $${m}$ et $${n}$. Ensuite, demande-toi si $f$ est croissante ou décroissante.`, hint1: H1,
+            solution: `Le coefficient directeur est $a = ${this.formatDecimal(a)}$. Comme $a ${croit ? '> 0' : '< 0'}$, la fonction $f$ est strictement ${croit ? 'croissante : elle range les images dans le même ordre que les nombres' : 'décroissante : elle range les images dans l\'ordre contraire'}.\nOr $${m} ${avant ? '<' : '>'} ${n}$, donc ${dire(S)}.`
+          }, dire(S), [[dire(S === '<' ? '>' : '<'), `Dans quel ordre sont rangés $${m}$ et $${n}$ ? La fonction garde-t-elle cet ordre ? Regarde le signe du nombre qui multiplie $x$.`], [dire('='), 'Ces deux images seraient égales si $f$ était constante. Ici, $x$ est multiplié par un nombre différent de $0$.'], ['On ne peut pas savoir sans calculer', 'Le sens de variation de $f$ suffit pour ranger deux images.']]);
+        }
+        if (forme === 'laquelle') {
+          const s = this.randChoice([1, -1]), mot = s > 0 ? 'croissante' : 'décroissante', E = (x) => `$f(x) = ${x}$`, w = () => this.randInt(1, 9);
+          const [p1, p2, p3] = this.shuffle([1, 2, 3, 4, 5, 0.5, 1.5, 2.5]), bon = ecrit(s * p1, -s * w());
+          const faux = [[ecrit(-s * p2, s * w()), -s * p2], [ecrit(-s * p3, this.randChoice([1, -1]) * w()), -s * p3], [`${s * w()}`, 0]];
+          return pose({
+            statement: `**Laquelle de ces expressions définit une fonction strictement ${mot} ?**`,
+            h2: 'Dans chaque expression, entoure le nombre qui multiplie $x$, avec son signe.', hint1: H1,
+            solution: `On cherche l'expression où $x$ est multiplié par un nombre ${s > 0 ? 'positif' : 'négatif'}.\nC'est ${E(bon)}, avec $a = ${this.formatDecimal(s * p1)}$ : cette fonction est **strictement ${mot}**.`
+          }, E(bon), faux.map(([x, a]) => [E(x), a ? `Ici, $x$ est multiplié par $${this.formatDecimal(a)}$. Quand $x$ augmente, que devient $f(x)$ ?` : 'Cette expression ne contient pas $x$ : toutes les images sont égales.']));
+        }
+        const a = pente(signe), b = this.randInt(-9, 9, signe ? [] : [0]);
+        return pose({
+          statement: `On considère la fonction affine $f$ définie par $f(x) = ${ecrit(a, b)}$.\nQuel est son sens de variation ?`,
+          h2: signe ? `Ici, le nombre qui multiplie $x$ est $${this.formatDecimal(a)}$. Est-il positif ou négatif ?` : 'Calcule $f(0)$, $f(1)$ et $f(2)$. Que remarques-tu ?', hint1: H1,
+          solution: signe ? `Le coefficient directeur (le nombre qui multiplie $x$) est $a = ${this.formatDecimal(a)}$${b !== 0 ? ` ; l'ordonnée à l'origine $${b}$ n'intervient pas` : ''}. Comme $a ${signe > 0 ? '> 0' : '< 0'}$, la fonction $f$ est **${SENS[signe].toLowerCase()}**.`
+            : `L'expression ne contient pas $x$ : tous les nombres ont la même image, $${b}$. Le coefficient directeur est $a = 0$. La fonction $f$ est **${SENS[0].toLowerCase()}**.`
+        }, SENS[signe], [1, -1, 0].filter((s) => s !== signe).map((s) => [SENS[s]]).concat([[FLOU]]));
       }
     } else if (t === 3) {
       // Palier 3 : Brevet (Calcul du coefficient directeur à partir de 2 points : a = (yB - yA) / (xB - xA))
@@ -20948,14 +21593,11 @@
         }
       } else if (subType === 'die_condition') {
         // [événement, faces qui conviennent] : toutes les réponses de 1/6 à 5/6
-        const autre = this.randInt(1, 6);
-        const [condText, issuesList] = this.randChoice([
-          ['un nombre pair', '2, 4, 6'], ['un nombre impair', '1, 3, 5'], ['un nombre premier', '2, 3, 5'],
-          ['un multiple de 3', '3, 6'], ['un diviseur de 5', '1, 5'],
-          ['un multiple de 4', '4'], ['un multiple de 5', '5'],
-          ['un diviseur de 6', '1, 2, 3, 6'], ["un nombre qui n'est pas un multiple de 3", '1, 2, 4, 5'],
-          ["un nombre qui n'est pas un multiple de 5", '1, 2, 3, 4, 6'], [`un nombre différent de ${autre}`, [1, 2, 3, 4, 5, 6].filter(i => i !== autre).join(', ')]
-        ]);
+        const D6 = [1, 2, 3, 4, 5, 6], EV = [['un nombre pair', (x) => x % 2 === 0], ['un nombre impair', (x) => x % 2 === 1], ['un nombre premier', (x) => [2, 3, 5].includes(x)]];
+        for (const k of [3, 4, 5]) EV.push([`un multiple de ${k}`, (x) => x % k === 0], [`un nombre qui n'est pas un multiple de ${k}`, (x) => x % k !== 0]);
+        for (const k of [2, 3, 4, 5, 6]) EV.push([`un diviseur de ${k}`, (x) => k % x === 0], [`un nombre qui n'est pas un diviseur de ${k}`, (x) => k % x !== 0]);
+        for (const k of D6) EV.push([`un nombre différent de ${k}`, (x) => x !== k], [`un ${k}`, (x) => x === k], [`un nombre supérieur ou égal à ${k}`, (x) => x >= k], [`un nombre inférieur ou égal à ${k}`, (x) => x <= k], [`un nombre strictement supérieur à ${k}`, (x) => x > k], [`un nombre strictement inférieur à ${k}`, (x) => x < k]);
+        const voulu = this.randInt(1, 5), [condText, convient] = this.randChoice(EV.filter((ev) => D6.filter(ev[1]).length === voulu)), issuesList = D6.filter(convient).join(', ');
         const count = issuesList.split(', ').length;
         const [sN, sD] = this.simplifyFraction(count, 6);
         return {
@@ -21246,23 +21888,29 @@
         };
       }
       // Palier 3 : Brevet (Accumulateur multiplicatif ou additif)
-      const [mult, iters] = this.randChoice([[2, 3], [2, 4], [2, 5], [2, 6], [2, 7], [3, 3], [3, 4], [4, 3], [4, 4], [5, 3], [6, 3], [10, 3], [10, 4]]);
-      let val = 1;
-      for (let i = 0; i < iters; i++) {
-        val = val * mult;
-      }
-
-      return {
-        chapterId: 'Algo',
-        tier: 3,
-        title: "Boucle et calcul de puissances (Scratch)",
-        statement: `On exécute le script suivant :\n${this.renderScratch(['quand drapeau vert pressé', 'mettre [x] à 1', `répéter ${iters} fois`, `    mettre [x] à (x * ${mult})`, 'dire (x)'])}\n**Quel nombre le lutin dit-il à la fin ?**`,
-        type: 'exact',
+      let mult, iters, dep, val;
+      do { mult = this.randChoice([2, 2, 2, 3, 3, 4, 5, 6, 10]); iters = this.randInt(2, 7); dep = Math.random() < 0.4 ? 1 : this.randInt(2, 9); val = dep * mult ** iters; } while (val > 20000 || mult ** iters === iters ** mult);
+      const sorte = this.randChoice(['dire', 'dire', 'passages', 'contexte']), suite = Array.from({ length: iters + 1 }, (_, i) => dep * mult ** i), base = { chapterId: 'Algo', tier: 3, title: "Boucle et calcul de puissances (Scratch)", type: 'exact' };
+      const script = (n) => this.renderScratch(['quand drapeau vert pressé', `mettre [x] à ${dep}`, `répéter ${n} fois`, `    mettre [x] à (x * ${mult})`, 'dire (x)']);
+      if (sorte === 'passages') return Object.assign(base, {
+        statement: `On exécute le script suivant, où $n$ est un nombre entier :\n${script('n')}\nLe lutin dit $${val}$.\n**Quelle est la valeur de $n$ ?**`, answer: String(iters),
+        hint1: `Fais comme le lutin : écris les valeurs de $x$ l'une après l'autre, à partir de $${dep}$. Arrête-toi à $${val}$.`,
+        h2: `Après le 1er passage, $x = ${suite[1]}$ ; après le 2e, $x = ${suite[2]}$. Combien de passages faut-il pour arriver à $${val}$ ?`,
+        solution: `On écrit la valeur de $x$ au départ, puis après chaque passage : $${suite.join('$ ; $')}$.\nOn arrive à $${val}$ après ${iters} multiplications par $${mult}$ : $${dep} \\times ${mult}^{${iters}} = ${val}$.\nDonc $n = ${iters}$.`,
+        fautes: this._h3b_fautes(iters, [[iters + 1, `As-tu compté la valeur de départ ? Avant le premier passage, $x$ vaut déjà $${dep}$.`], [iters - 1, `Vérifie : après $${iters - 1}$ passages, combien vaut $x$ ?`], [val / dep / mult, `À chaque passage, $x$ est **multiplié** par $${mult}$ : il ne grandit pas toujours de la même quantité.`], [val / mult, `Tu as divisé une seule fois. Combien de fois faut-il diviser par $${mult}$ pour revenir à $${dep}$ ?`]])
+      });
+      const [avant, question] = sorte === 'contexte' ? this.randChoice([
+        [`Le script suivant simule une culture de bactéries : le nombre $x$ de milliers de bactéries est multiplié par $${mult}$ toutes les trois heures. Un passage dans la boucle représente trois heures.`, 'Combien de milliers de bactéries le lutin annonce-t-il à la fin ?'],
+        [`Le script suivant simule un message partagé en chaîne : le nombre $x$ de nouvelles personnes qui le reçoivent est multiplié par $${mult}$ à chaque étape. Un passage dans la boucle représente une étape.`, 'Combien de nouvelles personnes le lutin annonce-t-il à la fin ?']
+      ]) : ['On exécute le script suivant :', 'Quel nombre le lutin dit-il à la fin ?'];
+      return Object.assign(base, {
+        statement: `${avant}\n${script(iters)}\n**${question}**`,
         answer: String(val),
-        hint1: `La boucle s'exécute $${iters}$ fois. À chaque passage, la variable $x$ est multipliée par $${mult}$. Écris ses valeurs l'une après l'autre, à partir de $1$.`,
-        h2: `Après le 1er passage, $x = 1 \\times ${mult} = ${mult}$ ; après le 2e, $x = ${mult} \\times ${mult} = ${mult * mult}$. La boucle compte ${iters} passages.`,
-        solution: `La variable $x$ est initialisée à 1, puis multipliée $${iters}$ fois par $${mult}$ :\n$$x = 1 \\times \\underbrace{${mult} \\times \\dots \\times ${mult}}_{${iters}\\text{ fois}} = ${mult}^{${iters}} = ${val}$$`
-      };
+        hint1: `La boucle s'exécute $${iters}$ fois. À chaque passage, la variable $x$ est multipliée par $${mult}$. Écris ses valeurs l'une après l'autre, à partir de $${dep}$.`,
+        h2: `Après le 1er passage, $x = ${dep} \\times ${mult} = ${suite[1]}$. La boucle compte ${iters} passages.`,
+        solution: `La variable $x$ vaut $${dep}$ au départ, puis elle est multipliée $${iters}$ fois par $${mult}$ :\n$$x = ${dep} \\times \\underbrace{${mult} \\times \\dots \\times ${mult}}_{${iters}\\text{ fois}} = ${dep} \\times ${mult}^{${iters}} = ${val}$$`,
+        fautes: this._h3b_fautes(val, [[dep * mult * iters, `À chaque passage, $x$ est **multiplié** par $${mult}$. Écris les valeurs de $x$ l'une après l'autre, à partir de $${dep}$.`], [val / mult, `As-tu fait un passage de moins ? La boucle est exécutée ${iters} fois.`], [val * mult, `As-tu fait un passage de trop ? La boucle est exécutée ${iters} fois.`], [val / dep, `Quelle valeur le script donne-t-il à $x$ avant la boucle ? Ce n'est pas $1$.`], [dep * iters ** mult, `Tu as échangé les deux nombres : on multiplie ${iters} fois par $${mult}$.`], [(dep * mult) ** iters, `Seul $${mult}$ est répété dans la boucle. La valeur de départ ne compte qu'une fois.`], [suite[1], 'Tu as fait un seul passage. La boucle recommence avec la nouvelle valeur de $x$.'], [dep + mult * iters, `Le bloc de la boucle multiplie $x$ par $${mult}$ : il n'ajoute pas $${mult}$.`]])
+      });
     } else {
       if (Math.random() < 0.5) {
         // Palier 4 : Comparaison de deux programmes Scratch (Équation)
@@ -21337,7 +21985,7 @@
     if (r >= fams.length) {
       for (let i = 0; i < 40 && !q; i++) {
         const c = this['_h5_old' + ch](t, mastery);
-        if (!(cfg.ban && cfg.ban.test(String(c.title || '')))) q = this._h5_fixOld(c, cfg, t);
+        if (!(cfg.ban && cfg.ban.test(String(c.title || '')))) q = this._h5_fixOld(c, cfg, t, ch);
       }
     }
     if (!q) {
@@ -21348,7 +21996,7 @@
       }
       // Indice 2 réduit à un rappel de cours général : on le remplace par la première étape du problème posé, le rappel passe dans la correction
       const h2Txt = String(q.hint2 || '');
-      const ownH2 = /^\*\*[^*]+\*\*\s*:/.test(h2Txt) && !/\bici\b/i.test(h2Txt) ? this._h5_h2spec(q) : null;
+      const ownH2 = /^\*\*[^*]+\*\*\s*:/.test(h2Txt) && !/\bici\b/i.test(h2Txt) ? this._h5_h2spec(q, ch) : null;
       const ownOk = ownH2 && !this._h5_hintBad(ownH2, q) ? ownH2 : null;
       if (ownOk || this._h5_h2Bare(q)) {
         const spec = ownOk || this._h5_stepHint(q) || this._h5_firstStep(q);
@@ -21367,14 +22015,14 @@
     return q;
   },
 
-  _h5_fixOld(q, cfg, t) {
+  _h5_fixOld(q, cfg, t, ch) {
     const title = String(q.title || '');
     const look = (arr) => { for (const [re, txt] of (arr || [])) if (re.test(title)) return typeof txt === 'function' ? txt(q) : txt; return null; };
     const h1 = look(cfg.h1), h2 = look(cfg.h2) || (cfg.h2def ? cfg.h2def[t - 1] : null);
     if (h1 && ((cfg.force1 && cfg.force1.test(title)) || this._h5_hintBad(q.hint1, q))) q.hint1 = h1;
     if (h2 && (cfg.forceH2 || !q.hint2 || q.hint2 === q.hint1 || this._h5_hintBad(q.hint2, q))) {
       // L'indice 2 est une aide propre à l'énoncé ; le rappel de cours général reste dans la correction
-      const spec = this._h5_h2spec(q) || this._h5_stepHint(q);
+      const spec = this._h5_h2spec(q, ch) || this._h5_stepHint(q);
       q.hint2 = spec && spec !== q.hint1 && !this._h5_hintBad(spec, q) ? spec : h2;
     }
     if (h2 && !/Propriété|Règle|Rappel/.test(String(q.solution || ''))) q.solution = `${q.solution}\n\n**Rappel de cours :** ${h2}`;
@@ -21434,7 +22082,7 @@
   },
 
   /** Indice 2 propre à l'énoncé pour les anciennes familles sans calcul en chaîne (première étape, relation à utiliser). */
-  _h5_h2spec(q) {
+  _h5_h2spec(q, ch) {
     const title = String(q.title || '');
     const st = String(q.statement || '').replace(/<svg[\s\S]*?<\/svg>/g, ' ');
     const sol = String(q.solution || '').replace(/\n\n\*\*Rappel de cours[\s\S]*$/, '');
@@ -21445,10 +22093,23 @@
     const rows = [...st.matchAll(/^\|(?![:-])[^|]*\|\s*\$([^$]*)\$\s*\|\s*\$([^$]*)\$\s*\|/gm)].map(r => [r[1], r[2]]);
     const pows = [...st.matchAll(/(\d+(?:\{,\}\d+)?)\^\{?(\d+)\}?/g)].filter(x => +x[2] >= 2 && +x[2] <= 5).map(x => `$${x[0]} = ${Array(+x[2]).fill(x[1]).join(' \\times ')}$`);
     const OP = { somme: 'additionne', différence: 'soustrait', produit: 'multiplie', quotient: 'divise', division: 'divise' };
-    const T = [
+    const T = this['_h5_spec' + ch] ? this['_h5_spec' + ch]({ title, st, sol, M, m, lens, degs, rows, pows, OP }) : [];
+    for (const [re, fn] of T) if (re.test(title)) return fn();
+    return null;
+  },
+
+  /** Indices propres à l'énoncé, par chapitre : [titre de l'exercice, indice] ; le premier titre reconnu l'emporte. */
+  _h5_spec5N1({ M, m, OP }) {
+    return [
       [/Vocabulaire fondamental/, () => { const w = (m(/\b(somme|différence|produit|quotient)\b/i)[1] || '').toLowerCase(); return OP[w] ? `Le mot « ${w} » indique que l'on ${OP[w]} les deux nombres : écris ce calcul, puis effectue-le.` : null; }],
       [/Nommer les termes/, () => { const w = (m(/\b(somme|différence|produit|quotient|division)\b/i)[1] || '').toLowerCase(); return OP[w] ? `Il s'agit d'une ${w} : cherche le nom donné aux nombres que l'on ${OP[w]}.` : null; }],
       [/Nature d'un calcul/, () => M[0] ? `Dans $${M[0]}$, repère ce qui est prioritaire, puis demande-toi quelle opération reste à faire tout à la fin.` : null],
+      [/Placer des parenthèses/, () => { const n = m(/donne \*\*(-?\d+)\*\*/)[1]; return M[0] && n ? `Ici, calcule d'abord $${M[0]}$ sans parenthèses : obtiens-tu $${n}$ ? Sinon, essaie d'entourer une addition ou une soustraction : quelle opération se fait alors en premier ?` : null; }]
+    ];
+  },
+
+  _h5_spec5N2({ title, st, M, m }) {
+    return [
       [/Somme de deux nombres opposés/, () => { const d = m(/\d+/)[0]; return d ? `Deux nombres opposés ont la même distance à zéro, ici $${d}$, et des signes contraires.` : null; }],
       [/Opposé d'un nombre/, () => { const d = m(/\d+/)[0]; return d ? `L'opposé a la même distance à zéro, ici $${d}$ : seul le signe change.` : null; }],
       [/Comparaison de nombres relatifs \(le plus (grand|petit)\)/, () => {
@@ -21459,99 +22120,53 @@
       }],
       [/Comparaison à l'aide de la distance à zéro/, () => { const n = [...st.matchAll(/\$-(\d+)\$/g)].map(x => x[1]); return n.length >= 2 ? `Les distances à zéro sont $${n[0]}$ et $${n[1]}$ : lequel des deux nombres est le plus proche de zéro, donc le plus à droite ?` : null; }],
       [/Chaîne de calculs de relatifs/, () => { const c = m(/\[([^\]]+)\]/)[1]; return c ? `Commence par l'intérieur du crochet : $${c.trim()}$. Remplace chaque soustraction par l'addition de l'opposé, puis reporte le résultat.` : null; }],
+      [/Comparer à un nombre donné/, () => { const k = m(/strictement (inférieurs|supérieurs) à \$(-?[\d{},]+)\$/); return k[2] ? `Ici, compare chaque nombre à $${k[2]}$, un par un : coche ceux qui lui sont strictement ${k[1]} (un nombre égal à $${k[2]}$ ne compte pas), puis compte les coches.` : null; }],
+      [/Le plus (petit|grand) de quatre relatifs/, () => {
+        const ns = M[0] ? M[0].split(/\\; ; \\;/).map(x => x.trim()) : [];
+        if (ns.length < 2) return null;
+        const l = ns.map(x => `$${x}$`), liste = `${l.slice(0, -1).join(', ')} et ${l[l.length - 1]}`;
+        return `Ici, classe ${liste} en deux groupes : les négatifs d'un côté, les positifs de l'autre. ${/petit/.test(title) ? "S'il y a plusieurs négatifs, compare leurs distances à zéro." : "S'il y a plusieurs positifs, compare-les entre eux."}`;
+      }]
+    ];
+  },
+
+  _h5_spec5N3({ st, m }) {
+    return [
       [/numérateur manquant$/, () => { const f = m(/\\frac\{(\d+)\}\{(\d+)\}\s*=\s*\\frac\{x\}\{(\d+)\}/); return f[0] ? `Écris $\\frac{${f[1]} \\times ${f[3] / f[2]}}{${f[2]} \\times ${f[3] / f[2]}}$ et calcule le numérateur.` : null; }],
       [/dénominateur manquant$/, () => { const f = m(/\\frac\{(\d+)\}\{(\d+)\}\s*=\s*\\frac\{(\d+)\}\{x\}/); return f[0] ? `Écris $\\frac{${f[1]} \\times ${f[3] / f[1]}}{${f[2]} \\times ${f[3] / f[1]}}$ et calcule le dénominateur.` : null; }],
       [/Comparer une fraction à 1/, () => { const f = m(/\\frac\{(\d+)\}\{(\d+)\}/); return f[0] ? `Ici, compare le numérateur $${f[1]}$ et le dénominateur $${f[2]}$ : lequel est le plus grand ?` : null; }],
       [/Coefficient multiplicateur entre fractions/, () => { const f = [...st.matchAll(/\\frac\{(\d+)\}\{(\d+)\}/g)]; return f.length >= 2 ? `Cherche le nombre $k$ tel que $${f[0][1]} \\times k = ${f[1][1]}$.` : null; }],
       [/Comparaison de fractions de même dénominateur/, () => { const f = [...st.matchAll(/\\frac\{(\d+)\}\{(\d+)\}/g)]; return f.length >= 2 ? `Le dénominateur commun est $${f[0][2]}$ : compare seulement les numérateurs $${f[0][1]}$ et $${f[1][1]}$.` : null; }],
-      [/Addition à trou/, () => { const f = m(/\\frac\{(\d+)\}\{\d+\}\s*\+\s*\\frac\{x\}\{\d+\}\s*=\s*\\frac\{(\d+)\}/); return f[0] ? `Cherche le nombre qui, ajouté à $${f[1]}$, donne $${f[2]}$.` : null; }],
+      [/Addition à trou/, () => { const f = m(/\\frac\{(\d+)\}\{\d+\}\s*\+\s*\\frac\{x\}\{\d+\}\s*=\s*\\frac\{(\d+)\}/); return f[0] ? `Cherche le nombre qui, ajouté à $${f[1]}$, donne $${f[2]}$.` : null; }]
+    ];
+  },
+
+  _h5_spec5N4({ M, m, pows }) {
+    return [
       [/Identifier la base/, () => pows[0] ? `Écris ${pows[0]} : le nombre qui se répète est la base.` : null],
       [/Identifier l'exposant/, () => pows[0] ? `Écris ${pows[0]} : le nombre de facteurs égaux est l'exposant.` : null],
       [/dont le carré est donné/, () => { const n = m(/x\^2 = (\d+)/)[1]; return n ? `Cherche dans la table des carrés un nombre $x$ tel que $x \\times x = ${n}$.` : null; }],
       [/Comparer deux puissances|Calcul combiné avec des puissances|Vrai ou Faux|Priorités opératoires : produits/, () => pows.length ? `Commence par écrire les puissances sous forme de produit : ${pows.join(' ; ')}.` : null],
       [/Priorités opératoires : parenthèses/, () => { const c = m(/\(([^()]*\^[^()]*)\)/)[1]; return c ? `Commence par la parenthèse : dans $${c.trim()}$, la puissance est prioritaire.` : null; }],
+      [/Encadrer par deux carrés/, () => {
+        const X = +(m(/n\^2 < (\d+)/)[1] || 0), n = Math.floor(Math.sqrt(X)), b = n > 10 ? 10 : (n > 5 ? 5 : 0);
+        return b ? `Ici, essaie un premier carré : $${b}^2 = ${b * b}$ est-il plus petit que $${X}$ ? Monte ensuite d'un entier à la fois jusqu'à dépasser $${X}$.` : null;
+      }],
+      [/Calculer un carré/, () => { const k = (M[0] || '').match(/^([\d{},]+)\^\{?2\}?$/); return k ? `Ici, attention : $${M[0]}$ ne veut pas dire $${k[1]} \\times 2$. C'est $${k[1]}$ multiplié par lui-même : pose ce produit.` : null; }],
+      [/Calcul avec des carrés/, () => { const k = (M[0] || '').match(/(\d+)\^\{?2\}?/); return k ? `Ici, commence par les carrés, qui sont prioritaires : $${k[1]}^2 = ${k[1]} \\times ${k[1]}$. Fais de même pour les autres carrés, puis termine en respectant les priorités.` : null; }]
+    ];
+  },
+
+  _h5_spec5N5({ M, m }) {
+    return [
       [/Valeur d'une expression littérale \(b - ax\)/, () => { const f = m(/([A-Z]) = (\d+) - (\d+)x/), x = m(/x = (\d+)/)[1]; return f[0] && x ? `Remplace $x$ par sa valeur : $${f[1]} = ${f[2]} - ${f[3]} \\times ${x}$. Effectue d'abord le produit.` : null; }],
       [/Résoudre ax \+ b = c/, () => { const f = m(/(\d+)x \+ (\d+) = (\d+)/); return f[0] ? `Cherche d'abord la valeur de $${f[1]}x$ : quel nombre, augmenté de $${f[2]}$, donne $${f[3]}$ ?` : null; }],
-      [/Distance à zéro sur un axe/, () => `Le signe de l'abscisse indique seulement de quel côté de l'origine se trouve le point. Compte les graduations qui le séparent de l'origine.`],
-      [/Lecture d'(ordonnée|abscisse)/, () => { const c = m(/\((-?\d+) ; (-?\d+)\)/); return c[0] ? `Dans $(${c[1]} ; ${c[2]})$, le premier nombre est l'abscisse et le second l'ordonnée.` : null; }],
-      [/Position d'un point sur les axes/, () => { const c = m(/\((-?\d+) ; (-?\d+)\)/); return c[0] ? `Pars de l'origine avec les coordonnées $(${c[1]} ; ${c[2]})$ : déplace-toi horizontalement de l'abscisse, puis verticalement de l'ordonnée. Sur quelle droite restes-tu ?` : null; }],
-      [/Symétrie par rapport à l'axe des abscisses/, () => { const c = m(/\((-?\d+) ; (-?\d+)\)/); return c[0] ? `Le point $(${c[1]} ; ${c[2]})$ et son symétrique sont sur une même droite verticale, de part et d'autre de l'axe horizontal $(Ox)$.` : null; }],
-      [/Symétrie par rapport à l'axe des ordonnées/, () => { const c = m(/\((-?\d+) ; (-?\d+)\)/); return c[0] ? `Le point $(${c[1]} ; ${c[2]})$ et son symétrique sont sur une même droite horizontale, de part et d'autre de l'axe vertical $(Oy)$.` : null; }],
-      [/Symétrie centrale par rapport à l'origine/, () => { const c = m(/\((-?\d+) ; (-?\d+)\)/); return c[0] ? `Le symétrique de $(${c[1]} ; ${c[2]})$ est de l'autre côté de l'origine, à la même distance : chaque coordonnée est remplacée par son opposée.` : null; }],
-      [/Définition de la symétrie centrale/, () => `Un demi-tour autour du centre amène le point sur son image : le point, le centre et l'image sont alignés. Où se trouve alors le centre, sachant qu'il est à la même distance des deux autres ?`],
-      [/Angle du demi-tour/, () => `Un tour complet mesure $360^\\circ$ : quelle fraction de ce tour représente un demi-tour ?`],
-      [/Position relative d'une droite/, () => `Imagine la droite tournée d'un demi-tour autour du centre : sa direction change-t-elle ? Regarde ensuite si, d'après l'énoncé, elle passe par le centre.`],
-      [/Conservation des angles/, () => `Découpe mentalement l'angle et fais-lui faire un demi-tour : son ouverture change-t-elle ?`],
-      [/Conservation de l'aire/, () => `Fais faire un demi-tour à la figure autour du centre : change-t-elle de forme ou de dimensions ?`],
-      [/Angles d'un triangle équilatéral/, () => `Note $a$ la mesure commune des trois angles : on a $a + a + a = 180^\\circ$.`],
-      [/Somme des angles d'un triangle/, () => degs.length >= 2 ? `Additionne d'abord les angles connus : $${degs[0]}^\\circ + ${degs[1]}^\\circ$.` : null],
-      [/isocèle \(Angle à la base connu\)/, () => degs[0] ? `Les deux angles à la base mesurent chacun $${degs[0]}^\\circ$ : additionne-les, puis pense à la somme des angles du triangle.` : null],
-      [/figure combinée/, () => degs[0] ? `Première étape, dans le triangle rectangle : les deux angles aigus ont pour somme $90^\\circ$, et l'un d'eux mesure $${degs[0]}^\\circ$.` : null],
-      [/Triangle possible/, () => lens.length === 3 ? `La plus grande longueur est $${lens[2]}$ cm : calcule $${lens[0]} + ${lens[1]}$, puis compare les deux résultats.` : null],
-      [/Trois longueurs et points alignés/, () => lens.length === 3 ? `Calcule $${lens[0]} + ${lens[1]}$ et compare le résultat à $${lens[2]}$.` : null],
-      [/Caractérisation des quadrilatères/, () => `Relève la seule information donnée en plus de « parallélogramme », associe-la à la famille qu'elle caractérise et ne conclus pas au-delà de ce qui est donné.`],
-      [/Diagonales d'un losange/, () => `Regarde le triangle $AOB$ : les diagonales du losange portent deux de ses côtés. Que sait-on de l'angle en $O$ ?`],
-      [/Faces latérales d'un prisme/, () => `Chaque côté de la base donne exactement une face latérale : compte les côtés de la base.`],
-      [/Conversion de volume : dm/, () => `Un décimètre cube contient exactement un litre : compare l'unité de départ et l'unité demandée.`],
-      [/Lecture d'un effectif maximal/, () => { const n = [...st.matchAll(/ : \$(\d+)\$/g)].map(x => `$${x[1]}$`); return n.length >= 2 ? `Compare un à un les effectifs de la liste : ${n.join(', ')}, et retiens le plus grand.` : null; }],
-      [/Retrouver un effectif manquant/, () => { const n = [...st.matchAll(/\$(\d+)\$/g)].map(x => x[1]); return n.length >= 3 ? `Additionne d'abord les effectifs connus : $${n.slice(1).join(' + ')}$, puis compare à l'effectif total.` : null; }],
-      [/Fréquence sous forme de fraction/, () => { const n = [...st.matchAll(/\$(\d+)\$/g)].map(x => +x[1]); return n.length >= 2 ? `Repère les deux nombres utiles : l'effectif du groupe, $${Math.min(n[0], n[1])}$, et l'effectif total, $${Math.max(n[0], n[1])}$. Lequel va au numérateur ?` : null; }],
-      [/nombre premier/, () => `Écris la liste des numéros, puis barre $1$ (qui n'est pas premier) et tout nombre qui a un diviseur autre que $1$ et lui-même.`],
-      [/Probabilité en pourcentage (sur|dans)/, () => { const n = m(/soit \$?(\d+)\$? (?:jetons|boules)/)[1]; return n ? `Écris d'abord la probabilité sous forme de fraction de dénominateur $${n}$, puis cherche une fraction égale de dénominateur $100$.` : null; }],
-      [/Dé à \d+ faces/, () => { const n = m(/à \$?(\d+)\$? faces/)[1]; return n ? `Parmi les $${n}$ faces, écris la liste de celles qui conviennent, puis compte-les.` : null; }],
-      [/^Coefficient de proportionnalité/, () => rows.length >= 2 ? `Choisis une colonne : le coefficient est le nombre par lequel on multiplie $${rows[0][0]}$ pour obtenir $${rows[1][0]}$.` : null],
-      [/Reconnaître un tableau de proportionnalité/, () => rows.length >= 2 ? `Calcule le quotient dans la première colonne : $\\frac{${rows[1][0]}}{${rows[0][0]}}$, puis fais de même dans la seconde.` : null],
-      [/Calculer une valeur dans un tableau/, () => { const k = m(/vaut \$([\d{},]+)\$/)[1]; return rows.length >= 2 && k ? `Dans la colonne du point d'interrogation, la première ligne vaut $${rows[0][1]}$ : applique-lui le coefficient $${k}$.` : null; }],
-      [/Retrouver la valeur de départ/, () => { const k = m(/vaut \$([\d{},]+)\$/)[1]; return rows.length >= 2 && k ? `Cherche le nombre qui, multiplié par $${k}$, donne $${rows[1][1]}$.` : null; }],
-      [/Quatrième proportionnelle dans un tableau/, () => { const f = m(/\$(\d+)\\text\{ kg\}\$ de [^$]*\$(\d+)\$ €/); return f[0] ? `Commence par le prix d'un kilogramme : $${f[2]} \\div ${f[1]}$.` : null; }],
-      [/Consommation de carburant/, () => { const d = [...st.matchAll(/\$(\d+)\\text\{ km\}\$/g)].map(x => x[1]); return d.length >= 2 ? `Compare les distances : pose $${d[1]} \\div ${d[0]}$ pour savoir combien de fois le trajet contient $${d[0]}$ km.` : null; }],
-      [/Prix soldé après une réduction/, () => { const f = m(/\$(\d+)\$ €[\s\S]*?\$(\d+)\\?%\$/); return f[0] ? `Calcule d'abord la remise : $\\frac{${f[2]}}{100} \\times ${f[1]}$ euros.` : null; }],
-      [/Calcul d'un pourcentage d'une quantité/, () => { const f = m(/\$(\d+)\$[^$]*\$(\d+)\\?%\$/); return f[0] ? `Écris le calcul à effectuer : $\\frac{${f[2]}}{100} \\times ${f[1]}$.` : null; }],
-      [/Vitesse en \d+ minutes/, () => { const f = m(/en (\d+) minutes/)[1]; return f ? `Cherche combien de fois $${f}$ minutes sont contenues dans une heure : la distance est multipliée par ce nombre.` : null; }],
-      [/Programme de calcul Scratch/, () => { const c = (sol.match(/\$\$([^$=]+) =/) || [])[1]; return c ? `Remplace « réponse » par le nombre choisi : le lutin calcule $${c.trim()}$.` : null; }],
-      [/Distance totale dans une boucle/, () => { const p = m(/avancer de (\d+) pas/)[1]; return p ? `À chaque répétition, le lutin avance de $${p}$ pas : écris le produit à effectuer avec le nombre de répétitions.` : null; }],
-      [/Retrouver le nombre de départ dans Scratch/, () => { const c = (sol.match(/\(\$(\d+ - \d+) = /) || [])[1]; return c ? `Commence par annuler la dernière opération : $${c}$. Il restera à annuler la multiplication.` : null; }],
-      [/Reconnaissance de figure/, () => 'Le lutin trace un côté à chaque répétition : compte les répétitions pour connaître le nombre de côtés, puis cherche le nom du polygone régulier qui a ce nombre de côtés.'],
-      [/Longueur du segment image|Conservation de la longueur d'un segment/, () => "Un demi-tour déplace le segment sans l'étirer : compare $[A'B']$ avec le segment de départ et cherche sa longueur dans l'énoncé."],
-      [/Côtés opposés d'un parallélogramme/, () => { const a = m(/on donne \$([A-Z]+) =/)[1], b = m(/côté opposé \$([A-Z]+)\$/)[1]; return a && b ? `Ici, $[${a}]$ et $[${b}]$ se font face dans le parallélogramme : repère la longueur donnée et applique la propriété.` : null; }],
-      [/Angles opposés d'un parallélogramme/, () => "Ici, les sommets $A$ et $C$ se font face dans le parallélogramme $ABCD$ : repère la mesure donnée et applique la propriété."],
-      [/Reconnaître une paire d'angles/, () => {
-        const a = sol.match(/même sommet \$([A-Z])\$/), b = sol.match(/sommets différents \(\$([A-Z])\$ et \$([A-Z])\$\)/);
-        if (a) return `Ici, les angles $x$ et $y$ ont le même sommet $${a[1]}$ : ont-ils un côté commun, ou leurs côtés sont-ils dans le prolongement l'un de l'autre ?`;
-        if (b) return `Ici, les angles $x$ et $y$ ont deux sommets différents, $${b[1]}$ et $${b[2]}$ : sont-ils du même côté de la sécante ou de part et d'autre ? Sont-ils entre les deux droites ?`;
-        return null;
-      }],
-      [/Démontrer que deux droites/, () => { const k = sol.match(/marqués sont (alternes-internes|correspondants)/); return k ? `Ici, les deux angles marqués sont ${k[1]} : si les droites étaient parallèles, que saurais-tu de leurs mesures ? Compare ensuite avec ce que tu lis sur la figure.` : null; }],
-      [/les droites sont-elles parallèles/, () => { const k = sol.match(/angle de \$(\d+)°\$ mesure/); return k ? `Ici, commence par l'angle de $${k[1]}°$ : calcule l'angle qui lui est adjacent, puis compare-le à l'autre angle marqué.` : null; }],
-      [/Quelle mesure pour que les droites/, () => "Ici, repère le nom de la paire formée par l'angle $x$ et l'angle dont la mesure est écrite. Pour que $(d)$ et $(d')$ soient parallèles, que doit-on avoir entre ces deux mesures ?"],
-      [/Lire un diagramme en barres/, () => { const c = m(/catégorie « ([^»]+?) »/)[1]; return c ? `Ici, repère la barre « ${c} » et suis son sommet horizontalement jusqu'à l'axe des effectifs ; regarde d'abord de combien on avance à chaque graduation.` : null; }],
-      [/Repérer un maximum sur un graphique/, () => /\*\*(En quelle|Quel jour|Quel mois|À quel|Quelle heure)/.test(st) ? "Ici, repère le point le plus haut, puis descends verticalement jusqu'à l'axe horizontal : c'est cette graduation qu'il faut donner, pas la hauteur du point." : null],
-      [/Pourcentage simple/, () => { const k = sol.match(/\$(\d+) \\times \\dfrac\{(\d+)\}\{100\}/); return k ? `Ici, tu cherches $${k[2]}\\,\\%$ de $${k[1]}$ : écris le calcul $${k[1]} \\times \\dfrac{${k[2]}}{100}$, puis cherche comment le faire de tête.` : null; }],
-      [/Point à placer pour tracer/, () => { const k = sol.match(/Pour \$([a-zA-Z]) = ([^$]+)\$/); return k ? `Ici, cherche dans le tableau la colonne où $${k[1]} = ${k[2]}$ : ce nombre donne l'abscisse du point, et celui écrit juste en dessous donne son ordonnée.` : null; }],
-      [/Placer un point de coordonnées/, () => {
-        const c = m(/\$([A-Z])\((-?[\d{},]+) ; (-?[\d{},]+)\)\$/);
-        if (!c[3]) return null;
-        const sens = (v, pos, neg) => (/^-/.test(v) ? neg : (/^0(\{,\}0*)?$/.test(v) ? null : pos));
-        const a = sens(c[2], 'vers la droite', 'vers la gauche'), b = sens(c[3], 'vers le haut', 'vers le bas');
-        return `Ici, pour $${c[1]}(${c[2]} ; ${c[3]})$ : ${a ? `l'abscisse $${c[2]}$ te fait partir ${a}` : "l'abscisse nulle te laisse sur l'axe vertical"}, puis ${b ? `l'ordonnée $${c[3]}$ te fait aller ${b}` : "l'ordonnée nulle te laisse sur l'axe horizontal"}.`;
-      }],
-      [/Placer des parenthèses/, () => { const n = m(/donne \*\*(-?\d+)\*\*/)[1]; return M[0] && n ? `Ici, calcule d'abord $${M[0]}$ sans parenthèses : obtiens-tu $${n}$ ? Sinon, essaie d'entourer une addition ou une soustraction : quelle opération se fait alors en premier ?` : null; }],
-      [/Nature d'un parallélogramme/, () => { const d = m(/tel que : ([^\n]+?)\.(?:\n|$)/)[1]; return d ? `Ici, tu sais que : ${d}. Décide d'abord si cela donne un angle droit ou des diagonales de même longueur, puis si cela donne deux côtés consécutifs égaux ou des diagonales perpendiculaires.` : null; }],
-      [/Compléter un tableau de proportionnalité/, () => {
-        const tb = st.split('\n').filter(l => /^\|(?!\s*:?-)/.test(l)).map(l => l.split('|').slice(2, -1).map(c => c.replace(/\$/g, '').trim()));
-        if (tb.length < 2) return null;
-        const j = tb[0].findIndex((v, i) => v !== '?' && v !== '0' && tb[1][i] && tb[1][i] !== '?');
-        if (j < 0) return null;
-        const fin = tb[0].includes('?') ? "Dans la colonne du point d'interrogation, tu connais le nombre du bas : fais l'opération inverse." : "Fais de même dans la colonne du point d'interrogation.";
-        return `Ici, prends une colonne complète : pour passer de $${tb[0][j]}$ à $${tb[1][j]}$, on multiplie par le même nombre que dans toutes les colonnes, soit $${tb[1][j]} \\div ${tb[0][j]}$. ${fin}`;
-      }],
       [/Trouver la solution parmi plusieurs nombres/, () => {
         const a = m(/Parmi les nombres \$(-?[\d{},]+)/)[1], e = m(/égalité\*\* \$([^$]+)\$/)[1];
         if (!a || !e) return null;
         const l = (e.replace(/\\[a-zA-Z]+/g, '').match(/[a-zA-Z]/) || [])[0];
         return l ? `Ici, commence par $${a}$ : remplace $${l}$ par $${a}$ dans $${e}$. Les deux membres sont-ils égaux ? Sinon, passe au nombre suivant.` : null;
       }],
-      [/Comparer à un nombre donné/, () => { const k = m(/strictement (inférieurs|supérieurs) à \$(-?[\d{},]+)\$/); return k[2] ? `Ici, compare chaque nombre à $${k[2]}$, un par un : coche ceux qui lui sont strictement ${k[1]} (un nombre égal à $${k[2]}$ ne compte pas), puis compte les coches.` : null; }],
       [/Signification d'une écriture littérale/, () => {
         const e = M[0], f = '([a-z]|\\d+(?:\\{,\\}\\d+)?)';
         if (!e) return null;
@@ -21562,35 +22177,67 @@
         if (im) return `Ici, aucun signe n'est écrit entre $${im[1]}$ et $${im[2]}$ : quelle opération est sous-entendue ? Réécris l'expression avec ce signe.`;
         if (pw) return `Ici, l'exposant $${pw[2]}$ indique combien de fois $${pw[1]}$ est répété comme facteur : écris ce produit en entier.`;
         return null;
-      }],
-      [/Choisir une justification/, () => { const d = m(/triangle \$\w+\$, ([^\n]+?)\.?\n/)[1]; return d ? `Ici, l'information donnée est : ${d}. Relis chaque justification : laquelle s'appuie sur cette information, et pas sur une autre ?` : null; }],
-      [/Patron d'un prisme droit/, () => { const a = m(/de côtés \$(\d+)\$ cm/)[1]; return a ? `Ici, les trois faces latérales sont posées côte à côte : la première a pour longueur $${a}$ cm. Quelles sont les longueurs des deux autres, et que faut-il en faire ?` : null; }],
-      [/Compter les issues/, () => {
-        if (/un dé /.test(st)) return "Ici, écris la liste des numéros que le dé peut afficher, du plus petit au plus grand, puis compte-les.";
-        if (/roue/.test(st)) return "Ici, chaque secteur de la roue donne une issue : deux secteurs différents sont deux issues différentes, même s'ils se ressemblent.";
-        if (/carton/.test(st)) return "Ici, chaque carton est une issue, même si deux cartons portent la même lettre : compte les cartons lettre par lettre, sans oublier les répétitions.";
+      }]
+    ];
+  },
+
+  _h5_spec5G1({ m }) {
+    return [
+      [/Distance à zéro sur un axe/, () => `Le signe de l'abscisse indique seulement de quel côté de l'origine se trouve le point. Compte les graduations qui le séparent de l'origine.`],
+      [/Lecture d'(ordonnée|abscisse)/, () => { const c = m(/\((-?\d+) ; (-?\d+)\)/); return c[0] ? `Dans $(${c[1]} ; ${c[2]})$, le premier nombre est l'abscisse et le second l'ordonnée.` : null; }],
+      [/Position d'un point sur les axes/, () => { const c = m(/\((-?\d+) ; (-?\d+)\)/); return c[0] ? `Pars de l'origine avec les coordonnées $(${c[1]} ; ${c[2]})$ : déplace-toi horizontalement de l'abscisse, puis verticalement de l'ordonnée. Sur quelle droite restes-tu ?` : null; }],
+      [/Symétrie par rapport à l'axe des abscisses/, () => { const c = m(/\((-?\d+) ; (-?\d+)\)/); return c[0] ? `Le point $(${c[1]} ; ${c[2]})$ et son symétrique sont sur une même droite verticale, de part et d'autre de l'axe horizontal $(Ox)$.` : null; }],
+      [/Symétrie par rapport à l'axe des ordonnées/, () => { const c = m(/\((-?\d+) ; (-?\d+)\)/); return c[0] ? `Le point $(${c[1]} ; ${c[2]})$ et son symétrique sont sur une même droite horizontale, de part et d'autre de l'axe vertical $(Oy)$.` : null; }],
+      [/Symétrie centrale par rapport à l'origine/, () => { const c = m(/\((-?\d+) ; (-?\d+)\)/); return c[0] ? `Le symétrique de $(${c[1]} ; ${c[2]})$ est de l'autre côté de l'origine, à la même distance : chaque coordonnée est remplacée par son opposée.` : null; }],
+      [/Placer un point de coordonnées/, () => {
+        const c = m(/\$([A-Z])\((-?[\d{},]+) ; (-?[\d{},]+)\)\$/);
+        if (!c[3]) return null;
+        const sens = (v, pos, neg) => (/^-/.test(v) ? neg : (/^0(\{,\}0*)?$/.test(v) ? null : pos));
+        const a = sens(c[2], 'vers la droite', 'vers la gauche'), b = sens(c[3], 'vers le haut', 'vers le bas');
+        return `Ici, pour $${c[1]}(${c[2]} ; ${c[3]})$ : ${a ? `l'abscisse $${c[2]}$ te fait partir ${a}` : "l'abscisse nulle te laisse sur l'axe vertical"}, puis ${b ? `l'ordonnée $${c[3]}$ te fait aller ${b}` : "l'ordonnée nulle te laisse sur l'axe horizontal"}.`;
+      }]
+    ];
+  },
+
+  _h5_spec5G2({ m }) {
+    return [
+      [/Définition de la symétrie centrale/, () => `Un demi-tour autour du centre amène le point sur son image : le point, le centre et l'image sont alignés. Où se trouve alors le centre, sachant qu'il est à la même distance des deux autres ?`],
+      [/Angle du demi-tour/, () => `Un tour complet mesure $360^\\circ$ : quelle fraction de ce tour représente un demi-tour ?`],
+      [/Position relative d'une droite/, () => `Imagine la droite tournée d'un demi-tour autour du centre : sa direction change-t-elle ? Regarde ensuite si, d'après l'énoncé, elle passe par le centre.`],
+      [/Conservation des angles/, () => `Découpe mentalement l'angle et fais-lui faire un demi-tour : son ouverture change-t-elle ?`],
+      [/Conservation de l'aire/, () => `Fais faire un demi-tour à la figure autour du centre : change-t-elle de forme ou de dimensions ?`],
+      [/Longueur du segment image|Conservation de la longueur d'un segment/, () => "Un demi-tour déplace le segment sans l'étirer : compare $[A'B']$ avec le segment de départ et cherche sa longueur dans l'énoncé."]
+    ];
+  },
+
+  _h5_spec5G3({ sol, m, degs }) {
+    return [
+      [/Angles d'un triangle équilatéral/, () => `Note $a$ la mesure commune des trois angles : on a $a + a + a = 180^\\circ$.`],
+      [/Somme des angles d'un triangle/, () => degs.length >= 2 ? `Additionne d'abord les angles connus : $${degs[0]}^\\circ + ${degs[1]}^\\circ$.` : null],
+      [/isocèle \(Angle à la base connu\)/, () => degs[0] ? `Les deux angles à la base mesurent chacun $${degs[0]}^\\circ$ : additionne-les, puis pense à la somme des angles du triangle.` : null],
+      [/figure combinée/, () => degs[0] ? `Première étape, dans le triangle rectangle : les deux angles aigus ont pour somme $90^\\circ$, et l'un d'eux mesure $${degs[0]}^\\circ$.` : null],
+      [/Reconnaître une paire d'angles/, () => {
+        const a = sol.match(/même sommet \$([A-Z])\$/), b = sol.match(/sommets différents \(\$([A-Z])\$ et \$([A-Z])\$\)/);
+        if (a) return `Ici, les angles $x$ et $y$ ont le même sommet $${a[1]}$ : ont-ils un côté commun, ou leurs côtés sont-ils dans le prolongement l'un de l'autre ?`;
+        if (b) return `Ici, les angles $x$ et $y$ ont deux sommets différents, $${b[1]}$ et $${b[2]}$ : sont-ils du même côté de la sécante ou de part et d'autre ? Sont-ils entre les deux droites ?`;
         return null;
       }],
-      [/Comparer deux probabilités/, () => { const k = m(/contient \$(\d+)\$ boules dont \$(\d+)\$[^$]*\$(\d+)\$ boules dont \$(\d+)\$/); return k[4] ? `Ici, écris la probabilité dans chaque sac sous forme de fraction : $\\dfrac{${k[2]}}{${k[1]}}$ pour le sac A et $\\dfrac{${k[4]}}{${k[3]}}$ pour le sac B. Il te reste à les comparer.` : null; }],
+      [/Démontrer que deux droites/, () => { const k = sol.match(/marqués sont (alternes-internes|correspondants)/); return k ? `Ici, les deux angles marqués sont ${k[1]} : si les droites étaient parallèles, que saurais-tu de leurs mesures ? Compare ensuite avec ce que tu lis sur la figure.` : null; }],
+      [/les droites sont-elles parallèles/, () => { const k = sol.match(/angle de \$(\d+)°\$ mesure/); return k ? `Ici, commence par l'angle de $${k[1]}°$ : calcule l'angle qui lui est adjacent, puis compare-le à l'autre angle marqué.` : null; }],
+      [/Quelle mesure pour que les droites/, () => "Ici, repère le nom de la paire formée par l'angle $x$ et l'angle dont la mesure est écrite. Pour que $(d)$ et $(d')$ soient parallèles, que doit-on avoir entre ces deux mesures ?"]
+    ];
+  },
+
+  _h5_spec5G4({ m, lens }) {
+    return [
+      [/Triangle possible/, () => lens.length === 3 ? `La plus grande longueur est $${lens[2]}$ cm : calcule $${lens[0]} + ${lens[1]}$, puis compare les deux résultats.` : null],
+      [/Trois longueurs et points alignés/, () => lens.length === 3 ? `Calcule $${lens[0]} + ${lens[1]}$ et compare le résultat à $${lens[2]}$.` : null],
+      [/Choisir une justification/, () => { const d = m(/triangle \$\w+\$, ([^\n]+?)\.?\n/)[1]; return d ? `Ici, l'information donnée est : ${d}. Relis chaque justification : laquelle s'appuie sur cette information, et pas sur une autre ?` : null; }],
       [/Point de la médiatrice/, () => { const k = m(/point \$([A-Z])\$ appartient à la médiatrice du segment \$\[([A-Z])([A-Z])\]\$/); return k[3] ? `Ici, $${k[1]}$ est sur la médiatrice de $[${k[2]}${k[3]}]$ : compare sa distance à $${k[2]}$ et sa distance à $${k[3]}$.` : null; }],
       [/Point équidistant et médiatrice/, () => { const k = m(/point \$([A-Z])\$ est le point d'intersection des médiatrices du triangle \$([A-Z])([A-Z])([A-Z])\$/); return k[4] ? `Ici, $${k[1]}$ est sur la médiatrice de $[${k[2]}${k[3]}]$ : que peux-tu dire de $${k[1]}${k[2]}$ et $${k[1]}${k[3]}$ ? Fais de même avec la médiatrice de $[${k[3]}${k[4]}]$.` : null; }],
       [/Droites remarquables : point équidistant/, () => { const k = m(/point \$([A-Z])\$ vérifie \$[A-Z]([A-Z]) = [A-Z]([A-Z])\$/); return k[3] ? `Ici, $${k[1]}$ est à la même distance de $${k[2]}$ et de $${k[3]}$. Attention à « à coup sûr » : les points qui vérifient cela forment-ils un seul point, ou toute une droite ?` : null; }],
       [/Droites remarquables : nommer une droite/, () => { const d = m(/s'appelle la droite ([^?]+?) \?/)[1]; return d ? `Ici, la droite est décrite ainsi : « ${d} ». Note ce qui est imposé (un sommet ? un milieu ? un angle droit ?), puis cherche le mot qui correspond exactement.` : null; }],
       [/Droites remarquables : définition/, () => { const d = m(/\*\*(la (?:médiatrice|médiane|hauteur)[^*]*)\*\*/)[1]; return d ? `Ici, pour ${d}, demande-toi : la droite doit-elle passer par un sommet ? par le milieu d'un côté ? former un angle droit ? Écarte les propositions qui ne respectent pas tout cela.` : null; }],
-      [/Le plus (petit|grand) de quatre relatifs/, () => {
-        const ns = M[0] ? M[0].split(/\\; ; \\;/).map(x => x.trim()) : [];
-        if (ns.length < 2) return null;
-        const l = ns.map(x => `$${x}$`), liste = `${l.slice(0, -1).join(', ')} et ${l[l.length - 1]}`;
-        return `Ici, classe ${liste} en deux groupes : les négatifs d'un côté, les positifs de l'autre. ${/petit/.test(title) ? "S'il y a plusieurs négatifs, compare leurs distances à zéro." : "S'il y a plusieurs positifs, compare-les entre eux."}`;
-      }],
-      [/Choisir une représentation/, () => { const d = m(/pour \*\*([^*]+)\*\*/)[1]; return d ? `Ici, le but est de ${d}. Ces catégories forment-elles ensemble un total ? Une date ou une durée est-elle en jeu ?` : null; }],
-      [/Encadrer par deux carrés/, () => {
-        const X = +(m(/n\^2 < (\d+)/)[1] || 0), n = Math.floor(Math.sqrt(X)), b = n > 10 ? 10 : (n > 5 ? 5 : 0);
-        return b ? `Ici, essaie un premier carré : $${b}^2 = ${b * b}$ est-il plus petit que $${X}$ ? Monte ensuite d'un entier à la fois jusqu'à dépasser $${X}$.` : null;
-      }],
-      [/Calculer un carré/, () => { const k = (M[0] || '').match(/^([\d{},]+)\^\{?2\}?$/); return k ? `Ici, attention : $${M[0]}$ ne veut pas dire $${k[1]} \\times 2$. C'est $${k[1]}$ multiplié par lui-même : pose ce produit.` : null; }],
-      [/Calcul avec des carrés/, () => { const k = (M[0] || '').match(/(\d+)\^\{?2\}?/); return k ? `Ici, commence par les carrés, qui sont prioritaires : $${k[1]}^2 = ${k[1]} \\times ${k[1]}$. Fais de même pour les autres carrés, puis termine en respectant les priorités.` : null; }],
-      [/Tableur : choisir la bonne formule/, () => { const c = m(/saisir en ([A-Z]\d+) \?/)[1]; return c ? `Ici, la formule va dans la cellule ${c} : repère les cellules qui contiennent les valeurs (pas les titres), vérifie que ${c} n'est pas dans la plage, puis regarde si la formule fait bien le calcul demandé.` : null; }],
       [/Reconnaître une droite remarquable/, () => "Ici, regarde d'abord si la droite rouge passe par un sommet. Cherche ensuite sur la figure un petit carré (angle droit), puis des traits identiques sur un côté (milieu) : note ce que tu vois avant de lire les propositions."],
       [/Lire les codages d'une figure/, () => {
         const k = m(/est la (médiane|hauteur) issue de \$([A-Z])\$ du triangle \$([A-Z]{3})\$/);
@@ -21606,7 +22253,25 @@
         if (!k[2]) return null;
         const [a, b] = k[2].replace(k[1], '').split('');
         return `Ici, le côté opposé à $${k[1]}$ est $[${a}${b}]$, prolongé en pointillés : cherche où se trouve l'angle droit sur ce prolongement, puis à quel point il est relié à $${k[1]}$.`;
-      }],
+      }]
+    ];
+  },
+
+  _h5_spec5G5({ m }) {
+    return [
+      [/Caractérisation des quadrilatères/, () => `Relève la seule information donnée en plus de « parallélogramme », associe-la à la famille qu'elle caractérise et ne conclus pas au-delà de ce qui est donné.`],
+      [/Diagonales d'un losange/, () => `Regarde le triangle $AOB$ : les diagonales du losange portent deux de ses côtés. Que sait-on de l'angle en $O$ ?`],
+      [/Côtés opposés d'un parallélogramme/, () => { const a = m(/on donne \$([A-Z]+) =/)[1], b = m(/côté opposé \$([A-Z]+)\$/)[1]; return a && b ? `Ici, $[${a}]$ et $[${b}]$ se font face dans le parallélogramme : repère la longueur donnée et applique la propriété.` : null; }],
+      [/Angles opposés d'un parallélogramme/, () => "Ici, les sommets $A$ et $C$ se font face dans le parallélogramme $ABCD$ : repère la mesure donnée et applique la propriété."],
+      [/Nature d'un parallélogramme/, () => { const d = m(/tel que : ([^\n]+?)\.(?:\n|$)/)[1]; return d ? `Ici, tu sais que : ${d}. Décide d'abord si cela donne un angle droit ou des diagonales de même longueur, puis si cela donne deux côtés consécutifs égaux ou des diagonales perpendiculaires.` : null; }]
+    ];
+  },
+
+  _h5_spec5G6({ title, m }) {
+    return [
+      [/Faces latérales d'un prisme/, () => `Chaque côté de la base donne exactement une face latérale : compte les côtés de la base.`],
+      [/Conversion de volume : dm/, () => `Un décimètre cube contient exactement un litre : compare l'unité de départ et l'unité demandée.`],
+      [/Patron d'un prisme droit/, () => { const a = m(/de côtés \$(\d+)\$ cm/)[1]; return a ? `Ici, les trois faces latérales sont posées côte à côte : la première a pour longueur $${a}$ cm. Quelles sont les longueurs des deux autres, et que faut-il en faire ?` : null; }],
       [/Volume et contenance/, () => { const k = m(/\\text\{ ?([^}]+)\}(\^3)? = \\dots\$ ?([^.\s]+)/); return k[3] ? `Ici, tu passes des ${k[1]}${k[2] ? '³' : ''} aux ${k[3]} : écris d'abord l'égalité qui relie ces deux unités, puis regarde comment le nombre change.` : null; }],
       [/Prisme droit : nombre d(?:e |')(sommets|faces|arêtes)/, () => {
         const n = m(/\((\d+) côtés\)/)[1];
@@ -21618,8 +22283,70 @@
       [/quelle expression \?/, () => { const u = m(/rayon \$[\d{},]+\$ (\w+)/)[1]; return u ? `Ici, le rayon est en $\\text{${u}}$ : le résultat cherché s'exprime-t-il en $\\text{${u}}$ ou en $\\text{${u}}^2$ ? Cela te dit si le rayon doit être élevé au carré.` : null; }],
       [/Défi : cylindre dans un pavé/, () => { const a = m(/côté \$(\d+)\$/)[1], h = m(/hauteur \$(\d+)\$/)[1]; return a && h ? `Ici, commence par la boîte : base carrée de côté $${a}$ cm et hauteur $${h}$ cm, soit $${a} \\times ${a} \\times ${h}$. Calcule ensuite le volume du cylindre avant de soustraire.` : null; }]
     ];
-    for (const [re, fn] of T) if (re.test(title)) return fn();
-    return null;
+  },
+
+  _h5_spec5D1({ st, m }) {
+    return [
+      [/Lecture d'un effectif maximal/, () => { const n = [...st.matchAll(/ : \$(\d+)\$/g)].map(x => `$${x[1]}$`); return n.length >= 2 ? `Compare un à un les effectifs de la liste : ${n.join(', ')}, et retiens le plus grand.` : null; }],
+      [/Retrouver un effectif manquant/, () => { const n = [...st.matchAll(/\$(\d+)\$/g)].map(x => x[1]); return n.length >= 3 ? `Additionne d'abord les effectifs connus : $${n.slice(1).join(' + ')}$, puis compare à l'effectif total.` : null; }],
+      [/Fréquence sous forme de fraction/, () => { const n = [...st.matchAll(/\$(\d+)\$/g)].map(x => +x[1]); return n.length >= 2 ? `Repère les deux nombres utiles : l'effectif du groupe, $${Math.min(n[0], n[1])}$, et l'effectif total, $${Math.max(n[0], n[1])}$. Lequel va au numérateur ?` : null; }],
+      [/Lire un diagramme en barres/, () => { const c = m(/catégorie « ([^»]+?) »/)[1]; return c ? `Ici, repère la barre « ${c} » et suis son sommet horizontalement jusqu'à l'axe des effectifs ; regarde d'abord de combien on avance à chaque graduation.` : null; }],
+      [/Repérer un maximum sur un graphique/, () => /\*\*(En quelle|Quel jour|Quel mois|À quel|Quelle heure)/.test(st) ? "Ici, repère le point le plus haut, puis descends verticalement jusqu'à l'axe horizontal : c'est cette graduation qu'il faut donner, pas la hauteur du point." : null],
+      [/Choisir une représentation/, () => { const d = m(/pour \*\*([^*]+)\*\*/)[1]; return d ? `Ici, le but est de ${d}. Ces catégories forment-elles ensemble un total ? Une date ou une durée est-elle en jeu ?` : null; }],
+      [/Tableur : choisir la bonne formule/, () => { const c = m(/saisir en ([A-Z]\d+) \?/)[1]; return c ? `Ici, la formule va dans la cellule ${c} : repère les cellules qui contiennent les valeurs (pas les titres), vérifie que ${c} n'est pas dans la plage, puis regarde si la formule fait bien le calcul demandé.` : null; }]
+    ];
+  },
+
+  _h5_spec5D2({ st, m }) {
+    return [
+      [/nombre premier/, () => `Écris la liste des numéros, puis barre $1$ (qui n'est pas premier) et tout nombre qui a un diviseur autre que $1$ et lui-même.`],
+      [/Probabilité en pourcentage (sur|dans)/, () => { const n = m(/soit \$?(\d+)\$? (?:jetons|boules)/)[1]; return n ? `Écris d'abord la probabilité sous forme de fraction de dénominateur $${n}$, puis cherche une fraction égale de dénominateur $100$.` : null; }],
+      [/Dé à \d+ faces/, () => { const n = m(/à \$?(\d+)\$? faces/)[1]; return n ? `Parmi les $${n}$ faces, écris la liste de celles qui conviennent, puis compte-les.` : null; }],
+      [/Compter les issues/, () => {
+        if (/un dé /.test(st)) return "Ici, écris la liste des numéros que le dé peut afficher, du plus petit au plus grand, puis compte-les.";
+        if (/roue/.test(st)) return "Ici, chaque secteur de la roue donne une issue : deux secteurs différents sont deux issues différentes, même s'ils se ressemblent.";
+        if (/carton/.test(st)) return "Ici, chaque carton est une issue, même si deux cartons portent la même lettre : compte les cartons lettre par lettre, sans oublier les répétitions.";
+        return null;
+      }],
+      [/Comparer deux probabilités/, () => { const k = m(/contient \$(\d+)\$ boules dont \$(\d+)\$[^$]*\$(\d+)\$ boules dont \$(\d+)\$/); return k[4] ? `Ici, écris la probabilité dans chaque sac sous forme de fraction : $\\dfrac{${k[2]}}{${k[1]}}$ pour le sac A et $\\dfrac{${k[4]}}{${k[3]}}$ pour le sac B. Il te reste à les comparer.` : null; }]
+    ];
+  },
+
+  _h5_spec5P1({ st, sol, m, rows }) {
+    return [
+      [/^Coefficient de proportionnalité/, () => rows.length >= 2 ? `Choisis une colonne : le coefficient est le nombre par lequel on multiplie $${rows[0][0]}$ pour obtenir $${rows[1][0]}$.` : null],
+      [/Reconnaître un tableau de proportionnalité/, () => rows.length >= 2 ? `Calcule le quotient dans la première colonne : $\\frac{${rows[1][0]}}{${rows[0][0]}}$, puis fais de même dans la seconde.` : null],
+      [/Calculer une valeur dans un tableau/, () => { const k = m(/vaut \$([\d{},]+)\$/)[1]; return rows.length >= 2 && k ? `Dans la colonne du point d'interrogation, la première ligne vaut $${rows[0][1]}$ : applique-lui le coefficient $${k}$.` : null; }],
+      [/Retrouver la valeur de départ/, () => { const k = m(/vaut \$([\d{},]+)\$/)[1]; return rows.length >= 2 && k ? `Cherche le nombre qui, multiplié par $${k}$, donne $${rows[1][1]}$.` : null; }],
+      [/Quatrième proportionnelle dans un tableau/, () => { const f = m(/\$(\d+)\\text\{ kg\}\$ de [^$]*\$(\d+)\$ €/); return f[0] ? `Commence par le prix d'un kilogramme : $${f[2]} \\div ${f[1]}$.` : null; }],
+      [/Consommation de carburant/, () => { const d = [...st.matchAll(/\$(\d+)\\text\{ km\}\$/g)].map(x => x[1]); return d.length >= 2 ? `Compare les distances : pose $${d[1]} \\div ${d[0]}$ pour savoir combien de fois le trajet contient $${d[0]}$ km.` : null; }],
+      [/Prix soldé après une réduction/, () => { const f = m(/\$(\d+)\$ €[\s\S]*?\$(\d+)\\?%\$/); return f[0] ? `Calcule d'abord la remise : $\\frac{${f[2]}}{100} \\times ${f[1]}$ euros.` : null; }],
+      [/Pourcentage simple/, () => { const k = sol.match(/\$(\d+) \\times \\dfrac\{(\d+)\}\{100\}/); return k ? `Ici, tu cherches $${k[2]}\\,\\%$ de $${k[1]}$ : écris le calcul $${k[1]} \\times \\dfrac{${k[2]}}{100}$, puis cherche comment le faire de tête.` : null; }],
+      [/Compléter un tableau de proportionnalité/, () => {
+        const tb = st.split('\n').filter(l => /^\|(?!\s*:?-)/.test(l)).map(l => l.split('|').slice(2, -1).map(c => c.replace(/\$/g, '').trim()));
+        if (tb.length < 2) return null;
+        const j = tb[0].findIndex((v, i) => v !== '?' && v !== '0' && tb[1][i] && tb[1][i] !== '?');
+        if (j < 0) return null;
+        const fin = tb[0].includes('?') ? "Dans la colonne du point d'interrogation, tu connais le nombre du bas : fais l'opération inverse." : "Fais de même dans la colonne du point d'interrogation.";
+        return `Ici, prends une colonne complète : pour passer de $${tb[0][j]}$ à $${tb[1][j]}$, on multiplie par le même nombre que dans toutes les colonnes, soit $${tb[1][j]} \\div ${tb[0][j]}$. ${fin}`;
+      }]
+    ];
+  },
+
+  _h5_spec5P2({ sol, m }) {
+    return [
+      [/Vitesse en \d+ minutes/, () => { const f = m(/en (\d+) minutes/)[1]; return f ? `Cherche combien de fois $${f}$ minutes sont contenues dans une heure : la distance est multipliée par ce nombre.` : null; }],
+      [/Point à placer pour tracer/, () => { const k = sol.match(/Pour \$([a-zA-Z]) = ([^$]+)\$/); return k ? `Ici, cherche dans le tableau la colonne où $${k[1]} = ${k[2]}$ : ce nombre donne l'abscisse du point, et celui écrit juste en dessous donne son ordonnée.` : null; }]
+    ];
+  },
+
+  _h5_spec5A1({ sol, m }) {
+    return [
+      [/Programme de calcul Scratch/, () => { const c = (sol.match(/\$\$([^$=]+) =/) || [])[1]; return c ? `Remplace « réponse » par le nombre choisi : le lutin calcule $${c.trim()}$.` : null; }],
+      [/Distance totale dans une boucle/, () => { const p = m(/avancer de (\d+) pas/)[1]; return p ? `À chaque répétition, le lutin avance de $${p}$ pas : écris le produit à effectuer avec le nombre de répétitions.` : null; }],
+      [/Retrouver le nombre de départ dans Scratch/, () => { const c = (sol.match(/\(\$(\d+ - \d+) = /) || [])[1]; return c ? `Commence par annuler la dernière opération : $${c}$. Il restera à annuler la multiplication.` : null; }],
+      [/Reconnaissance de figure/, () => 'Le lutin trace un côté à chaque répétition : compte les répétitions pour connaître le nombre de côtés, puis cherche le nom du polygone régulier qui a ce nombre de côtés.']
+    ];
   },
 
   /** Nombres (chaînes à la française) cités dans un texte ; les fractions \frac{a}{b} donnent « a / b ». */
@@ -22967,101 +23694,97 @@
           solution: `Le facteur $${item.base.replace(',', '{,}')}$ apparaît $${item.count}$ fois dans la multiplication, donc :\n$$${item.str} = ${item.ans}$$`
         };
       } else if (subType === 'tableau_base_exposant') {
-        // Identifier la base ou l'exposant dans 5^3, 2^3, 10^3, 7^2, etc. (exposants 2 ou 3 uniquement)
-        const items = [
-          { base: 5, exp: 3 },
-          { base: 2, exp: 3 },
-          { base: 10, exp: 3 },
-          { base: 7, exp: 2 },
-          { base: 4, exp: 3 },
-          { base: 3, exp: 3 },
-          { base: 8, exp: 2 },
-          { base: 9, exp: 2 }
-        ];
-        const choice = this.randChoice(items);
-        const askBase = Math.random() < 0.5;
-        const ans = askBase ? String(choice.base) : String(choice.exp);
-        return {
-          chapterId: '5N4',
-          tier: 1,
-          title: askBase ? "Identifier la base d'une puissance" : "Identifier l'exposant d'une puissance",
-          statement: askBase
-            ? `Dans l'écriture $${choice.base}^{${choice.exp}}$ :\n**Quelle est la base de cette puissance ?**`
-            : `Dans l'écriture $${choice.base}^{${choice.exp}}$ :\n**Quel est l'exposant de cette puissance ?**`,
-          type: "exact",
-          answer: ans,
-          hint1: askBase
-            ? "La base est le nombre principal que l'on multiplie par lui-même (en bas)."
-            : "L'exposant est le petit nombre situé en haut à droite indiquant le nombre de répétitions du facteur.",
-          solution: `Dans $${choice.base}^{${choice.exp}}$, la base est **${choice.base}** et l'exposant est **${choice.exp}**.`
-        };
+        // Base et exposant : lire une écriture, la retrouver d'après un produit ou une phrase, compter les facteurs (carrés et cubes seulement)
+        const N = (x) => this._h5_n(x), fin = (title, v, statement, hint1, hint2, solution, F) => ({ chapterId: '5N4', tier: t, title, type: 'exact', statement, answer: this._h5_a(v), hint1, hint2, solution, fautes: F.filter(([x], i) => Number.isInteger(Math.round(x * 1e6) / 1e2) && Math.abs(x - v) > 1e-9 && F.findIndex(([y]) => Math.abs(y - x) < 1e-9) === i).map(([x, m]) => ({ a: this._h5_a(x), m })), _v: { k: '5N4.lu', f: 1 } });
+        const R = (a, b, ex) => this.randInt(a, b, ex), rep = (x, k) => Array(k).fill(x).join(' \\times ');
+        const n = R(2, 3), a = R(2, 12, [n]), c = R(2, 9, [a]), f = R(0, 5), P = `${a}^{${n}}`, mot = n === 2 ? 'carré' : 'cube';
+        if (Math.random() < 0.5) return fin("Identifier la base d'une puissance", a,
+          `${f < 2 ? `Dans l'écriture $${P}$ :` : f === 2 ? `On écrit le produit $${rep(a, n)}$ sous la forme d'une puissance, avec un exposant.` : f === 3 ? `On écrit le ${mot} de $${a}$ sous la forme d'une puissance, avec un exposant.` : `Dans le calcul $${c} ${f === 4 ? '\\times' : '+'} ${P}$, un seul nombre porte un exposant.`}\n**Quelle est la base de cette puissance ?**`,
+          "Une puissance remplace un produit de facteurs égaux. La base est le facteur qui se répète.",
+          f < 2 ? "Regarde comment sont écrits les deux nombres : l'un est en petit, en haut. La base est l'autre." : f === 2 ? 'Quel nombre est écrit plusieurs fois dans ce produit ?' : f === 3 ? `Le ${mot} d'un nombre, c'est ce nombre écrit ${n === 2 ? 'deux' : 'trois'} fois comme facteur. Quel nombre se répète ici ?` : "Sans parenthèses, l'exposant ne porte que sur le nombre qu'il touche.",
+          `Le facteur qui se répète est $${a}$ : $${P} = ${rep(a, n)}$.\nLa base est $${a}$ et l'exposant est $${n}$.`,
+          [[n, "C'est l'exposant : il compte les facteurs. La base est le facteur qui se répète."], [f > 3 ? c : NaN, "Ce nombre est dans le calcul, mais il ne porte pas d'exposant."], [a ** n, "C'est la valeur de la puissance. On demande seulement sa base."], [f > 3 ? (f === 4 ? c * a : c + a) : NaN, "Il n'y a pas de parenthèses : l'exposant ne porte que sur un seul nombre."], [a * n, 'Tu as multiplié deux nombres. On demande seulement de lire une écriture.']]);
+        const T = "Identifier l'exposant d'une puissance";
+        if (f < 2) return fin(T, n, `Dans l'écriture $${P}$ :\n**Quel est l'exposant de cette puissance ?**`,
+          "L'exposant dit combien de facteurs égaux il y a dans le produit.", 'Regarde comment sont écrits les deux nombres : l\'exposant est écrit en petit, en haut.',
+          `Dans $${P}$, la base est $${a}$ et l'exposant est $${n}$.`,
+          [[a, "C'est la base, le nombre qui se répète. L'exposant est écrit en petit, en haut."], [a ** n, "C'est la valeur de cette puissance. On demande seulement de lire l'écriture."], [a * n, "Tu as multiplié les deux nombres. On demande seulement de lire l'écriture."]]);
+        if (f === 2) return fin(T, n, `On écrit le produit $${rep(a, n)}$ sous la forme d'une puissance de $${a}$.\n**Quel est l'exposant de cette puissance ?**`,
+          "L'exposant dit combien de facteurs égaux il y a dans le produit.", 'Compte les nombres écrits, et non les signes $\\times$.',
+          `Le facteur $${a}$ est écrit $${n}$ fois : $${rep(a, n)} = ${P}$.\nL'exposant est $${n}$.`,
+          [[n - 1, 'Tu as peut-être compté les signes $\\times$. Compte les facteurs.'], [a, "C'est le facteur qui se répète, donc la base. L'exposant dit combien de fois il se répète."], [a ** n, "C'est la valeur du produit. On demande l'exposant de son écriture."]]);
+        const [p, m] = this.randChoice([[3, 1], [2, 3], [3, 2], [3, 3]].filter((x) => x[0] + x[1] !== a)), E = `${a}^{${p}} \\times ${m > 1 ? `${a}^{${m}}` : a}`;
+        return fin(T, p + m, `On remplace chaque puissance par un produit dans $${E}$.\n**Combien de fois le facteur $${a}$ est-il alors écrit ?**`,
+          "L'exposant dit combien de fois le facteur est écrit, pour chaque puissance.", `Écris d'abord $${a}^{${p}}$ comme un produit, puis continue avec la suite du calcul.`,
+          `$${a}^{${p}} = ${rep(a, p)}$${m > 1 ? ` et $${a}^{${m}} = ${rep(a, m)}$` : ''}.\nEn tout, on écrit $${rep(a, p + m)}$ : le facteur $${a}$ est écrit $${p + m}$ fois.`,
+          [[p * m, m > 1 ? 'Tu as multiplié les deux exposants. Écris les deux produits à la suite, puis compte.' : `Tu as compté les facteurs de $${a}^{${p}}$. As-tu lu le calcul jusqu'au bout ?`], [p + m - 1, 'Compte les facteurs, et non les signes $\\times$.'], [p, 'Tu as compté les facteurs de la première puissance seulement.'], [a, "C'est le facteur qui se répète. On demande combien de fois il est écrit."]]);
       } else if (subType === 'cas_particuliers_0_1') {
-        // Carrés et cubes à connaître : 0, 1 et 10 (les exposants 0 et 1 ne sont pas au programme de 5e)
-        const items = [
-          { expr: '0^2', prod: '0 \\times 0', ans: 0 },
-          { expr: '0^3', prod: '0 \\times 0 \\times 0', ans: 0 },
-          { expr: '1^2', prod: '1 \\times 1', ans: 1 },
-          { expr: '1^3', prod: '1 \\times 1 \\times 1', ans: 1 },
-          { expr: '10^2', prod: '10 \\times 10', ans: 100 },
-          { expr: '10^3', prod: '10 \\times 10 \\times 10', ans: 1000 }
-        ];
-        const choice = this.randChoice(items);
-        return {
-          chapterId: '5N4',
-          tier: 1,
-          title: "Carrés et cubes à connaître",
-          statement: `Calculer la valeur exacte de l'expression suivante :\n$$V = ${choice.expr}$$`,
-          type: "exact",
-          answer: String(choice.ans),
-          hint1: `Écris le produit : $${choice.expr} = ${choice.prod}$.`,
-          solution: `$$${choice.expr} = ${choice.prod} = ${this._h5_n(choice.ans)}$$`
-        };
+        // Carrés et cubes à connaître : 0, 1, 10 et les premières puissances (les exposants 0 et 1 ne sont pas au programme de 5e)
+        const R = (a, b, ex) => this.randInt(a, b, ex), N = (x) => this._h5_n(x), rep = (a, n) => Array(n).fill(a).join(' \\times ');
+        const forme = R(0, 9), fini = (o) => Object.assign({ chapterId: '5N4', tier: 1, title: "Carrés et cubes à connaître", type: "exact", _v: { k: '5N4.conn' } }, o, { answer: String(o.answer), fautes: o.fautes.filter(([x], i, l) => x !== o.answer && l.findIndex(([y]) => y === x) === i).map(([x, m]) => ({ a: String(x), m })) });
+        if (forme < 2) { // calculer
+          const a = this.randChoice([0, 1, 10]), n = R(2, 3), v = a ** n;
+          return fini({
+            statement: `Calculer la valeur exacte de l'expression suivante :\n$$V = ${a}^${n}$$`, answer: v,
+            hint1: `Écris le produit : $${a}^${n} = ${rep(a, n)}$.`,
+            hint2: 'Dans ce produit : si un facteur vaut $0$, le résultat est $0$ ; multiplier par $1$ ne change pas un nombre ; multiplier un entier par $10$ ajoute un zéro à droite.',
+            solution: `$$${a}^${n} = ${rep(a, n)} = ${N(v)}$$`,
+            fautes: [[a * n, `C'est $${a} \\times ${n}$. L'exposant $${n}$ n'est pas un facteur : il dit combien de fois écrire le facteur $${a}$.`], [a ** (5 - n), 'Compte les facteurs : un carré en a deux, un cube en a trois.']]
+          });
+        }
+        if (forme < 5) { // retrouver le nombre
+          const n = R(2, 3), a = n === 2 ? R(1, 12) : this.randChoice([1, 2, 3, 4, 5, 10]), v = a ** n, mot = n === 2 ? 'carré' : 'cube';
+          return fini({
+            statement: `**Quel nombre entier positif a pour ${mot} $${N(v)}$ ?**`, answer: a,
+            hint1: `Un ${mot} est un produit de ${n === 2 ? 'deux' : 'trois'} facteurs égaux. Cherche ce facteur.`,
+            hint2: `Récite les ${mot}s des premiers entiers, dans l'ordre, jusqu'à rencontrer $${N(v)}$.`,
+            solution: `On cherche le nombre dont le ${mot} est $${N(v)}$ : $${rep(a, n)} = ${N(v)}$.\nC'est donc $${a}$.`,
+            fautes: [[v, `C'est le nombre donné dans l'énoncé. On cherche celui qui, écrit ${n === 2 ? 'deux' : 'trois'} fois comme facteur, permet de l'obtenir.`], [v / n, `Tu as divisé par $${n}$. On cherche ${n === 2 ? 'deux' : 'trois'} facteurs égaux, pas ${n === 2 ? 'une moitié' : 'un tiers'}.`]].filter(([x]) => Number.isInteger(x))
+          });
+        }
+        if (forme < 8) { // situer un nombre parmi les carrés ou les cubes
+          const n = R(0, 3) ? 2 : 3, a = n === 2 ? R(2, 11) : R(1, 4), x = R(a ** n + 1, (a + 1) ** n - 1), haut = R(0, 1) === 1, v = (a + haut) ** n, mot = n === 2 ? 'carré' : 'cube';
+          return fini({
+            statement: `On écrit la liste des ${mot}s des nombres entiers, dans l'ordre.\n**Quel est ${haut ? `le premier ${mot} plus grand que $${x}$` : `le dernier ${mot} plus petit que $${x}$`} ?**`, answer: v,
+            hint1: `Écris le début de la liste en calculant chaque ${mot} : $1^${n}$, $2^${n}$, $3^${n}$…`,
+            hint2: `Continue la liste jusqu'à dépasser $${x}$, puis relis la question : cherches-tu un ${mot} plus petit ou plus grand que $${x}$ ?`,
+            solution: `On calcule deux ${mot}s qui se suivent : $${a}^${n} = ${a ** n}$ et $${a + 1}^${n} = ${(a + 1) ** n}$.\nLe nombre $${x}$ est entre les deux. Le ${mot} cherché est donc $${v}$.`,
+            fautes: [[a + haut, `Tu as donné un nombre dont on calcule le ${mot}. On demande la valeur d'un ${mot} de la liste.`], [(a + 1 - haut) ** n, `C'est bien un ${mot} de la liste. Compare-le à $${x}$, puis relis la question.`]]
+          });
+        }
+        // comparer un carré et un cube
+        let a, b; do { a = R(2, 12); b = R(2, 5); } while (a * a === b ** 3 || a === b || Math.abs(a * a - b ** 3) > 60);
+        const c = a * a, d = b ** 3, v = Math.max(c, d);
+        return fini({
+          statement: `Comparer le carré de $${a}$ et le cube de $${b}$.\n**Quelle est la valeur du plus grand des deux ?**`, answer: v,
+          hint1: 'Écris chaque nombre comme un produit : un carré a deux facteurs, un cube en a trois.',
+          hint2: `Calcule $${rep(a, 2)}$ et $${rep(b, 3)}$, puis compare les deux résultats.`,
+          solution: `Le carré de $${a}$ est $${a}^2 = ${c}$. Le cube de $${b}$ est $${b}^3 = ${d}$.\nLe plus grand des deux est $${v}$.`,
+          fautes: [[Math.min(c, d), 'C\'est la valeur d\'une seule des deux puissances. As-tu bien calculé les deux avant de comparer ?'], [2 * a, `C'est le double de $${a}$. Le carré de $${a}$ est $${a} \\times ${a}$.`], [3 * b, `C'est le triple de $${b}$. Le cube de $${b}$ est $${rep(b, 3)}$.`]]
+        });
       } else if (subType === 'calcul_puissance_base') {
-        // Ex 3.1 de la fiche : 3^2, 2^3, 4^2, 4^3, 10^2, 10^3, 1^2, 1^3
-        const items = [
-          { b: 3, e: 2, ans: 9, prod: '3 \\times 3' },
-          { b: 2, e: 3, ans: 8, prod: '2 \\times 2 \\times 2' },
-          { b: 4, e: 2, ans: 16, prod: '4 \\times 4' },
-          { b: 4, e: 3, ans: 64, prod: '4 \\times 4 \\times 4' },
-          { b: 10, e: 2, ans: 100, prod: '10 \\times 10' },
-          { b: 10, e: 3, ans: 1000, prod: '10 \\times 10 \\times 10' },
-          { b: 3, e: 3, ans: 27, prod: '3 \\times 3 \\times 3' },
-          { b: 5, e: 2, ans: 25, prod: '5 \\times 5' }
-        ];
-        const choice = this.randChoice(items);
-        return {
-          chapterId: '5N4',
-          tier: 1,
-          title: "Calcul de base d'une puissance",
-          statement: `Calculer la valeur exacte de l'expression suivante :\n$$A = ${choice.b}^{${choice.e}}$$`,
-          type: "exact",
-          answer: String(choice.ans),
-          hint1: `Écris la multiplication répétée : $${choice.b}^{${choice.e}} = ${choice.prod}$.`,
-          solution: `$$${choice.b}^{${choice.e}} = ${choice.prod} = ${this._h5_n(choice.ans)}$$`
-        };
+        // Une puissance : la calculer, corriger la valeur a × n, la comparer à a × n (ni 2², ni 4² - 4 × 2 : la méthode fausse tomberait juste)
+        const N = (x) => this._h5_n(x), fin = (title, v, statement, hint1, hint2, solution, F) => ({ chapterId: '5N4', tier: t, title, type: 'exact', statement, answer: this._h5_a(v), hint1, hint2, solution, fautes: F.filter(([x], i) => Number.isInteger(Math.round(x * 1e6) / 1e2) && Math.abs(x - v) > 1e-9 && F.findIndex(([y]) => Math.abs(y - x) < 1e-9) === i).map(([x, m]) => ({ a: this._h5_a(x), m })), _v: { k: '5N4.lu', f: 1 } });
+        const R = (a, b, ex) => this.randInt(a, b, ex), n = R(0, 2) ? 2 : 3, forme = R(0, 6), f = forme < 3 ? 0 : forme < 5 ? 1 : 2;
+        const a = n === 2 ? R(3, f === 2 ? 10 : 12, f === 2 ? [4] : []) : this.randChoice(f === 2 ? [2, 3, 4, 5] : [2, 3, 4, 5, 6, 10]), v = a ** n, P = `${a}^{${n}}`, prod = Array(n).fill(a).join(' \\times ');
+        const T = "Calcul de base d'une puissance", h1 = "L'exposant compte les facteurs égaux : écris la multiplication qui correspond.", h2 = n === 2 ? `Un carré a deux facteurs : écris $${a}$ deux fois.` : `Un cube a trois facteurs : multiplie les deux premiers, puis multiplie le résultat par $${a}$.`;
+        const FOIS = [a * n, `C'est $${a} \\times ${n}$. L'exposant $${n}$ n'est pas un facteur : il dit combien de fois écrire le facteur $${a}$.`], AUTRE = [a ** (5 - n), 'Compte les facteurs : un carré en a deux, un cube en a trois.'];
+        if (!f) return fin(T, v, `Calculer la valeur exacte de l'expression suivante :\n$$A = ${P}$$`, h1, h2, `$$${P} = ${prod} = ${N(v)}$$`, [FOIS, AUTRE]);
+        if (f === 1) return fin(T, v, `Un élève a écrit : « $${P} = ${N(a * n)}$ ». C'est faux.\n**Quelle est la valeur exacte de $${P}$ ?**`, h1, h2, `L'élève a multiplié $${a}$ par l'exposant. Or $${P}$ est un produit de $${n}$ facteurs égaux à $${a}$ :\n$$${P} = ${prod} = ${N(v)}$$`,
+          [[a * n, "C'est la valeur écrite par l'élève, et elle est fausse. L'exposant compte les facteurs."], AUTRE]);
+        return fin(T, v - a * n, `**De combien le résultat de $${P}$ dépasse-t-il celui de $${a} \\times ${n}$ ?**`, 'Ces deux calculs sont différents : fais-les séparément, puis compare les résultats.', h2,
+          `D'une part, $${P} = ${prod} = ${v}$. D'autre part, $${a} \\times ${n} = ${a * n}$.\nL'écart est $${v} - ${a * n} = ${v - a * n}$.`,
+          [[0, 'Les deux calculs ne donnent pas le même résultat. Écris le premier avec tous ses facteurs.'], [v, "C'est la valeur de la puissance. On demande un écart entre deux résultats."], [a * n, "C'est la valeur du second calcul. On demande un écart entre deux résultats."], [v + a * n, 'Tu as additionné les deux résultats. On demande de combien l\'un dépasse l\'autre.']]);
       } else {
-        // Ex 3.2 de la fiche : « Le carré de 6 », « Le cube de 5 », « Le carré de 9 »
-        const items = [
-          { phrase: "le carré de 6", expr: "6^2", prod: "6 \\times 6", ans: 36 },
-          { phrase: "le cube de 5", expr: "5^3", prod: "5 \\times 5 \\times 5", ans: 125 },
-          { phrase: "le carré de 9", expr: "9^2", prod: "9 \\times 9", ans: 81 },
-          { phrase: "le carré de 7", expr: "7^2", prod: "7 \\times 7", ans: 49 },
-          { phrase: "le cube de 2", expr: "2^3", prod: "2 \\times 2 \\times 2", ans: 8 },
-          { phrase: "le carré de 8", expr: "8^2", prod: "8 \\times 8", ans: 64 },
-          { phrase: "le cube de 3", expr: "3^3", prod: "3 \\times 3 \\times 3", ans: 27 },
-          { phrase: "le carré de 11", expr: "11^2", prod: "11 \\times 11", ans: 121 }
-        ];
-        const choice = this.randChoice(items);
-        return {
-          chapterId: '5N4',
-          tier: 1,
-          title: "Écrire sous forme de puissance puis calculer",
-          statement: `Écrire sous la forme d'une puissance, puis calculer la valeur exacte :\n**Calculer ${choice.phrase} :**`,
-          type: "exact",
-          answer: String(choice.ans),
-          hint1: `« Le carré » correspond à l'exposant 2, « le cube » correspond à l'exposant 3 : $${choice.expr} = ${choice.prod}$.`,
-          solution: `1. Écriture : $${choice.expr}$.\n2. Calcul : $${choice.expr} = ${choice.prod} = ${choice.ans}$.`
-        };
+        // Phrase, produit ou description, puis calcul
+        const N = (x) => this._h5_n(x), fin = (title, v, statement, hint1, hint2, solution, F) => ({ chapterId: '5N4', tier: t, title, type: 'exact', statement, answer: this._h5_a(v), hint1, hint2, solution, fautes: F.filter(([x], i) => Number.isInteger(Math.round(x * 1e6) / 1e2) && Math.abs(x - v) > 1e-9 && F.findIndex(([y]) => Math.abs(y - x) < 1e-9) === i).map(([x, m]) => ({ a: this._h5_a(x), m })), _v: { k: '5N4.lu', f: 1 } });
+        const n = this.randInt(0, 2) ? 2 : 3, a = n === 2 ? this.randInt(3, 12) : this.randChoice([2, 3, 4, 5, 6, 10]), f = this.randInt(0, 3), v = a ** n, P = `${a}^{${n}}`, prod = Array(n).fill(a).join(' \\times ');
+        return fin("Écrire sous forme de puissance puis calculer", v,
+          `Écrire sous la forme d'une puissance, puis calculer la valeur exacte :\n**${f < 2 ? `Le ${n === 2 ? 'carré' : 'cube'} de $${a}$` : f === 2 ? `$${prod}$` : `Le produit de ${n === 2 ? 'deux' : 'trois'} facteurs égaux à $${a}$`}.**\n*Saisir le résultat du calcul.*`,
+          '« Le carré » correspond à l\'exposant $2$, « le cube » à l\'exposant $3$ : l\'exposant est le nombre de facteurs égaux.',
+          f === 2 ? 'Quel nombre se répète ? Combien de fois ? Écris la puissance, puis fais les multiplications de gauche à droite.' : 'Écris d\'abord le produit avec tous ses facteurs, puis multiplie de gauche à droite.',
+          `**Étape 1** : le facteur $${a}$ se répète $${n}$ fois. On écrit $${P}$.\n**Étape 2** : $${P} = ${prod} = ${N(v)}$.`,
+          [[a * n, `C'est $${a} \\times ${n}$. L'exposant $${n}$ n'est pas un facteur : il dit combien de fois écrire le facteur $${a}$.`], [a ** (5 - n), 'Compte les facteurs : un carré en a deux, un cube en a trois.']]);
       }
     } else if (t === 2) {
       // Palier 2 : Guidé (Table des carrés de 0 à 12, retrouver le nombre positif dont le carré est donné, priorités opératoires)
@@ -23073,45 +23796,31 @@
       ]);
 
       if (subType === 'carre_1_a_12') {
-        // Compléter la table des carrés de 0 à 12
-        const n = this.randInt(0, 12);
-        const ans = n * n;
-        return {
-          chapterId: '5N4',
-          tier: 2,
-          title: "Table des carrés de 0 à 12 (à connaître par cœur)",
-          statement: `Calculer de tête la valeur exacte du carré de $${n}$ :\n$$C = ${n}^2$$`,
-          type: "exact",
-          answer: String(ans),
-          hint1: `Multiplie $${n}$ par lui-même : $${n} \\times ${n}$.`,
-          solution: `D'après la table des carrés de 0 à 12 :\n$$${n}^2 = ${n} \\times ${n} = ${ans}$$`
-        };
+        // Table des carrés : calculer, retrouver un carré manquant, comparer deux carrés voisins
+        const N = (x) => this._h5_n(x), fin = (title, v, statement, hint1, hint2, solution, F) => ({ chapterId: '5N4', tier: t, title, type: 'exact', statement, answer: this._h5_a(v), hint1, hint2, solution, fautes: F.filter(([x], i) => Number.isInteger(Math.round(x * 1e6) / 1e2) && Math.abs(x - v) > 1e-9 && F.findIndex(([y]) => Math.abs(y - x) < 1e-9) === i).map(([x, m]) => ({ a: this._h5_a(x), m })), _v: { k: '5N4.lu', f: 1 } });
+        const f = this.randInt(0, 6), a = this.randInt(f < 3 ? 0 : 1, f < 3 ? 12 : 10), T = "Table des carrés de 0 à 12 (à connaître par cœur)", c = (x) => `${x} \\times ${x} = ${x * x}`;
+        if (f < 3) return fin(T, a * a, `Calculer de tête la valeur exacte du carré de $${a}$ :\n$$C = ${a}^2$$`, 'Le carré d\'un nombre, c\'est ce nombre multiplié par lui-même.', `Pose le produit : $${a} \\times ${a}$. Il est dans les tables de multiplication.`,
+          `D'après la table des carrés de $0$ à $12$ :\n$$${a}^2 = ${a} \\times ${a} = ${a * a}$$`, [[2 * a, `C'est $${a} \\times 2$, le double de $${a}$. Le carré de $${a}$ est $${a} \\times ${a}$.`], [a ** 3, `C'est le cube de $${a}$, avec trois facteurs. Un carré n'en a que deux.`]]);
+        if (f < 5) return fin(T, (a + 1) ** 2, `On écrit dans l'ordre les carrés des nombres entiers. En voici trois qui se suivent :\n$$${a * a} \\; ; \\; \\ldots \\; ; \\; ${(a + 2) ** 2}$$\n**Quel carré manque-t-il ?**`, 'Cherche de quels nombres entiers les deux carrés écrits sont les carrés.', `Quel nombre, multiplié par lui-même, donne $${a * a}$ ? Prends ensuite l'entier suivant.`,
+          `On reconnaît $${c(a)}$ et $${c(a + 2)}$.\nEntre $${a}$ et $${a + 2}$, il y a $${a + 1}$. Le carré manquant est $${c(a + 1)}$.`,
+          [[(a * a + (a + 2) ** 2) / 2, 'Tu as pris le milieu des deux nombres. Les carrés ne sont pas régulièrement espacés : récite la table.'], [a + 1, 'C\'est le nombre dont il faut calculer le carré. On demande le carré lui-même.'], [a * a + 1, 'Tu as ajouté $1$ au premier nombre. On cherche le carré suivant dans la table.']]);
+        const b = Math.min(12, a + this.randInt(2, 3)), v = b * b - a * a; // pas deux entiers voisins : leur somme donnerait l'écart
+        return fin(T, v, `**De combien le carré de $${b}$ dépasse-t-il le carré de $${a}$ ?**`, 'Calcule les deux carrés, puis compare-les.', `Écris les deux produits, $${b} \\times ${b}$ et $${a} \\times ${a}$. Quelle opération donne un écart ?`,
+          `$${c(b)}$ et $${c(a)}$.\nL'écart est $${b * b} - ${a * a} = ${v}$.`,
+          [[b - a, 'C\'est l\'écart entre les deux nombres de départ. On demande l\'écart entre leurs carrés.'], [(b - a) ** 2, 'C\'est le carré de l\'écart entre les deux nombres. Calcule d\'abord chaque carré, puis compare.'], [2 * (b - a), 'Tu as comparé les doubles. Le carré d\'un nombre, c\'est ce nombre multiplié par lui-même.'], [b * b, 'C\'est le plus grand des deux carrés. On demande de combien il dépasse l\'autre.'], [b * b + a * a, 'Tu as additionné les deux carrés. On demande un écart.']]);
       } else if (subType === 'retrouver_nombre_carre') {
-        // Ex 4.2 de la fiche : Retrouver le nombre positif dont le carré est 36, 64, 81, 121, 144
-        const cases = [
-          { sq: 36, ans: 6 },
-          { sq: 64, ans: 8 },
-          { sq: 81, ans: 9 },
-          { sq: 121, ans: 11 },
-          { sq: 144, ans: 12 },
-          { sq: 25, ans: 5 },
-          { sq: 49, ans: 7 },
-          { sq: 100, ans: 10 },
-          { sq: 16, ans: 4 },
-          { sq: 9, ans: 3 },
-          { sq: 4, ans: 2 }
-        ];
-        const item = this.randChoice(cases);
-        return {
-          chapterId: '5N4',
-          tier: 2,
-          title: "Retrouver le nombre positif dont le carré est donné",
-          statement: `Retrouver le nombre positif $x$ dont le carré est $${item.sq}$ :\n$$x^2 = ${item.sq}$$`,
-          type: "exact",
-          answer: String(item.ans),
-          hint1: `Quel nombre positif multiplié par lui-même donne $${item.sq}$ ? Regarde la table des carrés de 0 à 12.`,
-          solution: `Comme $${item.ans} \\times ${item.ans} = ${item.sq}$, le nombre positif cherché est :\n$$x = ${item.ans}$$`
-        };
+        // Retrouver un nombre d'après son carré : égalité, phrase, programme à remonter
+        const N = (x) => this._h5_n(x), fin = (title, v, statement, hint1, hint2, solution, F) => ({ chapterId: '5N4', tier: t, title, type: 'exact', statement, answer: this._h5_a(v), hint1, hint2, solution, fautes: F.filter(([x], i) => Number.isInteger(Math.round(x * 1e6) / 1e2) && Math.abs(x - v) > 1e-9 && F.findIndex(([y]) => Math.abs(y - x) < 1e-9) === i).map(([x, m]) => ({ a: this._h5_a(x), m })), _v: { k: '5N4.lu', f: 1 } });
+        const f = this.randInt(0, 4), a = f < 3 ? this.randChoice([3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 20, 30, 50]) : this.randInt(3, 12), c = a * a, T = "Retrouver le nombre positif dont le carré est donné", dix = a % 10 === 0 && a > 10;
+        const MOITIE = [c / 2, `Tu as divisé $${N(c)}$ par $2$. On cherche un nombre qui, multiplié par lui-même, donne $${N(c)}$.`];
+        if (f < 3) return fin(T, a, f < 2 ? `Retrouver le nombre positif $x$ dont le carré est $${N(c)}$ :\n$$x^2 = ${N(c)}$$` : `**Quel nombre entier positif faut-il multiplier par lui-même pour obtenir $${N(c)}$ ?**`,
+          'Parcours mentalement la table des carrés : quel nombre, multiplié par lui-même, donne le nombre de l\'énoncé ?', dix ? `Dans $${N(c)}$, les deux zéros viennent de $10 \\times 10$. Cherche ensuite d'où vient $${N(c / 100)}$.` : `Essaie un entier et compare son carré à $${N(c)}$ : faut-il prendre plus petit ou plus grand ?`,
+          `Comme $${a} \\times ${a} = ${N(c)}$, le nombre positif cherché est $${a}$.`, [MOITIE, [c / 4, `Tu as divisé $${N(c)}$ par $4$. On cherche deux facteurs égaux dont le produit est $${N(c)}$.`], [dix ? a / 10 : NaN, `Le carré de ce nombre n'a pas de zéros. Compare-le à $${N(c)}$.`], [c, 'C\'est le nombre donné, le carré. On cherche le nombre de départ.']]);
+        const plus = Math.random() < 0.5, k = this.randInt(1, 8, [c % 10, (c - a) / 2]), R = plus ? c + k : c - k;
+        return fin(T, a, `On choisit un nombre entier positif. On calcule son carré, puis on ${plus ? 'ajoute' : 'soustrait'} $${k}$. On trouve $${R}$.\n**Quel est le nombre choisi ?**`,
+          'Remonte le calcul : commence par annuler la dernière opération.', `Avant ${plus ? 'd\'ajouter' : 'de soustraire'} $${k}$, on avait un carré. Lequel ? Cherche ensuite de quel nombre c'est le carré.`,
+          `Avant ${plus ? 'd\'ajouter' : 'de soustraire'} $${k}$, on avait $${R} ${plus ? '-' : '+'} ${k} = ${c}$.\nOr $${a} \\times ${a} = ${c}$ : le nombre cherché est $${a}$.`,
+          [[c, 'Tu as bien annulé la dernière opération. Il reste à trouver le nombre dont c\'est le carré.'], MOITIE.map((x, i) => (i ? 'Tu as divisé le carré par $2$. On cherche un nombre qui, multiplié par lui-même, donne ce carré.' : x)), [plus ? R + k : R - k, 'Pour remonter un calcul, on fait l\'opération contraire. Ensuite, il reste un carré à reconnaître.']]);
       } else if (subType === 'priorite_carre_somme') {
         const a = this.randInt(2, 9);
         const b = this.randInt(2, 6);
@@ -23264,25 +23973,32 @@
           solution: `L'affirmation est **${item.ans === 'vrai' ? 'VRAIE' : 'FAUSSE'}**.\n*Justification* : ${item.just}`
         };
       } else {
-        // Calculs combinés de carrés et de cubes
-        const cases = [
-          { expr: '2^3 + 3^2', step: '8 + 9', ans: 17 },
-          { expr: '5^2 - 4^2', step: '25 - 16', ans: 9 },
-          { expr: '2^3 \\times 5 - 10', step: '8 \\times 5 - 10 = 40 - 10', ans: 30 },
-          { expr: '3^3 - 4^2', step: '27 - 16', ans: 11 },
-          { expr: '10^2 - 6^2', step: '100 - 36', ans: 64 },
-          { expr: '2^3 + 5^2', step: '8 + 25', ans: 33 }
-        ];
-        const item = this.randChoice(cases);
+        // Calculs combinés de carrés et de cubes (p : ce que devient a^n ; multiplier par l'exposant ne doit pas donner le bon résultat)
+        const R = (a, b) => this.randInt(a, b), PUIS = (a, n) => a ** n, FOIS = (a, n) => a * n;
+        let item, ans;
+        do {
+          const a = R(2, 6), b = R(3, 10), c = R(2, 4), k = R(2, 6), d = R(1, 12), A = a ** 3, B = b * b, C3 = c ** 3;
+          item = [
+            { expr: `${a}^3 + ${b}^2`, v: (p) => p(a, 3) + p(b, 2), step: `${A} + ${B}` },
+            { expr: `${b}^2 - ${a}^3`, v: (p) => p(b, 2) - p(a, 3), step: `${B} - ${A}` },
+            { expr: `${a}^3 - ${b}^2`, v: (p) => p(a, 3) - p(b, 2), step: `${A} - ${B}` },
+            { expr: `${c}^3 \\times ${k} - ${d}`, v: (p) => p(c, 3) * k - d, step: `${C3} \\times ${k} - ${d} = ${C3 * k} - ${d}` },
+            { expr: `${d} + ${k} \\times ${b}^2`, v: (p) => d + k * p(b, 2), step: `${d} + ${k} \\times ${B} = ${d} + ${k * B}` },
+            { expr: `${b}^2 + ${c}^3 \\times ${k}`, v: (p) => p(b, 2) + p(c, 3) * k, step: `${B} + ${C3} \\times ${k} = ${B} + ${C3 * k}` },
+            { expr: `${b}^2 + ${c}^2 - ${a}^3`, v: (p) => p(b, 2) + p(c, 2) - p(a, 3), step: `${B} + ${c * c} - ${A} = ${B + c * c} - ${A}` }
+          ][R(0, 6)];
+          ans = item.v(PUIS);
+        } while (ans < 1 || ans > 300 || ans === item.v(FOIS));
         return {
           chapterId: '5N4',
           tier: 3,
           title: "Calcul combiné avec des puissances",
           statement: `Calculer la valeur exacte de l'expression suivante :\n$$C = ${item.expr}$$`,
           type: "exact",
-          answer: String(item.ans),
+          answer: String(ans),
           hint1: "Calcule chaque puissance en priorité, puis effectue les multiplications/additions/soustractions.",
-          solution: `1. Calcul des puissances : $${item.step}$.\n2. Résultat final : $$C = ${item.ans}$$`
+          solution: `1. Calcul des puissances, puis des produits s'il y en a : $${item.step}$.\n2. Résultat final : $$C = ${ans}$$`,
+          _v: { k: '5N4.expr' }
         };
       }
     } else {
@@ -23295,96 +24011,41 @@
       ]);
 
       if (subType === 'priorite_parentheses_carre') {
-        const cases = [
-          {
-            expr: '(15 - 3^2)^2 + 2 \\times 4^2',
-            ans: 68,
-            steps: [
-              "Puissance intérieure : $3^2 = 9$.",
-              "Parenthèses : $15 - 9 = 6$.",
-              "Puissances : $6^2 = 36$ et $4^2 = 16$.",
-              "Multiplication : $2 \\times 16 = 32$.",
-              "Addition finale : $36 + 32 = 68$."
-            ]
-          },
-          {
-            expr: '(10 - 2^3)^3 + 5 \\times 3^2',
-            ans: 53,
-            steps: [
-              "Puissance intérieure : $2^3 = 8$.",
-              "Parenthèses : $10 - 8 = 2$.",
-              "Puissances : $2^3 = 8$ et $3^2 = 9$.",
-              "Multiplication : $5 \\times 9 = 45$.",
-              "Addition finale : $8 + 45 = 53$."
-            ]
-          },
-          {
-            expr: '4 \\times (2 + 3)^2 - 3 \\times 2^3',
-            ans: 76,
-            steps: [
-              "Parenthèses : $2 + 3 = 5$.",
-              "Puissances : $5^2 = 25$ et $2^3 = 8$.",
-              "Multiplications : $4 \\times 25 = 100$ et $3 \\times 8 = 24$.",
-              "Soustraction finale : $100 - 24 = 76$."
-            ]
-          },
-          {
-            expr: '(7 - 2^2)^3 - 2 \\times 3^2',
-            ans: 9,
-            steps: [
-              "Puissance intérieure : $2^2 = 4$.",
-              "Parenthèses : $7 - 4 = 3$.",
-              "Puissances : $3^3 = 27$ et $3^2 = 9$.",
-              "Multiplication : $2 \\times 9 = 18$.",
-              "Soustraction finale : $27 - 18 = 9$."
-            ]
-          }
-        ];
-        const item = this.randChoice(cases);
+        const R = (a, b) => this.randInt(a, b), N = (x) => this._h5_n(x);
+        let item;
+        do {
+          const a = R(3, 5), b = R(3, 6), c = R(2, 4), k = R(2, 5), j = R(2, 4), g = R(3, 6), n = R(2, 3), h = R(7, 12), A = a * a, B = b * b, m = A + g;
+          item = [
+            () => ({ expr: `(${m} - ${a}^2)^${n} + ${k} \\times ${b}^2`, ans: g ** n + k * B, steps: [`Puissance intérieure : $${a}^2 = ${A}$.`, `Parenthèses : $${m} - ${A} = ${g}$.`, `Puissances : $${g}^${n} = ${g ** n}$ et $${b}^2 = ${B}$.`, `Multiplication : $${k} \\times ${B} = ${k * B}$.`, `Addition finale : $${g ** n} + ${k * B} = ${g ** n + k * B}$.`] }),
+            () => ({ expr: `(${m} - ${a}^2)^3 - ${k} \\times ${b}^2`, ans: g ** 3 - k * B, steps: [`Puissance intérieure : $${a}^2 = ${A}$.`, `Parenthèses : $${m} - ${A} = ${g}$.`, `Puissances : $${g}^3 = ${g ** 3}$ et $${b}^2 = ${B}$.`, `Multiplication : $${k} \\times ${B} = ${k * B}$.`, `Soustraction finale : $${g ** 3} - ${k * B} = ${g ** 3 - k * B}$.`] }),
+            () => ({ expr: `${k} \\times (${j} + ${a})^2 - ${b} \\times ${c}^3`, ans: k * (j + a) ** 2 - b * c ** 3, steps: [`Parenthèses : $${j} + ${a} = ${j + a}$.`, `Puissances : $${j + a}^2 = ${(j + a) ** 2}$ et $${c}^3 = ${c ** 3}$.`, `Multiplications : $${k} \\times ${(j + a) ** 2} = ${k * (j + a) ** 2}$ et $${b} \\times ${c ** 3} = ${b * c ** 3}$.`, `Soustraction finale : $${k * (j + a) ** 2} - ${b * c ** 3} = ${k * (j + a) ** 2 - b * c ** 3}$.`] }),
+            () => ({ expr: `${h}^2 - (${m} - ${a}^2)^2`, ans: h * h - g * g, steps: [`Puissance intérieure : $${a}^2 = ${A}$.`, `Parenthèses : $${m} - ${A} = ${g}$.`, `Puissances : $${h}^2 = ${h * h}$ et $${g}^2 = ${g * g}$.`, `Soustraction finale : $${h * h} - ${g * g} = ${h * h - g * g}$.`] }),
+            () => ({ expr: `${k} \\times (${c}^3 - ${c ** 3 - g})^2 + ${b}^2`, ans: c ** 3 - g < 1 ? 0 : k * g * g + B, steps: [`Puissance intérieure : $${c}^3 = ${c ** 3}$.`, `Parenthèses : $${c ** 3} - ${c ** 3 - g} = ${g}$.`, `Puissances : $${g}^2 = ${g * g}$ et $${b}^2 = ${B}$.`, `Multiplication : $${k} \\times ${g * g} = ${k * g * g}$.`, `Addition finale : $${k * g * g} + ${B} = ${k * g * g + B}$.`] })
+          ][R(0, 4)]();
+        } while (item.ans < 1 || item.ans > 400);
         return {
           chapterId: '5N4',
           tier: 4,
           title: "Priorités opératoires : parenthèses et puissances",
-          statement: `Calculer la valeur exacte de l'expression suivante en respectant scrupuleusement les priorités opératoires :\n$$A = ${item.expr}$$`,
+          statement: `Calculer la valeur exacte de l'expression suivante en respectant les priorités opératoires :\n$$A = ${item.expr}$$`,
           type: "exact",
           answer: String(item.ans),
           hint1: "Rappel des priorités : 1) Parenthèses (en calculant les puissances à l'intérieur), 2) Puissances extérieures, 3) Multiplications, 4) Additions/Soustractions.",
-          solution: `Détail étape par étape :\n${item.steps.map((s, idx) => `${idx + 1}. ${s}`).join('\n')}\n**Résultat final : $A = ${item.ans}$**`
+          solution: `Détail étape par étape :\n${item.steps.map((s, idx) => `${idx + 1}. ${s}`).join('\n')}\n**Résultat final : $A = ${N(item.ans)}$**`,
+          _v: { k: '5N4.expr' }
         };
       } else if (subType === 'priorite_double_produit') {
-        const cases = [
-          {
-            expr: '7 \\times 2^3 - 3 \\times 4^2',
-            ans: 8,
-            steps: "1. Puissances prioritaires : $2^3 = 8$ et $4^2 = 16$.\n2. Multiplications : $7 \\times 8 = 56$ et $3 \\times 16 = 48$.\n3. Soustraction : $56 - 48 = 8$."
-          },
-          {
-            expr: '4 \\times 3^3 - 2 \\times 5^2',
-            ans: 58,
-            steps: "1. Puissances prioritaires : $3^3 = 27$ et $5^2 = 25$.\n2. Multiplications : $4 \\times 27 = 108$ et $2 \\times 25 = 50$.\n3. Soustraction : $108 - 50 = 58$."
-          },
-          {
-            expr: '2^3 \\times 3^2 - 4 \\times 2^3',
-            ans: 40,
-            steps: "1. Puissances prioritaires : $2^3 = 8$ et $3^2 = 9$.\n2. Multiplications : $8 \\times 9 = 72$ et $4 \\times 8 = 32$.\n3. Soustraction : $72 - 32 = 40$."
-          },
-          {
-            expr: '7 \\times 2^3 + 3 \\times 4^2',
-            ans: 104,
-            steps: "1. Puissances prioritaires : $2^3 = 8$ et $4^2 = 16$.\n2. Multiplications : $7 \\times 8 = 56$ et $3 \\times 16 = 48$.\n3. Addition : $56 + 48 = 104$."
-          },
-          {
-            expr: '10^3 - 4 \\times 5^3',
-            ans: 500,
-            steps: "1. Puissances prioritaires : $10^3 = 1\\,000$ et $5^3 = 125$.\n2. Multiplication : $4 \\times 125 = 500$.\n3. Soustraction : $1\\,000 - 500 = 500$."
-          },
-          {
-            expr: '3 \\times 10^2 - 2 \\times 4^3',
-            ans: 172,
-            steps: "1. Puissances prioritaires : $10^2 = 100$ et $4^3 = 64$.\n2. Multiplications : $3 \\times 100 = 300$ et $2 \\times 64 = 128$.\n3. Soustraction : $300 - 128 = 172$."
-          }
-        ];
-        const item = this.randChoice(cases);
+        const R = (a, b) => this.randInt(a, b), N = (x) => this._h5_n(x);
+        let item;
+        do {
+          const a = R(2, 5), b = R(3, 9), c = R(2, 5), k = R(2, 7), j = R(2, 5), A = a ** 3, B = b * b, D = c ** 3, moins = R(0, 1) === 1, s = moins ? '-' : '+', op = moins ? 'Soustraction' : 'Addition', r = (x, y) => (moins ? x - y : x + y);
+          item = [
+            () => ({ expr: `${k} \\times ${a}^3 ${s} ${j} \\times ${b}^2`, ans: r(k * A, j * B), steps: `1. Puissances prioritaires : $${a}^3 = ${A}$ et $${b}^2 = ${B}$.\n2. Multiplications : $${k} \\times ${A} = ${k * A}$ et $${j} \\times ${B} = ${j * B}$.\n3. ${op} : $${k * A} ${s} ${j * B} = ${N(r(k * A, j * B))}$.` }),
+            () => ({ expr: `${k} \\times ${b}^2 ${s} ${j} \\times ${a}^3`, ans: r(k * B, j * A), steps: `1. Puissances prioritaires : $${b}^2 = ${B}$ et $${a}^3 = ${A}$.\n2. Multiplications : $${k} \\times ${B} = ${k * B}$ et $${j} \\times ${A} = ${j * A}$.\n3. ${op} : $${k * B} ${s} ${j * A} = ${N(r(k * B, j * A))}$.` }),
+            () => ({ expr: `${a}^3 \\times ${b}^2 ${s} ${k} \\times ${c}^3`, ans: a === c || A * B > 600 ? 0 : r(A * B, k * D), steps: `1. Puissances prioritaires : $${a}^3 = ${A}$, $${b}^2 = ${B}$ et $${c}^3 = ${D}$.\n2. Multiplications : $${A} \\times ${B} = ${A * B}$ et $${k} \\times ${D} = ${k * D}$.\n3. ${op} : $${A * B} ${s} ${k * D} = ${N(r(A * B, k * D))}$.` }),
+            () => ({ expr: `10^3 - ${k} \\times ${a}^3`, ans: 1000 - k * A, steps: `1. Puissances prioritaires : $10^3 = 1\\,000$ et $${a}^3 = ${A}$.\n2. Multiplication : $${k} \\times ${A} = ${k * A}$.\n3. Soustraction : $1\\,000 - ${k * A} = ${N(1000 - k * A)}$.` })
+          ][R(0, 3)]();
+        } while (item.ans < 1 || item.ans > 1000);
         return {
           chapterId: '5N4',
           tier: 4,
@@ -23393,86 +24054,48 @@
           type: "exact",
           answer: String(item.ans),
           hint1: "Calcule d'abord TOUTES les puissances, puis effectue les multiplications, et termine par la soustraction ou l'addition.",
-          solution: `${item.steps}\n**Résultat final : $B = ${item.ans}$**`
+          solution: `${item.steps}\n**Résultat final : $B = ${N(item.ans)}$**`,
+          _v: { k: '5N4.expr' }
         };
       } else if (subType === 'priorite_quotient_fraction') {
-        const cases = [
-          {
-            expr: '\\frac{6^2 + 8^2}{5 \\times 2^2}',
-            ans: 5,
-            steps: "$$C = \\frac{6^2 + 8^2}{5 \\times 2^2} = \\frac{36 + 64}{5 \\times 4} = \\frac{100}{20} = 5$$"
-          },
-          {
-            expr: '\\frac{5^2 - 3^2}{2^3}',
-            ans: 2,
-            steps: "$$C = \\frac{5^2 - 3^2}{2^3} = \\frac{25 - 9}{8} = \\frac{16}{8} = 2$$"
-          },
-          {
-            expr: '\\frac{10^2 - 4^3}{3 \\times 2^2}',
-            ans: 3,
-            steps: "$$C = \\frac{10^2 - 4^3}{3 \\times 2^2} = \\frac{100 - 64}{3 \\times 4} = \\frac{36}{12} = 3$$"
-          },
-          {
-            expr: '\\frac{7^2 - 1}{4^2}',
-            ans: 3,
-            steps: "$$C = \\frac{7^2 - 1}{4^2} = \\frac{49 - 1}{16} = \\frac{48}{16} = 3$$"
-          },
-          {
-            expr: '\\frac{9^2 - 1}{2 \\times 5}',
-            ans: 8,
-            steps: "$$C = \\frac{9^2 - 1}{2 \\times 5} = \\frac{81 - 1}{10} = \\frac{80}{10} = 8$$"
-          },
-          {
-            expr: '\\frac{4^3 - 4}{2 \\times 3}',
-            ans: 10,
-            steps: "$$C = \\frac{4^3 - 4}{2 \\times 3} = \\frac{64 - 4}{6} = \\frac{60}{6} = 10$$"
-          }
-        ];
-        const item = this.randChoice(cases);
+        // Numérateur et dénominateur contiennent une puissance ou un produit ; on garde les quotients entiers de 2 à 12
+        const R = (a, b) => this.randInt(a, b), hauts = [], bas = [], par = {};
+        for (let a = 3; a <= 10; a++) {
+          for (let b = 2; b < a; b++) hauts.push([`${a}^2 + ${b}^2`, `${a * a} + ${b * b}`, a * a + b * b], [`${a}^2 - ${b}^2`, `${a * a} - ${b * b}`, a * a - b * b]);
+          const h = R(1, 9); if (h < a * a) hauts.push([`${a}^2 - ${h}`, `${a * a} - ${h}`, a * a - h], [`${a}^2 + ${h}`, `${a * a} + ${h}`, a * a + h]);
+          if (a < 6) { const c = R(2, 5); hauts.push([`${a}^3 - ${h}`, `${a ** 3} - ${h}`, a ** 3 - h], [`${a}^3 + ${c}^2`, `${a ** 3} + ${c * c}`, a ** 3 + c * c]); }
+        }
+        for (let k = 2; k <= 5; k++) for (let c = 2; c <= 4; c++) bas.push([`${k} \\times ${c}^2`, `${k} \\times ${c * c}`, k * c * c], [`${k} \\times ${c + 3}`, '', k * (c + 3)]);
+        for (let c = 3; c <= 5; c++) { const h = R(1, 6); bas.push([`${c}^2 - ${h}`, `${c * c} - ${h}`, c * c - h]); }
+        bas.push(['2^3', '', 8], ['3^3', '', 27], ['4^2', '', 16]);
+        for (const x of hauts) for (const y of bas) { const q = x[2] / y[2]; if (Number.isInteger(q) && q > 1 && q < 13) (par[q] = par[q] || []).push([x, y]); }
+        const ans = Number(this.randChoice(Object.keys(par))), [x, y] = this.randChoice(par[ans]);
+        const steps = `$$C = \\frac{${x[0]}}{${y[0]}} = \\frac{${x[1]}}{${y[1] || y[2]}} = \\frac{${x[2]}}{${y[2]}} = ${ans}$$`;
         return {
           chapterId: '5N4',
           tier: 4,
           title: "Écriture fractionnaire et puissances",
-          statement: `Calculer la valeur exacte du quotient suivant :\n$$C = ${item.expr}$$`,
+          statement: `Calculer la valeur exacte du quotient suivant :\n$$C = \\frac{${x[0]}}{${y[0]}}$$`,
           type: "exact",
-          answer: String(item.ans),
+          answer: String(ans),
           hint1: "Le trait de fraction agit comme des parenthèses : calcule en gardant la fraction entière à chaque étape.",
-          solution: `${item.steps}\n**Résultat final : $C = ${item.ans}$**`
+          solution: `On calcule tout le numérateur et tout le dénominateur, puis on divise :\n${steps}\n**Résultat final : $C = ${ans}$**`,
+          _v: { k: '5N4.expr' }
         };
       } else {
-        const cases = [
-          {
-            expr: '100 - 2 \\times (5^2 - 3^2) + 3 \\times 2^3',
-            ans: 92,
-            steps: "1. Parenthèses : $(5^2 - 3^2) = (25 - 9) = 16$.\n2. Puissance isolée : $2^3 = 8$.\n3. Multiplications : $2 \\times 16 = 32$ et $3 \\times 8 = 24$.\n4. Calcul de gauche à droite : $100 - 32 + 24 = 68 + 24 = 92$."
-          },
-          {
-            expr: '4 \\times (4^2 - 2^3) - (3^2 - 2^2)^2',
-            ans: 7,
-            steps: "1. Première parenthèse : $4^2 - 2^3 = 16 - 8 = 8$.\n2. Seconde parenthèse : $3^2 - 2^2 = 9 - 4 = 5$, puis au carré : $5^2 = 25$.\n3. Multiplication : $4 \\times 8 = 32$.\n4. Soustraction : $32 - 25 = 7$."
-          },
-          {
-            expr: '(4^2 - 6) \\times (3^3 - 5^2)',
-            ans: 20,
-            steps: "1. Première parenthèse : $4^2 - 6 = 16 - 6 = 10$.\n2. Deuxième parenthèse : $3^3 - 5^2 = 27 - 25 = 2$.\n3. Multiplication : $10 \\times 2 = 20$."
-          },
-          {
-            expr: '2 \\times (11^2 - 10^2) - 3 \\times 2^3',
-            ans: 18,
-            steps: "1. Parenthèses : $11^2 - 10^2 = 121 - 100 = 21$.\n2. Puissance isolée : $2^3 = 8$.\n3. Multiplications : $2 \\times 21 = 42$ et $3 \\times 8 = 24$.\n4. Soustraction : $42 - 24 = 18$."
-          },
-          {
-            expr: '5 \\times (2^3 + 1) - 2 \\times (3^2 + 1)',
-            ans: 25,
-            steps: "1. Parenthèses : $(2^3 + 1) = (8 + 1) = 9$ et $(3^2 + 1) = (9 + 1) = 10$.\n2. Multiplications : $5 \\times 9 = 45$ et $2 \\times 10 = 20$.\n3. Soustraction : $45 - 20 = 25$."
-          },
-          {
-            expr: '(10^2 - 6^2) \\div (2^3 - 4) + 5^2',
-            ans: 41,
-            steps: "1. Parenthèses : $10^2 - 6^2 = 100 - 36 = 64$ et $2^3 - 4 = 8 - 4 = 4$.\n2. Division prioritaire : $64 \\div 4 = 16$.\n3. Puissance : $5^2 = 25$.\n4. Addition : $16 + 25 = 41$."
-          }
-        ];
-        const item = this.randChoice(cases);
+        const R = (a, b) => this.randInt(a, b), N = (x) => this._h5_n(x);
+        let item;
+        do {
+          const a = R(4, 11), b = R(3, a - 1), c = R(2, 4), d = R(3, 5), e = R(2, 6), k = R(2, 5), j = R(2, 4), h = R(1, 9), A = a * a, B = b * b, D = c ** 3, E = d * d;
+          item = [
+            () => ({ expr: `${100 * (j - 1)} - ${k} \\times (${a}^2 - ${b}^2) + ${j} \\times ${c}^3`, ans: 100 * (j - 1) < k * (A - B) ? 0 : 100 * (j - 1) - k * (A - B) + j * D, steps: `1. Parenthèses : $${a}^2 - ${b}^2 = ${A} - ${B} = ${A - B}$.\n2. Puissance isolée : $${c}^3 = ${D}$.\n3. Multiplications : $${k} \\times ${A - B} = ${k * (A - B)}$ et $${j} \\times ${D} = ${j * D}$.\n4. Calcul de gauche à droite : $${100 * (j - 1)} - ${k * (A - B)} + ${j * D} = ${100 * (j - 1) - k * (A - B)} + ${j * D} = ${100 * (j - 1) - k * (A - B) + j * D}$.` }),
+            () => ({ expr: `${k} \\times (${b}^2 - ${c}^3) - (${d + 1}^2 - ${d}^2)^2`, ans: B <= D ? 0 : k * (B - D) - (2 * d + 1) ** 2, steps: `1. Première parenthèse : $${b}^2 - ${c}^3 = ${B} - ${D} = ${B - D}$.\n2. Seconde parenthèse : $${d + 1}^2 - ${d}^2 = ${(d + 1) ** 2} - ${E} = ${2 * d + 1}$, puis au carré : $${2 * d + 1}^2 = ${(2 * d + 1) ** 2}$.\n3. Multiplication : $${k} \\times ${B - D} = ${k * (B - D)}$.\n4. Soustraction : $${k * (B - D)} - ${(2 * d + 1) ** 2} = ${k * (B - D) - (2 * d + 1) ** 2}$.` }),
+            () => ({ expr: `(${b}^2 - ${h}) \\times (${c}^3 - ${d}^2)`, ans: D <= E || B - h < 2 ? 0 : (B - h) * (D - E), steps: `1. Première parenthèse : $${b}^2 - ${h} = ${B} - ${h} = ${B - h}$.\n2. Deuxième parenthèse : $${c}^3 - ${d}^2 = ${D} - ${E} = ${D - E}$.\n3. Multiplication : $${B - h} \\times ${D - E} = ${N((B - h) * (D - E))}$.` }),
+            () => ({ expr: `${j} \\times (${a}^2 - ${b}^2) - ${k} \\times ${c}^3`, ans: j * (A - B) - k * D, steps: `1. Parenthèses : $${a}^2 - ${b}^2 = ${A} - ${B} = ${A - B}$.\n2. Puissance isolée : $${c}^3 = ${D}$.\n3. Multiplications : $${j} \\times ${A - B} = ${j * (A - B)}$ et $${k} \\times ${D} = ${k * D}$.\n4. Soustraction : $${j * (A - B)} - ${k * D} = ${j * (A - B) - k * D}$.` }),
+            () => ({ expr: `${k} \\times (${c}^3 + ${h}) - ${j} \\times (${d}^2 + ${e})`, ans: k * (D + h) - j * (E + e), steps: `1. Parenthèses : $${c}^3 + ${h} = ${D} + ${h} = ${D + h}$ et $${d}^2 + ${e} = ${E} + ${e} = ${E + e}$.\n2. Multiplications : $${k} \\times ${D + h} = ${k * (D + h)}$ et $${j} \\times ${E + e} = ${j * (E + e)}$.\n3. Soustraction : $${k * (D + h)} - ${j * (E + e)} = ${k * (D + h) - j * (E + e)}$.` }),
+            () => ({ expr: `(${a}^2 - ${b}^2) \\div (${c}^3 - ${D - e}) + ${d}^2`, ans: D - e < 1 || (A - B) % e ? 0 : (A - B) / e + E, steps: `1. Parenthèses : $${a}^2 - ${b}^2 = ${A} - ${B} = ${A - B}$ et $${c}^3 - ${D - e} = ${D} - ${D - e} = ${e}$.\n2. Division prioritaire : $${A - B} \\div ${e} = ${(A - B) / e}$.\n3. Puissance : $${d}^2 = ${E}$.\n4. Addition : $${(A - B) / e} + ${E} = ${(A - B) / e + E}$.` })
+          ][R(0, 5)]();
+        } while (item.ans < 1 || item.ans > 500);
         return {
           chapterId: '5N4',
           tier: 4,
@@ -23481,7 +24104,8 @@
           type: "exact",
           answer: String(item.ans),
           hint1: "Respecte l'ordre : 1) Parenthèses, 2) Puissances, 3) Multiplications et Divisions, 4) Additions et Soustractions de gauche à droite.",
-          solution: `${item.steps}\n**Résultat final : $D = ${item.ans}$**`
+          solution: `${item.steps}\n**Résultat final : $D = ${N(item.ans)}$**`,
+          _v: { k: '5N4.expr' }
         };
       }
     }
@@ -23938,18 +24562,22 @@
           solution: `La distance du point $B(+${abs})$ à l'origine est $OB = ${abs}$.`
         };
       } else if (subType === 'opp_point') {
-        const abs = this.randChoice([this.randInt(2, 8), this.randInt(-8, -2)]);
-        const opp = -abs;
-        return {
-          chapterId: '5G1',
-          tier: 1,
-          title: "Points symétriques par rapport à l'origine",
-          statement: `Sur un axe gradué d'origine $O$, le point $A$ a pour abscisse $x_A = ${abs}$.\nLe point $A'$ est le symétrique de $A$ par rapport à l'origine $O$.\n**Quelle est l'abscisse du point $A'$ ?**`,
-          type: "exact",
-          answer: String(opp),
-          hint1: "Deux points symétriques par rapport à l'origine ont des abscisses opposées.",
-          solution: `L'abscisse de $A'$ est l'opposé de $x_A$ :\n$$x_{A'} = -(${abs}) = ${opp}$$`
-        };
+        // Points symétriques : abscisse de l'image, distance entre les deux points, abscisse d'après la distance
+        const N = (x) => this._h5_n(x), fin = (title, v, statement, hint1, hint2, solution, F) => ({ chapterId: '5G1', tier: t, title, type: 'exact', statement, answer: this._h5_a(v), hint1, hint2, solution, fautes: F.filter(([x], i) => Number.isInteger(Math.round(x * 1e6) / 1e2) && Math.abs(x - v) > 1e-9 && F.findIndex(([y]) => Math.abs(y - x) < 1e-9) === i).map(([x, m]) => ({ a: this._h5_a(x), m })), _v: { k: '5G1.lu', f: 1 } });
+        const f = this.randInt(0, 6), d = (f < 4 ? this.randInt(3, 24) : this.randInt(3, 15)) / 2, a = Math.random() < 0.5 ? d : -d, T = "Points symétriques par rapport à l'origine", D = 'Sur un axe gradué d\'origine $O$';
+        if (f < 4) return fin(T, -a, `${D}, le point $A$ a pour abscisse $${N(a)}$.\nLe point $A'$ est le symétrique de $A$ par rapport à l'origine $O$.\n**Quelle est l'abscisse du point $A'$ ?**`,
+          'Place $A$ sur un axe. Son symétrique est de l\'autre côté de $O$, à la même distance.', 'Les deux points ont la même distance à zéro. De quel côté de l\'origine se trouve $A\'$ ?',
+          `$A$ et $A'$ sont à la même distance de $O$, de part et d'autre. Leurs abscisses sont opposées.\nL'abscisse de $A'$ est $${N(-a)}$.`,
+          [[a, 'C\'est l\'abscisse de $A$. Son symétrique est de l\'autre côté de l\'origine.'], [0, 'C\'est l\'abscisse de l\'origine $O$, le milieu de $[AA\']$.'], [2 * a, 'La distance de $A$ à $A\'$ est le double de $OA$. On cherche une abscisse : à quelle distance de $O$ est $A\'$ ?'], [-2 * a, 'La distance de $A$ à $A\'$ est le double de $OA$. On cherche une abscisse : à quelle distance de $O$ est $A\'$ ?']]);
+        if (f < 6) return fin(T, 2 * d, `${D}, le point $A$ a pour abscisse $${N(a)}$.\nLe point $A'$ est le symétrique de $A$ par rapport à l'origine $O$.\n**Quelle est la distance entre $A$ et $A'$ ?**`,
+          'Fais un dessin : pour aller de $A$ à $A\'$, on passe par $O$.', 'Trouve d\'abord l\'abscisse de $A\'$. Compte ensuite les unités de $A$ jusqu\'à $O$, puis de $O$ jusqu\'à $A\'$.',
+          `$OA = ${N(d)}$ et $OA' = ${N(d)}$. Le point $O$ est entre $A$ et $A'$.\nDonc $AA' = ${N(d)} + ${N(d)} = ${N(2 * d)}$.`,
+          [[d, 'C\'est la distance de $A$ à l\'origine. Il faut continuer jusqu\'à $A\'$, de l\'autre côté.'], [0, 'Tu as trouvé $0$ : les deux points seraient au même endroit. Place-les sur un axe.'], [-2 * d, 'Une distance n\'est jamais négative : elle mesure un écart entre deux points.'], [-d, 'Une distance n\'est jamais négative. Fais aussi un dessin avec $A$, $O$ et $A\'$.']]);
+        const g = a < 0;
+        return fin(T, a, `${D}, les points $A$ et $A'$ sont symétriques par rapport à $O$. La distance entre $A$ et $A'$ est $${N(2 * d)}$.\nLe point $A$ est à ${g ? 'gauche' : 'droite'} de $O$, du côté des nombres ${g ? 'négatifs' : 'positifs'}.\n**Quelle est l'abscisse du point $A$ ?**`,
+          'L\'origine $O$ est le milieu du segment $[AA\']$.', 'Cherche la distance $OA$. Regarde ensuite de quel côté de $O$ se trouve $A$.',
+          `$O$ est le milieu de $[AA']$, donc $OA = ${N(2 * d)} \\div 2 = ${N(d)}$.\nLe point $A$ est à ${g ? 'gauche' : 'droite'} de $O$ : son abscisse est $${N(a)}$.`,
+          [[-a, 'Relis de quel côté de l\'origine se trouve $A$.'], [2 * d, 'C\'est la distance entre $A$ et $A\'$. Où se trouve $O$ sur ce segment ?'], [-2 * d, 'Tu as pris toute la distance entre $A$ et $A\'$. Où se trouve $O$ sur ce segment ?']]);
       } else {
         const xA = this.randInt(-5, -1);
         const dist = this.randInt(3, 8);
@@ -24180,34 +24808,39 @@
         const answer = q.options[0], options = this.shuffle(q.options.slice());
         return Object.assign(q, { chapterId: '5G2', tier: 1, title: "Angle du demi-tour en symétrie centrale", type: "mcq", options, answer, correctIndex: options.indexOf(answer) });
       } else {
-        const L = this.randInt(5, 12);
-        return {
-          chapterId: '5G2',
-          tier: 1,
-          title: "Longueur du segment image",
-          statement: `Le segment $[A'B']$ est le symétrique du segment $[AB]$ par rapport à un point $O$. Sachant que $AB = ${L}\\text{ cm}$, quelle est la longueur de $[A'B']$ en cm ?`,
-          type: "exact",
-          answer: String(L),
-          hint1: "La symétrie centrale conserve les longueurs des segments.",
-          solution: `Comme la symétrie centrale conserve les longueurs, on a $A'B' = AB = ${L}\\text{ cm}$.`
-        };
+        // Segment et image : longueur utile à choisir parmi plusieurs, sens direct ou inverse
+        const N = (x) => this._h5_n(x), fin = (title, v, statement, hint1, hint2, solution, F) => ({ chapterId: '5G2', tier: t, title, type: 'exact', statement, answer: this._h5_a(v), hint1, hint2, solution, fautes: F.filter(([x], i) => Number.isInteger(Math.round(x * 1e6) / 1e2) && Math.abs(x - v) > 1e-9 && F.findIndex(([y]) => Math.abs(y - x) < 1e-9) === i).map(([x, m]) => ({ a: this._h5_a(x), m })), _v: { k: '5G2.lu', f: 1 } });
+        const R = (a, b, ex) => this.randInt(a, b, ex), T = 'Longueur du segment image', f = R(0, 2), h1 = 'Un demi-tour déplace une figure sans la déformer.';
+        if (f < 2) {
+          const L = R(4, 30) / 2, d = R(3, 24, [2 * L, 4 * L, L]) / 2, inv = f === 1, [x, y] = inv ? ["A'B'", 'AB'] : ['AB', "A'B'"], l = [`$${x} = ${N(L)}$ cm`, `$OA = ${N(d)}$ cm`];
+          if (R(0, 1)) l.reverse();
+          return fin(T, L, `Le segment $[A'B']$ est le symétrique du segment $[AB]$ par rapport à un point $O$. On sait que ${l.join(' et que ')}.\n**Quelle est la longueur de $[${y}]$ (en cm) ?**`,
+            h1, `Deux longueurs sont données. Laquelle est celle du segment $[${x}]$, qui se superpose à $[${y}]$ ?`,
+            `Une symétrie centrale conserve les longueurs : $${y} = ${x} = ${N(L)}$ cm.\nLa longueur $OA$ est la distance de $A$ au centre : elle ne sert pas ici.`,
+            [[d, 'C\'est la distance de $A$ au centre. On demande la longueur d\'un segment qui ne passe pas forcément par $O$.'], [2 * d, 'C\'est la distance $AA\'$, entre un point et son image. Relis le nom du segment demandé.'], [2 * L, 'Tu as doublé la longueur du segment. Après un demi-tour, il se superpose à son image.'], [L / 2, 'Tu as divisé par $2$. « Demi-tour » ne veut pas dire « moitié » : la figure tourne, elle ne rétrécit pas.'], [L + d, 'Tu as additionné les deux longueurs. Une seule est utile ici.']]);
+        }
+        let c; do { c = [R(4, 12), R(4, 12), R(4, 12)]; } while (new Set(c).size < 3 || 2 * Math.max(...c) >= c[0] + c[1] + c[2]);
+        const S = ['AB', 'BC', 'AC'], i = R(0, 2), im = (s) => s.split('').map((z) => `${z}'`).join('');
+        return fin(T, c[i], `Le triangle $A'B'C'$ est le symétrique du triangle $ABC$ par rapport à un point $O$. On sait que $AB = ${c[0]}$ cm, $BC = ${c[1]}$ cm et $AC = ${c[2]}$ cm.\n**Quelle est la longueur de $[${im(S[i])}]$ (en cm) ?**`,
+          h1, `Le point $${im(S[i][0])}$ est l'image de $${S[i][0]}$ et le point $${im(S[i][1])}$ est l'image de $${S[i][1]}$. De quel côté $[${im(S[i])}]$ est-il l'image ?`,
+          `$[${im(S[i])}]$ est l'image de $[${S[i]}]$. Une symétrie centrale conserve les longueurs : $${im(S[i])} = ${S[i]} = ${c[i]}$ cm.`,
+          [...[0, 1, 2].filter((j) => j !== i).map((j) => [c[j], 'C\'est la longueur d\'un autre côté du triangle. Relis les lettres du segment demandé.']), [c[0] + c[1] + c[2], 'C\'est le périmètre du triangle. On demande un seul côté.'], [2 * c[i], 'Tu as doublé la longueur. Après un demi-tour, un segment se superpose à son image.']]);
       }
     } else if (t === 2) {
       // Palier 2 : Guidé (Conservation des longueurs, périmètre, distances)
       const subType = this.randChoice(['segment_len', 'triangle_perim', 'center_dist']);
 
       if (subType === 'segment_len') {
-        const L = this.randInt(4, 12);
-        return {
-          chapterId: '5G2',
-          tier: 2,
-          title: "Conservation de la longueur d'un segment (5ème)",
-          statement: `Un segment $[AB]$ mesure $${L}\\text{ cm}$.\n**Quelle est la longueur de son image $[A'B']$ par une symétrie centrale ?**`,
-          type: "exact",
-          answer: String(L),
-          hint1: "La symétrie centrale est un demi-tour qui conserve les distances.",
-          solution: `La symétrie centrale conserve les longueurs, donc $A'B' = AB = ${L}\\text{ cm}$.`
-        };
+        // Longueur conservée, utilisée avec un milieu, un point du segment ou le tracé complet
+        const N = (x) => this._h5_n(x), fin = (title, v, statement, hint1, hint2, solution, F) => ({ chapterId: '5G2', tier: t, title, type: 'exact', statement, answer: this._h5_a(v), hint1, hint2, solution, fautes: F.filter(([x], i) => Number.isInteger(Math.round(x * 1e6) / 1e2) && Math.abs(x - v) > 1e-9 && F.findIndex(([y]) => Math.abs(y - x) < 1e-9) === i).map(([x, m]) => ({ a: this._h5_a(x), m })), _v: { k: '5G2.lu', f: 1 } });
+        const R = (a, b, ex) => this.randInt(a, b, ex), T = "Conservation de la longueur d'un segment (5ème)", f = R(0, 3), L = R(8, 30) / 2, a = R(2, 2 * L - 2, [L]) / 2, b = L - a, dit = `Un segment $[AB]$ a pour image $[A'B']$ par une symétrie centrale`;
+        const [s, v, h2, sol, F] = [
+          [`${dit}, et $AB = ${N(L)}$ cm. Le point $I$ est le milieu de $[AB]$, et $I'$ est son image.\n**Quelle est la longueur $A'I'$ (en cm) ?**`, L / 2, 'De quel segment $[A\'I\']$ est-il l\'image ? Calcule d\'abord la longueur de ce segment.', `$I$ est le milieu de $[AB]$ : $AI = ${N(L)} \\div 2 = ${N(L / 2)}$ cm.\nLa symétrie centrale conserve les longueurs : $A'I' = AI = ${N(L / 2)}$ cm.`, [[L, 'C\'est la longueur de tout le segment image. Où se trouve $I\'$ sur ce segment ?'], [2 * L, 'Tu as multiplié par $2$. Le segment $[A\'I\']$ n\'est qu\'une partie de $[A\'B\']$.'], [L / 4, 'Un milieu partage un segment en deux parties, pas en quatre.']]],
+          [`${dit}. On a $AB = ${N(L)}$ cm et le centre n'est pas sur la droite $(AB)$. On trace seulement ces deux segments.\n**Quelle longueur de trait trace-t-on en tout (en cm) ?**`, 2 * L, 'Combien mesure le segment image ? Compte ensuite les deux segments.', `La symétrie centrale conserve les longueurs : $A'B' = AB = ${N(L)}$ cm.\nEn tout, on trace $${N(L)} + ${N(L)} = ${N(2 * L)}$ cm.`, [[L, 'C\'est la longueur d\'un seul des deux segments. On demande la longueur totale.'], [4 * L, 'L\'image n\'est pas plus longue que le segment de départ. Compte seulement les deux segments.'], [1.5 * L, 'L\'image n\'est pas plus courte que le segment de départ : un demi-tour ne change pas les longueurs.']]],
+          [`${dit}. Un point $M$ est sur le segment $[AB]$, avec $AM = ${N(a)}$ cm et $MB = ${N(b)}$ cm.\n**Quelle est la longueur $A'B'$ (en cm) ?**`, L, 'Commence par calculer la longueur $AB$, avec les deux morceaux donnés.', `$M$ est sur $[AB]$ : $AB = ${N(a)} + ${N(b)} = ${N(L)}$ cm.\nLa symétrie centrale conserve les longueurs : $A'B' = AB = ${N(L)}$ cm.`, [[a, 'C\'est la longueur d\'un seul morceau. Le segment entier en a deux.'], [b, 'C\'est la longueur d\'un seul morceau. Le segment entier en a deux.'], [Math.abs(a - b), 'Tu as soustrait les deux longueurs. Le point $M$ est entre $A$ et $B$ : fais un dessin.'], [2 * L, 'Tu as doublé la longueur. Après un demi-tour, un segment se superpose à son image.']]],
+          [`${dit}, et $AB = ${N(L)}$ cm. Un point $M$ est sur le segment $[AB]$, avec $AM = ${N(a)}$ cm. Son image est $M'$.\n**Quelle est la longueur $M'B'$ (en cm) ?**`, b, 'De quel segment $[M\'B\']$ est-il l\'image ? Calcule d\'abord la longueur de ce segment.', `$M$ est sur $[AB]$ : $MB = ${N(L)} - ${N(a)} = ${N(b)}$ cm.\nLa symétrie centrale conserve les longueurs : $M'B' = MB = ${N(b)}$ cm.`, [[a, 'C\'est la longueur $AM$, égale à $A\'M\'$. Relis les lettres du segment demandé.'], [L, 'C\'est la longueur de tout le segment image. Où se trouve $M\'$ sur ce segment ?'], [L + a, 'Tu as additionné. Le point $M$ est entre $A$ et $B$ : fais un dessin.']]]
+        ][f];
+        return fin(T, v, s, 'Un demi-tour déplace une figure sans la déformer : chaque segment se superpose à son image.', h2, sol, F);
       } else if (subType === 'triangle_perim') {
         let a, b, c; // trois longueurs qui forment vraiment un triangle
         do { a = this.randInt(3, 7); b = this.randInt(4, 8); c = this.randInt(5, 9); } while (a + b <= c || a + c <= b);
@@ -24223,16 +24856,25 @@
           solution: `$$\\mathcal{P} = ${a} + ${b} + ${c} = ${perim}\\text{ cm}$$\nLa symétrie centrale conservant les distances, le périmètre reste de **${perim} cm**.`
         };
       } else {
-        const d = this.randInt(3, 9);
+        // Distance AA', ou distance de A' à un point B placé entre A et O
+        const forme = this.randInt(0, 6), cas = forme < 2 ? 0 : forme === 2 ? 1 : forme < 5 ? 2 : 3, N = (x) => this._h5_n(x), dec = (x) => this._h5_a(x);
+        const d = cas === 0 ? this.randInt(6, 24) / 2 : cas === 1 ? this.randInt(8, 60) : this.randInt(4, 14), b = this.randInt(1, d - 1, [d / 2]);
+        const v = cas < 2 ? 2 * d : cas === 2 ? d + b : 2 * d - b;
+        const debut = `Le point $A'$ est le symétrique de $A$ par rapport à $O$, et $OA = ${N(d)}\\text{ cm}$.`;
+        const l = cas < 2 ? [[d, cas ? 'C\'est la distance d\'une nacelle au centre. Pour aller à l\'autre nacelle, il faut passer par le centre, puis continuer.' : 'C\'est la distance de $A$ au centre. Pour arriver en $A\'$, on continue de l\'autre côté de $O$, sur la même longueur.'], [d / 2, 'Tu as divisé par $2$. Or le centre est entre les deux points : la distance cherchée est plus grande que celle de l\'énoncé.']]
+          : [[2 * d, 'C\'est la distance $AA\'$. On demande la distance entre $B$ et $A\'$ : place $B$ sur ton dessin.'], [d, 'C\'est la distance $OA$, égale à $OA\'$. Le point $B$ n\'est pas en $O$ : place-le sur ton dessin.'], [Math.abs(d - b), cas === 2 ? 'C\'est la distance $AB$. Regarde de quel côté de $O$ se trouve $A\'$.' : 'C\'est la distance $OB$. Il faut continuer jusqu\'en $A\'$, de l\'autre côté de $O$.'], [cas === 2 ? 2 * d - b : d + b, cas === 2 ? 'La longueur donnée part de $O$, et non de $A$. Refais ton dessin.' : 'La longueur donnée part de $A$, et non de $O$. Refais ton dessin.'], [2 * d + b, 'Tu as ajouté la longueur donnée à $AA\'$. Or $B$ est entre $A$ et $A\'$.'], [b, `C'est la longueur $${cas === 2 ? 'OB' : 'AB'}$, donnée dans l'énoncé.`]];
         return {
           chapterId: '5G2',
           tier: 2,
           title: "Distance entre le point et son image",
-          statement: `Le point $A'$ est le symétrique de $A$ par rapport à $O$. On sait que la distance $OA = ${d}\\text{ cm}$.\n**Quelle est la longueur totale du segment $[AA']$ en cm ?**`,
+          statement: [`${debut}\n**Quelle est la longueur totale du segment $[AA']$ en cm ?**`, `Deux nacelles d'une grande roue sont symétriques par rapport au centre de la roue. Chacune est à $${d}$ m du centre.\n**Quelle distance sépare ces deux nacelles (en m) ?**`, `${debut} Le point $B$ est sur le segment $[OA]$ et $OB = ${b}\\text{ cm}$.\n**Quelle est la distance entre $B$ et $A'$ (en cm) ?**`, `${debut} Le point $B$ est sur le segment $[OA]$ et $AB = ${b}\\text{ cm}$.\n**Quelle est la distance entre $B$ et $A'$ (en cm) ?**`][cas],
           type: "exact",
-          answer: String(d * 2),
-          hint1: `$O$ est le milieu de $[AA']$, donc $AA' = 2 \\times OA$.`,
-          solution: `$$AA' = 2 \\times OA = 2 \\times ${d} = ${d * 2}\\text{ cm}$$`
+          answer: dec(v),
+          hint1: cas === 1 ? 'Le centre de la roue est le milieu du segment qui joint les deux nacelles.' : "Le centre est le milieu du segment qui joint le point à son image.",
+          hint2: cas === 0 ? 'Ici, le segment $[AA\']$ est formé de $[AO]$ et de $[OA\']$, qui ont la même longueur.' : cas === 1 ? 'Ici, on va d\'une nacelle au centre, puis du centre à l\'autre nacelle : compare ces deux trajets.' : `Fais un dessin avec $A$, $B$, $O$ et $A'$ dans cet ordre. Pour aller de $B$ à $A'$, on passe par $O$${cas === 3 ? ' : quelle est la longueur $OB$ ?' : '.'}`,
+          solution: cas === 0 ? `$$AA' = 2 \\times OA = 2 \\times ${N(d)} = ${N(v)}\\text{ cm}$$` : cas === 1 ? `Le centre est le milieu du segment qui joint les deux nacelles. La distance cherchée est donc $2 \\times ${d} = ${v}$ m.` : `$O$ est le milieu de $[AA']$, donc $OA' = OA = ${d}$ cm.\n${cas === 3 ? `Le point $B$ est sur $[OA]$, donc $OB = ${d} - ${b} = ${d - b}$ cm.\n` : ''}Le point $O$ est entre $B$ et $A'$, donc $BA' = OB + OA' = ${cas === 3 ? d - b : b} + ${d} = ${v}$ cm.`,
+          fautes: l.filter(([x], i) => x !== v && l.findIndex(([y]) => y === x) === i).map(([x, m]) => ({ a: dec(x), m })),
+          _v: { k: '5G2.dist' }
         };
       }
     } else if (t === 3) {
@@ -24252,24 +24894,40 @@
           solution: `La symétrie centrale conserve les angles, donc l'angle image mesure également $${deg}^\\circ$.`
         };
       } else {
-        // Droite nommée par deux points et centre tirés au hasard ; cas où la droite passe par le centre (image confondue)
-        const [p, q, c] = this.shuffle('ABCDEFGHIJKLMNPRSTUVZ'.split('')).slice(0, 3);
-        const through = Math.random() < 0.3;
-        const ans = through ? "Confondues" : "Parallèles et distinctes";
-        const opts = this.shuffle(["Parallèles et distinctes", "Confondues", "Perpendiculaires", "Sécantes en $" + c + "$"]);
+        // Droite et image : centre sur la droite, hors de la droite, position inconnue, ou droite (d) perpendiculaire ou parallèle à la première
+        const [p, q, c] = this.shuffle('ABCDEFGHIJKLMNPRSTUVZ'.split('')).slice(0, 3), cas = this.randChoice([0, 0, 0, 1, 1, 2, 3, 3, 4, 5, 6]), k = this.randInt(2, 9), d = `$(${p}${q})$`, im = `$(${p}'${q}')$`, O = `$${c}$`;
+        const O4 = ['Parallèles et distinctes', 'Confondues', 'Perpendiculaires', 'Les informations ne suffisent pas pour choisir'], ans = [O4[1], O4[0], O4[3], O4[2], O4[3], O4[0], O4[3]][cas], surD = cas > 2 && cas < 6; // cas 3 à 5 : on compare (d) à l'image
+        const donne = this.randChoice([
+          [`La droite ${d} passe par le point ${O}.`, `Le point ${O} est le milieu du segment $[${p}${q}]$, et $${c}${p} = ${k}$ cm.`, `Les points $${p}$, $${q}$ et ${O} sont alignés.`],
+          [`La droite ${d} ne passe pas par le point ${O}.`, `Les points $${p}$, $${q}$ et ${O} sont les sommets d'un triangle, et $${c}${p} = ${k}$ cm.`, `Tous les points de la droite ${d} sont à au moins $${k}$ cm du point ${O}.`],
+          [`Le point ${O} est à $${k}$ cm du point $${p}$.`, `Le point ${O} est à la même distance, $${k}$ cm, des points $${p}$ et $${q}$.`, `Le segment $[${p}${q}]$ mesure $${k}$ cm.`],
+          [`La droite $(d)$ est perpendiculaire à la droite ${d}.`, `La droite $(d)$ passe par ${O} et elle est perpendiculaire à la droite ${d}.`, `La droite $(d)$ coupe la droite ${d} en formant un angle de $90^\\circ$.`],
+    [`La droite $(d)$ est parallèle à la droite ${d}.`],
+    [`La droite $(d)$ est parallèle à la droite ${d} et distincte de celle-ci. Elle passe par ${O}.`],
+    [`La droite $(d)$ passe par ${O} et elle est perpendiculaire à la droite ${d}.`, `La droite $(d)$ passe par $${p}$ et elle est perpendiculaire à la droite ${d}.`]
+        ][cas]);
+        const PAR = 'L\'image d\'une droite par une symétrie centrale est une droite qui lui est parallèle.', opts = this.shuffle(O4.slice());
+        const M = surD ? { [O4[0]]: 'Compare l\'image à la droite $(d)$, et non à la droite de départ. Essaie plusieurs dessins.', [O4[1]]: 'Fais un dessin, puis déplace le centre en respectant l\'énoncé. L\'image tombe-t-elle à chaque fois sur $(d)$ ?', [O4[2]]: 'Quelle est la direction de $(d)$ ? L\'image a-t-elle une autre direction que la droite de départ ?', [O4[3]]: 'Que sait-on de la direction de l\'image ? Et de la position du centre ? Compare-la ensuite à $(d)$.' }
+        : { [O4[0]]: ans === O4[3] ? 'Essaie de placer les points autrement, en respectant l\'énoncé. L\'image est-elle toujours à côté de la droite ?' : 'Où est le centre par rapport à la droite ? Fais un dessin avec cette information.', [O4[1]]: ans === O4[3] ? 'Essaie de placer les points autrement, en respectant l\'énoncé. L\'image tombe-t-elle toujours sur la droite ?' : 'Où est le centre par rapport à la droite ? Fais un dessin avec cette information.', [O4[2]]: 'Un demi-tour ne change pas la direction d\'une droite. Fais un dessin pour le vérifier.', [O4[3]]: 'Traduis l\'énoncé : le centre est-il sur la droite, oui ou non ?' };
         return {
-          chapterId: '5G2',
-          tier: 3,
           title: "Position relative d'une droite et de son image",
-          statement: `La droite $(${p}${q})$ ${through ? `passe par le point $${c}$` : `ne passe pas par le point $${c}$`}. On construit son image $(${p}'${q}')$ par la symétrie de centre $${c}$.\n**Comment sont les droites $(${p}${q})$ et $(${p}'${q}')$ ?**`,
+          statement: `${donne}\nOn construit l'image ${im} de la droite ${d} par la symétrie de centre ${O}.\n**Que peut-on affirmer sur les droites ${surD ? '$(d)$' : d} et ${im} ?**`,
           type: "mcq",
           options: opts,
           answer: ans,
           correctIndex: opts.indexOf(ans),
-          hint1: "Par symétrie centrale, l'image d'une droite est une droite qui lui est parallèle.",
-          solution: through
-            ? `L'image d'une droite par une symétrie centrale est une droite parallèle. Ici, $(${p}${q})$ passe par le centre $${c}$, qui est sa propre image : $(${p}'${q}')$ est parallèle à $(${p}${q})$ et passe par $${c}$, donc les deux droites sont **confondues**.`
-            : `L'image d'une droite par une symétrie centrale est toujours une droite qui lui est **parallèle**. Comme $(${p}${q})$ ne passe pas par $${c}$, son image est une droite distincte : les droites sont **parallèles et distinctes**.`
+          hint1: 'Un demi-tour ne change pas la direction d\'une droite.',
+          hint2: surD ? `Compare la direction de ${im} à celle de ${d}, puis à celle de $(d)$.` : 'Fais un dessin. La position du centre par rapport à la droite est-elle connue ?',
+          solution: `${PAR}\n` + [
+            `Ici, la droite ${d} passe par le centre ${O}, qui est sa propre image. La droite ${im} est parallèle à ${d} et passe aussi par ${O} : les deux droites sont **confondues**.`,
+            `Ici, le centre ${O} n'est pas sur la droite ${d}. Un demi-tour amène la droite de l'autre côté de ${O} : les deux droites sont **parallèles et distinctes**.`,
+            `Ici, on ne sait pas si le centre ${O} est sur la droite ${d}. S'il est dessus, les droites sont confondues ; sinon, elles sont parallèles et distinctes. **Les informations ne suffisent pas.**`,
+            `Ici, $(d)$ est perpendiculaire à ${d}. Si deux droites sont parallèles, toute droite perpendiculaire à l'une est perpendiculaire à l'autre : $(d)$ et ${im} sont **perpendiculaires**.`,
+      `Ici, $(d)$ et ${im} sont toutes les deux parallèles à ${d}, donc parallèles entre elles. Mais on ne connaît pas la position du centre ${O} : elles peuvent être confondues ou distinctes. **Les informations ne suffisent pas.**`,
+      `Ici, $(d)$ passe par le centre ${O} et la droite ${d} n'y passe pas. Un demi-tour amène ${d} de l'autre côté de $(d)$, sans changer sa direction : $(d)$ et ${im} sont **parallèles et distinctes**.`,
+      `Ici, la droite $(d)$ ne dit pas si le centre ${O} est sur la droite ${d}. S'il est dessus, les droites ${d} et ${im} sont confondues ; sinon, elles sont parallèles et distinctes. **Les informations ne suffisent pas.**`][cas],
+          fautes: O4.filter((x) => x !== ans).map((a) => ({ a, m: M[a] })),
+          _v: { k: '5G2.pos', f: 1 }
         };
       }
     } else {
@@ -24315,6 +24973,45 @@
         ["Le triangle $RST$ est rectangle et isocèle en $R$. Le point $U$ est sur la demi-droite $[ST)$, au-delà de $T$. **Quelle est la mesure de l'angle $\\widehat{RTU}$ en degrés ?**", 135, "\nLes angles $\\widehat{RTS}$ et $\\widehat{RTU}$ forment un angle plat : $180^\\circ - 45^\\circ = 135^\\circ$."],
         ["Le triangle $RST$ est rectangle et isocèle en $R$. Le triangle équilatéral $STU$ est construit à l'extérieur du triangle $RST$. **Quelle est la mesure de l'angle $\\widehat{RSU}$ en degrés ?**", 105, "\nL'angle $\\widehat{RSU}$ réunit un angle de chaque triangle : $45^\\circ + 60^\\circ = 105^\\circ$."]
       ]);
+
+      if ((subType === 'triangle_equi' || subType === 'triangle_right_iso') && this.randInt(0, 3)) {
+        // Angle du triangle partagé en deux, ou prolongé par un angle voisin
+        const equi = subType === 'triangle_equi', un = equi ? 60 : 45, forme = this.randInt(0, equi ? 6 : 5);
+        const [a, b, c, d] = this.randChoice([['A', 'B', 'C', 'D'], ['R', 'S', 'T', 'U'], ['E', 'F', 'G', 'H'], ['L', 'M', 'N', 'P']]);
+        const base = equi ? `$${a}${b}${c}$ est un triangle équilatéral.` : `Le triangle $${a}${b}${c}$ est rectangle et isocèle en $${a}$.`, angle = (x, y, z) => `$\\widehat{${x}${y}${z}}$`;
+        const debut = equi ? `Les trois angles d'un triangle équilatéral sont égaux : $180^\\circ \\div 3 = 60^\\circ$.` : `Les deux angles aigus sont égaux et se partagent $90^\\circ$ : $90^\\circ \\div 2 = 45^\\circ$.`;
+        let q;
+        if (forme === 6) { // triangles équilatéraux autour d'un point
+          const n = this.randChoice([2, 3, 4]), libre = n === 4, v = libre ? 360 - 60 * n : 60 * n, mot = { 2: 'Deux', 3: 'Trois', 4: 'Quatre' }[n];
+          q = {
+            statement: `${mot} triangles équilatéraux identiques ont le même sommet $${a}$. Ils sont posés côte à côte autour de $${a}$, sans vide ni superposition.\n**Quelle est la mesure en degrés de l'angle ${libre ? `laissé libre autour de $${a}$` : `formé en $${a}$ par l'ensemble de ces triangles`} ?**`, answer: v,
+            hint2: `Chaque triangle occupe un seul de ses angles au point $${a}$. Combien d'angles égaux sont côte à côte ?${libre ? ' Un tour complet mesure $360^\\circ$.' : ''}`,
+            solution: `${debut}\nEn $${a}$, il y a $${n}$ angles côte à côte : $${n} \\times 60^\\circ = ${60 * n}^\\circ$.${libre ? `\nUn tour complet mesure $360^\\circ$ : il reste $360^\\circ - ${60 * n}^\\circ = ${v}^\\circ$.` : ''}`,
+            fautes: [[60, 'C\'est l\'angle d\'un seul triangle. Combien de triangles ont ce sommet ?'], [libre ? 60 * n : 360 - 60 * n, 'Relis la question : cherche-t-on l\'angle occupé par les triangles, ou l\'angle laissé libre ?'], [180 * n, 'Tu as pris les trois angles de chaque triangle. Un seul de ces angles se trouve au point commun.']]
+          };
+        } else if (forme % 2) { // le point est sur le côté : l'angle est partagé
+          const x = equi ? this.randInt(8, 52, [15, 30, 45]) : this.randInt(6, 39), v = un - x;
+          q = {
+            statement: `${base} Le point $${d}$ est sur le côté $[${a}${c}]$ et ${angle(a, b, d)} mesure $${x}^\\circ$.\n**Quelle est la mesure de l'angle ${angle(d, b, c)} en degrés ?**`, answer: v,
+            hint2: `La demi-droite $[${b}${d})$ partage l'angle ${angle(a, b, c)} en deux parties. L'une d'elles mesure $${x}^\\circ$.`,
+            solution: `${debut} Donc ${angle(a, b, c)} mesure $${un}^\\circ$.\nLe point $${d}$ est sur $[${a}${c}]$, donc les angles ${angle(a, b, d)} et ${angle(d, b, c)} forment ensemble l'angle ${angle(a, b, c)} : $${un}^\\circ - ${x}^\\circ = ${v}^\\circ$.`,
+            fautes: [[un, `C'est l'angle ${angle(a, b, c)} en entier. Le point $${d}$ le partage en deux parties.`], [un + x, `Tu as ajouté les deux mesures. L'angle cherché est à l'intérieur de l'angle ${angle(a, b, c)}.`], [90 - x, `Tu as fait comme si l'angle en $${b}$ était droit. Calcule d'abord cet angle.`], [180 - x, 'Tu as retiré l\'angle donné d\'un angle plat. Cherche plutôt l\'angle du triangle qui est partagé.'], [x, `C'est l'angle donné. Rien ne dit que la demi-droite $[${b}${d})$ partage l'angle en deux parties égales.`]]
+          };
+        } else { // le point est de l'autre côté de (BC) : les angles s'ajoutent
+          const x = this.randInt(15, 110, [30, 45, 60, 90]), v = un + x;
+          q = {
+            statement: `${base} Les points $${a}$ et $${d}$ sont de part et d'autre de la droite $(${b}${c})$, et ${angle(c, b, d)} mesure $${x}^\\circ$.\n**Quelle est la mesure de l'angle ${angle(a, b, d)} en degrés ?**`, answer: v,
+            hint2: `Fais un dessin : l'angle ${angle(a, b, d)} réunit l'angle ${angle(a, b, c)} du triangle et l'angle de $${x}^\\circ$.`,
+            solution: `${debut} Donc ${angle(a, b, c)} mesure $${un}^\\circ$.\nLes points $${a}$ et $${d}$ sont de part et d'autre de $(${b}${c})$ : les angles ${angle(a, b, c)} et ${angle(c, b, d)} sont côte à côte. On les ajoute : $${un}^\\circ + ${x}^\\circ = ${v}^\\circ$.`,
+            fautes: [[un, 'C\'est l\'angle du triangle seul. L\'angle demandé réunit deux angles côte à côte.'], [Math.abs(un - x), `Tu as soustrait. Fais un dessin : les points $${a}$ et $${d}$ ne sont pas du même côté de $(${b}${c})$.`], [90 + x, `Tu as fait comme si l'angle ${angle(a, b, c)} était droit. Relis où se trouvent les angles égaux du triangle.`], [180 - x, 'Tu as retiré l\'angle donné d\'un angle plat. Aucun angle plat n\'est annoncé ici.'], [x, 'C\'est l\'angle donné. Il faut aussi compter l\'angle du triangle.']]
+          };
+        }
+        return Object.assign(q, {
+          chapterId: '5G3', tier: 1, title: equi ? "Angles d'un triangle équilatéral" : "Angles d'un triangle rectangle isocèle", type: 'exact', answer: String(q.answer),
+          hint1: equi ? 'Les trois angles sont égaux : partage la somme des angles du triangle en trois.' : 'Retire l\'angle droit de la somme des angles, puis partage le reste entre les deux angles égaux.',
+          fautes: q.fautes.filter(([y], i, l) => y !== q.answer && l.findIndex(([z]) => z === y) === i).map(([y, m]) => ({ a: String(y), m })), _v: { k: '5G3.voisin' }
+        });
+      }
 
       if (subType === 'triangle_any') {
         const a = this.randInt(35, 75);
@@ -25038,17 +25735,22 @@
           solution: `$$V = ${L} \\times ${l} \\times ${h} = ${vol}\\text{ cm}^3$$`
         };
       } else {
-        const sides = this.randChoice([3, 4, 5, 6]);
-        const polyName = { 3: 'triangle', 4: 'quadrilatère', 5: 'pentagone (5 côtés)', 6: 'hexagone (6 côtés)' }[sides];
+        // Base nommée, objet, ou nombre de côtés à retrouver d'après le nombre de faces, de sommets ou d'arêtes
+        const forme = this.randInt(0, 7), n = this.randInt(3, 10), objet = this.randChoice([['Un crayon neuf a la forme d\'un prisme droit à base hexagonale (6 côtés).', 6], ['Un kiosque a la forme d\'un prisme droit à base octogonale (8 côtés).', 8], ['Un présentoir a la forme d\'un prisme droit à base triangulaire (3 côtés).', 3], ['Une tour a la forme d\'un prisme droit à base pentagonale (5 côtés).', 5], ['Une boîte à bijoux a la forme d\'un prisme droit à base décagonale (10 côtés).', 10]]);
+        const cas = forme < 3 ? 0 : forme === 3 ? 1 : forme < 6 ? 2 : forme - 3, sides = cas === 1 ? objet[1] : n;
+        const POLY = { 3: 'triangle', 4: 'quadrilatère', 5: 'pentagone', 6: 'hexagone', 7: 'heptagone', 8: 'octogone', 9: 'ennéagone', 10: 'décagone' }, donne = [0, 0, sides + 2, 2 * sides, 3 * sides][cas];
         return {
           chapterId: '5G6',
           tier: 1,
           title: "Faces latérales d'un prisme droit",
-          statement: `Un prisme droit a pour base un ${polyName}.\n**Combien de faces latérales rectangulaires possède-t-il ?**`,
+          statement: [`Un prisme droit a pour base un ${POLY[sides]} (${sides} côtés).`, objet[0], `Un prisme droit a $${donne}$ faces au total.`, `Un prisme droit a $${donne}$ sommets.`, `Un prisme droit a $${donne}$ arêtes.`][cas] + `\n**Combien ${cas === 1 ? 'cet objet' : 'ce prisme'} a-t-il de faces latérales ?**`,
           type: "exact",
           answer: String(sides),
-          hint1: "Un prisme droit a autant de faces latérales que sa base compte de côtés.",
-          solution: `La base a ${sides} côtés, donc le prisme possède exactement **${sides}** faces latérales rectangulaires (et 2 bases identiques, soit ${sides + 2} faces au total).`
+          hint1: ["Un prisme droit a autant de faces latérales que sa base compte de côtés.", "Un prisme droit a autant de faces latérales que sa base compte de côtés.", 'Quelles faces d\'un prisme droit ne sont pas latérales ? Combien y en a-t-il ?', 'Les sommets sont ceux des deux bases. Combien y en a-t-il sur une seule base ?', 'Il y a autant d\'arêtes sur chacune des deux bases que d\'arêtes latérales.'][cas],
+          hint2: ['Imagine que tu fais le tour du solide posé sur une base : chaque côté de la base porte un rectangle.', 'Imagine que tu fais le tour du solide posé sur une base : chaque côté de la base porte un rectangle.', `Parmi les $${donne}$ faces, mets de côté les bases.`, `Partage les $${donne}$ sommets entre les deux bases. La base a autant de côtés que de sommets.`, `Partage les $${donne}$ arêtes en trois groupes égaux : une base, l'autre base, les arêtes latérales.`][cas],
+          solution: ['', '', `Un prisme droit a deux bases : $${donne} - 2 = ${sides}$.\n`, `Chaque base a la moitié des sommets : $${donne} \\div 2 = ${sides}$. La base a donc $${sides}$ côtés.\n`, `Chaque base a un tiers des arêtes : $${donne} \\div 3 = ${sides}$. La base a donc $${sides}$ côtés.\n`][cas] + (cas === 2 ? `Il a donc $${sides}$ faces latérales, qui sont des rectangles.` : `Chaque côté de la base porte une face latérale rectangulaire : il y en a $${sides}$.`),
+          fautes: [[donne, 'C\'est le nombre donné dans l\'énoncé. Compte seulement les faces qui entourent les bases.'], [cas === 2 ? sides + 1 : 0, 'Combien un prisme droit a-t-il de bases ? Pense aussi à celle que l\'on ne voit pas quand il est posé.'], [sides + 2, 'C\'est le nombre total de faces, bases comprises. On demande seulement les faces latérales.'], [cas > 2 ? donne - 2 : 0, `L'énoncé donne le nombre ${cas === 3 ? 'de sommets' : 'd\'arêtes'}, pas le nombre de faces. Cherche d'abord combien la base a de côtés.`], [cas === 4 ? donne / 2 : 0, 'Tu as partagé les arêtes en deux groupes. As-tu pensé aux arêtes qui relient les deux bases ?'], [3 * sides, 'C\'est le nombre d\'arêtes du prisme. Combien de rectangles entourent la base ?'], [2 * sides, 'C\'est le nombre de sommets du prisme. Combien de rectangles entourent la base ?']].filter(([x], i, l) => x > 0 && Number.isInteger(x) && x !== sides && l.findIndex(([y]) => y === x) === i).map(([x, m]) => ({ a: String(x), m })),
+          _v: { k: '5G6.compte' }
         };
       }
     } else if (t === 2) {
@@ -25130,31 +25832,42 @@
       const subType = this.randChoice(['disk_area', 'circle_perim_r', 'circle_perim_d', 'volume_cylindre', 'conversion_volume']);
 
       if (subType === 'disk_area') {
-        const r = this.randInt(3, 9);
-        const coeff = r * r;
+        // Rayon, diamètre ou périmètre donné ; disque entier, demi-disque ou quart de disque
+        const forme = this.randInt(0, 7), cas = forme < 2 ? 0 : forme < 4 ? 1 : forme < 6 ? 2 : forme - 3;
+        const r = cas > 2 ? this.randChoice([6, 10, 12, 14]) : cas ? this.randInt(3, 12, [4]) : this.randInt(3, 12), part = cas === 3 ? 2 : cas === 4 ? 4 : 1, coeff = r * r / part; // écartés : les rayons pour lesquels doubler donne le même nombre qu'élever au carré
+        const quoi = ['', '', '', 'demi-disque', 'quart de disque'][cas], donne = [r, 2 * r, 2 * r, r, r][cas];
+        const l = cas === 0 ? [[2 * r, 'Tu as calculé le double du rayon. Le carré d\'un nombre, c\'est ce nombre multiplié par lui-même.'], [4 * r * r, 'Tu as doublé le rayon avant de calculer le carré. L\'énoncé donne déjà le rayon.'], [r, 'C\'est le rayon. Dans la formule de l\'aire, il est au carré.']]
+          : cas === 1 ? [[4 * r * r, 'Tu as utilisé le diamètre à la place du rayon. Dans l\'aire d\'un disque, c\'est le rayon qui est au carré.'], [r, 'C\'est le rayon. Il reste à calculer l\'aire.'], [2 * r, 'C\'est le diamètre, donné dans l\'énoncé. Quel est le rayon ?'], [2 * r * r, 'Partage d\'abord le diamètre en deux, puis calcule le carré : l\'ordre change le résultat.']]
+            : cas === 2 ? [[2 * r, 'Ce nombre vient du périmètre, donné dans l\'énoncé. Sers-t\'en pour trouver le rayon.'], [r, 'C\'est le rayon. Il reste à calculer l\'aire.'], [4 * r * r, 'Tu as élevé au carré le nombre du périmètre. Il correspond au diamètre : il faut le rayon.']]
+              : [[r * r, `C'est le nombre qui convient pour le disque entier. Ici, il s'agit d'un ${quoi}.`], [r, 'C\'est le rayon. Calcule d\'abord l\'aire du disque entier.'], [2 * r / part, 'Le carré d\'un nombre, c\'est ce nombre multiplié par lui-même, et non par $2$.'], [(r / part) ** 2, 'Tu as partagé le rayon avant de calculer le carré. C\'est l\'aire du disque qu\'il faut partager.']];
         return {
           chapterId: '5G6',
           tier: 3,
           title: "Aire exacte d'un disque",
-          statement: `Calculer la valeur exacte de l'aire d'un disque de rayon $R = ${r}\\text{ cm}$.\nDonner la réponse sous la forme $n\\pi\\text{ cm}^2$ (saisir uniquement le nombre $n$).`,
+          statement: [`Calculer la valeur exacte de l'aire d'un disque de rayon $R = ${donne}\\text{ cm}$.`, `Un disque a pour diamètre $D = ${donne}\\text{ cm}$.\n**Calculer la valeur exacte de son aire.**`, `Le périmètre d'un disque est égal à $${donne}\\pi\\text{ cm}$.\n**Calculer la valeur exacte de son aire.**`, `On coupe un disque de rayon $R = ${donne}\\text{ cm}$ en deux parties égales, le long d'un diamètre.\n**Calculer la valeur exacte de l'aire d'un demi-disque.**`, `On coupe un disque de rayon $R = ${donne}\\text{ cm}$ en quatre parts égales, à partir du centre.\n**Calculer la valeur exacte de l'aire d'un quart de disque.**`][cas] + `\nDonner la réponse sous la forme $n\\pi\\text{ cm}^2$ (saisir uniquement le nombre $n$).`,
           type: "exact",
           answer: String(coeff),
-          hint1: "Formule : $\\mathcal{A} = \\pi \\times R^2$. Calcule $R^2$.",
-          solution: `$$\\mathcal{A} = \\pi \\times ${r}^2 = ${coeff}\\pi\\text{ cm}^2$$`
+          hint1: ["Formule : $\\mathcal{A} = \\pi \\times R^2$. Calcule $R^2$.", 'La formule de l\'aire utilise le rayon. L\'énoncé donne-t-il le rayon ?', 'Le périmètre s\'obtient en multipliant $\\pi$ par le diamètre. Quel est ce diamètre, puis le rayon ?', 'Calcule d\'abord l\'aire du disque entier, avec son rayon au carré.', 'Calcule d\'abord l\'aire du disque entier, avec son rayon au carré.'][cas],
+          hint2: cas === 0 ? `Le nombre qui multiplie $\\pi$ est $${r} \\times ${r}$.` : cas === 1 ? `Le rayon est la moitié de $${donne}$ cm. Il est ensuite multiplié par lui-même.` : cas === 2 ? `Le diamètre mesure $${donne}$ cm, car $\\pi \\times ${donne} = ${donne}\\pi$. Cherche le rayon, puis son carré.` : `Pour le disque entier, on multiplie $\\pi$ par $${r} \\times ${r}$. Partage ensuite cette aire en $${part}$.`,
+          solution: cas === 0 ? `$$\\mathcal{A} = \\pi \\times ${r}^2 = ${coeff}\\pi\\text{ cm}^2$$` : cas < 3 ? `${cas === 2 ? `Le périmètre est égal à $\\pi \\times D$ : le diamètre mesure $${donne}$ cm. ` : ''}Le rayon est la moitié du diamètre : $${donne} \\div 2 = ${r}$ cm.\n$$\\mathcal{A} = \\pi \\times ${r}^2 = ${coeff}\\pi\\text{ cm}^2$$` : `L'aire du disque entier est $\\pi \\times ${r}^2 = ${r * r}\\pi$ cm².\nOn partage cette aire en $${part}$ : $${r * r} \\div ${part} = ${coeff}$. L'aire cherchée est $${coeff}\\pi$ cm².`,
+          fautes: l.filter(([x], i) => Number.isInteger(x) && x !== coeff && l.findIndex(([y]) => y === x) === i).map(([x, m]) => ({ a: String(x), m })).concat([[Math.PI, 1], [Math.PI, 2], [3.14, 2]].map(([p, k]) => ({ a: String(Math.round(p * coeff * 10 ** k) / 10 ** k).replace('.', ','), m: 'C\'est une valeur approchée de l\'aire. On demande seulement le nombre qui multiplie $\\pi$.' }))),
+          _v: { k: '5G6.disque' }
         };
       } else if (subType === 'circle_perim_r') {
-        const r = this.randInt(3, 10);
-        const coeff = 2 * r;
-        return {
-          chapterId: '5G6',
-          tier: 3,
-          title: "Périmètre exact d'un cercle (Rayon)",
-          statement: `Calculer la valeur exacte du périmètre d'un cercle de rayon $R = ${r}\\text{ cm}$.\nDonner la réponse sous la forme $k\\pi\\text{ cm}$ (saisir uniquement le nombre $k$).`,
-          type: "exact",
-          answer: String(coeff),
-          hint1: "Formule : $\\mathcal{P} = 2 \\times \\pi \\times R = (2 \\times R)\\pi$.",
-          solution: `$$\\mathcal{P} = 2 \\times \\pi \\times ${r} = ${coeff}\\pi\\text{ cm}$$`
-        };
+        // Rayon : cercle, compas, roue qui tourne, rayon à retrouver
+        const N = (x) => this._h5_n(x), fin = (title, v, statement, hint1, hint2, solution, F) => ({ chapterId: '5G6', tier: t, title, type: 'exact', statement, answer: this._h5_a(v), hint1, hint2, solution, fautes: F.filter(([x], i) => Number.isInteger(Math.round(x * 1e6) / 1e2) && Math.abs(x - v) > 1e-9 && F.findIndex(([y]) => Math.abs(y - x) < 1e-9) === i).map(([x, m]) => ({ a: this._h5_a(x), m })), _v: { k: '5G6.lu', f: 1 } });
+        const f = this.randInt(0, 5), r = this.randInt(3, 24, [4]) / 2, T = "Périmètre exact d'un cercle (Rayon)", K = 'Donner la réponse sous la forme $k\\pi$ cm (saisir uniquement le nombre $k$).';
+        if (f < 3) return fin(T, 2 * r, f < 2 ? `Calculer la valeur exacte du périmètre d'un cercle de rayon $R = ${N(r)}\\text{ cm}$.\n${K}` : `On trace un cercle avec un compas. L'écart entre la pointe et le crayon est de $${N(r)}$ cm.\n**Quel est le périmètre exact de ce cercle ?** ${K}`,
+          'Le périmètre d\'un cercle est le produit de $\\pi$ par le diamètre. Que donne l\'énoncé ?', `Le nombre qui multiplie $\\pi$ est le diamètre. Le rayon mesure $${N(r)}$ cm.`, `Le diamètre mesure $2 \\times ${N(r)} = ${N(2 * r)}$ cm.\nLe périmètre exact est $\\pi \\times ${N(2 * r)} = ${N(2 * r)}\\pi$ cm.`,
+          [[r * r, 'C\'est le nombre qui sert pour l\'aire du disque. Le périmètre est une longueur : il n\'y a pas de carré.'], [r, 'Tu as multiplié $\\pi$ par le rayon. Pour le tour complet, il faut le diamètre.'], [4 * r, 'Le diamètre est le double du rayon. Ne double qu\'une seule fois.']]);
+        if (f < 5) {
+          const n = this.randInt(2, 8), quoi = this.randChoice(['Une roue de vélo', 'Une roue de brouette', 'Un cerceau']), rr = quoi === 'Une roue de vélo' ? 5 * this.randInt(5, 7) : quoi === 'Un cerceau' ? 5 * this.randInt(6, 9) : 5 * this.randInt(3, 4);
+          return fin(T, 2 * rr * n, `${quoi} de $${rr}$ cm de rayon roule sans glisser. ${/^Une/.test(quoi) ? 'Elle' : 'Il'} fait exactement $${n}$ tours.\n**Quelle est la distance exacte parcourue ?** ${K}`,
+            'À chaque tour, la distance parcourue est égale au périmètre du cercle.', `Calcule le périmètre du cercle avec $\\pi$, puis compte les $${n}$ tours.`, `Un tour mesure $2 \\times \\pi \\times ${rr} = ${2 * rr}\\pi$ cm.\nPour $${n}$ tours : $${n} \\times ${2 * rr}\\pi = ${N(2 * rr * n)}\\pi$ cm.`,
+            [[2 * rr, 'C\'est la distance pour un seul tour. Combien de tours fait-on ?'], [rr * n, 'Tu as multiplié $\\pi$ par le rayon. Pour un tour complet, il faut le diamètre.'], [rr * rr * n, 'Le carré du rayon sert pour l\'aire du disque. Une distance se calcule avec le périmètre.']]);
+        }
+        return fin(T, r, `Un cercle a un périmètre égal à $${N(2 * r)}\\pi$ cm.\n**Quel est son rayon (en cm) ?**`, 'Le périmètre d\'un cercle est le produit de $\\pi$ par le diamètre.', 'Compare le périmètre donné à cette formule : tu lis le diamètre. Que vaut alors le rayon ?', `Le périmètre est $\\pi \\times D = ${N(2 * r)}\\pi$ : le diamètre mesure $${N(2 * r)}$ cm.\nLe rayon est la moitié du diamètre : $${N(2 * r)} \\div 2 = ${N(r)}$ cm.`,
+          [[2 * r, 'C\'est le diamètre du cercle. On demande son rayon.'], [4 * r, 'Tu as multiplié par $2$. Le rayon est plus petit que le diamètre.'], [r / 2, 'Tu as divisé par $4$. Le nombre placé devant $\\pi$ est le diamètre.']]);
       } else if (subType === 'volume_cylindre') {
         const r = this.randInt(3, 7);
         const h = this.randInt(8, 15);
@@ -25172,43 +25885,58 @@
       } else if (subType === 'conversion_volume') {
         const isLitreToDm3 = Math.random() < 0.5;
         if (isLitreToDm3) {
-          const val = this.randChoice([3, 7, 12, 25, 50, 120]);
+          const N = (x) => this._h5_n(x), f = this.randInt(0, 5), val = this.randInt(0, 1) ? this.randInt(2, 60) : this.randInt(11, 95) / 10;
+          const [de, u, vers, w, k, quoi] = [
+            [val, '\\text{ dm}^3', 'litres', '\\text{ L}', 1, 'Une boîte a un volume de'],
+            [val, '\\text{ L}', 'dm³', '\\text{ dm}^3', 1, 'Un bidon contient'],
+            [val, '\\text{ dm}^3', 'mL', '\\text{ mL}', 1000, 'Un vase a un volume de'],
+            [val * 100, '\\text{ mL}', 'dm³', '\\text{ dm}^3', 0.001, 'Un flacon contient'],
+            [val * 100, '\\text{ cm}^3', 'litres', '\\text{ L}', 0.001, 'Une brique a un volume de'],
+            [val, '\\text{ L}', 'cm³', '\\text{ cm}^3', 1000, 'Un arrosoir contient']
+          ][f];
+          const a = Math.round(de * 10) / 10, r = Math.round(a * k * 1e4) / 1e4;
           return {
             chapterId: '5G6',
             tier: 3,
             title: "Conversion de volume : dm³ et Litres",
-            statement: `Combien de litres ($\\text{L}$) contient un volume de $${val}\\text{ dm}^3$ ?`,
+            statement: `${quoi} $${N(a)}${u}$.\n**Combien cela fait-il de ${vers} ?**`,
             type: "exact",
-            answer: String(val),
-            hint1: "Rappel fondamental : $1\\text{ dm}^3 = 1\\text{ L}$.",
-            solution: `Comme $1\\text{ dm}^3 = 1\\text{ L}$, alors $${val}\\text{ dm}^3 = ${val}\\text{ L}$.`
+            answer: this._h5_a(r),
+            hint1: "Rappel fondamental : $1\\text{ dm}^3 = 1\\text{ L}$, et $1\\text{ cm}^3 = 1\\text{ mL}$.",
+            hint2: k === 1 ? 'Ces deux unités mesurent-elles le même volume ?' : `Il faut $1\\,000$ petites unités pour faire la grande. La réponse doit-elle être un nombre plus grand ou plus petit que $${N(a)}$ ?`,
+            solution: k === 1 ? `Comme $1\\text{ dm}^3 = 1\\text{ L}$, alors $${N(a)}${u} = ${N(r)}${w}$.` : `$1\\text{ dm}^3 = 1\\text{ L} = 1\\,000\\text{ mL} = 1\\,000\\text{ cm}^3$, donc $${N(a)}${u} = ${N(a)} ${k > 1 ? '\\times' : '\\div'} 1\\,000${w} = ${N(r)}${w}$.`
           };
         } else {
-          const m3 = this.randInt(2, 8);
-          const ans = m3 * 1000;
+          const N = (x) => this._h5_n(x), m3 = this.randInt(0, 1) ? this.randInt(2, 20) : this.randInt(2, 99) / 10, L = Math.round(m3 * 1000), versL = this.randInt(0, 2) > 0;
+          const quoi = this.randChoice(m3 < 10 ? ['Un réservoir', 'Une citerne', 'Un bassin'] : ['Une petite piscine', 'Un camion-citerne', 'Une grande cuve']);
           return {
             chapterId: '5G6',
             tier: 3,
             title: "Conversion de volume : m³ en Litres",
-            statement: `Un réservoir a une contenance de $${m3}\\text{ m}^3$.\n**Combien de litres ($\\text{L}$) cela représente-t-il ?**`,
+            statement: versL ? `${quoi} a une contenance de $${N(m3)}\\text{ m}^3$.\n**Combien de litres ($\\text{L}$) cela représente-t-il ?**` : `${quoi} a une contenance de $${N(L)}$ litres.\n**Combien de mètres cubes ($\\text{m}^3$) cela représente-t-il ?**`,
             type: "exact",
-            answer: String(ans),
+            answer: this._h5_a(versL ? L : m3),
             hint1: "Rappel : $1\\text{ m}^3 = 1\\,000\\text{ dm}^3 = 1\\,000\\text{ L}$.",
-            solution: `$$${m3}\\text{ m}^3 = ${m3} \\times 1\\,000\\text{ L} = ${m3}\\,000\\text{ L}$$`
+            hint2: 'Un mètre cube est bien plus grand qu\'un litre. Le nombre cherché est-il plus grand ou plus petit que celui de l\'énoncé ?',
+            solution: versL ? `$$${N(m3)}\\text{ m}^3 = ${N(m3)} \\times 1\\,000\\text{ L} = ${N(L)}\\text{ L}$$` : `$$${N(L)}\\text{ L} = ${N(L)} \\div 1\\,000\\text{ m}^3 = ${N(m3)}\\text{ m}^3$$`
           };
         }
       } else {
-        const d = this.randInt(4, 14);
-        return {
-          chapterId: '5G6',
-          tier: 3,
-          title: "Périmètre exact d'un cercle (Diamètre)",
-          statement: `Calculer la valeur exacte du périmètre d'un cercle de diamètre $D = ${d}\\text{ cm}$.\nDonner la réponse sous la forme $k\\pi\\text{ cm}$ (saisir uniquement le nombre $k$).`,
-          type: "exact",
-          answer: String(d),
-          hint1: "Formule avec le diamètre : $\\mathcal{P} = \\pi \\times D = D\\pi$.",
-          solution: `$$\\mathcal{P} = \\pi \\times ${d} = ${d}\\pi\\text{ cm}$$`
-        };
+        // Diamètre : cercle, roue qui tourne, demi-cercle, diamètre à retrouver
+        const N = (x) => this._h5_n(x), fin = (title, v, statement, hint1, hint2, solution, F) => ({ chapterId: '5G6', tier: t, title, type: 'exact', statement, answer: this._h5_a(v), hint1, hint2, solution, fautes: F.filter(([x], i) => Number.isInteger(Math.round(x * 1e6) / 1e2) && Math.abs(x - v) > 1e-9 && F.findIndex(([y]) => Math.abs(y - x) < 1e-9) === i).map(([x, m]) => ({ a: this._h5_a(x), m })), _v: { k: '5G6.lu', f: 1 } });
+        const f = this.randInt(0, 7), d = this.randInt(9, 36) / 2, T = "Périmètre exact d'un cercle (Diamètre)", K = 'Donner la réponse sous la forme $k\\pi$ cm (saisir uniquement le nombre $k$).';
+        const LONG = 'Le périmètre d\'un cercle est le produit de $\\pi$ par le diamètre.', AIRE = 'C\'est le nombre qui sert pour l\'aire du disque. Ici, on cherche une longueur.';
+        if (f < 2) return fin(T, d, `Calculer la valeur exacte du périmètre d'un cercle de diamètre $D = ${N(d)}\\text{ cm}$.\n${K}`, LONG, 'L\'énoncé donne-t-il le rayon ou le diamètre ? Relis la formule avant de calculer.', `$$\\mathcal{P} = \\pi \\times ${N(d)} = ${N(d)}\\pi\\text{ cm}$$`,
+          [[2 * d, 'C\'est ce qu\'on obtient en doublant le diamètre. C\'est le rayon que l\'on double pour obtenir le diamètre.'], [d / 2, 'C\'est le rayon. Le périmètre s\'obtient en multipliant $\\pi$ par le diamètre.'], [d * d / 4, AIRE]]);
+        if (f < 4) {
+          const [quoi, D, il] = this.randChoice([['Une roue de trottinette', [18, 20, 23], 'Elle'], ['Une roue de vélo', [50, 60, 65, 70], 'Elle'], ['Un rouleau à peinture', [5, 7, 8], 'Il'], ['Une pièce de monnaie', [2, 2.5], 'Elle']]), x = this.randChoice(D), n = this.randInt(3, 8);
+          return fin(T, x * n, `${quoi} de $${N(x)}$ cm de diamètre roule sans glisser. ${il} fait exactement $${n}$ tours.\n**Quelle est la distance exacte parcourue ?** ${K}`, 'À chaque tour, la distance parcourue est égale au périmètre du cercle.', `Calcule le périmètre du cercle avec $\\pi$, puis compte les $${n}$ tours.`, `Un tour mesure $\\pi \\times ${N(x)} = ${N(x)}\\pi$ cm.\nPour $${n}$ tours : $${n} \\times ${N(x)}\\pi = ${N(x * n)}\\pi$ cm.`,
+            [[x, 'C\'est la distance pour un seul tour. Combien de tours fait-on ?'], [2 * x * n, 'Tu as doublé le diamètre. C\'est le rayon que l\'on double, et l\'énoncé donne le diamètre.'], [x * n / 2, 'Tu as utilisé le rayon. Le périmètre s\'obtient en multipliant $\\pi$ par le diamètre.']]);
+        }
+        if (f < 6) return fin(T, d, `Un demi-cercle a pour diamètre $${N(2 * d)}$ cm. On mesure seulement la ligne courbe, sans le diamètre.\n**Quelle est la longueur exacte de cette ligne ?** ${K}`, LONG, 'Calcule le périmètre du cercle entier. Quelle partie du cercle garde-t-on ?', `Le cercle entier a un périmètre de $${N(2 * d)}\\pi$ cm.\nLe demi-cercle en est la moitié : $${N(2 * d)}\\pi \\div 2 = ${N(d)}\\pi$ cm.`,
+          [[2 * d, 'C\'est le nombre qui convient pour le cercle entier. On demande la moitié du tour.'], [d / 2, 'Tu as divisé deux fois par $2$. L\'énoncé donne le diamètre, et on garde la moitié du cercle.'], [d * d, AIRE], [4 * d, 'Tu as doublé le diamètre. C\'est le rayon que l\'on double.']]);
+        return fin(T, d, `Le tour d'un disque mesure exactement $${N(d)}\\pi$ cm. On trace un segment qui passe par le centre et joint deux points du cercle.\n**Quelle est la longueur de ce segment (en cm) ?**`, LONG, 'La longueur cherchée est un diamètre. Compare le périmètre donné à la formule.', `Le périmètre est $\\pi \\times D = ${N(d)}\\pi$ : le diamètre mesure $${N(d)}$ cm.`,
+          [[d / 2, 'C\'est le rayon. Le segment va d\'un bord à l\'autre du disque.'], [2 * d, 'Tu as multiplié par $2$. Le nombre placé devant $\\pi$, est-ce le rayon ou le diamètre ?']]);
       }
     } else {
       // Palier 4 : Défi (Aire d'une surface complexe par soustraction)
@@ -25319,19 +26047,20 @@
           solution: `$$\\text{Fréquence} = \\frac{${item.eff}}{${item.total}} = ${item.eff} \\div ${item.total} = ${item.dec.replace(',', '{,}')}$$`
         };
       } else {
-        const total = this.randChoice([30, 40, 50]);
-        const dec0 = this.randChoice([0.2, 0.3, 0.4, 0.5]), dec = this._h5_n(dec0);
-        const count = Math.round(total * dec0);
-        return {
-          chapterId: '5D1',
-          tier: 2,
-          title: "Retrouver un effectif à partir d'une fréquence",
-          statement: `Dans une classe de $${total}$ élèves, la fréquence des demi-pensionnaires est de $${dec}$.\n**Combien d'élèves sont demi-pensionnaires ?**`,
-          type: "exact",
-          answer: String(count),
-          hint1: `Multiplie l'effectif total par la fréquence : $${total} \\times ${dec}$.`,
-          solution: `$$\\text{Effectif} = ${total} \\times ${dec} = ${count}\\text{ élèves}$$`
-        };
+        // Effectif d'après une fréquence : le groupe, ou tous les autres
+        const N = (x) => this._h5_n(x), fin = (title, v, statement, hint1, hint2, solution, F) => ({ chapterId: '5D1', tier: t, title, type: 'exact', statement, answer: this._h5_a(v), hint1, hint2, solution, fautes: F.filter(([x], i) => Number.isInteger(Math.round(x * 1e6) / 1e2) && Math.abs(x - v) > 1e-9 && F.findIndex(([y]) => Math.abs(y - x) < 1e-9) === i).map(([x, m]) => ({ a: this._h5_a(x), m })), _v: { k: '5D1.lu', f: 1 } });
+        const [L, G, gens, tout] = this.randChoice([
+          [[20, 25, 30], ['demi-pensionnaires', 'élèves qui viennent à pied', 'élèves qui ont un animal'], 'une classe de $§$ élèves', 'élèves'],
+          [[40, 60, 80, 120], ['adhérents de moins de $15$ ans', 'nouveaux adhérents'], 'un club de $§$ adhérents', 'adhérents'],
+          [[200, 300, 400, 500], ['personnes qui trient leurs déchets', 'personnes qui lisent tous les jours', 'personnes qui font du vélo'], 'un sondage auprès de $§$ personnes', 'personnes'],
+          [[60, 80, 120, 160, 200], ['voitures électriques', 'voitures grises'], 'un parking où sont garées $§$ voitures', 'voitures']
+        ]), nom = this.randChoice(G);
+        const autres = this.randInt(0, 2) === 0; let n, q1; do { n = this.randChoice(L); q1 = this.randChoice(/électriques|nouveaux/.test(nom) ? [0.05, 0.1, 0.15, 0.2, 0.25] : [0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.55, 0.6, 0.65, 0.7, 0.75]); } while (Math.abs(n * q1 - Math.round(n * q1)) > 1e-9 || n === 100 || (autres && Math.abs(n * (1 - q1) - 100 * q1) < 1e-9));
+        const e = Math.round(n * q1), v = autres ? n - e : e;
+        return fin("Retrouver un effectif à partir d'une fréquence", v, `Dans ${gens.replace('§', n)}, la fréquence des ${nom} est $${N(q1)}$.\n**Quel est ${autres ? `le nombre des autres ${tout}` : `l'effectif des ${nom}`} ?**`,
+          `Une fréquence est une partie du total. ${autres ? 'Trouve d\'abord l\'effectif du groupe dont on donne la fréquence.' : 'Quelle opération permet de prendre une partie d\'un nombre ?'}`, autres ? `L'effectif de ce groupe est $${n} \\times ${N(q1)}$. Compare-le ensuite au total.` : `Une fréquence de $${N(q1)}$, c'est $${N(100 * q1)}$ sur $100$. Combien cela fait-il sur $${n}$ ?`,
+          `L'effectif des ${nom} est $${n} \\times ${N(q1)} = ${e}$.${autres ? `\nLes autres sont $${n} - ${e} = ${v}$.` : ''}`,
+          [[n - v, autres ? 'C\'est l\'effectif du groupe dont on donne la fréquence. On demande tous les autres.' : 'C\'est l\'effectif de tous les autres. Relis la question.'], [Math.round(n / q1 * 100) / 100, 'Tu as divisé par la fréquence, et le résultat dépasse l\'effectif total. Prendre une partie d\'un nombre, c\'est multiplier.'], [100 * q1, 'C\'est la fréquence en pourcentage. On demande un effectif.'], [n * q1 / 10, 'La virgule est mal placée : refais la multiplication.'], [n * q1 * 10, 'La virgule est mal placée : refais la multiplication.']]);
       }
     } else if (t === 3) {
       // Palier 3 : Brevet / 5e (Fréquence en pourcentage, pourcentage complémentaire)
@@ -25498,18 +26227,28 @@
           solution: `On multiplie le numérateur et le dénominateur par $${100 / n}$ :\n$$P(\\text{rouge}) = \\frac{${r}}{${n}} = \\frac{${pct}}{100} = ${pct}\\,\\%$$`
         };
       } else if (vtype === 'pct_urn_20') {
-        const b = this.randInt(3, 15);
-        const j = 20 - b;
-        const pct = b * 5;
+        // Vingt boules, jetons ou cartes : deux ou trois couleurs, événement ou événement contraire
+        const N = (x) => this._h5_n(x), fin = (title, v, statement, hint1, hint2, solution, F) => ({ chapterId: '5D2', tier: t, title, type: 'exact', statement, answer: this._h5_a(v), hint1, hint2, solution, fautes: F.filter(([x], i) => Number.isInteger(Math.round(x * 1e6) / 1e2) && Math.abs(x - v) > 1e-9 && F.findIndex(([y]) => Math.abs(y - x) < 1e-9) === i).map(([x, m]) => ({ a: this._h5_a(x), m })), _v: { k: '5D2.vingt', f: 1 } });
+        const [un, noms, C] = this.randChoice([['une boule', 'boules', ['rouge', 'verte', 'jaune']], ['un jeton', 'jetons', ['bleu', 'jaune', 'vert']], ['une perle', 'perles', ['noire', 'blanche', 'dorée']], ['un ticket', 'tickets', ['rose', 'jaune', 'orange']]]), trois = Math.random() < 0.6;
+        const a = this.randInt(2, trois ? 11 : 17, [10]), b = trois ? this.randInt(1, 18 - a, [a, 20 - 2 * a, (20 - a) / 2]) : 20 - a, c = 20 - a - b, E = trois ? [a, b, c] : [a, b], i = this.randInt(0, E.length - 1), non = Math.random() < 0.35, k = non ? 20 - E[i] : E[i], v = 5 * k;
+        const S = (x, j) => `$${x}$ ${x > 1 ? noms : noms.slice(0, -1)} ${C[j]}${x > 1 && !/s$/.test(C[j]) ? 's' : ''}`.replace('oranges', 'orange'), l = E.map(S);
+        return fin('Probabilité en pourcentage sur 20 boules (5ème)', v, `Un sac contient ${l.slice(0, -1).join(', ')} et ${l[l.length - 1]} (soit $20$ ${noms} au total). On tire ${un} au hasard.\n**Quelle est la probabilité, en pourcentage, de tirer ${un} ${non ? `qui n'est pas ${C[i]}` : C[i]} ?** *(Indiquer uniquement le nombre)*`,
+          `Compte ${/^une/.test(un) ? 'toutes celles' : 'tous ceux'} qui conviennent, puis compare au total.`, 'Écris la probabilité sous forme de fraction de dénominateur $20$, puis cherche une fraction égale de dénominateur $100$.',
+          `${non ? `Il y a $20 - ${E[i]} = ${k}$ ${noms} qui conviennent.\n` : ''}La probabilité est $\\dfrac{${k}}{20}$. On multiplie le numérateur et le dénominateur par $5$ :\n$$\\dfrac{${k}}{20} = \\dfrac{${v}}{100} = ${v}\\,\\%$$`,
+          [[100 - v, non ? 'Tu as calculé la probabilité de la couleur citée. L\'énoncé dit « qui n\'est pas ».' : 'C\'est le pourcentage de tout ce qui n\'a pas la couleur demandée. Relis la question.'], [k, 'C\'est le nombre d\'objets qui conviennent sur $20$. Combien y en aurait-il sur $100$ ?'], ...(trois ? E.map((x) => [5 * x, 'C\'est le pourcentage d\'une seule couleur. Relis ce que l\'on demande.']) : []), [10 * k, 'Le nombre d\'objets a été multiplié par un trop grand nombre. Par combien passe-t-on de $20$ à $100$ ?'], [k / 20, 'C\'est bien la probabilité, mais on la demande en pourcentage : écris-la sur $100$.']]);
+      } else if (vtype === 'fraction_spinner' && Math.random() < 0.8) {
+        const coul = Math.random() < 0.75, r = this.randInt(1, coul ? 6 : 7), b = coul ? this.randInt(1, 7 - r) : 8 - r, v = 8 - r - b;
+        const [f, nom, noms] = coul ? this.randChoice([[r, 'rouge', 'rouges'], [b, 'bleu', 'bleus'], [v, 'vert', 'verts']]) : [b, 'perdant', 'perdants'];
+        const S = (n, s, p) => `$${n}$ ${n > 1 ? p : s}`, [sN, sD] = this.simplifyFraction(f, 8);
         return {
           chapterId: '5D2',
           tier: 2,
-          title: "Probabilité en pourcentage sur 20 boules (5ème)",
-          statement: `Un sac contient $${b}$ jetons bleus et $${j}$ jetons jaunes (soit $20$ jetons au total).\n**Quelle est la probabilité en pourcentage de tirer un jeton bleu ?** *(Indiquer uniquement le nombre)*`,
+          title: "Roue de loterie à 8 secteurs (5ème)",
+          statement: `Une roue de loterie est partagée en $8$ secteurs identiques : ${coul ? `${S(r, 'rouge', 'rouges')}, ${S(b, 'bleu', 'bleus')} et ${S(v, 'vert', 'verts')}` : `${S(r, 'secteur gagnant', 'secteurs gagnants')}, et tous les autres sont perdants`}. On la fait tourner au hasard.\n**Quelle est la probabilité de tomber sur un secteur ${nom} ?**\n*(Donner le résultat sous forme d'une fraction)*`,
           type: "exact",
-          answer: String(pct),
-          hint1: "Quelle fraction des jetons est bleue ? Compte d'abord tous les jetons.",
-          solution: `$$P(\\text{Bleu}) = \\frac{${b}}{20} = \\frac{${b} \\times 5}{100} = \\frac{${pct}}{100} = ${pct}\\%$$`
+          answer: `${sN}/${sD}`,
+          hint1: "Tous les secteurs ont la même taille. Compte ceux qui conviennent, puis compte tous les secteurs de la roue.",
+          solution: `${coul ? '' : `Il y a $8 - ${r} = ${b}$ ${b > 1 ? 'secteurs perdants' : 'secteur perdant'}.\n`}Les $8$ secteurs sont identiques, et $${f}$ ${f > 1 ? `sont ${noms}` : `est ${nom}`} :\n$$P = \\frac{${f}}{8}${sD !== 8 ? ` = \\frac{${sN}}{${sD}}` : ''}$$`
         };
       } else if (vtype === 'fraction_spinner') {
         const totalSect = 8;
@@ -25528,26 +26267,27 @@
         };
       } else {
         const P5 = [2, 3, 5];
-        const [ev, oui] = this.randChoice([["un nombre premier", x => P5.includes(x)], ["un nombre qui n'est pas premier", x => !P5.includes(x)], ["un nombre premier impair", x => x === 3 || x === 5]]);
-        const bis = this.randChoice(ev === "un nombre premier" ? [0, 0, 1, 2, 3, 4, 5] : [0, 2, 3, 4, 5]), jetons = [1, 2, 3, 4, 5].concat(bis || []);
+        const [ev, oui] = this.randChoice([["un nombre premier", x => P5.includes(x)], ["un nombre qui n'est pas premier", x => !P5.includes(x)], ["un nombre premier impair", x => x === 3 || x === 5], ["un nombre impair qui n'est pas premier", x => x === 1]]);
+        const plus = Array.from({ length: this.randChoice([1, 2, 2]) }, () => this.randInt(1, 5)).sort((x, y) => x - y), jetons = [1, 2, 3, 4, 5].concat(plus), [p, q] = plus;
         const favorables = jetons.filter(oui).sort((x, y) => x - y), nbF = favorables.length, [sN, sD] = this.simplifyFraction(nbF, jetons.length);
         return {
           chapterId: '5D2',
           tier: 2,
           title: "Tirage d'un nombre premier de 1 à 5 (5ème)",
-          statement: `Une urne contient 5 jetons numérotés de 1 à 5.${bis ? ` On y ajoute un second jeton numéro $${bis}$.` : ''} On tire un jeton au hasard.\n**Quelle est la probabilité de tirer un jeton portant ${ev} ?**\n*(Donner une fraction)*\n\n*Rappel : un nombre premier a exactement deux diviseurs, 1 et lui-même.*`,
+          statement: `Une urne contient 5 jetons numérotés de 1 à 5. On y ajoute ${!q ? `un second jeton numéro $${p}$` : p === q ? `deux autres jetons numéro $${p}$` : `un second jeton numéro $${p}$ et un second jeton numéro $${q}$`}. On tire un jeton au hasard.\n**Quelle est la probabilité de tirer un jeton portant ${ev} ?**\n*(Donner une fraction)*\n\n*Rappel : un nombre premier a exactement deux diviseurs, 1 et lui-même.*`,
           type: "exact",
           answer: `${sN}/${sD}`,
-          placeholder: "Ex: 4/7",
+          placeholder: "Ex: 4/9",
           hint1: "Pour chaque numéro de 1 à 5, cherche tous ses diviseurs. Lesquels en ont exactement deux ?",
-          hint2: `Le nombre 1 n'a qu'un seul diviseur : il n'est pas premier. Compte les jetons qui conviennent${bis ? ', sans oublier le jeton ajouté' : ''}, puis divise par le nombre total de jetons.`,
-          solution: `Parmi les numéros de 1 à 5, les nombres premiers sont 2, 3 et 5 (1 n'a qu'un seul diviseur).\nLes jetons qui conviennent sont : ${favorables.join(', ')}, soit $${nbF}$ ${nbF > 1 ? 'jetons' : 'jeton'} sur $${jetons.length}$.\n$$P = \\frac{${nbF}}{${jetons.length}}${sD !== jetons.length ? ` = \\frac{${sN}}{${sD}}` : ''}$$`
+          hint2: `Le nombre 1 n'a qu'un seul diviseur : il n'est pas premier. Compte les jetons qui conviennent, sans oublier ${q ? 'les jetons ajoutés' : 'le jeton ajouté'}, puis divise par le nombre total de jetons.`,
+          solution: `Parmi les numéros de 1 à 5, les nombres premiers sont 2, 3 et 5 (1 n'a qu'un seul diviseur).\n${nbF > 1 ? `Les jetons qui conviennent portent les numéros : ${favorables.join(', ')}, soit $${nbF}$ jetons` : `Un seul jeton convient, celui qui porte le numéro ${favorables[0]}, soit $1$ jeton`} sur $${jetons.length}$.\n$$P = \\frac{${nbF}}{${jetons.length}}${sD !== jetons.length ? ` = \\frac{${sN}}{${sD}}` : ''}$$`,
+          _v: { k: '5D2.prem' }
         };
       }
     } else {
-      const vtype = this.randChoice(['faces_gt', 'faces_div']);
+      const vtype = 'faces_gt'; // « faces_div » n'est plus tiré : voir les défis de_defi et dode_defi
       if (vtype === 'faces_gt') {
-        const facesCount = this.randChoice([8, 10, 12]);
+        const facesCount = this.randChoice([8, 10, 12, 20]);
         const seuil = this.randInt(2, facesCount - 3);
         const avecOu = Math.random() < 0.5, imp = (seuil % 2 === 1) !== avecOu, par = imp ? 'impair' : 'pair', lien = avecOu ? 'ou' : 'et';
         const oui = Array.from({ length: facesCount }, (_, i) => i + 1).filter(x => { const a = x % 2 === (imp ? 1 : 0), b = x > seuil; return avecOu ? a || b : a && b; }), nbIssues = oui.length;
@@ -25708,36 +26448,24 @@
           solution: `**Étape 1** : prix d'un kilogramme : $${b} \\div ${a} = ${b / a}$ €.\n**Étape 2** : prix de $${c}\\text{ kg}$ : $${c} \\times ${b / a} = ${d}$ €.\n**Conclusion** : $${c}\\text{ kg}$ de ces cerises coûtent $${d}$ €.`
         };
       } else if (subType === 'recipe') {
-        const p1 = 4;
-        const p2 = this.randChoice([6, 8, 10]);
-        const g1 = this.randChoice([150, 200, 250, 300]);
-        const g2 = (g1 * p2) / p1;
-        return {
-          chapterId: '5P1',
-          tier: 2,
-          title: "Adaptation d'une recette (Proportionnalité)",
-          statement: `Une recette de gâteau pour $${p1}\\text{ personnes}$ nécessite $${g1}\\text{ g}$ de farine.\n**Quelle masse de farine (en grammes) faut-il pour $${p2}\\text{ personnes}$ ?**`,
-          type: "exact",
-          answer: String(g2),
-          hint1: "Calcule d'abord la quantité de farine pour une personne, puis celle pour le nombre de personnes demandé.",
-          hint2: `La masse pour une personne s'obtient par $${g1} \\div ${p1}$. Il reste à multiplier ce résultat par $${p2}$.`,
-          solution: `Quantité par personne : $${g1} \\div ${p1} = ${g1 / p1}\\text{ g}$.\nPour $${p2}$ personnes :\n$$m = ${g1 / p1} \\times ${p2} = ${g2}\\text{ g}$$`
-        };
+        // Recettes : par personne [ce que l'on prépare, ingrédient, unité, quantités par personne], sens direct ou nombre de personnes à retrouver
+        const N = (x) => this._h5_n(x), fin = (title, v, statement, hint1, hint2, solution, F) => ({ chapterId: '5P1', tier: t, title, type: 'exact', statement, answer: this._h5_a(v), hint1, hint2, solution, fautes: F.filter(([x], i) => Number.isInteger(Math.round(x * 1e6) / 1e2) && Math.abs(x - v) > 1e-9 && F.findIndex(([y]) => Math.abs(y - x) < 1e-9) === i).map(([x, m]) => ({ a: this._h5_a(x), m })), _v: { k: '5P1.lu', f: 1 } });
+        const [plat, ing, u, Q] = this.randChoice([['des crêpes', 'de farine', 'g', [60, 65, 70, 75]], ['des crêpes', 'de lait', 'mL', [120, 125, 150]], ['une soupe', 'de carottes', 'g', [125, 150, 200]], ['un riz au lait', 'de lait', 'mL', [150, 200, 250]], ['une mousse au chocolat', 'de chocolat', 'g', [30, 35, 40, 45]], ['une salade de fruits', 'de fraises', 'g', [80, 100, 120]], ['un plat de pâtes', 'de pâtes', 'g', [80, 90, 110]], ['un gâteau', 'de farine', 'g', [30, 40, 50]]]);
+        const q1 = this.randChoice(Q), p1 = this.randChoice([4, 6, 8]), p2 = this.randInt(3, 12, [p1]), g1 = q1 * p1, g2 = q1 * p2, inv = this.randInt(0, 3) === 0, T = "Adaptation d'une recette (Proportionnalité)";
+        const debut = `Pour préparer ${plat} pour $${p1}$ personnes, il faut $${N(g1)}$ ${u} ${ing}.`, un = `Pour une personne, il faut $${N(g1)} \\div ${p1} = ${q1}$ ${u} ${ing}.\n`;
+        if (inv) return fin(T, p2, `${debut} On utilise $${N(g2)}$ ${u} ${ing}, en gardant les mêmes proportions.\n**Pour combien de personnes prépare-t-on cette recette ?**`, 'Commence par la quantité pour une seule personne.', `Calcule la quantité pour une personne, puis cherche combien de fois elle est contenue dans $${N(g2)}$ ${u}.`,
+          `${un}Or $${N(g2)} \\div ${q1} = ${p2}$ : la recette est préparée pour $${p2}$ personnes.`, [[q1, 'C\'est la quantité pour une personne. On demande un nombre de personnes.'], [p1, 'C\'est le nombre de personnes de la recette de départ. La quantité utilisée a changé.'], [p1 + (g2 - g1), 'Tu as ajouté la même quantité aux deux grandeurs. Ici, on multiplie ou on divise les deux par le même nombre.']]);
+        return fin(T, g2, `${debut}\n**Quelle quantité ${ing} (en ${u}) faut-il pour $${p2}$ personnes ?**`, 'Commence par la quantité pour une seule personne.', `La quantité pour une personne s'obtient par $${N(g1)} \\div ${p1}$. Il reste à passer à $${p2}$ personnes.`,
+          `${un}Pour $${p2}$ personnes : $${q1} \\times ${p2} = ${N(g2)}$ ${u}.`, [[q1, 'C\'est la quantité pour une seule personne. Il reste à multiplier par le nombre de personnes demandé.'], [g1 + p2 - p1, 'Tu as ajouté ou retiré des personnes à une quantité. Chaque personne compte pour une part entière.'], [g1 * p2, `Tu as multiplié $${N(g1)}$ par $${p2}$, mais $${N(g1)}$ ${u} suffisent déjà pour $${p1}$ personnes.`], [p2 > p1 ? g1 + q1 : g1 - q1, 'As-tu bien compté toutes les personnes en plus ou en moins ? Chacune compte pour une part.']]);
       } else if (subType === 'fuel') {
-        const conso100 = this.randChoice([5, 6, 8]);
-        const dist = this.randChoice([150, 200, 250, 300]);
-        const totalFuel = (conso100 * dist) / 100;
-        return {
-          chapterId: '5P1',
-          tier: 2,
-          title: "Consommation de carburant",
-          statement: `Une voiture consomme en moyenne $${conso100}\\text{ L}$ d'essence pour $100\\text{ km}$.\n**Combien de litres de carburant consommera-t-elle pour un trajet de $${dist}\\text{ km}$ ?**`,
-          type: "exact",
-          answer: this._h5_a(totalFuel),
-          hint1: "Cherche par combien il faut multiplier $100$ km pour obtenir la distance du trajet : la consommation est multipliée par le même nombre.",
-          hint2: `Le trajet représente $${dist} \\div 100 = ${this.formatDecimal(dist / 100)}$ fois $100$ km. Il reste à multiplier $${conso100}$ L par ce nombre.`,
-          solution: `**Étape 1** : le trajet représente $${dist} \\div 100 = ${this.formatDecimal(dist / 100)}$ fois $100$ km.\n**Étape 2** : la consommation est proportionnelle à la distance : $${conso100} \\times ${this.formatDecimal(dist / 100)} = ${this.formatDecimal(totalFuel)}$ L.\n**Conclusion** : la voiture consommera $${this.formatDecimal(totalFuel)}$ L pour ce trajet.`
-        };
+        // Consommation pour 100 km : volume pour un trajet, ou distance possible avec une quantité donnée
+        const N = (x) => this._h5_n(x), fin = (title, v, statement, hint1, hint2, solution, F) => ({ chapterId: '5P1', tier: t, title, type: 'exact', statement, answer: this._h5_a(v), hint1, hint2, solution, fautes: F.filter(([x], i) => Number.isInteger(Math.round(x * 1e6) / 1e2) && Math.abs(x - v) > 1e-9 && F.findIndex(([y]) => Math.abs(y - x) < 1e-9) === i).map(([x, m]) => ({ a: this._h5_a(x), m })), _v: { k: '5P1.lu', f: 1 } });
+        const [qui, u, quoi, C, L] = this.randChoice([['Une voiture', 'L', 'd\'essence', [4.5, 5, 5.5, 6, 6.5, 7, 8], [50, 150, 200, 250, 300, 350, 400, 450, 600]], ['Une voiture', 'L', 'd\'essence', [4.5, 5, 5.5, 6, 6.5, 7, 8], [50, 150, 200, 250, 300, 350, 400, 450, 600]], ['Un camion', 'L', 'de gazole', [26, 28, 30, 32], [50, 150, 250, 300, 400, 500, 600]], ['Une moto', 'L', 'd\'essence', [4, 5, 6], [50, 150, 200, 250, 300]], ['Une voiture électrique', 'kWh', 'd\'électricité', [14, 15, 16, 18], [50, 150, 200, 250, 300]]]);
+        const c = this.randChoice(C), inv = this.randInt(0, 2) === 0, D = this.randChoice(inv ? L.slice(1) : L), v = c * D / 100, k = D / 100, T = 'Consommation de carburant', debut = `${qui} consomme en moyenne $${N(c)}$ ${u} ${quoi} pour $100$ km.`;
+        if (inv) return fin(T, D, `${debut} ${qui === 'Un camion' ? 'Il' : 'Elle'} a consommé $${N(v)}$ ${u} depuis le départ.\n**Combien de kilomètres ${qui === 'Un camion' ? 'a-t-il' : 'a-t-elle'} parcourus ?**`, `Combien de fois $${N(c)}$ ${u} y a-t-il dans la quantité consommée ?`, `Calcule $${N(v)} \\div ${N(c)}$ : c'est le nombre de fois $100$ km parcourus.`,
+          `La quantité consommée est $${N(v)} \\div ${N(c)} = ${N(k)}$ fois celle qui correspond à $100$ km.\nLa distance est donc $${N(k)} \\times 100 = ${D}$ km.`, [[k, `C'est le nombre de fois $${N(c)}$ ${u}. Combien de kilomètres cela fait-il ?`], [v * 100, `Tu as compté $100$ km pour chaque ${u === 'L' ? 'litre' : 'kWh'}. Relis la consommation moyenne.`], [100 + v - c, 'Tu as ajouté le même nombre aux deux grandeurs. Ici, on les multiplie ou on les divise par le même nombre.']]);
+        return fin(T, v, `${debut}\n**Quelle quantité ${quoi} (en ${u}) faut-il pour un trajet de $${D}$ km ?**`, 'Cherche par combien il faut multiplier $100$ km pour obtenir la distance du trajet. La consommation est multipliée par le même nombre.', `Le trajet représente $${D} \\div 100 = ${N(k)}$ fois $100$ km. Que devient alors la consommation ?`,
+          `Le trajet représente $${D} \\div 100 = ${N(k)}$ fois $100$ km.\nLa consommation est proportionnelle à la distance : $${N(c)} \\times ${N(k)} = ${N(v)}$ ${u}.`, [[c * D, `$${N(c)}$ ${u}, c'est pour $100$ km, pas pour $1$ km. Combien de fois $100$ km le trajet contient-il ?`], [c + D - 100, 'Tu as ajouté des kilomètres à une consommation. Ici, on multiplie les deux grandeurs par le même nombre.'], [c, 'C\'est la consommation pour $100$ km. Le trajet n\'a pas cette longueur.'], [k, 'C\'est le nombre de fois $100$ km. Il reste à trouver la quantité consommée.'], [k > 1 ? v - c : NaN, 'C\'est ce qu\'il faut au-delà de $100$ km. Compte aussi les $100$ premiers kilomètres.']]);
       } else {
         // L'échelle reste vraisemblable pour le lieu représenté
         const { lieu, ech } = this.randChoice([
@@ -25835,21 +26563,18 @@
           solution: `$$\\frac{${item.num}}{${item.total}} \\times 100 = ${item.pct}$$\n$${item.pct}\\,\\%$ des adhérents pratiquent l'athlétisme.`
         };
       } else {
-        const p = this.randChoice([10, 20, 50]);
-        const prix = this.randChoice([30, 50, 70, 100]);
-        const hausse = (prix * p) / 100;
-        const nouveauPrix = prix + hausse;
-        return {
-          chapterId: '5P1',
-          tier: 3,
-          title: "Calcul après une hausse en pourcentage",
-          statement: `Un abonnement coûte $${prix}$ € par an. Son tarif augmente de $${p}\\%$.\n**Quel est le nouveau tarif de l'abonnement en euros ?**`,
-          type: "exact",
-          answer: String(nouveauPrix),
-          hint1: "Calcule d'abord le montant de l'augmentation (un pourcentage du tarif de départ), puis ajoute-le au tarif de départ.",
-          hint2: `Ici, l'augmentation vaut $\\frac{${p}}{100} \\times ${prix}$ €. Il restera à l'ajouter à $${prix}$ €.`,
-          solution: `1. Augmentation : $${prix} \\times \\frac{${p}}{100} = ${hausse}$ €.\n2. Nouveau tarif :\n$$P = ${prix} + ${hausse} = ${nouveauPrix}\\text{ euros}$$`
-        };
+        // Hausses : prix, population, masse, adhérents ; jamais 100 au départ (ajouter le pourcentage tomberait juste)
+        const N = (x) => this._h5_n(x), fin = (title, v, statement, hint1, hint2, solution, F) => ({ chapterId: '5P1', tier: t, title, type: 'exact', statement, answer: this._h5_a(v), hint1, hint2, solution, fautes: F.filter(([x], i) => Number.isInteger(Math.round(x * 1e6) / 1e2) && Math.abs(x - v) > 1e-9 && F.findIndex(([y]) => Math.abs(y - x) < 1e-9) === i).map(([x, m]) => ({ a: this._h5_a(x), m })), _v: { k: '5P1.lu', f: 1 } });
+        const [L, T, dit, quest, u] = this.randChoice([
+          [[60, 80, 120, 140, 160, 200, 240, 300], [5, 10, 15, 20, 25], (P) => `Un abonnement coûte $${P}$ € par an. Son tarif augmente`, 'Quel est le nouveau tarif de l\'abonnement (en €) ?', '€'],
+          [[20, 40, 60, 80], [5, 10, 20, 25, 50], (P) => `Un billet de train coûte $${P}$ €. Pendant les vacances, son prix augmente`, 'Combien coûte-t-il alors (en €) ?', '€'],
+          [[800, 1200, 1600, 2400, 3000], [5, 10, 15, 20, 25], (P) => `Un village comptait $${N(P)}$ habitants. En dix ans, sa population a augmenté`, 'Combien d\'habitants compte-t-il maintenant ?', 'habitants'],
+          [[4, 6, 8, 10, 12], [10, 25, 50], (P) => `Un chiot pesait $${P}$ kg. En un mois, sa masse a augmenté`, 'Combien pèse-t-il maintenant (en kg) ?', 'kg'],
+          [[40, 60, 80, 120, 160], [5, 10, 15, 20, 25, 30], (P) => `Un club comptait $${P}$ adhérents. Cette année, ce nombre a augmenté`, 'Combien d\'adhérents le club compte-t-il maintenant ?', 'adhérents']
+        ]), P = this.randChoice(L), p = this.randChoice(T), v = P * p / 100;
+        return fin('Calcul après une hausse en pourcentage', P + v, `${dit(P)} de $${p}\\,\\%$.\n**${quest}**`, 'Calcule d\'abord l\'augmentation : c\'est un pourcentage de la valeur de départ. Il restera une opération.', `Ici, l'augmentation vaut $\\frac{${p}}{100} \\times ${N(P)}$. Que faut-il en faire ensuite ?`,
+          `L'augmentation est $${N(P)} \\times \\frac{${p}}{100} = ${N(v)}$ ${u}.\nOn l'ajoute à la valeur de départ : $${N(P)} + ${N(v)} = ${N(P + v)}$ ${u}.`,
+          [[v, 'C\'est seulement l\'augmentation. Il reste à trouver la nouvelle valeur.'], [P + p, 'Tu as ajouté le pourcentage directement. C\'est une partie de la valeur de départ : calcule-la d\'abord.'], [P - v, 'Tu as retiré l\'augmentation. Après une hausse, la valeur est plus grande.'], [P + v / 10, 'Vérifie le calcul du pourcentage : la virgule est décalée.'], [P + 10 * v, 'Vérifie le calcul du pourcentage : la virgule est décalée.']]);
       }
     } else {
       // Palier 4 : Défi (Échelle de carte complexe 1:25 000 ou 1:50 000)
@@ -25958,51 +26683,61 @@
     } else if (t === 2) {
       const vtype = this.randChoice(['perim_rect', 'area_rect', 'perim_square', 'tank_flow']);
       if (vtype === 'perim_rect') {
-        const larg = this.randInt(3, 15);
-        const correct = `$2x + ${larg * 2}$`;
-        const opts = this.shuffle([
-          correct,
-          `$${larg}x$`,
-          `$x + ${larg * 2}$`,
-          `$2x + ${larg}$`
-        ]);
-        return {
-          chapterId: '5P2',
-          tier: 2,
-          title: "Périmètre en fonction de la longueur (5ème)",
-          statement: `Un rectangle a une largeur fixe de $${larg}\\text{ cm}$ et une longueur variable notée $x$.\n**Quelle est l'expression de son périmètre en fonction de $x$ ?**`,
-          type: "mcq",
-          options: opts,
-          answer: correct,
-          correctIndex: opts.indexOf(correct),
-          hint1: "Le périmètre est le tour du rectangle : additionne les quatre côtés, deux longueurs et deux largeurs.",
-          solution: `$$P = 2 \\times (x + ${larg}) = 2x + ${larg * 2}$$`
-        };
+        // Périmètre : largeur fixe, longueur qui dépend de la largeur, ou largeur à retrouver
+        const qc = (title, statement, bon, faux, hint1, hint2, solution) => { const options = this.shuffle([bon, ...faux.map(([x]) => x)]); return { chapterId: '5P2', tier: 2, title, type: 'mcq', statement, options, answer: bon, correctIndex: options.indexOf(bon), hint1, hint2, solution, fautes: faux.map(([a, m]) => ({ a, m })), _v: { k: '5P2.lit', f: 1 } }; };
+        const f = this.randInt(0, 5), T = 'Périmètre en fonction de la longueur (5ème)', TOUR = 'Le périmètre est le tour du rectangle : écris les quatre côtés à la suite.';
+        const [objet, u] = this.randChoice([['Un rectangle', 'cm'], ['Un potager rectangulaire', 'm'], ['Un enclos rectangulaire', 'm'], ['Une nappe rectangulaire', 'dm']]), l = this.randInt(u === 'dm' ? 8 : 3, 15);
+        if (f < 3) return qc(T, `${objet} a une largeur fixe de $${l}$ ${u} et une longueur variable, notée $x$ (en ${u}).\n**Quelle expression donne son périmètre en fonction de $x$ ?**`, `$2x + ${2 * l}$`,
+          [[`$${l}x$`, 'C\'est longueur fois largeur : une aire. Le périmètre est la somme des quatre côtés.'], [`$x + ${2 * l}$`, 'Combien de côtés mesurent $x$ ? Fais un dessin et écris une longueur sur chaque côté.'], [`$2x + ${l}$`, `Combien de côtés mesurent $${l}$ ${u} ? Fais un dessin et écris une longueur sur chaque côté.`]],
+          TOUR, `Fais un dessin : deux côtés mesurent $x$. Et les deux autres ?`, `On additionne les quatre côtés : $x + ${l} + x + ${l}$.\nIl y a deux fois $x$ et deux fois $${l}$ : le périmètre est $2x + ${2 * l}$.`);
+        const b = this.randInt(2, 9);
+        if (f < 5) return qc(T, `La longueur d'${objet.replace(/^U/, 'u')} mesure $${b}$ ${u} de plus que sa largeur. On note $x$ la largeur (en ${u}).\n**Quelle expression donne son périmètre en fonction de $x$ ?**`, `$4x + ${2 * b}$`,
+          [[`$4x + ${b}$`, 'Combien de côtés mesurent $x$ plus quelque chose ? Écris les quatre longueurs, puis additionne.'], [`$2x + ${b}$`, 'C\'est une largeur plus une longueur : la moitié du tour seulement.'], [`$4x + ${4 * b}$`, 'As-tu ajouté ce nombre aux quatre côtés ? Seules les longueurs sont plus grandes.']],
+          TOUR, `La largeur mesure $x$ et la longueur mesure $x + ${b}$. Écris maintenant les quatre côtés.`, `La largeur est $x$ et la longueur est $x + ${b}$. On additionne les quatre côtés :\n$$x + x + ${b} + x + x + ${b} = 4x + ${2 * b}$$`);
+        return qc(T, `${objet} a une longueur variable, notée $x$ (en ${u}). Son périmètre (en ${u}) est donné par l'expression $2x + ${2 * l}$.\n**Quelle est sa largeur (en ${u}) ?**`, `$${l}$`,
+          [[`$${2 * l}$`, 'Ce nombre correspond aux deux largeurs ensemble.'], ['$2x$', 'Cette partie de l\'expression correspond aux deux longueurs.'], [`$x + ${l}$`, 'C\'est la somme d\'une longueur et d\'une largeur : la moitié du tour.']],
+          TOUR, `Dans $2x + ${2 * l}$, la partie $2x$ vient des deux longueurs. D'où vient l'autre partie ?`, `Les deux longueurs font $2x$. Les deux largeurs font donc $${2 * l}$ ${u}.\nUne largeur mesure $${2 * l} \\div 2 = ${l}$ ${u}.`);
       } else if (vtype === 'area_rect') {
-        const larg = this.randInt(3, 15);
-        const correct = `$${larg}x$`;
-        const opts = this.shuffle([
-          correct,
-          `$2x + ${larg * 2}$`,
-          `$x + ${larg}$`,
-          `$${larg}x^2$`
-        ]);
-        return {
-          chapterId: '5P2',
-          tier: 2,
-          title: "Aire en fonction de la longueur (5ème)",
-          statement: `Un rectangle a une largeur fixe de $${larg}\\text{ cm}$ et une longueur variable notée $x$.\n**Quelle est l'expression de son aire en $\\text{cm}^2$ en fonction de $x$ ?**`,
-          type: "mcq",
-          options: opts,
-          answer: correct,
-          correctIndex: opts.indexOf(correct),
-          hint1: "L'aire d'un rectangle se calcule par : $\\text{Longueur} \\times \\text{largeur}$.",
-          solution: `$$\\mathcal{A} = x \\times ${larg} = ${larg}x$$`
-        };
+        // Aire : largeur fixe, deux rectangles côte à côte, ou largeur à retrouver
+        const qc = (title, statement, bon, faux, hint1, hint2, solution) => { const options = this.shuffle([bon, ...faux.map(([x]) => x)]); return { chapterId: '5P2', tier: 2, title, type: 'mcq', statement, options, answer: bon, correctIndex: options.indexOf(bon), hint1, hint2, solution, fautes: faux.map(([a, m]) => ({ a, m })), _v: { k: '5P2.lit', f: 1 } }; };
+        const f = this.randInt(0, 5), a = this.randInt(3, 15), b = this.randInt(2, 9, [a]), T = 'Aire en fonction de la longueur (5ème)';
+        const [objet, u] = this.randChoice([['Un rectangle', 'cm'], ['Un potager rectangulaire', 'm'], ['Une bande de tissu rectangulaire', 'dm'], ['Un couloir rectangulaire', 'm']]), l = u === 'm' && /couloir/.test(objet) ? this.randInt(2, 4) : a;
+        if (f < 3) return qc(T, `${objet} a une largeur fixe de $${l}$ ${u} et une longueur variable, notée $x$ (en ${u}).\n**Quelle expression donne son aire (en ${u}²) en fonction de $x$ ?**`, `$${l}x$`,
+          [[`$2x + ${2 * l}$`, 'C\'est le périmètre du rectangle, le tour. L\'aire mesure la surface.'], [`$x + ${l}$`, 'Tu as additionné la longueur et la largeur. Quelle opération donne l\'aire d\'un rectangle ?'], [`$${l}x^2$`, 'Un seul côté mesure $x$ : ce nombre n\'est pas multiplié par lui-même.']],
+          'Quelle opération donne l\'aire d\'un rectangle ?', `Écris le calcul pour une longueur de $10$ ${u}, puis remplace $10$ par $x$.`, `L'aire d'un rectangle est le produit de la longueur par la largeur : $x \\times ${l} = ${l}x$.`);
+        if (f < 5) return qc(T, `Deux parcelles rectangulaires ont la même longueur, notée $x$ (en m). L'une a une largeur de $${a}$ m, l'autre une largeur de $${b}$ m.\n**Quelle expression donne leur aire totale (en m²) en fonction de $x$ ?**`, `$${a + b}x$`,
+          [[`$${a * b}x$`, 'Tu as multiplié les deux largeurs. Calcule l\'aire de chaque parcelle, puis additionne.'], [`$${a}x + ${b}$`, 'Tu as calculé l\'aire de la première parcelle, puis ajouté une largeur. Quelle est l\'aire de la seconde ?'], [`$x + ${a + b}$`, 'Tu as additionné des longueurs. Chaque aire est un produit.']],
+          'Écris l\'aire de chaque parcelle, puis pense à l\'aire totale.', 'Imagine les deux parcelles côte à côte, le long du côté de longueur $x$ : quel rectangle obtient-on ?', `Les aires sont $${a}x$ et $${b}x$. L'aire totale est $${a}x + ${b}x = ${a + b}x$.\nCôte à côte, les deux parcelles forment un rectangle de largeur $${a} + ${b} = ${a + b}$ m.`);
+        return qc(T, `${objet} a une longueur variable, notée $x$ (en ${u}). Son aire (en ${u}²) est donnée par l'expression $${l}x$.\n**Quelle est sa largeur (en ${u}) ?**`, `$${l}$`,
+          [[`$${l}x$`, 'C\'est l\'aire elle-même. La largeur est un seul côté du rectangle.'], ['$x$', 'C\'est la longueur, déjà nommée $x$ dans l\'énoncé. On demande l\'autre côté.'], [`$${2 * l}$`, 'Multiplie $x$ par ce nombre : retrouves-tu l\'aire donnée dans l\'énoncé ?']],
+          'L\'aire est le produit de la longueur par la largeur. Quel est l\'autre facteur ?', `Écris $${l}x$ avec le signe $\\times$, puis repère la longueur.`, `L'aire est $${l}x = ${l} \\times x$. La longueur est $x$, donc la largeur est l'autre facteur : $${l}$ ${u}.`);
       } else if (vtype === 'perim_square') {
         const isTri = Math.random() > 0.5;
         const shape = isTri ? "triangle équilatéral" : "carré";
         const nSides = isTri ? 3 : 4;
+        const sorte = this.randInt(0, 5);
+        if (sorte > 1) { // objet concret, côté x + b, ou côté à retrouver d'après le périmètre
+          const tri = isTri ? 'triangle équilatéral' : 'carré', m = this.randInt(1, 7), c = m > 1 ? `${m}x` : 'x', b = this.randInt(2, 9), g = this.randInt(2, 7), P = nSides * g;
+          const objet = this.randChoice([['Un massif de fleurs', 'la longueur (en m) de la bordure qui en fait le tour', 'm'], ['Un foulard', 'la longueur (en cm) du galon cousu tout autour', 'cm'], ['Un cadre en bois', 'la longueur totale (en cm) de ses côtés', 'cm']]);
+          const [enonce, bon, faux, indice, corrige, indice2] = sorte === 2 ? [
+            `${objet[0]} a la forme d'un ${tri}. Chaque côté mesure $${c}$ (en ${objet[2]}), où $x$ est une longueur variable.\n**Quelle expression donne ${objet[1]} ?**`, `$${nSides * m}x$`,
+            [[`$${c} + ${nSides}$`, 'Tu as ajouté le nombre de côtés à une longueur. Additionne plutôt les longueurs de tous les côtés.'], [`$${2 * nSides * m}x$`, 'Compte les côtés de la figure, puis additionne leurs longueurs une par une.'], [`$${m > 1 ? Math.pow(m, nSides) : ''}x^${nSides}$`, 'Tu as multiplié des côtés entre eux. Un tour est une somme de longueurs.']],
+            'Cette longueur est le périmètre de la figure : combien y a-t-il de côtés égaux ?', `C'est le périmètre du ${tri}, qui a $${nSides}$ côtés de $${c}$ ${objet[2]} :\n$$${nSides} \\times ${c} = ${nSides * m}x$$`,
+            `Écris l'addition des ${nSides} longueurs. Combien y a-t-il de $x$ en tout ?`
+          ] : sorte < 5 ? [
+            `Chaque côté d'un ${tri} mesure $x + ${b}$, où $x$ est une longueur variable.\n**Quelle est l'expression de son périmètre en fonction de $x$ ?**`, `$${nSides}x + ${nSides * b}$`,
+            [[`$${nSides}x + ${b}$`, `Tu as compté $x$ pour chaque côté, mais $${b}$ une seule fois. Écris la longueur de chaque côté, puis additionne.`], [`$x + ${nSides * b}$`, `Tu as compté $${b}$ pour chaque côté, mais $x$ une seule fois. Écris la longueur de chaque côté, puis additionne.`], [`$${nSides * b}x$`, `Tu as multiplié $x$ par $${b}$. Or chaque côté mesure $x$ plus $${b}$.`]],
+            `Écris la somme des ${nSides} côtés, sans rien calculer : $(x + ${b})$ apparaît une fois par côté.`, `On additionne les ${nSides} côtés, égaux à $x + ${b}$. Il y a ${nSides} fois $x$, et ${nSides} fois $${b}$ :\n$$P = ${nSides}x + ${nSides * b}$$`,
+            'Dans cette somme, compte les $x$ ensemble, puis additionne les nombres ensemble.'
+          ] : [
+            `Le périmètre d'un ${tri} est égal à $${P}x$, où $x$ est une longueur variable.\n**Quelle est l'expression de la longueur d'un côté ?**`, `$${g}x$`,
+            [[`$${nSides * P}x$`, 'Tu as multiplié le périmètre. Un côté est plus court que le tour complet.'], [`$${P - nSides}x$`, `Tu as retiré $${nSides}$. Les côtés se partagent le périmètre en parts égales.`], [`$${P}x - ${nSides}$`, 'Tu as retiré le nombre de côtés du périmètre. Les côtés se partagent le périmètre en parts égales.']],
+            'Les côtés sont tous égaux : ils se partagent le périmètre.', `Le périmètre est la somme de $${nSides}$ côtés égaux, donc on le partage en $${nSides}$. Comme $${nSides} \\times ${g}x = ${P}x$, un côté mesure $${g}x$.`,
+            `Quelle longueur, additionnée ${nSides} fois, donne $${P}x$ ?`
+          ];
+          const choix = this.shuffle([bon, ...faux.map(([x]) => x)]);
+          return { chapterId: '5P2', tier: 2, title: `Périmètre d'un ${shape} (5ème)`, statement: enonce, type: "mcq", options: choix, answer: bon, correctIndex: choix.indexOf(bon), hint1: indice, hint2: indice2, solution: corrige, fautes: faux.map(([a, m]) => ({ a, m })), _v: { k: '5P2.tour' } };
+        }
         const k = this.randInt(1, 6), cote = k > 1 ? `${k}x` : 'x', correct = `$${nSides * k}x$`; // le côté change : x, 2x, 3x…
         const opts = this.shuffle([correct, `$${cote} + ${nSides}$`, `$${2 * nSides * k}x$`, `$${k > 1 ? Math.pow(k, nSides) : ''}x^${nSides}$`]);
         return {
@@ -26018,21 +26753,20 @@
           solution: `Les ${nSides} côtés mesurent $${cote}$ :\n$$P = ${nSides} \\times ${cote} = ${nSides * k}x$$`
         };
       } else {
-        const debit = this.randInt(3, 15);
-        const correct = `$${debit}t$`;
-        const opts = this.shuffle([correct, `$t + ${debit}$`, `$${debit * 2}t$`, `$\\frac{${debit}}{t}$`]);
-        return {
-          chapterId: '5P2',
-          tier: 2,
-          title: "Volume d'eau écoulé en fonction du temps (5ème)",
-          statement: `Un robinet remplit un récipient à un débit régulier de $${debit}\\text{ L/min}$.\n**Quelle est la formule donnant le volume d'eau $V$ en litres écoulé au bout de $t\\text{ minutes}$ ?**`,
-          type: "mcq",
-          options: opts,
-          answer: correct,
-          correctIndex: opts.indexOf(correct),
-          hint1: "Volume = Débit × Temps.",
-          solution: `À chaque minute, il coule $${debit}$ litres :\n$$V = ${debit} \\times t = ${debit}t$$`
-        };
+        // Eau : récipient vide, récipient déjà en partie rempli, réservoir qui se vide
+        const qc = (title, statement, bon, faux, hint1, hint2, solution) => { const options = this.shuffle([bon, ...faux.map(([x]) => x)]); return { chapterId: '5P2', tier: 2, title, type: 'mcq', statement, options, answer: bon, correctIndex: options.indexOf(bon), hint1, hint2, solution, fautes: faux.map(([a, m]) => ({ a, m })), _v: { k: '5P2.lit', f: 1 } }; };
+        const f = this.randInt(0, 4), d = this.randInt(3, 15), T = "Volume d'eau écoulé en fonction du temps (5ème)", lieu = this.randChoice(['un bac', 'une cuve', 'un petit bassin', 'une citerne']), Q = 'Quelle formule donne le volume d\'eau';
+        const debit = 'Le volume qui coule est proportionnel au temps : chaque minute apporte la même quantité.';
+        if (f < 2) return qc(T, `Un robinet remplit ${lieu}, vide au départ, à un débit régulier de $${d}$ L par minute.\n**${Q} $V$ (en L) écoulé au bout de $t$ minutes ?**`, `$V = ${d}t$`,
+          [[`$V = t + ${d}$`, 'Tu as additionné des minutes et des litres. Le même volume coule à chaque minute.'], [`$V = ${2 * d}t$`, 'Essaie avec $t = 1$ : quel volume a coulé au bout d\'une minute ?'], [`$V = \\dfrac{${d}}{t}$`, 'Avec cette formule, le volume diminue quand le temps passe. Or le robinet coule toujours.']],
+          debit, 'Calcule le volume au bout de $2$ minutes, puis de $3$ minutes. Quel calcul fais-tu à chaque fois ?', `À chaque minute, il coule $${d}$ L. En $t$ minutes, il coule $${d} \\times t$ L.\nLa formule est $V = ${d}t$.`);
+        const v0 = f === 4 ? 10 * d * this.randInt(3, 6) : 5 * this.randInt(4, 16);
+        if (f < 4) return qc(T, `Il y a déjà $${v0}$ L d'eau dans ${lieu}. On ouvre un robinet, qui ajoute $${d}$ L par minute.\n**${Q} $V$ (en L) présent au bout de $t$ minutes ?**`, `$V = ${d}t + ${v0}$`,
+          [[`$V = ${d}t$`, 'C\'est seulement l\'eau ajoutée par le robinet. Combien y en avait-il au départ ?'], [`$V = ${v0}t + ${d}$`, 'Essaie avec $t = 0$ : trouves-tu le volume de départ ?'], [`$V = ${d + v0}t$`, 'Avec cette formule, l\'eau du départ serait ajoutée à chaque minute. Essaie avec $t = 0$.']],
+          'Qu\'est-ce qui change avec le temps ? Qu\'est-ce qui est là dès le départ ?', `Calcule le volume au bout de $2$ minutes, sans oublier les $${v0}$ L du départ. Remplace ensuite $2$ par $t$.`, `En $t$ minutes, le robinet ajoute $${d}t$ L. Il y avait déjà $${v0}$ L.\nLa formule est $V = ${d}t + ${v0}$.`);
+        return qc(T, `Il y a $${v0}$ L d'eau dans ${lieu}. On ouvre la vidange : il s'écoule $${d}$ L par minute.\n**${Q} $V$ (en L) qui reste au bout de $t$ minutes, tant qu'il reste de l'eau ?**`, `$V = ${v0} - ${d}t$`,
+          [[`$V = ${v0} + ${d}t$`, 'Avec cette formule, le volume augmente. Or on vide le récipient.'], [`$V = ${d}t$`, 'C\'est le volume d\'eau déjà parti. On demande celui qui reste.'], [`$V = ${v0 - d}t$`, 'Essaie avec $t = 0$ : trouves-tu le volume de départ ?']],
+          'Quel volume est déjà parti au bout de $t$ minutes ?', `Calcule ce qui reste au bout de $2$ minutes, en partant de $${v0}$ L. Remplace ensuite $2$ par $t$.`, `En $t$ minutes, il s'écoule $${d}t$ L. On les retire des $${v0}$ L du départ.\nLa formule est $V = ${v0} - ${d}t$.`);
       }
     } else if (t === 3) {
       const vtype = this.randChoice(['fixed_daily', 'taxi_fare', 'annual_sub']);
@@ -27156,7 +27890,7 @@
     return {
       old: [3, 3, 2, 2],
       ban: /seule puissance/,
-      force1: /Retrouver le nombre positif|Vrai ou Faux/,
+      force1: /Vrai ou Faux/,
       h1: [
         [/Écrire sous forme de puissance puis calculer/, "« Le carré » correspond à l'exposant 2 et « le cube » à l'exposant 3 : écris la multiplication répétée."],
         [/Carrés et cubes à connaître/, "Écris le produit de facteurs égaux, puis calcule-le."],
@@ -27198,52 +27932,65 @@
     const virgule3 = k => `Calcule $${k} \\times ${k} \\times ${k}$ sans la virgule, puis place la virgule : le résultat a trois chiffres après la virgule.`;
     if (fam === 'papl') fam = this.randChoice(['doublement', 'triplement', 'seuil_puissance']); // exposant général : approfondissement, palier 4 seulement
     if (fam === 'carre_cube_calc') {
-      const cube = R(0, 2) === 0, a = cube ? this.randChoice([0, 1, 2, 3, 4, 5, 10]) : R(0, 12), n = cube ? 3 : 2, v = a ** n;
-      return this._h5_q({
-        title: cube ? 'Calculer un cube' : 'Calculer un carré',
-        statement: `Calculer :\n$$${a}^{${n}}$$`,
-        answer: String(v),
-        hint1: `Écris $${a}^{${n}}$ comme un produit de $${n}$ facteurs égaux à $${a}$.`,
-        hint2: DEF + " Attention : on ne multiplie pas le nombre par l'exposant.",
-        solution: `**Étape 1** : $${a}^{${n}} = ${rep(a, n)}$.\n${cube ? `**Étape 2** : de proche en proche : $${a} \\times ${a} = ${a * a}$, puis $${a * a} \\times ${a} = ${N(v)}$.\n` : ''}**Conclusion** : $${a}^{${n}} = ${N(v)}$.`,
-        _v: { k: '5N4.pow', a, n }
-      });
+      if (R(0, 2) === 0) {
+        // Cube : puissance écrite, phrase, produit, ou cube déduit du carré
+        const f = R(0, 3), a = this.randChoice([[0, 1, 2, 3, 4, 5, 6, 10], [2, 3, 4, 5, 6, 10], [2, 4, 5, 6, 10], [5, 6, 7, 8, 9, 11, 20, 30]][f]), c = N(a * a), v = a ** 3;
+        return this._h5_q(Object.assign({
+          title: 'Calculer un cube',
+          statement: [`Calculer :\n$$${a}^{3}$$`, `**Quel est le cube de $${a}$ ?**`, `Calculer :\n$$${rep(a, 3)}$$`, `On donne $${a}^2 = ${c}$.\n**Calculer $${a}^3$.**`][f],
+          answer: String(v),
+          hint1: [`Écris $${a}^{3}$ comme un produit de $3$ facteurs égaux à $${a}$.`, `Écris le cube de $${a}$ comme un produit de $3$ facteurs égaux à $${a}$.`, 'Avance pas à pas : multiplie les deux premiers facteurs, puis multiplie le résultat par le troisième.', `Écris $${a}^2$ et $${a}^3$ comme des produits. Combien de facteurs y a-t-il en plus dans le second ?`][f],
+          hint2: f === 2 ? 'Le produit des deux premiers facteurs est un carré à connaître par cœur. Il reste une multiplication.' : f === 3 ? `On passe du carré au cube avec un facteur de plus : $${a}^3 = ${a}^2 \\times ${a}$.` : DEF + " Attention : on ne multiplie pas le nombre par l'exposant.",
+          solution: f === 3 ? `**Étape 1** : $${a}^3 = ${rep(a, 3)} = ${a}^2 \\times ${a}$.\n**Étape 2** : on remplace $${a}^2$ par sa valeur : $${c} \\times ${a} = ${N(v)}$.\n**Conclusion** : $${a}^3 = ${N(v)}$.` : `**Étape 1** : $${a}^{3} = ${rep(a, 3)}$.\n**Étape 2** : de proche en proche : $${a} \\times ${a} = ${c}$, puis $${c} \\times ${a} = ${N(v)}$.\n**Conclusion** : $${a}^{3} = ${N(v)}$.`,
+          _v: { k: '5N4.cub' }
+        }, f === 2 ? { fautes: [{ a: String(3 * a), m: 'Tu as additionné les trois nombres. Ici, les signes sont des multiplications.' }, { a: String(a * a), m: 'Tu as multiplié deux facteurs seulement. Combien y en a-t-il ?' }] }
+          : f === 3 ? { fautes: [{ a: String(3 * a * a), m: `Tu as multiplié $${c}$ par $3$. Dans $${a}^3$, le facteur qui se répète est $${a}$, et non $3$.` }, { a: String(a * a), m: 'C\'est le carré, déjà donné dans l\'énoncé. Un cube a un facteur de plus.' }, { a: String(3 * a), m: `C'est $${a} \\times 3$. L'exposant $3$ n'est pas un facteur : il compte les facteurs.` }, { a: String(a ** 4), m: `Tu as multiplié $${c}$ par lui-même. Combien de facteurs $${a}$ y a-t-il alors ?` }] } : {}));
+      }
+      // Carré : écriture ou phrase, entiers de la table et dizaines entières
+      const fin = (title, v, statement, hint1, hint2, solution, F) => ({ chapterId: '5N4', tier: t, title, type: 'exact', statement, answer: this._h5_a(v), hint1, hint2, solution, fautes: F.filter(([x], i) => Number.isInteger(Math.round(x * 1e6) / 1e2) && Math.abs(x - v) > 1e-9 && F.findIndex(([y]) => Math.abs(y - x) < 1e-9) === i).map(([x, m]) => ({ a: this._h5_a(x), m })), _v: { k: '5N4.lu', f: 1 } });
+      const a = R(0, 3) ? R(0, 12, [2]) : this.randChoice([20, 30, 40, 50, 60, 70, 80, 90, 100]), d = a / 10, v = a * a, dix = a > 12;
+      return fin('Calculer un carré', v, R(0, 1) ? `Calculer :\n$$${a}^{2}$$` : `**Quel est le carré de $${a}$ ?**`, `Le carré de $${a}$ est un produit de deux facteurs égaux à $${a}$.`,
+        dix ? `Écris $${a} = ${d} \\times 10$. Dans le carré, le facteur $10$ apparaît deux fois.` : 'Écris le produit, puis cherche-le dans les tables. On ne multiplie pas le nombre par l\'exposant.',
+        `**Étape 1** : $${a}^{2} = ${a} \\times ${a}$.\n${dix ? `**Étape 2** : $${d} \\times ${d} = ${d * d}$ et $10 \\times 10 = 100$.\n` : ''}**Conclusion** : $${a}^{2} = ${N(v)}$.`,
+        [[2 * a, `C'est $${a} \\times 2$, le double de $${a}$. Le carré de $${a}$ est $${a} \\times ${a}$.`], [dix ? v / 10 : NaN, 'Chacun des deux facteurs se termine par un zéro. As-tu tenu compte des deux ?'], [a ** 3, `C'est le cube de $${a}$, avec trois facteurs. Un carré n'en a que deux.`]]);
     }
     if (fam === 'ecrire_carre_cube') {
-      const cube = R(0, 2) === 0, b = cube ? this.randChoice([2, 3, 4, 5, 10]) : R(2, 12), n = cube ? 3 : 2, v = b ** n;
+      const cube = R(0, 2) === 0, b = cube ? this.randChoice([2, 3, 4, 5, 6, 10]) : R(2, 12), n = cube ? 3 : 2, v = b ** n, V = N(v);
+      const mot = cube ? 'cube' : 'carré', f = cube ? this.randChoice([0, 1, 2, 3, 5, 5, 6, 6].concat(t === 2 ? [4] : [])) : R(0, 3); // égalité, phrase, facteurs cachés, assemblage, nombre fois son carré, proposition fausse, volume
+      const [boite, u] = this.randChoice([['Un dé géant', 'dm'], ['Une boîte', 'cm'], ['Une caisse', 'dm']]), faux = cube ? this.randChoice({ 8: [4, 6], 27: [9, 13, 2], 64: [8, 16, 2], 125: [25, 15, 3], 216: [36, 72, 4], 1000: [100, 20, 5] }[v]) : 0;
       return this._h5_q({
         title: cube ? 'Écrire un nombre comme un cube' : 'Écrire un nombre comme un carré',
-        statement: `Compléter avec le nombre positif $x$ :\n$$${N(v)} = x^{${n}}$$`,
+        statement: [
+          `Compléter avec le nombre positif $x$ :\n$$${V} = x^{${n}}$$`,
+          `Le ${mot} d'un nombre entier positif est égal à $${V}$.\n**Quel est ce nombre ?**`,
+          `Le même nombre positif est caché ${cube ? 'trois' : 'deux'} fois :\n$$${rep('\\ldots', n)} = ${V}$$\n**Quel est ce nombre ?**`,
+          cube ? `On assemble $${V}$ petits cubes identiques pour former un grand cube plein.\n**Combien y a-t-il de petits cubes le long d'une arête du grand cube ?**` : `On range $${V}$ carreaux carrés identiques pour former un grand carré plein.\n**Combien y a-t-il de carreaux le long d'un côté du grand carré ?**`,
+          `On multiplie un nombre positif par son carré. On trouve $${V}$.\n**Quel est ce nombre ?**`,
+          `$${V}$ est le cube d'un nombre entier. Lina propose $${faux}$, mais ce n'est pas le bon nombre.\n**Quel est ce nombre entier ?**`,
+          `${boite} a la forme d'un cube. Son volume est $${V}$ ${u}³.\n**Quelle est la longueur d'une arête (en ${u}) ?**`
+        ][f],
         answer: String(b),
-        hint1: `Cherche le nombre positif $x$ tel que $${cube ? 'x \\times x \\times x' : 'x \\times x'} = ${N(v)}$.`,
-        hint2: cube ? `Essaie des valeurs de $x$ : calcule $x^3$ et compare le résultat à $${N(v)}$.` : `Récite la table des carrés jusqu'à trouver $${N(v)}$.`,
-        solution: `**Étape 1** : $${rep(b, n)} = ${N(v)}$.\n**Conclusion** : $${N(v)} = ${b}^{${n}}$, donc $x = ${b}$.`,
-        _v: cube ? { k: '5N4.cbrt', V: v } : { k: '5N4.side', A: v }
+        hint1: f ? [`Écris le ${mot} comme un produit de ${cube ? 'trois' : 'deux'} facteurs égaux.`, 'Les facteurs cachés sont tous égaux : essaie le même nombre à chaque place.', cube ? 'Le grand cube a autant de couches que de petits cubes le long d\'une arête. Quel produit donne le nombre total ?' : 'Il y a autant de rangées que de carreaux dans une rangée. Quel produit donne le nombre total ?', 'Le carré d\'un nombre contient déjà deux facteurs égaux. Combien y en a-t-il en tout ?', `Calcule le cube de $${faux}$ et compare-le à $${V}$ : est-il trop grand ou trop petit ?`, 'Toutes les arêtes d\'un cube ont la même longueur. Quel produit donne son volume ?'][f - 1] : `Cherche le nombre positif $x$ tel que $${rep('x', n)} = ${V}$.`,
+        hint2: cube ? `Essaie des entiers l'un après l'autre : calcule leur cube et compare le résultat à $${V}$.` : `Récite la table des carrés jusqu'à trouver $${V}$.`,
+        solution: `**Étape 1** : on cherche ${cube ? 'trois' : 'deux'} facteurs égaux : $${rep(b, n)} = ${V}$.\n**Conclusion** : $${V} = ${b}^{${n}}$, donc ${f === 6 ? `une arête mesure $${b}$ ${u}` : f ? `le nombre cherché est $${b}$` : `$x = ${b}$`}.${f === 5 ? `\nLe cube de $${faux}$ est $${N(faux ** 3)}$, trop ${faux > b ? 'grand' : 'petit'}.` : ''}`,
+        _v: { k: '5N4.base' }
       });
     }
-    if (fam === 'decimal_carre') {
-      const k = this.randChoice([1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 15]), a = k / 10, v = k * k / 100;
-      return this._h5_q({
-        title: "Carré d'un nombre décimal",
-        statement: `Calculer :\n$$${N(a)}^2$$`,
-        answer: this._h5_a(v),
-        hint1: `Écris le produit $${N(a)} \\times ${N(a)}$.`,
-        hint2: virgule2(k),
-        solution: `**Étape 1** : $${N(a)}^2 = ${N(a)} \\times ${N(a)}$.\n**Étape 2** : $${k} \\times ${k} = ${k * k}$ ; chaque facteur a un chiffre après la virgule, donc le produit en a deux.\n**Conclusion** : $${N(a)}^2 = ${N(v)}$.`,
-        _v: { k: '5N4.decp', K: k, n: 2 }
-      });
-    }
-    if (fam === 'decimal_cube') {
-      const k = this.randChoice([1, 2, 3, 4, 5, 6, 11, 12, 15]), a = k / 10, v = k * k * k / 1000;
-      return this._h5_q({
-        title: "Cube d'un nombre décimal",
-        statement: `Calculer :\n$$${N(a)}^3$$`,
-        answer: this._h5_a(v),
-        hint1: `Écris le produit $${N(a)} \\times ${N(a)} \\times ${N(a)}$.`,
-        hint2: virgule3(k),
-        solution: `**Étape 1** : $${N(a)}^3 = ${rep(N(a), 3)}$.\n**Étape 2** : $${rep(k, 3)} = ${N(k * k * k)}$ ; chaque facteur a un chiffre après la virgule, donc le produit en a trois.\n**Conclusion** : $${N(a)}^3 = ${N(v)}$.`,
-        _v: { k: '5N4.decp', K: k, n: 3 }
-      });
+    if (fam === 'decimal_carre' || fam === 'decimal_cube') {
+      // Carré ou cube d'un décimal : calculer, déduire du carré ou du cube d'un entier, corriger une virgule mal placée, retrouver le nombre
+      const fin = (title, v, statement, hint1, hint2, solution, F) => ({ chapterId: '5N4', tier: t, title, type: 'exact', statement, answer: this._h5_a(v), hint1, hint2, solution, fautes: F.filter(([x], i) => Number.isInteger(Math.round(x * 1e6) / 1e2) && Math.abs(x - v) > 1e-9 && F.findIndex(([y]) => Math.abs(y - x) < 1e-9) === i).map(([x, m]) => ({ a: this._h5_a(x), m })), _v: { k: '5N4.lu', f: 1 } });
+      const cube = fam === 'decimal_cube', n = cube ? 3 : 2, f = this.randChoice(cube ? [0, 0, 1, 1, 2, 3] : [0, 0, 0, 1, 1, 2, 2, 3, 3]), mot = cube ? 'cube' : 'carré', zeros = cube ? 'trois' : 'deux';
+      const k = this.randChoice((cube ? [[1, 2, 3, 4, 5, 6, 9, 11, 12], [7, 8, 9, 11, 12, 13, 14, 15, 21, 25], [2, 3, 4, 5, 6], [1, 2, 3, 4, 5, 6]] : [[1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 15, 25], [11, 12, 13, 14, 15, 16, 17, 18, 19, 21, 22, 25, 31, 35], [2, 3, 4, 5, 6, 7, 8, 9], [1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12]])[f]);
+      const a = k / 10, e = k ** n, v = e / 10 ** n, A = `${N(a)}^${n}`, titre = cube ? "Cube d'un nombre décimal" : "Carré d'un nombre décimal", prod = `$${rep(N(a), n)}$`;
+      const regle = `chaque facteur a un chiffre après la virgule, donc le produit en a ${zeros}`, sol = `**Étape 1** : $${A} = ${rep(N(a), n)}$.\n**Étape 2** : $${rep(k, n)} = ${N(e)}$ ; ${regle}.\n**Conclusion** : $${A} = ${N(v)}$.`;
+      if (f === 3) return fin(titre, a, `**Quel nombre décimal positif a pour ${mot} $${N(v)}$ ?**`, `On cherche ${zeros} facteurs égaux dont le produit est $${N(v)}$.`, `Cherche d'abord sans la virgule : quel entier a pour ${mot} $${N(e)}$ ? Place ensuite la virgule dans chaque facteur.`,
+        `On sait que $${rep(k, n)} = ${N(e)}$.\nLe nombre $${N(v)}$ a ${zeros} chiffres après la virgule : chacun des ${zeros} facteurs en a un.\nLe nombre cherché est donc $${N(a)}$, car ${prod.slice(0, -1)} = ${N(v)}$.`,
+        [[k, `Calcule le ${mot} de ce nombre : est-il égal à $${N(v)}$ ? Pense à la virgule.`], [a / 10, `Calcule le ${mot} de ce nombre : combien a-t-il de chiffres après la virgule ?`], [v / n, `Tu as divisé par $${n}$. On cherche ${zeros} facteurs égaux, pas ${cube ? 'un tiers' : 'une moitié'}.`]]);
+      const faux = e / 10 ** (n - 1), fautes = [[a * n, `C'est $${N(a)} \\times ${n}$. L'exposant $${n}$ n'est pas un facteur : il dit combien de fois écrire le facteur $${N(a)}$.`], ...[1, 2, 3].slice(0, n).map((j) => [e / 10 ** (n - j), 'Les chiffres sont bons, mais pas la place de la virgule. Compte les chiffres après la virgule de **tous** les facteurs.']), [a ** (5 - n), 'Compte les facteurs : un carré en a deux, un cube en a trois.']];
+      return fin(titre, v, [`Calculer :\n$$${A}$$`, `On donne $${k}^${n} = ${N(e)}$.\n**Calculer $${A}$.**`, `Un élève a écrit : « $${A} = ${N(faux)}$ ». La virgule est mal placée.\n**Quelle est la valeur exacte de $${A}$ ?**`][f],
+        [`Écris le ${mot} de $${N(a)}$ comme un produit de ${zeros} facteurs égaux.`, `Écris $${A}$ comme un produit. Combien de facteurs ont une virgule ?`, `Écris $${A}$ comme un produit, puis compte les chiffres après la virgule dans tous les facteurs.`][f],
+        f === 1 ? 'Les chiffres du résultat sont déjà connus. Il reste à placer la virgule.' : `Calcule $${rep(k, n)}$ sans la virgule, puis place la virgule : le résultat a ${zeros} chiffres après la virgule.`, sol,
+        f === 2 ? [[faux, 'C\'est la valeur écrite par l\'élève, et elle est fausse. Compte les chiffres après la virgule de **tous** les facteurs.'], ...fautes] : fautes);
     }
     if (fam === 'carre_ou_cube') {
       const T = { carre: [4, 9, 16, 25, 36, 49, 81, 100, 121, 144], cube: [8, 27, 125, 216, 1000], deux: [64], aucun: [12, 18, 20, 30, 32, 45, 50, 60, 72, 80, 90, 150] };
@@ -27295,73 +28042,81 @@
       });
     }
     if (fam === 'deux_ecritures') {
-      const [v, s, c] = this.randChoice([[64, 8, 4], [729, 27, 9], [4096, 64, 16]]), askY = R(0, 1) === 1, V = N(v), L = askY ? 'y' : 'x';
+      // V = s² = c³ : égalité à compléter, phrase, petits cubes assemblés ou posés à plat, aire et volume
+      const f = R(0, 5), [v, s, c] = this.randChoice([[64, 8, 4], [729, 27, 9], [4096, 64, 16], [1000000, 1000, 100]].slice(0, f === 4 ? 2 : 4)), askY = R(0, 1) === 1, V = N(v), bon = askY ? c : s, L = askY ? 'y' : 'x', donne = N(askY ? s : c);
+      const n = askY ? 3 : 2, fini = [askY ? 'cube' : 'carré', askY ? 'carré' : 'cube'], prod = askY ? `$${c} \\times ${c} \\times ${c} = ${V}$` : `$${N(s)} \\times ${N(s)} = ${V}$`;
+      const autre = askY ? `$${N(s)} \\times ${N(s)} = ${V}$` : `$${c} \\times ${c} \\times ${c} = ${V}$`;
       return this._h5_q({
         title: 'Un nombre à la fois carré et cube',
-        statement: askY ? `Compléter avec le nombre positif $y$ :\n$$${V} = ${s}^2 = y^3$$` : `Compléter avec le nombre positif $x$ :\n$$${V} = x^2 = ${c}^3$$`,
-        answer: String(askY ? c : s),
-        hint1: `Cherche le nombre positif $${L}$ tel que $${askY ? 'y \\times y \\times y' : 'x \\times x'} = ${V}$.`,
-        hint2: `Essaie des valeurs de $${L}$ : calcule $${L}^${askY ? 3 : 2}$, puis augmente ou diminue $${L}$ selon le résultat.`,
-        solution: `**Étape 1** : $${s} \\times ${s} = ${V}$, donc $${V} = ${s}^2$.\n**Étape 2** : $${c} \\times ${c} \\times ${c} = ${V}$, donc $${V} = ${c}^3$.\n**Conclusion** : $${L} = ${askY ? c : s}$.`,
-        _v: askY ? { k: '5N4.cbrt', V: v } : { k: '5N4.side', A: v }
+        statement: f < 2 ? (askY ? `Compléter avec le nombre positif $y$ :\n$$${V} = ${N(s)}^2 = y^3$$` : `Compléter avec le nombre positif $x$ :\n$$${V} = x^2 = ${c}^3$$`)
+          : f < 4 ? `Le ${fini[1]} de $${donne}$ est égal au ${fini[0]} d'un autre nombre entier positif.\n**Quel est ce nombre ?**`
+            : f === 4 ? `On a $${V}$ petits cubes identiques. ${askY ? 'Posés à plat les uns contre les autres, ils forment un carré plein. On les empile tous pour former un grand cube plein.\n**Combien y a-t-il de petits cubes le long d\'une arête du grand cube ?**' : 'Empilés, ils forment un grand cube plein. On les pose tous à plat, les uns contre les autres, pour former un carré plein.\n**Combien y a-t-il de petits cubes le long d\'un côté du carré ?**'}`
+              : `L'aire d'un carré (en cm²) et le volume d'un cube (en cm³) s'écrivent avec le même nombre. ${askY ? `Le côté du carré mesure $${donne}$ cm.\n**Combien mesure l'arête du cube (en cm) ?**` : `L'arête du cube mesure $${donne}$ cm.\n**Combien mesure le côté du carré (en cm) ?**`}`,
+        answer: String(bon),
+        hint1: f < 2 ? `Cherche le nombre positif $${L}$ tel que $${askY ? 'y \\times y \\times y' : 'x \\times x'} = ${V}$.` : f === 4 ? `Quel nombre, écrit ${askY ? 'trois' : 'deux'} fois comme facteur, donne le nombre total de petits cubes ?` : `Calcule d'abord ce que l'on connaît entièrement : le ${fini[1]} de $${donne}$.`,
+        hint2: f < 2 ? `Essaie des valeurs de $${L}$ : calcule $${L}^${n}$, puis augmente ou diminue $${L}$ selon le résultat.` : `Essaie des entiers : calcule leur ${fini[0]}, puis prends un nombre plus grand ou plus petit selon le résultat.`,
+        solution: `**Étape 1** : ${f === 4 ? `il y a $${V}$ petits cubes en tout` : autre}.\n**Étape 2** : on cherche ${askY ? 'trois' : 'deux'} facteurs égaux dont le produit est $${V}$ : ${prod}.\n**Conclusion** : ${f < 2 ? `$${L} = ${N(bon)}$` : f === 5 ? `${askY ? 'l\'arête du cube' : 'le côté du carré'} mesure $${N(bon)}$ cm` : `le nombre cherché est $${N(bon)}$`}.`,
+        fautes: [[f === 4 ? 0 : askY ? s : c, 'Tu as repris le nombre donné. L\'exposant n\'est pas le même : il faut un autre nombre.'], [v, `C'est la valeur commune du carré et du cube. Cherche le nombre dont elle est le ${fini[0]}.`], [v / n, `Tu as divisé $${V}$ par $${n}$. On cherche un nombre qui, écrit ${askY ? 'trois' : 'deux'} fois comme facteur, donne $${V}$.`], [f === 4 ? (askY ? s : c) : 0, `Avec ce nombre, on obtient le ${fini[1]}, déjà décrit dans l'énoncé. Relis la forme demandée.`]].filter(([x], i, l) => x > 0 && Number.isInteger(x) && x !== bon && l.findIndex(([y]) => y === x) === i).map(([x, m]) => ({ a: String(x), m })),
+        _v: { k: '5N4.sixte' }
       });
     }
     if (fam === 'aire_carre') {
       if (Math.random() < 0.35) {
-        const k = this.randChoice([3, 5, 6, 8, 11, 12, 15, 25]), l = k / 10, A = k * k / 100;
-        return this._h5_q({
-          title: "Aire d'un carré de côté décimal",
-          statement: `Un carreau de faïence carré a un côté de $${N(l)}$ dm.\n**Quelle est son aire (en dm²) ?**`,
-          answer: this._h5_a(A),
-          hint1: "L'aire d'un carré s'obtient en multipliant le côté par lui-même.",
-          hint2: virgule2(k),
-          solution: `**Étape 1** : $\\mathcal{A} = ${N(l)}^2 = ${N(l)} \\times ${N(l)}$.\n**Étape 2** : $${k} \\times ${k} = ${k * k}$ ; chaque facteur a un chiffre après la virgule, donc le produit en a deux.\n**Conclusion** : $\\mathcal{A} = ${N(A)}$ dm².`,
-          _v: { k: '5N4.decp', K: k, n: 2 }
-        });
+        // Côté donné, ou tour donné ; dimensions courantes (en dixièmes)
+        const fin = (title, v, statement, hint1, hint2, solution, F) => ({ chapterId: '5N4', tier: t, title, type: 'exact', statement, answer: this._h5_a(v), hint1, hint2, solution, fautes: F.filter(([x], i) => Number.isInteger(Math.round(x * 1e6) / 1e2) && Math.abs(x - v) > 1e-9 && F.findIndex(([y]) => Math.abs(y - x) < 1e-9) === i).map(([x, m]) => ({ a: this._h5_a(x), m })), _v: { k: '5N4.lu', f: 1 } });
+        const [objet, u, K] = this.randChoice([['Un carreau de faïence', 'dm', [8, 11, 12, 15, 25]], ['Une dalle de terrasse', 'm', [3, 4, 5, 6, 7, 8]], ['Un tapis', 'm', [11, 12, 13, 14, 15, 22, 25]], ['Un timbre', 'cm', [21, 22, 25, 32, 35]], ['Un plateau de table', 'm', [7, 8, 9, 11, 12]], ['Un coussin', 'dm', [35, 45]]]);
+        const k = this.randChoice(K), l = k / 10, A = k * k / 100, tour = R(0, 2) === 0, forme = `${objet} a la forme d'un carré`;
+        return fin("Aire d'un carré de côté décimal", A, tour ? `${forme}. Son tour mesure $${N(4 * l)}$ ${u}.\n**Quelle est son aire (en ${u}²) ?**` : `${forme} de $${N(l)}$ ${u} de côté.\n**Quelle est son aire (en ${u}²) ?**`,
+          tour ? 'Pour l\'aire d\'un carré, il faut connaître son côté. Le tour est formé de combien de côtés égaux ?' : 'L\'aire d\'un carré s\'obtient en multipliant le côté par lui-même.',
+          tour ? 'Partage le tour en quatre parts égales pour trouver le côté. Multiplie ensuite le côté par lui-même.' : virgule2(k),
+          `${tour ? `Les quatre côtés sont égaux : un côté mesure $${N(4 * l)} \\div 4 = ${N(l)}$ ${u}.\n` : ''}L'aire est $${N(l)}^2 = ${N(l)} \\times ${N(l)}$.\nOr $${k} \\times ${k} = ${N(k * k)}$, et le produit a deux chiffres après la virgule : l'aire est $${N(A)}$ ${u}².`,
+          [[tour ? l : 4 * l, tour ? 'C\'est la longueur d\'un côté. Il reste à calculer l\'aire.' : 'C\'est la longueur du tour. L\'aire est le produit de deux côtés.'], [2 * l, 'Le carré d\'un nombre n\'est pas son double : multiplie le côté par lui-même.'], [tour ? 16 * A : NaN, 'Tu as pris le tour pour un côté. Cherche d\'abord la longueur d\'un seul côté.'], [k * k / 10, 'Les chiffres sont bons, mais pas la place de la virgule. Compte les chiffres après la virgule des deux facteurs.'], [k * k, 'Les chiffres sont bons, mais pas la place de la virgule. Compte les chiffres après la virgule des deux facteurs.']]);
       }
-      const c = R(2, 12);
+      // Écartés : 2 et 4 (le double ou le périmètre donnerait le même nombre que l'aire)
+      const [objet, u, min, max] = this.randChoice([['Un carreau de faïence carré', 'cm', 5, 12], ['Une photo carrée', 'cm', 6, 12], ['Une feuille carrée', 'cm', 8, 12], ['Une chambre carrée', 'm', 3, 5], ['Un jardin carré', 'm', 6, 12], ['Un potager carré', 'm', 5, 11], ['Une nappe carrée', 'dm', 9, 12], ['Un plateau de jeu carré', 'dm', 3, 6], ['Un massif de fleurs carré', 'm', 3, 6]]), c = R(min, max, [4]);
       if (Math.random() < 0.5) return this._h5_q({
         title: "Aire d'un carré",
-        statement: `Un carreau de faïence carré a un côté de $${c}$ cm.\n**Quelle est son aire (en cm²) ?**`,
+        statement: `${objet} a un côté de $${c}$ ${u}.\n**Quelle est son aire (en ${u}²) ?**`,
         answer: String(c * c),
         hint1: "L'aire d'un carré s'obtient en multipliant le côté par lui-même.",
         hint2: "**Aire du carré** : $\\mathcal{A} = c \\times c = c^2$.",
-        solution: `**Étape 1** : $\\mathcal{A} = ${c}^2 = ${c} \\times ${c}$.\n**Conclusion** : $\\mathcal{A} = ${c * c}$ cm².`,
+        solution: `**Étape 1** : $\\mathcal{A} = ${c}^2 = ${c} \\times ${c}$.\n**Conclusion** : $\\mathcal{A} = ${c * c}$ ${u}².`,
         _v: { k: '5N4.sq', c }
       });
       return this._h5_q({
         title: "Côté d'un carré d'aire donnée",
-        statement: `Un jardin carré a une aire de $${c * c}$ m².\n**Quelle est la longueur de son côté (en m) ?**`,
+        statement: `${objet} a une aire de $${c * c}$ ${u}².\n**Quelle est la longueur de son côté (en ${u}) ?**`,
         answer: String(c),
         hint1: "Cherche le nombre positif qui, multiplié par lui-même, donne l'aire.",
         hint2: "**Aire du carré** : $\\mathcal{A} = c^2$. Les carrés des entiers jusqu'à douze sont à connaître par cœur.",
-        solution: `**Étape 1** : on cherche $c$ tel que $c^2 = ${c * c}$.\n**Étape 2** : $${c} \\times ${c} = ${c * c}$.\n**Conclusion** : le côté mesure $${c}$ m.`,
+        solution: `**Étape 1** : on cherche $c$ tel que $c^2 = ${c * c}$.\n**Étape 2** : $${c} \\times ${c} = ${c * c}$.\n**Conclusion** : le côté mesure $${c}$ ${u}.`,
         _v: { k: '5N4.side', A: c * c }
       });
     }
     if (fam === 'cube_volume') {
       if (Math.random() < 0.3) {
-        const k = this.randChoice([2, 3, 5, 11, 12, 15]), l = k / 10, V = k * k * k / 1000;
+        const [objet, u, K] = this.randChoice([['Une boîte', 'dm', [7, 8, 9, 11, 12, 13, 14, 15]], ['Un dé en mousse', 'dm', [3, 7, 8, 9, 11, 12, 13]], ['Une caisse', 'm', [4, 7, 8, 9, 11, 12]], ['Un bac à fleurs', 'm', [3, 4, 7]], ['Un aquarium', 'm', [3, 4]]]), k = this.randChoice(K), l = k / 10, V = k * k * k / 1000;
         return this._h5_q({
           title: "Volume d'un cube d'arête décimale",
-          statement: `Une boîte a la forme d'un cube d'arête $${N(l)}$ m.\n**Quel est son volume (en m³) ?**`,
+          statement: `${objet} a la forme d'un cube d'arête $${N(l)}$ ${u}.\n**Quel est son volume (en ${u}³) ?**`,
           answer: this._h5_a(V),
           hint1: "Le volume d'un cube est le produit de trois facteurs égaux à l'arête.",
           hint2: virgule3(k),
-          solution: `**Étape 1** : $V = ${N(l)}^3 = ${rep(N(l), 3)}$.\n**Étape 2** : $${rep(k, 3)} = ${N(k * k * k)}$ ; chaque facteur a un chiffre après la virgule, donc le produit en a trois.\n**Conclusion** : $V = ${N(V)}$ m³.`,
+          solution: `**Étape 1** : $V = ${N(l)}^3 = ${rep(N(l), 3)}$.\n**Étape 2** : $${rep(k, 3)} = ${N(k * k * k)}$ ; chaque facteur a un chiffre après la virgule, donc le produit en a trois.\n**Conclusion** : $V = ${N(V)}$ ${u}³.`,
           _v: { k: '5N4.decp', K: k, n: 3 }
         });
       }
-      const a = R(2, 6);
-      return this._h5_q({
+      const [objet, u, min, max] = this.randChoice([['Un dé géant en mousse', 'dm', 2, 5], ['Un glaçon', 'cm', 2, 4], ['Un savon', 'cm', 3, 8], ['Un pot de fleurs plein de terre', 'dm', 2, 4], ['Une bougie', 'cm', 5, 10], ['Une caisse de rangement', 'dm', 3, 5], ['Un bloc de béton', 'm', 2, 3]]);
+      const a = R(min, max, [6]), face = a !== 3 && R(0, 2) === 0, c = a * a, v = c * a; // écartés : arête 6 (l'aire des six faces donne le même nombre), arête 3 avec l'aire d'une face (la multiplier par 3 tomberait juste)
+      return this._h5_q(Object.assign({
         title: "Volume d'un cube",
-        statement: `Un dé géant a la forme d'un cube d'arête $${a}$ dm.\n**Quel est son volume (en dm³) ?**`,
-        answer: String(a * a * a),
-        hint1: "Le volume d'un cube est le produit de trois facteurs égaux à l'arête.",
-        hint2: "**Volume du cube** : $V = a \\times a \\times a = a^3$ (« $a$ au cube »).",
-        solution: `**Étape 1** : $V = ${a}^3 = ${a} \\times ${a} \\times ${a}$.\n**Étape 2** : $${a} \\times ${a} = ${a * a}$, puis $${a * a} \\times ${a} = ${a * a * a}$.\n**Conclusion** : $V = ${a * a * a}$ dm³.`,
-        _v: { k: '5N4.cube', a }
-      });
+        statement: face ? `${objet} a la forme d'un cube. L'aire de chacune de ses faces est $${c}$ ${u}².\n**Quel est son volume (en ${u}³) ?**` : `${objet} a la forme d'un cube d'arête $${a}$ ${u}.\n**Quel est son volume (en ${u}³) ?**`,
+        answer: String(v),
+        hint1: face ? "Cherche d'abord l'arête du cube : une face est un carré dont tu connais l'aire." : "Le volume d'un cube est le produit de trois facteurs égaux à l'arête.",
+        hint2: face ? `Quel nombre, multiplié par lui-même, donne $${c}$ ? C'est l'arête. Le volume est le produit de trois arêtes.` : "**Volume du cube** : $V = a \\times a \\times a = a^3$ (« $a$ au cube »).",
+        solution: face ? `**Étape 1** : l'arête mesure $${a}$ ${u}, car $${a} \\times ${a} = ${c}$.\n**Étape 2** : $V = ${a}^3 = ${rep(a, 3)} = ${N(v)}$.\n**Conclusion** : $V = ${N(v)}$ ${u}³.` : `**Étape 1** : $V = ${a}^3 = ${rep(a, 3)}$.\n**Étape 2** : $${a} \\times ${a} = ${c}$, puis $${c} \\times ${a} = ${N(v)}$.\n**Conclusion** : $V = ${N(v)}$ ${u}³.`,
+        _v: { k: '5N4.vol' }
+      }, face ? { fautes: [[c, 'C\'est l\'aire d\'une face, donnée dans l\'énoncé. Le volume compte les cubes unités à l\'intérieur.'], [6 * c, 'C\'est l\'aire des six faces réunies. Cherche plutôt l\'arête du cube.'], [3 * c, 'Tu as multiplié l\'aire d\'une face par $3$. Cherche plutôt l\'arête, puis multiplie trois arêtes entre elles.'], [c * c, 'Tu as multiplié l\'aire par elle-même. L\'arête est un autre nombre : c\'est son carré qui donne l\'aire d\'une face.'], [a, 'C\'est l\'arête du cube. Il reste à calculer le volume.']].filter(([x], i, l) => x !== v && l.findIndex(([y]) => y === x) === i).map(([x, m]) => ({ a: String(x), m })) } : {}));
     }
     if (fam === 'doublement') {
       const n0 = this.randChoice([3, 5, 10, 25, 50]), n = R(3, 6), v = n0 * Math.pow(2, n);
@@ -27376,15 +28131,15 @@
       });
     }
     if (fam === 'triplement') {
-      const n = R(2, 5), v = Math.pow(3, n);
+      const [p, n] = this.randChoice([[2, 3], [2, 5], [3, 2], [3, 4], [3, 5], [4, 2], [4, 3], [4, 4], [5, 2], [5, 3], [5, 4]]), v = Math.pow(p, n), jour = ['', '', 'mardi', 'mercredi', 'jeudi', 'vendredi'][n], qui = this.randChoice(['Léo', 'Inès', 'Malik', 'Jeanne']);
           return this._h5_q({
         title: 'Pour aller plus loin : chaîne de messages',
-        statement: `Lundi, Léo envoie un message à 3 amis. Mardi, chacun de ces amis l'envoie à 3 nouvelles personnes, et ainsi de suite chaque jour.\n**Combien de personnes reçoivent le message le ${['', '', 'mardi', 'mercredi', 'jeudi', 'vendredi'][n]} ?** (le ${['', '', 'mardi', 'mercredi', 'jeudi', 'vendredi'][n]} seulement)`,
+        statement: `Lundi, ${qui} envoie un message à ${p} amis. Mardi, chacun de ces amis l'envoie à ${p} nouvelles personnes, et ainsi de suite chaque jour.\n**Combien de personnes reçoivent le message le ${jour} ?** (le ${jour} seulement)`,
         answer: String(v),
-        hint1: 'Compte jour après jour : le nombre de personnes qui reçoivent le message est multiplié par 3 chaque jour.',
-        hint2: "Multiplier plusieurs fois de suite par 3 s'écrit avec une puissance de 3 : $3 \\times 3 \\times \\dots \\times 3 = 3^n$.",
-        solution: `**Étape 1** : lundi : $3$ personnes ; chaque jour suivant, on multiplie par 3.\n**Étape 2** : le jour demandé est le jour numéro $${n}$, donc $3^{${n}} = ${rep(3, n)} = ${v}$.\n**Conclusion** : $${v}$ personnes reçoivent le message ce jour-là.`,
-        _v: { k: '5N4.dbl', n0: 1, n, b: 3 }
+        hint1: `Compte jour après jour : le nombre de personnes qui reçoivent le message est multiplié par ${p} chaque jour.`,
+        hint2: `Multiplier plusieurs fois de suite par ${p} s'écrit avec une puissance de ${p} : $${p} \\times ${p} \\times \\dots \\times ${p} = ${p}^n$.`,
+        solution: `**Étape 1** : lundi : $${p}$ personnes ; chaque jour suivant, on multiplie par ${p}.\n**Étape 2** : le jour demandé est le jour numéro $${n}$, donc $${p}^{${n}} = ${rep(p, n)} = ${v}$.\n**Conclusion** : $${v}$ personnes reçoivent le message ce jour-là.`,
+        _v: { k: '5N4.dbl', n0: 1, n, b: p }
       });
     }
     if (fam === 'somme_carres') {
@@ -27413,19 +28168,19 @@
       });
     }
     if (fam === 'seuil_puissance') {
-      const S = this.randChoice([100, 500, 1000, 2000, 5000]); let n = 0; while (Math.pow(2, n) <= S) n++;
+      const S = this.randChoice([50, 100, 200, 300, 500, 800, 1000, 2000, 3000, 5000]), f = R(0, 2), [mot, quoi] = [['pliages', 'l\'épaisseur'], ['niveaux', 'le score'], ['semaines', 'le nombre de plantes']][f]; let n = 0; while (Math.pow(2, n) <= S) n++;
       return this._h5_q({
         title: 'Pour aller plus loin : dépasser un seuil',
-        statement: `Une feuille de papier est pliée en deux, puis encore en deux, et ainsi de suite : à chaque pliage, l'épaisseur double.\n**Combien de pliages faut-il au minimum pour que l'épaisseur soit plus de $${N(S)}$ fois celle de la feuille ?**`,
+        statement: [`On imagine une immense feuille de papier. Elle est pliée en deux, puis encore en deux, et ainsi de suite : à chaque pliage, l'épaisseur double.\n**Combien de pliages faut-il au minimum pour que l'épaisseur soit plus de $${N(S)}$ fois celle de la feuille ?**`, `Au début d'un jeu vidéo, le score est de $1$ point. Il double à chaque niveau réussi.\n**Combien de niveaux faut-il réussir, au minimum, pour avoir plus de $${N(S)}$ points ?**`, `Une plante d'eau s'installe dans un étang. Le nombre de plantes double chaque semaine. Au départ, il y a une seule plante.\n**Au bout de combien de semaines, au minimum, y a-t-il plus de $${N(S)}$ plantes ?**`][f],
         answer: String(n),
-        hint1: "Après chaque pliage, l'épaisseur est multipliée par 2 : calcule les puissances de 2 successives jusqu'à dépasser le seuil.",
-        hint2: "Après $n$ pliages, l'épaisseur est multipliée par $2^n$ ; on cherche le plus petit $n$ tel que $2^n$ dépasse le seuil.",
-        solution: `**Étape 1** : $2^{${n - 1}} = ${N(Math.pow(2, n - 1))}$, ce qui ne dépasse pas $${N(S)}$.\n**Étape 2** : $2^{${n}} = ${N(Math.pow(2, n))}$, qui dépasse $${N(S)}$.\n**Conclusion** : il faut au minimum $${n}$ pliages.`,
+        hint1: `${f === 0 ? "Après chaque pliage" : f === 1 ? "Après chaque niveau" : "Après chaque semaine"}, on multiplie par 2 : calcule les puissances de 2 successives jusqu'à dépasser $${N(S)}$.`,
+        hint2: `Après $n$ ${mot}, ${quoi} a été multiplié${f ? "" : "e"} par $2^n$. On cherche le plus petit $n$ tel que $2^n$ dépasse $${N(S)}$.`,
+        solution: `**Étape 1** : $2^{${n - 1}} = ${N(Math.pow(2, n - 1))}$, ce qui ne dépasse pas $${N(S)}$.\n**Étape 2** : $2^{${n}} = ${N(Math.pow(2, n))}$, qui dépasse $${N(S)}$.\n**Conclusion** : il faut au minimum $${n}$ ${mot}.`,
         _v: { k: '5N4.seuil', S }
       });
     }
     // cubes : grand cube construit avec de petits cubes
-    const b = this.randChoice([1, 2, 5]), k = R(2, 6), a = b * k;
+    const b = this.randChoice([1, 2, 3, 4, 5, 10]), k = R(2, 6), a = b * k;
     return this._h5_q({
       title: 'Défi : construire un grand cube',
       statement: `On veut construire un grand cube plein d'arête $${a}$ cm en empilant de petits cubes d'arête $${b}$ cm.\n**Combien de petits cubes faut-il ?**`,
@@ -29676,20 +30431,39 @@
       }, aire ? OA : OP, this.shuffle([aire ? OP : OA, ...OD]));
     }
     if (fam === 'aire_disque_diam') {
-      const C = this.randChoice([['un disque', 'cm', 6, 30], ['une pizza', 'cm', 24, 36], ['un tapis rond', 'dm', 8, 24], ['un bassin circulaire', 'm', 4, 16]]);
+      // Diamètre au moins égal à 6 : pour 4, le double et le carré du rayon sont égaux.
+      const C = this.randChoice([['un disque', 'cm', 6, 30], ['une pizza', 'cm', 24, 36], ['un tapis rond', 'dm', 8, 24], ['un bassin circulaire', 'm', 6, 16], ['une table ronde', 'dm', 8, 16], ['un couvercle rond', 'cm', 8, 28], ['une nappe ronde', 'dm', 12, 24]]);
       const mode = this.randChoice(['exact_d', 'arr_r', 'arr_d']), u = C[1];
       let d = R(C[2], C[3]);
       if (mode !== 'arr_d' && d % 2) d += 1;
       const r = d / 2, A = Math.PI * r * r, A1 = Math.round(A * 10) / 10, n = r * r;
-      if (mode === 'exact_d') return this._h5_q({
-        title: 'Aire d\'un disque connaissant son diamètre',
-        statement: `Calculer la valeur exacte de l'aire d'${C[0]} de diamètre $${d}$ ${u}.\nDonner la réponse sous la forme $n\\pi$ ${u}² (saisir uniquement le nombre $n$).`,
-        answer: String(n),
-        hint1: 'Le diamètre est le double du rayon : commence par calculer le rayon.',
-        hint2: `**Aire du disque** : $\\mathcal{A} = \\pi \\times R^2$. Ici, $R = ${d} \\div 2$.`,
-        solution: `**Étape 1** : $R = ${d} \\div 2 = ${r}$ ${u}.\n**Étape 2** : $\\mathcal{A} = \\pi \\times ${r}^2 = ${n}\\pi$ ${u}².\n**Conclusion** : $n = ${n}$.`,
-        _v: { k: '5G6.dD', mode, d }
-      });
+      if (mode === 'exact_d') {
+        // Disque ; résultat faux à refaire ; demi-disque, donné par son diamètre
+        const f = this.randChoice([0, 0, 1, 2]), forme = (w) => `\nDonner la réponse sous la forme $n\\pi$ ${w}² (saisir uniquement le nombre $n$).`, titre = 'Aire d\'un disque connaissant son diamètre';
+        if (f === 2) {
+          const [quoi, w, D] = this.randChoice([['Une fenêtre', 'dm', [12, 16, 20]], ['Un massif de fleurs', 'm', [12, 16, 20]], ['Un tapis', 'dm', [12, 16, 20]], ['Un vitrail', 'dm', [12, 16, 20, 24, 28]], ['Un éventail ouvert', 'cm', [36, 40, 44, 48]]]), e = this.randChoice(D), k = e / 2, m = k * k / 2;
+          return this._h5_q({
+            title: titre,
+            statement: `${quoi} a la forme d'un demi-disque de diamètre $${e}$ ${w}.\n**Calculer la valeur exacte de son aire.**${forme(w)}`,
+            answer: String(m),
+            hint1: 'Imagine d\'abord le disque entier. Quel est son rayon ?',
+            hint2: `**Aire du disque entier** : $\\mathcal{A} = \\pi \\times R^2$. Ici, $R = ${e} \\div 2$. Quelle part du disque veut-on ?`,
+            solution: `**Étape 1** : $R = ${e} \\div 2 = ${k}$ ${w}.\n**Étape 2** : l'aire du disque entier est $\\pi \\times ${k}^2 = ${k * k}\\pi$ ${w}².\n**Étape 3** : un demi-disque en est la moitié : $${k * k} \\div 2 = ${m}$.\n**Conclusion** : l'aire est $${m}\\pi$ ${w}², donc $n = ${m}$.`,
+            fautes: [[k * k, 'C\'est l\'aire du disque entier. Relis la forme décrite par l\'énoncé.'], [e * e / 2, 'Tu as utilisé le diamètre à la place du rayon. Dans l\'aire d\'un disque, c\'est le rayon qui est au carré.'], [e * e, 'Tu as utilisé le diamètre à la place du rayon, et l\'aire d\'un disque entier. Relis l\'énoncé.'], [k, 'C\'est ce qu\'on obtient avec le rayon, sans calculer son carré.'], [e, 'C\'est la donnée de l\'énoncé, le diamètre. Commence par calculer le rayon.']].map(([x, m]) => ({ a: String(x), m })),
+            _v: { k: '5G6.dD' }
+          });
+        }
+        const faux = this.randChoice([d * d, d, d * d / 2]);
+        return this._h5_q({
+          title: titre,
+          statement: f ? `Pour l'aire d'${C[0]} de diamètre $${d}$ ${u}, ${this.randChoice(['Nino', 'Salomé', 'Adam', 'Lina'])} trouve $${N(faux)}\\pi$ ${u}². Ce résultat est faux.\n**Quelle est la valeur exacte de cette aire ?**${forme(u)}` : `Calculer la valeur exacte de l'aire d'${C[0]} de diamètre $${d}$ ${u}.${forme(u)}`,
+          answer: String(n),
+          hint1: 'Le diamètre est le double du rayon : commence par calculer le rayon.',
+          hint2: `**Aire du disque** : $\\mathcal{A} = \\pi \\times R^2$. Ici, $R = ${d} \\div 2$.`,
+          solution: `**Étape 1** : $R = ${d} \\div 2 = ${r}$ ${u}.\n**Étape 2** : $\\mathcal{A} = \\pi \\times ${r}^2 = ${n}\\pi$ ${u}².\n**Conclusion** : $n = ${n}$.${f ? `\nLe résultat faux vient ${faux === d ? `du double du rayon, $2 \\times ${r}$, calculé à la place de son carré` : faux === d * d ? `du diamètre, utilisé à la place du rayon : $${d}^2 = ${N(faux)}$` : `du carré du diamètre, partagé en deux : $${d}^2 \\div 2 = ${N(faux)}$. Il faut partager le diamètre en deux avant de calculer le carré`}.` : ''}`,
+          _v: { k: '5G6.dD' }
+        });
+      }
       return this._h5_q({
         title: 'Aire d\'un disque (valeur approchée)',
         statement: mode === 'arr_r'
@@ -29719,16 +30493,18 @@
       });
     }
     if (fam === 'rayon_depuis_aire') {
-      const r = this.randChoice([3, 5, 6, 7, 8, 9, 10, 11, 12]), n = r * r, rayon = this.randChoice([true, true, false]), ans = rayon ? r : 2 * r;
-      return this._h5_q({
-        title: rayon ? 'Retrouver le rayon d\'un disque' : 'Retrouver le diamètre d\'un disque',
-        statement: `Un disque a pour aire $${n}\\pi$ cm².\n**Quel est ${rayon ? 'son rayon' : 'son diamètre'} (en cm) ?**`,
-        answer: String(ans),
-        hint1: 'Compare avec la formule $\\mathcal{A} = \\pi \\times R^2$ : le nombre qui multiplie $\\pi$ est le carré du rayon.',
-        hint2: `Cherche le nombre positif dont le carré est $${n}$.${rayon ? '' : ' Pense ensuite au lien entre le rayon et le diamètre.'}`,
-        solution: `$\\pi \\times R^2 = ${n}\\pi$, donc $R^2 = ${n}$. Comme $${r}^2 = ${n}$, on a $R = ${r}$ cm.${rayon ? '' : `\nLe diamètre vaut $2 \\times ${r} = ${ans}$ cm.`}\n**Conclusion** : ${rayon ? 'le rayon' : 'le diamètre'} mesure $${ans}$ cm.`,
-        _v: { k: '5G6.dR', n, rayon }
-      });
+      // Aire d'un disque, d'un demi-disque ou d'un quart de disque, ou périmètre : retrouver le rayon ou le diamètre
+      const fin = (title, v, statement, hint1, hint2, solution, F) => ({ chapterId: '5G6', tier: t, title, type: 'exact', statement, answer: this._h5_a(v), hint1, hint2, solution, fautes: F.filter(([x], i) => Number.isInteger(Math.round(x * 1e6) / 1e2) && Math.abs(x - v) > 1e-9 && F.findIndex(([y]) => Math.abs(y - x) < 1e-9) === i).map(([x, m]) => ({ a: this._h5_a(x), m })), _v: { k: '5G6.lu', f: 1 } });
+      const f = R(0, 6), part = f < 4 ? 1 : f === 4 ? 2 : f === 5 ? 4 : 0, r = part === 1 ? this.randChoice([1.5, 2.5, 3, 5, 6, 7, 8, 9, 10, 11, 12, 20]) : part ? 2 * R(3, 10, [4]) : R(5, 24) / 2;
+      const rayon = R(0, 2) > 0, v = rayon ? r : 2 * r, n = part ? r * r / part : 2 * r, u = this.randChoice(['cm', 'm']), nom = ['', 'Un disque', 'Un demi-disque', '', 'Un quart de disque'][part], quoi = rayon ? 'le rayon' : 'le diamètre', carre = N(r * r);
+      if (!part) return fin(`Retrouver ${quoi} d'un disque`, v, `Le périmètre d'un disque mesure exactement $${N(n)}\\pi$ ${u}.\n**Quel est ${rayon ? 'son rayon' : 'son diamètre'} (en ${u}) ?**`, 'L\'énoncé donne un périmètre, pas une aire. Quelle formule relie le périmètre et le diamètre ?', `Le périmètre est le produit de $\\pi$ par le diamètre.${rayon ? ' Pense ensuite au lien entre le diamètre et le rayon.' : ' Compare avec le périmètre donné.'}`,
+        `Le périmètre est $\\pi \\times D = ${N(n)}\\pi$, donc $D = ${N(n)}$ ${u}.${rayon ? `\nLe rayon est la moitié du diamètre : $${N(n)} \\div 2 = ${N(r)}$ ${u}.` : ''}`,
+        [[rayon ? n : r, rayon ? 'C\'est le diamètre du disque. On demande son rayon.' : 'C\'est le rayon du disque. On demande son diamètre.'], [4 * r, 'Tu as doublé le nombre placé devant $\\pi$. Ce nombre est-il le rayon ou le diamètre ?'], [r / 2, 'Tu as divisé par $4$. Le nombre placé devant $\\pi$ est le diamètre.']]);
+      return fin(`Retrouver ${quoi} d'un disque`, v, part === 1 ? `Un disque a pour aire $${N(n)}\\pi$ ${u}².\n**Quel est ${rayon ? 'son rayon' : 'son diamètre'} (en ${u}) ?**` : `${nom} a pour aire $${N(n)}\\pi$ ${u}².\n**Quel est ${quoi} du disque entier (en ${u}) ?**`,
+        part === 1 ? 'Dans l\'aire d\'un disque, le nombre qui multiplie $\\pi$ est le carré du rayon.' : 'Calcule d\'abord l\'aire du disque entier. Le nombre qui multiplie $\\pi$ est alors le carré du rayon.',
+        `${part === 1 ? `Cherche le nombre positif dont le carré est $${N(n)}$.` : `Le disque entier est formé de ${part === 2 ? 'deux' : 'quatre'} parts comme celle-ci. Cherche ensuite un nombre d'après son carré.`}${rayon ? '' : ' Pense enfin au lien entre le rayon et le diamètre.'}`,
+        `${part === 1 ? '' : `Le disque entier a pour aire $${part} \\times ${N(n)}\\pi = ${carre}\\pi$ ${u}².\n`}Le carré du rayon est $${carre}$. Comme $${N(r)} \\times ${N(r)} = ${carre}$, le rayon mesure $${N(r)}$ ${u}.${rayon ? '' : `\nLe diamètre mesure $2 \\times ${N(r)} = ${N(v)}$ ${u}.`}`,
+        [[rayon ? 2 * r : r, rayon ? 'C\'est le diamètre du disque. L\'énoncé demande son rayon.' : 'C\'est le rayon du disque. L\'énoncé demande son diamètre.'], [part > 1 ? r * r : NaN, 'C\'est le carré du rayon. Quel nombre a ce carré ?'], [n, part === 1 ? 'C\'est le carré du rayon. Quel nombre a ce carré ?' : 'Tu as recopié le nombre placé devant $\\pi$. Il correspond à une partie du disque.'], [part === 4 && rayon ? r / 2 : NaN, 'Tu as cherché un nombre d\'après l\'aire du quart de disque. Le carré du rayon se lit sur l\'aire du disque entier.'], [r * r / 2, 'Tu as divisé un carré par $2$. On cherche un nombre qui, multiplié par lui-même, donne ce carré.'], [n / 2, 'Tu as divisé par $2$. On cherche un nombre qui, multiplié par lui-même, donne le carré du rayon.']]);
     }
     if (fam === 'persp_reconnaitre') {
       const s = this.randChoice([1, -1]), sol = this.randChoice(['pave', 'cube', 'prisme', 'cylD', 'cylC']);
@@ -29783,17 +30559,29 @@
         ['Sur le dessin d\'un cylindre de révolution debout, quelle partie est en pointillés ?', 'La moitié arrière de la base du bas', ['La moitié avant de la base du bas', 'Toute la base du haut', 'Les deux segments verticaux'], 'On regarde le cylindre d\'un peu au-dessus : cherche ce qui est masqué par le cylindre lui-même.', 'on voit toute la base du haut et la moitié avant de la base du bas ; le reste est caché'],
         ['Un cylindre de révolution est couché, une base face à nous. Cette base est représentée par :', 'Un disque en vraie grandeur', ['Un ovale', 'Un carré', 'Un segment'], 'Cette base est une face avant : elle n\'est pas déformée.', 'une base face à nous est une face avant, donc en vraie grandeur'],
         ['Un prisme droit à base triangulaire est dessiné avec une base à l\'avant. Cette base est représentée par :', 'Un triangle en vraie grandeur', ['Un rectangle', 'Un triangle réduit de moitié', 'Un parallélogramme'], 'Une base placée à l\'avant est une face avant.', 'la base à l\'avant est une face avant, donc en vraie grandeur'],
-        ['Sur le dessin d\'un cube, sur quelles faces les angles droits restent-ils droits ?', 'Sur la face avant et sur la face arrière', ['Sur toutes les faces', 'Sur aucune face', 'Sur la face du dessus seulement'], 'Seules les faces parallèles à la feuille gardent leurs angles.', 'seules les faces parallèles à la feuille sont dessinées en vraie grandeur']
+        ['Sur le dessin d\'un cube, sur quelles faces les angles droits restent-ils droits ?', 'Sur la face avant et sur la face arrière', ['Sur toutes les faces', 'Sur aucune face', 'Sur la face du dessus seulement'], 'Seules les faces parallèles à la feuille gardent leurs angles.', 'seules les faces parallèles à la feuille sont dessinées en vraie grandeur'],
+        ['Une arête est dessinée en pointillés. Que peut-on en déduire ?', 'Elle est cachée par le solide', ['Elle est plus courte que les autres', 'Elle est sur la face avant', 'Elle n\'existe pas sur le solide'], 'Pense à ce que l\'on verrait si le solide était en bois, et non en verre.', 'les pointillés indiquent une arête que l\'on ne voit pas', 'Les pointillés ne parlent ni de la longueur ni de la direction d\'une arête. Que verrait-on sur un solide en bois ?'],
+        ['Quelles arêtes d\'un pavé droit sont dessinées par des fuyantes ?', 'Les arêtes perpendiculaires à la face avant', ['Les arêtes de la face avant', 'Les arêtes de la face arrière', 'Toutes les arêtes verticales'], 'Les fuyantes relient la face avant à une autre face. Laquelle ?', 'les fuyantes représentent les arêtes qui partent de la face avant vers l\'arrière', 'Les fuyantes sont les traits obliques du dessin. Quelles arêtes du pavé représentent-ils ?'],
+        ['On dessine un cube d\'arête $4$ cm. Combien mesure un côté de la face avant sur le dessin ?', '$4$ cm', ['$2$ cm', '$8$ cm', '$3$ cm'], 'La face avant est-elle déformée ?', 'la face avant est en vraie grandeur : ses côtés mesurent $4$ cm', 'La réduction porte sur les fuyantes seulement. La face avant est-elle réduite ?'],
+        ['On dessine un cube de façon à voir trois de ses faces. Combien d\'arêtes sont en trait plein ?', '$9$', ['$3$', '$6$', '$12$'], 'Un cube a douze arêtes. Retire celles que l\'on ne voit pas.', 'trois arêtes sur douze sont cachées, et $12 - 3 = 9$', 'Compte les arêtes d\'un cube, puis cherche celles qui partent du sommet caché.'],
+        ['Combien de fuyantes trace-t-on, visibles ou cachées, pour dessiner un pavé droit ?', '$4$', ['$2$', '$3$', '$12$'], 'Une fuyante part de chaque sommet de la face avant.', 'une fuyante part de chacun des quatre sommets de la face avant', 'Compte aussi les fuyantes cachées, mais pas les arêtes de la face avant ni de la face arrière.'],
+        ['On dessine un prisme droit avec une base triangulaire à l\'avant. Combien de fuyantes trace-t-on, visibles ou cachées ?', '$3$', ['$2$', '$6$', '$9$'], 'Une fuyante part de chaque sommet de la base placée à l\'avant.', 'une fuyante part de chacun des trois sommets du triangle', 'Les fuyantes relient les sommets d\'une base à ceux de l\'autre base. Combien une base a-t-elle de sommets ?'],
+        ['Comment dessine-t-on la face arrière d\'un cube ?', 'Par un carré de même taille que la face avant', ['Par un carré plus petit que la face avant', 'Par un parallélogramme incliné', 'Par un rectangle réduit de moitié'], 'La face arrière est parallèle à la feuille, comme la face avant.', 'la face arrière est parallèle à la face avant, et elle a les mêmes dimensions sur le dessin', 'Un objet éloigné paraît plus petit à l\'œil, mais ce n\'est pas la règle ici. Que relient les fuyantes, toutes de même longueur ?'],
+        ['Deux arêtes perpendiculaires d\'un solide sont-elles toujours perpendiculaires sur le dessin ?', 'Non, un angle droit peut être déformé', ['Oui, tous les angles sont conservés', 'Non, elles sont toujours parallèles', 'Oui, sauf pour les arêtes cachées'], 'Regarde la face du dessus sur le dessin d\'un cube.', 'les angles sont conservés seulement sur les faces parallèles à la feuille', 'Regarde une fuyante et un côté de la face avant sur le dessin d\'un cube : quel angle vois-tu ?'],
+        ['Une arête est dessinée par une fuyante. Où place-t-on le milieu de cette arête ?', 'Au milieu du segment dessiné', ['Plus près de l\'avant', 'Plus près de l\'arrière', 'En dehors du segment dessiné'], 'Toute la fuyante est réduite avec le même coefficient, ses deux moitiés aussi.', 'les deux moitiés de l\'arête sont réduites de la même façon : le milieu reste au milieu', 'Les deux moitiés de l\'arête ont la même longueur. Sont-elles réduites de la même façon ?'],
+        ['On refait un dessin en choisissant un autre coefficient de réduction. Qu\'est-ce qui change ?', 'La longueur des fuyantes', ['La taille de la face avant', 'Le nombre d\'arêtes cachées', 'Les angles de la face avant'], 'Quelles arêtes multiplie-t-on par ce coefficient ?', 'le coefficient de réduction ne s\'applique qu\'aux fuyantes', 'La face avant ne dépend pas du coefficient, et le solide reste le même.'],
+        ['Quelles arêtes d\'un cube gardent leur vraie longueur sur le dessin ?', 'Celles de la face avant et de la face arrière', ['Toutes les arêtes', 'Seulement les arêtes visibles', 'Celles qui relient l\'avant à l\'arrière'], 'Seules les fuyantes sont réduites.', 'les faces avant et arrière sont en vraie grandeur, et les fuyantes sont réduites', 'Une seule sorte d\'arêtes est réduite. Lesquelles ?'],
+        ['Comment dessine-t-on une fuyante que l\'on voit ?', 'En trait plein, inclinée', ['En pointillés, inclinée', 'En trait plein, horizontale', 'En trait plein, verticale'], 'Pense à deux choses : est-elle visible ? quelle est sa direction ?', 'une arête visible est en trait plein, et une fuyante est inclinée', 'Il y a deux choses à vérifier : le type de trait et la direction.']
       ];
       const i = R(0, F.length - 1), x = F[i];
-      return this._h5_mcq({
+      return Object.assign(this._h5_mcq({
         title: 'Règles de la perspective cavalière',
         statement: `En perspective cavalière :\n**${x[0]}**`,
         hint1: 'Rappelle-toi les règles du dessin : face avant, fuyantes, arêtes cachées.',
         hint2: x[3],
         solution: `${/^la perspective/.test(x[4]) ? `L${x[4].slice(1)}` : `En perspective cavalière, ${x[4]}`}.\n**Réponse** : ${x[1]}.`,
         _v: { k: '5G6.pQ', i }
-      }, x[1], x[2]);
+      }, x[1], x[2]), x[5] ? { fautes: x[2].map((a) => ({ a, m: x[5] })), _v: { k: '5G6.regle', i, f: 1 } } : {});
     }
     if (fam === 'persp_fuyante') {
       const k = this.randChoice([0.5, 0.5, 0.6, 0.4, 0.75, 0.8]);
@@ -29961,17 +30749,21 @@
       });
     }
     if (fam === 'elements_prisme') {
-      const n = R(3, 8), what = this.randChoice(['faces', 'arêtes', 'sommets']);
-      const POLY = { 3: 'un triangle', 4: 'un quadrilatère', 5: 'un pentagone', 6: 'un hexagone', 7: 'un heptagone', 8: 'un octogone' };
-      const val = what === 'faces' ? n + 2 : what === 'arêtes' ? 3 * n : 2 * n;
+      // Base nommée, objet, ou nombre donné d'un autre élément
+      const what = this.randChoice(['faces', 'arêtes', 'sommets']), forme = R(0, 6), objet = this.randChoice([['Un crayon neuf a la forme d\'un prisme droit à base hexagonale (6 côtés).', 6], ['Un kiosque a la forme d\'un prisme droit à base octogonale (8 côtés).', 8], ['Un présentoir a la forme d\'un prisme droit à base triangulaire (3 côtés).', 3], ['Une tour a la forme d\'un prisme droit à base pentagonale (5 côtés).', 5]]);
+      const cas = forme < 4 ? 0 : forme === 4 ? 1 : 2, n = cas === 1 ? objet[1] : R(3, 10);
+      const POLY = { 3: 'triangle', 4: 'quadrilatère', 5: 'pentagone', 6: 'hexagone', 7: 'heptagone', 8: 'octogone', 9: 'ennéagone', 10: 'décagone' };
+      const nb = { faces: n + 2, 'arêtes': 3 * n, sommets: 2 * n }, val = nb[what], mot = (w) => (w === 'arêtes' ? "d'arêtes" : `de ${w}`), autre = this.randChoice(Object.keys(nb).filter((w) => w !== what));
+      const retour = { faces: `Un prisme droit a deux bases. Il a donc $${n + 2} - 2 = ${n}$ faces latérales : la base a $${n}$ côtés.`, 'arêtes': `Les arêtes forment trois groupes égaux : $${3 * n} \\div 3 = ${n}$. La base a donc $${n}$ côtés.`, sommets: `Chaque base a la moitié des sommets : $${2 * n} \\div 2 = ${n}$. La base a donc $${n}$ côtés.` };
       return this._h5_q({
-        title: `Prisme droit : nombre ${what === 'arêtes' ? "d'arêtes" : `de ${what}`}`,
-        statement: `Un prisme droit a pour base ${POLY[n]} (${n} côtés).\n**Combien a-t-il ${what === 'arêtes' ? "d'arêtes" : `de ${what}`} au total ?**`,
+        title: `Prisme droit : nombre ${mot(what)}`,
+        statement: (cas === 0 ? `Un prisme droit a pour base un ${POLY[n]} (${n} côtés).` : cas === 1 ? objet[0] : `Un prisme droit a $${nb[autre]}$ ${autre}.`) + `\n**Combien ${cas === 1 ? 'cet objet' : 'ce prisme'} a-t-il ${mot(what)} au total ?**`,
         answer: String(val),
-        hint1: what === 'faces' ? 'Compte les faces latérales (une par côté de la base), puis ajoute les deux bases.' : what === 'arêtes' ? 'Compte les arêtes de la base du dessus, de la base du dessous, puis les arêtes latérales qui les relient.' : 'Chaque base a autant de sommets que de côtés ; il y a deux bases.',
-        hint2: "**Prisme droit** : deux bases superposables et parallèles (des polygones) reliées par des faces latérales rectangulaires, une par côté de la base.",
-        solution: what === 'faces' ? `$${n}$ faces latérales $+ 2$ bases $= ${val}$ faces.` : what === 'arêtes' ? `$${n}$ arêtes sur chaque base ($2 \\times ${n} = ${2 * n}$) $+ ${n}$ arêtes latérales $= ${val}$ arêtes.` : `$2$ bases de $${n}$ sommets : $2 \\times ${n} = ${val}$ sommets.`,
-        _v: { k: '5G6.elt', n, what }
+        hint1: cas === 2 ? 'Cherche d\'abord combien la base a de côtés.' : what === 'faces' ? 'Compte les faces latérales (une par côté de la base), puis ajoute les deux bases.' : what === 'arêtes' ? 'Compte les arêtes de la base du dessus, de la base du dessous, puis les arêtes latérales qui les relient.' : 'Chaque base a autant de sommets que de côtés ; il y a deux bases.',
+        hint2: cas === 2 ? { faces: `Parmi les $${nb.faces}$ faces, il y a les deux bases. Chaque autre face correspond à un côté de la base.`, 'arêtes': `Partage les $${nb['arêtes']}$ arêtes en trois groupes égaux : une base, l'autre base, les arêtes latérales.`, sommets: `Partage les $${nb.sommets}$ sommets entre les deux bases. Une base a autant de côtés que de sommets.` }[autre] : "**Prisme droit** : deux bases superposables et parallèles (des polygones) reliées par des faces latérales rectangulaires, une par côté de la base.",
+        solution: (cas === 2 ? `${retour[autre]}\n` : '') + (what === 'faces' ? `$${n}$ faces latérales et $2$ bases : $${n} + 2 = ${val}$ faces.` : what === 'arêtes' ? `$${n}$ arêtes sur chaque base et $${n}$ arêtes latérales : $3 \\times ${n} = ${val}$ arêtes.` : `$2$ bases de $${n}$ sommets : $2 \\times ${n} = ${val}$ sommets.`),
+        fautes: (cas === 2 ? [[nb[autre], `C'est le nombre ${mot(autre)}, donné dans l'énoncé. On demande le nombre ${mot(what)}.`], [n, `C'est le nombre de côtés de la base. Il reste à trouver le nombre ${mot(what)} de tout le solide.`], ...Object.keys(nb).filter((w) => w !== what && w !== autre).map((w) => [nb[w], what === 'arêtes' && w === 'sommets' ? 'As-tu compté les arêtes des deux bases, et aussi celles qui les relient ?' : `C'est le nombre ${mot(w)}. On demande le nombre ${mot(what)}.`])] : []).filter(([x]) => x !== val).map(([x, m]) => ({ a: String(x), m })),
+        _v: { k: '5G6.compte' }
       });
     }
     if (fam === 'conv_simple') {
@@ -30002,7 +30794,23 @@
         [`Un prisme droit à base ${PB[0]}`, `deux bases qui sont des ${PB[2]} superposables et parallèles, et ${PB[1]} faces latérales rectangulaires`],
         ['Un cylindre de révolution', 'la forme d\'une boîte de conserve : deux disques de même rayon reliés par une surface courbe'],
         ['Un cône de révolution', 'la forme d\'un cornet de glace fermé par un disque : une seule base en forme de disque et un sommet'],
-        ['Une pyramide', `une base qui est un ${this.randChoice(['carré', 'triangle', 'pentagone', 'hexagone'])} et des faces latérales triangulaires qui se rejoignent en un même point`]
+        ['Une pyramide', `une base qui est un ${this.randChoice(['carré', 'triangle', 'pentagone', 'hexagone'])} et des faces latérales triangulaires qui se rejoignent en un même point`],
+        ['Un prisme droit à base triangulaire', 'cinq faces, six sommets et neuf arêtes'],
+        ['Un prisme droit à base triangulaire', 'un patron formé de trois rectangles et de deux triangles superposables'],
+        ['Un prisme droit à base triangulaire', 'la forme d\'un toit de maison à deux pentes, avec ses deux pignons et son plancher'],
+        ['Un prisme droit à base hexagonale', 'huit faces, douze sommets et dix-huit arêtes'],
+        ['Un pavé droit', 'huit sommets, douze arêtes et six faces qui sont toutes des rectangles'],
+        ['Un pavé droit', 'la forme d\'une brique ou d\'une boîte à chaussures'],
+        ['Un cube', 'un patron formé de six carrés superposables'],
+        ['Un cube', 'douze arêtes, toutes de la même longueur, et des angles droits à chaque sommet'],
+        ['Un cylindre de révolution', 'un patron formé d\'un rectangle et de deux disques superposables'],
+        ['Un cylindre de révolution', 'la forme obtenue en faisant tourner un rectangle autour d\'un de ses côtés'],
+        ['Un cône de révolution', 'la forme obtenue en faisant tourner un triangle rectangle autour d\'un côté de l\'angle droit'],
+        ['Une pyramide', 'un patron formé d\'un carré et de quatre triangles'],
+        ['Une pyramide', 'cinq faces, cinq sommets et huit arêtes'],
+        ['Une pyramide', 'quatre faces, qui sont toutes des triangles'],
+        ['Une boule', 'une surface entièrement courbe, sans arête, sans sommet et sans face plane'],
+        ['Une boule', 'une surface dont tous les points sont à la même distance du centre']
       );
       const k = R(0, S.length - 1), ans = S[k][0];
       const pool = ans.indexOf('prisme') >= 0 ? ['Un pavé droit', 'Une pyramide', 'Un cylindre de révolution', `Un prisme droit à base ${PB[1] === 3 ? 'hexagonale' : 'triangulaire'}`]
@@ -30013,7 +30821,7 @@
       const dis = this.shuffle(pool.filter(x => x !== ans)).slice(0, 3);
       return this._h5_mcq({
         title: 'Reconnaître un solide',
-        statement: `Un solide possède ${S[k][1]}.\n**De quel solide s'agit-il ?**`,
+        statement: `Un solide a ${S[k][1]}.\n**De quel solide s'agit-il ?**`,
         hint1: 'Regarde la forme des bases (polygone ou disque) et le nombre de bases (une ou deux).',
         hint2: "Un **prisme droit** a deux bases polygonales superposables et des faces latérales rectangulaires ; un **cylindre de révolution** a deux bases qui sont des disques ; une **pyramide** ou un **cône** n'a qu'une base et un sommet.",
         solution: `Description : ${S[k][1]}.\n**Conclusion** : c'est ${ans.charAt(0).toLowerCase() + ans.slice(1)}.`,
@@ -30082,16 +30890,20 @@
       });
     }
     if (fam === 'patron_cylindre') {
-      const r = R(3, 12), P = 2 * Math.PI * r;
-      return this._h5_q({
-        title: 'Patron d\'un cylindre',
-        statement: `Dans le patron d'un cylindre de révolution de rayon $${r}$ cm, la surface latérale est un rectangle.\n**Quelle est la longueur de ce rectangle, arrondie au dixième de cm ?**`,
-        answer: this._h5_a(Math.round(P * 10) / 10),
-        hint1: 'En s\'enroulant, la longueur du rectangle fait exactement le tour d\'un disque de base.',
-        hint2: "**Patron d'un cylindre** : deux disques et un rectangle dont la longueur est le **périmètre du disque de base**, $2 \\times \\pi \\times r$, et la largeur la hauteur du cylindre.",
-        solution: `**Étape 1** : longueur $= 2 \\times \\pi \\times ${r} = ${2 * r}\\pi$ cm.\n**Étape 2** : $${2 * r}\\pi \\approx ${N(Math.round(P * 100) / 100)}$.\n**Conclusion** : environ $${N(Math.round(P * 10) / 10)}$ cm.`,
-        _v: { k: '5G6.patc', r }
-      });
+      // Longueur du rectangle : rayon ou diamètre donné, étiquette, bande qui se recouvre
+      const fin = (title, v, statement, hint1, hint2, solution, F) => ({ chapterId: '5G6', tier: t, title, type: 'exact', statement, answer: this._h5_a(v), hint1, hint2, solution, fautes: F.filter(([x], i) => Number.isInteger(Math.round(x * 1e6) / 1e2) && Math.abs(x - v) > 1e-9 && F.findIndex(([y]) => Math.abs(y - x) < 1e-9) === i).map(([x, m]) => ({ a: this._h5_a(x), m })), _v: { k: '5G6.lu', f: 1 } });
+      const f = R(0, 3), arr = (x) => Math.round(x * 10) / 10;
+      let x, L; do { x = f === 0 ? R(5, 24) / 2 : R(10, 30) / 2; L = Math.PI * x * (f === 0 ? 2 : 1); } while (Number.isInteger(arr(L)) || Math.abs(L * 10 % 1 - 0.5) < 0.05 || arr(3.14 * L / Math.PI) !== arr(L)); // vrai arrondi, le même avec 3,14 et avec la touche π
+      const v = arr(L) + (f === 3 ? 1 : 0), D = f ? x : 2 * x;
+      return fin('Patron d\'un cylindre', v, [
+        `Dans le patron d'un cylindre de révolution de rayon $${N(x)}$ cm, la surface latérale est un rectangle. Un de ses côtés fait le tour du disque de base.\n**Quelle est la longueur de ce côté, arrondie au dixième de cm ?**`,
+        `Dans le patron d'un cylindre de révolution de diamètre $${N(x)}$ cm, la surface latérale est un rectangle. Un de ses côtés fait le tour du disque de base.\n**Quelle est la longueur de ce côté, arrondie au dixième de cm ?**`,
+        `Une boîte de conserve est un cylindre de diamètre $${N(x)}$ cm. Son étiquette, un rectangle, en fait exactement le tour.\n**Quelle est la longueur de cette étiquette, arrondie au dixième de cm ?**`,
+        `Un bocal est un cylindre de diamètre $${N(x)}$ cm. On l'entoure d'une bande de papier. Pour la coller, il faut que ses deux bouts se recouvrent sur $1$ cm.\n**Quelle longueur de bande faut-il, arrondie au dixième de cm ?**`][f],
+        'Imagine le rectangle qui s\'enroule autour d\'un disque de base. Quelle longueur du disque retrouve-t-on ?', `La longueur cherchée est liée au périmètre du disque de base. L'énoncé donne-t-il le rayon ou le diamètre ?${f === 3 ? ' Pense aussi au centimètre de papier en plus.' : ''}`,
+        `**Étape 1** : le rectangle fait le tour d'un disque de diamètre $${N(D)}$ cm. Ce tour mesure $\\pi \\times ${N(D)}$ cm.\n**Étape 2** : $\\pi \\times ${N(D)} \\approx ${N(arr(L))}$.\n${f === 3 ? `**Étape 3** : on ajoute $1$ cm pour le collage : $${N(arr(L))} + 1 = ${N(v)}$.\n` : ''}**Conclusion** : environ $${N(v)}$ cm.`,
+        [...(f === 0 ? [[arr(L / 2), 'C\'est la moitié du tour. L\'énoncé donne le rayon : le périmètre du cercle utilise le diamètre.'], [2 * x, 'C\'est le diamètre. Le rectangle fait tout le tour du disque.'], [arr(Math.PI * x * x), 'C\'est l\'aire du disque. On cherche une longueur : celle du tour.']]
+          : [[f === 3 ? arr(L) : NaN, 'C\'est exactement le tour du bocal. Les deux bouts de la bande doivent aussi se recouvrir.'], [arr(2 * L), 'Tu as doublé le diamètre. C\'est le rayon que l\'on double, et l\'énoncé donne le diamètre.'], [f === 3 ? arr(2 * L) + 1 : NaN, 'Tu as doublé le diamètre. C\'est le rayon que l\'on double, et l\'énoncé donne le diamètre.'], [f === 3 ? arr(L) + 2 : NaN, 'Un recouvrement de $1$ cm demande $1$ cm de papier en plus, pas deux.'], [arr(Math.PI * x * x / 4), 'C\'est l\'aire du disque. On cherche une longueur : celle du tour.'], [arr(L / 2), 'C\'est la moitié du tour. L\'énoncé donne le diamètre, et non le rayon.']])]);
     }
     if (fam === 'remplissage') {
       const L = R(4, 10) * 10, l = R(3, 6) * 10, h = R(3, 6) * 10, V = L * l * h / 1000, deb = this.randChoice([2, 4, 5, 6, 8, 10]);
@@ -30567,7 +31379,7 @@
     return {
       // Palier 1 : l'ancien générateur (dé à 6 faces et jeu de 32 cartes figés) est remplacé par de_n et cartes.
       // Palier 3 : uniquement des comptages d'issues en contexte (l'événement contraire n'est pas au programme de 5e).
-      old: [0, 2, 0, 1],
+      old: [0, 2, 0, 0],
       h1: [
         [/dé à/, "Compte le nombre de faces du dé, puis le nombre de faces qui conviennent."],
         [/carte rouge/, "Combien de cartes rouges compte un jeu de 32 cartes ?"],
@@ -30585,8 +31397,8 @@
       f: {
         1: ['echelle', 'nb_issues', 'urne_simple', 'de_n', 'de_n', 'cartes', 'certain_impossible'],
         2: ['mot_lettres', 'urne_couleurs', 'issues_favorables'],
-        3: ['comparer_urnes', 'roue_restant', 'tombola_perdants', 'pari_compare', 'intervalle_entiers'],
-        4: ['urne_ajout', 'proba_inverse', 'deux_conditions']
+        3: ['de_deux_conditions', 'comparer_urnes', 'roue_restant', 'tombola_perdants', 'pari_compare', 'intervalle_entiers'],
+        4: ['urne_ajout', 'proba_inverse', 'deux_conditions', 'de_defi', 'dode_defi']
       }
     };
   },
@@ -30631,44 +31443,89 @@
       }, CAT[k], dist.slice(0, 3));
     }
     if (fam === 'certain_impossible') {
-      // Restitution directe (tâche de palier 1) ou reconnaissance sur un dé : probabilité 0 ou 1
-      const certain = Math.random() < 0.5, mot = certain ? 'certain' : 'impossible', n = this.randChoice([6, 8, 10, 12, 20]);
-      const ev = Math.random() < 0.3 ? null : this.randChoice(certain
-        ? [`obtenir un nombre inférieur ou égal à $${n}$`, 'obtenir un nombre entier', 'obtenir un nombre strictement positif']
-        : [`obtenir $${n + R(1, 5)}$`, 'obtenir $0$', `obtenir un nombre strictement supérieur à $${n}$`]);
-      return this._h5_q({
-        title: ev ? 'Événement certain ou impossible' : `Événement ${mot}`,
-        statement: ev ? `On lance un dé équilibré à $${n}$ faces numérotées de 1 à $${n}$.\n**Quelle est la probabilité d'${ev} ?**` : `**Quelle est la probabilité d'un événement ${mot} ?**`,
-        answer: certain ? '1' : '0',
-        hint1: ev ? 'Écris la liste des faces qui conviennent : toutes, quelques-unes ou aucune ?' : `Un événement ${mot} ${certain ? 'se réalise à chaque fois' : 'ne se réalise jamais'} : quelle est sa place sur l'échelle des probabilités ?`,
-        hint2: "L'**échelle des probabilités** va de $0$ à $1$ : plus un événement a de chances de se réaliser, plus sa probabilité est proche de $1$.",
-        solution: ev
-          ? `**Étape 1** : le dé est équilibré : on suppose que les $${n}$ faces ont la même chance d'apparaître.\n**Étape 2** : ${certain ? `toutes les faces conviennent : $${n}$ issues favorables sur $${n}$` : `aucune face ne convient : $0$ issue favorable sur $${n}$`}.\n**Conclusion** : $P = ${certain ? F(n, n) : F(0, n)} = ${certain ? 1 : 0}$ : l'événement est ${mot}.`
-          : `Un événement ${mot} ${certain ? 'se réalise à chaque fois' : 'ne se réalise jamais'}.\n**Conclusion** : sa probabilité est égale à $${certain ? 1 : 0}$.`,
-        _v: { k: '5D2.cert', n, mot, ev }
-      });
+      // Probabilité d'un événement certain, impossible, ou ni l'un ni l'autre ; ou ce qu'il faut changer pour qu'il le devienne
+      const f = this.randChoice([0, 0, 0, 1, 1, 2, 2]), certain = f === 1, mot = certain ? 'certain' : 'impossible', ECH = "L'**échelle des probabilités** va de $0$ (impossible) à $1$ (certain) : plus un événement a de chances de se réaliser, plus sa probabilité est proche de $1$.";
+      const fin = (o, rep, L) => this._h5_q(Object.assign(o, { answer: rep, fautes: L.filter(([x], i) => x !== rep && L.findIndex(([y]) => y === x) === i).map(([a, m]) => ({ a, m })), _v: { k: '5D2.cert', f: 1 } }));
+      const c = this.randChoice([0, 0, 1, 1, 2, 2]), n = this.randChoice([6, 8, 10, 12, 20]), a = c ? R(11, 40) : 1, b = a + n - 1, objet = c ? 'tickets' : 'faces';
+      const lieu = c ? `Une boîte contient $${n}$ tickets identiques, numérotés de $${a}$ à $${b}$. On tire un ticket au hasard et on lit son numéro.` : `On lance un dé équilibré à $${n}$ faces numérotées de $1$ à $${n}$.`;
+      const r = R(2, 9), bl = this.randInt(2, 9, [r]), ve = this.randInt(2, 9, [r, bl]), S = (x, s) => `$${x}$ boules ${s}`;
+      if (f === 0) {
+        const k = this.randChoice([0, 1, 2, 2]), sac = c === 2, T = sac ? r + bl : n;
+        const [ev, fav] = this.randChoice(sac
+          ? [[['de tirer une boule verte', 0], ['de tirer une boule qui n\'est ni rouge ni bleue', 0]], [['de tirer une boule rouge ou bleue', T], ['de tirer une boule qui n\'est pas verte', T]], [['de tirer une boule rouge', r], ['de tirer une boule qui n\'est pas rouge', bl]]][k]
+          : [[[`d'obtenir $${b + R(1, 4)}$`, 0], [`d'obtenir un nombre strictement supérieur à $${b}$`, 0], [`d'obtenir un nombre strictement inférieur à $${a}$`, 0]],
+            [[`d'obtenir un nombre inférieur ou égal à $${b}$`, n], [`d'obtenir un nombre strictement supérieur à $${a - 1}$`, n], [`d'obtenir un nombre supérieur ou égal à $${a}$`, n]],
+            [[`d'obtenir un nombre strictement supérieur à $${b - 1}$`, 1], [`d'obtenir un nombre inférieur ou égal à $${a}$`, 1], [`d'obtenir un nombre strictement inférieur à $${b}$`, n - 1], [`d'obtenir un nombre strictement supérieur à $${a}$`, n - 1]]][k]);
+        const Fr = (x) => this.fracAnswer(x, T), rep = k === 0 ? '0' : k === 1 ? '1' : Fr(fav);
+        return fin({
+          title: 'Événement certain ou impossible',
+          statement: `${sac ? `Un sac contient ${S(r, 'rouges')} et ${S(bl, 'bleues')}, indiscernables au toucher. On tire une boule au hasard.` : lieu}\n**Quelle est la probabilité ${ev} ?** *(Donner un nombre entier ou une fraction.)*`,
+          hint1: 'Écris la liste des issues qui conviennent : toutes, quelques-unes ou aucune ?', hint2: ECH,
+          solution: `**Étape 1** : on suppose que les $${T}$ ${sac ? 'boules' : objet} ont ${c === 1 ? 'tous' : 'toutes'} la même chance de sortir.\n**Étape 2** : ${k === 0 ? 'aucune issue ne convient' : k === 1 ? 'toutes les issues conviennent' : `$${fav}$ ${fav > 1 ? 'issues conviennent' : 'issue convient'} sur $${T}$`}.\n**Conclusion** : ${k === 2 ? `$P = ${F(fav, T)}${this.gcd(fav, T) > 1 ? ` = ${FT(fav, T)}` : ''}$. L'événement n'est ni certain ni impossible` : `$P = ${rep}$. L'événement est ${k ? 'certain' : 'impossible'}`}.`
+        }, rep, [
+          ['0', '$0$, c\'est pour un événement qui ne se réalise **jamais**. Est-ce le cas ici ?'], ['1', '$1$, c\'est pour un événement qui se réalise **toujours**. Est-ce le cas ici ?'],
+          ...(k === 2 ? [[Fr(T - fav), 'C\'est la probabilité de tout ce qui **ne convient pas**. Relis bien l\'événement demandé.']] : []),
+          [Fr(1), 'C\'est la probabilité d\'une seule issue. Combien d\'issues conviennent ?'], [String(T), `C'est le nombre total ${sac ? 'de boules' : `de ${objet}`}. Une probabilité est toujours comprise entre $0$ et $1$.`],
+          ['1/2', '$\\dfrac{1}{2}$, c\'est une chance sur deux. Écris la liste des issues qui conviennent.']
+        ]);
+      }
+      if (c === 2) {
+        // Boules à enlever : tout ce qui empêche l'événement d'être certain, ou impossible
+        if (bl + ve === r || r + bl === ve) return this._h5_gen5D2(t, fam);
+        const non = !certain && Math.random() < 0.5, rep = certain ? bl + ve : r + bl;
+        return fin({
+          title: `Événement ${mot}`,
+          statement: `Un sac contient ${S(r, 'rouges')}, ${S(bl, 'bleues')} et ${S(ve, 'vertes')}. On enlève des boules, puis on en tire une au hasard parmi celles qui restent. On veut que l'événement « ${certain ? 'tirer une boule rouge' : non ? 'tirer une boule qui n\'est pas verte' : 'tirer une boule rouge ou bleue'} » soit **${mot}**.\n**Combien de boules faut-il enlever, au minimum ?**`,
+          hint1: certain ? 'Un événement certain se réalise à chaque fois. Quelles boules pourraient l\'empêcher de se réaliser ?' : 'Un événement impossible ne se réalise jamais. Quelles boules peuvent encore le réaliser ?',
+          hint2: `Imagine le sac une fois les boules enlevées : il ne doit plus contenir que des boules ${certain ? 'qui réalisent' : 'qui ne réalisent pas'} l'événement.`,
+          solution: `L'événement est ${mot} si ${certain ? 'toutes les boules du sac sont rouges' : 'le sac ne contient plus aucune boule rouge ni aucune boule bleue'}. Il faut donc enlever les $${certain ? bl : r}$ boules ${certain ? 'bleues' : 'rouges'} et les $${certain ? ve : bl}$ boules ${certain ? 'vertes' : 'bleues'}.\n**Conclusion** : $${certain ? `${bl} + ${ve}` : `${r} + ${bl}`} = ${rep}$ boules.`
+        }, String(rep), [
+          [String(certain ? r : ve), 'Ce sont des boules que l\'on peut garder dans le sac. Lesquelles gênent ?'],
+          [String(r + bl + ve), 'Si l\'on enlève toutes les boules, on ne peut plus rien tirer. Lesquelles peut-on garder ?'],
+          ...(certain ? [bl, ve] : [r, bl]).map((x) => [String(x), `Tu as enlevé une seule couleur. Avec les boules qui restent, l'événement est-il vraiment ${mot} ?`])
+        ]);
+      }
+      // Seuil k à trouver
+      const haut = !c || Math.random() < 0.5, large = Math.random() < 0.5, bout = haut ? b : a, pas = haut ? 1 : -1, k = large ? bout : bout + pas, court = k - pas;
+      const dit = `${large === certain ? '' : 'strictement '}${haut === certain ? 'inférieur' : 'supérieur'}${large === certain ? ' ou égal' : ''}`;
+      return fin({
+        title: `Événement ${mot}`,
+        statement: `${lieu}\nL'événement « obtenir un nombre ${dit} à $k$ » est **${mot}**.\n**Quel est le plus ${haut ? 'petit' : 'grand'} nombre entier $k$ possible ?**`,
+        hint1: `${certain ? 'Tous les numéros doivent réaliser l\'événement' : 'Aucun numéro ne doit réaliser l\'événement'}. Quel est le numéro qui risque le plus de poser problème ?`,
+        hint2: `Essaie plusieurs valeurs de $k$ proches du plus ${haut ? 'grand' : 'petit'} numéro. Pour chacune, regarde si ce numéro réalise l'événement.`,
+        solution: `Les numéros vont de $${a}$ à $${b}$. ${certain ? `Tous doivent être ${large ? dit.replace('r ou égal', 'rs ou égaux') : `${dit}s`} à $k$, même $${bout}$` : `Aucun ne doit être ${dit} à $k$, pas même $${bout}$`}.\n• Avec $k = ${court}$, le numéro $${bout}$ ${certain ? 'ne convient pas' : 'convient'} : l'événement n'est pas ${mot}.\n• Avec $k = ${k}$, ${certain ? 'tous les numéros conviennent' : 'aucun numéro ne convient'} : l'événement est ${mot}.\n**Conclusion** : $k = ${k}$.`
+      }, String(k), [
+        [String(court), `Avec cette valeur, il y a un numéro qui ${certain ? 'ne réalise pas' : 'réalise encore'} l'événement. Lequel ? Relis « ${dit} ».`],
+        [String(haut ? a : b), 'Avec cette valeur, regarde les autres numéros un par un. Que devient l\'événement ?'],
+        [String(k + pas), `L'événement est bien ${mot}, mais on demande le plus ${haut ? 'petit' : 'grand'} nombre entier possible.`],
+        ...(n !== b ? [[String(n), 'C\'est le nombre de tickets. On demande un nombre à comparer aux numéros écrits dessus.']] : [])
+      ]);
     }
     if (fam === 'de_n') {
       // Dé à n faces et événement tirés au hasard ; distracteurs = erreurs typiques
-      const n = this.randChoice([4, 6, 8, 10, 12, 20]), ty = this.randChoice(['face', 'pair', 'multiple', 'sup_eg', 'sup', 'inf_eg']);
+      const n = this.randChoice([4, 6, 8, 10, 12, 20]), ty = this.randChoice(['face', this.randChoice(['pair', 'impair']), 'multiple', 'sup_eg', 'sup', 'inf_eg', 'inf', 'diff', 'ou']);
       const FR = (a, b) => { const [p, q] = this.simplifyFraction(a, b); return q === 1 ? String(p) : `${p}/${q}`; };
       let txt, test, near = null, m = 0, s = 0;
       if (ty === 'face') { s = R(1, n); txt = `obtenir la face $${s}$`; test = x => x === s; }
       else if (ty === 'pair') { txt = 'obtenir un nombre pair'; test = x => x % 2 === 0; }
       else if (ty === 'multiple') { m = this.randChoice([3, 4, 5].filter(d => d < n)); txt = `obtenir un multiple de $${m}$`; test = x => x % m === 0; }
-      else if (ty === 'sup_eg') { s = R(2, n - 1); txt = `obtenir un nombre supérieur ou égal à $${s}$`; test = x => x >= s; near = FR(n - s, n); }
-      else if (ty === 'sup') { s = R(2, n - 2); txt = `obtenir un nombre strictement supérieur à $${s}$`; test = x => x > s; near = FR(n - s + 1, n); }
-      else { s = R(2, n - 1); txt = `obtenir un nombre inférieur ou égal à $${s}$`; test = x => x <= s; near = FR(s - 1, n); }
+      else if (ty === 'impair') { txt = 'obtenir un nombre impair'; test = x => x % 2 === 1; }
+      else if (ty === 'diff') { s = R(1, n); txt = `obtenir un nombre différent de $${s}$`; test = x => x !== s; }
+      else if (ty === 'ou') { s = R(1, n - 1); m = R(s + 1, n); txt = `obtenir $${s}$ ou $${m}$`; test = x => x === s || x === m; }
+      else if (ty === 'inf') { s = R(2, n); txt = `obtenir un nombre strictement inférieur à $${s}$`; test = x => x < s; near = FR(s, n); }
+      else if (ty === 'sup_eg') { s = R(2, n); txt = `obtenir un nombre supérieur ou égal à $${s}$`; test = x => x >= s; near = FR(n - s, n); }
+      else if (ty === 'sup') { s = R(1, n - 1); txt = `obtenir un nombre strictement supérieur à $${s}$`; test = x => x > s; near = FR(n - s + 1, n); }
+      else { s = R(1, n - 1); txt = `obtenir un nombre inférieur ou égal à $${s}$`; test = x => x <= s; near = FR(s - 1, n); }
       const L = []; for (let x = 1; x <= n; x++) if (test(x)) L.push(x);
       const fav = L.length, good = FR(fav, n);
       // favorables / défavorables, borne mal comptée, issues non favorables, une seule issue
-      const dist = [fav < n ? FR(fav, n - fav) : null, near, FR(n - fav, n), fav > 1 ? FR(1, n) : FR(1, n - 1), FR(fav + 1, n)].filter(d => d && d !== good && this._h5_pval(d) > 0 && this._h5_pval(d) < 1);
+      const dist = [fav < n ? FR(fav, n - fav) : null, near, FR(n - fav, n), fav > 1 ? FR(1, n) : FR(1, n - 1), FR(fav + 1, n), FR(fav - 1, n), FR(fav - 2, n), FR(1, n - 1)].filter(d => d && d !== good && this._h5_pval(d) > 0 && this._h5_pval(d) < 1);
       return this._h5_mcq({
         title: `Lancer d'un dé à ${n} faces`,
         statement: `On lance un dé équilibré à $${n}$ faces numérotées de 1 à $${n}$.\n**Quelle est la probabilité d'${txt} ?**`,
         hint1: 'Écris la liste des faces qui conviennent, puis compte-les ; le dénominateur est le nombre total de faces.',
         hint2: EQ,
-        solution: `**Étape 1** : le dé est équilibré : on suppose que les $${n}$ faces ont la même chance d'apparaître.\n**Étape 2** : issues favorables : $${L.join(' ; ')}$, soit $${fav}$ issue${fav > 1 ? 's' : ''}${ty === 'sup_eg' || ty === 'inf_eg' ? ` (la valeur $${s}$ est comprise)` : ty === 'sup' ? ` (la valeur $${s}$ est exclue)` : ''}.\n**Étape 3** : $P = ${F(fav, n)}${this.gcd(fav, n) > 1 ? ` = ${FT(fav, n)}` : ''}$.`,
+        solution: `**Étape 1** : le dé est équilibré : on suppose que les $${n}$ faces ont la même chance d'apparaître.\n**Étape 2** : issues favorables : $${L.join(' ; ')}$, soit $${fav}$ issue${fav > 1 ? 's' : ''}${ty === 'sup_eg' || ty === 'inf_eg' ? ` (la valeur $${s}$ est comprise)` : ty === 'sup' || ty === 'inf' ? ` (la valeur $${s}$ est exclue)` : ''}.\n**Étape 3** : $P = ${F(fav, n)}${this.gcd(fav, n) > 1 ? ` = ${FT(fav, n)}` : ''}$.`,
         _v: { k: '5D2.de', n, ty, s, m }
       }, good, dist);
     }
@@ -30697,16 +31554,18 @@
       }, good, dist);
     }
     if (fam === 'nb_issues') {
-      const v = R(0, 2), n = v ? R(4, 20) : this.randChoice([4, 6, 8, 10, 12, 20]), w = 'MATHEMATIQUES|CHOCOLAT|BIBLIOTHEQUE|ORDINATEUR'.split('|')[R(0, 3)];
-      const C = [[`On lance un dé équilibré à $${n}$ faces numérotées de 1 à $${n}$.`, n, `les entiers de 1 à $${n}$`], [`Une roue est partagée en $${n}$ secteurs identiques numérotés.`, n, `les $${n}$ secteurs`], [`On tire au hasard une lettre parmi les lettres (avec répétitions) du mot **${w}**, écrites chacune sur un carton.`, w.length, `les $${w.length}$ cartons`]][v];
+      // Dé, roue, cartons d'un mot, tickets numérotés de a à b, calendrier ou alphabet
+      const v = this.randChoice([0, 1, 2, 2, 3, 3, 4]), a = R(5, 30), m = R(6, 25), b = a + m - 1, n = v ? R(4, 20) : this.randChoice([4, 6, 8, 10, 12, 20]), w = 'MATHEMATIQUES|CHOCOLAT|BIBLIOTHEQUE|ORDINATEUR|CARAVANE|TOBOGGAN|KANGOUROU|PASTEQUE|TROTTINETTE|ARAIGNEE|PAMPLEMOUSSE|MAMMOUTH|SAUTERELLE|CACAHUETE'.split('|')[R(0, 13)];
+      const [quoi, nb, ce] = this.randChoice([['un jour de la semaine', 7, 'les sept jours, de lundi à dimanche'], ['un mois de l\'année', 12, 'les douze mois, de janvier à décembre'], ['une lettre de l\'alphabet', 26, 'les $26$ lettres, de A à Z'], ['un jour du mois de novembre', 30, 'les $30$ jours du mois'], ['un jour du mois de mars', 31, 'les $31$ jours du mois'], ['une voyelle de l\'alphabet', 6, 'A, E, I, O, U et Y'], ['un chiffre', 10, 'les chiffres de $0$ à $9$']]);
+      const C = [[`On lance un dé équilibré à $${n}$ faces numérotées de 1 à $${n}$.`, n, `les entiers de 1 à $${n}$`], [`Une roue est partagée en $${n}$ secteurs identiques numérotés. On la fait tourner et on lit le numéro obtenu.`, n, `les $${n}$ secteurs`], [`On tire au hasard une lettre parmi les lettres (avec répétitions) du mot **${w}**, écrites chacune sur un carton.`, w.length, `les $${w.length}$ cartons`], [`Une boîte contient un ticket pour chaque nombre entier de $${a}$ à $${b}$. On tire un ticket au hasard.`, m, `les tickets de $${a}$ à $${b}$, le premier et le dernier compris. Leur nombre est $${b} - ${a} + 1 = ${m}$`], [`On choisit au hasard ${quoi}.`, nb, ce]][v];
       return this._h5_q({
         title: 'Compter les issues d\'une expérience',
         statement: `${C[0]}\n**Combien y a-t-il d'issues possibles ?**`,
         answer: String(C[1]),
-        hint1: v === 2 ? 'Chaque carton est une issue : compte toutes les lettres du mot, même celles qui se répètent.' : 'Chaque résultat possible de l\'expérience est une issue : compte-les.',
+        hint1: v === 2 ? 'Chaque carton est une issue : compte toutes les lettres du mot, même celles qui se répètent.' : v === 3 ? 'Chaque ticket est une issue. Combien y en aurait-il s\'ils étaient numérotés à partir de $1$ ? Lesquels manquent ici ?' : 'Chaque résultat possible de l\'expérience est une issue : compte-les.',
         hint2: "**Issue** : résultat possible d'une expérience aléatoire. Un **événement** est un ensemble d'issues.",
         solution: `Les issues possibles sont ${C[2]}.\n**Conclusion** : il y a $${C[1]}$ issues.`,
-        _v: { k: '5D2.iss', v, n, w }
+        _v: { k: '5D2.iss' }
       });
     }
     if (fam === 'urne_simple' || fam === 'urne_couleurs') {
@@ -30722,16 +31581,17 @@
       });
     }
     if (fam === 'mot_lettres') {
-      const w = this.randChoice(['MATHEMATIQUES', 'PROBABILITE', 'COLLEGE', 'GEOMETRIE', 'FRACTION', 'TRIANGLE', 'PARALLELE', 'CROCODILE', 'PARAPLUIE', 'AQUARIUM', 'ORDINATEUR', 'RECTANGLE', 'TROTTINETTE', 'BIBLIOTHEQUE', 'DINOSAURE', 'EQUATION', 'PAPILLON', 'GUITARE']);
-      const voy = [...w].filter(c => 'AEIOUY'.includes(c)).length;
+      const w = this.randChoice(['MATHEMATIQUES', 'PROBABILITE', 'COLLEGE', 'GEOMETRIE', 'FRACTION', 'TRIANGLE', 'PARALLELE', 'CROCODILE', 'PARAPLUIE', 'AQUARIUM', 'ORDINATEUR', 'RECTANGLE', 'TROTTINETTE', 'BIBLIOTHEQUE', 'DINOSAURE', 'EQUATION', 'PAPILLON', 'GUITARE', 'CARAVANE', 'ASTRONAUTE', 'MEDITERRANEE', 'KANGOUROU', 'TELESCOPE', 'BANANE', 'ANNIVERSAIRE', 'TOBOGGAN', 'LIBELLULE', 'POMME', 'CHOCOLAT', 'ACCORDEON']);
+      const nbL = (l) => [...w].filter((c) => c === l).length, X = [...new Set(w)].filter((l) => nbL(l) > 1), g = X.length ? this.randChoice([0, 0, 1, 2, 2]) : R(0, 1), lettre = g === 2 ? this.randChoice(X) : '', dit = ['une voyelle', 'une consonne', `la lettre ${lettre}`][g];
+      const L = [...w].filter((c) => (g === 2 ? c === lettre : 'AEIOUY'.includes(c) === (g === 0))), k = L.length;
       return this._h5_q({
         title: 'Probabilité : lettres d\'un mot',
-        statement: `Chaque lettre du mot **${w}** est écrite sur un carton. On tire un carton au hasard.\n**Quelle est la probabilité d'obtenir une voyelle ?** (fraction, sous la forme $a/b$)`,
-        answer: this.fracAnswer(voy, w.length),
-        hint1: 'Compte le nombre total de cartons (toutes les lettres, même répétées), puis le nombre de voyelles (A, E, I, O, U, Y).',
+        statement: `Chaque lettre du mot **${w}** est écrite sur un carton. On tire un carton au hasard.\n**Quelle est la probabilité d'obtenir ${dit} ?** (fraction, sous la forme $a/b$)`,
+        answer: this.fracAnswer(k, w.length),
+        hint1: `Compte le nombre total de cartons (toutes les lettres, même répétées), puis ${g === 2 ? `le nombre de cartons qui portent ${dit}` : `le nombre de ${dit.slice(4)}s`} (${g === 2 ? 'écris le mot et entoure-les' : 'les voyelles sont A, E, I, O, U, Y'}).`,
         hint2: EQ,
-        solution: `**Étape 1** : le mot compte $${w.length}$ lettres, donc $${w.length}$ issues, que l'on suppose équiprobables.\n**Étape 2** : voyelles : ${[...w].filter(c => 'AEIOUY'.includes(c)).join(', ')}, soit $${voy}$ issues favorables.\n**Étape 3** : $P = ${F(voy, w.length)}${this.gcd(voy, w.length) > 1 ? ` = ${FT(voy, w.length)}` : ''}$.`,
-        _v: { k: '5D2.mot', w }
+        solution: `**Étape 1** : le mot compte $${w.length}$ lettres, donc $${w.length}$ issues, que l'on suppose équiprobables.\n**Étape 2** : ${g === 2 ? `${dit} est écrite sur $${k}$ cartons` : `${dit.slice(4)}s : ${L.join(', ')}, soit $${k}$ ${k > 1 ? 'issues favorables' : 'issue favorable'}`}.\n**Étape 3** : $P = ${F(k, w.length)}${this.gcd(k, w.length) > 1 ? ` = ${FT(k, w.length)}` : ''}$.`,
+        _v: { k: '5D2.mot' }
       });
     }
     if (fam === 'issues_favorables') {
@@ -30843,18 +31703,89 @@
         _v: { k: '5D2.inv', fav, na, nd }
       });
     }
+    if (fam === 'de_deux_conditions') return Object.assign(this._h5_old5D2(4), { title: 'Lancer un dé : deux conditions' });
+    if (fam === 'de_defi' || fam === 'dode_defi') {
+      const douze = fam === 'dode_defi', n = douze ? 12 : this.randChoice([8, 10, 12]), X = Array.from({ length: n }, (_, i) => i + 1), liste = L => L.map(x => `$${x}$`).join(', ');
+      let texte, question, test, naifs = [], ici, calcul, forme = '\n*(Donner le résultat sous forme d\'une fraction)*', reponse = null;
+      if (!douze) {
+        const v = this.randChoice(n === 8 ? [1, 1, 1, 2, 3, 3, 4, 4, 4] : [1, 2, 3, 4]), ev = this.randChoice(['pair', 'impair', 'sup', 'sup']), a = v === 1 && ev !== 'sup' ? this.randChoice([3, 5]) : R(v === 1 ? 2 : 3, 5);
+        if (v === 1) {
+          // Faces renumérotées
+          const Y = X.map(x => (x % a ? x : 2 * x)), k = R(n / 2 - 1, n - 2), dit = y => (ev === 'sup' ? y > k : y % 2 === (ev === 'pair' ? 0 : 1));
+          texte = `On lance un dé équilibré à $${n}$ faces numérotées de $1$ à $${n}$. Avant le lancer, on a remplacé chaque multiple de $${a}$ par son double.`;
+          question = `Quelle est la probabilité d'obtenir un nombre ${ev === 'sup' ? `strictement supérieur à $${k}$` : ev} ?`;
+          test = x => dit(Y[x - 1]); naifs = [dit];
+          ici = 'Écris la liste des nombres qui figurent vraiment sur les faces, après le remplacement. Un même nombre peut y figurer deux fois.';
+          calcul = `**Étape 1** : après le remplacement, les faces portent les nombres ${liste(Y)}.\n**Étape 2** : les faces qui conviennent portent ${liste(Y.filter((y, i) => test(i + 1)))}.`;
+        } else if (v === 2) {
+          // Faces peintes en deux temps
+          const c = x => (x % a === 0 ? 'rouge' : x % 2 ? 'bleue' : 'blanche'), voulue = this.randChoice(['bleue', 'blanche']);
+          texte = `On lance un dé équilibré à $${n}$ faces blanches, numérotées de $1$ à $${n}$. Avant le lancer, on a peint en rouge les faces qui portent un multiple de $${a}$. Ensuite, parmi les faces encore blanches, on a peint en bleu celles qui portent un nombre impair.`;
+          question = `Quelle est la probabilité d'obtenir une face ${voulue} ?`; test = x => c(x) === voulue; naifs = [x => x % 2 === (voulue === 'bleue' ? 1 : 0), x => c(x) === 'rouge'];
+          ici = 'Suis les deux étapes dans l\'ordre : écris tous les numéros, puis note la couleur de chaque face.';
+          calcul = `**Étape 1** : ${X.filter(x => c(x) === 'rouge').length > 1 ? 'les faces rouges sont' : 'la seule face rouge est'} ${liste(X.filter(x => c(x) === 'rouge'))} ; les faces bleues sont ${liste(X.filter(x => c(x) === 'bleue'))} ; les autres restent blanches.\n**Étape 2** : les faces ${voulue}s sont ${liste(X.filter(test))}.`;
+        } else if (v === 4) {
+          // Deux listes de multiples
+          const [k, m] = this.randChoice([[2, 3], [3, 4], [4, 5], [4, 7], [5, 6], [5, 7], [6, 8], [2, 7]].slice(n === 8 ? 1 : 0)), ni = Math.random() < 0.5; // avec 2 et 3, un dé à 8 faces donne toujours 3/8
+          texte = `On lance un dé équilibré à $${n}$ faces numérotées de $1$ à $${n}$.`;
+          question = ni ? `Quelle est la probabilité d'obtenir un nombre qui n'est ni un multiple de $${k}$ ni un multiple de $${m}$ ?` : `Quelle est la probabilité d'obtenir un multiple de $${k}$ ou un multiple de $${m}$, mais un seul des deux à la fois ?`;
+          test = x => (ni ? x % k !== 0 && x % m !== 0 : (x % k === 0) !== (x % m === 0)); naifs = [k, m].map(d => x => (x % d === 0) !== ni);
+          ici = ni ? 'Écris les numéros de toutes les faces, puis barre ceux qui sont dans l\'une des deux tables.' : 'Écris les deux listes de multiples. Que faut-il faire d\'un numéro présent dans les deux listes ?';
+          calcul = `**Étape 1** : ${[k, m].map(d => `multiples de $${d}$ : ${liste(X.filter(x => x % d === 0))}`).join(' ; ')}.\n**Étape 2** : ${X.filter(test).length > 1 ? 'les faces qui conviennent sont' : 'la seule face qui convient est'} ${liste(X.filter(test))}.`;
+        } else {
+          // Seuil inconnu
+          const inf = Math.random() < 0.5, h = inf ? R(3, n) : this.randChoice(X.slice(0, n - 2).filter(x => x !== n / 2)), f = inf ? h - 1 : n - h, mot = inf ? 'inférieur' : 'supérieur', [p, d] = this.simplifyFraction(f, n);
+          texte = `On lance un dé équilibré à $${n}$ faces numérotées de $1$ à $${n}$. Un numéro caché est écrit sur une carte. La probabilité d'obtenir un nombre strictement ${mot} au numéro caché est $${F(p, d)}$.`;
+          question = 'Quel est le numéro caché ?'; forme = ''; reponse = String(h);
+          ici = `Écris d'abord cette probabilité avec le dénominateur $${n}$ : combien de faces conviennent ?`;
+          calcul = `**Étape 1** : ${d === n ? `la probabilité est $${F(f, n)}$` : `$${F(p, d)} = ${F(f, n)}$`}, donc $${f}$ faces conviennent.\n**Étape 2** : les $${f}$ ${inf ? 'plus petits' : 'plus grands'} numéros sont ${liste(inf ? X.slice(0, f) : X.slice(n - f))}.\n**Conclusion** : le numéro caché est $${h}$. ${inf ? 'Il est juste au-dessus' : 'Il est juste en dessous'}, et il ne compte pas, car « strictement ${mot} » l'exclut.`;
+        }
+      } else {
+        const v = this.randChoice([1, 2, 3, 5, 5]);
+        texte = 'On lance un dé équilibré à $12$ faces numérotées de $1$ à $12$.';
+        if (v < 5) {
+          let k, m, y;
+          if (v < 3) { [k, m] = this.randChoice([[2, 6], [4, 6], [3, 6], [2, 4], [6, 9], [2, 10], [4, 10], [6, 10], [6, 4], [10, 15], [2, 8], [6, 8], [3, 12], [4, 12], [9, 12], [8, 12]]); y = x => x * k; }
+          else { [m, k] = this.randChoice([[5, 3], [5, 4], [5, 8], [5, 9], [5, 3], [5, 8], [7, 2], [7, 4], [7, 5], [7, 9], [8, 4], [8, 5], [8, 7], [9, 6], [9, 8], [10, 8], [10, 9]]); y = x => x + k; }
+          texte += v < 3 ? ` On multiplie le nombre obtenu par $${k}$.` : ` On ajoute $${k}$ au nombre obtenu.`;
+          question = `Quelle est la probabilité que le résultat soit un multiple de $${m}$ ?`; test = x => y(x) % m === 0; naifs = [x => x % m === 0];
+          ici = `Ce n'est pas le nombre obtenu qui doit être un multiple de $${m}$, mais le résultat du calcul. Fais ce calcul pour chaque face.`;
+          calcul = `**Étape 1** : pour les faces de $1$ à $12$, le calcul donne ${liste(X.map(y))}.\n**Étape 2** : le résultat est un multiple de $${m}$ pour ${X.filter(test).length > 1 ? 'les faces' : 'la face'} ${liste(X.filter(test))}.`;
+        } else {
+          const [a, b] = this.randChoice([[2, 3], [2, 5], [3, 4], [3, 5], [4, 5], [4, 6], [2, 7], [3, 7], [3, 8], [5, 6], [2, 9], [4, 9]]), ni = Math.random() < 0.5;
+          question = ni ? `Quelle est la probabilité d'obtenir un nombre qui n'est ni un multiple de $${a}$ ni un multiple de $${b}$ ?` : `Quelle est la probabilité d'obtenir un multiple de $${a}$ ou un multiple de $${b}$, mais un seul des deux à la fois ?`;
+          test = x => (ni ? x % a !== 0 && x % b !== 0 : (x % a === 0) !== (x % b === 0)); naifs = [a, b].map(d => x => (x % d === 0) !== ni);
+          ici = ni ? 'Écris les numéros de toutes les faces, puis barre ceux qui sont dans l\'une des deux tables.' : 'Écris les deux listes de multiples. Que faut-il faire d\'un numéro présent dans les deux listes ?';
+          calcul = `**Étape 1** : les multiples de $${a}$ sont ${liste(X.filter(x => x % a === 0))} ; les multiples de $${b}$ sont ${liste(X.filter(x => x % b === 0))}.\n**Étape 2** : les faces qui conviennent sont ${liste(X.filter(test))}.`;
+        }
+      }
+      const f = reponse ? 0 : X.filter(test).length;
+      // Une méthode fausse (dé d'origine, une seule liste) ne doit pas tomber juste
+      if (!reponse && (f === 0 || f === n || naifs.some(g => X.filter(g).length === f))) return this._h5_gen5D2(t, fam);
+      return this._h5_q({
+        title: douze ? 'Défi : Multiple sur un dodécaèdre (5ème)' : `Défi : Dé à ${n} faces (5ème)`,
+        statement: `${texte}\n**${question}**${forme}`,
+        answer: reponse || this.fracAnswer(f, n),
+        hint1: ici,
+        hint2: reponse ? 'Range les numéros dans l\'ordre et entoure ceux qui conviennent. Où s\'arrête la partie entourée ?' : 'Compte les faces qui conviennent, une par une, puis compare ce nombre au nombre total de faces du dé.',
+        solution: `On suppose que toutes les faces ont la même chance d'apparaître.\n${calcul}${reponse ? '' : `\n**Conclusion** : $${f}$ ${f > 1 ? 'faces conviennent' : 'face convient'} sur $${n}$, donc $P = ${F(f, n)}${this.gcd(f, n) > 1 ? ` = ${FT(f, n)}` : ''}$.`}`,
+        _v: { k: '5D2.defi' }
+      });
+    }
     // deux_conditions
-    const n = this.randChoice([20, 24, 30, 36, 40]), k1 = this.randChoice([2, 3]), k2 = k1 === 2 ? 5 : this.randChoice([5, 4]), ou = Math.random() < 0.5;
+    const ou = Math.random() < 0.5, [une, objs, e] = this.randChoice([['une carte', 'cartes', 'e'], ['un jeton', 'jetons', ''], ['un ticket', 'tickets', ''], ['une boule', 'boules', 'e']]);
+    const n = this.randChoice([20, 24, 25, 28, 30, 32, 36, 40, 42, 45, 48, 50]), [k1, k2] = this.randChoice([[2, 3], [2, 5], [3, 4], [3, 5], [2, 7], [4, 5], [4, 6], [5, 6], [6, 9], [6, 8], [3, 7], [4, 10], [4, 7], [6, 10]]);
     const fav = []; for (let i = 1; i <= n; i++) if (ou ? (i % k1 === 0 || i % k2 === 0) : (i % k1 === 0 && i % k2 === 0)) fav.push(i);
+    if (!fav.length || fav.length > 24) return this._h5_gen5D2(t, fam);
     return this._h5_q({
       title: ou ? 'Défi : événement « ou »' : 'Défi : événement « et »',
-      statement: `On tire au hasard une carte parmi $${n}$ cartes numérotées de 1 à $${n}$.\n**Quelle est la probabilité que le numéro soit un multiple de $${k1}$ ${ou ? '**ou**' : '**et**'} un multiple de $${k2}$ ?** (fraction, sous la forme $a/b$)`,
+      statement: `On tire au hasard ${une} parmi $${n}$ ${objs} numéroté${e}s de 1 à $${n}$.\n**Quelle est la probabilité que le numéro soit un multiple de $${k1}$ ${ou ? '**ou**' : '**et**'} un multiple de $${k2}$ ?** (fraction, sous la forme $a/b$)`,
       answer: this.fracAnswer(fav.length, n),
       hint1: ou ? `Liste les multiples de $${k1}$, puis ajoute les multiples de $${k2}$ qui ne sont pas déjà dans la liste.` : `Liste les multiples de $${k1}$ et garde ceux qui sont aussi multiples de $${k2}$.`,
       hint2: ou
-        ? `Ici, il y a $${Math.floor(n / k1)}$ multiples de $${k1}$ entre $1$ et $${n}$ ; ajoute les multiples de $${k2}$ qui ne sont pas multiples de $${k1}$ (« ou » : on ne compte pas deux fois une même carte), puis divise par $${n}$.`
+        ? `Ici, il y a $${Math.floor(n / k1)}$ multiples de $${k1}$ entre $1$ et $${n}$ ; ajoute les multiples de $${k2}$ qui ne sont pas multiples de $${k1}$ (« ou » : on ne compte pas deux fois un même numéro), puis divise par $${n}$.`
         : `Ici, les multiples de $${k1}$ sont $${k1}$, $${2 * k1}$, $${3 * k1}$, … ; garde seulement ceux qui sont aussi multiples de $${k2}$ (« et » : les deux conditions à la fois), puis divise leur nombre par $${n}$.`,
-      solution: `On suppose que les $${n}$ cartes ont la même chance d'être tirées.\n**Étape 1** : issues favorables : ${fav.join(', ')} ($${fav.length}$ issue${fav.length > 1 ? 's' : ''}).\n**Étape 2** : $P = ${F(fav.length, n)}${this.gcd(fav.length, n) > 1 ? ` = ${FT(fav.length, n)}` : ''}$.\n\n**Rappel de cours :** ${EQ}`,
+      solution: `On suppose que les $${n}$ ${objs} ont la même chance d'être tiré${e}s.\n**Étape 1** : issues favorables : ${fav.join(', ')} ($${fav.length}$ issue${fav.length > 1 ? 's' : ''}).\n**Étape 2** : $P = ${F(fav.length, n)}${this.gcd(fav.length, n) > 1 ? ` = ${FT(fav.length, n)}` : ''}$.\n\n**Rappel de cours :** ${EQ}`,
       _v: { k: '5D2.two', n, k1, k2, ou }
     });
   },

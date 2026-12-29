@@ -306,10 +306,10 @@ sujet: 'centrer et réduire', corriger: Math.random() < 0.5 && '**Quelle est la 
 intro: `La ${v} (en ${u}) suit la loi $\\mathcal{N}(${m} ; ${s * s})$, dont le second paramètre est la variance. On cherche $P(X > ${nb(x)})$.\n\n${tabPhi([0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 1, 1.5, 2, 2.5])}`,
 etapes: [
 { juste: () => s, faux: () => s * s, dire: (w, f) => (f ? `écart type : $${s * s}$` : `écart type : $\\sqrt{${s * s}} = ${w[0]}$`), pourquoi: `$${s * s}$ est la variance. L'écart type est sa racine carrée, $${s}$.` },
-{ juste: (w) => arr((x - m) / w[0], 2), faux: (w) => arr(x / w[0] - m, 2), dire: (w, f) => (f ? `valeur centrée réduite : $${nb(x)} \\div ${w[0]} - ${m} \\approx ${nb(w[1])}$` : `valeur centrée réduite : $(${nb(x)} - ${m}) \\div ${w[0]} ${eg((x - m) / w[0], 2)}$`), pourquoi: 'On retire la moyenne **avant** de diviser par l\'écart type.' },
-{ juste: (w) => arr(1 - PH3(w[1] === k ? k : Math.max(-3, Math.min(3, w[1]))), 3), faux: () => p, dire: (w, f) => (f ? `probabilité cherchée, lue pour $z = ${nb(w[1])}$ : $${nb(w[2])}$` : `probabilité cherchée, complément à $1$ de la valeur lue : $${nb(w[2])}$`), pourquoi: 'La table donne $P(Z \\leq z)$. On cherche une probabilité **au-dessus** du seuil : il faut prendre le complément à $1$.' }
-].map((e, i) => (i === 1 ? { juste: e.juste, dire: e.dire } : e)),
-indice: 'Vérifie ce que représente chaque nombre de la notation $\\mathcal{N}$.', indice2: '$z = \\dfrac{x - \\mu}{\\sigma}$, puis $P(X > x) = 1 - \\Phi(z)$.',
+{ juste: (w) => arr((x - m) / w[0], 2), faux: () => -k, dire: (w, f) => (f ? `valeur centrée réduite : $(${m} - ${nb(x)}) \\div ${w[0]} = ${nb(w[1])}$` : `valeur centrée réduite : $(${nb(x)} - ${m}) \\div ${w[0]} ${eg((x - m) / w[0], 2)}$`), pourquoi: 'On calcule $\\dfrac{x - \\mu}{\\sigma}$, dans cet ordre : un seuil situé au-dessus de la moyenne donne une valeur positive.' },
+{ juste: (w) => arr(1 - PH3(w[1] === k ? k : Math.max(-3, Math.min(3, w[1]))), 3), faux: () => p, dire: (w, f) => (f ? `probabilité cherchée, lue pour $z = ${nb(w[1])}$ : $${nb(w[2])}$` : w[1] < 0 ? `probabilité cherchée : $1 - \\Phi(${nb(w[1])}) = \\Phi(${nb(-w[1])}) = ${nb(w[2])}$` : `probabilité cherchée, complément à $1$ de la valeur lue : $${nb(w[2])}$`), pourquoi: 'La table donne $P(Z \\leq z)$. On cherche une probabilité **au-dessus** du seuil : il faut prendre le complément à $1$.' }
+],
+indice: 'Contrôle dans l\'ordre : l\'écart type, la valeur centrée réduite, puis le sens de l\'inégalité.', indice2: '$z = \\dfrac{x - \\mu}{\\sigma}$, puis $P(X > x) = 1 - \\Phi(z)$.',
 controle: `Le seuil est à $${nb(k)}$ écart${k >= 2 ? 's' : ''} type${k >= 2 ? 's' : ''} au-dessus de la moyenne : la probabilité est nettement inférieure à $0{,}5$.`
 });
 };

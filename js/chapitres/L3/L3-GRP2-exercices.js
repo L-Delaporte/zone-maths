@@ -84,14 +84,30 @@ return this.makeMcq(C, 4, 'Action d\'un $p$-groupe : points fixes modulo $p$',
 const pairs = [[3, 5], [3, 11], [5, 7], [3, 17], [5, 29], [7, 11], [5, 13], [3, 23], [5, 17], [7, 13], [11, 13], [3, 29], [5, 19], [7, 17], [11, 17], [13, 17], [5, 23], [7, 19]];
 const [p, q] = this.randChoice(pairs);
 if (Math.random() < 0.5) {
-return this.makeMcq(C, 4, 'Sylow : groupes d\'ordre $pq$',
-'Montrer qu\'un $p$-Sylow est distingué',
-`Soit $G$ un groupe d'ordre $${p * q} = ${p} \\times ${q}$. Combien $G$ possède-t-il de sous-groupes d'ordre $${p}$ ?`,
-'$1$',
-[`$${q}$`, `$${p}$`, `$${q + 1}$`, `$${p + 1}$`],
-`$n_{${p}}$ divise $${q}$ et $n_{${p}} \\equiv 1 \\pmod{${p}}$.`,
-`Regarde si $${q} \\equiv 1 \\pmod{${p}}$.`,
-`Par Sylow, $n_{${p}} \\in \\{1, ${q}\\}$ et $n_{${p}} \\equiv 1 \\pmod{${p}}$. Or $${q} \\equiv ${q % p} \\pmod{${p}}$, donc $n_{${p}} = 1$ : il y a un unique sous-groupe d'ordre $${p}$, distingué. (De même $n_{${q}} = 1$, et $G \\simeq \\mathbb{Z}/${p * q}\\mathbb{Z}$.)`);
+const cas = this.randChoice(['un', 'un', 'libre', 'libre', 'libre', 'non', 'non', 'non', 'commutatif', 'grand']);
+const [a, b] = cas === 'un' || (cas === 'grand' && Math.random() < 0.5) ? [p, q]
+: this.randChoice([[2, 5], [2, 7], [2, 11], [2, 13], [3, 7], [3, 13], [3, 19], [3, 31], [5, 11], [5, 31], [7, 29], [11, 23]]);
+const s = cas === 'grand' ? b : a, m = cas === 'grand' ? a : b;
+const un = `$n_{${s}} = 1$`, tous = `$n_{${s}} = ${m}$`, deux = `$n_{${s}} = 1$ ou $n_{${s}} = ${m}$ : les deux cas existent`;
+const juste = cas === 'libre' ? deux : cas === 'non' ? tous : un;
+const cong = `Par Sylow, $n_{${s}}$ divise $${m}$ et $n_{${s}} \\equiv 1 \\pmod{${s}}$. `;
+const direct = `Si $n_{${a}} = 1$, les deux Sylow sont distingués (on a toujours $n_{${b}} = 1$), et $G$ est leur produit direct, donc cyclique`;
+const raison = {
+un: `Or $${m} \\equiv ${m % s} \\pmod{${s}}$, donc $n_{${s}} = 1$ : le sous-groupe d'ordre $${s}$ est unique, donc distingué.`,
+grand: `Or $1 < ${m} < ${s}$, donc $${m} \\not\\equiv 1 \\pmod{${s}}$ et $n_{${s}} = 1$ : le sous-groupe d'ordre $${s}$ est unique, donc distingué.`,
+libre: `Or $${m} \\equiv 1 \\pmod{${s}}$ : Sylow autorise $1$ et $${m}$. Les deux cas existent : $n_{${s}} = 1$ pour $\\mathbb{Z}/${a * b}\\mathbb{Z}$, et $n_{${s}} = ${m}$ pour ${s === 2 ? `le groupe diédral d'ordre $${a * b}$` : `un produit semi-direct non commutatif $\\mathbb{Z}/${b}\\mathbb{Z} \\rtimes \\mathbb{Z}/${a}\\mathbb{Z}$, qui existe car $${a}$ divise $${b - 1}$`}.`,
+non: `Or $${m} \\equiv 1 \\pmod{${s}}$ : Sylow autorise $1$ et $${m}$. ${direct}. Comme $G$ n'est pas commutatif, $n_{${s}} = ${m}$.`,
+commutatif: `Or $${m} \\equiv 1 \\pmod{${s}}$ : Sylow autorise $1$ et $${m}$. Mais les Sylow sont conjugués et, dans un groupe commutatif, un sous-groupe n'a pas d'autre conjugué que lui-même : $n_{${s}} = 1$.`
+}[cas];
+const q4 = this.makeMcq(C, 4, 'Sylow : groupes d\'ordre $pq$',
+'Exploiter les conditions de Sylow et la structure du groupe',
+`Soit $G$ un groupe d'ordre $${a * b} = ${a} \\times ${b}$${cas === 'non' ? ', **non commutatif**' : cas === 'commutatif' ? ', **commutatif**' : ''}. On note $n_{${s}}$ le nombre de sous-groupes d'ordre $${s}$ de $G$. Que peut-on affirmer ?`,
+juste, [un, tous, deux, `$n_{${s}} = ${s + 1}$`].filter((x) => x !== juste),
+`$n_{${s}}$ divise $${m}$ et $n_{${s}} \\equiv 1 \\pmod{${s}}$.`,
+`Cherche toutes les valeurs que ces deux conditions autorisent. S'il en reste plusieurs : regarde ce que l'énoncé dit de $G$. Cherche un exemple pour chaque valeur.`,
+cong + raison);
+q4.keepMcq = true;
+return q4;
 }
 return this.makeMcq(C, 4, 'Sylow : classification des groupes d\'ordre $pq$',
 'Conclure à la cyclicité par les théorèmes de Sylow',

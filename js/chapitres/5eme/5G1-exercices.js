@@ -3,6 +3,23 @@ window.MathsGenerators.registerCollege({
 generate5G1(tier = 1, mastery = 0) {
 return this._h5_run('5G1', tier, mastery);
 },
+_h5_spec5G1({ m }) {
+return [
+[/Distance à zéro sur un axe/, () => `Le signe de l'abscisse indique seulement de quel côté de l'origine se trouve le point. Compte les graduations qui le séparent de l'origine.`],
+[/Lecture d'(ordonnée|abscisse)/, () => { const c = m(/\((-?\d+) ; (-?\d+)\)/); return c[0] ? `Dans $(${c[1]} ; ${c[2]})$, le premier nombre est l'abscisse et le second l'ordonnée.` : null; }],
+[/Position d'un point sur les axes/, () => { const c = m(/\((-?\d+) ; (-?\d+)\)/); return c[0] ? `Pars de l'origine avec les coordonnées $(${c[1]} ; ${c[2]})$ : déplace-toi horizontalement de l'abscisse, puis verticalement de l'ordonnée. Sur quelle droite restes-tu ?` : null; }],
+[/Symétrie par rapport à l'axe des abscisses/, () => { const c = m(/\((-?\d+) ; (-?\d+)\)/); return c[0] ? `Le point $(${c[1]} ; ${c[2]})$ et son symétrique sont sur une même droite verticale, de part et d'autre de l'axe horizontal $(Ox)$.` : null; }],
+[/Symétrie par rapport à l'axe des ordonnées/, () => { const c = m(/\((-?\d+) ; (-?\d+)\)/); return c[0] ? `Le point $(${c[1]} ; ${c[2]})$ et son symétrique sont sur une même droite horizontale, de part et d'autre de l'axe vertical $(Oy)$.` : null; }],
+[/Symétrie centrale par rapport à l'origine/, () => { const c = m(/\((-?\d+) ; (-?\d+)\)/); return c[0] ? `Le symétrique de $(${c[1]} ; ${c[2]})$ est de l'autre côté de l'origine, à la même distance : chaque coordonnée est remplacée par son opposée.` : null; }],
+[/Placer un point de coordonnées/, () => {
+const c = m(/\$([A-Z])\((-?[\d{},]+) ; (-?[\d{},]+)\)\$/);
+if (!c[3]) return null;
+const sens = (v, pos, neg) => (/^-/.test(v) ? neg : (/^0(\{,\}0*)?$/.test(v) ? null : pos));
+const a = sens(c[2], 'vers la droite', 'vers la gauche'), b = sens(c[3], 'vers le haut', 'vers le bas');
+return `Ici, pour $${c[1]}(${c[2]} ; ${c[3]})$ : ${a ? `l'abscisse $${c[2]}$ te fait partir ${a}` : "l'abscisse nulle te laisse sur l'axe vertical"}, puis ${b ? `l'ordonnée $${c[3]}$ te fait aller ${b}` : "l'ordonnée nulle te laisse sur l'axe horizontal"}.`;
+}]
+];
+},
 _h5_old5G1(tier = 1, mastery = 0) {
 const t = this.resolveTier(tier);
 if (t === 1) {
@@ -32,18 +49,21 @@ hint1: "La distance à zéro d'un nombre positif est égale à ce nombre lui-mê
 solution: `La distance du point $B(+${abs})$ à l'origine est $OB = ${abs}$.`
 };
 } else if (subType === 'opp_point') {
-const abs = this.randChoice([this.randInt(2, 8), this.randInt(-8, -2)]);
-const opp = -abs;
-return {
-chapterId: '5G1',
-tier: 1,
-title: "Points symétriques par rapport à l'origine",
-statement: `Sur un axe gradué d'origine $O$, le point $A$ a pour abscisse $x_A = ${abs}$.\nLe point $A'$ est le symétrique de $A$ par rapport à l'origine $O$.\n**Quelle est l'abscisse du point $A'$ ?**`,
-type: "exact",
-answer: String(opp),
-hint1: "Deux points symétriques par rapport à l'origine ont des abscisses opposées.",
-solution: `L'abscisse de $A'$ est l'opposé de $x_A$ :\n$$x_{A'} = -(${abs}) = ${opp}$$`
-};
+const N = (x) => this._h5_n(x), fin = (title, v, statement, hint1, hint2, solution, F) => ({ chapterId: '5G1', tier: t, title, type: 'exact', statement, answer: this._h5_a(v), hint1, hint2, solution, fautes: F.filter(([x], i) => Number.isInteger(Math.round(x * 1e6) / 1e2) && Math.abs(x - v) > 1e-9 && F.findIndex(([y]) => Math.abs(y - x) < 1e-9) === i).map(([x, m]) => ({ a: this._h5_a(x), m })), _v: { k: '5G1.lu', f: 1 } });
+const f = this.randInt(0, 6), d = (f < 4 ? this.randInt(3, 24) : this.randInt(3, 15)) / 2, a = Math.random() < 0.5 ? d : -d, T = "Points symétriques par rapport à l'origine", D = 'Sur un axe gradué d\'origine $O$';
+if (f < 4) return fin(T, -a, `${D}, le point $A$ a pour abscisse $${N(a)}$.\nLe point $A'$ est le symétrique de $A$ par rapport à l'origine $O$.\n**Quelle est l'abscisse du point $A'$ ?**`,
+'Place $A$ sur un axe. Son symétrique est de l\'autre côté de $O$, à la même distance.', 'Les deux points ont la même distance à zéro. De quel côté de l\'origine se trouve $A\'$ ?',
+`$A$ et $A'$ sont à la même distance de $O$, de part et d'autre. Leurs abscisses sont opposées.\nL'abscisse de $A'$ est $${N(-a)}$.`,
+[[a, 'C\'est l\'abscisse de $A$. Son symétrique est de l\'autre côté de l\'origine.'], [0, 'C\'est l\'abscisse de l\'origine $O$, le milieu de $[AA\']$.'], [2 * a, 'La distance de $A$ à $A\'$ est le double de $OA$. On cherche une abscisse : à quelle distance de $O$ est $A\'$ ?'], [-2 * a, 'La distance de $A$ à $A\'$ est le double de $OA$. On cherche une abscisse : à quelle distance de $O$ est $A\'$ ?']]);
+if (f < 6) return fin(T, 2 * d, `${D}, le point $A$ a pour abscisse $${N(a)}$.\nLe point $A'$ est le symétrique de $A$ par rapport à l'origine $O$.\n**Quelle est la distance entre $A$ et $A'$ ?**`,
+'Fais un dessin : pour aller de $A$ à $A\'$, on passe par $O$.', 'Trouve d\'abord l\'abscisse de $A\'$. Compte ensuite les unités de $A$ jusqu\'à $O$, puis de $O$ jusqu\'à $A\'$.',
+`$OA = ${N(d)}$ et $OA' = ${N(d)}$. Le point $O$ est entre $A$ et $A'$.\nDonc $AA' = ${N(d)} + ${N(d)} = ${N(2 * d)}$.`,
+[[d, 'C\'est la distance de $A$ à l\'origine. Il faut continuer jusqu\'à $A\'$, de l\'autre côté.'], [0, 'Tu as trouvé $0$ : les deux points seraient au même endroit. Place-les sur un axe.'], [-2 * d, 'Une distance n\'est jamais négative : elle mesure un écart entre deux points.'], [-d, 'Une distance n\'est jamais négative. Fais aussi un dessin avec $A$, $O$ et $A\'$.']]);
+const g = a < 0;
+return fin(T, a, `${D}, les points $A$ et $A'$ sont symétriques par rapport à $O$. La distance entre $A$ et $A'$ est $${N(2 * d)}$.\nLe point $A$ est à ${g ? 'gauche' : 'droite'} de $O$, du côté des nombres ${g ? 'négatifs' : 'positifs'}.\n**Quelle est l'abscisse du point $A$ ?**`,
+'L\'origine $O$ est le milieu du segment $[AA\']$.', 'Cherche la distance $OA$. Regarde ensuite de quel côté de $O$ se trouve $A$.',
+`$O$ est le milieu de $[AA']$, donc $OA = ${N(2 * d)} \\div 2 = ${N(d)}$.\nLe point $A$ est à ${g ? 'gauche' : 'droite'} de $O$ : son abscisse est $${N(a)}$.`,
+[[-a, 'Relis de quel côté de l\'origine se trouve $A$.'], [2 * d, 'C\'est la distance entre $A$ et $A\'$. Où se trouve $O$ sur ce segment ?'], [-2 * d, 'Tu as pris toute la distance entre $A$ et $A\'$. Où se trouve $O$ sur ce segment ?']]);
 } else {
 const xA = this.randInt(-5, -1);
 const dist = this.randInt(3, 8);
@@ -404,6 +424,7 @@ return fig(`Repère sur quadrillage. Un nombre est écrit tous les deux carreaux
 const couples = (s) => [...String(s).matchAll(/\(\s*(-?[\d{},]+)\s*;\s*(-?[\d{},]+)\s*\)/g)].map((m) => [m[1], m[2]].map((v) => Number(v.replace(/[{}]/g, '').replace(',', '.'))));
 window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
 fautes_5G1(q, o) {
+if (q.fautes && q._v && q._v.f) return [];
 const s = String(q.statement), P = couples(s), lu = (re) => { const m = s.match(re); return m ? Number(m[1].replace(/[{}]/g, '').replace(',', '.')) : NaN; };
 const SENS = 'Tu as les bonnes distances aux axes, mais pas les bons signes. À gauche de l\'origine, l\'abscisse est négative ; en dessous, c\'est l\'ordonnée.';
 switch (q.title) {
@@ -715,4 +736,4 @@ fautes: [{ a: [cpl(net(a[0] + S[0]), net(a[1] + S[1])), cpl(net(b[0] + D[0] - B[
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["5G1"] = "5e7d5b";
+(window.MathsChapitres = window.MathsChapitres || {})["5G1"] = "0fbc98";

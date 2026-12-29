@@ -3,6 +3,41 @@ window.MathsGenerators.registerCollege({
 generate4N5(tier = 1, mastery = 0) {
 return this._h4_run('4N5', tier, mastery);
 },
+_h4_cfg4N5() {
+const DIST = 'Distributivité : $k(a + b) = k \\times a + k \\times b$ et $k(a - b) = k \\times a - k \\times b$ (attention au signe de $k$).';
+const EQ = 'On ne change pas les solutions d\'une équation en ajoutant ou en soustrayant un même nombre aux deux membres, ni en les multipliant ou divisant par un même nombre non nul.';
+const DD = 'Double distributivité : $(a + b)(c + d) = ac + ad + bc + bd$.';
+return {
+bw: [3, 3, 4, 3],
+skip: /degré 3|degré 4/,
+h2: EQ,
+patch: [
+[/simple distributivité/, { h1: 'Multiplie le facteur placé devant la parenthèse par chacun des termes de la parenthèse, en gardant le signe qui précède chaque terme.', h2: DIST }],
+[/Développer un produit par un nombre/, { h1: 'Écris les deux produits : le nombre placé devant la parenthèse fois le terme en $x$, puis ce nombre fois le second terme, avec son signe.', h2: DIST }],
+[/facteur négatif/, { h1: 'Le facteur devant la parenthèse est négatif : multiplie-le par chacun des deux termes de la parenthèse, en appliquant la règle des signes.', h2: `${DIST} Le produit de deux nombres de signes contraires est négatif.` }],
+[/Développer puis réduire avec constante/, { h1: 'Développe la parenthèse, puis regroupe les nombres sans $x$ entre eux.', h2: `${DIST} Réduire : on additionne les nombres entre eux et les termes en $x$ entre eux.` }],
+[/Factorisation par un facteur commun/, { h1: 'Factoriser, c\'est faire le chemin inverse du développement : quel nombre faut-il multiplier par le facteur commun pour retrouver le second terme ?', h2: 'Factorisation : $k \\times a + k \\times b = k(a + b)$.' }],
+[/ax \+ b = c/, { h1: 'Commence par éliminer le nombre ajouté au terme en $x$ (opération inverse dans les deux membres), puis divise par le coefficient de $x$.', h2: EQ }],
+[/ax - b = c/, { h1: 'Commence par éliminer le nombre soustrait (ajoute-le aux deux membres), puis divise par le coefficient de $x$.', h2: EQ }],
+[/b - ax = c/, { h1: 'Isole le terme en $x$ en soustrayant le nombre de gauche aux deux membres ; le coefficient de $x$ est alors négatif.', h2: `${EQ} Diviser par un nombre négatif change le signe du résultat.` }],
+[/quotient \$\\frac\{x\}\{a\} \+ b = c\$|Équation avec quotient(?!s)/, { h1: 'Isole d\'abord le quotient $\\frac{x}{a}$, puis multiplie les deux membres par son dénominateur.', h2: EQ }],
+[/Tester si un nombre est solution/, { h1: 'Remplace $x$ par la valeur proposée dans le membre de gauche, calcule, puis compare avec le membre de droite.', h2: 'Un nombre est solution d\'une équation si, en remplaçant l\'inconnue par ce nombre, les deux membres sont égaux.' }],
+[/inconnue des deux côtés \(terme/, { h1: 'Rassemble les termes en $x$ dans un même membre et les nombres dans l\'autre ; le coefficient obtenu peut être négatif.', h2: EQ }],
+[/l'inconnue des deux côtés/, { h1: 'Soustrais le plus petit terme en $x$ aux deux membres pour que $x$ n\'apparaisse plus que d\'un côté.', h2: EQ }],
+[/parenthèses \$k\(x \+ a\) = b\$|Équation avec parenthèses/, { h1: 'Deux méthodes : développer le membre de gauche, ou diviser d\'abord les deux membres par le facteur placé devant la parenthèse.', h2: `${DIST} ${EQ}` }],
+[/précédées d'un « - »/, { h1: 'Une parenthèse précédée d\'un signe « $-$ » : on la supprime en changeant le signe de chacun des termes qu\'elle contient.', h2: 'Règle de suppression des parenthèses : $a - (b + c) = a - b - c$ et $a - (b - c) = a - b + c$.' }],
+[/parenthèse et inconnue des deux côtés/, { h1: 'Développe d\'abord le membre de gauche, puis regroupe les termes en $x$ d\'un côté et les nombres de l\'autre.', h2: `${DIST} ${EQ}` }],
+[/forme fractionnaire/, { h1: 'Multiplie les deux membres par le dénominateur pour supprimer la fraction, puis résous l\'équation obtenue.', h2: EQ }],
+[/somme de deux parenthèses/, { h1: 'Développe les deux produits, réduis le membre de gauche, puis résous.', h2: `${DIST} ${EQ}` }],
+[/carré d'une parenthèse/, { h1: 'Écris le carré comme le produit de deux parenthèses identiques, puis multiplie chaque terme de la première par chaque terme de la seconde.', h2: `${DD} De plus $ax \\times ax = a^2x^2$.` }],
+[/produit de deux parenthèses/, { h1: 'Multiplie chaque terme de la première parenthèse par chaque terme de la seconde : tu obtiens quatre produits. Réduis ensuite les deux termes en $x$.', h2: `${DD} De plus $ax \\times cx = (a \\times c)x^2$.` }],
+[/distributivité des deux côtés/, { h1: 'Développe chacun des deux membres, puis regroupe les termes en $x$ d\'un côté et les nombres de l\'autre.', h2: `${DIST} ${EQ}` }],
+[/termes en \$x\^2\$ se simplifient/, { h1: 'Développe le membre de gauche par double distributivité : que remarques-tu pour les termes en $x^2$ des deux côtés ?', h2: `${DD} Si un même terme apparaît dans les deux membres, on peut le soustraire des deux côtés.` }],
+[/produits en croix/, { h1: 'Supprime les dénominateurs grâce à l\'égalité des produits en croix, puis développe et résous.', h2: `Pour $b \\neq 0$ et $d \\neq 0$ : $\\frac{a}{b} = \\frac{c}{d}$ équivaut à $a \\times d = b \\times c$. ${EQ}` }],
+[/Équation complexe : suppression/, { h1: 'Développe le premier produit, puis supprime la parenthèse précédée d\'un « $-$ » en changeant les signes de ses termes.', h2: `${DIST} Et $a - (b + c) = a - b - c$.` }]
+]
+};
+},
 _h4_base4N5(tier = 1, mastery = 0) {
 const t = this.resolveTier(tier);
 if (t === 1) {
@@ -159,26 +194,28 @@ hint1: `Commence par soustraire $${b}$ : $\\frac{x}{${a}} = ${c - b}$. Puis mult
 solution: `$$\\frac{x}{${a}} = ${c} - ${b} = ${c - b}$$\n$$x = ${c - b} \\times ${a} = ${x}$$`
 };
 } else {
-const a = this.randInt(2, 5);
-const b = this.randInt(1, 8);
-const isGood = Math.random() > 0.5;
-const testVal = this.randInt(1, 5);
-const rightVal = isGood ? (a * testVal + b) : (a * testVal + b + this.randChoice([-3, -2, 2, 3]));
-const correct = isGood ? "Oui" : "Non";
-const wrong = isGood ? "Non" : "Oui";
-const opts = [correct, wrong];
-return {
-chapterId: '4N5',
-tier: 2,
+const pl = (n) => (n < 0 ? `- ${-n}` : `+ ${n}`), par = (n) => (n < 0 ? `(${n})` : String(n));
+let a, b, c, d, x, D, bon, faux1, faux2; const juste = Math.random() < 0.5, deux = Math.random() < 0.5;
+do {
+a = this.randInt(2, 7); x = this.randInt(-5, 8, [0, 1]); b = this.randInt(-9, 9, [0]); bon = a * x + b; c = deux ? this.randInt(2, 7, [a]) : 0;
+D = juste ? bon : bon + this.randChoice([-6, -4, -3, -2, 2, 3, 4, 6]); d = D - c * x;
+faux1 = a * (x + b); faux2 = x < 0 ? -a * x + b : a + x + b;
+} while (d === 0 || Math.abs(d) > 30 || new Set([bon, D, faux1, faux2]).size < (juste ? 3 : 4) || (!deux && D < 0 && x > 0));
+const eq = `${a}x ${pl(b)} = ${deux ? `${c}x ${pl(d)}` : d}`, Oui = (n) => `Oui : les deux membres valent $${n}$`, Non = (n) => `Non : on trouve $${n}$ à gauche et $${D}$ à droite`;
+const m1 = `La multiplication est prioritaire : calcule d'abord $${a} \\times ${par(x)}$, puis ${b < 0 ? 'soustrais' : 'ajoute'} $${Math.abs(b)}$.`;
+const m2 = x < 0 ? 'Vérifie le signe du produit : on multiplie un nombre positif par un nombre négatif.' : `$${a}x$ signifie $${a} \\times x$, et non $${a} + x$. Recommence le calcul du membre de gauche.`;
+const good = juste ? Oui(bon) : Non(bon), bad = juste ? [Oui(faux1), Non(faux1), Non(faux2)] : [Oui(bon), Oui(D), Non(faux1 % 2 ? faux1 : faux2)];
+const M = (t, m) => ({ a: t, m });
+return this._h4_mcq('4N5', 2, {
 title: "Tester si un nombre est solution",
-statement: `Le nombre $x = ${testVal}$ est-il solution de l'équation suivante ?\n$$${a}x + ${b} = ${rightVal}$$`,
-type: "mcq",
-options: opts,
-answer: correct,
-correctIndex: 0,
-hint1: `Remplace $x$ par $${testVal}$ dans le membre de gauche : $${a} \\times ${testVal} + ${b} = ${a * testVal + b}$. Compare avec $${rightVal}$.`,
-solution: `Pour $x = ${testVal}$ :\n$$${a} \\times ${testVal} + ${b} = ${a * testVal + b}$$\nComme $${a * testVal + b} ${isGood ? '=' : '\\neq'} ${rightVal}$, la réponse est **${correct}**.`
-};
+statement: `Le nombre $${x}$ est-il solution de l'équation suivante ?\n$$${eq}$$`,
+hint1: `Remplace $x$ par $${par(x)}$ dans chaque membre où il apparaît, puis calcule les deux membres séparément.`,
+hint2: 'Un nombre est solution d\'une équation si les deux membres ont la même valeur quand on remplace $x$ par ce nombre.',
+solution: `**Membre de gauche.** $${a} \\times ${par(x)} ${pl(b)} = ${a * x} ${pl(b)} = ${bon}$.\n**Membre de droite.** ${deux ? `$${c} \\times ${par(x)} ${pl(d)} = ${c * x} ${pl(d)} = ${D}$` : `$${D}$`}.\n**Conclusion :** ${juste ? `les deux membres sont égaux : $${x}$ est solution de l'équation.` : `$${bon} \\neq ${D}$ : $${x}$ n'est pas solution de l'équation.`}`,
+fautes: juste ? [M(Oui(faux1), m1), M(Non(faux1), m1), M(Non(faux2), m2)]
+: [M(Oui(bon), 'As-tu calculé aussi le membre de droite ? Un nombre est solution si les deux membres ont la même valeur.'), M(Oui(D), `Refais le calcul du membre de gauche avec $x = ${x}$ : trouves-tu vraiment ce nombre ?`), M(Non(faux1 % 2 ? faux1 : faux2), faux1 % 2 ? m1 : m2)],
+_v: { k: '4N5.tester' }
+}, good, bad);
 }
 } else if (t === 3) {
 const subType = this.randChoice(['two_sides_std', 'two_sides_inv', 'par_equation', 'x_sub_par', 'distrib_one_side', 'fraction_simple', 'sum_two_paren']);
@@ -1025,6 +1062,7 @@ return P.map((q, i) => code(q, P[(i + 1) % p])).join('') + polygone(P, { fond: C
 const POLY = { 3: 'un triangle équilatéral', 4: 'un carré', 5: 'un pentagone régulier', 6: 'un hexagone régulier' };
 window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
 fautes_4N5(q, o) {
+if (q.fautes && /^Tester si un nombre est solution$/.test(q.title)) return [];
 const t = q.title, s = q.statement.replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>]*>/g, ''), N = o.nombres(s), P = (l) => o.polynome(l), A = Number(q.answer);
 const E = equation(s);
 if (/^Trouver l'erreur/.test(t)) {
@@ -1475,4 +1513,4 @@ fautes: [{ a: rep(S - a, g), m: `Le nombre $${a}$ est ajouté avant la multiplic
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["4N5"] = "49b511";
+(window.MathsChapitres = window.MathsChapitres || {})["4N5"] = "1b84b3";

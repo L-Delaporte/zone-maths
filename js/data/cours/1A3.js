@@ -78,9 +78,9 @@
   window.MATHS_COURSES['1A3'] = {
     title: "1A3 : Fonction dérivée, règles de dérivation et variations d'une fonction",
     domain: 'Analyse et Fonctions',
-    intro: r`On découpe un carré à chaque coin d'une feuille, puis on relève les bords : voilà une boîte. Avec de petits coins, elle est trop plate. Avec de grands coins, son fond est minuscule. Quelle découpe donne le plus grand volume ?
+    intro: r`On découpe un carré à chaque coin d'une feuille, puis on relève les bords : voilà une boîte. Petits coins : elle est trop plate. Grands coins : son fond est minuscule. Quelle découpe donne le plus grand volume ?
 
-**La question du chapitre :** comment trouver, par le calcul, où une fonction monte, où elle descend, et où elle atteint son maximum ? Le **signe de la dérivée** répond.`,
+**La question du chapitre :** comment trouver, par le calcul, où une fonction monte, où elle descend, et où est son maximum ?`,
     prerequis: [
       { id: '1A2', pour: 'nombre dérivé, pente de la tangente, nombres dérivés usuels' },
       { id: '1A1', pour: 'racines, factorisation et signe d\'un trinôme' },
@@ -93,7 +93,7 @@
       'Passer du signe de la dérivée aux variations, et inversement.',
       'Déterminer les extremums d\'une fonction.',
       'Étudier une fonction du second degré avec sa dérivée.',
-      'Reconnaître une fonction paire ou impaire, et s\'en servir.',
+      'Reconnaître une fonction paire ou impaire.',
       'Résoudre un problème d\'optimisation.',
       'Établir une inégalité, comparer deux courbes.'
     ],
@@ -101,7 +101,7 @@
       {
         title: '1. La fonction dérivée et les dérivées usuelles',
         content: r`:::idee
-Au chapitre 1A2, on calculait $f'(a)$ pour **un** nombre $a$. Ici, on le calcule pour tous à la fois : on obtient une nouvelle fonction.
+Au chapitre 1A2, on calculait $f'(a)$ pour **un** nombre $a$. En le calculant pour tous, on obtient une nouvelle fonction.
 :::
 
 :::definition Fonction dérivée
@@ -110,22 +110,22 @@ Si $f$ est dérivable en tout nombre d'un intervalle $I$, on dit que $f$ est **d
 
 | $f(x)$ | $f'(x)$ | pour |
 | --- | --- | --- |
-| $k$ (constante) | $0$ | tout réel $x$ |
-| $mx + p$ | $m$ | tout réel $x$ |
-| $x^2$ | $2x$ | tout réel $x$ |
-| $x^3$ | $3x^2$ | tout réel $x$ |
-| $x^n$, $n \geqslant 1$ | $nx^{n-1}$ | tout réel $x$ |
+| $k$ (constante) | $0$ | tout réel |
+| $mx + p$ | $m$ | tout réel |
+| $x^2$ | $2x$ | tout réel |
+| $x^3$ | $3x^2$ | tout réel |
+| $x^n$, $n \geqslant 1$ | $nx^{n-1}$ | tout réel |
 | $\dfrac{1}{x}$ | $-\dfrac{1}{x^2}$ | $x \neq 0$ |
 | $\sqrt{x}$ | $\dfrac{1}{2\sqrt{x}}$ | $x > 0$ |
 
-La formule $(x^n)' = nx^{n-1}$ reste vraie pour un exposant $n$ entier **négatif**, si $x \neq 0$.
+La formule de $x^n$ reste vraie si $n$ est un entier **négatif**, pour $x \neq 0$.
 
 :::exemple
 • $(x^5)' = 5x^4$.
-• $\dfrac{1}{x^3} = x^{-3}$, donc sa dérivée est $-3x^{-4} = -\dfrac{3}{x^4}$. L'exposant $-3$ diminue de $1$ : il devient $-4$.
+• $\dfrac{1}{x^3} = x^{-3}$, donc sa dérivée est $-3x^{-4} = -\dfrac{3}{x^4}$ : l'exposant diminue de $1$.
 :::
 
-Le chapitre 1A2 démontre ces formules pour $x^2$ et $\dfrac{1}{x}$. Il montre aussi que la racine carrée n'est **pas dérivable en $0$**.
+La racine carrée n'est **pas dérivable en $0$** (chapitre 1A2).
 
 :::demonstration Racine carrée, pour $a > 0$
 1. On multiplie le taux de variation, en haut et en bas, par $\sqrt{a + h} + \sqrt{a}$ :
@@ -139,9 +139,8 @@ Non. On dérive **d'abord**, on remplace **ensuite** : $f'(x) = 2x$, donc $f'(3)
       },
       {
         title: '2. Dériver une somme, un produit',
-        content: r`Dans toute la suite, $u$ et $v$ sont dérivables sur un intervalle $I$, et $k$ est un nombre fixé.
-
-:::propriete
+        content: r`:::propriete Somme, multiple, produit
+Si $u$ et $v$ sont dérivables sur un intervalle $I$, et si $k$ est un nombre fixé :
 $$(u + v)' = u' + v'$$
 $$(ku)' = ku'$$
 $$(uv)' = u'v + uv'$$
@@ -156,7 +155,7 @@ Un nombre **ajouté** disparaît. Un nombre qui **multiplie** reste.
 :::exemple Un produit
 Pour $f(x) = (x^2 + 3)\sqrt{x}$, avec $x > 0$ : $u(x) = x^2 + 3$ et $v(x) = \sqrt{x}$, donc $u'(x) = 2x$ et $v'(x) = \dfrac{1}{2\sqrt{x}}$.
 $$\begin{aligned} f'(x) &= 2x\sqrt{x} + \frac{x^2 + 3}{2\sqrt{x}} \\ &= \frac{4x^2 + x^2 + 3}{2\sqrt{x}} = \frac{5x^2 + 3}{2\sqrt{x}} \end{aligned}$$
-On a réduit au même dénominateur, avec $\sqrt{x} \times \sqrt{x} = x$.
+On utilise $\sqrt{x} \times \sqrt{x} = x$.
 :::
 
 :::demonstration Dérivée d'un produit
@@ -175,7 +174,7 @@ On essaie avec $x^2 \times x^3 = x^5$. Sa dérivée est $5x^4$. Or le produit de
       {
         title: '3. Dériver un inverse, un quotient',
         content: r`:::propriete
-Si $v$ ne s'annule pas sur $I$ :
+Si $u$ et $v$ sont dérivables sur $I$, et si $v$ ne s'annule pas sur $I$ :
 $$\left(\frac{1}{v}\right)' = -\frac{v'}{v^2}$$
 $$\left(\frac{u}{v}\right)' = \frac{u'v - uv'}{v^2}$$
 :::
@@ -184,7 +183,7 @@ $$\left(\frac{u}{v}\right)' = \frac{u'v - uv'}{v^2}$$
 • Inverse : pour $f(x) = \dfrac{1}{x^2 + 3}$, on a $v'(x) = 2x$, donc $f'(x) = -\dfrac{2x}{(x^2 + 3)^2}$.
 • Quotient : pour $f(x) = \dfrac{4x - 1}{x + 2}$, sur $]-2 ; +\infty[$ :
 $$\begin{aligned} f'(x) &= \frac{4(x + 2) - (4x - 1) \times 1}{(x + 2)^2} \\ &= \frac{4x + 8 - 4x + 1}{(x + 2)^2} = \frac{9}{(x + 2)^2} \end{aligned}$$
-On garde le dénominateur sous la forme d'un carré : son signe est connu.
+On garde le carré au dénominateur : il est positif.
 :::
 
 :::demonstration Du produit au quotient
@@ -196,28 +195,34 @@ $$u' \times \frac{1}{v} + u \times \left(-\frac{v'}{v^2}\right) = \frac{u'v - uv
 Non. Le dénominateur est un nombre : c'est $\dfrac{1}{4}(x^2 + 5)$, de dérivée $\dfrac{1}{4} \times 2x = \dfrac{x}{2}$. De même, $\dfrac{3}{v}$ se dérive comme $3 \times \dfrac{1}{v}$.
 :::
 
-:::remarque Pour aller plus loin
+:::question Pour aller plus loin : comment dériver $(3x - 1)^4$ ?
 En terminale, on verra que $x \mapsto g(ax + b)$ a pour dérivée $x \mapsto a\,g'(ax + b)$. Ainsi, la dérivée de $(3x - 1)^4$ est $3 \times 4(3x - 1)^3 = 12(3x - 1)^3$.
 :::`
       },
       {
         title: '4. Le signe de la dérivée donne les variations',
         content: r`:::idee
-$f'(x)$ est la pente de la tangente. Si toutes les pentes sont positives, la courbe monte.
+$f'(x)$ est la pente de la tangente. Quand les pentes sont positives, la courbe monte.
 :::
 
 :::theoreme Signe et variations (admis)
 Soit $f$ dérivable sur un **intervalle** $I$.
-• Si $f' > 0$ sur $I$, alors $f$ est strictement **croissante** sur $I$.
-• Si $f' < 0$ sur $I$, alors $f$ est strictement **décroissante** sur $I$.
-• Si $f' = 0$ sur tout $I$, alors $f$ est **constante** sur $I$.
 
-Les deux premiers résultats restent vrais si $f'$ s'annule en quelques points isolés.
-Réciproquement, si $f$ est croissante sur $I$, alors $f' \geqslant 0$ sur $I$ ; si $f$ est décroissante, alors $f' \leqslant 0$.
+| Sur tout $I$ | Alors, sur $I$, $f$ est |
+|---|---|
+| $f' > 0$ | strictement **croissante** |
+| $f' < 0$ | strictement **décroissante** |
+| $f' = 0$ | **constante** |
+
+Si $f'$ s'annule seulement en quelques points isolés, les deux premières lignes restent vraies.
+:::
+
+:::question Si on sait que $f$ est croissante sur $I$, que dire de $f'$ ?
+$f' \geqslant 0$ sur $I$. De même, si $f$ est décroissante, $f' \leqslant 0$ sur $I$.
 :::
 
 :::exemple Étudier $f(x) = x^3 - 6x^2 + 9x - 1$ sur $[0 ; 4]$
-$f'(x) = 3x^2 - 12x + 9 = 3(x - 1)(x - 3)$. Ce trinôme est positif à l'extérieur de ses racines $1$ et $3$, négatif entre elles.
+$f'(x) = 3x^2 - 12x + 9 = 3(x - 1)(x - 3)$. Ce trinôme est négatif entre ses racines $1$ et $3$, positif à l'extérieur.
 
 | $x$ | $0$ | | $1$ | | $3$ | | $4$ |
 |---|---|---|---|---|---|---|---|
@@ -225,12 +230,11 @@ $f'(x) = 3x^2 - 12x + 9 = 3(x - 1)(x - 3)$. Ce trinôme est positif à l'extéri
 | $f(x)$ | $-1$ | ↗ | $3$ | ↘ | $-1$ | ↗ | $3$ |
 :::
 
-Voici la courbe, le signe de $f'(x)$ et les variations de $f$ en dessous.
 
 ` + REGARD + r`
 
 :::methode Si on donne la courbe de $f'$
-On regarde si cette courbe est au-dessus ou en dessous de l'axe des abscisses, et non si elle monte. Au-dessus : $f' > 0$, donc $f$ est croissante.
+On ne regarde pas si elle monte, mais si elle est au-dessus de l'axe des abscisses. Au-dessus : $f' > 0$, donc $f$ est croissante.
 :::
 
 :::question On sait que $f'(2) < 0$. A-t-on $f(2) < 0$ ?
@@ -240,21 +244,23 @@ Pas forcément. Dans l'exemple, $f'(2) = -3$, mais $f(2) = 1$. Le signe de $f'$ 
       {
         title: '5. Les extremums : quand la dérivée s\'annule',
         content: r`:::definition Extremum local
-$f(c)$ est un **maximum local** si $f(x) \leqslant f(c)$ pour tout $x$ d'un intervalle ouvert contenant $c$. C'est un **minimum local** si $f(x) \geqslant f(c)$. Un **extremum** est un maximum ou un minimum.
+On compare $f(c)$ aux valeurs $f(x)$, pour $x$ dans un intervalle ouvert contenant $c$.
+• $f(c)$ est un **maximum local** si on a toujours $f(x) \leqslant f(c)$.
+• $f(c)$ est un **minimum local** si on a toujours $f(x) \geqslant f(c)$.
+Un **extremum** est un maximum ou un minimum.
 :::
 
 :::propriete
 Soit $f$ dérivable sur un intervalle ouvert contenant $c$.
 • Si $f(c)$ est un extremum local, alors $f'(c) = 0$ : la tangente est horizontale.
-• Si $f'$ s'annule en $c$ **en changeant de signe**, alors $f(c)$ est un extremum local : un maximum si $f'$ passe de $+$ à $-$, un minimum si elle passe de $-$ à $+$.
+• Si $f'$ s'annule en $c$ **en changeant de signe**, alors $f(c)$ est un extremum local : maximum si $f'$ passe de $+$ à $-$, minimum de $-$ à $+$.
 :::
 
 ` + NULLE + r`
-
 À droite, la tangente est horizontale, mais la courbe continue de monter.
 
-:::contre-exemple Dérivée nulle, sans extremum
-Pour $f(x) = x^3 - 3x^2 + 3x + 1$, on a $f'(x) = 3x^2 - 6x + 3 = 3(x - 1)^2$. Donc $f'(1) = 0$. Pourtant, $f'$ est positive avant et après $1$ : $f$ est croissante sur $\mathbb{R}$.
+:::question Si $f'(c) = 0$, y a-t-il toujours un extremum en $c$ ?
+Non, comme à droite. Pour $f(x) = x^3 - 3x^2 + 3x + 1$, on a $f'(x) = 3(x - 1)^2$. Donc $f'(1) = 0$, mais $f'$ est positive avant et après $1$ : $f$ est croissante sur $\mathbb{R}$.
 :::
 
 :::question La fonction de la partie 4, étudiée sur $[0 ; 5]$, a-t-elle pour maximum $3$ ?
@@ -269,10 +275,8 @@ Pour $f(x) = ax^2 + bx + c$, avec $a \neq 0$, on a $f'(x) = 2ax + b$. Elle s'ann
 • Si $a < 0$ : $f$ est croissante puis décroissante, et $f(\alpha)$ est son **maximum**.
 :::
 
-On retrouve le sommet de la parabole (chapitre 1A1).
-
 :::exemple
-Pour $f(x) = -2x^2 + 8x - 3$, on a $f'(x) = -4x + 8$, qui s'annule en $2$. Avant $2$, elle est positive ; après, négative.
+Pour $f(x) = -2x^2 + 8x - 3$, on a $f'(x) = -4x + 8$, qui s'annule en $2$ : positive avant, négative après.
 
 | $x$ | $-\infty$ | | $2$ | | $+\infty$ |
 |---|---|---|---|---|---|
@@ -293,15 +297,18 @@ Soit $f$ définie sur un ensemble $D$ **symétrique par rapport à $0$** : si $x
 ` + PARITE + r`
 
 :::propriete Symétrie de la courbe
-Dans un repère orthogonal, la courbe d'une fonction paire est symétrique par rapport à l'**axe des ordonnées**. Celle d'une fonction impaire est symétrique par rapport à l'**origine**.
+Dans un repère orthogonal, la courbe d'une fonction paire est symétrique par rapport à l'**axe des ordonnées** ; celle d'une fonction impaire, par rapport à l'**origine**.
 :::
 
-Il suffit alors d'étudier $f$ pour $x \geqslant 0$, puis de compléter par symétrie.
+On étudie alors $f$ pour $x \geqslant 0$, puis on complète par symétrie.
 
 :::exemple
 • $f(x) = x^4 - 3x^2$ : $f(-x) = (-x)^4 - 3(-x)^2 = x^4 - 3x^2 = f(x)$. Elle est paire.
 • $g(x) = \dfrac{x}{x^2 + 4}$ : $g(-x) = \dfrac{-x}{x^2 + 4} = -g(x)$. Elle est impaire, comme $x^3$ et $\dfrac{1}{x}$.
-• $h(x) = x^2 + x$ : $h(1) = 2$ et $h(-1) = 0$. Ces nombres ne sont ni égaux ni opposés : $h$ n'est ni paire ni impaire.
+:::
+
+:::question La fonction $h(x) = x^2 + x$ est-elle paire ? impaire ?
+$h(1) = 2$ et $h(-1) = 0$ ne sont ni égaux ni opposés : $h$ n'est ni paire ni impaire.
 :::
 
 :::question La fonction racine carrée est-elle paire ?
@@ -312,34 +319,41 @@ Ni paire ni impaire : $[0 ; +\infty[$ n'est pas symétrique par rapport à $0$.
         title: '8. Se servir des variations',
         content: r`| But | Fonction à étudier |
 |---|---|
-| Rendre une grandeur maximale ou minimale | cette grandeur, écrite avec **une seule** variable |
-| Démontrer que $f(x) \geqslant g(x)$ | la différence $f(x) - g(x)$ : son minimum est-il positif ou nul ? |
-| Comparer deux courbes | la différence $f(x) - g(x)$ : quel est son signe ? |
+| Optimiser une grandeur | cette grandeur, avec **une seule** variable |
+| Démontrer que $f(x) \geqslant g(x)$ | $f(x) - g(x)$ : son minimum est-il positif ou nul ? |
+| Comparer deux courbes | $f(x) - g(x)$ : quel est son signe ? |
 
-:::exemple Clôturer $36$ m² au moindre coût
+:::exemple La clôture la plus courte pour $36$ m²
 Un jardin rectangulaire de $36$ m² a pour côtés $x$ et $\dfrac{36}{x}$, en mètres. Son périmètre est $P(x) = 2x + \dfrac{72}{x}$, avec $x > 0$.
 $$P'(x) = 2 - \frac{72}{x^2} = \frac{2(x - 6)(x + 6)}{x^2}$$
-Comme $x^2 > 0$ et $x + 6 > 0$, $P'(x)$ a le signe de $x - 6$. Donc $P$ décroît jusqu'à $6$, puis croît. La clôture la plus courte mesure $P(6) = 24$ m : le jardin est un carré.
+Comme $x^2 > 0$ et $x + 6 > 0$, $P'(x)$ a le signe de $x - 6$ : $P$ décroît jusqu'à $6$, puis croît. La clôture la plus courte mesure $P(6) = 24$ m : le jardin est un carré.
 :::
 
 :::exemple Courbes de $x^2$ et de $x + 2$
-$x^2 - (x + 2) = x^2 - x - 2 = (x + 1)(x - 2)$. Cette différence est négative entre $-1$ et $2$ : sur $]-1 ; 2[$, la courbe de $x^2$ est **au-dessous** de la droite. À l'extérieur, elle est au-dessus.
+$x^2 - (x + 2) = (x + 1)(x - 2)$, négatif entre $-1$ et $2$. Sur $]-1 ; 2[$, la courbe de $x^2$ est donc **au-dessous** de la droite ; à l'extérieur, elle est au-dessus.
 :::`
       },
       {
         title: '9. Approcher une solution : la méthode de Newton',
-        content: r`On part d'un nombre $x_0$, proche d'une solution de $f(x) = 0$. On remplace la courbe par sa tangente, qui coupe l'axe des abscisses en $x_1$. Puis on recommence à partir de $x_1$.
+        content: r`On part de $x_0$, proche d'une solution de $f(x) = 0$. La tangente au point d'abscisse $x_0$ coupe l'axe des abscisses en $x_1$. Puis on recommence à partir de $x_1$.
 
 ` + NEWTON + r`
 
 :::propriete
-La tangente au point d'abscisse $x_n$ a pour équation $y = f'(x_n)(x - x_n) + f(x_n)$. Pour $y = 0$, si $f'(x_n) \neq 0$, on trouve :
+Si $f'(x_n) \neq 0$ :
 $$x_{n+1} = x_n - \frac{f(x_n)}{f'(x_n)}$$
+:::
+
+:::demonstration
+La tangente au point d'abscisse $x_n$ a pour équation $y = f'(x_n)(x - x_n) + f(x_n)$. Pour $y = 0$, on trouve la valeur de $x$ annoncée.
 :::
 
 :::exemple Approcher $\sqrt{2}$, solution positive de $x^2 - 2 = 0$
 $f'(x) = 2x$ et $x_0 = 2$, donc $x_1 = 2 - \dfrac{2}{4} = 1{,}5$. Puis $x_2 \approx 1{,}4167$ et $x_3 \approx 1{,}414216$. Or $\sqrt{2} \approx 1{,}414214$.
-:::` + CODE + r`L'appel ` + '`newton(2, 3)`' + r` calcule $x_3$. La méthode peut échouer si $f'(x_n)$ est nul ou très petit.`
+:::
+
+:::question Comment programmer ces calculs en Python ?` + CODE + r`L'appel ` + '`newton(2, 3)`' + r` calcule $x_3$. La méthode peut échouer si $f'(x_n)$ est nul ou très petit.
+:::`
       }
     ],
     methods: [
@@ -347,8 +361,8 @@ $f'(x) = 2x$ et $x_0 = 2$, donc $x_1 = 2 - \dfrac{2}{4} = 1{,}5$. Puis $x_2 \app
         title: 'Méthode : Dresser le tableau de variations d\'un polynôme de degré 3',
         example: r`Étudier les variations de $f(x) = x^3 + 3x^2 - 24x + 10$ sur $\mathbb{R}$, et préciser ses extremums locaux.`,
         steps: [
-          r`**Dériver et factoriser.** $f'(x) = 3x^2 + 6x - 24 = 3(x^2 + 2x - 8)$. Le trinôme a pour discriminant $4 + 32 = 36$ et pour racines $\dfrac{-2 - 6}{2} = -4$ et $\dfrac{-2 + 6}{2} = 2$.`,
-          r`**Trouver le signe de $f'(x)$.** Le coefficient de $x^2$ est positif : $f'(x)$ est positive à l'extérieur des racines, négative entre elles.`,
+          r`**Dériver et factoriser.** $f'(x) = 3x^2 + 6x - 24 = 3(x^2 + 2x - 8)$. Le discriminant du trinôme est $4 + 32 = 36$ ; ses racines sont $-4$ et $2$.`,
+          r`**Trouver le signe de $f'(x)$.** Le coefficient de $x^2$ est positif : $f'(x) < 0$ entre les racines, $f'(x) > 0$ à l'extérieur.`,
           r`**Calculer les images.** $f(-4) = -64 + 48 + 96 + 10 = 90$ et $f(2) = 8 + 12 - 48 + 10 = -18$.`,
           r`**Dresser le tableau et conclure.**
 
@@ -357,7 +371,7 @@ $f'(x) = 2x$ et $x_0 = 2$, donc $x_1 = 2 - \dfrac{2}{4} = 1{,}5$. Puis $x_2 \app
 | $f'(x)$ | | $+$ | $0$ | $-$ | $0$ | $+$ | |
 | $f(x)$ | | ↗ | $90$ | ↘ | $-18$ | ↗ | |
 
-Maximum local $90$, atteint en $-4$ ; minimum local $-18$, atteint en $2$.`
+Maximum local : $90$, en $-4$. Minimum local : $-18$, en $2$.`
         ]
       },
       {
@@ -365,8 +379,8 @@ Maximum local $90$, atteint en $-4$ ; minimum local $-18$, atteint en $2$.`
         example: r`Étudier les variations de $f(x) = \dfrac{x^2 + 5}{x + 2}$ sur $]-2 ; +\infty[$.`,
         steps: [
           r`**Poser $u$ et $v$.** $u(x) = x^2 + 5$ et $v(x) = x + 2$, donc $u'(x) = 2x$ et $v'(x) = 1$. Sur l'intervalle, $v$ ne s'annule pas.`,
-          r`**Calculer $f'(x)$.** On trouve : $$\begin{aligned} f'(x) &= \frac{2x(x + 2) - (x^2 + 5)}{(x + 2)^2} \\ &= \frac{x^2 + 4x - 5}{(x + 2)^2} \end{aligned}$$`,
-          r`**Trouver le signe.** $(x + 2)^2 > 0$ : $f'(x)$ a le signe du numérateur, $x^2 + 4x - 5 = (x + 5)(x - 1)$. Sur $]-2 ; +\infty[$, $x + 5 > 0$ : il reste le signe de $x - 1$.`,
+          r`**Calculer $f'(x)$.** $$\begin{aligned} f'(x) &= \frac{2x(x + 2) - (x^2 + 5)}{(x + 2)^2} \\ &= \frac{x^2 + 4x - 5}{(x + 2)^2} \end{aligned}$$`,
+          r`**Trouver le signe.** $(x + 2)^2 > 0$ : $f'(x)$ a le signe de $x^2 + 4x - 5 = (x + 5)(x - 1)$, donc de $x - 1$, car $x + 5 > 0$ sur l'intervalle.`,
           r`**Conclure.** $f$ est décroissante sur $]-2 ; 1]$ et croissante sur $[1 ; +\infty[$. Son minimum est $f(1) = \dfrac{6}{3} = 2$.`
         ]
       },
@@ -386,10 +400,10 @@ Maximum local $90$, atteint en $-4$ ; minimum local $-18$, atteint en $2$.`
         title: 'Méthode : Démontrer une inégalité en étudiant une fonction',
         example: r`Démontrer que, pour tout $x \geqslant 0$, $x^3 + 16 \geqslant 12x$.`,
         steps: [
-          r`**Étudier la différence.** On pose $g(x) = x^3 - 12x + 16$. On veut montrer que $g(x) \geqslant 0$.`,
+          r`**Étudier la différence.** On pose $g(x) = x^3 - 12x + 16$.`,
           r`**Dériver.** $g'(x) = 3x^2 - 12 = 3(x - 2)(x + 2)$. Pour $x \geqslant 0$, $x + 2 > 0$ : $g'(x)$ a le signe de $x - 2$.`,
           r`**Trouver le minimum.** $g$ décroît sur $[0 ; 2]$, puis croît sur $[2 ; +\infty[$. Son minimum est $g(2) = 8 - 24 + 16 = 0$.`,
-          r`**Conclure.** Pour tout $x \geqslant 0$, $g(x) \geqslant 0$, soit $x^3 + 16 \geqslant 12x$. L'égalité a lieu pour $x = 2$.`
+          r`**Conclure.** Pour tout $x \geqslant 0$, $g(x) \geqslant 0$, soit $x^3 + 16 \geqslant 12x$.`
         ]
       },
       {
@@ -397,7 +411,7 @@ Maximum local $90$, atteint en $-4$ ; minimum local $-18$, atteint en $2$.`
         example: r`Soit $f(x) = x^3$. Étudier la position de sa courbe par rapport à sa tangente $T$ au point d'abscisse $-1$. (Pour deux courbes : mêmes étapes avec $f(x) - g(x)$.)`,
         steps: [
           r`**Écrire l'équation de la tangente.** $f(-1) = -1$ et $f'(-1) = 3$, donc $y = 3(x + 1) - 1 = 3x + 2$.`,
-          r`**Factoriser la différence.** $d(x) = x^3 - 3x - 2$. Elle s'annule deux fois en $-1$, au point de contact : on cherche $(x + 1)^2(x + p)$. Le terme constant donne $p = -2$. On développe pour vérifier : $(x^2 + 2x + 1)(x - 2) = x^3 - 3x - 2$.`,
+          r`**Factoriser la différence.** $d(x) = x^3 - 3x - 2$. Au point de contact, $(x + 1)^2$ est en facteur : on cherche $(x + 1)^2(x + p)$. Le terme constant donne $p = -2$. On vérifie en développant.`,
           r`**Étudier son signe.** $(x + 1)^2 > 0$ pour $x \neq -1$ : $d(x)$ a le signe de $x - 2$.`,
           r`**Conclure.** La courbe est au-dessous de $T$ sur $]-\infty ; -1[$ et sur $]-1 ; 2[$, au-dessus sur $]2 ; +\infty[$.`
         ]
@@ -405,10 +419,9 @@ Maximum local $90$, atteint en $-4$ ; minimum local $-18$, atteint en $2$.`
     ],
     traps: [
       r`**Écrire $(uv)' = u'v'$.** Un produit donne **deux** termes : $u'v + uv'$. De même, $\left(\dfrac{u}{v}\right)'$ n'est pas $\dfrac{u'}{v'}$.`,
-      r`**Échanger les termes du quotient.** C'est $u'v - uv'$, dans cet ordre. On met $u$ entre parenthèses : le signe $-$ porte sur tout le terme.`,
+      r`**Échanger les termes du quotient.** C'est $u'v - uv'$, dans cet ordre. On met $u$ entre parenthèses : le signe $-$ porte sur tout le terme $uv'$.`,
       r`**Croire que $f'(c) = 0$ suffit pour un extremum.** Il faut aussi que $f'$ change de signe en $c$.`,
-      r`**Confondre le signe de $f$ et celui de $f'$.** Le premier dit si la courbe est au-dessus de l'axe des abscisses ; le second, si elle monte.`,
-      r`**Réunir deux intervalles.** La dérivée de $\dfrac{1}{x}$ est négative pour tout $x \neq 0$. Pourtant, la fonction n'est pas décroissante sur la réunion : elle passe de $-1$, pour $x = -1$, à $1$, pour $x = 1$.`
+      r`**Réunir deux intervalles.** La dérivée de $\dfrac{1}{x}$ est négative pour tout $x \neq 0$. Mais quand $x$ passe de $-1$ à $1$, $\dfrac{1}{x}$ passe de $-1$ à $1$ : la fonction n'est décroissante que sur chaque intervalle.`
     ],
     recap: [
       r`**Dérivées usuelles** : $(x^n)' = nx^{n-1}$ ; $\left(\dfrac{1}{x}\right)' = -\dfrac{1}{x^2}$ ; $(\sqrt{x})' = \dfrac{1}{2\sqrt{x}}$.`,

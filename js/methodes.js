@@ -309,6 +309,17 @@
     },
     methode_TA5(tier) {
       if (tier < 2 || tier > 3) return null;
+      const cas = rnd(1, 3);
+      if (cas === 2) return ordre({
+        sujet: 'Soit $a$ et $b$ deux réels strictement positifs. On connaît le logarithme d\'un produit et on veut démontrer que $\\ln\\left(\\dfrac{a}{b}\\right) = \\ln(a) - \\ln(b)$. Les étapes sont mélangées.',
+        etapes: ['On écrit $a$ sous la forme d\'un produit : $a = \\dfrac{a}{b} \\times b$.', 'Les deux membres sont strictement positifs, on prend leur logarithme : $\\ln(a) = \\ln\\left(\\dfrac{a}{b} \\times b\\right)$.', 'La formule du produit transforme le second membre : $\\ln(a) = \\ln\\left(\\dfrac{a}{b}\\right) + \\ln(b)$.', 'On soustrait $\\ln(b)$ aux deux membres, d\'où la formule cherchée.'],
+        retenir: 'Une formule connue pour un produit en donne une pour un quotient : on écrit le numérateur comme un produit.'
+      });
+      if (cas === 3) return ordre({
+        sujet: 'Soit $a$ un réel strictement positif. On connaît le logarithme d\'un produit et on veut démontrer que $\\ln(\\sqrt{a}) = \\dfrac{1}{2}\\ln(a)$. Les étapes sont mélangées.',
+        etapes: ['Par définition de la racine carrée, $\\sqrt{a} \\times \\sqrt{a} = a$, avec $\\sqrt{a} > 0$.', 'On prend le logarithme des deux membres de cette égalité : $\\ln(\\sqrt{a} \\times \\sqrt{a}) = \\ln(a)$.', 'La formule du produit donne alors $\\ln(\\sqrt{a}) + \\ln(\\sqrt{a}) = \\ln(a)$, soit $2\\ln(\\sqrt{a}) = \\ln(a)$.', 'On divise les deux membres par $2$, d\'où la formule cherchée.'],
+        retenir: 'On part de la définition de la racine carrée, puis on applique le logarithme aux deux membres d\'une égalité entre nombres strictement positifs.'
+      });
       return ordre({
         sujet: 'Soit $a$ et $b$ deux réels strictement positifs. On veut démontrer que $\\ln(ab) = \\ln(a) + \\ln(b)$ à partir des propriétés de l\'exponentielle. Les étapes sont mélangées.',
         etapes: ['On calcule d\'abord l\'exponentielle du second membre : $e^{\\ln(a) + \\ln(b)} = e^{\\ln(a)} \\times e^{\\ln(b)}$.', 'Comme $e^{\\ln(a)} = a$ et $e^{\\ln(b)} = b$, ce produit est égal à $ab$.', 'Or $ab > 0$, donc on a aussi $e^{\\ln(ab)} = ab$ : les nombres $\\ln(ab)$ et $\\ln(a) + \\ln(b)$ ont la même exponentielle.', 'La fonction exponentielle est strictement croissante : deux nombres qui ont la même exponentielle sont égaux, d\'où la formule.'],

@@ -366,22 +366,47 @@ return outilQ('RT', 'Quel outil utiliser ?', `${this.buildThalesEmboiteSvg({ len
 { rt: false, par: false, data: 'longueurs', want: 'para' },
 "Le parallélisme est-il donné, ou est-ce ce qu'il faut démontrer ?");
 };
-const CTX = [
-['P', "Une échelle de $5\\text{ m}$ est appuyée contre un mur vertical ; son pied est posé sur le sol horizontal à $1{,}4\\text{ m}$ du mur. On veut savoir à quelle hauteur elle touche le mur.", { rt: true, par: false, data: 'cotes2', want: 'longueur' }],
-['TR', "Une échelle de $5\\text{ m}$ est appuyée contre un mur vertical et fait un angle de $70^\\circ$ avec le sol horizontal. On veut savoir à quelle hauteur elle touche le mur.", { rt: true, par: false, data: 'coteAngle', want: 'longueur' }],
-['TR', "Une rampe rectiligne de $6\\text{ m}$ de long permet de monter une marche de $0{,}5\\text{ m}$. On veut connaître l'angle que fait la rampe avec le sol horizontal.", { rt: true, par: false, data: 'cotes2', want: 'angle' }],
-['T', "Au même instant, un bâton vertical de $1\\text{ m}$ a une ombre de $1{,}5\\text{ m}$ et un arbre vertical a une ombre de $12\\text{ m}$. Les rayons du soleil sont parallèles. On veut la hauteur de l'arbre.", { rt: false, par: true, data: 'longueurs', want: 'longueur' }],
-['RP', "Un maçon veut vérifier que son mur est bien perpendiculaire au sol. Il mesure $60\\text{ cm}$ sur le sol, $80\\text{ cm}$ sur le mur, puis $1\\text{ m}$ entre les deux marques.", { rt: false, par: false, data: 'cotes3', want: 'rect' }],
-['RT', "Sur un plan, les droites $(AB)$ et $(CD)$ se coupent en $O$. On connaît $OA$, $OB$, $OC$ et $OD$, et on se demande si les allées $(AC)$ et $(BD)$ sont parallèles.", { rt: false, par: false, data: 'longueurs', want: 'para' }],
-['P', "Un écran rectangulaire mesure $52\\text{ cm}$ de long et $30\\text{ cm}$ de large. On veut connaître la longueur de sa diagonale.", { rt: true, par: false, data: 'cotes2', want: 'longueur' }],
-['TR', "Un avion décolle en ligne droite selon un angle de $15^\\circ$ avec le sol horizontal. On veut connaître son altitude après $2\\text{ km}$ parcourus.", { rt: true, par: false, data: 'coteAngle', want: 'longueur' }],
-['P', "Un bateau parcourt $3\\text{ km}$ vers l'est puis $4\\text{ km}$ vers le nord. On veut connaître la distance qui le sépare de son point de départ.", { rt: true, par: false, data: 'cotes2', want: 'longueur' }],
-['T', "Sur la charpente d'un toit en forme de triangle, une poutre horizontale est parallèle à la base. On connaît la longueur de la base et des deux pans, ainsi que la position de la poutre sur un pan. On veut la longueur de la poutre.", { rt: false, par: true, data: 'longueurs', want: 'longueur' }],
-['TR', "Depuis un point situé à $30\\text{ m}$ du pied d'une tour verticale, on voit son sommet sous un angle de $40^\\circ$ avec le sol horizontal. On veut la hauteur de la tour.", { rt: true, par: false, data: 'coteAngle', want: 'longueur' }],
-['RP', "Un menuisier a découpé une équerre en bois dont les côtés mesurent $15\\text{ cm}$, $20\\text{ cm}$ et $26\\text{ cm}$. Il se demande si son équerre a vraiment un angle droit.", { rt: false, par: false, data: 'cotes3', want: 'rect' }]
-];
+const m = (x) => `$${this.formatDecimal(x)}\\text{ m}$`, cm = (x) => `$${this.formatDecimal(x)}\\text{ cm}$`, km = (x) => `$${this.formatDecimal(x)}\\text{ km}$`;
+const deg = (a, b) => `$${this.randInt(a, b)}^\\circ$`, R = (a, b, n = 1) => this.randInt(a * n, b * n) / n;
+const V2 = { P: { rt: true, par: false, data: 'cotes2', want: 'longueur' }, T: { rt: false, par: true, data: 'longueurs', want: 'longueur' }, RP: { rt: false, par: false, data: 'cotes3', want: 'rect' }, RT: { rt: false, par: false, data: 'longueurs', want: 'para' }, TR: { rt: true, par: false, data: 'coteAngle', want: 'longueur' } };
+const ANGLE = { rt: true, par: false, data: 'cotes2', want: 'angle' };
+const CTX = {
+P: [
+() => `Une échelle de ${m(R(4, 6))} est appuyée contre un mur vertical ; son pied est posé sur le sol horizontal à ${m(R(1, 1.8, 10))} du mur. On veut savoir à quelle hauteur elle touche le mur.`,
+() => { const [a, b] = this.randChoice([[52, 30], [60, 34], [71, 40], [89, 50], [111, 62]]); return `Un écran rectangulaire mesure ${cm(a)} de long et ${cm(b)} de large. On veut connaître la longueur de sa diagonale.`; },
+() => `Un bateau parcourt ${km(R(2, 9))} vers l'est puis ${km(R(2, 9))} vers le nord. On veut connaître la distance qui le sépare de son point de départ.`,
+() => `Un câble tendu relie le sommet d'un mât vertical de ${m(R(6, 15))} à un piquet planté dans le sol horizontal, à ${m(R(2, 5))} du pied du mât. On veut connaître la longueur du câble.`,
+() => `Pour éviter de longer deux côtés d'un terrain rectangulaire de ${m(R(80, 120))} sur ${m(R(45, 70))}, Noé le traverse en diagonale. On veut connaître la longueur de son trajet.`
+],
+TR: [
+() => `Une échelle de ${m(R(4, 6))} est appuyée contre un mur vertical et fait un angle de ${deg(65, 75)} avec le sol horizontal. On veut savoir à quelle hauteur elle touche le mur.`,
+[() => `Une rampe rectiligne de ${m(R(5, 9))} de long permet de monter une marche verticale de ${m(R(0.3, 0.6, 10))}. On veut connaître l'angle que fait la rampe avec le sol horizontal.`, ANGLE],
+() => `Un avion décolle en ligne droite selon un angle de ${deg(10, 18)} avec le sol horizontal. On veut connaître son altitude après ${km(R(2, 6))} parcourus.`,
+() => `Depuis un point du sol situé à ${m(R(25, 60))} du pied d'une tour verticale, on voit son sommet sous un angle de ${deg(35, 60)} avec le sol horizontal. On veut la hauteur de la tour.`,
+[() => `Un funiculaire suit une voie rectiligne de ${m(10 * R(40, 90))} de long. Il s'élève de ${m(10 * R(12, 25))}. On veut connaître l'angle que fait la voie avec l'horizontale.`, ANGLE]
+],
+T: [
+() => `Au même instant, un bâton vertical de ${m(1)} a une ombre de ${m(R(1.2, 1.9, 10))} et un arbre vertical a une ombre de ${m(R(9, 20))}. Les rayons du soleil sont parallèles. On veut la hauteur de l'arbre.`,
+() => `Sur la charpente d'un toit en forme de triangle, une poutre horizontale est parallèle à la base. La base mesure ${m(R(8, 12))} et l'un des pans mesure ${m(R(6, 7.5, 2))}. La poutre rejoint ce pan à ${m(R(2, 4))} du sommet. On veut la longueur de la poutre.`,
+() => `Deux chemins rectilignes partent d'un même carrefour $O$. Deux allées parallèles les relient : la première à ${m(R(40, 70))} de $O$ sur un chemin et à ${m(R(50, 80))} sur l'autre, la seconde à ${m(R(90, 150))} de $O$ sur le premier chemin. On veut sa distance à $O$ sur le second chemin.`,
+() => `Zoé tient une règle verticale de ${cm(30)} à ${cm(R(50, 65))} de son œil. Elle cache exactement un immeuble vertical situé à ${m(R(60, 120))}. On veut la hauteur de cet immeuble.`,
+() => `Un escabeau ouvert forme un triangle avec le sol. Une barre parallèle au sol relie ses deux montants, à ${cm(R(60, 90))} du sommet. Chaque montant mesure ${cm(R(150, 200))} et leurs pieds sont écartés de ${cm(R(80, 110))}. On veut la longueur de la barre.`
+],
+RP: [
+() => { const k = this.randChoice([10, 12, 15, 18, 20, 25]); return `Un maçon veut vérifier que son mur est bien perpendiculaire au sol. Il mesure ${cm(3 * k)} sur le sol, ${cm(4 * k)} sur le mur, puis ${cm(5 * k)} entre les deux marques.`; },
+() => { const [a, b, c] = this.randChoice([[9, 12, 15], [12, 16, 20], [15, 20, 25], [18, 24, 30], [21, 28, 35], [10, 24, 26], [16, 30, 34]]); return `Un menuisier a découpé une équerre en bois dont les côtés mesurent ${cm(a)}, ${cm(b)} et ${cm(c)}. Il se demande si son équerre a vraiment un angle droit.`; },
+() => { const [a, b, c] = this.randChoice([[60, 80, 100], [50, 120, 130], [80, 150, 170], [90, 120, 150]]); return `Léa a fabriqué un cadre de ${cm(a)} sur ${cm(b)}. Une de ses diagonales mesure ${cm(c)}. Elle veut savoir si le cadre a bien un angle droit entre ces deux côtés.`; },
+() => { const k = this.randInt(1, 4); return `Sur une carte, trois villages forment un triangle. Les distances qui les séparent sont ${km(5 * k)}, ${km(12 * k)} et ${km(13 * k)}. On se demande si ce triangle est rectangle.`; }
+],
+RT: [
+() => { const [p, q] = this.randChoice([[2, 3], [3, 4], [3, 5], [2, 5]]), [u, v] = this.randChoice([[2, 2.5], [2.5, 2], [2, 3], [3, 2], [1.5, 2], [2, 1.5]]); return `Sur le plan d'un parc, les allées $(AB)$ et $(CD)$ se coupent en $O$. On mesure $OA = ${this.formatDecimal(p * u)}\\text{ cm}$, $OB = ${this.formatDecimal(q * u)}\\text{ cm}$, $OC = ${this.formatDecimal(p * v)}\\text{ cm}$ et $OD = ${this.formatDecimal(q * v)}\\text{ cm}$. On se demande si les allées $(AC)$ et $(BD)$ sont parallèles.`; },
+() => { const k = this.randChoice([0.4, 0.5]), a = 10 * R(15, 17), b = 10 * R(18, 20); return `Un escabeau ouvert a deux montants, de ${cm(a)} et de ${cm(b)}. Une barre les relie, à ${cm(k * a)} du sommet sur le premier et à ${cm(k * b)} sur le second. On veut savoir si la barre est parallèle au sol, qui passe par les pieds des montants.`; },
+() => { const a = 20 * R(10, 16), b = a + 20 * R(1, 5), k = this.randChoice([2, 2.5, 3].filter((x) => x * b < 1000)); return `Deux rues rectilignes partent d'une même place. Une piste cyclable va de l'une à l'autre : elle les rejoint à ${m(a)} et à ${m(b)} de la place. Une avenue rejoint les mêmes rues, dans le même ordre, à ${m(k * a)} et à ${m(k * b)} de la place. On se demande si la piste et l'avenue sont parallèles.`; },
+() => { const a = 15 * R(16, 17), b = 15 * R(18, 20), [p, q] = this.randChoice([[1, 3], [2, 5]]); return `Les deux pans d'un toit forment un triangle avec le sol d'un grenier. Ils mesurent ${cm(a)} et ${cm(b)}. Une étagère touche le premier pan à ${cm(p * a / q)} du sommet et le second à ${cm(p * b / q)} du sommet. On veut savoir si l'étagère est parallèle au sol.`; }
+]
+};
 const o2Ctx = () => {
-const [key, txt, v] = this.randChoice(CTX);
+const key = this.randChoice(Object.keys(CTX)), it = this.randChoice(CTX[key]), [txt, v] = Array.isArray(it) ? [it[0](), it[1]] : [it(), V2[key]];
 return outilQ(key, 'Quel outil pour ce problème ?', txt, v,
 "Fais un schéma à main levée : y a-t-il un triangle rectangle (mur et sol, directions est et nord…) ? des droites parallèles ? un angle donné ou cherché ?");
 };
@@ -428,31 +453,76 @@ solution: pair
 _v: { k: 'G2bis.ratio', R, A, T, known, want }
 });
 };
-const ORD = {
-pyTh: ['Pythagore, puis Thalès', "Le triangle $ABC$ est rectangle en $A$ ; $M \\in [AB]$, $N \\in [AC]$ et $(MN) \\parallel (BC)$. On connaît $AB$, $AC$ et $AM$, et on veut calculer $MN$.", "Pour utiliser Thalès avec $MN$, il faut connaître $BC$ : on le calcule d'abord avec Pythagore dans le triangle $ABC$ rectangle en $A$ ($AB$ et $AC$ connus), puis Thalès donne $MN = \\frac{AM \\times BC}{AB}$."],
-thPy: ['Thalès, puis Pythagore', "Le triangle $ABC$ est rectangle en $A$ ; $M \\in [AB]$, $N \\in [AC]$ et $(MN) \\parallel (BC)$. On connaît $AM$, $MN$ et $AB$, et on veut calculer $AC$.", "Thalès donne d'abord $BC = \\frac{AB \\times MN}{AM}$ ; ensuite, dans le triangle $ABC$ rectangle en $A$, on connaît l'hypoténuse $BC$ et le côté $AB$ : Pythagore donne $AC$."],
-trPy: ['Trigonométrie, puis Pythagore', "Un poteau vertical $[AB]$ est planté sur un sol horizontal. Un câble $[AD]$ fait un angle connu avec le sol et on connaît $BD$. Un second câble $[AC]$ est fixé au sol en $C$, avec $BC$ connu. On veut la longueur $AC$.", "Dans le triangle $ABD$ rectangle en $B$, l'angle en $D$ et $BD$ sont connus : la tangente donne la hauteur $AB$. Ensuite, dans le triangle $ABC$ rectangle en $B$, on connaît $AB$ et $BC$ : Pythagore donne $AC$."],
-rpTr: ['Réciproque de Pythagore, puis trigonométrie', "On connaît les trois côtés d'un triangle $EFG$ et on veut calculer la mesure de l'angle $\\widehat{EGF}$.", "Pour utiliser la trigonométrie, il faut d'abord prouver que le triangle est rectangle : c'est la réciproque de Pythagore. Ensuite, le cosinus (ou le sinus, ou la tangente) donne l'angle."],
-rtTh: ['Réciproque de Thalès, puis Thalès', "Les points $A$, $M$, $B$ et $A$, $N$, $C$ sont alignés dans cet ordre. On connaît $AM$, $AB$, $AN$, $AC$ et $BC$ ; on veut d'abord prouver que $(MN) \\parallel (BC)$, puis calculer $MN$.", "On prouve le parallélisme en comparant $\\frac{AM}{AB}$ et $\\frac{AN}{AC}$ (réciproque de Thalès), puis, les droites étant parallèles, le théorème de Thalès donne $MN$."]
+const OUTILS = {
+pyTh: 'Pythagore, puis Thalès', thPy: 'Thalès, puis Pythagore', trPy: 'Trigonométrie, puis Pythagore', pyTr: 'Pythagore, puis trigonométrie', trTh: 'Trigonométrie, puis Thalès', thTr: 'Thalès, puis trigonométrie',
+rpTr: 'Réciproque de Pythagore, puis trigonométrie', rpPy: 'Réciproque de Pythagore, puis Pythagore', rtTh: 'Réciproque de Thalès, puis Thalès'
 };
-const ORDH = {
-pyTh: "Pour obtenir $MN$ avec des quotients égaux, il faudrait connaître $BC$. Or $[BC]$ est l'hypoténuse d'un triangle rectangle dont on connaît les deux autres côtés.",
-thPy: "$AC$ est un côté du triangle rectangle $ABC$ : il faudrait connaître son hypoténuse $BC$. Les droites parallèles permettent-elles de l'obtenir à partir de $AM$, $AB$ et $MN$ ?",
-trPy: "Pour calculer $AC$ dans le triangle $ABC$ rectangle en $B$, il faudrait connaître $AB$. Dans quel autre triangle rectangle, avec quelles données, peux-tu l'obtenir ?",
-rpTr: "On cherche un angle, mais rien ne dit que le triangle $EFG$ est rectangle. Que faut-il établir avant de pouvoir utiliser un rapport trigonométrique ?",
-rtTh: "L'énoncé demande d'abord de prouver un parallélisme : ce n'est donc pas encore une donnée. Quand il est prouvé, que permet-il de calculer ?"
-};
+const RETOUR = { pyTh: 'thPy', thPy: 'pyTh', trPy: 'pyTr', pyTr: 'trPy', trTh: 'thTr', thTr: 'trTh', rpTr: 'rpPy', rpPy: 'pyTh', rtTh: 'thPy' };
+const DETOUR = { pyTh: ['trTh'], thPy: ['thTr'], rpPy: ['rpTr'] };
 const o2Ordre = () => {
-const s = this.randChoice(Object.keys(ORD));
-const others = this.shuffle(Object.keys(ORD).filter(x => x !== s)).slice(0, 3);
+const [A, B, C, D, M, N] = this.randChoice(['ABCDMN', 'EFGHRS', 'KLMPUV', 'RSTUIJ', 'PQRSMN']).split('');
+const s = this.randChoice(Object.keys(OUTILS)), v = this.randInt(0, 1);
+const deux = `Le triangle $${A}${B}${C}$ est rectangle en $${A}$. De l'autre côté de $[${B}${C}]$, on place un point $${D}$. Le point $${M}$ est sur $[${D}${B}]$, le point $${N}$ est sur $[${D}${C}]$, et $(${M}${N}) \\parallel (${B}${C})$.`;
+const thales = `$${B}${C}$`, mn = `$${M}${N}$`;
+const [texte, aide, corrige] = {
+pyTh: () => [`${deux} On connaît $${A}${B}$, $${A}${C}$, $${D}${M}$ et $${D}${B}$. On veut calculer ${mn}.`,
+`Pour obtenir ${mn} avec des quotients égaux, il faudrait connaître ${thales}. Dans quel autre triangle ce côté se trouve-t-il ?`,
+`Pour calculer ${mn} dans le triangle $${D}${B}${C}$, il faut connaître ${thales}. On le calcule d'abord avec le théorème de Pythagore dans le triangle $${A}${B}${C}$, rectangle en $${A}$. Ensuite, le théorème de Thalès donne $\\frac{${M}${N}}{${B}${C}} = \\frac{${D}${M}}{${D}${B}}$, donc ${mn}.`],
+thPy: () => [`${deux} On connaît $${D}${M}$, $${D}${B}$, ${mn} et $${A}${B}$. On veut calculer $${A}${C}$.`,
+`$${A}${C}$ est un côté du triangle rectangle $${A}${B}${C}$ : il faudrait connaître aussi son hypoténuse ${thales}. Que permettent les droites parallèles ?`,
+`Le théorème de Thalès, dans le triangle $${D}${B}${C}$, donne d'abord ${thales} : $\\frac{${M}${N}}{${B}${C}} = \\frac{${D}${M}}{${D}${B}}$. Ensuite, dans le triangle $${A}${B}${C}$ rectangle en $${A}$, on connaît l'hypoténuse et le côté $[${A}${B}]$ : le théorème de Pythagore donne $${A}${C}$.`],
+trTh: () => [`${deux} On connaît $${A}${B}$, l'angle $\\widehat{${A}${B}${C}}$, $${D}${M}$ et $${D}${B}$. On veut calculer ${mn}.`,
+`Pour obtenir ${mn} avec des quotients égaux, il faudrait connaître ${thales}. Dans quel triangle, avec quelles données, peut-on l'obtenir ?`,
+`Dans le triangle $${A}${B}${C}$ rectangle en $${A}$, on connaît un angle aigu et son côté adjacent : le cosinus donne l'hypoténuse ${thales}. Ensuite, dans le triangle $${D}${B}${C}$, le théorème de Thalès donne $\\frac{${M}${N}}{${B}${C}} = \\frac{${D}${M}}{${D}${B}}$, donc ${mn}.`],
+thTr: () => [`${deux} On connaît $${D}${M}$, $${D}${B}$, ${mn} et $${A}${B}$. On veut calculer la mesure de l'angle $\\widehat{${A}${B}${C}}$.`,
+`Dans le triangle rectangle $${A}${B}${C}$, on ne connaît que $${A}${B}$. Quel autre côté les droites parallèles permettent-elles de calculer ?`,
+`Le théorème de Thalès, dans le triangle $${D}${B}${C}$, donne d'abord ${thales}. Ensuite, dans le triangle $${A}${B}${C}$ rectangle en $${A}$, on connaît le côté adjacent à l'angle et l'hypoténuse : $\\cos(\\widehat{${A}${B}${C}}) = \\frac{${A}${B}}{${B}${C}}$ donne l'angle.`],
+trPy: () => [v ? `Une falaise verticale $[${A}${B}]$ domine la mer, supposée horizontale. D'un bateau situé en $${D}$, on voit le sommet $${A}$ sous un angle $\\widehat{${A}${D}${B}}$ connu, et on connaît $${B}${D}$. Un second bateau est en $${C}$, avec $${B}${C}$ connu. On veut calculer la distance $${A}${C}$ du second bateau au sommet.`
+: `Un poteau vertical $[${A}${B}]$ est planté en $${B}$ sur un sol horizontal. Un câble $[${A}${D}]$ fait avec le sol un angle $\\widehat{${A}${D}${B}}$ connu, et on connaît $${B}${D}$. Un second câble $[${A}${C}]$ est fixé au sol en $${C}$, avec $${B}${C}$ connu. On veut calculer la longueur $${A}${C}$.`,
+`Pour calculer $${A}${C}$ dans le triangle $${A}${B}${C}$ rectangle en $${B}$, il faudrait connaître $${A}${B}$. Dans quel autre triangle rectangle peux-tu l'obtenir ?`,
+`Dans le triangle $${A}${B}${D}$ rectangle en $${B}$, on connaît l'angle en $${D}$ et $${B}${D}$ : la tangente donne la hauteur $${A}${B}$. Ensuite, dans le triangle $${A}${B}${C}$ rectangle en $${B}$, on connaît $${A}${B}$ et $${B}${C}$ : le théorème de Pythagore donne $${A}${C}$.`],
+pyTr: () => [v ? `Un drone part d'un point $${A}$ du sol, horizontal. Il va en ligne droite jusqu'en $${B}$, tourne à angle droit et va jusqu'en $${C}$, au ras du sol. Il monte ensuite à la verticale jusqu'en $${D}$. On connaît $${A}${B}$, $${B}${C}$ et $${C}${D}$. On veut calculer la mesure de l'angle $\\widehat{${C}${A}${D}}$ sous lequel on voit le drone depuis $${A}$.`
+: `Le triangle $${A}${B}${C}$ est rectangle en $${B}$. Le triangle $${A}${C}${D}$ est rectangle en $${C}$. On connaît $${A}${B}$, $${B}${C}$ et $${C}${D}$. On veut calculer la mesure de l'angle $\\widehat{${C}${A}${D}}$.`,
+`Dans le triangle $${A}${C}${D}$ rectangle en $${C}$, on ne connaît que $${C}${D}$. Quel autre côté peut-on calculer grâce au triangle $${A}${B}${C}$ ?`,
+`Dans le triangle $${A}${B}${C}$ rectangle en $${B}$, le théorème de Pythagore donne d'abord $${A}${C}$. Ensuite, dans le triangle $${A}${C}${D}$ rectangle en $${C}$, on connaît le côté opposé et le côté adjacent à l'angle : $\\tan(\\widehat{${C}${A}${D}}) = \\frac{${C}${D}}{${A}${C}}$ donne l'angle.`],
+rpTr: () => [`${v ? `Une voile a la forme d'un triangle $${A}${B}${C}$, dont on connaît les trois côtés et qui semble rectangle en $${A}$` : `On connaît les trois côtés d'un triangle $${A}${B}${C}$, qui semble rectangle en $${A}$`}. On veut calculer la mesure de l'angle $\\widehat{${A}${C}${B}}$ ${v ? 'pour découper le tissu' : 'avec un cosinus, un sinus ou une tangente'}.`,
+`On cherche un angle, mais « semble rectangle » n'est pas une preuve. Que faut-il établir avant d'utiliser un rapport trigonométrique ?`,
+`Pour utiliser un cosinus, un sinus ou une tangente, il faut un triangle rectangle. La réciproque du théorème de Pythagore, avec les trois côtés, prouve d'abord que $${A}${B}${C}$ est rectangle en $${A}$. Ensuite, un rapport trigonométrique donne l'angle.`],
+rpPy: () => [v ? `Un mur $[${A}${B}]$ est posé en $${B}$ sur un sol plat ; $${C}$ est un point du sol. On connaît les trois côtés du triangle $${A}${B}${C}$. Un câble doit relier $${A}$ à un point $${D}$ du sol, sur la droite $(${B}${C})$, avec $${B}${D}$ connu. On veut calculer sa longueur $${A}${D}$, sans supposer que le mur est bien droit.`
+: `On connaît les trois côtés d'un triangle $${A}${B}${C}$, qui semble rectangle en $${B}$. Le point $${D}$ est sur la droite $(${B}${C})$, et on connaît $${B}${D}$. On veut calculer la longueur $${A}${D}$.`,
+`Dans le triangle $${A}${B}${D}$, on connaît $${A}${B}$ et $${B}${D}$. Que faudrait-il savoir de l'angle en $${B}$ pour calculer $${A}${D}$ ? Comment l'établir ?`,
+`On prouve d'abord que le triangle $${A}${B}${C}$ est rectangle en $${B}$, avec la réciproque du théorème de Pythagore : ses trois côtés sont connus. Alors $(${A}${B})$ est perpendiculaire à $(${B}${C})$, et le triangle $${A}${B}${D}$ est rectangle en $${B}$ : le théorème de Pythagore donne $${A}${D}$.`],
+rtTh: () => (v ? [`Les segments $[${A}${B}]$ et $[${C}${D}]$ se coupent en $${M}$. On connaît $${M}${A}$, $${M}${B}$, $${M}${C}$, $${M}${D}$ et $${A}${C}$. On veut d'abord prouver que $(${A}${C}) \\parallel (${B}${D})$, puis calculer $${B}${D}$.`,
+'L\'énoncé demande d\'abord de prouver un parallélisme : ce n\'est donc pas encore une donnée. Quand il est prouvé, que permet-il de calculer ?',
+`On compare $\\frac{${M}${A}}{${M}${B}}$ et $\\frac{${M}${C}}{${M}${D}}$ : s'ils sont égaux, la réciproque du théorème de Thalès prouve que les droites sont parallèles. Ensuite, le théorème de Thalès donne $${B}${D}$.`]
+: [`Les points $${A}$, $${M}$, $${B}$ sont alignés dans cet ordre, ainsi que les points $${A}$, $${N}$, $${C}$. On connaît $${A}${M}$, $${A}${B}$, $${A}${N}$, $${A}${C}$ et $${B}${C}$. On veut d'abord prouver que $(${M}${N}) \\parallel (${B}${C})$, puis calculer ${mn}.`,
+'L\'énoncé demande d\'abord de prouver un parallélisme : ce n\'est donc pas encore une donnée. Quand il est prouvé, que permet-il de calculer ?',
+`On compare $\\frac{${A}${M}}{${A}${B}}$ et $\\frac{${A}${N}}{${A}${C}}$ : s'ils sont égaux, la réciproque du théorème de Thalès prouve que les droites sont parallèles. Ensuite, le théorème de Thalès donne ${mn}.`])
+}[s]();
+const autres = this.shuffle(Object.keys(OUTILS).filter((x) => x !== s && x !== RETOUR[s] && !(DETOUR[s] || []).includes(x)));
+const choix = [...(DETOUR[s] || []).includes(RETOUR[s]) ? [] : [RETOUR[s]], ...autres].slice(0, 3);
+const par = ['pyTh', 'thPy', 'trTh', 'thTr'].includes(s), angle = /tr/i.test(s);
+const dit = (w) => {
+const o = OUTILS[w];
+if (s === 'rtTh') return 'L\'énoncé demande d\'abord de prouver que des droites sont parallèles. Quel outil sert à cela ?';
+if (s[1] === 'p') return w[1] === 'p' ? 'Relis la question : cherche-t-on une longueur ou un angle ?' : `L'angle droit du triangle $${A}${B}${C}$ est-il donné, ou faut-il l'établir avant de s'en servir ?`;
+if (w[1] === 'p') return 'L\'angle droit est déjà donné : on peut s\'en servir tout de suite, sans le prouver.';
+if (w === 'rtTh') return par ? 'Les droites parallèles sont déjà données : on peut s\'en servir tout de suite, sans le prouver.' : 'Aucune droite parallèle n\'intervient ici. Cherche plutôt les triangles rectangles.';
+if (!par && /Thalès/.test(o)) return 'Aucune droite parallèle n\'est donnée. Cherche deux triangles rectangles qui ont un côté en commun.';
+if (!angle && /rigono/.test(o)) return 'Aucun angle aigu n\'est donné ni cherché : l\'énoncé ne parle que de longueurs.';
+if (angle && !/rigono/.test(o)) return 'Un angle aigu intervient, donné ou cherché. Ces deux outils ne relient que des longueurs.';
+if (o.split(',')[0] === OUTILS[s].split(',')[0]) return 'Fais la liste des données de l\'énoncé : avec ces deux outils, lesquelles ne serviraient jamais ?';
+return 'Essaie de commencer par le premier outil de ce choix : connaît-on déjà toutes les longueurs dont il a besoin ?';
+};
 return this._h3b_mk({
 title: 'Problème en deux étapes : dans quel ordre ?', type: 'mcq',
-statement: `${ORD[s][1]}\n**Quels outils faut-il utiliser, et dans quel ordre ?**`,
-options: [ORD[s][0], ...others.map(x => ORD[x][0])],
+statement: `${texte}\n**Quels outils faut-il utiliser, et dans quel ordre ?**`,
+options: [OUTILS[s], ...choix.map((x) => OUTILS[x])],
 hint1: "Pars de la longueur (ou de l'angle) cherchée : de quelle donnée manquante as-tu besoin pour l'obtenir ? Calcule d'abord celle-là.",
-hint2: ORDH[s],
-solution: ORD[s][2],
-_v: { k: 'G2bis.ordre', s }
+hint2: aide,
+solution: corrige,
+fautes: choix.map((x) => ({ a: OUTILS[x], m: dit(x) })),
+_v: { k: 'G2bis.ordre' }
 });
 };
 const e3Pyth = () => {
@@ -564,19 +634,27 @@ _v: { k: 'G0.recip', V, s: sides }
 });
 };
 const e3RecipT = () => {
-const { p, q } = this._h3b_thRatio(); const u = this.randInt(1, 3), w = this.randInt(2, 5, [u]);
-const AM = p * u, AB = q * u, AC = q * w; const isP = Math.random() < 0.5;
-let AN = p * w; if (!isP) AN += AN > 1 ? this.randChoice([-1, 1]) : 1;
-const yes = 'Oui, $(MN)$ et $(BC)$ sont parallèles', no = 'Non, $(MN)$ et $(BC)$ ne sont pas parallèles';
-const pr1 = AM * AC, pr2 = AN * AB;
+const { p, q } = this._h3b_thRatio(), donnees = this.randChoice(['entier', 'entier', 'morceaux', 'morceaux', 'bases', 'bases', 'bases', 'bases']), bases = donnees === 'bases';
+let u = this.randInt(1, 3), w = this.randInt(2, 5, [u]);
+if (bases) [u, w] = [Math.max(u, w), Math.min(u, w)];
+const egal = Math.random() < (bases ? 0.68 : 0.62), AM = p * u, AB = q * u, C = q * w; let N = p * w;
+if (!egal) N += N > 1 ? this.randChoice([-1, 1]) : 1;
+if (N >= C) return e3RecipT();
+const L = donnees === 'morceaux' ? { AM, MB: AB - AM, AN: N, NC: C - N } : bases ? { AM, AB, MN: N, BC: C } : { AM, AB, AN: N, AC: C }, [n, g] = bases ? ['MN', 'BC'] : ['AN', 'AC'];
+const rep = ['Oui, $(MN)$ et $(BC)$ sont parallèles', 'Non, $(MN)$ et $(BC)$ ne sont pas parallèles', 'On ne peut pas conclure avec ces longueurs'], bon = egal ? (bases ? 2 : 0) : 1;
+const croix = `$${AM} \\times ${C}$ et $${N} \\times ${AB}$`, quotients = `$\\frac{AM}{AB} = \\frac{${AM}}{${AB}}$ et $\\frac{${n}}{${g}} = \\frac{${N}}{${C}}$`;
 return this._h3b_mk({
 title: 'Ces droites sont-elles parallèles ?', type: 'mcq',
-statement: `${this.buildThalesEmboiteSvg({ lengths: { AM, AB, AN, AC } })}Les points $A$, $M$, $B$ d'une part et $A$, $N$, $C$ d'autre part sont alignés dans cet ordre. On donne $AM = ${AM}\\text{ cm}$, $AB = ${AB}\\text{ cm}$, $AN = ${AN}\\text{ cm}$ et $AC = ${AC}\\text{ cm}$.\n**Les droites $(MN)$ et $(BC)$ sont-elles parallèles ?**`,
-options: [isP ? yes : no, isP ? no : yes, 'On ne peut pas le savoir sans mesurer les angles'],
-hint1: "Le parallélisme n'est pas donné, c'est la question : compare deux quotients de longueurs prises sur les sécantes.", hint2: `Forme les quotients $\\frac{AM}{AB} = \\frac{${AM}}{${AB}}$ et $\\frac{AN}{AC} = \\frac{${AN}}{${AC}}$, puis compare-les par les produits en croix : calcule $${AM} \\times ${AC}$ et $${AN} \\times ${AB}$.`,
-solution: `Outil : on veut prouver (ou réfuter) un parallélisme, avec des points alignés dans le même ordre : **réciproque (ou contraposée) de Thalès**.\nOn compare $\\frac{AM}{AB} = \\frac{${AM}}{${AB}}$ et $\\frac{AN}{AC} = \\frac{${AN}}{${AC}}$ par les produits en croix : $${AM} \\times ${AC} = ${pr1}$ et $${AN} \\times ${AB} = ${pr2}$.\n` +
-(pr1 === pr2 ? `Les quotients sont égaux : d'après la réciproque du théorème de Thalès, $(MN) \\parallel (BC)$.` : `Les quotients sont différents : d'après la contraposée du théorème de Thalès, $(MN)$ et $(BC)$ ne sont pas parallèles.`),
-_v: { k: 'G2bis.recipT', AM, AB, AN, AC }
+statement: `${this.buildThalesEmboiteSvg({ lengths: L })}*La figure n'est pas à l'échelle.* Les points $A$, $M$, $B$ d'une part et $A$, $N$, $C$ d'autre part sont alignés dans cet ordre. On donne ${Object.keys(L).map((k, i) => `${i === 3 ? 'et ' : ''}$${k} = ${L[k]}\\text{ cm}$`).join(', ').replace(', et', ' et')}.\n**Les droites $(MN)$ et $(BC)$ sont-elles parallèles ?**`,
+options: [rep[bon], ...rep.filter((x, i) => i !== bon)],
+hint1: 'Le parallélisme n\'est pas donné, c\'est la question. Repère d\'abord sur quelles droites sont prises les quatre longueurs.',
+hint2: `${donnees === 'morceaux' ? `Calcule d'abord $AB = ${AB}\\text{ cm}$ et $AC = ${C}\\text{ cm}$. ` : ''}Compare ${quotients} par les produits en croix : calcule ${croix}. Relis ensuite le théorème de Thalès et sa réciproque : que permettent-ils de dire avec ces longueurs ?`,
+solution: (donnees === 'morceaux' ? `On calcule d'abord les côtés : $AB = ${AM} + ${AB - AM} = ${AB}\\text{ cm}$ et $AC = ${N} + ${C - N} = ${C}\\text{ cm}$.\n` : '') +
+`On compare ${quotients} par les produits en croix : $${AM} \\times ${C} = ${AM * C}$ et $${N} \\times ${AB} = ${N * AB}$.\n` +
+(!egal ? `Les quotients sont différents. Si les droites étaient parallèles, le théorème de Thalès donnerait des quotients égaux : $(MN)$ et $(BC)$ ne sont pas parallèles (**contraposée de Thalès**).`
+: !bases ? 'Les quotients sont égaux, avec des points alignés dans le même ordre : d\'après la **réciproque du théorème de Thalès**, $(MN) \\parallel (BC)$.'
+: `Les quotients sont égaux. Mais la réciproque de Thalès demande $\\frac{AM}{AB}$ et $\\frac{AN}{AC}$, avec des longueurs prises sur les deux sécantes. Ici, on ne connaît ni $AN$ ni $AC$.\nLe compas le montre : le cercle de centre $M$ et de rayon $${N}\\text{ cm}$ peut couper $[AC]$ en deux points. Un seul donne une parallèle à $(BC)$. **On ne peut pas conclure.**`),
+_v: { k: 'G2bis.recipT' }
 });
 };
 const p4PyTh = () => {
@@ -672,14 +750,6 @@ name: R + X + Y, right: R, hyp: X + Y, s1: R + X, s2: R + Y,
 lenS1: lRX, lenS2: lRY, lenHyp: lXY, unknown: unk, orientation: this.randInt(0, 3)
 });
 },
-_h3b_triples(maxC = 60, half = true) {
-const prim = [[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25], [20, 21, 29], [9, 40, 41], [12, 35, 37]];
-const out = [];
-for (const p of prim) for (const k of (half ? [0.5, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10] : [1, 2, 3, 4, 5, 6, 8, 10])) {
-if (p[2] * k <= maxC) out.push(p.map(v => +(v * k).toFixed(2)));
-}
-return out;
-},
 _h3b_thRatio() {
 const [p, q] = this.randChoice([[1, 2], [1, 3], [2, 3], [1, 4], [3, 4], [2, 5], [3, 5], [4, 5], [3, 8], [5, 8], [3, 10], [7, 10]]);
 return { p, q };
@@ -767,6 +837,7 @@ TR: r === 'P' ? 'Aucun angle aigu n\'est donné ni cherché : l\'énoncé ne par
 }[w]);
 window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
 fautes_G2bis(q, o) {
+if (q.fautes && /^Problème en deux étapes/.test(q.title)) return [];
 const S = q.statement.replace(/<svg[\s\S]*?<\/svg>|<[^>]*>/g, ' '), n = o.nombres(S), juste = Number(String(q.answer).replace(',', '.')), bon = q.options && q.options[q.correctIndex];
 const f = (x, m, d = 1) => (x > 0 && Number.isFinite(x) && Math.abs(x - juste) > 1.01 * Math.pow(10, -d) ? [{ a: o.decimal(x, d), m }] : []);
 const RADIANS = 'Ta calculatrice compte peut-être en radians. Règle-la en degrés, puis refais le même calcul.';
@@ -801,9 +872,15 @@ const grand = [...S.matchAll(/\$(\w\w) = ([\d{},]+)\\text/g)].sort((a, b) => o.n
 return [/^Non/.test(bon) ? { a: /^Oui/, m: calcul } : { a: /^Non/, m: calcul },
 { a: /^Oui/, m: `L'angle droit est en face du plus grand côté. Ici, c'est $[${grand}]$ : quel sommet est en face ?` }];
 }
-case 'Ces droites sont-elles parallèles ?':
-return [{ a: /^On ne peut pas/, m: 'Aucun angle n\'est nécessaire. Avec quatre longueurs prises sur les deux sécantes, on compare deux quotients.' },
-{ a: /^Oui|^Non/, m: `Calcule les produits en croix, $${n[0]} \\times ${n[3]}$ et $${n[2]} \\times ${n[1]}$. Les droites sont parallèles seulement s'ils sont égaux.` }];
+case 'Ces droites sont-elles parallèles ?': {
+const L = Object.fromEntries([...S.matchAll(/\$([A-Z]{2}) = (\d+)/g)].map((m) => [m[1], +m[2]])), AB = L.AB || L.AM + L.MB, C = L.BC || L.AC || L.AN + L.NC, N = L.MN || L.AN;
+const calcul = `Calcule les produits en croix, $${L.AM} \\times ${C}$ et $${N} \\times ${AB}$.`;
+return [
+{ a: /^On ne peut pas/, m: L.MN ? 'Imagine que les droites sont parallèles : que dirait alors le théorème de Thalès de ces quatre longueurs ?' : `${L.MB ? 'Avec ces longueurs, on retrouve $AB$ et $AC$. ' : ''}Quatre longueurs prises sur les deux sécantes permettent de comparer deux quotients.` },
+{ a: /^Oui/, m: L.MN && /^On ne/.test(bon) ? 'Relis la réciproque du théorème de Thalès. Sur quelles droites faut-il connaître des longueurs pour s\'en servir ?' : `${calcul} Si ces droites étaient parallèles, que devrait-on trouver ?` },
+{ a: /^Non/, m: `${calcul} Que faudrait-il trouver pour affirmer que ces droites ne sont pas parallèles ?` }
+];
+}
 case 'Calculer une longueur': {
 if (/échelle/.test(S)) return [...f(4 * Math.sin(72 * RD), 'C\'est la hauteur atteinte sur le mur. On demande la distance entre le mur et le pied de l\'échelle.', 2), ...f(4 * Math.tan(72 * RD), 'Tu as utilisé la tangente. Ici, le côté connu est l\'hypoténuse : quel rapport le relie au côté adjacent ?', 2), ...f(Math.abs(4 * Math.cos(72)), RADIANS, 2)];
 if (/parall/.test(S)) {
@@ -1182,4 +1259,4 @@ fautes: [{ a: [String(3 * k), String(4 * k)], m: 'On peut faire plus court : le 
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["G2bis"] = "bcb9d3";
+(window.MathsChapitres = window.MathsChapitres || {})["G2bis"] = "4f615e";

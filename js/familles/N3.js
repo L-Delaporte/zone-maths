@@ -60,6 +60,7 @@
 
   Object.assign(G, {
     fautes_N3(q, o) {
+      if (q.fautes && /^Puissance d'une puissance/.test(q.title)) return []; // messages écrits par le générateur
       const s = q.statement, E = exp10(s), S = sci(s), d = (x, n = 10) => o.decimal(x, n);
       switch (q.title) {
         // ------------------------------------------------ préfixes

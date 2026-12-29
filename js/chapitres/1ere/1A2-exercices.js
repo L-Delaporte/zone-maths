@@ -139,17 +139,34 @@ return this._xa([`(${fx0};${m})`, `Saisir (f(${x0}) ; f'(${x0})).`], '1A2', 1, '
 if (tier === 2) {
 const F = this._1A2_func(['quad', 'quad', 'inv', 'cube', 'sqrt']);
 if (F.kind === 'sqrt' || F.s === undefined) {
-const k = this.randInt(1, 6);
-const x0 = k * k;
-return this.makeMcq('1A2', 2, 'Nombre dérivé de la fonction racine carrée',
-"Utiliser le nombre dérivé de la fonction racine carrée (résultat admis)",
-`Soit $f(x) = \\sqrt{x}$. On admet que, pour tout réel $a > 0$, $f'(a) = \\frac{1}{2\\sqrt{a}}$. Calculer $f'(${x0})$.`,
-`$f'(${x0}) = ${this.frac(1, 2 * k)}$`,
-[`$f'(${x0}) = ${this.frac(1, k)}$`, `$f'(${x0}) = ${2 * k}$`, `$f'(${x0}) = ${this.frac(1, 2 * x0)}$`, `$f'(${x0}) = ${k}$`],
-"Remplace $a$ par la valeur demandée dans $f'(a) = \\frac{1}{2\\sqrt{a}}$.",
-`$\\sqrt{${x0}} = ${k}$.`,
-`$f'(${x0}) = \\frac{1}{2\\sqrt{${x0}}} = \\frac{1}{2 \\times ${k}} = ${this.frac(1, 2 * k)}$.`
-);
+const forme = this.randChoice(['calcul', 'calcul', 'pente', 'pente', 'inverse', 'ordonnee']);
+const frac = (forme === 'calcul' || forme === 'pente') && Math.random() < 0.4;
+const [n, d] = frac ? this.randChoice([[4, 5], [1, 3], [2, 3], [3, 2], [1, 4], [5, 2], [3, 4], [2, 5], [4, 3], [1, 5], [1, 10]]) : [this.randInt(2, 12), 1];
+const x0 = this.frac(n * n, d * d), rac = this.frac(n, d), v = this.frac(d, 2 * n), arg = frac ? `\\left(${x0}\\right)` : `(${x0})`;
+const F = 'Soit $f(x) = \\sqrt{x}$. On admet que, pour tout réel $a > 0$, $f\'(a) = \\frac{1}{2\\sqrt{a}}$.';
+const calc = `f'${arg} = \\frac{1}{2\\sqrt{${x0}}} = ${n === 1 && d === 1 ? '' : `\\frac{1}{2 \\times ${rac}} = `}${v}`;
+const nom = { calcul: `f'${arg} = `, pente: 'm = ', ordonnee: 'p = ', inverse: '' }[forme];
+const T = (p, q) => this.frac(p, q).replace(/\\frac\{(\d+)\}\{(\d+)\}/, '$1/$2');
+const [st, bon, faux, h1, h2, sol, F2] = {
+calcul: () => [`${F} Calculer $f'${arg}$.`, v, [this.frac(d, n), this.frac(2 * n, d), this.frac(d * d, 2 * n * n), rac, x0], 'Remplace $a$ par la valeur demandée dans $f\'(a) = \\frac{1}{2\\sqrt{a}}$.',
+`Quel nombre positif a pour carré $${x0}$ ? Double-le, puis prends l'inverse.`, `$${calc}$.`],
+pente: () => [`${F} Quel est le coefficient directeur $m$ de la tangente à la courbe de $f$ au point d'abscisse $${x0}$ ?`, v, [this.frac(d, n), this.frac(2 * n, d), this.frac(d * d, 2 * n * n), rac, x0],
+'Quel lien y a-t-il entre le coefficient directeur d\'une tangente et le nombre dérivé ?', `Calcule $f'${arg}$ : quel nombre positif a pour carré $${x0}$ ?`, `Le coefficient directeur de la tangente au point d'abscisse $a$ est $f'(a)$. Ici, $${calc}$.`],
+inverse: () => [`${F} Pour quel réel $a > 0$ a-t-on $f'(a) = ${v}$ ?`, x0, [rac, String(2 * n), String(4 * n * n), String(2 * n * n)],
+`Deux fractions de numérateur $1$ sont égales quand leurs dénominateurs sont égaux.`, `Résous $2\\sqrt{a} = ${2 * n}$ : trouve d'abord $\\sqrt{a}$.`, `$\\frac{1}{2\\sqrt{a}} = ${v}$ équivaut à $2\\sqrt{a} = ${2 * n}$, donc à $\\sqrt{a} = ${n}$. Ainsi $a = ${n}^2 = ${n * n}$.`,
+[[T(n, 1), 'C\'est la valeur de $\\sqrt{a}$. On demande $a$.'], [T(2 * n, 1), 'C\'est la valeur de $2\\sqrt{a}$. Il reste deux étapes pour trouver $a$.'], [T(4 * n * n, 1), 'As-tu élevé au carré avant de diviser par $2$ ? Isole d\'abord $\\sqrt{a}$.'], [T(2 * n * n, 1), 'Contrôle : calcule la racine carrée de ta réponse, puis son double. Retrouves-tu le dénominateur ?']]],
+ordonnee: () => [`${F} Quelle est l'ordonnée à l'origine $p$ de la tangente à la courbe de $f$ au point d'abscisse $${x0}$ ?`, this.frac(n, 2), [v, rac, this.frac(3 * n, 2), this.frac(-n, 2)],
+'La tangente a pour équation $y = f\'(a)(x - a) + f(a)$. Quelle valeur de $x$ donne l\'ordonnée à l\'origine ?', `Calcule $f(${x0})$ et $f'(${x0})$, puis remplace $x$ par $0$.`,
+`$f(${x0}) = ${n}$ et $f'(${x0}) = ${v}$. La tangente a pour équation $y = ${v}(x - ${x0}) + ${n}$. Pour $x = 0$ : $y = ${v} \\times (-${x0}) + ${n} = ${this.frac(-n, 2)} + ${n} = ${this.frac(n, 2)}$.`,
+[[T(1, 2 * n), 'C\'est le coefficient directeur de la tangente. L\'ordonnée à l\'origine est l\'ordonnée de son point d\'abscisse $0$.'], [T(n, 1), 'C\'est l\'ordonnée du point de contact. La tangente coupe l\'axe des ordonnées ailleurs.'], [T(3 * n, 2), 'Vérifie le signe : dans $x - a$, on remplace $x$ par $0$.'], [T(-n, 2), 'As-tu oublié d\'ajouter $f(a)$ dans l\'équation de la tangente ?']]]
+}[forme]();
+const q = this.makeMcq('1A2', 2, 'Nombre dérivé de la fonction racine carrée',
+"Utiliser le nombre dérivé de la fonction racine carrée (résultat admis)", st,
+`$${nom}${bon}$`, faux.map((w) => `$${nom}${w}$`), h1, h2, sol);
+const dits = F2 || [[T(d, n), 'Il manque le facteur $2$ : le dénominateur est $2\\sqrt{a}$.'], [T(2 * n, d), 'Tu as calculé $2\\sqrt{a}$. Dans la formule, ce nombre est au dénominateur.'], [T(d * d, 2 * n * n), 'As-tu oublié la racine carrée ? Le dénominateur est $2\\sqrt{a}$, et non $2a$.'], [T(n, d), 'C\'est $\\sqrt{a}$, donc $f(a)$. On demande le nombre dérivé, donné par la formule de l\'énoncé.'], [T(n * n, d * d), 'C\'est la valeur de $a$. Il faut la remplacer dans la formule de l\'énoncé.']];
+const juste = forme === 'inverse' ? T(n * n, 1) : forme === 'ordonnee' ? T(n, 2) : T(d, 2 * n);
+q.fautes = dits.filter(([a], i, l) => a !== juste && l.findIndex((f) => f[0] === a) === i).map(([a, m]) => ({ a: [a, ...faux.filter((w) => w.replace(/^(-?)\\frac\{(\d+)\}\{(\d+)\}$/, '$1$2/$3') === a).map((w) => `$${nom}${w}$`)], m }));
+return q;
 }
 let x0 = this.randInt(-3, 3);
 if (F.kind === 'inv' && x0 === 0) x0 = this.randChoice([1, 2, -1, -2, 3]);
@@ -774,7 +791,9 @@ default: return [];
 }
 };
 window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
-fautes_1A2(q, o) { return uniques(fautes(q, o), q.answer); },
+fautes_1A2(q, o) {
+if (q.fautes && /^Nombre dérivé de la fonction racine/.test(q.title)) return [];
+return uniques(fautes(q, o), q.answer); },
 familles_1A2() {
 return {
 1: [

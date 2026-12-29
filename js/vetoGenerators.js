@@ -30,6 +30,12 @@
     return U.applyExactPolicy(q, tier);
   }
 
+  /** Associe à chaque choix faux d'un QCM le message affiché quand l'élève le prend */
+  const avecMessages = (q, faux, dit) => {
+    if (q && Array.isArray(q.options)) q.explanations = q.options.map((o) => { const i = faux.indexOf(o); return i < 0 ? null : dit[i]; });
+    return q;
+  };
+
   const DEDICATED = {
     /** Partie entière, bornes, injection et surjection (fonctions définies plus bas) */
     'veto-01'(t, id) { return veto01Dedie(t, id); },
@@ -249,28 +255,52 @@
           fracInput(c * q, e));
       }
       if (t === 2) {
-        const zero = Math.random() < 0.5;
-        if (zero) {
-          const n = R(2, 5), c = R(1, 3);
-          const dx = `${c === 1 ? '' : c + '\\,'}dx`;
-          return Q(id, t, 'Divergence en 0 par une primitive', 'Démontrer la nature d\'une intégrale généralisée à l\'aide d\'une primitive',
-            `Quelle est la nature de $\\displaystyle\\int_0^1 \\dfrac{${dx}}{${pw(n)}}$ ?`,
-            'L\'intégrale diverge',
-            [`L'intégrale converge et vaut $${fracTex(c, n - 1)}$`, `L'intégrale converge et vaut $${fracTex(c, n)}$`, 'L\'intégrale vaut $0$'],
-            'Calculer l\'intégrale sur $[\\varepsilon ; 1]$ à l\'aide d\'une primitive, puis faire tendre $\\varepsilon$ vers $0^+$.',
-            `Une primitive de $x^{-${n}}$ sur $]0 ; +\\infty[$ est $-${cf(fracTex(1, n - 1))}x^{-${n - 1}}$.`,
-            `Pour $\\varepsilon \\in ]0 ; 1[$ : $\\displaystyle\\int_{\\varepsilon}^1 \\dfrac{${dx}}{${pw(n)}} = ${cf(fracTex(c, n - 1))}\\left(\\varepsilon^{-${n - 1}} - 1\\right) \\to +\\infty$ quand $\\varepsilon \\to 0^+$ : l'intégrale diverge.`, null);
+        // Exposant p/q : F tend vers l'infini. On demande pour quelle borne F atteint une valeur M, ou l'expression de F
+        const zero = Math.random() < 0.5, titre = zero ? 'Divergence en 0 par une primitive' : 'Divergence en $+\\infty$ par une primitive', skill = 'Démontrer la nature d\'une intégrale généralisée à l\'aide d\'une primitive';
+        const NB = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\\,');
+        const seuil = Math.random() < 0.6, liste = zero ? [[2, 1], [3, 1], [4, 1], [5, 1], [3, 2], [5, 2], [4, 3], [5, 3]] : [[1, 2], [1, 3], [2, 3], [1, 4], [3, 4], [2, 5], [3, 5], [4, 5]];
+        const [p, q] = !seuil && Math.random() < 0.25 ? [1, 1] : pick(liste), c = R(1, 4), e = Math.abs(q - p), a = expo(p, q);
+        const dx = `${c === 1 ? '' : c + '\\,'}dx`, den = q === 1 ? pw(p) : `x^{${a}}`, B = zero ? '\\varepsilon' : 'A', borne = zero ? '$\\varepsilon \\in ]0 ; 1[$' : '$A > 1$';
+        const I = `\\displaystyle\\int_${zero ? '0^1' : '1^{+\\infty}'} \\dfrac{${dx}}{${den}}`, F = `\\displaystyle\\int_${zero ? '{\\varepsilon}^1' : '1^A'} \\dfrac{${dx}}{${den}}`, vers = zero ? '\\varepsilon \\to 0^+' : 'A \\to +\\infty';
+        const s = zero ? '-' : '', pui = (n) => (n === 1 && !zero ? B : `${B}^{${s}${n}}`), k = e ? cf(fracTex(c * q, e)) : '';
+        const valeur = e ? `${k}\\left(${pui(expo(e, q))} - 1\\right)` : `${s}${cf(String(c))}\\ln ${B}`;
+        const prim = e ? `$${s}${cf(fracTex(c * q, e))}x^{${s}${expo(e, q)}}$` : `$${cf(String(c))}\\ln x$`;
+        const h1 = `Calculer l'intégrale à l'aide d'une primitive, puis regarder ce qu'elle devient quand $${vers}$.`, h2 = `Une primitive de $x \\mapsto \\dfrac{${c}}{${den}}$ sur $]0 ; +\\infty[$ est $x \\mapsto ${prim.slice(1, -1)}$.`;
+        if (seuil) {
+          const n = pick([2, 3, 4, 5, 6, 10].filter((v) => v ** q <= 1024 && (c * q * (v ** e - 1)) % e === 0 && c * q * (v ** e - 1) / e <= 3000)), M = c * q * (n ** e - 1) / e, X = n ** q;
+          const f = (x) => `$${zero ? `\\dfrac{1}{${NB(x)}}` : NB(x)}$`;
+          // Choix faux : étape oubliée dans la résolution, jamais une valeur au hasard
+          const pas = pui(expo(e, q)), controle = `Remplace $${B}$ par cette valeur dans $F(${B})$ : on ne trouve pas $${NB(M)}$.`;
+          const pieges = [
+            zero ? [`$${NB(X)}$`, 'La borne $\\varepsilon$ est dans $]0 ; 1[$. Quel effet a un exposant négatif ?'] : null,
+            [f(n ** e), zero ? `Relis l'équation en $\\varepsilon$ : l'exposant de $\\varepsilon$ n'est pas $-1$.` : `C'est la valeur de $${pas}$. Il reste à trouver $A$.`, n ** e],
+            [f(n), `C'est la valeur de $${B}^{1/${q}}$, et non celle de $${B}$.`, n], // seulement si q > 1 : sinon n est la bonne valeur, écartée plus bas
+            q > 1 ? [f(n * q), 'Élever à une puissance n\'est pas multiplier par l\'exposant.', n * q] : null,
+            e === 1 && q === 1 ? [f(n - 1), 'N\'oublie pas la valeur de la primitive en $1$ quand tu calcules l\'intégrale.', n - 1] : null,
+            [f(n ** (q + 1)), controle, n ** (q + 1)], [f(X + 1), controle, X + 1]
+          ].filter((x, i, l) => x && x[2] !== X && x[2] !== 1 && l.findIndex((y) => y && y[0] === x[0]) === i).slice(0, 3);
+          return avecMessages(Q(id, t, titre, skill,
+            `On veut montrer que l'intégrale $${I}$ diverge. Pour ${borne}, on pose $F(${B}) = ${F}$.\nPour quelle valeur de $${B}$ a-t-on $F(${B}) = ${NB(M)}$ ?`,
+            f(X), pieges.map((x) => x[0]), h1, h2,
+            `$F(${B}) = ${valeur}$. L'équation $F(${B}) = ${NB(M)}$ s'écrit $${pui(expo(e, q))} = ${n ** e}$, donc $${B} = ${f(X).slice(1, -1)}$.\nLe même calcul est possible avec un nombre aussi grand que l'on veut à la place de $${NB(M)}$ : $F(${B}) \\to +\\infty$ quand $${vers}$, et l'intégrale diverge.`,
+            zero ? `1/${X}` : String(X), zero ? 'Saisir une fraction.' : 'Saisir un nombre entier.'), pieges.map((x) => x[0]), pieges.map((x) => x[1]));
         }
-        const [p, q] = pick([[1, 2], [1, 3], [2, 3], [1, 4], [3, 4], [2, 5], [3, 5]]);
-        const c = R(1, 3), e = q - p, a = expo(p, q);
-        const dx = `${c === 1 ? '' : c + '\\,'}dx`;
-        return Q(id, t, 'Divergence en $+\\infty$ par une primitive', 'Démontrer la nature d\'une intégrale généralisée à l\'aide d\'une primitive',
-          `Quelle est la nature de $\\displaystyle\\int_1^{+\\infty} \\dfrac{${dx}}{x^{${a}}}$ ?`,
-          'L\'intégrale diverge',
-          [`L'intégrale converge et vaut $${fracTex(c * q, e)}$`, `L'intégrale converge et vaut $${fracTex(c * e, q)}$`, 'L\'intégrale converge car l\'intégrande tend vers $0$'],
-          'Calculer l\'intégrale sur $[1 ; A]$ à l\'aide d\'une primitive, puis faire tendre $A$ vers $+\\infty$.',
-          `Une primitive de $x^{-${a}}$ sur $]0 ; +\\infty[$ est $${cf(fracTex(q, e))}x^{${expo(e, q)}}$.`,
-          `Pour $A > 1$ : $\\displaystyle\\int_1^A \\dfrac{${dx}}{x^{${a}}} = ${cf(fracTex(c * q, e))}\\left(A^{${expo(e, q)}} - 1\\right) \\to +\\infty$ quand $A \\to +\\infty$ : l'intégrale diverge.`, null);
+        const bon = `$F(${B}) = ${valeur}$, qui tend vers $+\\infty$`, inv = zero ? '' : '-';
+        const nu = (s0) => (s0.startsWith('\\left(') ? s0.slice(6, -7) : s0); // pas de parenthèses autour d'une différence seule
+        const erreurs = [
+          e ? `$F(${B}) = ${k}\\left(1 - ${B}^{${inv}${expo(e, q)}}\\right)$, qui tend vers $${fracTex(c * q, e)}$` : `$F(${B}) = ${cf(String(c))}\\left(1 - ${zero ? '\\varepsilon' : '\\dfrac{1}{A}'}\\right)$, qui tend vers $${c}$`,
+          `$F(${B}) = ${cf(String(c))}\\left(${B}^{${s}${expo(p + q, q)}} - 1\\right)$, qui tend vers $+\\infty$`,
+          e ? `$F(${B}) = ${s}${cf(String(c))}\\ln\\left(${B}^{${a}}\\right)$, qui tend vers $+\\infty$` : `$F(${B}) = ${s}${cf(String(c))}\\ln ${B}$, qui tend vers $0$`
+        ];
+        const net = (x) => x.replace(/(= )(\\left\(.*?\\right\))(?=\$)/, (m, g, w) => g + nu(w)), faux = erreurs.map(net), dit = [
+          e ? `Contrôle en dérivant : on doit avoir $F'(${B}) = ${s}\\dfrac{${c}}{${den.replace('x', B)}}$. Est-ce le cas ici ?` : 'La dérivée de $x \\mapsto \\dfrac{1}{x}$ est $-\\dfrac{1}{x^2}$ : ce n\'est pas la fonction à intégrer.',
+          e ? 'Pour chercher une primitive d\'une puissance de $x$, on augmente l\'exposant de $1$. Écris d\'abord la fonction avec un exposant négatif.' : 'La règle des puissances de $x$ ne s\'applique pas à $\\dfrac{1}{x} = x^{-1}$ : quelle fonction a pour dérivée $\\dfrac{1}{x}$ ?',
+          e ? 'Le logarithme ne sert de primitive que pour $\\dfrac{1}{x}$, et non pour une autre puissance de $x$.' : `Pense à la courbe du logarithme : vers quoi tend $\\ln ${B}$ quand $${vers}$ ?`
+        ];
+        return avecMessages(Q(id, t, titre, skill,
+          `On étudie l'intégrale $${I}$. Pour ${borne}, on pose $F(${B}) = ${F}$.\nQuel calcul de $F(${B})$, avec sa limite quand $${vers}$, est juste ?`,
+          net(bon), faux, h1, h2,
+          `Pour ${borne} : $F(${B}) = ${valeur} \\to +\\infty$ quand $${vers}$. L'intégrale diverge.${zero ? '' : ` Pourtant, $\\dfrac{${c}}{${den}}$ tend vers $0$ en $+\\infty$ : cela ne suffit pas pour qu'elle converge.`}`, null), faux, dit);
       }
       if (t === 3) {
         const a = R(0, 3), c = R(1, 5);
@@ -1010,8 +1040,10 @@
   function veto07Extremum(t, id) {
     const skill = 'Étudier le signe de $f(a + h, b + k) - f(a, b)$ en un point critique';
     if (t <= 3) {
+      // Nature tirée d'abord : sinon le point col sort deux fois sur trois
+      const voulu = pick(['min', 'min', 'max', 'max', 'col']);
       let a, b, c;
-      do { a = nz(-3, 3); b = R(-4, 4); c = nz(-3, 3); } while (4 * a * c - b * b === 0);
+      do { a = nz(-3, 3); b = R(-4, 4); c = nz(-3, 3); } while (4 * a * c - b * b === 0 || (4 * a * c - b * b < 0 ? 'col' : a > 0 ? 'min' : 'max') !== voulu);
       const x0 = R(-3, 3), y0 = R(-3, 3), d = -(2 * a * x0 + b * y0), e = -(b * x0 + 2 * c * y0), Dt = 4 * a * c - b * b;
       const kind = Dt > 0 ? (a > 0 ? 'min' : 'max') : 'col';
       const S = { min: 'Un minimum local', max: 'Un maximum local', col: 'Un point col (ni minimum ni maximum local)', nc: 'On ne peut pas conclure' };
@@ -1029,12 +1061,17 @@
       } else {
         concl = 'Les deux coefficients sont strictement négatifs, donc la différence est négative ou nulle pour tout $(h, k)$ : c\'est un maximum local (et même global).';
       }
-      return Q(id, t, 'Nature d\'un point critique', skill,
+      const autres = Object.keys(S).filter((key) => key !== kind);
+      const dit = autres.map((key) => (key === 'nc' ? 'Ici, on peut conclure : la forme canonique de la différence donne son signe pour tout $(h, k)$.'
+        : kind === 'col' ? 'Ne te limite pas à une direction : la différence garde-t-elle le même signe pour tout $(h, k)$ ?'
+          : key === 'col' ? (b === 0 ? 'Pour un point col, la différence prend des valeurs des deux signes. Compare les signes des coefficients de $h^2$ et de $k^2$.' : 'Pour un point col, la différence prend des valeurs des deux signes. Le terme en $hk$ ne suffit pas pour le savoir : écris la forme canonique.')
+            : `Regarde le signe de la différence pour $k = 0$ : elle vaut $${U.coefStr(a, 'h^2')}$.`));
+      return avecMessages(Q(id, t, 'Nature d\'un point critique', skill,
         `La fonction $f(x, y) = ${str}$ admet un unique point critique $(${x0}, ${y0})$. En étudiant le signe de $f(${x0} + h, ${y0} + k) - f(${x0}, ${y0})$, déterminer sa nature.`,
-        S[kind], Object.keys(S).filter((key) => key !== kind).map((key) => S[key]),
+        S[kind], autres.map((key) => S[key]),
         'Le point étant critique, les termes de degré 1 en $(h, k)$ disparaissent dans la différence ; il reste les termes de degré 2.',
         `La différence vaut $${diff}$ : ${b === 0 ? 'comparer les signes des deux coefficients' : 'la mettre sous forme canonique en $h$ pour étudier son signe'}.`,
-        `$f(${x0} + h, ${y0} + k) - f(${x0}, ${y0}) = ${diff}${b === 0 ? '' : ` = ${canon}`}$. ${concl}`, null);
+        `$f(${x0} + h, ${y0} + k) - f(${x0}, ${y0}) = ${diff}${b === 0 ? '' : ` = ${canon}`}$. ${concl}`, null), autres.map((key) => S[key]), dit);
     }
     const a = R(1, 3), b = R(-3, 3), s = pick([1, 1, -1]);
     const f = U.poly([[1, 'x^3'], [-3 * a * a, 'x'], [s, 'y^2'], [-2 * b * s, 'y']]);

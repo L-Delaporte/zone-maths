@@ -3,6 +3,27 @@ window.MathsGenerators.registerCollege({
 generate5N2(tier = 1, mastery = 0) {
 return this._h5_run('5N2', tier, mastery);
 },
+_h5_spec5N2({ title, st, M, m }) {
+return [
+[/Somme de deux nombres opposés/, () => { const d = m(/\d+/)[0]; return d ? `Deux nombres opposés ont la même distance à zéro, ici $${d}$, et des signes contraires.` : null; }],
+[/Opposé d'un nombre/, () => { const d = m(/\d+/)[0]; return d ? `L'opposé a la même distance à zéro, ici $${d}$ : seul le signe change.` : null; }],
+[/Comparaison de nombres relatifs \(le plus (grand|petit)\)/, () => {
+const g = /grand/.test(title), n = [...st.matchAll(/\$([+-]?\d+)\$/g)].map(x => x[1]);
+if (n.length < 2) return null;
+if (n[0][0] === '-' && n[1][0] === '-') return `Les distances à zéro sont $${n[0].slice(1)}$ et $${n[1].slice(1)}$. Entre deux nombres négatifs, le plus ${g ? 'grand est le plus proche' : 'petit est le plus éloigné'} de zéro.`;
+return `Regarde d'abord les signes de $${n[0]}$ et $${n[1]}$ : un nombre négatif est toujours plus petit qu'un nombre positif.`;
+}],
+[/Comparaison à l'aide de la distance à zéro/, () => { const n = [...st.matchAll(/\$-(\d+)\$/g)].map(x => x[1]); return n.length >= 2 ? `Les distances à zéro sont $${n[0]}$ et $${n[1]}$ : lequel des deux nombres est le plus proche de zéro, donc le plus à droite ?` : null; }],
+[/Chaîne de calculs de relatifs/, () => { const c = m(/\[([^\]]+)\]/)[1]; return c ? `Commence par l'intérieur du crochet : $${c.trim()}$. Remplace chaque soustraction par l'addition de l'opposé, puis reporte le résultat.` : null; }],
+[/Comparer à un nombre donné/, () => { const k = m(/strictement (inférieurs|supérieurs) à \$(-?[\d{},]+)\$/); return k[2] ? `Ici, compare chaque nombre à $${k[2]}$, un par un : coche ceux qui lui sont strictement ${k[1]} (un nombre égal à $${k[2]}$ ne compte pas), puis compte les coches.` : null; }],
+[/Le plus (petit|grand) de quatre relatifs/, () => {
+const ns = M[0] ? M[0].split(/\\; ; \\;/).map(x => x.trim()) : [];
+if (ns.length < 2) return null;
+const l = ns.map(x => `$${x}$`), liste = `${l.slice(0, -1).join(', ')} et ${l[l.length - 1]}`;
+return `Ici, classe ${liste} en deux groupes : les négatifs d'un côté, les positifs de l'autre. ${/petit/.test(title) ? "S'il y a plusieurs négatifs, compare leurs distances à zéro." : "S'il y a plusieurs positifs, compare-les entre eux."}`;
+}]
+];
+},
 _h5_old5N2(tier = 1, mastery = 0) {
 const t = this.resolveTier(tier);
 if (t === 1) {
@@ -938,4 +959,4 @@ fautes: [{ a: v(n - R), m: `C'est le nombre de ${bon ? 'mauvaises' : 'bonnes'} r
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["5N2"] = "5e7d5b";
+(window.MathsChapitres = window.MathsChapitres || {})["5N2"] = "0fbc98";

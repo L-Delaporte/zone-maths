@@ -18,6 +18,29 @@ s += `<polyline points="${pts.map(([x, y]) => `${X(x)},${Y(y)}`).join(' ')}" fil
 s += `<text x="${W - 4}" y="${Y(ys.min) - 4}" font-size="11" text-anchor="end" fill="#0f172a">${xLabel}</text><text x="${ml + 4}" y="${mt + 8}" font-size="11" fill="#0f172a">${yLabel}</text>`;
 return s + '</svg>';
 },
+_h4_cfg4P1() {
+const PROP = 'Dans une situation de proportionnalité, on passe d\'une grandeur à l\'autre en multipliant toujours par le même nombre (coefficient de proportionnalité) ; on peut aussi utiliser le passage à l\'unité.';
+const PCT = 'Prendre $t\\,\\%$ d\'une quantité $Q$, c\'est calculer $\\frac{t}{100} \\times Q$.';
+const VIT = 'Vitesse moyenne : $v = \\frac{d}{t}$, donc $d = v \\times t$ et $t = \\frac{d}{v}$ ; la durée doit être exprimée dans l\'unité de la vitesse (en heures pour des km/h).';
+return {
+bw: [3, 2, 2.5, 1],
+h2: PROP,
+patch: [
+[/Quatrième proportionnelle/, { h1: 'Cherche par quel nombre on multiplie la première valeur pour obtenir celle qui lui correspond, puis applique ce même nombre.', h2: PROP }],
+[/recette de cuisine/, { h1: 'Passe par la quantité nécessaire pour une seule personne, puis multiplie.', h2: PROP }],
+[/Prix proportionnel/, { h1: 'Calcule le prix d\'un kilogramme (prix unitaire), puis multiplie par la masse voulue.', h2: PROP }],
+[/montant d'une réduction/, { h1: 'La réduction est un pourcentage du prix de départ : traduis « $p$ % de » par une multiplication.', h2: PCT }],
+[/Prix final après réduction/, { h1: 'Calcule le montant de la réduction, puis retire-le du prix de départ.', h2: PCT }],
+[/Montant d'une augmentation/, { h1: 'L\'augmentation est un pourcentage du loyer de départ : traduis « $p$ % de » par une multiplication.', h2: PCT }],
+[/Calculer un pourcentage/, { h1: 'Écris la proportion sous forme de fraction (partie sur total), puis exprime-la sur 100.', h2: 'Pourcentage $= \\frac{\\text{partie}}{\\text{total}} \\times 100$.' }],
+[/Vitesse moyenne sur un trajet de \d+h/, { h1: 'Convertis la durée en heures décimales (une demi-heure, c\'est 0,5 h), puis divise la distance par la durée.', h2: VIT }],
+[/Vitesse moyenne sur un trajet de \d+ min/, { h1: 'La vitesse est demandée en km/h : convertis d\'abord les minutes en fraction d\'heure (division par 60).', h2: VIT }],
+[/Distance parcourue/, { h1: 'Convertis la durée en heures décimales, puis multiplie par la vitesse.', h2: VIT }],
+[/Durée d'un trajet/, { h1: 'Calcule la durée en heures (distance divisée par vitesse), puis convertis-la en minutes.', h2: `${VIT} Et $1\\text{ h} = 60\\text{ min}$.` }],
+[/Vitesse moyenne sur deux étapes/, { h1: 'La vitesse moyenne n\'est pas la moyenne des deux vitesses : calcule la durée de chaque tronçon, puis divise la distance totale par la durée totale.', h2: VIT }]
+]
+};
+},
 _h4_base4P1(tier = 1, mastery = 0) {
 const t = this.resolveTier(tier);
 if (t === 1) {
@@ -39,20 +62,22 @@ hint1: `Le coefficient de proportionnalité est $\\frac{${b}}{${a}} = ${mult}$. 
 solution: `$$x = \\frac{${b} \\times ${c}}{${a}} = ${d}$$`
 };
 } else if (subType === 'recette') {
-const persInit = 4;
-const persFinal = this.randChoice([6, 8, 10, 12]);
-const farineBase = this.randChoice([200, 250, 300]);
-const farineAns = (farineBase / persInit) * persFinal;
-return {
-chapterId: '4P1',
-tier: 1,
+const [plat, ingr, u, parPers] = this.randChoice([
+['un gâteau au yaourt', 'de farine', 'g', [40, 45, 50, 60]], ['une mousse au chocolat', 'de chocolat', 'g', [30, 40, 50]], ['un riz au lait', 'de lait', 'mL', [200, 225, 250]], ['une soupe', 'de pommes de terre', 'g', [100, 120, 150]],
+['un taboulé', 'de semoule', 'g', [50, 60, 75]], ['des crêpes', 'de lait', 'mL', [120, 125, 150]], ['un crumble', 'de pommes', 'g', [150, 175, 200]], ['un risotto', 'de riz', 'g', [70, 75, 80]]]);
+const p = this.randChoice([2, 4, 5, 6, 8]), c = this.randChoice([3, 6, 7, 9, 10, 12, 14, 15].filter((x) => x !== p && x < 5 * p)), q = this.randChoice(parPers), Q0 = p * q, Q1 = c * q, inv = Math.random() < 0.4, fT = (x) => this.formatThousands(x);
+const ans = inv ? c : Q1;
+return this._h4_Q('4P1', 1, {
 title: "Proportionnalité dans une recette de cuisine",
-statement: `Une recette de gâteau pour $${persInit}$ personnes nécessite $${farineBase}\\text{ g}$ de farine.\n**Quelle quantité de farine en grammes faut-il pour $${persFinal}$ personnes ?**`,
-type: "exact",
-answer: String(farineAns),
-hint1: `Calcule la quantité pour 1 personne : $\\frac{${farineBase}}{${persInit}} = ${farineBase / persInit}\\text{ g}$, puis multiplie par $${persFinal}$.`,
-solution: `Quantité pour 1 personne : $\\frac{${farineBase}}{${persInit}} = ${farineBase / persInit}\\text{ g}$.\nPour $${persFinal}$ personnes : $${farineBase / persInit} \\times ${persFinal} = ${farineAns}\\text{ g}$.`
-};
+statement: `Pour préparer ${plat} pour $${p}$ personnes, il faut $${fT(Q0)}$ ${u} ${ingr}. ${inv ? `On dispose de $${fT(Q1)}$ ${u} ${ingr}, et on garde les mêmes proportions.\n**Pour combien de personnes peut-on cuisiner ?**` : `On garde les mêmes proportions.\n**Quelle quantité ${ingr} faut-il pour $${c}$ personnes, en ${u} ?**`}`,
+answer: String(ans),
+hint1: inv ? 'Quelle quantité faut-il pour une seule personne ? Combien de fois cette quantité est-elle contenue dans ce dont on dispose ?' : 'Passe par la quantité nécessaire pour une seule personne, puis multiplie.',
+hint2: `Pour une personne : $${fT(Q0)} \\div ${p}$.`,
+solution: `**Pour une personne.** $${fT(Q0)} \\div ${p} = ${q}$ ${u}.\n${inv ? `**Nombre de personnes.** $${fT(Q1)} \\div ${q} = ${c}$.\n**Conclusion :** on peut cuisiner pour $${c}$ personnes.` : `**Pour $${c}$ personnes.** $${q} \\times ${c} = ${fT(Q1)}$ ${u}.\n**Conclusion :** il faut $${fT(Q1)}$ ${u} ${ingr}.`}`,
+fautes: [{ a: q, m: `C'est la quantité pour une seule personne. Il reste une étape.` }, ...(inv ? [{ a: this.roundNum(Q1 / p, 2), m: `Tu as divisé la quantité disponible par $${p}$. Cherche plutôt ce qu'il faut pour une seule personne.` }, { a: this.roundNum(p * Q0 / Q1, 2), m: 'Le quotient est à l\'envers : avec plus d\'ingrédients, peut-on cuisiner pour plus ou pour moins de personnes ?' }]
+: [{ a: Q0 + c - p, m: 'Tu as ajouté le même nombre aux deux grandeurs. Dans une situation de proportionnalité, on **multiplie** par un même nombre.' }, { a: this.roundNum(Q0 * p / c, 2), m: 'Le quotient est à l\'envers : s\'il y a plus de personnes, faut-il plus ou moins d\'ingrédients ?' }, { a: Q0 * c, m: `La quantité donnée correspond déjà à $${p}$ personnes, et non à une seule. Il manque une division.` }])].filter((x, i, l) => x.a > 0 && x.a !== ans && l.findIndex((y) => y.a === x.a) === i),
+_v: { k: '4P1.recette' }
+});
 } else {
 const kg = this.randInt(3, 7);
 const prixUnitaire = this.randInt(2, 6);
@@ -634,15 +659,20 @@ _v: { k: '4P1.ratioTot', a, b, part: b * u }
 });
 },
 () => {
-const v = this.randChoice([18, 36, 54, 72, 90, 108, 126, 144, 180, 216, 252, 288]);
+const [qui, vit] = this.randChoice([['Un cycliste roule', [18, 27, 36]], ['Une voiture roule', [45, 72, 90, 108, 126]], ['Un train à grande vitesse roule', [252, 270, 288, 306]], ['Un guépard court', [81, 90, 99]], ['Un sprinteur court', [27, 36]], ['Un avion de ligne vole', [810, 864, 900]], ['Un faucon en piqué vole', [234, 270, 288]], ['Un cargo avance', [27, 36]], ['Un lièvre court', [54, 63]], ['Un train de marchandises roule', [81, 99, 108]], ['Un hélicoptère vole', [198, 216, 234]], ['Une trottinette électrique roule', [9, 18]]]);
+const v = this.randChoice(vit), m = v / 3.6, ms = this.roundNum(m, 4), forme = this.randInt(0, 2), t = this.randInt(2, 9), d = this.roundNum(ms * t, 4), fT = (x) => this.formatThousands(x);
+const ans = forme === 0 ? ms : forme === 1 ? v : d, net = (x) => this.roundNum(x, 2);
 return Q({
 title: 'Défi : convertir une vitesse',
-statement: `Un véhicule roule à $${v}$ km/h.\n**Quelle est sa vitesse en mètres par seconde (m/s) ?**`,
-answer: String(v / 3.6),
-hint1: 'Convertis séparément : la distance parcourue en une heure (en mètres), puis le nombre de secondes dans une heure.',
+statement: forme === 1 ? `${qui} à $${fd(ms)}$ mètres par seconde (m/s).\n**Quelle est cette vitesse en kilomètres par heure (km/h) ?**` : `${qui} à $${v}$ km/h.\n${forme ? `**À cette vitesse, quelle distance est parcourue en $${t}$ secondes, en mètres ?**` : '**Quelle est cette vitesse en mètres par seconde (m/s) ?**'}`,
+answer: String(ans),
+hint1: forme === 1 ? 'Convertis séparément : la distance parcourue en une heure (en mètres), puis cette distance en kilomètres.' : `Convertis séparément : la distance parcourue en une heure (en mètres), puis le nombre de secondes dans une heure.${forme ? ' Combien de mètres sont parcourus en une seconde ?' : ''}`,
 hint2: `${QUOT} Conversions : $1\\text{ km} = 1\\,000\\text{ m}$ et $1\\text{ h} = 3\\,600\\text{ s}$.`,
-solution: `**Étape 1.** En une heure, le véhicule parcourt $${v}$ km, soit $${this.formatThousands(v * 1000)}$ m.\n**Étape 2.** Une heure dure $3\\,600$ s.\n**Étape 3.** $\\frac{${this.formatThousands(v * 1000)}}{3\\,600} = ${v / 3.6}$.\n**Conclusion :** $${v}$ km/h $= ${v / 3.6}$ m/s.`,
-_v: { k: '4P1.conv', v }
+solution: forme === 1 ? `**Étape 1.** Une heure dure $3\\,600$ s. En une heure, la distance parcourue est $${fd(ms)} \\times 3\\,600 = ${fT(v * 1000)}$ m.\n**Étape 2.** $${fT(v * 1000)}$ m $= ${v}$ km.\n**Conclusion :** la vitesse est de $${v}$ km/h.`
+: `**Étape 1.** En une heure, la distance parcourue est $${v}$ km, soit $${fT(v * 1000)}$ m.\n**Étape 2.** Une heure dure $3\\,600$ s : en une seconde, la distance est $\\frac{${fT(v * 1000)}}{3\\,600} = ${fd(ms)}$ m.\n${forme ? `**Étape 3.** En $${t}$ secondes : $${fd(ms)} \\times ${t} = ${fd(d)}$ m.\n**Conclusion :** la distance parcourue est de $${fd(d)}$ m.` : `**Conclusion :** $${v}$ km/h $= ${fd(ms)}$ m/s.`}`,
+fautes: (forme === 1 ? [{ a: net(ms * 3600), m: 'C\'est la distance en **mètres** parcourue en une heure. Il reste à la convertir en kilomètres.' }, { a: net(ms / 3.6), m: 'La conversion est à l\'envers : en une heure, on parcourt bien plus de chemin qu\'en une seconde.' }, { a: net(ms * 60), m: 'C\'est la distance en mètres parcourue en une **minute**. Combien de secondes y a-t-il dans une heure ?' }, { a: net(ms * 60 / 1000), m: 'C\'est la distance en kilomètres parcourue en une **minute**. On demande celle parcourue en une heure.' }]
+: [...(forme ? [{ a: ms, m: 'C\'est la distance parcourue en une seule seconde. Relis la durée donnée dans la question.' }, { a: v * t, m: 'Tu as multiplié des kilomètres par heure par des secondes. Convertis d\'abord la vitesse en mètres par seconde.' }] : []), { a: v * 1000, m: 'C\'est la distance en mètres parcourue en une **heure**. Il reste à trouver celle parcourue en une seconde.' }, { a: net(v * 1000 / 60), m: 'C\'est la distance en mètres parcourue en une **minute**. Une heure a $3\\,600$ secondes.' }, { a: net(v * 3.6), m: 'La conversion est à l\'envers : en une seconde, on parcourt bien moins de chemin qu\'en une heure.' }]).filter((x, i, l) => x.a !== ans && l.findIndex((y) => y.a === x.a) === i),
+_v: { k: '4P1.conv' }
 });
 },
 () => {
@@ -977,7 +1007,7 @@ default: return [];
 }
 }
 window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
-fautes_4P1(q, o) { return uniques(anciennes(q, o), q.answer); },
+fautes_4P1(q, o) { return q.fautes && /recette de cuisine|convertir une vitesse/.test(q.title) ? [] : uniques(anciennes(q, o), q.answer); },
 familles_4P1() {
 return {
 1: [
@@ -1192,4 +1222,4 @@ fautes: (sens ? [{ a: String(m), m: `C'est la masse de ${c[1]}, en grammes. Il r
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["4P1"] = "49b511";
+(window.MathsChapitres = window.MathsChapitres || {})["4P1"] = "1b84b3";

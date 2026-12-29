@@ -71,8 +71,8 @@
       case 'Vocabulaire du hasard (dé)': case 'Vocabulaire du hasard (urne)': return vocab();
       case 'Vocabulaire du hasard': return [{ a: 'Certain', m: CATEGORIE.C }, { a: 'Une chance sur deux', m: MOITIE }, { a: /^Peu/, m: 'Même un événement peu probable a au moins une issue favorable. En trouves-tu une sur ce dé ?' }];
       case 'Vocabulaire du hasard (choisir l\'événement)': {
-        const n = +s.match(/à (\d+) faces/)[1];
-        return choix.map((c) => { const F = faces(c, n), non = suite(n).map((i) => i + 1).find((f) => !F.includes(f)); return { a: c, m: !F.length ? 'Aucune face du dé ne convient : cet événement ne se réalise **jamais**. Relis ce qu\'on cherche.' : F.length === n ? 'Toutes les faces du dé conviennent : cet événement se réalise **toujours**. Relis ce qu\'on cherche.' : `La face $${F[0]}$ convient, mais pas la face $${non}$ : cet événement se réalise **parfois**. Relis ce qu'on cherche.` }; });
+        const n = +s.match(/de 1 à (\d+)/)[1];
+        return choix.map((c) => { const F = faces(c, n), non = suite(n).map((i) => i + 1).find((f) => !F.includes(f)); return { a: c, m: !F.length ? 'Aucun numéro ne convient : cet événement ne se réalise **jamais**. Relis ce qu\'on cherche.' : F.length === n ? 'Tous les numéros conviennent : cet événement se réalise **toujours**. Relis ce qu\'on cherche.' : `Le numéro $${F[0]}$ convient, mais pas le $${non}$ : cet événement se réalise **parfois**. Relis ce qu'on cherche.` }; });
       }
       case 'De la fraction aux chances': {
         const [[a, b]] = o.fractions(s);

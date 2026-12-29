@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/agregGenAlgebre.js, js/agregGenGroupes.js, js/agregGenArithmetique.js, js/agregGenGeometrie.js, js/agregGenSeries.js, js/agregGenEspaces.js, js/agregGenAnalyse.js, js/agregGenProbas.js, js/agregGenNumerique.js, js/agregGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/agregGenAlgebre.js, js/agregGenGroupes.js, js/agregGenArithmetique.js, js/agregGenGeometrie.js, js/agregGenSeries.js, js/agregGenEspaces.js, js/agregGenAnalyse.js, js/agregGenProbas.js, js/agregGenNumerique.js, js/agregGenOraux.js, js/agregGenerators.js : ne pas modifier.
 window.MathsAdvancedGenerators = Object.assign(window.MathsAdvancedGenerators || {}, {
 generateL3_SDF(tier) {
 const more = this._L23_more('L3SDF', tier);
@@ -117,20 +117,28 @@ if (tier === 1) {
 const a = this.randInt(2, 9);
 const p = this.randInt(0, 3);
 const np = p === 0 ? '' : p === 1 ? 'n' : `n^${p}`;
-const fam = this.randInt(0, 2);
+const fam = this.randChoice([0, 0, 1, 1, 3, 3, 3, 4, 4, 2, 5]);
 let coef;
 let R;
-if (fam === 0) { coef = p === 0 ? `\\frac{1}{${a}^n}` : `\\frac{${np}}{${a}^n}`; R = String(a); }
-else if (fam === 1) { coef = np ? `${np}\\,${a}^n` : `${a}^n`; R = this.frac(1, a); }
-else { coef = p === 0 ? `\\frac{${a}^n}{n!}` : `\\frac{${np}}{n!}`; R = '+\\infty'; }
+let ell = null;
+if (fam === 0) { coef = p === 0 ? `\\frac{1}{${a}^n}` : `\\frac{${np}}{${a}^n}`; R = String(a); ell = this.frac(1, a); }
+else if (fam === 1) { coef = np ? `${np}\\,${a}^n` : `${a}^n`; R = this.frac(1, a); ell = String(a); }
+else if (fam === 2) { coef = Math.random() < 0.5 ? `\\frac{${a}^n}{n!}` : `\\frac{${np || 'n'}}{n!}`; R = '+\\infty'; }
+else if (fam === 5) { coef = Math.random() < 0.5 ? `\\frac{n!}{${a}^n}` : `\\frac{n!}{${np || 'n'}}`; R = '0'; }
+else {
+let b = 1;
+if (fam === 3) { do { b = this.randInt(2, 9); } while (this.gcd(a, b) !== 1); }
+coef = `\\frac{${Math.random() < 0.4 ? `(-${a})^n` : `${a}^n`}}{${[np || (fam === 4 ? 'n' : ''), b > 1 ? `${b}^n` : ''].filter(Boolean).join('\\,')}}`;
+R = this.frac(b, a); ell = this.frac(a, b);
+}
 return this.makeMcq(C, 1, 'Rayon de convergence par la règle de d\'Alembert',
 'Calculer un rayon de convergence',
 `Quel est le rayon de convergence $R$ de la série entière $\\sum_{n \\geq 1} ${coef}\\, z^n$ ?`,
 `$R = ${R}$`,
-[`$R = ${a}$`, `$R = ${this.frac(1, a)}$`, '$R = 1$', '$R = +\\infty$', '$R = 0$', `$R = ${a * a}$`],
-'Règle de d\'Alembert : si $\\left|\\frac{a_{n+1}}{a_n}\\right| \\to \\ell$, alors $R = \\frac{1}{\\ell}$.',
-'Les facteurs polynomiaux en $n$ ne modifient pas le rayon.',
-`${fam === 2 ? 'Le rapport $\\left|\\frac{a_{n+1}}{a_n}\\right|$ tend vers $0$ (la factorielle l\'emporte)' : `Le rapport $\\left|\\frac{a_{n+1}}{a_n}\\right|$ tend vers $${fam === 0 ? this.frac(1, a) : a}$`}, donc $R = ${R}$.`);
+[ell && ell !== R ? `$R = ${ell}$` : `$R = ${a}$`, `$R = ${this.frac(1, a)}$`, '$R = 1$', '$R = +\\infty$', '$R = 0$', `$R = ${a * a}$`],
+'Règle de d\'Alembert : si $\\left|\\frac{a_{n+1}}{a_n}\\right| \\to \\ell$, alors $R = \\frac{1}{\\ell}$ (rayon infini si le rapport tend vers $0$, nul s\'il tend vers l\'infini).',
+'Les facteurs polynomiaux en $n$ ne modifient pas le rayon. Compare ce qui reste : puissances $n$-ièmes et factorielle.',
+`${fam === 2 ? 'Le rapport $\\left|\\frac{a_{n+1}}{a_n}\\right|$ tend vers $0$ (la factorielle du dénominateur l\'emporte)' : fam === 5 ? 'Le rapport $\\left|\\frac{a_{n+1}}{a_n}\\right|$ tend vers $+\\infty$ (la factorielle du numérateur l\'emporte)' : `Le rapport $\\left|\\frac{a_{n+1}}{a_n}\\right|$ tend vers $${ell}$`}, donc $R = ${R}$.`);
 }
 if (tier === 2) {
 const m = this.randInt(2, 5);
@@ -676,7 +684,8 @@ const EXTERNE = new Set([
 'Valeur d\'un polynôme cyclotomique', 'Nombre de facteurs irréductibles sur les rationnels', 'Nombre premier du critère d\'Eisenstein', 'Calcul d\'un résultant',
 'Composantes connexes d\'une partie de la droite', 'Convolution de deux fonctions en escalier', 'Exposants de convergence dans Lᵖ',
 'Localiser un spectre avec les disques', 'Conditionnement pour la norme infinie', 'Dernier pivot d\'une factorisation LU',
-'Facteur de convergence de la puissance inverse', 'Gauss-Seidel pour une matrice tridiagonale'
+'Facteur de convergence de la puissance inverse', 'Gauss-Seidel pour une matrice tridiagonale',
+'Degré d\'une extension de corps', 'Exposant d\'un groupe quotient'
 ]);
 const SKIPPED = {};
 const VOUS_SURS = {

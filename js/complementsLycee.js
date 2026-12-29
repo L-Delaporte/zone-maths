@@ -438,21 +438,42 @@
       const pts = (liste) => liste.map(([x, y]) => dot(x, y, 4)).join('');
       const traits = (liste) => liste.map(([a, b, c, d]) => L(a, b, c, d, { w: 2.6 })).join('') + liste.map(([a, b, c, d]) => dot(a, b, 2.2, RED) + dot(c, d, 2.2, RED)).join('');
       const E = 15;
+      /** Dessin d'une liste de points [colonne, ligne] comptés depuis le coin inférieur gauche */
+      const grille = (f) => (n, x, y) => pts(f(n).map(([i, j]) => [x + E * i, y - E * j]));
       /** Motifs : u(n) = an² + bn + c ; dessin(n, x, y) part du coin inférieur gauche */
       const lineaires = () => {
-        const b = rnd(3, 6);
+        const b = rnd(3, 6), seuls = (e) => (e ? `, avec ${e === 1 ? 'un point isolé' : 'deux points isolés'} à côté` : '');
         return [
+          ...suite(2, () => rnd(5, 7)).map((m) => ({ u: 'points', q: [0, 3, m], quoi: `une base de ${m} points et trois colonnes de même hauteur`, w: () => E * (m - 1), dessin: grille((n) => suite(m, (i) => [i, 0]).concat(suite(n, (j) => [0, 2, 4].map((i) => [i, j + 1])).flat())) })),
           { u: 'allumettes', q: [0, 3, 1], quoi: 'des carrés accolés en ligne', w: (n) => 26 * n, dessin: (n, x, y) => traits(suite(n + 1, (i) => [x + 26 * i, y, x + 26 * i, y - 26]).concat(suite(n, (i) => [x + 26 * i, y, x + 26 * i + 26, y]), suite(n, (i) => [x + 26 * i, y - 26, x + 26 * i + 26, y - 26]))) },
           { u: 'allumettes', q: [0, 2, 1], quoi: 'des triangles accolés en ligne', w: (n) => 15 * (n + 1), dessin: (n, x, y) => { const S = suite(n + 2, (i) => [x + 15 * i, i % 2 ? y - 26 : y]); return traits(suite(n + 1, (i) => [...S[i], ...S[i + 1]]).concat(suite(n, (i) => [...S[i], ...S[i + 2]]))); } },
           { u: 'allumettes', q: [0, 5, 1], quoi: 'des hexagones accolés en ligne', w: (n) => 26 * n, dessin: (n, x, y) => traits(suite(n, (i) => { const g = x + 26 * i, d = g + 26, m = g + 13; return [[g, y - 7.5, g, y - 22.5], [g, y - 7.5, m, y], [m, y, d, y - 7.5], [g, y - 22.5, m, y - 30], [m, y - 30, d, y - 22.5]]; }).flat().concat([[x + 26 * n, y - 7.5, x + 26 * n, y - 22.5]])) },
           { u: 'points', q: [0, b, 1], quoi: `une étoile à ${b} branches autour d'un point central`, w: (n) => 2 * 13 * n, dessin: (n, x, y) => pts([[x + 13 * n, y - 13 * n]].concat(suite(b, (k) => suite(n, (i) => { const t = 2 * Math.PI * k / b; return [x + 13 * n + 13 * (i + 1) * Math.sin(t), y - 13 * n - 13 * (i + 1) * Math.cos(t)]; })).flat())) },
-          { u: 'points', q: [0, 4, 0], quoi: 'le contour d\'un carré', w: (n) => E * n, dessin: (n, x, y) => pts(suite(n + 1, (i) => suite(n + 1, (j) => [i, j])).flat().filter(([i, j]) => i % n === 0 || j % n === 0).map(([i, j]) => [x + E * i, y - E * j])) }
+          { u: 'points', q: [0, 4, 0], quoi: 'le contour d\'un carré', w: (n) => E * n, dessin: (n, x, y) => pts(suite(n + 1, (i) => suite(n + 1, (j) => [i, j])).flat().filter(([i, j]) => i % n === 0 || j % n === 0).map(([i, j]) => [x + E * i, y - E * j])) },
+          ...suite(4, () => { const p = rnd(2, 4), c = rnd(1, 3), e = rnd(0, 2); return { u: 'points', q: [0, p, p * c + e], quoi: `${['deux', 'trois', 'quatre'][p - 2]} rangées de points de même longueur${seuls(e)}`, w: (n) => E * (n + c - 1) + (e ? 24 : 0), dessin: grille((n) => suite(p, (j) => suite(n + c, (i) => [i, j])).flat().concat(suite(e, (j) => [n + c - 1 + 1.6, j]))) }; }),
+          { u: 'points', q: [0, 2, 1], quoi: 'deux branches de même longueur, à angle droit', w: (n) => E * n, dessin: grille((n) => suite(n + 1, (i) => [i, 0]).concat(suite(n, (j) => [0, j + 1]))) },
+          ...[rnd(3, 5)].map((m) => ({ u: 'points', q: [0, 2, m], quoi: `une base de ${m} points et deux colonnes de même hauteur`, w: () => E * (m - 1), dessin: grille((n) => suite(m, (i) => [i, 0]).concat(suite(n, (j) => [[0, j + 1], [m - 1, j + 1]]).flat())) })),
+          { u: 'points', q: [0, 3, 0], quoi: 'le contour d\'un triangle', w: (n) => E * n, dessin: grille((n) => suite(n + 1, (i) => [i, 0]).concat(suite(n, (j) => [0, j + 1]), suite(n - 1, (i) => [i + 1, n - 1 - i]))) },
+          { u: 'points', q: [0, 2, 6], quoi: 'le contour d\'un rectangle de trois points de haut', w: (n) => E * (n + 1), dessin: grille((n) => suite(n + 2, (i) => [[i, 0], [i, 2]]).flat().concat([[0, 1], [n + 1, 1]])) },
+          { u: 'points', q: [0, 4, 4], quoi: 'le contour d\'un carré', w: (n) => E * (n + 1), dessin: grille((n) => suite(n + 2, (i) => suite(n + 2, (j) => [i, j])).flat().filter(([i, j]) => i % (n + 1) === 0 || j % (n + 1) === 0)) },
+          { u: 'allumettes', q: [0, 5, 1], quoi: 'des maisons accolées en ligne, chacune formée d\'un carré et d\'un toit', w: (n) => 26 * n, dessin: (n, x, y) => traits(suite(n + 1, (i) => [x + 26 * i, y, x + 26 * i, y - 26]).concat(suite(n, (i) => { const g = x + 26 * i; return [[g, y, g + 26, y], [g, y - 26, g + 26, y - 26], [g, y - 26, g + 13, y - 46], [g + 13, y - 46, g + 26, y - 26]]; }).flat())) },
+          { u: 'allumettes', q: [0, 5, 2], quoi: 'deux lignes de carrés, l\'une sur l\'autre', w: (n) => 24 * n, dessin: (n, x, y) => traits(suite(n + 1, (i) => [0, 1].map((j) => [x + 24 * i, y - 24 * j, x + 24 * i, y - 24 * j - 24])).flat().concat(suite(n, (i) => [0, 1, 2].map((j) => [x + 24 * i, y - 24 * j, x + 24 * i + 24, y - 24 * j])).flat())) }
         ];
       };
       const quadratiques = [
         { u: 'points', q: [0.5, 0.5, 0], quoi: 'un triangle, avec une rangée de plus à chaque étape', w: (n) => E * (n - 1), dessin: (n, x, y) => pts(suite(n, (i) => suite(i + 1, (j) => [x + E * j, y - E * (n - 1 - i)])).flat()), pas: 'On ajoute une rangée, qui compte un point de plus que la précédente : l\'étape $n + 1$ a une rangée de $n + 1$ points de plus.', d: [1, 1] },
-        { u: 'points', q: [1, 1, 0], quoi: 'un rectangle qui compte une colonne de plus que de lignes', w: (n) => E * n, dessin: (n, x, y) => pts(suite(n, (i) => suite(n + 1, (j) => [x + E * j, y - E * i])).flat()), lignes: 'L\'étape $n$ est un rectangle de $n$ lignes et $n + 1$ colonnes', produit: 'n(n + 1)', pas: 'Pour passer à l\'étape $n + 1$, on ajoute une colonne de $n$ points, puis une ligne de $n + 2$ points.', d: [2, 2] },
-        { u: 'points', q: [1, 2, 0], quoi: 'un rectangle qui compte deux colonnes de plus que de lignes', w: (n) => E * (n + 1), dessin: (n, x, y) => pts(suite(n, (i) => suite(n + 2, (j) => [x + E * j, y - E * i])).flat()), lignes: 'L\'étape $n$ est un rectangle de $n$ lignes et $n + 2$ colonnes', produit: 'n(n + 2)', pas: 'Pour passer à l\'étape $n + 1$, on ajoute une colonne de $n$ points, puis une ligne de $n + 3$ points.', d: [2, 3] }
+        ...suite(9, () => {
+          // rectangle de n + a lignes et kn + b colonnes, avec e points isolés à droite
+          const [a, k, b] = pick([[0, 1, 1], [0, 1, 2], [0, 1, 3], [1, 1, 1], [1, 1, 2], [1, 1, 3], [2, 1, 1], [2, 1, 2], [2, 1, 3], [0, 1, 4], [1, 1, 4], [0, 2, 0], [0, 2, 1], [1, 2, 0], [1, 2, 1], [2, 2, 0], [2, 2, 1]]), e = b > 2 || (k === 2 && b) ? 0 : rnd(0, 2), plus = (c, t) => (t ? `${c} + ${t}` : c), kn = k === 1 ? 'n' : '2n';
+          const li = plus('n', a), co = plus(kn, b), carre = k === 1 && a === b, forme = carre ? 'un carré' : 'un rectangle', nom = `${forme} de points${e ? `, avec ${e === 1 ? 'un point isolé' : 'deux points isolés'} à côté` : ''}`;
+          return {
+            u: 'points', a, k, b, e, q: [k, b + a * k, a * b + e], d: [2 * k, k + b + a * k], quoi: `${nom} ; ${[1, 2, 3].map((n) => `${n + a} ${n + a > 1 ? 'lignes' : 'ligne'} et ${k * n + b} colonnes à l'étape ${n}`).join(', ')}`,
+            w: (n) => E * (k * n + b - 1) + (e ? 24 : 0), dessin: grille((n) => suite(n + a, (j) => suite(k * n + b, (i) => [i, j])).flat().concat(suite(e, (j) => [k * n + b - 1 + 1.6, j]))),
+            lignes: `L'étape $n$ est formée ${carre ? 'd\'un carré' : 'd\'un rectangle'} de $${li}$ lignes et $${co}$ colonnes${e ? `, et de $${e}$ ${e > 1 ? 'points isolés' : 'point isolé'}` : ''}`,
+            produit: `${carre ? `(${li})^2` : `${a ? `(${li})` : 'n'}${b ? `(${co})` : ` \\times ${co}`}`}${e ? ` + ${e}` : ''}`,
+            pas: `Pour passer de l'étape $n$ à l'étape $n + 1$, on ajoute ${k === 1 ? 'une colonne' : 'deux colonnes'} de $${li}$ points, puis une ligne de $${plus(kn, k + b)}$ points.`
+          };
+        })
       ];
       const de = (m) => (m.u === 'points' ? 'de points' : 'd\'allumettes'), combien = (m, n) => `${U(m, n)} ${U(m, n) > 1 ? m.u : 'point'}`;
       const U = (m, n) => m.q[0] * n * n + m.q[1] * n + m.q[2];
@@ -486,11 +507,19 @@
         return exo({
           title: 'Suite issue d\'un motif : relation de récurrence', skill: 'Établir une relation de récurrence à partir d\'un motif', statement: `${pose(m)}\n\nCombien de points faut-il ajouter pour passer de l'étape $${k}$ à l'étape $${k + 1}$ ?`, answer: String(a),
           hint1: 'Le nombre de points ajoutés change à chaque étape. Regarde où se placent les nouveaux points.', hint2: 'Compte les ajouts entre les étapes dessinées, puis exprime-les en fonction du numéro de l\'étape.',
-          solution: `${m.pas} On ajoute donc $${expr(m.d)}$ points.\n\nPour $n = ${k}$, on ajoute $${m.d[0] === 1 ? `${k} + ${m.d[1]}` : `2 \\times ${k} + ${m.d[1]}`} = ${a}$ points.`
+          solution: `${m.pas} On ajoute donc $${expr(m.d)}$ points.\n\nPour $n = ${k}$, on ajoute $${m.d[0] === 1 ? k : `${m.d[0]} \\times ${k}`} + ${m.d[1]} = ${a}$ points.`
         });
       };
       const recurrence = () => {
         const m = pick(quadratiques);
+        if (Math.random() < 0.5) {
+          const [x, y] = m.d;
+          return exo({
+            title: 'Suite issue d\'un motif : relation de récurrence', skill: 'Établir une relation de récurrence à partir d\'un motif', answerType: 'developpement', statement: `${pose(m)}\n\nPour tout entier $n \\geqslant 2$, on a $u_n = u_{n-1} + g(n)$. Exprimer $g(n)$ en fonction de $n$.\n\n*Écrire une expression développée et réduite.*`, answer: expr([x, y - x]),
+            hint1: 'Le nombre $g(n)$ est ce qu\'on ajoute pour obtenir l\'étape $n$ à partir de l\'étape précédente. Regarde où se placent les nouveaux points.', hint2: 'Exprime en fonction de $n$ le nombre de points ajoutés pour arriver à l\'étape $n$, puis contrôle avec $n = 2$.',
+            solution: `${m.pas} On ajoute donc $${expr(m.d)}$ points.\n\nIci, on passe de l'étape $n - 1$ à l'étape $n$ : on remplace $n$ par $n - 1$, et $${x === 1 ? '' : x}(n - 1) + ${y} = ${expr([x, y - x])}$. Donc $u_n = u_{n-1} + ${expr([x, y - x])}$.\n\nContrôle avec la figure. ${debut(m)} De l'étape $1$ à l'étape $2$, on ajoute $${U(m, 2)} - ${U(m, 1)} = ${x + y}$ points, ce qui correspond à $n = 2$.`
+          });
+        }
         return exo({
           title: 'Suite issue d\'un motif : relation de récurrence', skill: 'Établir une relation de récurrence à partir d\'un motif', answerType: 'developpement', statement: `${pose(m)}\n\nPour tout entier $n \\geqslant 1$, on a $u_{n+1} = u_n + f(n)$. Exprimer $f(n)$ en fonction de $n$.\n\n*Écrire une expression développée et réduite.*`, answer: expr(m.d),
           hint1: 'Le nombre de points ajoutés change à chaque étape. Regarde où se placent les nouveaux points.', hint2: 'Exprime en fonction de $n$ le nombre de points ajoutés pour passer de l\'étape $n$ à l\'étape $n + 1$, puis contrôle avec $n = 1$.',
@@ -501,8 +530,8 @@
         const quad = tier === 4, m = quad ? pick(quadratiques.slice(1)) : pick(lineaires()), r = m.q[1], reste = m.q[2];
         return exo({
           title: 'Suite issue d\'un motif : formule explicite', skill: 'Trouver une formule explicite à partir d\'un motif', answerType: 'developpement', statement: `${pose(m)}\n\nExprimer $u_n$ en fonction de $n$.\n\n*Écrire une expression développée et réduite.*`, answer: expr(m.q),
-          hint1: quad ? 'Compte les lignes et les colonnes de points à l\'étape $n$.' : `Combien ${de(m)} ajoute-t-on à chaque étape ? Ce nombre est le coefficient de $n$.`, hint2: 'Contrôle la formule avec les trois étapes dessinées.',
-          solution: quad ? `${m.lignes} : $u_n = ${m.produit} = ${expr(m.q)}$.\n\nContrôle : pour $n = 3$, on obtient $3 \\times ${3 + m.q[1]} = ${U(m, 3)}$, ce qui correspond à l'étape $3$.`
+          hint1: quad ? `Combien l'étape $n$ a-t-elle de lignes ? Et de colonnes ?${m.e ? ' Compte à part ce qui est isolé.' : ''}` : `Combien ${de(m)} ajoute-t-on à chaque étape ? Ce nombre est le coefficient de $n$.`, hint2: 'Contrôle la formule avec les trois étapes dessinées.',
+          solution: quad ? `${m.lignes} : $u_n = ${m.produit} = ${expr(m.q)}$.\n\nContrôle : pour $n = 3$, on obtient $${3 + m.a} \\times ${3 * m.k + m.b}${m.e ? ` + ${m.e}` : ''} = ${U(m, 3)}$, ce qui correspond à l'étape $3$.`
             : `${debut(m)} À chaque étape, on ajoute $${r}$ ${m.u}.\n\nDe l'étape $1$ à l'étape $n$, on fait $n - 1$ ajouts : $u_n = ${U(m, 1)} + ${r}(n - 1) = ${expr(m.q)}$.\n\nContrôle : pour $n = 3$, on obtient $${r} \\times 3${reste ? ` + ${reste}` : ''} = ${U(m, 3)}$.`
         });
       };
@@ -517,6 +546,8 @@
       const PAIRES = [
         ['Dans une réunion, chaque personne serre une fois la main de chacune des autres.', 'poignées de main', 'personnes', 'personne', 'serre la main de'],
         ['Dans un tournoi, chaque équipe rencontre une fois chacune des autres.', 'matchs', 'équipes', 'équipe', 'rencontre'],
+        ['Sur un archipel, une ligne de ferry relie directement chaque île à chacune des autres.', 'lignes', 'îles', 'île', 'est reliée à'],
+        ['Dans un réseau, un câble relie directement chaque machine à chacune des autres.', 'câbles', 'machines', 'machine', 'est reliée à'],
         ['Dans un tournoi d\'échecs, chaque joueur affronte une fois chacun des autres.', 'parties', 'joueurs', 'joueur', 'affronte']
       ];
       const paires = () => {
@@ -528,7 +559,7 @@
           solution: `${pas}\n\nIci, $n = ${k}$ : il y a $${k}$ ${quoi} de plus.`
         });
         if (tier === 4) return exo({
-          title: 'Suite issue d\'un dénombrement', skill: 'Utiliser une formule explicite obtenue par un dénombrement', statement: `${cadre} On note $p_n$ le nombre de ${quoi} pour $n$ ${qui}. On compte en tout $${p}$ ${quoi}.\n\nCombien y a-t-il d${/^[ée]/.test(qui) ? '\'' : 'e '}${qui} ?`, answer: String(k),
+          title: 'Suite issue d\'un dénombrement', skill: 'Utiliser une formule explicite obtenue par un dénombrement', statement: `${cadre} On note $p_n$ le nombre de ${quoi} pour $n$ ${qui}. On compte en tout $${p}$ ${quoi}.\n\nCombien y a-t-il d${/^[éeî]/.test(qui) ? '\'' : 'e '}${qui} ?`, answer: String(k),
           hint1: `Avec combien d'autres ${qui} chaque ${un} est-${masculin ? 'il' : 'elle'} en relation ? Chaque paire est comptée une seule fois.`, hint2: 'Exprime $p_n$ en fonction de $n$, puis résous une équation du second degré, ou procède par essais.',
           solution: `Chaque ${un} est en relation avec $n - 1$ autres, et chaque paire est comptée deux fois : $p_n = \\dfrac{n(n - 1)}{2}$.\n\nOn cherche $n$ tel que $n(n - 1) = 2 \\times ${p} = ${2 * p}$. Or $${k} \\times ${k - 1} = ${2 * p}$, et $n^2 - n - ${2 * p} = 0$ a une seule solution positive.\n\nIl y a donc $${k}$ ${qui}.`
         });
@@ -695,8 +726,8 @@
       };
       const boite = () => {
         const [quoi, pas, dep, unite] = pick([['les notes d\'une classe à un contrôle', 1, 2, 'points'], ['les durées, en minutes, des trajets des employés d\'une entreprise', 5, 5, 'minutes'], ['les masses, en kilogrammes, des colis d\'une livraison', 1, 1, 'kilogrammes'], ['les âges des adhérents d\'un club', 5, 10, 'ans']]);
-        const g = [0]; while (g.length < 5) g.push(g[g.length - 1] + rnd(1, 4)); const debut = rnd(0, 2), v = g.map((x) => dep + pas * (x + debut)), nom = ['minimum', 'premier quartile', 'médiane', 'troisième quartile', 'maximum'];
-        const u = 19, X = (x) => 26 + (x - dep) / pas * u, fin = 18, axe = 92, y = 42;
+        const g = [0]; while (g.length < 5) g.push(g[g.length - 1] + rnd(1, 3)); const debut = rnd(0, 1), v = g.map((x) => dep + pas * (x + debut)), nom = ['minimum', 'premier quartile', 'médiane', 'troisième quartile', 'maximum'];
+        const fin = debut + g[4] + 1, u = Math.min(24, 250 / fin), X = (x) => 26 + (x - dep) / pas * u, axe = 92, y = 42;
         let body = L(X(dep), axe, X(dep + pas * fin), axe, { w: 1.6 });
         for (let k = 0; k <= fin; k++) { const g = dep + pas * k, ecrit = g % (2 * pas) === 0; body += L(X(g), axe - (ecrit ? 6 : 4), X(g), axe + (ecrit ? 6 : 4), { w: ecrit ? 1.6 : 1.2 }) + (ecrit ? T(X(g), axe + 21, String(g), { s: 14, w: 500 }) : '') + L(X(g), 14, X(g), axe - 4, { c: SOFT, w: 0.4 }); }
         body += L(X(v[0]), y, X(v[1]), y) + L(X(v[3]), y, X(v[4]), y) + L(X(v[0]), y - 10, X(v[0]), y + 10) + L(X(v[4]), y - 10, X(v[4]), y + 10) + rect(X(v[1]), y - 18, X(v[3]) - X(v[1]), 36, BLUE, 0.25) + L(X(v[2]), y - 18, X(v[2]), y + 18, { c: RED, w: 3 });
@@ -740,23 +771,69 @@
         });
       };
       const isoler = () => {
-        const a = pick([2, 3, 4, 5, 6, 8]), b = rnd(2, 15);
-        // [cadre, formule, lettre, étapes, bonne réponse, trois erreurs]
-        const [cadre, formule, x, etapes, ...reponses] = pick(tier === 2 ? [
-          ['La vitesse $v$, la distance $d$ et la durée $t$ sont liées par la formule', 'v = \\dfrac{d}{t}', 't', 'On multiplie les deux membres par $t$ : $v \\times t = d$. On divise ensuite par $v$.', '\\dfrac{d}{v}', '\\dfrac{v}{d}', 'v \\times d', 'd - v'],
-          ['La tension $U$, la résistance $R$ et l\'intensité $I$ sont liées par la formule', 'U = R \\times I', 'I', 'On divise les deux membres par $R$.', '\\dfrac{U}{R}', '\\dfrac{R}{U}', 'U \\times R', 'U - R'],
-          ['La masse volumique $r$, la masse $m$ et le volume $V$ sont liés par la formule', 'r = \\dfrac{m}{V}', 'V', 'On multiplie les deux membres par $V$ : $r \\times V = m$. On divise ensuite par $r$.', '\\dfrac{m}{r}', '\\dfrac{r}{m}', 'r \\times m', 'm - r'],
-          ['L\'aire $A$ d\'un triangle de base $b$ et de hauteur $h$ est donnée par la formule', 'A = \\dfrac{b \\times h}{2}', 'h', 'On multiplie les deux membres par $2$ : $2A = b \\times h$. On divise ensuite par $b$.', '\\dfrac{2 \\times A}{b}', '\\dfrac{A}{2 \\times b}', '2 \\times A - b', '\\dfrac{A \\times b}{2}'],
-          ['Le prix $P$ de $n$ articles vendus $u$ euros chacun est donné par la formule', 'P = n \\times u', 'u', 'On divise les deux membres par $n$.', '\\dfrac{P}{n}', '\\dfrac{n}{P}', 'P \\times n', 'P - n']
+        const f = (u, v) => `\\dfrac{${u}}{${v}}`, m = (...t) => t.join(' \\times ');
+        const div = (l) => `On divise les deux membres par $${l}$.`, mul = (l, e) => `On multiplie les deux membres par $${l}$ : $${e}$.`;
+        /** Une formule de chaque forme : [formule, lettre à isoler, étapes, bonne réponse, trois erreurs] */
+        const produit = (Z, X, Y) => () => { const [x, y] = pick([[X, Y], [Y, X]]); return [`${Z} = ${m(X, Y)}`, x, div(y), f(Z, y), f(y, Z), m(Z, y), `${Z} - ${y}`]; };
+        const quotient = (Z, X, Y) => () => (Math.random() < 0.5
+          ? [`${Z} = ${f(X, Y)}`, X, `On multiplie les deux membres par $${Y}$.`, m(Z, Y), f(Z, Y), f(Y, Z), `${Z} + ${Y}`]
+          : [`${Z} = ${f(X, Y)}`, Y, `${mul(Y, `${m(Z, Y)} = ${X}`)} On divise ensuite par $${Z}$.`, f(X, Z), f(Z, X), m(Z, X), `${X} - ${Z}`]);
+        const triple = (Z, ...T) => () => { const x = pick(T), [y, z] = T.filter((l) => l !== x), p = m(y, z); return [`${Z} = ${m(...T)}`, x, `${div(z)} On divise ensuite par $${y}$.`, f(Z, p), f(p, Z), m(Z, y, z), `${Z} - ${p}`]; };
+        const reduit = (Z, X, Y, k) => () => { const [x, y] = pick([[X, Y], [Y, X]]); return [`${Z} = ${f(m(X, Y), k)}`, x, `${mul(k, `${m(k, Z)} = ${m(X, Y)}`)} On divise ensuite par $${y}$.`, f(m(k, Z), y), f(Z, m(k, y)), `${m(k, Z)} - ${y}`, f(m(Z, y), k)]; };
+        const ecart = (Z, X, Y) => () => (Math.random() < 0.5
+          ? [`${Z} = ${X} - ${Y}`, X, `On ajoute $${Y}$ aux deux membres.`, `${Z} + ${Y}`, `${Z} - ${Y}`, `${Y} - ${Z}`, m(Z, Y)]
+          : [`${Z} = ${X} - ${Y}`, Y, `On ajoute $${Y}$ aux deux membres : $${Z} + ${Y} = ${X}$. On retire ensuite $${Z}$.`, `${X} - ${Z}`, `${Z} - ${X}`, `${Z} + ${X}`, f(X, Z)]);
+        const affine = (Z, a, X, b) => () => { // Z = aX + b, a et b : lettres ou nombres
+          const chiffre = (u) => /^\d/.test(u), v = pick([X, X, ...[a].filter((u) => !chiffre(u))]), y = v === X ? a : X;
+          return !chiffre(b) && Math.random() < 0.25 ? [`${Z} = ${m(a, X)} + ${b}`, b, `On retire $${m(a, X)}$ aux deux membres.`, `${Z} - ${m(a, X)}`, `${Z} + ${m(a, X)}`, `${m(a, X)} - ${Z}`, f(Z, m(a, X))]
+            : [`${Z} = ${m(a, X)} + ${b}`, v, `On retire $${b}$ aux deux membres : $${Z} - ${b} = ${m(a, X)}$. On divise ensuite par $${y}$.`, f(`${Z} - ${b}`, y), `${f(Z, y)} - ${b}`, f(`${Z} + ${b}`, y), m(y, `(${Z} - ${b})`)];
+        };
+        const reste = (Z, H, a, X) => () => { const [x, y] = pick([[a, X], [X, a]]); return [`${Z} = ${H} - ${m(a, X)}`, x, `On ajoute $${m(a, X)}$ aux deux membres et on retire $${Z}$ : $${m(a, X)} = ${H} - ${Z}$. On divise ensuite par $${y}$.`, f(`${H} - ${Z}`, y), f(`${Z} - ${H}`, y), f(`${H} + ${Z}`, y), `${H} - ${f(Z, y)}`]; };
+        const pause = (Z, X, Y, b) => () => (Math.random() < 0.6
+          ? [`${Z} = ${f(X, Y)} + ${b}`, X, `On retire $${b}$ aux deux membres : $${Z} - ${b} = ${f(X, Y)}$. On multiplie ensuite par $${Y}$.`, m(Y, `(${Z} - ${b})`), `${m(Y, Z)} - ${b}`, f(`${Z} - ${b}`, Y), m(Y, `(${Z} + ${b})`)]
+          : [`${Z} = ${f(X, Y)} + ${b}`, Y, `On retire $${b}$ : $${Z} - ${b} = ${f(X, Y)}$. On multiplie par $${Y}$, puis on divise par $${Z} - ${b}$.`, f(X, `${Z} - ${b}`), f(`${Z} - ${b}`, X), `${f(X, Z)} - ${b}`, m(X, `(${Z} - ${b})`)]);
+        const facteur = (Z, k, X, Y) => () => { const [x, y] = pick([[X, Y], [Y, X]]); return [`${Z} = ${k} \\times (${X} + ${Y})`, x, `On divise les deux membres par $${k}$ : $${f(Z, k)} = ${X} + ${Y}$. On retire ensuite $${y}$.`, `${f(Z, k)} - ${y}`, f(`${Z} - ${y}`, k), `${f(Z, k)} + ${y}`, `${Z} - ${k} \\times ${y}`]; };
+        const moyenne = (Z, X, Y) => () => { const [x, y] = pick([[X, Y], [Y, X]]); return [`${Z} = ${f(`${X} + ${Y}`, 2)}`, x, `On multiplie les deux membres par $2$ : $2 \\times ${Z} = ${X} + ${Y}$. On retire ensuite $${y}$.`, `2 \\times ${Z} - ${y}`, `2 \\times (${Z} - ${y})`, `${f(Z, 2)} - ${y}`, `2 \\times ${Z} + ${y}`]; };
+        const hausse = (Z, D, t) => () => (Math.random() < 0.5
+          ? [`${Z} = ${D} \\times (1 + ${t})`, D, `On divise les deux membres par $1 + ${t}$.`, f(Z, `1 + ${t}`), `${Z} \\times (1 - ${t})`, `${Z} \\times (1 + ${t})`, `${Z} - ${t}`]
+          : [`${Z} = ${D} \\times (1 + ${t})`, t, `On divise les deux membres par $${D}$ : $${f(Z, D)} = 1 + ${t}$. On retire ensuite $1$.`, `${f(Z, D)} - 1`, `${f(D, Z)} - 1`, `${f(Z, D)} + 1`, f(`${Z} - 1`, D)]);
+        const nombre = (...l) => String(pick(l));
+        const [cadre, tirage] = pick(tier === 2 ? [
+          ['La distance $d$ parcourue à la vitesse $v$ pendant la durée $t$', produit('d', 'v', 't')],
+          ['La vitesse moyenne $v$ d\'un trajet de longueur $d$ et de durée $t$', quotient('v', 'd', 't')],
+          ['La tension $U$ aux bornes d\'une résistance $R$ traversée par un courant d\'intensité $I$', produit('U', 'R', 'I')],
+          ['L\'énergie $E$ consommée par un appareil de puissance $P$ pendant la durée $t$', produit('E', 'P', 't')],
+          ['La masse volumique $r$ d\'un objet de masse $m$ et de volume $V$', quotient('r', 'm', 'V')],
+          ['Le débit $D$ d\'un robinet qui verse un volume $V$ pendant la durée $t$', quotient('D', 'V', 't')],
+          ['La densité de population $D$ d\'une région de $N$ habitants et de superficie $S$', quotient('D', 'N', 'S')],
+          ['Le prix $P$ de $n$ articles vendus $u$ euros chacun', produit('P', 'n', 'u')],
+          ['La proportion $p$ d\'un groupe de $n$ personnes dans une population de $N$ personnes', quotient('p', 'n', 'N')],
+          ['La valeur finale $F$ d\'une grandeur de valeur initiale $D$ et de coefficient multiplicateur $c$', produit('F', 'c', 'D')],
+          ['Le coefficient multiplicateur $c$ d\'une grandeur qui passe de la valeur $D$ à la valeur $F$', quotient('c', 'F', 'D')],
+          ['Le bénéfice $B$ d\'une entreprise dont la recette est $R$ et les coûts sont $C$', ecart('B', 'R', 'C')],
+          ['La marge $M$ d\'un commerçant qui achète un objet au prix $A$ et le revend au prix $V$', ecart('M', 'V', 'A')],
+          ['L\'aire $A$ d\'un triangle de base $b$ et de hauteur $h$', reduit('A', 'b', 'h', 2)],
+          ['Le volume $V$ d\'un pavé droit de longueur $L$, de largeur $a$ et de hauteur $h$', triple('V', 'L', 'a', 'h')],
+          ['Les intérêts simples $I$ d\'un capital $C$ placé au taux annuel $t$ pendant $n$ années', triple('I', 'C', 't', 'n')]
         ] : [
-          ['Le périmètre $P$ d\'un rectangle de longueur $L$ et de largeur $a$ est donné par la formule', 'P = 2 \\times (L + a)', 'L', 'On divise les deux membres par $2$ : $\\dfrac{P}{2} = L + a$. On retire ensuite $a$.', '\\dfrac{P}{2} - a', '\\dfrac{P - a}{2}', '\\dfrac{P}{2} + a', 'P - 2 \\times a - 2'],
-          ['La vitesse $v$ d\'un mobile après une durée $t$ est donnée, avec $a$ et $u$ constants, par la formule', 'v = a \\times t + u', 't', 'On retire $u$ aux deux membres : $v - u = a \\times t$. On divise ensuite par $a$.', '\\dfrac{v - u}{a}', '\\dfrac{v}{a} - u', '\\dfrac{v + u}{a}', 'a \\times (v - u)'],
-          [`Le coût $C$ de fabrication de $n$ objets est donné, en euros, par la formule`, `C = ${a} \\times n + ${b}`, 'n', `On retire $${b}$ aux deux membres : $C - ${b} = ${a} \\times n$. On divise ensuite par $${a}$.`, `\\dfrac{C - ${b}}{${a}}`, `\\dfrac{C}{${a}} - ${b}`, `\\dfrac{C + ${b}}{${a}}`, `${a} \\times (C - ${b})`],
-          ['La température $F$ en degrés Fahrenheit et la température $C$ en degrés Celsius sont liées par la formule', 'F = 1{,}8 \\times C + 32', 'C', 'On retire $32$ aux deux membres : $F - 32 = 1{,}8 \\times C$. On divise ensuite par $1{,}8$.', '\\dfrac{F - 32}{1{,}8}', '\\dfrac{F}{1{,}8} - 32', '\\dfrac{F + 32}{1{,}8}', '1{,}8 \\times (F - 32)'],
-          ['Le volume $V$ d\'une pyramide dont la base a pour aire $B$ et de hauteur $h$ est donné par la formule', 'V = \\dfrac{B \\times h}{3}', 'h', 'On multiplie les deux membres par $3$ : $3V = B \\times h$. On divise ensuite par $B$.', '\\dfrac{3 \\times V}{B}', '\\dfrac{V}{3 \\times B}', '3 \\times V - B', '\\dfrac{V \\times B}{3}']
-        ]);
+          ['Le périmètre $P$ d\'un rectangle de longueur $L$ et de largeur $a$', facteur('P', 2, 'L', 'a')],
+          ['La vitesse $v$ d\'un mobile de vitesse initiale $u$ et d\'accélération $a$, après une durée $t$,', affine('v', 'a', 't', 'u')],
+          ['Le coût $C$, en euros, de fabrication de $n$ objets', affine('C', nombre(2, 3, 4, 5, 6, 8), 'n', nombre(120, 150, 250, 400))],
+          ['Le prix $P$, en euros, d\'une course en taxi de $d$ kilomètres', affine('P', nombre('1{,}5', '1{,}8', '2{,}2'), 'd', nombre(4, 5, 6))],
+          ['La facture $F$ d\'électricité pour $n$ kilowattheures au prix unitaire $p$, avec un abonnement $b$,', affine('F', 'p', 'n', 'b')],
+          ['La température $F$ en degrés Fahrenheit qui correspond à $C$ degrés Celsius', affine('F', '1{,}8', 'C', '32')],
+          ['Le volume $V$ d\'une pyramide de hauteur $h$ dont la base a pour aire $B$', reduit('V', 'B', 'h', 3)],
+          ['Le volume $V$ de carburant, en litres, consommé sur $d$ kilomètres par une voiture qui utilise $c$ litres aux $100$ km', reduit('V', 'c', 'd', 100)],
+          ['Le volume $V$ d\'eau dans une citerne, qui contenait $C$ litres et qui se vide avec un débit $d$, après une durée $t$,', reste('V', 'C', 'd', 't')],
+          ['La hauteur $h$ d\'une bougie de hauteur initiale $H$, qui diminue de $v$ centimètres par heure, après $t$ heures,', reste('h', 'H', 'v', 't')],
+          ['La durée totale $T$ d\'un trajet de longueur $d$ fait à la vitesse $v$, avec une pause de durée $p$,', pause('T', 'd', 'v', 'p')],
+          ['La moyenne $M$ de deux notes $a$ et $b$', moyenne('M', 'a', 'b')],
+          ['La valeur finale $F$ d\'une grandeur de valeur initiale $D$ qui augmente au taux $t$, écrit en décimal,', hausse('F', 'D', 't')],
+          ['Le prix $T$ d\'un article, taxe comprise, quand son prix sans taxe est $H$ et le taux de la taxe est $t$, écrit en décimal,', hausse('T', 'H', 't')]
+        ]), [formule, x, etapes, ...reponses] = tirage();
+        const lettres = [...new Set(formule.replace(/\\[a-z]+/g, ' ').match(/[A-Za-z]/g))].filter((l) => l !== x);
         return qcm({
-          title: 'Isoler une variable dans une formule', skill: 'Exprimer une variable en fonction des autres', statement: `${cadre} $${formule}$.\n\nExprimer $${x}$ en fonction des autres variables.`, options: reponses.map((r) => `$${x} = ${r}$`),
+          title: 'Isoler une variable dans une formule', skill: 'Exprimer une variable en fonction des autres', statement: `${cadre} ${/^Les /.test(cadre) ? 'sont donnés' : /^Le /.test(cadre) ? 'est donné' : 'est donnée'} par la formule $${formule}$.\n\nExprimer $${x}$ en fonction ${lettres.length > 1 ? 'des autres variables' : `de $${lettres[0]}$`}.`, options: reponses.map((r) => `$${x} = ${r}$`),
           hint1: `On traite la formule comme une équation d'inconnue $${x}$ : on fait la même opération sur les deux membres.`, hint2: 'Contrôle ensuite avec des valeurs simples que la formule de départ reste vraie.', solution: `${etapes}\n\nOn obtient $${x} = ${reponses[0]}$.`
         });
       };
@@ -785,7 +862,7 @@
         });
       };
       const conditionnelle = () => {
-        const { c, E, intro } = croise(), i = rnd(0, 2), j = rnd(0, 1), n = total(E[i]), pc = 100 * E[i][j] / n;
+        const { c, E, intro } = croise(), i = rnd(0, 2), j = rnd(0, 1), n = total(E[i]), pc = 100 * E[i][j] / n; if (n === 100 || 2 * E[i][j] === n) return conditionnelle();
         return exo({
           title: 'Diagramme croisant deux caractères : fréquence conditionnelle', skill: 'Calculer une fréquence conditionnelle à partir d\'un diagramme', statement: `${intro}Parmi ${c.gq[i]}, quel est le pourcentage ${c.sd[j]} ?`, answer: String(pc), acceptedAnswers: [`${pc} %`],
           hint1: `« Parmi ${c.gq[i]} » désigne la population de référence : seules les deux barres de ce groupe comptent.`, hint2: 'Divise l\'effectif concerné par l\'effectif du groupe, puis écris le résultat en pourcentage.',
@@ -971,7 +1048,7 @@
       };
       const sommeCarres = () => {
         const { nuage, S, detail, montre } = carres(), a = pick([1, 2, 3, -1, -2]), b = rnd(8, 15); let ys, r;
-        do { ys = nuage(a, b); r = S(ys, a, b); } while (r.s < 2);
+        do { ys = nuage(a, b); r = S(ys, a, b); } while (r.s < 3 || total(r.e.map(Math.abs)) === r.s || total(r.e) ** 2 === r.s || Math.min(...r.e) >= 0);
         return exo({
           title: 'Somme des carrés des écarts', skill: 'Appliquer le principe des moindres carrés',
           statement: `Un nuage est formé des points ${montre(ys)}. On l'ajuste par la droite d'équation $y = ${poly(a, b)}$.\n\nCalculer la somme des carrés des écarts entre les ordonnées des points et les valeurs données par la droite.`, answer: String(r.s),
@@ -1006,7 +1083,7 @@
         ]);
         return exo({
           title: 'Lire un programme qui simule des échantillons', skill: 'Lire un programme de simulation en Python',
-          statement: `Voici un programme qui simule des échantillons d'une épreuve de Bernoulli de paramètre $p = ${nb(p)}$ :${code(['from random import random', '', 'def frequence(n):', '    c = 0', '    for i in range(n):', `        if random() < ${p}:`, '            c = c + 1', '    return c / n', '', `F = [frequence(${n}) for k in range(${M})]`])}${q}`, answer: String(r),
+          statement: `Voici un programme qui simule des échantillons d'une épreuve de Bernoulli de paramètre $p = ${nb(p)}$ :${code(['from random import random', '', 'def frequence(n):', '    c = 0', '    for i in range(n):', `        if random() < ${p}:`, '            c = c + 1', '    return c / n', '', `F = [frequence(${n})`, `     for k in range(${M})]`])}${q}`, answer: String(r),
           hint1: h, hint2: 'La liste `F` contient une fréquence par échantillon ; chaque fréquence est calculée par une boucle.', solution: sol
         });
       };
@@ -1026,7 +1103,7 @@
         const k = 10, bons = rnd(6, 9), v = melange(suite(k, (i) => G.roundNum(p + (Math.random() < 0.5 ? -1 : 1) * 2 * s * (i < bons ? rnd(0, 9) / 10 : rnd(12, 16) / 10), 3))), dans = v.filter((x) => x >= a && x <= b), prop = Math.random() < 0.5;
         return exo({
           title: 'Compter les fréquences dans $[p - 2s ; p + 2s]$', skill: 'Lire un programme qui compte des fréquences',
-          statement: `On a simulé de nombreux échantillons d'une épreuve de Bernoulli de paramètre $p = ${nb(p)}$. L'écart type des fréquences obtenues est $s = ${nb(s)}$. La liste \`F\` contient $${k}$ de ces fréquences.${code([`F = [${v.join(', ')}]`, `p, s = ${p}, ${s}`, 'c = 0', 'for f in F:', '    if p - 2 * s <= f <= p + 2 * s:', '        c = c + 1', prop ? 'print(c / len(F))' : 'print(c)'])}Quel nombre ce programme affiche-t-il ?`, answer: txt(prop ? dans.length / k : dans.length),
+          statement: `On a simulé de nombreux échantillons d'une épreuve de Bernoulli de paramètre $p = ${nb(p)}$. L'écart type des fréquences obtenues est $s = ${nb(s)}$. La liste \`F\` contient $${k}$ de ces fréquences.${code([`F = [${v.slice(0, 4).join(', ')},`, `     ${v.slice(4, 8).join(', ')},`, `     ${v.slice(8).join(', ')}]`, `p, s = ${p}, ${s}`, 'c = 0', 'for f in F:', '    if p - 2 * s <= f <= p + 2 * s:', '        c = c + 1', prop ? 'print(c / len(F))' : 'print(c)'])}Quel nombre ce programme affiche-t-il ?`, answer: txt(prop ? dans.length / k : dans.length),
           hint1: 'Calcule les deux bornes de l\'intervalle avant de lire la liste.', hint2: prop ? 'Le programme n\'affiche pas `c`, mais une proportion : regarde bien la dernière ligne.' : 'La variable `c` compte les fréquences situées entre les deux bornes.',
           solution: `${calcul}.\n\nLes fréquences situées dans l'intervalle sont ${ligne(dans)} : il y en a $${dans.length}$.\n\n${prop ? `Le programme affiche la proportion $\\dfrac{${dans.length}}{${k}} = ${nb(dans.length / k)}$.` : `Le programme affiche $${dans.length}$.`}`
         });
@@ -1176,7 +1253,7 @@
         });
       };
       const coefficient = () => {
-        const n = rnd(4, 7), m = pick([2, 4].filter((x) => x < n)), a = rnd(1, 3), k = n - m, C = G.binomial ? G.binomial(n, k) : suite(m, (i) => (n - i) / (i + 1)).reduce((x, y) => x * y, 1), v = Math.round(C) * a ** m * (m === 2 ? -1 : 1), s = Math.random() < 0.5 ? 1 : -1;
+        const n = rnd(4, 7), m = pick([2, 4].filter((x) => x < n - 1)), a = m === 2 ? pick([1, 3, 4, 5]) : pick([2, 3]), k = n - m, C = G.binomial ? G.binomial(n, k) : suite(m, (i) => (n - i) / (i + 1)).reduce((x, y) => x * y, 1), v = Math.round(C) * a ** m * (m === 2 ? -1 : 1), s = Math.random() < 0.5 ? 1 : -1;
         return exo({
           title: 'Coefficient dans un développement par le binôme', skill: 'Utiliser la formule du binôme de Newton dans $\\mathbb{C}$',
           statement: `On développe $(z ${s > 0 ? '+' : '-'} ${im(a)})^${n}$ avec la formule du binôme de Newton.\n\nQuel est le coefficient de $z^${k}$ ?`, answer: String(v),
@@ -1193,9 +1270,28 @@
       const piA = (n, d) => { const g = G.gcd(n, d), a = Math.abs(n / g), b = d / g; return n === 0 ? '0' : `${n < 0 ? '-' : ''}${a === 1 ? '' : a}π${b === 1 ? '' : `/${b}`}`; };
       const OM = (n) => `Soit $\\omega = e^{\\frac{2i\\pi}{${n}}}$.`, cn = (k, u, v = 'x') => `\\${u}${k === 1 ? ` ${v}` : `(${k}${v})`}`;
       const polygone = () => {
+        // Quatre questions : 0 compter les sommets, 1 rang du sommet M, 2 argument de M, 3 sommets d'un côté d'un axe
         const n = pick([3, 4, 5, 6, 8, 9, 10, 12]), r = 84, c = 112, S = suite(n, (k) => [c + r * Math.cos(2 * Math.PI * k / n), c - r * Math.sin(2 * Math.PI * k / n)]);
-        const fig = svg(224, 224, `Cercle trigonométrique et polygone régulier inscrit. Ses sommets correspondent aux angles, en degrés : ${suite(n, (k) => 360 * k / n).join(' ; ')}.`,
-          L(8, c, 216, c, { c: SOFT, w: 1 }) + L(c, 8, c, 216, { c: SOFT, w: 1 }) + `<circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="${SOFT}" stroke-width="1.6"/>` + S.map(([x, y], k) => L(x, y, ...S[(k + 1) % n], { c: BLUE, w: 2.4 })).join('') + S.map(([x, y]) => dot(x, y, 4, RED)).join('') + T(c - 9, c + 15, 'O', { s: 13 }) + T(c + r + 11, c - 6, '1', { s: 13 }));
+        const Q = pick([0, 1, 1, 2, 2, 3]), marque = Q === 1 || Q === 2, m = rnd(1, n - 1, n % 2 === 0 ? [n / 2] : []), aM = 2 * Math.PI * m / n;
+        const [quoi, axe, cote] = pick([['réelle', 'l\'axe des ordonnées', 1], ['réelle', 'l\'axe des ordonnées', -1], ['imaginaire', 'l\'axe des abscisses', 1], ['imaginaire', 'l\'axe des abscisses', -1]]), place = S.map(([x, y]) => Math.round(quoi === 'réelle' ? x - c : c - y)), nb = place.filter((v) => v * cote > 0).length, sur = place.filter((v) => v === 0).length;
+        const fig = svg(224, 224, `Cercle trigonométrique et polygone régulier inscrit. Ses sommets correspondent aux angles, en degrés : ${suite(n, (k) => 360 * k / n).join(' ; ')}.${marque ? ` Le sommet M correspond à l'angle ${360 * m / n}°.` : ''}`,
+          L(8, c, 216, c, { c: SOFT, w: 1 }) + L(c, 8, c, 216, { c: SOFT, w: 1 }) + `<circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="${SOFT}" stroke-width="1.6"/>` + S.map(([x, y], k) => L(x, y, ...S[(k + 1) % n], { c: BLUE, w: 2.4 })).join('') + S.map(([x, y]) => dot(x, y, 4, RED)).join('') + T(c - 9, c + 15, 'O', { s: 13 }) + T(c + r + 11, c - 6, '1', { s: 13 }) + (marque ? T(c + (r + 15) * Math.cos(aM), c - (r + 15) * Math.sin(aM) + 5, 'M', { s: 14 }) : ''));
+        const titre = { title: 'Racines de l\'unité et polygone régulier', skill: 'Interpréter géométriquement les racines $n$-ièmes de l\'unité' }, debut = `Les sommets du polygone régulier ci-dessous sont les images des solutions, dans $\\mathbb{C}$, de l'équation $z^{${n}} = 1$ :${fig}`, pas = `Deux sommets voisins sont séparés par un angle de $\\dfrac{2\\pi}{${n}}$`;
+        if (Q === 1) return exo({
+          ...titre, statement: `${debut}On pose $\\omega = e^{\\frac{2i\\pi}{${n}}}$. Le sommet $M$ est l'image de $\\omega^k$, avec $0 \\leqslant k < ${n}$. Quelle est la valeur de $k$ ?`, answer: String(m),
+          hint1: 'Quel sommet est l\'image de $\\omega^0 = 1$ ? Quel sommet est l\'image de $\\omega$ ?', hint2: 'Pars du point d\'affixe $1$ et tourne dans le sens direct : chaque sommet suivant multiplie l\'affixe par $\\omega$.',
+          solution: `${pas}. Multiplier par $\\omega$ fait donc passer d'un sommet au suivant, dans le sens direct.\n\nLe point d'affixe $1$ est l'image de $\\omega^0$. On atteint $M$ après $${m}$ ${m > 1 ? 'pas' : 'seul pas'} : $M$ est l'image de $\\omega^{${m}}$, donc $k = ${m}$.`
+        });
+        if (Q === 2) return exo({
+          ...titre, statement: `${debut}Quel est l'argument de l'affixe du sommet $M$ qui appartient à $[0 ; 2\\pi[$ ?\n\n*Écrire une fraction de $\\pi$ simplifiée, par exemple 3π/7.*`, answer: piA(2 * m, n),
+          hint1: 'Quel angle sépare deux sommets voisins, vus du centre $O$ ?', hint2: `Un tour complet mesure $2\\pi$ et contient $${n}$ angles égaux. Compte les pas du point d'affixe $1$ jusqu'à $M$, dans le sens direct.`,
+          solution: `${pas}.\n\nDu point d'affixe $1$ jusqu'à $M$, dans le sens direct, on compte $${m}$ pas. L'argument cherché est $${m} \\times \\dfrac{2\\pi}{${n}} = ${piT(2 * m, n)}$.`
+        });
+        if (Q === 3) return exo({
+          ...titre, statement: `${debut}Parmi ces solutions, combien ont une partie ${quoi} strictement ${cote > 0 ? 'positive' : 'négative'} ?`, answer: String(nb),
+          hint1: `La partie ${quoi} d'un nombre complexe est l'${quoi === 'réelle' ? 'abscisse' : 'ordonnée'} de son image.`, hint2: `Regarde la position des sommets par rapport à ${axe}. Les points situés sur cet axe comptent-ils ?`,
+          solution: `La partie ${quoi} est l'${quoi === 'réelle' ? 'abscisse' : 'ordonnée'} du point. Elle est strictement ${cote > 0 ? 'positive' : 'négative'} pour les sommets situés ${quoi === 'réelle' ? (cote > 0 ? 'à droite' : 'à gauche') : cote > 0 ? 'au-dessus' : 'au-dessous'} de ${axe}.\n\n${sur > 1 ? `$${sur}$ sommets sont sur cet axe : leur partie ${quoi} est nulle, on ne les compte pas.` : sur ? `Un sommet est sur cet axe : sa partie ${quoi} est nulle, on ne le compte pas.` : 'Aucun sommet n\'est sur cet axe.'}\n\nOn compte $${nb}$ ${nb > 1 ? 'sommets, donc' : 'sommet, donc'} $${nb}$ ${nb > 1 ? 'solutions' : 'solution'}.`
+        });
         return exo({
           title: 'Racines de l\'unité et polygone régulier', skill: 'Interpréter géométriquement les racines $n$-ièmes de l\'unité',
           statement: `Les sommets du polygone régulier ci-dessous sont les images des solutions, dans $\\mathbb{C}$, de l'équation $z^n = 1$ :${fig}Quelle est la valeur de $n$ ?`, answer: String(n),
@@ -1223,7 +1319,7 @@
         });
       };
       const argument = () => {
-        const n = tier === 2 ? pick([5, 6, 7, 8, 9, 10, 12]) : rnd(7, 15), sup = tier === 3, k = sup ? rnd(Math.floor(n / 2) + 1, n - 1) : rnd(2, Math.floor((n - 1) / 2)), num = sup ? 2 * (k - n) : 2 * k;
+        const n = tier === 2 ? pick([5, 7, 8, 9, 10, 11, 12, 14, 15, 16, 18, 20]) : rnd(7, 15), sup = tier === 3, k = sup ? rnd(Math.floor(n / 2) + 1, n - 1) : rnd(2, Math.floor((n - 1) / 2)), num = sup ? 2 * (k - n) : 2 * k;
         return exo({
           title: 'Argument d\'une racine de l\'unité', skill: 'Placer une racine $n$-ième de l\'unité sur le cercle trigonométrique',
           statement: `${OM(n)} Donner l'argument de $\\omega^{${k}}$ qui appartient à $${sup ? ']-\\pi ; \\pi]' : '[0 ; \\pi]'}$.\n\n*Écrire une fraction de $\\pi$ simplifiée, par exemple 3π/4.*`, answer: piA(num, n),
@@ -1262,7 +1358,7 @@
         });
       };
       const communes = () => {
-        const g = rnd(2, 6), [p, q] = pick([[2, 3], [3, 4], [2, 5], [3, 5], [4, 5], [1, 2], [1, 3]]), a = g * p, b = g * q;
+        const g = rnd(2, 6), [p, q] = pick([[2, 3], [3, 4], [2, 5], [3, 5], [4, 5], [2, 7], [3, 7]]), a = g * p, b = g * q;
         return exo({
           title: 'Racines de l\'unité communes à deux équations', skill: 'Relier racines de l\'unité et diviseurs',
           statement: `Combien de nombres complexes sont solutions à la fois de $z^{${a}} = 1$ et de $z^{${b}} = 1$ ?`, answer: String(g),
@@ -1324,8 +1420,9 @@
         });
       };
       const connexe = () => {
-        const n = rnd(6, 7); let E, C;
-        do { E = melange(suite(n, (i) => suite(n - i - 1, (j) => [i, i + j + 1])).flat()).slice(0, rnd(3, 6)).sort((a, b) => a[0] - b[0] || a[1] - b[1]); C = composantes(n, E); } while (C.length < 2 || C.length > 4);
+        // le nombre de groupes est choisi d'abord, de 2 à 5
+        const groupes = rnd(2, 5); let n, E, C;
+        do { n = rnd(groupes > 3 ? 7 : 6, groupes > 3 ? 8 : 7); E = melange(suite(n, (i) => suite(n - i - 1, (j) => [i, i + j + 1])).flat()).slice(0, rnd(3, 6)).sort((a, b) => a[0] - b[0] || a[1] - b[1]); C = composantes(n, E); } while (C.length !== groupes);
         return exo({
           title: 'Rendre un graphe connexe', skill: 'Utiliser la définition d\'un graphe connexe',
           statement: `Voici un graphe non orienté :${dessiner(n, E)}Quel est le nombre minimal d'arêtes à ajouter pour que ce graphe soit connexe ?`, answer: String(C.length - 1),
@@ -1335,14 +1432,15 @@
       };
       const chaines = () => {
         const l = tier === 4 ? 3 : 2; let n, E, A, A2, An, i, j;
-        do { n = l === 3 ? 4 : 5; E = graphe(n, l === 3 ? rnd(4, 5) : rnd(6, 8)); A = adj(n, E); A2 = produit(A, A); An = l === 3 ? produit(A2, A) : A2; [i, j] = melange(suite(n)).slice(0, 2).sort(); } while (An[i][j] < 1);
+        // Longueur 2 : le nombre de chaînes est choisi d'abord, de 0 à 4 ; regarder si les deux sommets sont voisins ne donne jamais la réponse
+        if (l === 2) { const but = rnd(0, 4); do { n = but > 3 ? 6 : rnd(5, 6); E = graphe(n, but < 2 ? rnd(n, n + 2) : rnd(n + 2, n + 4)); A = adj(n, E); An = A2 = produit(A, A); [i, j] = melange(suite(n)).slice(0, 2).sort(); } while (An[i][j] !== but || An[i][j] === A[i][j]); } else { const but = rnd(1, 8); do { n = rnd(4, 5); E = graphe(n, rnd(n, n + 2)); A = adj(n, E); A2 = produit(A, A); An = produit(A2, A); [i, j] = melange(suite(n)).slice(0, 2).sort(); } while (An[i][j] !== but || An[i][j] === A2[i][j]); }
         const chemins = l === 2 ? suite(n).filter((k) => A[i][k] && A[k][j]).map((k) => [i, k, j]) : suite(n, (k) => suite(n, (m) => [i, k, m, j])).flat().filter((c) => A[c[0]][c[1]] && A[c[1]][c[2]] && A[c[2]][c[3]]);
         const X = NOMS[i], Y = NOMS[j], r = An[i][j];
         return exo({
           title: 'Compter des chaînes dans un graphe', skill: 'Compter des chaînes avec la matrice d\'adjacence',
           statement: `Voici un graphe non orienté :${dessiner(n, E)}Combien y a-t-il de chaînes de longueur $${l}$ entre les sommets $${X}$ et $${Y}$ ? Une chaîne peut passer plusieurs fois par le même sommet.`, answer: String(r),
           hint1: `La longueur d'une chaîne est son nombre d'arêtes : une chaîne de longueur $${l}$ passe par ${l === 2 ? 'un seul sommet intermédiaire' : 'deux sommets intermédiaires'}.`, hint2: `On peut aussi lire ce nombre dans la puissance $${l}$ de la matrice d'adjacence.`,
-          solution: `Avec les sommets dans l'ordre alphabétique, la matrice d'adjacence est $M = ${mat(A)}$.\n\n${l === 3 ? `On calcule $M^2 = ${mat(A2)}$, puis $M^3 = ${mat(An)}$.` : `On calcule $M^2 = ${mat(A2)}$.`}\n\nLe coefficient de $M^${l}$ situé sur la ligne de $${X}$ et dans la colonne de $${Y}$ est $${r}$ : il y a $${r}$ ${r > 1 ? 'chaînes' : 'chaîne'} de longueur $${l}$.\n\n${r > 1 ? 'Ce sont' : 'C\'est'} ${enum1(chemins.map((c) => `$${c.map((k) => NOMS[k]).join('$–$')}$`))}.`
+          solution: `Avec les sommets dans l'ordre alphabétique, la matrice d'adjacence est $M = ${mat(A)}$.\n\n${l === 3 ? `On calcule $M^2 = ${mat(A2)}$, puis $M^3 = ${mat(An)}$.` : `On calcule $M^2 = ${mat(A2)}$.`}\n\nLe coefficient de $M^${l}$ situé sur la ligne de $${X}$ et dans la colonne de $${Y}$ est $${r}$ : il y a $${r}$ ${r > 1 ? 'chaînes' : 'chaîne'} de longueur $${l}$.\n\n${r ? `${r > 1 ? 'Ce sont' : 'C\'est'} ${enum1(chemins.map((c) => `$${c.map((k) => NOMS[k]).join('$–$')}$`))}` : `En effet, aucun sommet n'est voisin à la fois de $${X}$ et de $${Y}$`}.`
         });
       };
       // Transformations du plan
@@ -1358,7 +1456,7 @@
       };
       const reconnaitre = () => {
         const k = pick([-4, -3, -2, 2, 3, 4, 5]), CS = { 2: ['0', '1'], 3: ['\\frac{1}{2}', '\\frac{\\sqrt{3}}{2}'], 4: ['\\frac{\\sqrt{2}}{2}', '\\frac{\\sqrt{2}}{2}'], 6: ['\\frac{\\sqrt{3}}{2}', '\\frac{1}{2}'] }, d = pick([2, 3, 4, 6]), s = pick([1, -1]), [c, si] = CS[d];
-        const neg = (v) => (v === '0' ? '0' : `-${v}`), rot = (t, q) => `la rotation de centre $O$ et d'angle $${t < 0 ? '-' : ''}\\frac{\\pi}{${q}}$`, hom = (r) => `l'homothétie de centre $O$ et de rapport $${r}$`, SX = 'la symétrie par rapport à l\'axe des abscisses', SY = 'la symétrie par rapport à l\'axe des ordonnées';
+        const inverse = Math.random() < 0.5, neg = (v) => (v === '0' ? '0' : `-${v}`), rot = (t, q) => `la rotation de centre $O$ et d'angle $${t < 0 ? '-' : ''}\\frac{\\pi}{${q}}$`, hom = (r) => `l'homothétie de centre $O$ et de rapport $${r}$`, SX = 'la symétrie par rapport à l\'axe des abscisses', SY = 'la symétrie par rapport à l\'axe des ordonnées';
         const [M, juste, faux, sol] = pick([
           [[[c, s > 0 ? neg(si) : si], [s > 0 ? si : neg(si), c]], rot(s, d), [rot(-s, d), d === 4 ? rot(s, 3) : rot(s, { 2: 4, 3: 6, 6: 3 }[d]), SX], `On reconnaît la forme $${mat([['\\cos\\theta', '-\\sin\\theta'], ['\\sin\\theta', '\\cos\\theta']])}$, avec $\\cos\\theta = ${c}$ et $\\sin\\theta = ${s > 0 ? si : neg(si)}$ : $\\theta = ${s < 0 ? '-' : ''}\\frac{\\pi}{${d}}$ convient.`],
           [[[k, 0], [0, k]], hom(k), [hom(-k), rot(1, 2), SX], `Le point $(x ; y)$ a pour image $(${k}x ; ${k}y)$ : chaque coordonnée est multipliée par $${k}$.`],
@@ -1366,6 +1464,20 @@
           [[[-1, 0], [0, 1]], SY, [SX, hom(-1), rot(1, 2)], 'Le point $(x ; y)$ a pour image $(-x ; y)$ : l\'ordonnée est conservée, l\'abscisse change de signe.']
         ].flatMap((x, i) => (i === 0 ? [x, x, x] : i === 1 ? [x, x] : [x])));
         const maj = (t) => t[0].toUpperCase() + t.slice(1);
+        if (inverse) {
+          const Rm = (t, q) => { const [x, y] = CS[q]; return [[x, t > 0 ? neg(y) : y], [t > 0 ? y : neg(y), x]]; }, Hm = (r) => [[r, 0], [0, r]], Sx = [[1, 0], [0, -1]], Sy = [[-1, 0], [0, 1]];
+          const [, , choix, pq] = pick([
+            0, 0, 0,
+            [0, 0, [Hm(k), [[k, 0], [0, 1]], Hm(-k), [[0, k], [k, 0]]], `Cette homothétie multiplie chaque coordonnée par $${k}$ : le point $(1 ; 0)$ a pour image $(${k} ; 0)$ et le point $(0 ; 1)$ a pour image $(0 ; ${k})$.`],
+            [0, 0, [Sx, Sy, Hm(-1), [[0, 1], [1, 0]]], 'Cette symétrie conserve l\'abscisse et change le signe de l\'ordonnée : le point $(1 ; 0)$ est sa propre image et le point $(0 ; 1)$ a pour image $(0 ; -1)$.'],
+            [0, 0, [Sy, Sx, Hm(-1), [[0, 1], [1, 0]]], 'Cette symétrie change le signe de l\'abscisse et conserve l\'ordonnée : le point $(1 ; 0)$ a pour image $(-1 ; 0)$ et le point $(0 ; 1)$ est sa propre image.']
+          ]) || [0, 0, [Rm(s, d), Rm(-s, d), ...(d === 2 ? [[[0, 1], [1, 0]]] : d === 4 ? [[[c, si], [si, c]]] : [Rm(s, { 3: 6, 6: 3 }[d])]), [[c, 0], [0, si]]], `La matrice d'une rotation d'angle $\\theta$ est $${mat([['\\cos\\theta', '-\\sin\\theta'], ['\\sin\\theta', '\\cos\\theta']])}$. Ici, $\\cos\\theta = ${c}$ et $\\sin\\theta = ${s > 0 ? si : neg(si)}$.`];
+          const nom = choix[0] === Sx ? SX : choix[0] === Sy ? SY : choix[0][0][1] === 0 ? hom(k) : rot(s, d);
+          return qcm({
+            title: 'Reconnaître une transformation du plan', skill: 'Associer une matrice à une transformation du plan', statement: `${REP}Quelle matrice représente ${nom} ?`, options: choix.map((x) => `$${mat(x)}$`),
+            hint1: 'Quelles sont les images des points $(1 ; 0)$ et $(0 ; 1)$ par cette transformation ?', hint2: 'L\'image de $(1 ; 0)$ donne la première colonne de la matrice, celle de $(0 ; 1)$ donne la seconde.', solution: `${pq}\n\nLes colonnes de la matrice sont ces deux images : la matrice est $${mat(choix[0])}$.`.replace(/(matrice d'une rotation[\s\S]*?)Les colonnes de la matrice sont ces deux images : la/, '$1La')
+          });
+        }
         return qcm({
           title: 'Reconnaître une transformation du plan', skill: 'Associer une matrice à une transformation du plan', statement: `${REP}Quelle transformation du plan est représentée par la matrice $A = ${mat(M)}$ ?`, options: [juste, ...faux].map(maj),
           hint1: 'Calcule l\'image d\'un point quelconque $(x ; y)$, ou celles des points $(1 ; 0)$ et $(0 ; 1)$.', hint2: 'Compare la première colonne de la matrice avec $(\\cos\\theta ; \\sin\\theta)$, au cas où il s\'agirait d\'une rotation.', solution: `${sol}\n\nLa transformation est ${juste}.`

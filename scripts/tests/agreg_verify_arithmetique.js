@@ -234,7 +234,8 @@ module.exports = {
   },
   'agreg-07 | Symbole de Legendre'(q) {
     const m = q.statement.match(/\\frac\{(\d+)\}\{(\d+)\}/), p = +m[2];
-    return fastPow(+m[1], (p - 1) / 2, p) === 1 ? 1 : -1;
+    const e = fastPow(+m[1] % p, (p - 1) / 2, p); // critère d'Euler : 0, 1 ou p - 1
+    return e > 1 ? -1 : e;
   },
   'agreg-07 | Compter les polynômes irréductibles sur un corps fini'(q) {
     const n = read(q.statement, /degré \$(\d+)\$/), k = read(q.statement, /mathbb\{F\}_\{(\d+)\}/);

@@ -56,8 +56,8 @@ Object.assign(SG, {
   },
   'veto-09 | Lire une valeur propre sur une figure': (q) => { const [u, w] = points(etiquette(q)), l = u[0] ? w[0] / u[0] : w[1] / u[1]; if (w[1] !== l * u[1]) throw new Error('non colinéaires'); const m = q.statement.match(/A\^\{(\d)\}u/); return m ? l ** m[1] * u[0] : l; },
   'veto-09 | Dimension d\'un espace décrit par des paramètres': (q) => { // rang des images des paramètres
-    const e = grab(q.statement, /F = \\(?:left\\)?\{(.+?) \\,;/)[1], f = (a, b, c) => { const v = { a, b, c }; if (/pmatrix/.test(e)) return tableaux(e, v)[0].flat(); if (/X/.test(e)) return [0, 1, 2, 3].map((X) => val(e, Object.assign({ X }, v))); return e.replace(/^\(|\)$/g, '').split(',').map((x) => val(x, v)); };
-    return rang([f(1, 0, 0), f(0, 1, 0), f(0, 0, 1)].map((l) => l.map(Math.round)));
+    const e = grab(q.statement, /F = \\(?:left\\)?\{(.+?) \\,;/)[1].replace(/([a-d])X/g, '$1 X'), f = (a, b, c, d) => { const v = { a, b, c, d }; if (/pmatrix/.test(e)) return tableaux(e, v)[0].flat(); if (/X/.test(e)) return [0, 1, 2, 3].map((X) => val(e, Object.assign({ X }, v))); return e.replace(/^\(|\)$/g, '').split(',').map((x) => val(x, v)); };
+    return rang([f(1, 0, 0, 0), f(0, 1, 0, 0), f(0, 0, 1, 0), f(0, 0, 0, 1)].map((l) => l.map(Math.round)));
   },
   'veto-09 | Un endomorphisme de polynômes': (q) => ecrire(phi(q)(poids(grab(q.statement, /varphi\(([^()]+)\)\$ sous/)[1])), 'X'),
   'veto-09 | Valeurs propres d\'un endomorphisme de polynômes': (q) => { const f = phi(q), C = [[1, 0, 0], [0, 1, 0], [0, 0, 1]].map(f), M = [0, 1, 2].map((i) => C.map((c) => c[i])), ok = suiteEntiers(-15, 15).filter((l) => Math.abs(det(M.map((r0, i) => r0.map((x, j) => x - (i === j ? l : 0))))) < 1e-9); return `(${ok.join(' ; ')})`; },

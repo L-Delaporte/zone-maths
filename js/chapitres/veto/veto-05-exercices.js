@@ -324,10 +324,9 @@ S[kind], Object.keys(S).filter((k) => k !== kind && !(kind === 'div' && d === 0 
 `$f(x) \\sim ${eq}$ en $+\\infty$. ${d >= 2 ? `Exposant $${d} > 1$ : l'intégrale converge` : `Exposant $${d} \\leq 1$ : l'intégrale diverge`} (critère d'équivalence pour les fonctions positives).`
 );
 }
-const alphas = [[1, 2], [1, 1], [2, 1], [3, 2], [3, 1]];
-const betas = [[-1, 1], [1, 2], [1, 1], [2, 1], [3, 1]];
-const [ap, aq] = this.randChoice(alphas);
-const [bp, bq] = this.randChoice(betas);
+const cas = this.randInt(0, 3), toutBeta = [[-3, 1], [-2, 1], [-1, 1], [1, 2], [1, 1], [3, 2], [2, 1], [3, 1], [4, 1], [5, 1]];
+const [ap, aq] = this.randChoice(cas === 0 ? [[2, 1], [3, 2], [3, 1], [4, 3], [5, 4], [6, 5]] : cas === 1 ? [[1, 2], [1, 3], [2, 3], [3, 4], [4, 5], [9, 10]] : [[1, 1]]);
+const [bp, bq] = this.randChoice(cas < 2 ? toutBeta : cas === 2 ? [[2, 1], [3, 1], [4, 1], [5, 1], [6, 1], [3, 2], [4, 3], [5, 4], [5, 2], [11, 10]] : [[1, 1], [1, 2], [1, 3], [2, 3], [3, 4], [9, 10], [-1, 1], [-2, 1], [-3, 1], [-4, 1]]);
 const al = ap / aq, be = bp / bq;
 const aStr = this.frac(ap, aq), bStr = this.frac(bp, bq);
 const xa = this.pow('x', aStr);
@@ -342,7 +341,7 @@ b: 'Converge (car $\\alpha = 1$ et $\\beta > 1$)',
 c: 'Diverge (car $\\alpha < 1$)',
 d: 'Diverge (car $\\alpha = 1$ et $\\beta \\leq 1$)'
 };
-return this.makeMcq('L2-ING', 4, 'Intégrales de Bertrand',
+return Object.assign(this.makeMcq('L2-ING', 4, 'Intégrales de Bertrand',
 'Discuter la nature de $\\int_2^{+\\infty} \\frac{dx}{x^{\\alpha}(\\ln x)^{\\beta}}$',
 `Quelle est la nature de $\\int_2^{+\\infty} ${fx} \\, dx$ ? (On l'écrit sous la forme $\\frac{1}{x^{\\alpha}(\\ln x)^{\\beta}}$.)`,
 S[kind], Object.keys(S).filter((k) => k !== kind).map((k) => S[k]),
@@ -351,7 +350,13 @@ S[kind], Object.keys(S).filter((k) => k !== kind).map((k) => S[k]),
 kind === 'a' ? `$\\alpha = ${aStr} > 1$ : on compare à $\\frac{1}{x^{\\gamma}}$ avec $1 < \\gamma < \\alpha$, l'intégrale converge.`
 : kind === 'c' ? `$\\alpha = ${aStr} < 1$ : $\\frac{1}{x^{\\alpha}(\\ln x)^{\\beta}}$ domine $\\frac{1}{x}$ au voisinage de $+\\infty$, l'intégrale diverge.`
 : `$\\alpha = 1$ : avec $u = \\ln x$, on obtient $\\int_{\\ln 2}^{+\\infty} \\frac{du}{u^{\\beta}}$, avec $\\beta = ${bStr}$ : ${kind === 'b' ? 'convergente car $\\beta > 1$' : 'divergente car $\\beta \\leq 1$'}.`
-);
+), {
+fautes: Object.keys(S).filter((k) => k !== kind).map((k) => ({
+a: S[k], m: k === 'a' || k === 'c' ? 'Lis de nouveau l\'exposant de $x$ au dénominateur, puis compare-le avec $1$.'
+: al === 1 ? 'Compare de nouveau $\\beta$ avec $1$. Un logarithme au numérateur correspond à un exposant $\\beta$ négatif.'
+: 'Le logarithme ne décide que dans le cas limite. Lis d\'abord l\'exposant de $x$ au dénominateur.'
+}))
+});
 },
 _cp_fact(n) {
 let r = 1;
@@ -698,18 +703,19 @@ return this.makeMcq(T, 1, 'Calcul d\'une intégrale par primitive',
 if (tier === 2) {
 const f = this.randInt(1, 3);
 if (f === 1) {
-const k = this.randNonZero(-4, 4);
-const ek = k === 1 ? 'e' : `e^{${k}}`;
-const ans = k === 1 ? 'e - 1' : k === -1 ? '1 - e^{-1}' : k > 0 ? `\\frac{${ek} - 1}{${k}}` : `\\frac{1 - ${ek}}{${-k}}`;
+const k = this.randNonZero(-6, 6), c = this.randChoice([1, 1, 2, 3, 4, 5, 6]);
+const ek = k === 1 ? 'e' : `e^{${k}}`, ex = this.coefStr(c, `e^{${this.coefStr(k, 'x')}}`), K = Math.abs(k), g = this.gcd(c, K), D = K / g, dif = k > 0 ? `${ek} - 1` : `1 - ${ek}`;
+const fois = (n, d, t, somme = true) => (d > 1 ? `\\frac{${n === 1 ? t : somme ? `${n}(${t})` : `${n}${t}`}}{${d}}` : n === 1 ? t : somme ? `${n}(${t})` : `${n}${t}`);
+const ans = fois(c / g, D, dif);
 return this._Tx(this.makeMcq(T, 2, 'Intégrale d\'une exponentielle',
 'Utiliser une primitive de $e^{kx}$',
-`Calculer $I = \\int_{0}^{1} e^{${this.coefStr(k, 'x')}} \\, dx$.`,
+`Calculer $I = \\int_{0}^{1} ${ex} \\, dx$.`,
 `$I = ${ans}$`,
-[`$I = ${ek} - 1$`.replace('$I = e - 1$', '$I = e + 1$'), `$I = ${Math.abs(k) === 1 ? ek : `\\frac{${ek}}{${Math.abs(k)}}`}$`, `$I = ${k === 1 ? '1 - e' : k > 0 ? `${k}(${ek} - 1)` : k === -1 ? '2(1 - e^{-1})' : `${-k}(1 - ${ek})`}$`, `$I = ${ek} + 1$`, `$I = 1 - ${ek}$`.replace('$I = 1 - e$', '$I = 2 - e$')],
+[...(D > 1 || g > 1 ? [`$I = ${fois(c, 1, dif)}$`] : []), `$I = ${fois(c / g, D, ek, false)}$`, ...(K > 1 ? [`$I = ${fois(c * K, 1, dif)}$`] : []), `$I = ${fois(c / g, D, `${ek} + 1`)}$`, `$I = ${fois(c / g, D, k > 0 ? `1 - ${ek}` : `${ek} - 1`)}$`],
 `Une primitive de $e^{kx}$ est $\\frac{1}{k}e^{kx}$.`,
-`$I = \\left[${this.poly([[this.frac(1, k), `e^{${this.coefStr(k, 'x')}}`]])}\\right]_{0}^{1}$.`,
-`$I = ${k === 1 ? '' : (k === -1 ? '-' : this.frac(1, k)) + '('}${ek} - e^{0}${k === 1 ? '' : ')'} = ${ans}$.`
-), [this._Tq(1, k), this._Tq(-1, k)], `On écrit $I = \\alpha ${ek} + \\beta$ avec $\\alpha$, $\\beta$ rationnels : saisir (α ; β).`);
+`$I = \\left[${this.poly([[this.frac(c, k), `e^{${this.coefStr(k, 'x')}}`]])}\\right]_{0}^{1}$.`,
+`$I = ${c === k ? '' : (c === -k ? '-' : this.frac(c, k)) + '('}${ek} - e^{0}${c === k ? '' : ')'} = ${ans}$.`
+), [this._Tq(c, k), this._Tq(-c, k)], `On écrit $I = \\alpha ${ek} + \\beta$ avec $\\alpha$, $\\beta$ rationnels : saisir (α ; β).`);
 }
 if (f === 2) {
 const a = this.randInt(2, 9); const c = this.randInt(1, 5);
@@ -753,16 +759,17 @@ return this.makeMcq(T, 3, 'Aire entre deux courbes',
 `$\\mathcal{A} = \\int_{${r1}}^{${r2}} (${this.poly([[-1, 'x^2'], [r1 + r2, 'x'], [-r1 * r2, '']])})\\,dx = ${A}$.`
 );
 }
-const s = this.randInt(1, 4); const c = this.randInt(1, 3);
-const A = this.frac(4 * c * s ** 3, 3);
+const a = this.randChoice([-4, -3, -2, -2, -1, -1, 1]), b = this.randInt(Math.max(1, a + 1), Math.min(4, a + 5)), haut = Math.random() < 0.35, c = (haut ? 1 : -1) * this.randInt(1, 3);
+const d = haut ? this.randInt(1, 6) : -c * Math.max(a * a, b * b) + this.randChoice([0, 0, 1, 2, 3]);
+const F3 = (x) => c * x ** 3 + 3 * d * x, f = this.poly([[c, 'x^2'], [d, '']]), P = this.poly([[this.frac(c, 3), 'x^3'], [d, 'x']]), n = F3(b) - F3(a), A = this.frac(n, 3), V = (x) => `$\\mathcal{A} = ${this.frac(x, 3)}$`;
 return this.makeMcq(T, 3, 'Aire sous une parabole',
 'Calculer une aire avec une intégrale',
-`Calculer l'aire $\\mathcal{A}$ (en unités d'aire) du domaine compris entre l'axe des abscisses et la courbe de $f(x) = ${this.poly([[-c, 'x^2'], [c * s * s, '']])}$ pour $x \\in [${-s} ; ${s}]$.`,
+`Calculer l'aire $\\mathcal{A}$ (en unités d'aire) du domaine compris entre l'axe des abscisses et la courbe de $f(x) = ${f}$ pour $x \\in [${a} ; ${b}]$.`,
 `$\\mathcal{A} = ${A}$`,
-[`$\\mathcal{A} = ${this.frac(2 * c * s ** 3, 3)}$`, `$\\mathcal{A} = ${2 * c * s ** 3}$`, `$\\mathcal{A} = ${this.frac(8 * c * s ** 3, 3)}$`, `$\\mathcal{A} = ${this.frac(4 * c * s ** 3, 3) === '0' ? 1 : c * s ** 3}$`],
+[V(F3(b)), V(3 * (c * (b ** 3 - a ** 3) + d * (b - a))), V(F3(b) + F3(a)), V(3 * d * (b - a)), V(2 * n)].filter((t) => !/= (-|0\$)/.test(t)),
 '$f \\ge 0$ sur l\'intervalle : l\'aire est l\'intégrale de $f$.',
-`Une primitive de $f$ est $${this.poly([[this.frac(-c, 3), 'x^3'], [c * s * s, 'x']])}$.`,
-`$\\mathcal{A} = \\int_{${-s}}^{${s}} (${this.poly([[-c, 'x^2'], [c * s * s, '']])})\\,dx = \\left[${this.poly([[this.frac(-c, 3), 'x^3'], [c * s * s, 'x']])}\\right]_{${-s}}^{${s}} = ${A}$.`
+`Une primitive de $f$ est $F : x \\mapsto ${P}$.`,
+`$\\mathcal{A} = \\int_{${a}}^{${b}} (${f})\\,dx = \\left[${P}\\right]_{${a}}^{${b}} = F(${b}) - F(${a}) = ${this.frac(F3(b), 3)} - ${F3(a) < 0 ? `\\left(${this.frac(F3(a), 3)}\\right)` : this.frac(F3(a), 3)} = ${A}$.`
 );
 }
 const f = this.randInt(0, 3);
@@ -934,6 +941,10 @@ if (instruction) q.exactInstruction = instruction;
 }
 return U.applyExactPolicy(q, tier);
 }
+const avecMessages = (q, faux, dit) => {
+if (q && Array.isArray(q.options)) q.explanations = q.options.map((o) => { const i = faux.indexOf(o); return i < 0 ? null : dit[i]; });
+return q;
+};
 const DEDICATED = {
 'veto-05'(t, id) {
 const expo = (e, q) => (q === 1 ? String(e) : `${e}/${q}`);
@@ -965,28 +976,50 @@ inf ? 'Calculer l\'intégrale sur $[1 ; A]$ à l\'aide d\'une primitive de la pu
 fracInput(c * q, e));
 }
 if (t === 2) {
-const zero = Math.random() < 0.5;
-if (zero) {
-const n = R(2, 5), c = R(1, 3);
-const dx = `${c === 1 ? '' : c + '\\,'}dx`;
-return Q(id, t, 'Divergence en 0 par une primitive', 'Démontrer la nature d\'une intégrale généralisée à l\'aide d\'une primitive',
-`Quelle est la nature de $\\displaystyle\\int_0^1 \\dfrac{${dx}}{${pw(n)}}$ ?`,
-'L\'intégrale diverge',
-[`L'intégrale converge et vaut $${fracTex(c, n - 1)}$`, `L'intégrale converge et vaut $${fracTex(c, n)}$`, 'L\'intégrale vaut $0$'],
-'Calculer l\'intégrale sur $[\\varepsilon ; 1]$ à l\'aide d\'une primitive, puis faire tendre $\\varepsilon$ vers $0^+$.',
-`Une primitive de $x^{-${n}}$ sur $]0 ; +\\infty[$ est $-${cf(fracTex(1, n - 1))}x^{-${n - 1}}$.`,
-`Pour $\\varepsilon \\in ]0 ; 1[$ : $\\displaystyle\\int_{\\varepsilon}^1 \\dfrac{${dx}}{${pw(n)}} = ${cf(fracTex(c, n - 1))}\\left(\\varepsilon^{-${n - 1}} - 1\\right) \\to +\\infty$ quand $\\varepsilon \\to 0^+$ : l'intégrale diverge.`, null);
+const zero = Math.random() < 0.5, titre = zero ? 'Divergence en 0 par une primitive' : 'Divergence en $+\\infty$ par une primitive', skill = 'Démontrer la nature d\'une intégrale généralisée à l\'aide d\'une primitive';
+const NB = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\\,');
+const seuil = Math.random() < 0.6, liste = zero ? [[2, 1], [3, 1], [4, 1], [5, 1], [3, 2], [5, 2], [4, 3], [5, 3]] : [[1, 2], [1, 3], [2, 3], [1, 4], [3, 4], [2, 5], [3, 5], [4, 5]];
+const [p, q] = !seuil && Math.random() < 0.25 ? [1, 1] : pick(liste), c = R(1, 4), e = Math.abs(q - p), a = expo(p, q);
+const dx = `${c === 1 ? '' : c + '\\,'}dx`, den = q === 1 ? pw(p) : `x^{${a}}`, B = zero ? '\\varepsilon' : 'A', borne = zero ? '$\\varepsilon \\in ]0 ; 1[$' : '$A > 1$';
+const I = `\\displaystyle\\int_${zero ? '0^1' : '1^{+\\infty}'} \\dfrac{${dx}}{${den}}`, F = `\\displaystyle\\int_${zero ? '{\\varepsilon}^1' : '1^A'} \\dfrac{${dx}}{${den}}`, vers = zero ? '\\varepsilon \\to 0^+' : 'A \\to +\\infty';
+const s = zero ? '-' : '', pui = (n) => (n === 1 && !zero ? B : `${B}^{${s}${n}}`), k = e ? cf(fracTex(c * q, e)) : '';
+const valeur = e ? `${k}\\left(${pui(expo(e, q))} - 1\\right)` : `${s}${cf(String(c))}\\ln ${B}`;
+const prim = e ? `$${s}${cf(fracTex(c * q, e))}x^{${s}${expo(e, q)}}$` : `$${cf(String(c))}\\ln x$`;
+const h1 = `Calculer l'intégrale à l'aide d'une primitive, puis regarder ce qu'elle devient quand $${vers}$.`, h2 = `Une primitive de $x \\mapsto \\dfrac{${c}}{${den}}$ sur $]0 ; +\\infty[$ est $x \\mapsto ${prim.slice(1, -1)}$.`;
+if (seuil) {
+const n = pick([2, 3, 4, 5, 6, 10].filter((v) => v ** q <= 1024 && (c * q * (v ** e - 1)) % e === 0 && c * q * (v ** e - 1) / e <= 3000)), M = c * q * (n ** e - 1) / e, X = n ** q;
+const f = (x) => `$${zero ? `\\dfrac{1}{${NB(x)}}` : NB(x)}$`;
+const pas = pui(expo(e, q)), controle = `Remplace $${B}$ par cette valeur dans $F(${B})$ : on ne trouve pas $${NB(M)}$.`;
+const pieges = [
+zero ? [`$${NB(X)}$`, 'La borne $\\varepsilon$ est dans $]0 ; 1[$. Quel effet a un exposant négatif ?'] : null,
+[f(n ** e), zero ? `Relis l'équation en $\\varepsilon$ : l'exposant de $\\varepsilon$ n'est pas $-1$.` : `C'est la valeur de $${pas}$. Il reste à trouver $A$.`, n ** e],
+[f(n), `C'est la valeur de $${B}^{1/${q}}$, et non celle de $${B}$.`, n],
+q > 1 ? [f(n * q), 'Élever à une puissance n\'est pas multiplier par l\'exposant.', n * q] : null,
+e === 1 && q === 1 ? [f(n - 1), 'N\'oublie pas la valeur de la primitive en $1$ quand tu calcules l\'intégrale.', n - 1] : null,
+[f(n ** (q + 1)), controle, n ** (q + 1)], [f(X + 1), controle, X + 1]
+].filter((x, i, l) => x && x[2] !== X && x[2] !== 1 && l.findIndex((y) => y && y[0] === x[0]) === i).slice(0, 3);
+return avecMessages(Q(id, t, titre, skill,
+`On veut montrer que l'intégrale $${I}$ diverge. Pour ${borne}, on pose $F(${B}) = ${F}$.\nPour quelle valeur de $${B}$ a-t-on $F(${B}) = ${NB(M)}$ ?`,
+f(X), pieges.map((x) => x[0]), h1, h2,
+`$F(${B}) = ${valeur}$. L'équation $F(${B}) = ${NB(M)}$ s'écrit $${pui(expo(e, q))} = ${n ** e}$, donc $${B} = ${f(X).slice(1, -1)}$.\nLe même calcul est possible avec un nombre aussi grand que l'on veut à la place de $${NB(M)}$ : $F(${B}) \\to +\\infty$ quand $${vers}$, et l'intégrale diverge.`,
+zero ? `1/${X}` : String(X), zero ? 'Saisir une fraction.' : 'Saisir un nombre entier.'), pieges.map((x) => x[0]), pieges.map((x) => x[1]));
 }
-const [p, q] = pick([[1, 2], [1, 3], [2, 3], [1, 4], [3, 4], [2, 5], [3, 5]]);
-const c = R(1, 3), e = q - p, a = expo(p, q);
-const dx = `${c === 1 ? '' : c + '\\,'}dx`;
-return Q(id, t, 'Divergence en $+\\infty$ par une primitive', 'Démontrer la nature d\'une intégrale généralisée à l\'aide d\'une primitive',
-`Quelle est la nature de $\\displaystyle\\int_1^{+\\infty} \\dfrac{${dx}}{x^{${a}}}$ ?`,
-'L\'intégrale diverge',
-[`L'intégrale converge et vaut $${fracTex(c * q, e)}$`, `L'intégrale converge et vaut $${fracTex(c * e, q)}$`, 'L\'intégrale converge car l\'intégrande tend vers $0$'],
-'Calculer l\'intégrale sur $[1 ; A]$ à l\'aide d\'une primitive, puis faire tendre $A$ vers $+\\infty$.',
-`Une primitive de $x^{-${a}}$ sur $]0 ; +\\infty[$ est $${cf(fracTex(q, e))}x^{${expo(e, q)}}$.`,
-`Pour $A > 1$ : $\\displaystyle\\int_1^A \\dfrac{${dx}}{x^{${a}}} = ${cf(fracTex(c * q, e))}\\left(A^{${expo(e, q)}} - 1\\right) \\to +\\infty$ quand $A \\to +\\infty$ : l'intégrale diverge.`, null);
+const bon = `$F(${B}) = ${valeur}$, qui tend vers $+\\infty$`, inv = zero ? '' : '-';
+const nu = (s0) => (s0.startsWith('\\left(') ? s0.slice(6, -7) : s0);
+const erreurs = [
+e ? `$F(${B}) = ${k}\\left(1 - ${B}^{${inv}${expo(e, q)}}\\right)$, qui tend vers $${fracTex(c * q, e)}$` : `$F(${B}) = ${cf(String(c))}\\left(1 - ${zero ? '\\varepsilon' : '\\dfrac{1}{A}'}\\right)$, qui tend vers $${c}$`,
+`$F(${B}) = ${cf(String(c))}\\left(${B}^{${s}${expo(p + q, q)}} - 1\\right)$, qui tend vers $+\\infty$`,
+e ? `$F(${B}) = ${s}${cf(String(c))}\\ln\\left(${B}^{${a}}\\right)$, qui tend vers $+\\infty$` : `$F(${B}) = ${s}${cf(String(c))}\\ln ${B}$, qui tend vers $0$`
+];
+const net = (x) => x.replace(/(= )(\\left\(.*?\\right\))(?=\$)/, (m, g, w) => g + nu(w)), faux = erreurs.map(net), dit = [
+e ? `Contrôle en dérivant : on doit avoir $F'(${B}) = ${s}\\dfrac{${c}}{${den.replace('x', B)}}$. Est-ce le cas ici ?` : 'La dérivée de $x \\mapsto \\dfrac{1}{x}$ est $-\\dfrac{1}{x^2}$ : ce n\'est pas la fonction à intégrer.',
+e ? 'Pour chercher une primitive d\'une puissance de $x$, on augmente l\'exposant de $1$. Écris d\'abord la fonction avec un exposant négatif.' : 'La règle des puissances de $x$ ne s\'applique pas à $\\dfrac{1}{x} = x^{-1}$ : quelle fonction a pour dérivée $\\dfrac{1}{x}$ ?',
+e ? 'Le logarithme ne sert de primitive que pour $\\dfrac{1}{x}$, et non pour une autre puissance de $x$.' : `Pense à la courbe du logarithme : vers quoi tend $\\ln ${B}$ quand $${vers}$ ?`
+];
+return avecMessages(Q(id, t, titre, skill,
+`On étudie l'intégrale $${I}$. Pour ${borne}, on pose $F(${B}) = ${F}$.\nQuel calcul de $F(${B})$, avec sa limite quand $${vers}$, est juste ?`,
+net(bon), faux, h1, h2,
+`Pour ${borne} : $F(${B}) = ${valeur} \\to +\\infty$ quand $${vers}$. L'intégrale diverge.${zero ? '' : ` Pourtant, $\\dfrac{${c}}{${den}}$ tend vers $0$ en $+\\infty$ : cela ne suffit pas pour qu'elle converge.`}`, null), faux, dit);
 }
 if (t === 3) {
 const a = R(0, 3), c = R(1, 5);

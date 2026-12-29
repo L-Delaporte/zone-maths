@@ -48,18 +48,19 @@ return this.makeMcq(T, 1, 'Calcul d\'une intégrale par primitive',
 if (tier === 2) {
 const f = this.randInt(1, 3);
 if (f === 1) {
-const k = this.randNonZero(-4, 4);
-const ek = k === 1 ? 'e' : `e^{${k}}`;
-const ans = k === 1 ? 'e - 1' : k === -1 ? '1 - e^{-1}' : k > 0 ? `\\frac{${ek} - 1}{${k}}` : `\\frac{1 - ${ek}}{${-k}}`;
+const k = this.randNonZero(-6, 6), c = this.randChoice([1, 1, 2, 3, 4, 5, 6]);
+const ek = k === 1 ? 'e' : `e^{${k}}`, ex = this.coefStr(c, `e^{${this.coefStr(k, 'x')}}`), K = Math.abs(k), g = this.gcd(c, K), D = K / g, dif = k > 0 ? `${ek} - 1` : `1 - ${ek}`;
+const fois = (n, d, t, somme = true) => (d > 1 ? `\\frac{${n === 1 ? t : somme ? `${n}(${t})` : `${n}${t}`}}{${d}}` : n === 1 ? t : somme ? `${n}(${t})` : `${n}${t}`);
+const ans = fois(c / g, D, dif);
 return this._Tx(this.makeMcq(T, 2, 'Intégrale d\'une exponentielle',
 'Utiliser une primitive de $e^{kx}$',
-`Calculer $I = \\int_{0}^{1} e^{${this.coefStr(k, 'x')}} \\, dx$.`,
+`Calculer $I = \\int_{0}^{1} ${ex} \\, dx$.`,
 `$I = ${ans}$`,
-[`$I = ${ek} - 1$`.replace('$I = e - 1$', '$I = e + 1$'), `$I = ${Math.abs(k) === 1 ? ek : `\\frac{${ek}}{${Math.abs(k)}}`}$`, `$I = ${k === 1 ? '1 - e' : k > 0 ? `${k}(${ek} - 1)` : k === -1 ? '2(1 - e^{-1})' : `${-k}(1 - ${ek})`}$`, `$I = ${ek} + 1$`, `$I = 1 - ${ek}$`.replace('$I = 1 - e$', '$I = 2 - e$')],
+[...(D > 1 || g > 1 ? [`$I = ${fois(c, 1, dif)}$`] : []), `$I = ${fois(c / g, D, ek, false)}$`, ...(K > 1 ? [`$I = ${fois(c * K, 1, dif)}$`] : []), `$I = ${fois(c / g, D, `${ek} + 1`)}$`, `$I = ${fois(c / g, D, k > 0 ? `1 - ${ek}` : `${ek} - 1`)}$`],
 `Une primitive de $e^{kx}$ est $\\frac{1}{k}e^{kx}$.`,
-`$I = \\left[${this.poly([[this.frac(1, k), `e^{${this.coefStr(k, 'x')}}`]])}\\right]_{0}^{1}$.`,
-`$I = ${k === 1 ? '' : (k === -1 ? '-' : this.frac(1, k)) + '('}${ek} - e^{0}${k === 1 ? '' : ')'} = ${ans}$.`
-), [this._Tq(1, k), this._Tq(-1, k)], `On écrit $I = \\alpha ${ek} + \\beta$ avec $\\alpha$, $\\beta$ rationnels : saisir (α ; β).`);
+`$I = \\left[${this.poly([[this.frac(c, k), `e^{${this.coefStr(k, 'x')}}`]])}\\right]_{0}^{1}$.`,
+`$I = ${c === k ? '' : (c === -k ? '-' : this.frac(c, k)) + '('}${ek} - e^{0}${c === k ? '' : ')'} = ${ans}$.`
+), [this._Tq(c, k), this._Tq(-c, k)], `On écrit $I = \\alpha ${ek} + \\beta$ avec $\\alpha$, $\\beta$ rationnels : saisir (α ; β).`);
 }
 if (f === 2) {
 const a = this.randInt(2, 9); const c = this.randInt(1, 5);
@@ -103,16 +104,17 @@ return this.makeMcq(T, 3, 'Aire entre deux courbes',
 `$\\mathcal{A} = \\int_{${r1}}^{${r2}} (${this.poly([[-1, 'x^2'], [r1 + r2, 'x'], [-r1 * r2, '']])})\\,dx = ${A}$.`
 );
 }
-const s = this.randInt(1, 4); const c = this.randInt(1, 3);
-const A = this.frac(4 * c * s ** 3, 3);
+const a = this.randChoice([-4, -3, -2, -2, -1, -1, 1]), b = this.randInt(Math.max(1, a + 1), Math.min(4, a + 5)), haut = Math.random() < 0.35, c = (haut ? 1 : -1) * this.randInt(1, 3);
+const d = haut ? this.randInt(1, 6) : -c * Math.max(a * a, b * b) + this.randChoice([0, 0, 1, 2, 3]);
+const F3 = (x) => c * x ** 3 + 3 * d * x, f = this.poly([[c, 'x^2'], [d, '']]), P = this.poly([[this.frac(c, 3), 'x^3'], [d, 'x']]), n = F3(b) - F3(a), A = this.frac(n, 3), V = (x) => `$\\mathcal{A} = ${this.frac(x, 3)}$`;
 return this.makeMcq(T, 3, 'Aire sous une parabole',
 'Calculer une aire avec une intégrale',
-`Calculer l'aire $\\mathcal{A}$ (en unités d'aire) du domaine compris entre l'axe des abscisses et la courbe de $f(x) = ${this.poly([[-c, 'x^2'], [c * s * s, '']])}$ pour $x \\in [${-s} ; ${s}]$.`,
+`Calculer l'aire $\\mathcal{A}$ (en unités d'aire) du domaine compris entre l'axe des abscisses et la courbe de $f(x) = ${f}$ pour $x \\in [${a} ; ${b}]$.`,
 `$\\mathcal{A} = ${A}$`,
-[`$\\mathcal{A} = ${this.frac(2 * c * s ** 3, 3)}$`, `$\\mathcal{A} = ${2 * c * s ** 3}$`, `$\\mathcal{A} = ${this.frac(8 * c * s ** 3, 3)}$`, `$\\mathcal{A} = ${this.frac(4 * c * s ** 3, 3) === '0' ? 1 : c * s ** 3}$`],
+[V(F3(b)), V(3 * (c * (b ** 3 - a ** 3) + d * (b - a))), V(F3(b) + F3(a)), V(3 * d * (b - a)), V(2 * n)].filter((t) => !/= (-|0\$)/.test(t)),
 '$f \\ge 0$ sur l\'intervalle : l\'aire est l\'intégrale de $f$.',
-`Une primitive de $f$ est $${this.poly([[this.frac(-c, 3), 'x^3'], [c * s * s, 'x']])}$.`,
-`$\\mathcal{A} = \\int_{${-s}}^{${s}} (${this.poly([[-c, 'x^2'], [c * s * s, '']])})\\,dx = \\left[${this.poly([[this.frac(-c, 3), 'x^3'], [c * s * s, 'x']])}\\right]_{${-s}}^{${s}} = ${A}$.`
+`Une primitive de $f$ est $F : x \\mapsto ${P}$.`,
+`$\\mathcal{A} = \\int_{${a}}^{${b}} (${f})\\,dx = \\left[${P}\\right]_{${a}}^{${b}} = F(${b}) - F(${a}) = ${this.frac(F3(b), 3)} - ${F3(a) < 0 ? `\\left(${this.frac(F3(a), 3)}\\right)` : this.frac(F3(a), 3)} = ${A}$.`
 );
 }
 const f = this.randInt(0, 3);

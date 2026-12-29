@@ -238,9 +238,11 @@ Object.assign(V, {
   ]),
   'L1-EV1 | Trouver l\'erreur : espaces vectoriels': (q) => premiereFausse(q, [
     [/\\mathcal\{F\}/, (s) => { const L = vecteurs(s); return [L.every((v) => v.some(Boolean)), rang(L) === 3, false]; }],
-    [/équation \$z = 0/, (s) => { const w = vecteurs(s)[0]; return [true, true, rang([[1, 0, 0], [0, 1, 0], w]) === 3]; }],
-    [/F \\cup G\$ est un sous-espace\./, () => { const e = ([x, y]) => x === 0 || y === 0; return [e([0, 0]), e([3, 0]) && e([0, 3]), e([1, 1])]; }],
-    [/forment une famille libre/, () => [true, true, rang([[1, 1]]) === 2]]
+    [/équation \$z = 0/, (s) => { const w = vecteurs(s)[0]; return [true, true, rang([[1, 0, 0], [0, 1, 0], w]) === 3, false]; }],
+    [/F \\cup G\$ est un sous-espace\./, () => { const e = ([x, y]) => x === 0 || y === 0; return [e([0, 0]), e([3, 0]) && e([0, 3]), e([1, 1]), e([1, 1])]; }],
+    [/ forment une famille libre\./, () => [true, true, rang([[1, 1]]) === 2, true]],
+    [/On étudie \$F = \\\{P/, (s) => { const m = grab(s, /_\{(\d)\}\[X\] \\mid P\((-?\d)\) = (-?\d)/), n = +m[1], ev = [Array.from({ length: n + 1 }, (_, i) => (+m[2]) ** i)]; return [+grab(s, /\[X\] = (\d+)/)[1] === n + 1, true, n + 1 - rang(ev) === +grab(s, /en \$-?\d\$ est un sous-espace de dimension \$(\d)/)[1], +m[3] === 0, +m[3] === 0]; }],
+    [/et \$t = \(0, 0, 1\)/, (s) => { const [u, v, w, t] = vecteurs(s); return [rang([u, v, w, t]) < 4, true, rang([u, v, w, t]) === rang([u, v, w]), rang([u, v, w, t]) === rang([u, v, w])]; }]
   ]),
   'L1-EV1 | Ordonner une preuve : unicité de la décomposition': (q) => ordre(q, [/^On suppose/, /^On regroupe/, /^Le membre/, /^Par hypothèse/, /^Ainsi/]),
   'L1-EV1 | Ordonner une preuve : réunion de deux sous-espaces': (q) => ordre(q, [/^Par l'absurde/, /^Ces deux/, /^Cette somme/, /^Il reste/, /^Les deux cas/]),
@@ -290,9 +292,11 @@ Object.assign(V, {
   ]),
   'L1-APP | Trouver l\'erreur : applications linéaires': (q) => premiereFausse(q, [
     [/\\mathbb\{R\}\[X\] \\to/, () => [true, false, false]], // u(1) = 0 : u n'est pas injective
-    [/est injectif\./, (s) => { const m = grab(s, /\(x \+ y,\\ (\d)x \+ (\d)y\)/), A = [[1, 1], [+m[1], +m[2]]]; return [agit(A, [0, 0]).every((x) => !x), true, rang(A) === 2]; }],
-    [/u\^2 = \d/, (s) => { const l = +grab(s, /u\^2 = (\d)u/)[1], A = [[l, 0], [0, 0]], B = mPlus(A, mId(2), -l); return [mEg(produit(A, B), [[0, 0], [0, 0]]), rang(produit(A, B)) === 0, rang(A) === 0 || rang(B) === 0]; }],
-    [/On cherche la matrice/, (s) => { const [e, f] = vecteurs(s, 2), [P, I] = matrices(s), A = [[1, 2], [3, 5]], M = produit(produit(P, A), I), x = coord2(e, f, agit(A, e)); return [mEg(P, [[e[0], f[0]], [e[1], f[1]]]), mEg(produit(P, I), mId(2)), Math.abs(M[0][0] - x[0]) + Math.abs(M[1][0] - x[1]) < 1e-9]; }]
+    [/est injectif\./, (s) => { const m = grab(s, /\(x \+ y,\\ (\d)x \+ (\d)y\)/), A = [[1, 1], [+m[1], +m[2]]]; return [agit(A, [0, 0]).every((x) => !x), true, rang(A) === 2, rang(A) === 2]; }],
+    [/application linéaire quelconque/, (s) => { const [n, p] = [...s.matchAll(/mathbb\{R\}\^\{(\d)\}/g)].map((m) => +m[1]), O = Array.from({ length: p }, () => Array(n).fill(0)), I = O.map((l, i) => l.map((_, j) => +(i === j))); return [rang(I) <= p, true, [O, I].every((A) => n - rang(A) >= +grab(s, /\\ge (\d)\$ :/)[1]), [O, I].every((A) => rang(A) === p), false]; }],
+    [/On étudie \$f : /, (s) => { const m = grab(s, /\(x \+ (\d)y,\\ (\d?)xy\)/), f = (x, y) => [x + m[1] * y, (m[2] || 1) * x * y], [a, b, c] = [f(1, 1), f(1, 0), f(0, 1)]; return [f(0, 0).every((x) => !x), a.every((x, i) => x === b[i] + c[i]), false, false]; }],
+    [/u\^2 = \d/, (s) => { const l = +grab(s, /u\^2 = (\d)u/)[1], A = [[l, 0], [0, 0]], B = mPlus(A, mId(2), -l); return [mEg(produit(A, B), [[0, 0], [0, 0]]), rang(produit(A, B)) === 0, rang(A) === 0 || rang(B) === 0, false]; }],
+    [/On cherche la matrice/, (s) => { const [e, f] = vecteurs(s, 2), [P, I] = matrices(s), A = [[1, 2], [3, 5]], M = produit(produit(P, A), I), x = coord2(e, f, agit(A, e)); return [mEg(P, [[e[0], f[0]], [e[1], f[1]]]), mEg(produit(P, I), mId(2)), Math.abs(M[0][0] - x[0]) + Math.abs(M[1][0] - x[1]) < 1e-9, false]; }]
   ]),
   'L1-APP | Ordonner une preuve : injectivité et noyau': (q) => ordre(q, [/^Soient/, /^On soustrait/, /^Par linéarité/, /^Le vecteur/, /^On obtient/]),
   'L1-APP | Ordonner une preuve : noyau et image d\'un projecteur': (q) => ordre(q, [/^\*\*Somme/, /^Le second/, /^\*\*Intersection/, /^Comme/, /^On applique/, /^Or/]),

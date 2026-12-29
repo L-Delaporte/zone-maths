@@ -89,7 +89,9 @@ const lignes = (q) => [...q.statement.matchAll(/\*\*Ligne \d\*\* : ([^\n]*)/g)].
 const premiereFausse = (l) => { const k = l.findIndex((x) => !x); if (k < 0) throw new Error('aucune ligne fausse'); return k + 1; };
 const egal = (a, b, e = 1e-6) => Math.abs(a - b) <= e * Math.max(1, Math.abs(a), Math.abs(b));
 /** Erreur de raisonnement : la ligne fausse est reconnue par son texte, établi à part */
-const ligneTexte = (q, res) => { const l = lignes(q), hit = l.map((t, i) => [t, i]).filter(([t]) => res.some((re) => re.test(t))); if (hit.length !== 1) throw new Error(`ligne fausse reconnue ${hit.length} fois`); return hit[0][1] + 1; };
+const ligneTexte = (q, res) => {
+  const deja = q.statement.match(/\*\*Déjà vérifié, sans erreur\.\*\* ([^\n]*)/); if (deja && deja[1].split(/\. (?=[A-ZÉÀ])/).some((x) => res.some((re) => re.test(x)))) throw new Error('une ligne donnée comme vérifiée est fausse');
+  const l = lignes(q), hit = l.map((t, i) => [t, i]).filter(([t]) => res.some((re) => re.test(t))); if (hit.length !== 1) throw new Error(`ligne fausse reconnue ${hit.length} fois`); return hit[0][1] + 1; };
 
 // ================================================================ L2-SER
 const SER = {
@@ -255,7 +257,7 @@ const ING = {
     const e = grab(t, /infty\} (.*?)\\, dt/)[1]; if (/t\^2\)/.test(e)) return true; if (/\^2\(t\)/.test(e) || /^\\cos\(\dt\)$/.test(e)) return false;
     const amp = formule(e.replace(/\\(?:sin|cos)\(\d?t\)/, '1'), ['t']); return Math.abs(amp(1e6)) > 0 && pente(amp, 1e6) > -1.01;
   }),
-  'L2-ING | Trouver l\'erreur : intégrale généralisée': (q) => ligneTexte(q, [/^Donc \$I = \\left\[-\\frac\{1\}\{t\}/, /^Par linéarité/, /qui tend vers \$0\$ a une intégrale convergente/, /^En faisant tendre \$R\$/, /^Par comparaison de fonctions positives, \$J\$/]),
+  'L2-ING | Trouver l\'erreur : intégrale généralisée': (q) => ligneTexte(q, [/^Donc \$I = \\left\[-\\frac\{1\}\{t\}/, /^Par linéarité/, /qui tend vers \$0\$ a une intégrale convergente/, /^En faisant tendre \$R\$/, /^Par comparaison de fonctions positives, \$J\$/, /\\int_\{0\}\^\{1\} .*converge aussi/, /même nature que .*\{u\(u\^2/]),
   'L2-ING | Hypothèse manquante': (q) => choix(q, [
     [/\\sim g\(t\)/, /signe constant/], [/voudrait conclure :\*\* \$f\(t\) \\to 0/, /a une limite, finie ou infinie/], [/\[2 ; \+\\infty\[/, /\\gamma > 1/], [/est bornée\.\n/, /\$f\$ est positive/], [/\]0 ; 1\]/, /^\$\\sqrt\{t\}/]
   ]),
@@ -320,7 +322,7 @@ const EDO = {
     for (let i = 0; i < 7; i++) E = mul(E, E); return Math.max(...E.flat().map(Math.abs)) < 1e-3;
   }),
   'L2-EDO | Loi de refroidissement': (q) => { const a = +grab(q.statement, /\\theta\(t\) - (\d+)/)[1], v = [...q.statement.matchAll(/\\theta\((\d+)\) = (\d+)/g)].map((m) => [+m[1], +m[2]]), T = +grab(q.statement, /Calculer \$\\theta\((\d+)\)/)[1], k = -Math.log((v[1][1] - a) / (v[0][1] - a)) / v[1][0]; return entier(rk((t, [y]) => [-k * (y - a)], 0, [v[0][1]], T)[0], 1e-6); },
-  'L2-EDO | Trouver l\'erreur : équation différentielle': (q) => ligneTexte(q, [/^La condition \$y\(0\) = (\d)\$ donne \$C = \1\$/, /il existe une solution de la forme \$\\mu e/, /^Ses solutions sont/, /^On remplace \$t\$ par \$1\$/, /est de dimension \$1\$/]),
+  'L2-EDO | Trouver l\'erreur : équation différentielle': (q) => ligneTexte(q, [/^La condition \$y\(0\) = (\d)\$ donne \$C = \1\$/, /il existe une solution de la forme \$\\mu e/, /^Ses solutions sont/, /^On remplace \$t\$ par \$1\$/, /est de dimension \$1\$/, /il reste \$C\(t\)e/, /donne donc \$B = 0\$/]),
   'L2-EDO | Hypothèse manquante': (q) => choix(q, [[/réunion d'intervalles/, /\$D\$ est un intervalle/], [/est une base/, /\\neq 0/], [/y' = g\(y\)/, /mathcal/], [/tendent vers \$0\$/, /valeurs propres de/], [/\$y_1 = y_2\$/, /y_1\(t_0\) = y_2\(t_0\)/]]),
   'L2-EDO | Équations différentielles : juger des affirmations': (q) => multi(q, [
     [/^La différence/, true], [/wronskien/, true], [/y'\(t_0\) = 0/, true], [/dimension \$2\$/, true], [/^Toute solution maximale de \$X'/, true],
@@ -370,7 +372,7 @@ const PAR = {
   'L2-PAR | Limites d\'une intégrale à paramètre': (q) => { const f = formule(grab(q.statement, /\\int_\{0\}\^\{1\} (.*?)\\, dt/)[1], ['t', 'x']), F = (x) => delicat((t) => f(t, x), 0, 1); return tuple([proche(F(1e-7), 5, 1e-3), proche(F(1e7), 5, 1e-3)]); },
   'L2-PAR | Quand la domination est impossible': (q) => { const f = formule(grab(q.statement, /f_n\(t\) = (.*?)\$, et/)[1], ['t', 'n']); return tuple([frac((delicatInf((t) => f(t, 40), 0, 1) + delicatInf((t) => f(t, 40), 0, 40)) / 2, 1e-4, 5), frac(simpson((t) => f(t || 1e-6, 1e12), 0, 40, 20000), 1e-4, 5)]); },
   'L2-PAR | Puissance de logarithme par dérivation': (q) => { const [a, b, f] = integ(q.statement); return frac(quad(f, a, b), 1e-8, 700); },
-  'L2-PAR | Trouver l\'erreur : intégrale à paramètre': (q) => ligneTexte(q, [/ne dépend pas de \$n\$ : le théorème/, /l'hypothèse de domination est vérifiée/, /^La dérivée partielle de la fonction à intégrer est \$-\d+xt/, /\\Gamma\(n\) = n!/, /^On dérive sous l'intégrale : \$F'\(x\) = -\\int_0\^\{x\}/]),
+  'L2-PAR | Trouver l\'erreur : intégrale à paramètre': (q) => ligneTexte(q, [/ne dépend pas de \$n\$ : le théorème/, /l'hypothèse de domination est vérifiée/, /^La dérivée partielle par rapport à \$x\$ de la fonction à intégrer est \$-\d+xt/, /\\Gamma\(n\) = n!/, /^On dérive sous l'intégrale : \$F'\(x\) = -\\int_0\^\{x\}/, /on a aussi \$nI_n \\to 0/]),
   'L2-PAR | Hypothèse manquante': (q) => choix(q, [[/converge simplement vers une fonction continue/, /\|f_n\(t\)\| \\le \\varphi/], [/\$F\$ est continue/, /^Sur chaque segment/], [/conclure :\*\* \$F'\(x\)/, /^Sur chaque segment de valeurs de \$x\$, \$\\left\|/], [/u_n\(t\)/, /\|u_n\|/]]),
   'L2-PAR | Intégrales à paramètre : juger des affirmations': (q) => multi(q, [
     [/il suffit de dominer \$f\$ sur chaque segment/, true], [/= x\\,\\Gamma/, true], [/croissante en/, true], [/convexe/, true], [/^Sur un segment/, true],
@@ -420,7 +422,7 @@ const MUL = {
     const e = formule(grab(q.statement, /D = \\\{\(x, y\) : (.*?) \\le 0/)[1], ['x', 'y']), f = formule(grab(q.statement, /iint_D \((.*?)\)\\, dx/)[1], ['x', 'y']), a = -(e(1, 0) - e(-1, 0)) / 4, b = -(e(0, 1) - e(0, -1)) / 4, R = Math.sqrt(a * a + b * b - e(0, 0));
     return frac(int2r(f, a - R, a + R, (x) => b - Math.sqrt(Math.max(0, R * R - (x - a) ** 2)), (x) => b + Math.sqrt(Math.max(0, R * R - (x - a) ** 2))) / Math.PI, 1e-6, 2);
   },
-  'L2-MUL | Trouver l\'erreur : intégrale double': (q) => ligneTexte(q, [/par \$dr\\, d\\theta\$/, /^On échange les deux intégrales/, /^Donc, par symétrie/, /^Donc \$I = \\left\(\\int_0/, /dx\\, dy = 2\\, du/]),
+  'L2-MUL | Trouver l\'erreur : intégrale double': (q) => ligneTexte(q, [/par \$dr\\, d\\theta\$/, /^On échange les deux intégrales/, /^Donc, par symétrie/, /^Donc \$I = \\left\(\\int_0/, /dx\\, dy = 2\\, du/, /^Or \$\\int_0/, /décrit par \$0 \\le \\theta \\le \\pi\$/, /^Une primitive de \$\\frac\{\((\d) - x\)\^2\}\{2\}\$ est \$\\frac\{\(\1 - x\)\^3\}/]),
   'L2-MUL | Hypothèse manquante': (q) => choix(q, [[/intégrales itérées/, /\$f\$ est positive/], [/jacobien ne s'annule pas/, /injective/], [/iint_D f = 0/, /positive sur/], [/g\(x\)\\,h\(y\)/, /^\$D = \[a/]]),
   'L2-MUL | Intégrales multiples : juger des affirmations': (q) => multi(q, [
     [/2x, 3y/, true], [/x\^3y\^2/, true], [/rotation/, true], [/même si le résultat est infini/, true], [/m \\le f \\le M/, true],
@@ -475,7 +477,7 @@ const PRB = {
     if (/pièce/.test(s)) { const n = +grab(s, /lance \$(\d+)\$/)[1], p = num(grab(s, /probabilité \$([^$]*)\$/)[1]); let e = 0; for (let k = 0; k < 1 << n; k++) { let w = 1, c = 0; for (let i = 0; i < n; i++) { w *= k >> i & 1 ? p : 1 - p; if (i && (k >> i & 1) !== (k >> (i - 1) & 1)) c++; } e += w * c; } return frac(e, 1e-9, 25); }
     const n = +grab(s, /hasard \$(\d)\$ livres/)[1]; let c = 0, tot = 0; uplets(n, n).filter((t) => new Set(t).size === n).forEach((t) => { tot++; let M = 0; t.forEach((x) => { if (x > M) { M = x; c++; } }); }); return frac(c / tot);
   },
-  'L2-PRB | Trouver l\'erreur : couples et variances': (q) => ligneTexte(q, [/donc \$X\$ et \$Y\$ sont indépendantes/, /V\(X - Y\) = V\(X\) - V\(Y\)/, /^De même, \$V/, /= \\frac\{1\}\{E\(X\)\}/, /^Une combinaison/]),
+  'L2-PRB | Trouver l\'erreur : couples et variances': (q) => ligneTexte(q, [/donc \$X\$ et \$Y\$ sont indépendantes/, /V\(X - Y\) = V\(X\) - V\(Y\)/, /^De même, \$V/, /= \\frac\{1\}\{E\(X\)\}/, /^Une combinaison/, /^Les écarts vers le haut/, /lui aussi, l'intersection/]),
   'L2-PRB | Hypothèse manquante': (q) => choix(q, [[/ont une variance\./, /Cov/], [/G_\{X\+Y\}/, /indépendantes/], [/en probabilité/, /indépendantes/], [/\\frac\{E\(X\)\}\{a\}/, /valeurs positives/], [/incompatibles/, /= 1\$/]]),
   'L2-PRB | Probabilités : juger des affirmations': (q) => multi(q, [
     [/^\$E\(X \+ Y\)/, true], [/^\$V\(X - Y\)/, true], [/Cov\}\(X, X\)/, true], [/X\^2/, true], [/V\(X\) = 0/, true], [/sans mémoire/, true],
@@ -527,7 +529,7 @@ const CAL = {
   },
   'L2-CAL | Dérivée selon un vecteur là où la formule échoue': (q) => { const f = enonceF(q), [u, v] = coord(grab(q.statement, /h = \((.*?)\)/)[1]), t = 1e-3; return frac((f(t * u, t * v) - f(-t * u, -t * v)) / 2 / t, 1e-7, 60); },
   'L2-CAL | Limite en (0, 0) par les coordonnées polaires': (q) => { const f = f2(grab(q.statement, /\\to \(0, 0\)\} (.*?)\$\./)[1]); return frac(f(6e-4, 3e-4), 2e-4, 14); },
-  'L2-CAL | Trouver l\'erreur : fonctions de deux variables': (q) => ligneTexte(q, [/sur toutes les droites, donc/, /^Comme \$r > 0\$/, /donc \$f\$ est différentiable/, /^Le maximum est donc/, /^D'après la règle de la chaîne/]),
+  'L2-CAL | Trouver l\'erreur : fonctions de deux variables': (q) => ligneTexte(q, [/sur toutes les droites, donc/, /^Comme \$r > 0\$/, /donc \$f\$ est différentiable/, /^Le maximum est donc/, /^D'après la règle de la chaîne/, /que \$rt - s\^2\$ n'est pas négatif/]),
   'L2-CAL | Hypothèse manquante': (q) => choix(q, [[/dérivées partielles en tout point/, /sont continues/], [/minimum local strict/, /> 0\$ et \$r > 0|^\$rt - s\^2 > 0\$ et/], [/sa restriction/, /point intérieur/], [/atteint un maximum/, /fermée et bornée/], [/est constante sur/, /ligne brisée/]]),
   'L2-CAL | Calcul différentiel : juger des affirmations': (q) => multi(q, [
     [/^Si \$f\$ est différentiable en \$a\$/, true], [/C\}\^\{?1\}?\$, alors/, true], [/orthogonal/, true], [/minimum local/, true], [/hessienne/, true], [/linéaire/, true],

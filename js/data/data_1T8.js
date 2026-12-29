@@ -562,7 +562,7 @@ On se place dans le repère orthonormal d'origine $A$ dont les axes portent $[AB
 
 **2.** $A(0 ; 0 ; 0)$ et $B(8 ; 0 ; 0)$, donc $M(4 ; 0 ; 0)$.
 
-**3.** $MG = \\sqrt{(8 - 4)^2 + (4 - 0)^2 + (8 - 0)^2} = \\sqrt{16 + 16 + 64} = \\sqrt{96} = 4\\sqrt{6}$ dm, soit environ $9{,}8$ dm.
+**3.** $MG^2 = (8 - 4)^2 + (4 - 0)^2 + (8 - 0)^2 = 16 + 16 + 64 = 96$. Donc $MG = \\sqrt{96} = 4\\sqrt{6}$ dm, soit environ $9{,}8$ dm.
 
 **4.** $K$ a la même abscisse et la même cote que $F$ et $G$, et son ordonnée est comprise entre $0$ et $4$. Il appartient donc à l'arête $[FG]$, dont il est même le milieu.` },
 
@@ -734,9 +734,9 @@ On note $H$ le milieu de $[AB]$.
 5. $I(2 ; 2 ; 3{,}5)$ est le milieu de $[SA]$ et $J(6 ; 6 ; 3{,}5)$ est le milieu de $[SC]$. Calculer la valeur exacte de $IJ$ et la comparer à $AC$.`,
       solution: `**1.** $SA = \\sqrt{4^2 + 4^2 + 7^2} = \\sqrt{16 + 16 + 49} = \\sqrt{81} = 9$ dm.
 
-**2.** $SB = \\sqrt{(8 - 4)^2 + (0 - 4)^2 + (0 - 7)^2} = \\sqrt{16 + 16 + 49} = 9$ dm. Il faut $4 \\times 9 = 36$ dm de câble.
+**2.** $SB^2 = (8 - 4)^2 + (0 - 4)^2 + (0 - 7)^2 = 16 + 16 + 49 = 81$. Donc $SB = \\sqrt{81} = 9$ dm. Il faut $4 \\times 9 = 36$ dm de câble.
 
-**3.** $K(4 ; 0 ; 0)$ et $SK = \\sqrt{(4 - 4)^2 + (0 - 4)^2 + (0 - 7)^2} = \\sqrt{16 + 49} = \\sqrt{65}$ dm.
+**3.** $K(4 ; 0 ; 0)$ et $SK^2 = (4 - 4)^2 + (0 - 4)^2 + (0 - 7)^2 = 16 + 49 = 65$. Donc $SK = \\sqrt{65}$ dm.
 
 **4.** Le triangle $SAB$ est isocèle en $S$, donc $[SK]$ est sa hauteur issue de $S$. Son aire est $\\dfrac{8 \\times \\sqrt{65}}{2} = 4\\sqrt{65}$ dm², soit environ $32{,}2$ dm².
 

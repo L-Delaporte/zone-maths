@@ -97,6 +97,7 @@
       case 'Volume d\'eau écoulé en fonction du temps (5ème)':
         return [{ a: /\+/, m: 'Tu as additionné des litres par minute et des minutes. Le même volume coule à chaque minute.' }, { a: /frac/, m: 'Avec cette formule, le volume diminue quand le temps passe. Or le robinet coule toujours.' }, { a: /^\d+t$/, m: 'Essaie avec $t = 1$ : quel volume a coulé au bout d\'une minute ?' }];
       case 'Périmètre d\'un carré (5ème)': case 'Périmètre d\'un triangle équilatéral (5ème)':
+        if (q.fautes) return []; // messages écrits avec la question
         return [{ a: /\^/, m: 'Tu as multiplié des côtés entre eux. Un périmètre est une somme de longueurs.' }, { a: /\+/, m: 'Tu as ajouté le nombre de côtés à une longueur. Additionne plutôt les longueurs de tous les côtés.' }, { a: /x$/, m: 'Compte les côtés de la figure, puis additionne leurs longueurs une par une.' }];
       case 'Comparer deux tarifs': {
         const [p, f, r, n] = N, A = p * n, B = f + r * n;
@@ -130,6 +131,7 @@
   Object.assign(G, {
     /** Une réponse n'a qu'un message, jamais celui d'une réponse juste */
     fautes_5P2(q, o) {
+      if (q.fautes && q._v && q._v.f) return []; // les erreurs sont déjà décrites par l'exercice
       const vus = new Set([String(q.answer).replace('.', ',')]);
       return fautes(q, o).map(({ a, m }) => ({ m, a: a instanceof RegExp ? a : [...new Set([].concat(a))].filter((x) => !vus.has(x) && vus.add(x)) })).filter(({ a }) => a instanceof RegExp || a.length);
     },
@@ -152,7 +154,18 @@
               ['Une montre suit une promeneuse, partie de chez elle et revenue chez elle. On connaît sa distance à la maison à chaque instant.', 'la distance à la maison', 'du temps', 'le temps', 'de la distance à la maison'],
               ['Un téléphone note son niveau de batterie pendant une semaine, avec plusieurs recharges.', 'le niveau de la batterie', 'du temps', 'le temps', 'du niveau de la batterie'],
               ['Une salle de sport affiche le prix d\'une séance selon l\'âge : un prix pour les moins de $18$ ans, un autre pour les adultes.', 'le prix d\'une séance', 'de l\'âge', 'l\'âge', 'du prix d\'une séance'],
-              ['Un calendrier indique, pour chaque date, le temps qui s\'écoule entre le lever et le coucher du soleil.', 'la durée du jour', 'de la date', 'la date', 'de la durée du jour']]);
+              ['Un calendrier indique, pour chaque date, le temps qui s\'écoule entre le lever et le coucher du soleil.', 'la durée du jour', 'de la date', 'la date', 'de la durée du jour'],
+              ['Une webcam compte les skieurs présents sur une piste, toutes les dix minutes.', 'le nombre de skieurs', 'de l\'heure', 'l\'heure', 'du nombre de skieurs'],
+              ['Un capteur mesure le bruit dans une cantine, avant, pendant et après le repas.', 'le niveau de bruit', 'de l\'heure', 'l\'heure', 'du niveau de bruit'],
+              ['Un manège tourne. On suit la hauteur d\'une nacelle au-dessus du sol pendant plusieurs tours.', 'la hauteur de la nacelle', 'du temps', 'le temps', 'de la hauteur de la nacelle'],
+              ['On chauffe de l\'eau, puis on la laisse refroidir. Un thermomètre enregistre sa température.', 'la température de l\'eau', 'du temps', 'le temps', 'de la température de l\'eau'],
+              ['Un relevé indique, pour chaque date de l\'année, l\'épaisseur de neige au sommet d\'une montagne.', 'l\'épaisseur de neige', 'de la date', 'la date', 'de l\'épaisseur de neige'],
+              ['Un bus roule en ville et s\'arrête souvent. Un appareil enregistre sa vitesse.', 'la vitesse du bus', 'du temps', 'le temps', 'de la vitesse du bus'],
+              ['Un club de judo range ses adhérents en catégories. Plusieurs âges sont dans la même catégorie, au même tarif.', 'le tarif', 'de l\'âge', 'l\'âge', 'du tarif'],
+              ['Un transporteur pèse chaque valise. Le supplément à payer est le même de $20$ à $25$ kg.', 'le supplément à payer', 'de la masse', 'la masse', 'du supplément à payer'],
+              ['Une bibliothèque note, pour chaque date, le nombre de livres empruntés.', 'le nombre de livres empruntés', 'de la date', 'la date', 'du nombre de livres empruntés'],
+              ['Une notice indique la dose d\'un sirop, la même pour tous les enfants de $10$ à $15$ kg.', 'la dose de sirop', 'de la masse', 'la masse', 'de la dose de sirop'],
+              ['Un sous-marin plonge, remonte un peu, puis plonge encore. On enregistre sa profondeur.', 'la profondeur', 'du temps', 'le temps', 'de la profondeur']]);
             const M = (z) => z[0].toUpperCase() + z.slice(1);
             return qcm({
               title: 'Quelle grandeur dépend de l\'autre ?', skill: 'Employer l\'expression « en fonction de »',
@@ -243,17 +256,24 @@
           }
         ],
         3: [
-          () => { // produire une formule : tables et chaises, clôture
-            const tables = rnd(0, 2) > 0; let a, b, dit, s = '', texte, un, h2;
+          () => { // produire une formule : tables et chaises, clôture, polygones d'allumettes
+            const sorte = rnd(0, 6), tables = sorte < 3, de = (m) => (/^[ah]/.test(m) ? `d'${m}` : `de ${m}`); let a, b, dit, s = '', texte, un, h2;
             if (tables) {
-              const p = rnd(1, 4), e = rnd(1, 2), w = 22 * Math.max(p, 2) + 4, H = 44; a = 2 * p; b = 2 * e;
+              const p = rnd(1, 4), e = rnd(1, 3), w = 22 * Math.max(p, 2) + 4, H = e > 2 ? 60 : 44; a = 2 * p; b = 2 * e;
               for (let i = 0; i < 3; i++) { s += rect(i * w, 0, w, H, { fond: C.orange, f: 0.2, w: 1.6 }); for (let j = 0; j < p; j++) for (const y of [-11, H + 11]) s += cercle(i * w + w * (j + 0.5) / p, y, 7, { fond: C.bleu, f: 0.5, c: C.bleu, w: 1.2 }); }
               for (const x of [-11, 3 * w + 11]) for (let j = 0; j < e; j++) s += cercle(x, H * (j + 0.5) / e, 7, { fond: C.bleu, f: 0.5, c: C.bleu, w: 1.2 });
               dit = `Trois tables bout à bout, vues de dessus. Chaque table a ${p} ${p > 1 ? 'chaises' : 'chaise'} en haut et ${p} en bas. À chaque extrémité de la rangée, il y a ${e} ${e > 1 ? 'chaises' : 'chaise'}.`;
               texte = 'On met des tables bout à bout et on place les chaises comme sur la figure, dessinée pour $3$ tables.'; un = ['chaises', 'tables', 'table'];
               h2 = `Chaque table apporte $${a}$ chaises, en haut et en bas. Et aux deux extrémités de la rangée ?`;
+            } else if (sorte > 4) {
+              const k = pick([3, 4, 5, 6]), u = 56, nom = ['triangles', 'carrés', 'pentagones', 'hexagones'][k - 3], m = (P, Q) => ligne([P, Q], { c: C.orange, w: 3.5 }) + cercle(P[0], P[1], 3, { fond: C.rouge, f: 1, c: C.rouge, w: 1 }); a = k - 1; b = 1; // figures en ligne, un côté commun entre deux voisines
+              const coins = k === 3 ? (i) => [[i * u / 2, i % 2 ? 0 : u * 0.87], [(i + 1) * u / 2, i % 2 ? u * 0.87 : 0], [(i + 2) * u / 2, i % 2 ? 0 : u * 0.87]] : k === 4 ? (i) => [[i * u, 0], [i * u, u], [i * u + u, u], [i * u + u, 0]] : k === 5 ? (i) => [[i * u, 20], [i * u, 70], [i * u + u, 70], [i * u + u, 20], [i * u + u / 2, 0]] : (i) => [[i * u, 18], [i * u, 62], [i * u + u / 2, 80], [i * u + u, 62], [i * u + u, 18], [i * u + u / 2, 0]];
+              const cles = new Set(); for (let i = 0; i < 3; i++) { const P = coins(i); P.forEach((A, j) => { const Q = P[(j + 1) % k], c = [A, Q].map(String).sort().join('|'); if (!cles.has(c)) { cles.add(c); s += m(A, Q) + m(Q, A); } }); }
+              dit = `Trois ${nom} en ligne, faits avec des allumettes. Chaque figure a ${k} côtés et partage un côté avec la suivante.`;
+              texte = `On fait des ${nom} en ligne avec des allumettes. La figure montre $3$ ${nom}.`; un = ['allumettes', nom, 'figure'];
+              h2 = `Un nouveau côté est déjà posé : il est commun avec la figure d'avant. Combien d'allumettes faut-il ajouter ?`;
             } else {
-              const k = rnd(2, 5), w = 72, H = 74; a = k + 1; b = 1;
+              const k = rnd(2, 6), w = 72, H = 74; a = k + 1; b = 1;
               for (let i = 0; i < 3; i++) for (let j = 0; j < k; j++) s += rect(i * w + 5, 8 + (H - 22) * j / (k - 1), w - 10, 8, { fond: C.orange, f: 0.35, w: 1.2 });
               for (let i = 0; i < 4; i++) s += rect(i * w - 5, 0, 10, H, { fond: C.bleu, f: 0.5, w: 1.4 });
               dit = `Clôture de trois parties. Il y a quatre poteaux verticaux. Entre deux poteaux voisins, il y a ${k} planches horizontales.`;
@@ -263,10 +283,10 @@
             const N = (n) => a * n + b;
             return exo({
               title: 'Écrire la formule d\'un assemblage', skill: 'Produire une formule en fonction de n',
-              statement: `${texte}${fig(dit, s)}Exprimer le nombre de ${un[0]}${tables ? '' : ' (poteaux et planches)'} **en fonction du nombre $n$ de ${un[1]}**.\n\n*Écrire une expression avec la lettre n, par exemple 7n+9.*`, answer: `${a}n+${b}`, answerType: 'developpement',
+              statement: `${texte}${fig(dit, s)}Exprimer le nombre ${de(un[0])}${un[1] === 'parties' ? ' (poteaux et planches)' : ''} **en fonction du nombre $n$ ${de(un[1])}**.\n\n*Écrire une expression avec la lettre n, par exemple 7n+9.*`, answer: `${a}n+${b}`, answerType: 'developpement',
               hint1: `Qu'est-ce qui s'ajoute à chaque nouvelle ${un[2]} ? Qu'est-ce qui n'est compté qu'une fois ?`, hint2: h2,
-              solution: `Chaque ${un[2]} apporte $${a}$ ${un[0]} : pour $n$ ${un[1]}, cela fait $${a}n$.\n\n${tables ? `Aux extrémités de la rangée, il y a toujours $${b}$ chaises` : 'Il reste le premier poteau, tout à gauche'}. Le nombre de ${un[0]} est donc $${a}n + ${b}$.\n\nOn vérifie avec la figure : pour $n = 3$, $${a} \\times 3 + ${b} = ${N(3)}$.`,
-              fautes: [{ a: `${a + b}n`, m: tables ? 'Ta formule marche pour une seule table. Quand on en ajoute une, les chaises des extrémités sont-elles en plus ?' : 'Ta formule marche pour une seule partie. Deux parties voisines ont un poteau en commun.' }, { a: `${a}n`, m: 'Tu as bien ce qui se répète. Teste ta formule avec la figure : il manque ce qui n\'est compté qu\'une fois.' }, { a: [`n+${a + b}`, `n+${a}`], m: 'Teste ta formule avec la figure, pour $n = 3$. Ce qui se répète à chaque fois se multiplie par $n$.' }, { a: String(N(3)), m: 'C\'est le nombre pour la figure dessinée. On demande une formule qui marche pour n\'importe quel nombre $n$.' }, { a: tables ? `${a + b}n-${b}` : `${a + b}n-1`, m: 'Teste ta formule avec la figure, pour $n = 3$ : trouves-tu ce que tu comptes ?' }]
+              solution: `Chaque ${un[2]} apporte $${a}$ ${un[0]} : pour $n$ ${un[1]}, cela fait $${a}n$.\n\n${tables ? `Aux extrémités de la rangée, il y a toujours $${b}$ chaises` : un[2] === 'figure' ? 'Il reste la première allumette, qui n\'est commune à aucune autre figure avant elle' : 'Il reste le premier poteau, tout à gauche'}. Le nombre ${de(un[0])} est donc $${a}n + ${b}$.\n\nOn vérifie avec la figure : pour $n = 3$, $${a} \\times 3 + ${b} = ${N(3)}$.`,
+              fautes: [{ a: `${a + b}n`, m: tables ? 'Ta formule marche pour une seule table. Quand on en ajoute une, les chaises des extrémités sont-elles en plus ?' : un[2] === 'figure' ? 'Ta formule marche pour une seule figure. Deux figures voisines ont une allumette en commun.' : 'Ta formule marche pour une seule partie. Deux parties voisines ont un poteau en commun.' }, { a: `${a}n`, m: 'Tu as bien ce qui se répète. Teste ta formule avec la figure : il manque ce qui n\'est compté qu\'une fois.' }, { a: [`n+${a + b}`, `n+${a}`], m: 'Teste ta formule avec la figure, pour $n = 3$. Ce qui se répète à chaque fois se multiplie par $n$.' }, { a: String(N(3)), m: 'C\'est le nombre pour la figure dessinée. On demande une formule qui marche pour n\'importe quel nombre $n$.' }, { a: tables ? `${a + b}n-${b}` : `${a + b}n-1`, m: 'Teste ta formule avec la figure, pour $n = 3$ : trouves-tu ce que tu comptes ?' }]
                 .filter((f) => ![].concat(f.a).includes(`${a}n+${b}`))
             });
           },

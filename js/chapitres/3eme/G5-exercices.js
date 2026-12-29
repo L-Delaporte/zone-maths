@@ -53,11 +53,21 @@ solution: axe ? `Le plan contient l'axe : il coupe chaque base selon un diamètr
 _v: { k: 'G5.natNum', kind, r, h }
 });
 }
-const i = this.randInt(0, items.length - 1); const [sol, pl, good, bad] = items[i];
+const RECT = 'Ce solide n\'est pas un pavé : un plan parallèle à la base donne la **forme** de la base.', TAILLE = 'Une pyramide rétrécit quand on monte : la section ne peut pas être aussi grande que la base.', FACES = 'Les triangles sont les faces de côté. Un plan parallèle à la base donne la forme de la base.', AXE = 'Le plan contient l\'axe : il traverse les deux bases et suit la hauteur. La largeur est la même en haut et en bas.', CREUX = 'Une sphère est creuse, comme un ballon : la section n\'est qu\'une ligne.', PLEIN = 'Une boule est pleine, comme une bille : la section a un intérieur.', CENTRE = 'La section est plus grande quand le plan se rapproche du centre. Où passe-t-il ici ?', ROND = 'Ce solide est rond : le plan ne coupe aucune arête droite.';
+items.push(
+['un cylindre de révolution', 'qui contient son axe', 'Un rectangle', [['Un disque', 'Un disque s\'obtient quand le plan est perpendiculaire à l\'axe.'], ['Un triangle', AXE], ['Un trapèze', AXE]]],
+['une pyramide à base rectangulaire', 'parallèle à sa base', 'Un rectangle, réduction de la base', [['Un triangle', FACES], ['Un rectangle superposable à la base', TAILLE], ['Un trapèze', 'Les trapèzes sont les morceaux des faces de côté. Un plan parallèle à la base donne la forme de la base.']]],
+['un prisme droit à base hexagonale', 'parallèle à ses bases', 'Un hexagone superposable à la base', [['Un rectangle', RECT], ['Un hexagone plus petit que la base', 'Un prisme garde la même largeur du bas jusqu\'en haut.'], ['Un disque', 'Ce solide n\'a que des faces planes : la section n\'a que des bords droits.']]],
+['une pyramide à base hexagonale', 'parallèle à sa base', 'Un hexagone, réduction de la base', [['Un triangle', FACES], ['Un hexagone superposable à la base', TAILLE], ['Un rectangle', RECT]]],
+['une sphère', 'qui passe par son centre', 'Un cercle de même rayon que la sphère', [['Un disque de même rayon que la sphère', CREUX], ['Un cercle de rayon plus petit que celui de la sphère', CENTRE], ['Un carré', ROND]]],
+['une boule', 'qui passe par son centre', 'Un disque de même rayon que la boule', [['Un cercle de même rayon que la boule', PLEIN], ['Un disque de rayon plus petit que celui de la boule', CENTRE], ['Un carré', ROND]]]);
+const OBJET = { 'un cylindre de révolution': ['une bûche en forme de cylindre de révolution', 'un fromage en forme de cylindre de révolution'], 'un cône de révolution': ['une bougie en forme de cône de révolution', 'un tas de sable en forme de cône de révolution'], 'un pavé droit': ['une brique en forme de pavé droit', 'une plaque de beurre en forme de pavé droit'], 'un cube': ['un morceau de fromage en forme de cube'], 'une pyramide à base carrée': ['une bougie en forme de pyramide à base carrée'], 'une boule': ['une orange, assimilée à une boule,'], 'une sphère': ['un ballon, assimilé à une sphère,'], 'un prisme droit à base triangulaire': ['un chocolat en forme de prisme droit à base triangulaire'] };
+const forme = this.randChoice(['Un rectangle', 'Un carré', 'Un disque', 'Un cercle', 'Un triangle', 'Un hexagone']), i = this.randChoice(items.map((x, k) => k).filter((k) => items[k][2].startsWith(forme)));
+const [solide, plan, good, faux] = items[i], bad = faux.map((x) => (Array.isArray(x) ? x[0] : x)), sol = OBJET[solide] && Math.random() < 0.5 ? this.randChoice(OBJET[solide]) : solide, pl = /^un ballon/.test(sol) ? plan.replace('qui la', 'qui le') : plan;
 return this._h3b_mk({
 title: "Nature d'une section plane", type: 'mcq',
 statement: `On coupe ${sol} par un plan ${pl}.\n**Quelle est la nature de la section obtenue ?**`,
-options: [good, ...bad],
+options: [good, ...bad], fautes: faux.filter(Array.isArray).map(([a, m]) => ({ a, m })),
 hint1: "Imagine le solide coupé « en tranche » dans la direction indiquée : quelle forme a la tranche ?",
 hint2: /cylindre/.test(sol) ? "Pense à une bûche : le plan en fait-il des rondelles, ou la fend-il dans la longueur ?" : /cône|pyramide/.test(sol) ? "La section a la forme de la base. Et sa taille ? Que devient la largeur du solide quand on s'approche du sommet ?" : /sphère|boule/.test(sol) ? "Une sphère est creuse, comme un ballon ; une boule est pleine, comme une bille. La section est-elle creuse ou pleine ?" : "Quelles faces le plan coupe-t-il ? Chaque face coupée donne un côté de la section.",
 solution: `En coupant ${sol} par un plan ${pl}, on obtient : **${good.toLowerCase()}**.`,
@@ -356,11 +366,33 @@ const items = [
 ['prisme', 'dessus', 'Un triangle', ['Un rectangle', 'Un disque', 'Un carré'], 'on voit la base triangulaire du prisme'],
 ['boule', 'face', 'Un disque', ['Un rectangle', 'Un triangle isocèle', 'Un carré'], 'une boule a le même contour dans toutes les directions']
 ];
-const it = this.randChoice(items); const [s, vu, good, wrong, expl] = it;
-const vuTxt = vu === 'dessus' ? 'de dessus ' : s === 'boule' ? '' : 'de face ';
-const precis = vu === 'dessus' ? '' : s === 'pyr' ? " (on se place en face d'un côté de sa base)" : s === 'prisme' ? " (on se place en face d'une de ses faces rectangulaires)" : s === 'boule' ? ', dans une direction quelconque' : '';
+if (Math.random() < 0.35) {
+const S = { 'Un cylindre de révolution': ['un rectangle', 'un disque'], 'Un cône de révolution': ['un triangle isocèle', 'un disque'], 'Une pyramide régulière à base carrée': ['un triangle isocèle', 'un carré et ses deux diagonales'], 'Un cube': ['un carré', 'un carré'], 'Un prisme droit à base triangulaire': ['un rectangle', 'un triangle'], 'Une boule': ['un disque', 'un disque'], 'Un prisme droit à base hexagonale régulière': ['un rectangle', 'un hexagone régulier'] };
+const noms = Object.keys(S), bon = this.randChoice(noms), [F, D] = S[bon], autres = this.shuffle(noms.filter((n) => n !== bon)).slice(0, 3);
+const vues = (n) => (S[n][0] !== F ? `De face, ce solide montre ${S[n][0]}. Compare avec la vue de face de l'énoncé.` : `De dessus, ce solide montre ${S[n][1]}. Compare avec la vue de dessus de l'énoncé.`);
 return this._h3b_mk({
 title: "Vue d'un solide", type: 'mcq',
+statement: `Un solide est posé sur une table, sur une de ses bases s'il en a. De face, on voit **${F}**. De dessus, on voit **${D}**.\n**Quel est ce solide ?**`,
+options: [bon, ...autres], fautes: autres.map((n) => ({ a: n, m: vues(n) })),
+hint1: 'La vue de dessus montre la forme de la base. La vue de face montre si le solide garde la même largeur ou s\'il finit en pointe.',
+hint2: 'Dessine à main levée chacun des solides proposés, vu de face puis de dessus. Un seul convient pour les deux vues.',
+solution: `Vu de dessus, le solide montre ${D} ; vu de face, il montre ${F}. C'est **${bon.charAt(0).toLowerCase() + bon.slice(1)}**.`,
+_v: { k: 'G5.vueNat', inverse: [F, D] }
+});
+}
+Object.assign(solides, { couche: 'un cylindre de révolution couché sur la table', hexa: 'un prisme droit à base hexagonale régulière posé sur une de ses bases' });
+const COUCHE = 'Ce cylindre est couché. Regarde de quel côté se trouvent ses deux bases rondes.', POINTE = 'Ce solide ne finit pas en pointe : sa largeur est la même d\'un bout à l\'autre.';
+items.push(['couche', 'face', 'Un disque', [['Un rectangle', COUCHE], ['Un triangle isocèle', POINTE], ['Un carré', COUCHE]], 'on voit une base du cylindre, puisqu\'on regarde dans la direction de son axe'],
+['couche', 'dessus', 'Un rectangle', [['Un disque', COUCHE], ['Un triangle isocèle', POINTE], ['Un trapèze', POINTE]], 'on voit la longueur du cylindre et son diamètre'],
+['hexa', 'dessus', 'Un hexagone régulier', [['Un rectangle', 'Les rectangles sont les faces de côté. De dessus, on voit une base.'], ['Un disque', 'Ce solide n\'a que des faces planes : sa vue n\'a que des bords droits.'], ['Un triangle', 'La base de ce prisme est un hexagone : compte ses côtés.']], 'on voit la base hexagonale du prisme']);
+const vueForme = this.randChoice(['Un rectangle', 'Un disque', 'Un triangle', 'Un carré', 'Un hexagone régulier', 'Un disque', 'Un triangle', 'Un carré', 'Un rectangle']);
+const it = this.randChoice(items.filter((x) => x[2].startsWith(vueForme))); const [s, vu, good, faux, expl] = it, wrong = faux.map((x) => (Array.isArray(x) ? x[0] : x));
+const OBJET = { cyl: ['une boîte de conserve (un cylindre de révolution) posée debout', 'un tambour (un cylindre de révolution) posé sur une de ses bases'], cone: ['un chapeau pointu (un cône de révolution) posé sur sa base'], pyr: ['une tente en forme de pyramide régulière à base carrée posée sur sa base'], cube: ['un dé en forme de cube posé sur une de ses faces'], pave: ['une boîte à chaussures (un pavé droit dont les trois dimensions sont différentes) posée sur une de ses faces'], boule: ['un ballon (une boule)'], couche: ['un tronc d\'arbre (un cylindre de révolution) couché sur le sol'] };
+if (OBJET[s] && Math.random() < 0.5) solides[s] = this.randChoice(OBJET[s]);
+const vuTxt = vu === 'dessus' ? 'de dessus ' : s === 'boule' ? '' : 'de face ';
+const precis = vu === 'dessus' ? '' : s === 'pyr' ? " (on se place en face d'un côté de sa base)" : s === 'couche' ? " (on se place en face d'une de ses bases)" : s === 'prisme' ? " (on se place en face d'une de ses faces rectangulaires)" : s === 'boule' ? ' dans une direction quelconque' : '';
+return this._h3b_mk({
+title: "Vue d'un solide", type: 'mcq', fautes: faux.filter(Array.isArray).map(([a, m]) => ({ a, m })),
 statement: `On regarde ${vuTxt}${solides[s]}${precis}.\n**Quelle figure voit-on ?**`,
 options: [good, ...wrong],
 hint1: 'Imagine que tu dessines le contour du solide sur une vitre placée bien en face de lui.',
@@ -437,15 +469,17 @@ solution: `L'arc mesure le périmètre de la base : $2\\pi \\times ${r} = ${2 * 
 _v: { k: 'G5.patronConeAng', r, g }
 });
 }
-const [r, h, g] = this.randChoice([[3, 4, 5], [6, 8, 10], [9, 12, 15], [4, 3, 5], [8, 6, 10], [12, 9, 15], [5, 12, 13], [12, 5, 13], [8, 15, 17], [15, 8, 17]]);
+const [x, y, z] = this.randChoice([[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25], [20, 21, 29], [12, 35, 37], [9, 40, 41]]), tailles = [0.5, 1, 1.5, 2, 3, 4, 5].filter((c) => c * z >= 5 && c * z <= 41), c = this.randChoice(tailles);
+const [r, h] = (Math.random() < 0.5 ? [x, y] : [y, x]).map((u) => u * c), g = z * c;
 const a = 360 * r / g; const entier = Number.isInteger(a); const aR = Math.round(a);
+const quoi = r >= 3 && r <= 12 && h > r ? this.randChoice(['Un cône de révolution', 'Un chapeau en carton, en forme de cône de révolution,', 'Un cornet en papier, en forme de cône de révolution,']) : 'Un cône de révolution';
 return this._h3b_mk({
 title: "Patron d'un cône : génératrice et angle du secteur",
-statement: `Un cône de révolution a pour rayon de base $${r}\\text{ cm}$ et pour hauteur $${h}\\text{ cm}$. On construit son patron.\n**Quelle est la mesure de l'angle du secteur de disque${entier ? ', en degrés' : ', arrondie au degré'} ?**`,
+statement: `${quoi} a pour rayon de base $${f(r)}\\text{ cm}$ et pour hauteur $${f(h)}\\text{ cm}$. On construit son patron.\n**Quelle est la mesure de l'angle du secteur de disque${entier ? ', en degrés' : ', arrondie au degré'} ?**`,
 answer: String(aR),
 hint1: "Calcule d'abord la génératrice avec le théorème de Pythagore, puis compare le rayon de la base à la génératrice.",
-hint2: `La génératrice $g$ vérifie $g^2 = ${r}^2 + ${h}^2$. L'angle du secteur vaut ensuite $\\dfrac{r}{g} \\times 360^\\circ$, où $r$ est le rayon de la base.`,
-solution: `Dans le triangle rectangle formé par la hauteur, le rayon et la génératrice, d'après le théorème de Pythagore : $g^2 = ${r}^2 + ${h}^2 = ${r * r + h * h}$, donc $g = ${g}\\text{ cm}$.\nL'arc du secteur a pour longueur le périmètre de la base : il représente la fraction $\\dfrac{2\\pi \\times ${r}}{2\\pi \\times ${g}} = \\dfrac{${r}}{${g}}$ du cercle de rayon $${g}$.\n$$\\dfrac{${r}}{${g}} \\times 360^\\circ ${entier ? '=' : '\\approx'} ${aR}^\\circ$$\nL'angle du secteur mesure ${entier ? '' : 'environ '}$${aR}^\\circ$.`,
+hint2: `La génératrice $g$ vérifie $g^2 = ${f(r)}^2 + ${f(h)}^2$. L'angle du secteur vaut ensuite $\\dfrac{r}{g} \\times 360^\\circ$, où $r$ est le rayon de la base.`,
+solution: `Dans le triangle rectangle formé par la hauteur, le rayon et la génératrice, d'après le théorème de Pythagore : $g^2 = ${f(r)}^2 + ${f(h)}^2 = ${f(r * r + h * h)}$, donc $g = ${f(g)}\\text{ cm}$.\nL'arc du secteur a pour longueur le périmètre de la base : il représente la fraction $\\dfrac{2\\pi \\times ${f(r)}}{2\\pi \\times ${f(g)}} = \\dfrac{${f(r)}}{${f(g)}}$ du cercle de rayon $${f(g)}$.\n$$\\dfrac{${f(r)}}{${f(g)}} \\times 360^\\circ ${entier ? '=' : '\\approx'} ${aR}^\\circ$$\nL'angle du secteur mesure ${entier ? '' : 'environ '}$${aR}^\\circ$.`,
 _v: { k: 'G5.patronConeAng', r, h }
 });
 };
@@ -605,7 +639,7 @@ return [
 [/disque/, rond ? 'Le disque est ce qu\'on voit de **dessus**. De face, on voit la hauteur du solide.' : 'Ce solide n\'a que des faces planes : sa vue n\'a que des bords droits.'],
 [/rectangle/, /boule/.test(s) ? 'Une boule n\'a aucun bord droit, de quelque côté qu\'on la regarde.' : dessus && /cône/.test(s) ? 'La base de ce solide est ronde. De dessus, c\'est elle qu\'on voit : aucun bord droit.' : dessus ? 'Le rectangle est ce qu\'on voit de **face**. De dessus, on voit la base.' : 'Un rectangle a la même largeur en haut et en bas. Ce solide, lui, finit en pointe.'],
 [/triangle/, /boule/.test(s) ? 'Une boule n\'a aucun bord droit, de quelque côté qu\'on la regarde.' : dessus && pointe ? 'Le triangle est ce qu\'on voit de **face**. De dessus, on voit la base.' : /prisme/.test(s) ? 'Le triangle est la base : on la voit de **dessus**.' : 'Ce solide ne finit pas en pointe : sa largeur est la même en haut et en bas.'],
-[/carré/, rond ? 'Ce solide est rond : aucun bord droit n\'apparaît vu de cette façon.' : /prisme/.test(s) ? 'La base de ce prisme est un triangle : compte ses côtés.' : 'Le carré est la base de la pyramide : on la voit de **dessus**.']
+[/carré/, rond ? 'Ce solide est rond : aucun bord droit n\'apparaît vu de cette façon.' : /prisme/.test(s) ? 'Compte les côtés de la base de ce prisme.' : 'Le carré est la base de la pyramide : on la voit de **dessus**.']
 ];
 };
 const choix = (l) => l.map(([a, m]) => ({ a, m }));
@@ -674,6 +708,7 @@ return [
 };
 window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
 fautes_G5(q, o) {
+if (q.fautes && /Quel est ce solide/.test(q.statement)) return [];
 const s = q.statement.replace(/<svg[\s\S]*?<\/svg>/g, ' ').replace(/<[^>]*>/g, ' ').trim(), N = o.nombres(s), [a, b, c] = N, PI = Math.PI, juste = Number(String(q.answer).replace(',', '.'));
 const E = (...l) => prevues(juste, l);
 switch (q.title) {
@@ -721,7 +756,7 @@ return E([L * (1 - k), DEPUIS_BASE], [L * k * k, 'Tu as multiplié par $k^2$, co
 case 'Vue de face d\'un solide composé': return E([2 * a * b + 2 * a * c, 'Le cône, vu de face, est un triangle. Son aire est la moitié de celle d\'un rectangle.'], [a * b + a * c / 2, 'Tu as pris le rayon pour largeur. De face, on voit la largeur entière du silo.'], [2 * a * b, 'C\'est le rectangle du bas. Ajoute la partie du haut.'], [a * c, 'C\'est le triangle du haut. Ajoute la partie du bas.'], [2 * a * b + a * c / 2, 'Le rectangle est juste. Pour le triangle, la base est aussi le diamètre du silo.'], [a * b + a * c, 'Le triangle est juste. Pour le rectangle, la largeur est aussi le diamètre du silo.'], [PI * a * a * (b + c / 3), VOLUME]);
 case 'Patron d\'un cône : génératrice et angle du secteur': case 'Patron d\'un cône : angle du secteur': {
 const h = /hauteur/.test(s), g = h ? Math.hypot(a, b) : b;
-return E(...(h ? [[360 * a / b, 'Tu as utilisé la hauteur. Le rayon du secteur est la **génératrice**, à calculer avec le théorème de Pythagore.']] : []), [180 * a / g, 'C\'est la moitié de l\'angle. Un tour complet mesure $360^\\circ$.'], [360 * (1 - a / g), 'C\'est l\'angle de la partie enlevée du disque. On demande celui du secteur.'], [a / g, 'C\'est la fraction du disque occupée par le secteur. Il reste à la prendre sur un tour complet.'], [g, 'C\'est la génératrice. Il reste à calculer l\'angle du secteur.'], [100 * a / g, 'C\'est un pourcentage du disque. On demande un angle : un tour complet mesure $360^\\circ$.']);
+return E(...(h ? [[360 * a / b, 'Tu as utilisé la hauteur. Le rayon du secteur est la **génératrice**, à calculer avec le théorème de Pythagore.']] : []), [180 * a / g, 'As-tu pris la bonne mesure pour un tour complet ? Vérifie-la avant de refaire le calcul.'], [360 * (1 - a / g), 'C\'est l\'angle de la partie enlevée du disque. On demande celui du secteur.'], [a / g, 'C\'est la fraction du disque occupée par le secteur. Il reste à la prendre sur un tour complet.'], [g, 'C\'est la génératrice. Il reste à calculer l\'angle du secteur.'], [100 * a / g, 'C\'est un pourcentage du disque. On demande un angle : un tour complet mesure $360^\\circ$.']);
 }
 case 'Problème type brevet : volume de la petite pyramide': {
 const V = a * a * b / 3, k = c / b;
@@ -947,4 +982,4 @@ fautes: prevues(v, [
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["G5"] = "bcb9d3";
+(window.MathsChapitres = window.MathsChapitres || {})["G5"] = "4f615e";

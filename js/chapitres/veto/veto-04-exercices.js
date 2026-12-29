@@ -1009,27 +1009,32 @@ I(k),
 `$f$ est continue et strictement croissante sur $[${k} ; ${k + 1}]$, avec $f(${k}) = ${f(k)} < 0$ et $f(${k + 1}) = ${f(k + 1)} > 0$. D'après le corollaire du TVI, $\\alpha \\in [${k} ; ${k + 1}]$.`
 ), k, 'L\'intervalle cherché est de la forme $[m ; m + 1]$ avec $m$ entier : saisir l\'entier $m$.');
 }
-const a = this.randInt(1, 2);
-const q = this.randInt(-5, 5);
-const max = 2 * a ** 3 + q;
-const min = -2 * a ** 3 + q;
-const m = this.randChoice([this.randInt(min - 5, max + 5), max, min, this.randInt(min + 1, max - 1)]);
-const n = m > max || m < min ? 1 : (m === max || m === min ? 2 : 3);
-const expr = this.poly([[1, 'x^3'], [-3 * a * a, 'x'], [q, '']]);
+const q = this.randInt(-5, 5); const deg4 = Math.random() < 0.5;
+const a = deg4 ? 2 : this.randInt(1, 2); const s = deg4 ? this.randChoice([1, -1]) : 1;
+const f = deg4 ? (x) => s * (x ** 4 - 8 * x * x) + q : (x) => x ** 3 - 3 * a * a * x + q;
+const X = deg4 ? [-2, 0, 2] : [-a, a]; const Y = X.map(f);
+const bas = Math.min(...Y); const haut = Math.max(...Y); const ecart = this.randInt(1, 5);
+const z = Math.random();
+const m = deg4
+? (z < 0.3 ? (s > 0 ? bas - ecart : haut + ecart) : z < 0.6 ? this.randInt(bas + 1, haut - 1) : z < 0.85 ? q : z < 0.92 ? Y[0] : (s > 0 ? haut + ecart : bas - ecart))
+: (z < 0.17 ? haut + ecart : z < 0.34 ? bas - ecart : z < 0.5 ? haut : z < 0.66 ? bas : this.randInt(bas + 1, haut - 1));
+const expr = deg4 ? this.poly([[s, 'x^4'], [-8 * s, 'x^2'], [q, '']]) : this.poly([[1, 'x^3'], [-3 * a * a, 'x'], [q, '']]);
+const L0 = deg4 ? s * Infinity : -Infinity; const L1 = s * Infinity;
+const val = [L0, ...Y, L1]; const bt = ['-\\infty', ...X.map(String), '+\\infty'];
+const tx = (v) => (v === Infinity ? '+\\infty' : v === -Infinity ? '-\\infty' : String(v));
+const I = (i) => `$${i ? '[' : ']'}${bt[i]} ; ${bt[i + 1]}${i === X.length ? '[' : ']'}$`;
+const arcs = val.slice(1).map((v, i) => ({ i, up: v > val[i], ok: m > Math.min(v, val[i]) && m < Math.max(v, val[i]) }));
+const pics = X.filter((x, i) => Y[i] === m); const oui = arcs.filter((r) => r.ok);
+const n = oui.length + pics.length;
+const et = (l) => (l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} et ${l[l.length - 1]}`);
 return this.makeMcq(T, 3, 'Nombre de solutions d\'une équation',
 'Combiner tableau de variations et corollaire du TVI',
-`Soit $f(x) = ${expr}$. On sait que $f$ est croissante sur $]-\\infty ; ${-a}]$, décroissante sur $[${-a} ; ${a}]$, croissante sur $[${a} ; +\\infty[$, avec $f(${-a}) = ${max}$ et $f(${a}) = ${min}$. Combien de solutions réelles l'équation $f(x) = ${m}$ admet-elle ?`,
+`Soit $f(x) = ${expr}$. On sait que $f$ est ${arcs.map((r) => `strictement ${r.up ? 'croissante' : 'décroissante'} sur ${I(r.i)}`).join(', ')}, avec ${et(X.map((x, i) => `$f(${x}) = ${Y[i]}$`))}. Combien de solutions réelles l'équation $f(x) = ${m}$ admet-elle ?`,
 `$${n}$`,
-['$0$', '$1$', '$2$', '$3$'].filter((x) => x !== `$${n}$`),
+(deg4 ? ['$0$', '$1$', '$2$', '$3$', '$4$'] : ['$0$', '$1$', '$2$', '$3$']).filter((x) => x !== `$${n}$`),
 'Sur chaque intervalle de monotonie, compare $' + m + '$ aux valeurs extrêmes de $f$.',
-'$\\lim\\limits_{x \\to -\\infty} f(x) = -\\infty$ et $\\lim\\limits_{x \\to +\\infty} f(x) = +\\infty$.',
-n === 3 ? `Comme $${min} < ${m} < ${max}$, le corollaire du TVI donne une solution sur chacun des trois intervalles de monotonie : $3$ solutions.`
-: n === 2 ? (m === max
-? `$${m}$ est le maximum local $f(${-a})$. Sur $]-\\infty ; ${a}]$, $f(x) \\le ${max}$ avec égalité seulement en $x = ${-a}$ : une solution. Sur $[${a} ; +\\infty[$, $f$ est continue et strictement croissante de $${min}$ à $+\\infty$ et $${min} < ${m}$ : une solution par le corollaire du TVI. Au total, $2$ solutions.`
-: `$${m}$ est le minimum local $f(${a})$. Sur $[${-a} ; +\\infty[$, $f(x) \\ge ${min}$ avec égalité seulement en $x = ${a}$ : une solution. Sur $]-\\infty ; ${-a}]$, $f$ est continue et strictement croissante de $-\\infty$ à $${max}$ et $${m} < ${max}$ : une solution par le corollaire du TVI. Au total, $2$ solutions.`)
-: (m > max
-? `Sur $]-\\infty ; ${a}]$, $f(x) \\le ${max} < ${m}$ : aucune solution. Sur $[${a} ; +\\infty[$, $f$ est continue et strictement croissante de $${min}$ à $+\\infty$ : le corollaire du TVI donne une unique solution. Au total, $1$ solution.`
-: `Sur $[${-a} ; +\\infty[$, $f(x) \\ge ${min} > ${m}$ : aucune solution. Sur $]-\\infty ; ${-a}]$, $f$ est continue et strictement croissante de $-\\infty$ à $${max}$ : le corollaire du TVI donne une unique solution. Au total, $1$ solution.`)
+`$\\lim\\limits_{x \\to -\\infty} f(x) = ${tx(L0)}$ et $\\lim\\limits_{x \\to +\\infty} f(x) = ${tx(L1)}$.`,
+`$f$ est continue, strictement monotone sur chacun des ${arcs.length === 3 ? 'trois' : 'quatre'} intervalles, et $\\lim\\limits_{x \\to -\\infty} f(x) = ${tx(L0)}$, $\\lim\\limits_{x \\to +\\infty} f(x) = ${tx(L1)}$. ${oui.length ? `Le nombre $${m}$ est strictement compris entre les valeurs (ou limites) aux bornes sur ${et(oui.map((r) => I(r.i)))} : le corollaire du TVI y donne ${oui.length === 1 ? 'une solution' : 'une solution chaque fois'}. ` : `Sur aucun intervalle, $${m}$ n'est strictement compris entre les valeurs (ou limites) aux bornes. `}${pics.length ? `De plus, $f(x) = ${m}$ pour ${et(pics.map((x) => `$x = ${x}$`))} : ${pics.length === 1 ? 'cet extremum ne compte que pour une solution' : 'chacun de ces extremums compte pour une solution'}. ` : ''}Au total, $${n}$ solution${n > 1 ? 's' : ''}.`
 );
 }
 const f = this.randInt(1, 3);
@@ -1430,6 +1435,32 @@ ans,
 ), this._xeq(m, p), this._XDROITE, null, 'equationDroite');
 }
 if (f === 1) {
+if (Math.random() < 0.75) {
+const g = this.randChoice(['carre', 'carre', 'quatre', 'inverse', 'exp']);
+let F; let D = '\\mathbb{R}'; let c; let d; let v; let tg; let faux;
+const aff = (m, p) => this.poly([[m, 'x'], [p, '']]);
+if (g === 'carre' || g === 'quatre') {
+const k = g === 'carre' ? 2 : 4; F = `x^${k}`; c = this.randNonZero(k === 2 ? -6 : -2, k === 2 ? 6 : 2);
+d = k * c ** (k - 1); v = c ** k; tg = aff(d, v - c * d); faux = [aff(d, v + c * d), aff(d, v)];
+} else if (g === 'inverse') {
+F = '\\frac{1}{x}'; D = ']0 ; +\\infty['; c = this.randInt(1, 6);
+d = this.frac(-1, c * c); v = this.frac(1, c); tg = aff(d, this.frac(2, c)); faux = [aff(this.frac(1, c * c), 0), aff(d, this.frac(3, c))];
+} else {
+F = 'e^{-x}'; c = this.randInt(-3, 3); const P = c === -1 ? 'e' : c === 0 ? '1' : `e^{${-c}}`;
+const T0 = (s) => (c === 0 ? this.poly([[-1, 'x'], [s, '']]) : s === 0 ? `-${P}\\,x` : `${P}(${this.poly([[-1, 'x'], [s, '']])})`);
+d = `-${P}`; v = P; tg = T0(c + 1); faux = [T0(c + 2), T0(c + 3)];
+}
+const pour = D === '\\mathbb{R}' ? 'tout réel $x$' : 'tout $x > 0$';
+return this.makeMcq(T, 4, 'Convexité et position par rapport à une tangente',
+'Utiliser la convexité pour établir une inégalité',
+`La fonction $f$ définie sur $${D}$ par $f(x) = ${F}$ est convexe sur $${D}$. Quelle inégalité, valable pour ${pour}, obtient-on avec la tangente à sa courbe au point d'abscisse $${c}$ ?`,
+`$${F} \\ge ${tg}$`,
+[`$${F} \\le ${tg}$`, `$${F} \\ge ${faux[0]}$`, `$${F} \\${Math.random() < 0.5 ? 'g' : 'l'}e ${faux[1]}$`],
+'La courbe d\'une fonction convexe est au-dessus de toutes ses tangentes.',
+`Calcule $f'(x)$, puis l'équation de la tangente : $y = f'(${c})(x ${this.formatSign(-c)}) + f(${c})$.`.replace('(x + 0)', 'x'),
+`$f(${c}) = ${v}$ et $f'(${c}) = ${d}$ : la tangente au point d'abscisse $${c}$ a pour équation $y = ${tg}$. $f$ est convexe, donc sa courbe est au-dessus de cette tangente : $${F} \\ge ${tg}$ pour ${pour}.`
+);
+}
 const a = this.randInt(-2, 3);
 const E = a === 1 ? 'e' : `e^{${a}}`;
 const tan = (s) => (a === 0 ? this.poly([[1, 'x'], [s, '']]) : s === 0 ? `${E}\\,x` : `${E}(${this.poly([[1, 'x'], [s, '']])})`);
@@ -1446,16 +1477,27 @@ a === 0 ? 'Tangente en $0$ : $y = \\exp\'(0) \\times x + \\exp(0) = x + 1$.' : `
 );
 }
 if (f === 2) {
-const a = this.randInt(2, 6);
-const tg = `\\frac{x}{${a}} + \\ln(${a}) - 1`;
+const [k, a, d, v, tg, f1, f2] = (() => {
+const r = Math.random();
+if (r < 0.4) { const n = this.randInt(2, 10); return [1, n, `\\frac{1}{${n}}`, `\\ln(${n})`, `\\frac{x}{${n}} + \\ln(${n}) - 1`, this.randChoice([`\\frac{x}{${n}} - \\ln(${n}) - 1`, `${n}x + \\ln(${n}) - ${n * n}`]), `\\frac{x}{${n}} - 1`]; }
+if (r < 0.65) {
+const n = this.randInt(2, 5);
+return this.randChoice([
+[1, 1, '1', '0', 'x - 1', '1 - x', 'x + 1'], [1, 'e', '\\frac{1}{e}', '1', '\\frac{x}{e}', '\\frac{x}{e} - 1', '\\frac{x}{e} + 1'], [1, 'e^2', '\\frac{1}{e^2}', '2', '\\frac{x}{e^2} + 1', '\\frac{x}{e^2} - 1', '\\frac{x}{e^2} + 2'],
+[1, '\\frac{1}{e}', 'e', '-1', 'ex - 2', '\\frac{x}{e} - 2', 'ex - 1'], [1, `\\frac{1}{${n}}`, String(n), `-\\ln(${n})`, `${n}x - \\ln(${n}) - 1`, `\\frac{x}{${n}} - \\ln(${n}) - 1`, `${n}x + \\ln(${n}) - 1`]]);
+}
+const n = this.randInt(2, 6); const c = this.randInt(2, 5); const m = this.coefStr(this.frac(c, n), 'x');
+return [c, n, this.frac(c, n), `${c}\\ln(${n})`, `${m} + ${c}\\ln(${n}) - ${c}`, `${m} - ${c}\\ln(${n}) - ${c}`, `${m} + \\ln(${n}) - 1`];
+})();
+const F = this.coefStr(k, '\\ln(x)');
 return this.makeMcq(T, 4, 'Concavité du logarithme et tangente',
 'Utiliser la concavité pour établir une inégalité',
-`(Exercice utilisant la fonction $\\ln$ du chapitre TA5, de dérivée $x \\mapsto \\frac{1}{x}$.) La fonction $\\ln$ est concave sur $]0 ; +\\infty[$. Quelle inégalité, valable pour tout $x > 0$, obtient-on avec sa tangente au point d'abscisse $${a}$ ?`,
-`$\\ln(x) \\le ${tg}$`,
-[`$\\ln(x) \\ge ${tg}$`, `$\\ln(x) \\le \\frac{x}{${a}} - \\ln(${a}) - 1$`, `$\\ln(x) \\le ${a}x + \\ln(${a}) - ${a * a}$`, `$\\ln(x) \\ge \\frac{x}{${a}} - 1$`],
+`(Exercice utilisant la fonction $\\ln$ du chapitre TA5, de dérivée $x \\mapsto \\frac{1}{x}$.) La fonction ${k === 1 ? '$\\ln$' : `$f$ définie par $f(x) = ${F}$`} est concave sur $]0 ; +\\infty[$. Quelle inégalité, valable pour tout $x > 0$, obtient-on avec la tangente à sa courbe au point d'abscisse $${a}$ ?`,
+`$${F} \\le ${tg}$`,
+[`$${F} \\ge ${tg}$`, `$${F} \\le ${f1}$`, `$${F} \\ge ${f2}$`],
 'La courbe d\'une fonction concave est en dessous de ses tangentes.',
-`$\\ln'(${a}) = \\frac{1}{${a}}$ : la tangente est $y = \\frac{1}{${a}}(x - ${a}) + \\ln(${a})$.`,
-`Tangente en $${a}$ : $y = \\frac{1}{${a}}(x - ${a}) + \\ln(${a}) = ${tg}$. Par concavité, $\\ln(x) \\le ${tg}$ pour tout $x > 0$.`
+`Au point d'abscisse $${a}$, le nombre dérivé vaut $${d}$ et l'ordonnée vaut $${v}$. Écris l'équation de la tangente.`,
+`Au point d'abscisse $${a}$, l'ordonnée est $${v}$ et la tangente a pour coefficient directeur $${d}$ : son équation réduite est $y = ${tg}$. Par concavité, la courbe est en dessous : $${F} \\le ${tg}$ pour tout $x > 0$.`
 );
 }
 const k = this.randInt(1, 4);
@@ -1634,26 +1676,28 @@ A(v),
 if (fam === 1) {
 const a = this.randNonZero(-6, 6);
 const e = ex(this.coefStr(a, 'x^2'));
+const m = Math.abs(a) > 3 ? this.randChoice([1, -1]) : this.randChoice([1, 1, -1, 2, -2, 3, 4]), B = 2 * a * m;
 return this._Tx(this.makeMcq(T, 3, 'Dérivée seconde de $e^{ax^2}$', 'Dériver deux fois une composée',
-`Soit $f(x) = ${e}$ sur $\\mathbb{R}$. Déterminer $f''(x)$.`,
-F2(`(${this.poly([[4 * a * a, 'x^2'], [2 * a, '']])})${e}`),
-[F2(`${this.coefStr(2 * a, 'x')}${e}`), F2(`(${this.poly([[4 * a * a, 'x^2'], [2 * a, 'x']])})${e}`), F2(`(${this.poly([[2 * a * a, 'x^2'], [2 * a, '']])})${e}`), F2(`${4 * a * a}x^2${e}`), F2(`(${this.poly([[4 * a * a, 'x^2'], [-2 * a, '']])})${e}`)],
+`Soit $f(x) = ${this.coefStr(m, e)}$ sur $\\mathbb{R}$. Déterminer $f''(x)$.`,
+F2(`(${this.poly([[2 * a * B, 'x^2'], [B, '']])})${e}`),
+[F2(`${this.coefStr(B, 'x')}${e}`), F2(`(${this.poly([[2 * a * B, 'x^2'], [B, 'x']])})${e}`), F2(`(${this.poly([[a * B, 'x^2'], [B, '']])})${e}`), F2(`${this.coefStr(2 * a * B, 'x^2')}${e}`), F2(`(${this.poly([[2 * a * B, 'x^2'], [-B, '']])})${e}`)],
 'Calcule $f\'(x)$ avec $(e^u)\' = u\'e^u$, puis dérive le produit obtenu.',
-`$f'(x) = ${this.coefStr(2 * a, 'x')}${e}$.`,
-`$f'(x) = ${this.coefStr(2 * a, 'x')}${e}$. Avec $(uv)' = u'v + uv'$ : $f''(x) = ${K(2 * a, e)} + (${this.coefStr(2 * a, 'x')})^2${e} = (${this.poly([[4 * a * a, 'x^2'], [2 * a, '']])})${e}$.`),
-[4 * a * a, 0, 2 * a], `On écrit $f''(x) = (\\alpha x^2 + \\beta x + \\gamma)${e}$ : saisir (α ; β ; γ).`);
+`$f'(x) = ${this.coefStr(B, 'x')}${e}$.`,
+`$f'(x) = ${this.coefStr(B, 'x')}${e}$. Avec $(uv)' = u'v + uv'$ : $f''(x) = ${K(B, e)} + ${B < 0 ? `(${this.coefStr(B, 'x')})` : this.coefStr(B, 'x')} \\times ${a < 0 ? `(${this.coefStr(2 * a, 'x')})` : this.coefStr(2 * a, 'x')}${e} = (${this.poly([[2 * a * B, 'x^2'], [B, '']])})${e}$.`),
+[2 * a * B, 0, B], `On écrit $f''(x) = (\\alpha x^2 + \\beta x + \\gamma)${e}$ : saisir (α ; β ; γ).`);
 }
 if (fam === 2) {
+const m = this.randChoice([1, 1, -1, 2, -2, 3, 4, 5]);
 const k = this.randNonZero(-7, 7);
 const e = ex(this.coefStr(k, 'x'));
 return this._Tx(this.makeMcq(T, 3, 'Dérivée seconde de $xe^{kx}$', 'Dériver deux fois un produit avec une composée',
-`Soit $f(x) = x${e}$ sur $\\mathbb{R}$. Déterminer $f''(x)$.`,
-F2(`(${this.poly([[k * k, 'x'], [2 * k, '']])})${e}`),
-[F2(`(${this.poly([[k, 'x'], [1, '']])})${e}`), F2(`(${this.poly([[k * k, 'x'], [k, '']])})${e}`), F2(`${this.coefStr(k * k, 'x')}${e}`), F2(`(${this.poly([[k * k, 'x'], [2, '']])})${e}`), F2(`(${this.poly([[k, 'x'], [2 * k, '']])})${e}`)],
-'Dérive le produit $x \\times e^{kx}$ en utilisant $(e^{kx})\' = ke^{kx}$.',
-`$f'(x) = (${this.poly([[k, 'x'], [1, '']])})${e}$.`,
-`$f'(x) = ${e} ${k > 0 ? '+' : '-'} ${this.coefStr(Math.abs(k), 'x')}${e} = (${this.poly([[k, 'x'], [1, '']])})${e}$, puis $f''(x) = ${K(k, e)} ${k > 0 ? '+' : '-'} ${K(Math.abs(k), `(${this.poly([[k, 'x'], [1, '']])})`)}${e} = (${this.poly([[k * k, 'x'], [2 * k, '']])})${e}$.`),
-[k * k, 2 * k], `On écrit $f''(x) = (\\alpha x + \\beta)${e}$ : saisir (α ; β).`);
+`Soit $f(x) = ${this.coefStr(m, 'x')}${e}$ sur $\\mathbb{R}$. Déterminer $f''(x)$.`,
+F2(`(${this.poly([[m * k * k, 'x'], [2 * m * k, '']])})${e}`),
+[F2(`(${this.poly([[m * k, 'x'], [m, '']])})${e}`), F2(`(${this.poly([[m * k * k, 'x'], [m * k, '']])})${e}`), F2(`${this.coefStr(m * k * k, 'x')}${e}`), F2(`(${this.poly([[m * k * k, 'x'], [2 * m, '']])})${e}`), F2(`(${this.poly([[m * k, 'x'], [2 * m * k, '']])})${e}`)],
+`Dérive le produit $${m === 1 ? 'x' : m === -1 ? '(-x)' : `${m}x`} \\times e^{kx}$ en utilisant $(e^{kx})' = ke^{kx}$.`,
+`$f'(x) = (${this.poly([[m * k, 'x'], [m, '']])})${e}$.`,
+`$f'(x) = ${K(m, e)} ${m * k > 0 ? '+' : '-'} ${this.coefStr(Math.abs(m * k), 'x')}${e} = (${this.poly([[m * k, 'x'], [m, '']])})${e}$, puis $f''(x) = ${K(m * k, e)} ${k > 0 ? '+' : '-'} ${K(Math.abs(k), `(${this.poly([[m * k, 'x'], [m, '']])})`)}${e} = (${this.poly([[m * k * k, 'x'], [2 * m * k, '']])})${e}$.`),
+[m * k * k, 2 * m * k], `On écrit $f''(x) = (\\alpha x + \\beta)${e}$ : saisir (α ; β).`);
 }
 const a = this.randInt(1, 4); const b = this.randNonZero(-6, 6);
 const u = L(a, b); const sq = `\\sqrt{${u}}`;

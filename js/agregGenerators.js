@@ -50,7 +50,8 @@
     'Valeur d\'un polynôme cyclotomique', 'Nombre de facteurs irréductibles sur les rationnels', 'Nombre premier du critère d\'Eisenstein', 'Calcul d\'un résultant',
     'Composantes connexes d\'une partie de la droite', 'Convolution de deux fonctions en escalier', 'Exposants de convergence dans Lᵖ',
     'Localiser un spectre avec les disques', 'Conditionnement pour la norme infinie', 'Dernier pivot d\'une factorisation LU',
-    'Facteur de convergence de la puissance inverse', 'Gauss-Seidel pour une matrice tridiagonale'
+    'Facteur de convergence de la puissance inverse', 'Gauss-Seidel pour une matrice tridiagonale',
+    'Degré d\'une extension de corps', 'Exposant d\'un groupe quotient'
   ]);
 
   /** Exercices de Licence écartés d'un chapitre : trop directs pour le concours, ou doublons d'un générateur dédié */

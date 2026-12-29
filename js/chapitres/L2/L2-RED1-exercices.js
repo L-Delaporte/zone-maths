@@ -212,20 +212,26 @@ String(y), 'Saisir la valeur de y.'
 );
 },
 _L2RED1_dimE() {
-let l, m;
-do { l = this.randInt(-3, 4); m = this.randInt(-3, 4); } while (l === m);
-const a = Math.random() < 0.5 ? 0 : this.randNonZero(-3, 3);
-const b = this.randInt(-3, 3), c = this.randInt(-3, 3);
-const T = [[l, a, b], [0, l, c], [0, 0, m]];
-const dim = a === 0 ? 2 : 1;
+const [k, dim] = this.randChoice([[2, 1], [2, 1], [2, 2], [2, 2], [3, 1], [3, 1], [3, 2], [3, 2], [3, 3], [3, 3], [3, 3]]);
+const l = this.randInt(-3, 4);
+let m, B;
+do { m = this.randInt(-3, 4); } while (m === l);
+do {
+const x = this.randInt(-3, 3), y = this.randInt(-3, 3), z = this.randInt(-3, 3);
+B = k === 2 ? [[0, x], [0, 0]] : [[0, x, y], [0, 0, z], [0, 0, 0]];
+} while ((k === 2 ? (B[0][1] ? 1 : 0) : (B[0][1] && B[1][2] ? 2 : B[0][1] || B[0][2] || B[1][2] ? 1 : 0)) !== k - dim);
+const n = k + 1, In = `I_${n}`;
+const S = B.map((r) => [...r, this.randInt(-3, 3)]).concat([[...Array(k).fill(0), m - l]]);
+const T = S.map((r, i) => r.map((x, j) => x + (i === j ? l : 0)));
+const bloc = k - dim === 0 ? 'il ne reste que des lignes nulles au-dessus' : `il reste au-dessus le bloc $${this._L2_pm(B)}$, de rang $${k - dim}$`;
 return this.makeMcq('L2-RED1', 3, "Dimension d'un sous-espace propre",
-'Calculer $\\dim E_\\lambda = 3 - \\mathrm{rg}(A - \\lambda I_3)$',
-`Soit $A = ${this._L2_pm(T)}$. Quelle est la dimension du sous-espace propre $E_{${l}}(A) = \\ker${this._L23_sh('A', l, 'I_3')}$ ?`,
+`Calculer $\\dim E_\\lambda = n - \\mathrm{rg}(A - \\lambda I_n)$`,
+`Soit $A = ${this._L2_pm(T)}$. Quelle est la dimension du sous-espace propre $E_{${l}}(A) = \\ker${this._L23_sh('A', l, In)}$ ?`,
 `$\\dim E_{${l}}(A) = ${dim}$`,
-[0, 1, 2, 3].filter((x) => x !== dim).map((x) => `$\\dim E_{${l}}(A) = ${x}$`),
-'Théorème du rang : $\\dim \\ker(A - \\lambda I_3) = 3 - \\mathrm{rg}(A - \\lambda I_3)$.',
-`Écris la matrice $${this._L23_sh('A', l, 'I_3').slice(1, -1)}$ et compte ses lignes indépendantes.`,
-`$${this._L23_sh('A', l, 'I_3').slice(1, -1)} = ${this._L2_pm([[0, a, b], [0, 0, c], [0, 0, m - l]])}$. ${a === 0 ? `Ses trois lignes sont proportionnelles à $(0, 0, 1)$ : rang $1$` : `La première et la dernière ligne sont indépendantes (le coefficient $${a}$ est non nul), et la deuxième est combinaison de la troisième : rang $2$`}, donc $\\dim E_{${l}}(A) = 3 - ${3 - dim} = ${dim}$${dim === 2 ? ' ; ici $A$ est diagonalisable.' : ', strictement inférieure à la multiplicité $2$ de la valeur propre : $A$ n\'est pas diagonalisable.'}`
+[1, 2, 3, 4, 0].filter((x) => x !== dim && x <= n).map((x) => `$\\dim E_{${l}}(A) = ${x}$`),
+`Théorème du rang : $\\dim \\ker(A - \\lambda ${In}) = ${n} - \\mathrm{rg}(A - \\lambda ${In})$.`,
+`Écris la matrice $${this._L23_sh('A', l, In).slice(1, -1)}$ et cherche son rang : combien de lignes sont indépendantes ?`,
+`$${this._L23_sh('A', l, In).slice(1, -1)} = ${this._L2_pm(S)}$. La dernière ligne permet d'annuler le reste de la dernière colonne ; ${bloc}. Le rang total est donc $${k - dim} + 1 = ${n - dim}$, et $\\dim E_{${l}}(A) = ${n} - ${n - dim} = ${dim}$${dim === k ? `. C'est la multiplicité de la valeur propre $${l}$ ; l'autre valeur propre $${m}$ est simple, donc $A$ est diagonalisable.` : `, strictement inférieure à la multiplicité $${k}$ de la valeur propre $${l}$ : $A$ n'est pas diagonalisable.`}`
 );
 },
 _L2RED1_trPow() {

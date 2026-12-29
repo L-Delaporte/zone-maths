@@ -3,6 +3,17 @@ window.MathsGenerators.registerCollege({
 generate5D1(tier = 1, mastery = 0) {
 return this._h5_run('5D1', tier, mastery);
 },
+_h5_spec5D1({ st, m }) {
+return [
+[/Lecture d'un effectif maximal/, () => { const n = [...st.matchAll(/ : \$(\d+)\$/g)].map(x => `$${x[1]}$`); return n.length >= 2 ? `Compare un à un les effectifs de la liste : ${n.join(', ')}, et retiens le plus grand.` : null; }],
+[/Retrouver un effectif manquant/, () => { const n = [...st.matchAll(/\$(\d+)\$/g)].map(x => x[1]); return n.length >= 3 ? `Additionne d'abord les effectifs connus : $${n.slice(1).join(' + ')}$, puis compare à l'effectif total.` : null; }],
+[/Fréquence sous forme de fraction/, () => { const n = [...st.matchAll(/\$(\d+)\$/g)].map(x => +x[1]); return n.length >= 2 ? `Repère les deux nombres utiles : l'effectif du groupe, $${Math.min(n[0], n[1])}$, et l'effectif total, $${Math.max(n[0], n[1])}$. Lequel va au numérateur ?` : null; }],
+[/Lire un diagramme en barres/, () => { const c = m(/catégorie « ([^»]+?) »/)[1]; return c ? `Ici, repère la barre « ${c} » et suis son sommet horizontalement jusqu'à l'axe des effectifs ; regarde d'abord de combien on avance à chaque graduation.` : null; }],
+[/Repérer un maximum sur un graphique/, () => /\*\*(En quelle|Quel jour|Quel mois|À quel|Quelle heure)/.test(st) ? "Ici, repère le point le plus haut, puis descends verticalement jusqu'à l'axe horizontal : c'est cette graduation qu'il faut donner, pas la hauteur du point." : null],
+[/Choisir une représentation/, () => { const d = m(/pour \*\*([^*]+)\*\*/)[1]; return d ? `Ici, le but est de ${d}. Ces catégories forment-elles ensemble un total ? Une date ou une durée est-elle en jeu ?` : null; }],
+[/Tableur : choisir la bonne formule/, () => { const c = m(/saisir en ([A-Z]\d+) \?/)[1]; return c ? `Ici, la formule va dans la cellule ${c} : repère les cellules qui contiennent les valeurs (pas les titres), vérifie que ${c} n'est pas dans la plage, puis regarde si la formule fait bien le calcul demandé.` : null; }]
+];
+},
 _h5_bars(cats, vals, g, yLabel = 'Effectif', y0 = 0) {
 const maxV = Math.ceil(Math.max(...vals) / g) * g, H = 150, top = 20, left = 40, bw = 36, gap = 22;
 const W = left + cats.length * (bw + gap) + 10, Y = v => top + H - ((v - y0) / (maxV - y0)) * H;
@@ -110,19 +121,19 @@ hint1: `Calcule le quotient décimal : $${item.eff} \\div ${item.total}$.`,
 solution: `$$\\text{Fréquence} = \\frac{${item.eff}}{${item.total}} = ${item.eff} \\div ${item.total} = ${item.dec.replace(',', '{,}')}$$`
 };
 } else {
-const total = this.randChoice([30, 40, 50]);
-const dec0 = this.randChoice([0.2, 0.3, 0.4, 0.5]), dec = this._h5_n(dec0);
-const count = Math.round(total * dec0);
-return {
-chapterId: '5D1',
-tier: 2,
-title: "Retrouver un effectif à partir d'une fréquence",
-statement: `Dans une classe de $${total}$ élèves, la fréquence des demi-pensionnaires est de $${dec}$.\n**Combien d'élèves sont demi-pensionnaires ?**`,
-type: "exact",
-answer: String(count),
-hint1: `Multiplie l'effectif total par la fréquence : $${total} \\times ${dec}$.`,
-solution: `$$\\text{Effectif} = ${total} \\times ${dec} = ${count}\\text{ élèves}$$`
-};
+const N = (x) => this._h5_n(x), fin = (title, v, statement, hint1, hint2, solution, F) => ({ chapterId: '5D1', tier: t, title, type: 'exact', statement, answer: this._h5_a(v), hint1, hint2, solution, fautes: F.filter(([x], i) => Number.isInteger(Math.round(x * 1e6) / 1e2) && Math.abs(x - v) > 1e-9 && F.findIndex(([y]) => Math.abs(y - x) < 1e-9) === i).map(([x, m]) => ({ a: this._h5_a(x), m })), _v: { k: '5D1.lu', f: 1 } });
+const [L, G, gens, tout] = this.randChoice([
+[[20, 25, 30], ['demi-pensionnaires', 'élèves qui viennent à pied', 'élèves qui ont un animal'], 'une classe de $§$ élèves', 'élèves'],
+[[40, 60, 80, 120], ['adhérents de moins de $15$ ans', 'nouveaux adhérents'], 'un club de $§$ adhérents', 'adhérents'],
+[[200, 300, 400, 500], ['personnes qui trient leurs déchets', 'personnes qui lisent tous les jours', 'personnes qui font du vélo'], 'un sondage auprès de $§$ personnes', 'personnes'],
+[[60, 80, 120, 160, 200], ['voitures électriques', 'voitures grises'], 'un parking où sont garées $§$ voitures', 'voitures']
+]), nom = this.randChoice(G);
+const autres = this.randInt(0, 2) === 0; let n, q1; do { n = this.randChoice(L); q1 = this.randChoice(/électriques|nouveaux/.test(nom) ? [0.05, 0.1, 0.15, 0.2, 0.25] : [0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.55, 0.6, 0.65, 0.7, 0.75]); } while (Math.abs(n * q1 - Math.round(n * q1)) > 1e-9 || n === 100 || (autres && Math.abs(n * (1 - q1) - 100 * q1) < 1e-9));
+const e = Math.round(n * q1), v = autres ? n - e : e;
+return fin("Retrouver un effectif à partir d'une fréquence", v, `Dans ${gens.replace('§', n)}, la fréquence des ${nom} est $${N(q1)}$.\n**Quel est ${autres ? `le nombre des autres ${tout}` : `l'effectif des ${nom}`} ?**`,
+`Une fréquence est une partie du total. ${autres ? 'Trouve d\'abord l\'effectif du groupe dont on donne la fréquence.' : 'Quelle opération permet de prendre une partie d\'un nombre ?'}`, autres ? `L'effectif de ce groupe est $${n} \\times ${N(q1)}$. Compare-le ensuite au total.` : `Une fréquence de $${N(q1)}$, c'est $${N(100 * q1)}$ sur $100$. Combien cela fait-il sur $${n}$ ?`,
+`L'effectif des ${nom} est $${n} \\times ${N(q1)} = ${e}$.${autres ? `\nLes autres sont $${n} - ${e} = ${v}$.` : ''}`,
+[[n - v, autres ? 'C\'est l\'effectif du groupe dont on donne la fréquence. On demande tous les autres.' : 'C\'est l\'effectif de tous les autres. Relis la question.'], [Math.round(n / q1 * 100) / 100, 'Tu as divisé par la fréquence, et le résultat dépasse l\'effectif total. Prendre une partie d\'un nombre, c\'est multiplier.'], [100 * q1, 'C\'est la fréquence en pourcentage. On demande un effectif.'], [n * q1 / 10, 'La virgule est mal placée : refais la multiplication.'], [n * q1 * 10, 'La virgule est mal placée : refais la multiplication.']]);
 }
 } else if (t === 3) {
 const subType = this.randChoice(['pct_table', 'missing_pct']);
@@ -705,6 +716,7 @@ return l.map((f) => (f.a instanceof RegExp ? f : { a: [].concat(f.a).map(String)
 const SOMME = 'C\'est la somme de toutes les valeurs. Pour une moyenne, il reste à la partager en parts égales.';
 window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
 fautes_5D1(q, o) {
+if (q.fautes && q._v && q._v.f) return [];
 const s = sansFig(q), N = o.nombres(s), t = q.title, D = (x, k = 2) => o.decimal(x, k), juste = Number(String(q.answer || '').replace(',', '.'));
 const M = (x) => [D(x, 1), D(x, 2), D(x, 3)], PAS = (f) => (f.pas === juste ? '' : ` Sur l'axe vertical, on avance de $${f.pas}$ en $${f.pas}$.`);
 const moyenne = (l) => {
@@ -1000,4 +1012,4 @@ fautes: [{ a: rep((p1 + p2) / 2), m: 'C\'est le milieu des deux pourcentages. Il
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["5D1"] = "5e7d5b";
+(window.MathsChapitres = window.MathsChapitres || {})["5D1"] = "0fbc98";

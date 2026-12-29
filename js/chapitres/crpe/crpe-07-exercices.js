@@ -53,6 +53,42 @@ v.forEach((x, i) => { inner += this._h5_ln(X(i), y0, X(i), Y(e[i]), { stroke: '#
 inner += this._h5_tx(ml - 4, 14, yLabel, { anchor: 'start', size: 12 }) + this._h5_tx((ml + W - mr) / 2, H - 8, xLabel, { size: 12 });
 return this._h4_figStat(W, H, `Diagramme en bâtons. ${v.map((x, i) => `${x} : effectif ${e[i]}`).join(' ; ')}.`, inner);
 },
+_h4_cfg4D1() {
+const MOY = 'Moyenne d\'une série : $\\bar{x} = \\frac{\\text{somme des valeurs}}{\\text{effectif total}}$.';
+const POND = 'Moyenne pondérée : $\\bar{x} = \\frac{\\text{somme des (valeur} \\times \\text{coefficient ou effectif)}}{\\text{somme des coefficients ou des effectifs}}$.';
+return {
+bw: [1.5, 1.5, 0, 0],
+h2: MOY,
+patch: [
+[/Calcul de la moyenne d'une série/, { h1: 'Additionne toutes les valeurs de la série, puis divise par le nombre de valeurs.', h2: MOY }],
+[/Moyenne de \d+ notes/, { h1: 'Compte les notes, fais leur somme, puis partage cette somme équitablement entre les notes.', h2: MOY }],
+[/Note manquante/, { h1: 'Calcule le total des points nécessaire pour atteindre la moyenne visée sur toutes les notes, puis retire les points déjà obtenus.', h2: `${MOY} Donc somme des valeurs = moyenne $\\times$ effectif.` }],
+[/pondérée par les effectifs/, { h1: 'Chaque note compte autant de fois que d\'élèves l\'ont obtenue : multiplie chaque note par son effectif, additionne, puis divise par l\'effectif total.', h2: POND }],
+[/coefficients d'évaluation/, { h1: 'Multiplie chaque note par son coefficient, additionne, puis divise par la somme des coefficients.', h2: POND }]
+]
+};
+},
+_h4_cfg4D2() {
+const CONTR = 'Événement contraire : $P(\\text{non } A) = 1 - P(A)$. La somme des probabilités de toutes les issues d\'une expérience vaut 1.';
+const EQUI = 'Situation d\'équiprobabilité : $P = \\frac{\\text{nombre d\'issues favorables}}{\\text{nombre total d\'issues}}$.';
+const ARBRE = 'Sur un arbre, on multiplie les probabilités le long d\'un chemin, et on additionne les probabilités des chemins qui réalisent l\'événement.';
+return {
+bw: [2.5, 2.5, 0.5, 0.5],
+h2: CONTR,
+patch: [
+[/Calcul de l'événement contraire/, { h1: 'L\'événement et son contraire se partagent toutes les issues : leurs probabilités se complètent jusqu\'à 1.', h2: CONTR }],
+[/contraire sous forme de fraction/, { h1: 'Écris 1 sous la forme d\'une fraction de même dénominateur, puis soustrais.', h2: `${CONTR} Et $1 = \\frac{n}{n}$.` }],
+[/Somme des probabilités/, { h1: 'Pense à un exemple simple (une pièce : pile ou face). Que vaut la somme des deux probabilités ?', h2: 'Une probabilité est comprise entre 0 et 1. L\'événement certain (« obtenir l\'une des issues possibles ») a pour probabilité 1.' }],
+[/Tirage sans succès/, { h1: 'Compte les billets perdants, ou utilise l\'événement contraire de « gagner ».', h2: `${CONTR} ${EQUI}` }],
+[/ne pas tirer une couleur/, { h1: 'Compte toutes les boules qui ne sont pas de la couleur citée, ou calcule la probabilité de cette couleur puis passe au contraire.', h2: `${CONTR} ${EQUI}` }],
+[/Ne pas obtenir un résultat donné/, { h1: 'Commence par la probabilité d\'obtenir ce résultat, puis utilise l\'événement contraire.', h2: `${CONTR} ${EQUI}` }],
+[/Deux lancers de pièces/, { h1: 'Dessine l\'arbre des deux lancers : combien y a-t-il de chemins, et lesquels conviennent ?', h2: `${ARBRE} Chaque chemin a ici la même probabilité.` }],
+[/deux épreuves successives/, { h1: 'Fais un arbre : première épreuve la pièce, deuxième épreuve le dé. Cherche la probabilité de chaque branche du chemin demandé.', h2: ARBRE }],
+[/tirage successif avec remise/i, { h1: 'Avec remise, la composition de l\'urne est la même aux deux tirages : la probabilité sur chaque branche du chemin est identique.', h2: ARBRE }],
+[/couleurs distinctes avec remise/, { h1: 'Deux chemins de l\'arbre donnent deux couleurs différentes (l\'ordre compte) : calcule chacun puis additionne.', h2: ARBRE }]
+]
+};
+},
 _h4_base4D1(tier = 1, mastery = 0) {
 const t = this.resolveTier(tier);
 if (t === 1) {
@@ -1945,18 +1981,25 @@ _v: { k: '3Org4.indep', fav: N }
 };
 },
 _h3a_Org4_atleast4(t) {
-if (Math.random() < 0.5) {
-const n = this.randInt(2, 6), [voulu, autre] = this.randChoice([['pile', 'face'], ['face', 'pile']]);
-const N = Math.pow(2, n) - 1, D = Math.pow(2, n);
+if (Math.random() < 0.6) {
+const pion = this.randInt(3, 6), gagne = this.randInt(1, pion - 2), pl = gagne > 1 ? 's' : '';
+const [phrase, D1, E1, voulu, aucun, essai] = this.randChoice([
+() => { const [v, a] = this.randChoice([['pile', 'face'], ['face', 'pile']]); return [(n) => `On lance ${n} fois de suite une pièce équilibrée.`, 2, 1, `d'obtenir au moins une fois « ${v} »`, `obtenir ${a} à chaque lancer`, 'lancer']; },
+() => { const [v, a, e] = this.randChoice([['un 6', 'un nombre différent de 6', 5], ['un 1', 'un nombre différent de 1', 5], ['un multiple de 3', 'un nombre qui n\'est pas un multiple de 3', 4], ['un nombre pair', 'un nombre impair', 3], ['un nombre inférieur ou égal à 4', 'un 5 ou un 6', 2]]); return [(n) => `On lance ${n} fois de suite un dé équilibré à 6 faces.`, 6, e, `d'obtenir au moins une fois ${v}`, `obtenir ${a} à chaque lancer`, 'lancer']; },
+() => [(n) => `Une roue est partagée en ${pion} secteurs de même taille, dont ${gagne} gagnant${pl}. On la fait tourner ${n} fois de suite.`, pion, pion - gagne, 'de gagner au moins une fois', 'perdre à chaque tour', 'tour'],
+() => [(n) => `Un sac contient ${pion} jetons, dont ${gagne} doré${pl}. On tire un jeton, puis on le remet dans le sac. On fait cela ${n} fois.`, pion, pion - gagne, 'de tirer au moins une fois un jeton doré', 'ne jamais tirer de jeton doré', 'tirage']
+])();
+const n = D1 === 2 ? this.randInt(2, 6) : D1 > 4 ? 2 : this.randInt(2, 3), A = E1 ** n, D = D1 ** n, N = D - A, G1 = D1 - E1, fois = (x) => Array(n).fill(x).join(' \\times ');
 return {
 title: 'Défi : « au moins une fois »',
-statement: `On lance ${n} fois de suite une pièce équilibrée.\n**Quelle est la probabilité d'obtenir au moins une fois « ${voulu} » ?** (fraction irréductible)`,
+statement: `${phrase(n)}\n**Quelle est la probabilité ${voulu} ?** (fraction irréductible)`,
 answer: this.fracAnswer(N, D),
 placeholder: 'Ex : 3/4',
-hint1: `Plutôt que de lister tous les cas favorables, pense à l'événement contraire de « au moins une fois ${voulu} ».`,
-hint2: `Il y a $${Array(n).fill('2').join(' \\times ')}$ suites de ${n} résultats équiprobables : combien d'entre elles ne contiennent aucun « ${voulu} » ?`,
-solution: `Chaque lancer a 2 résultats possibles : il y a $${Array(n).fill('2').join(' \\times ')} = ${D}$ suites équiprobables.\nLe contraire de « au moins un ${voulu} » est « aucun ${voulu} » : une seule suite convient (« ${autre} » à chacun des ${n} lancers), donc $P(\\text{aucun ${voulu}}) = \\dfrac{1}{${D}}$.\n$$P(\\text{au moins un ${voulu}}) = 1 - \\dfrac{1}{${D}} = \\dfrac{${N}}{${D}}$$\n**Conclusion** : $P = \\dfrac{${N}}{${D}}$.`,
-_v: { k: '3Org4.atleast', p: [1, 2], n }
+hint1: 'Plutôt que de lister tous les cas favorables, pense à l\'événement contraire de « au moins une fois ».',
+hint2: `Il y a $${fois(D1)}$ suites de ${n} résultats équiprobables. Combien d'entre elles ne conviennent pas ?`,
+solution: `Chaque ${essai} a ${D1} issues équiprobables : il y a $${fois(D1)} = ${D}$ suites de résultats équiprobables.\nLe contraire de l'événement est « ${aucun.replace(/,$/, '')} » : $${fois(E1)} = ${A}$ suite${A > 1 ? 's conviennent' : ' convient'}.\n$$P = 1 - \\dfrac{${A}}{${D}} = \\dfrac{${N}}{${D}}${this.gcd(N, D) > 1 ? ` = ${this._h3a_fr(N, D)}` : ''}$$\n**Conclusion** : $P = ${this._h3a_fr(N, D)}$.`,
+fautes: this._h3b_fautes(this.fracAnswer(N, D), [[this.fracAnswer(A, D), `C'est la probabilité de l'événement contraire : « ${aucun.replace(/,$/, '')} ».`], [this.fracAnswer(G1, D1), `C'est la probabilité pour un seul ${essai}. Avec plusieurs, a-t-on plus ou moins de chances de réussir au moins une fois ?`], [this.fracAnswer(G1 ** n, D), `C'est la probabilité de réussir à **chaque** ${essai}. « Au moins une fois », c'est une fois ou plus.`], [this.fracAnswer(n * G1 * E1 ** (n - 1), D), 'C\'est la probabilité de réussir **une seule** fois. « Au moins une fois », c\'est une fois ou plus.'], [this.fracAnswer(n * G1, D1), `As-tu additionné les probabilités de chaque ${essai} ? Les suites où l'on réussit plusieurs fois sont alors comptées plusieurs fois.`]]),
+_v: { k: '3Org4.atleast', p: [E1, D1], n }
 };
 }
 const r = this.randInt(1, 5), v = this.randInt(2, 7);
@@ -1993,20 +2036,29 @@ _v: { k: '3Org4.add', r, v, p, q }
 };
 },
 _h3a_Org4_game4(t) {
-const k = this.randInt(5, 11);
-const op = this.randChoice(['sum', 'prod']);
-const kk = op === 'sum' ? k : this.randChoice([6, 8, 10, 12, 15, 18, 20]);
-let fav = 0;
-for (let i = 1; i <= 6; i++) for (let j = 1; j <= 6; j++) if ((op === 'sum' ? i + j : i * j) >= kk) fav++;
+const OPS = { sum: ['la somme', 'e', 'des sommes', (i, j) => i + j], prod: ['le produit', '', 'des produits', (i, j) => i * j], diff: ['l\'écart', '', 'des écarts', (i, j) => Math.abs(i - j)] };
+const [op, cmp, kk] = this.randChoice([
+() => ['sum', 'ge', this.randInt(5, 11)], () => ['sum', 'le', this.randInt(3, 9)], () => ['prod', 'ge', this.randChoice([6, 8, 10, 12, 15, 18, 20])], () => ['prod', 'le', this.randChoice([4, 5, 6, 8, 9, 10, 12, 15])],
+() => ['diff', 'ge', this.randInt(1, 4)], () => ['diff', 'le', this.randInt(1, 4)], () => ['sum', 'mul', this.randChoice([4, 5])], () => ['prod', 'mul', this.randChoice([2, 3, 4, 5, 6])], () => ['diff', 'eq', this.randInt(1, 4)]
+])();
+const [le, e, des, f] = OPS[op], test = { ge: (x) => x >= kk, le: (x) => x <= kk, mul: (x) => x % kk === 0, eq: (x) => x === kk }[cmp];
+const dit = { ge: `supérieur${e} ou égal${e} à ${kk}`, le: `inférieur${e} ou égal${e} à ${kk}`, mul: `un multiple de ${kk}`, eq: `égal${e} à ${kk}` }[cmp];
+let fav = 0, bord = 0, demi = 0; const L = [];
+for (let i = 1; i <= 6; i++) { let l = 0; for (let j = 1; j <= 6; j++) { const x = f(i, j); if (test(x)) { fav++; l++; if (i <= j) demi++; } if (x === kk) bord++; } L.push(l); }
+const X = (n, d) => this.fracAnswer(n, d), RECOMPTE = 'Une erreur s\'est peut-être glissée dans le comptage. Remplis tout le tableau, puis recompte les cases gagnantes ligne par ligne.';
 return {
 title: 'Défi : probabilité de gagner à un jeu de dés',
-statement: `Un jeu consiste à lancer deux dés équilibrés à 6 faces. On gagne si le ${op === 'sum' ? 'la somme' : 'produit'} des deux faces est supérieur${op === 'sum' ? 'e' : ''} ou égal${op === 'sum' ? 'e' : ''} à ${kk}.\n**Quelle est la probabilité de gagner ?** (fraction irréductible)`.replace('le la somme', 'la somme'),
-answer: this.fracAnswer(fav, 36),
+statement: `Un jeu consiste à lancer deux dés équilibrés à 6 faces. On gagne si ${le} des deux nombres obtenus est ${dit}.${op === 'diff' ? ' *(L\'écart est la différence entre le plus grand et le plus petit ; il vaut 0 si les deux nombres sont égaux.)*' : ''}\n**Quelle est la probabilité de gagner ?** (fraction irréductible)`,
+answer: X(fav, 36),
 placeholder: 'Ex : 5/12',
-hint1: `Dresse le tableau à double entrée des ${op === 'sum' ? 'sommes' : 'produits'} des deux dés, puis compte les cases qui valent au moins ${kk}.`,
+hint1: `Dresse le tableau à double entrée ${des} des deux dés, puis compte les cases gagnantes.`,
 hint2: "Rappel : avec deux dés, il y a $6 \\times 6$ issues équiprobables ; $P = \\dfrac{\\text{issues favorables}}{\\text{issues possibles}}$.",
-solution: `Dans le tableau des ${op === 'sum' ? 'sommes' : 'produits'}, ${fav} cases sur 36 valent au moins ${kk}.\n$$P(\\text{gagner}) = \\dfrac{${fav}}{36}${this.gcd(fav, 36) > 1 ? ` = ${this._h3a_fr(fav, 36)}` : ''}$$\n**Conclusion** : $P = ${this._h3a_fr(fav, 36)}$${fav * 2 === 36 ? ' : le jeu est équitable (une chance sur deux).' : fav * 2 > 36 ? ' : on a plus de chances de gagner que de perdre.' : ' : on a moins de chances de gagner que de perdre.'}`,
-_v: { k: '3Org4.game', op, kk }
+solution: `On dresse le tableau ${des} : 6 lignes et 6 colonnes, soit 36 cases équiprobables. On compte les cases gagnantes ligne par ligne, quand le premier dé donne 1, 2, 3, 4, 5, puis 6 : $${L.join(' + ')} = ${fav}$.\n$$P(\\text{gagner}) = \\dfrac{${fav}}{36}${this.gcd(fav, 36) > 1 ? ` = ${this._h3a_fr(fav, 36)}` : ''}$$\n**Conclusion** : $P = ${this._h3a_fr(fav, 36)}$${fav * 2 === 36 ? ' : on a une chance sur deux de gagner.' : fav * 2 > 36 ? ' : on a plus de chances de gagner que de perdre.' : ' : on a moins de chances de gagner que de perdre.'}`,
+fautes: this._h3b_fautes(X(fav, 36), [
+...(cmp === 'ge' || cmp === 'le' ? [[X(fav - bord, 36), `« Ou égal » : on gagne aussi avec exactement $${kk}$. Recompte les cases favorables.`]] : []),
+[X(36 - fav, 36), 'C\'est la probabilité de perdre. Relis la condition pour gagner.'], [X(demi, 36), 'Tu as peut-être compté une seule fois « $1$ et $2$ » et « $2$ et $1$ ». Chaque dé a sa place : ce sont deux cases différentes.'], [X(demi, 21), 'Tu as peut-être compté une seule fois « $1$ et $2$ » et « $2$ et $1$ ». Chaque dé a sa place : ce sont deux cases différentes.'],
+[X(fav, 12), 'Tu as peut-être ajouté le nombre de lignes et le nombre de colonnes. Pour compter toutes les cases du tableau, il faut les multiplier.'], [X(fav + 1, 36), RECOMPTE], [X(fav - 1, 36), RECOMPTE]]),
+_v: { k: '3Org4.game', op, cmp, kk }
 };
 },
 _h3a_origOrg2(tier = 1, mastery = 0) {
@@ -2183,14 +2235,11 @@ solution: `${count > 1 ? `Les faces de $${target + 1}$ à $6$ conviennent, mais 
 };
 }
 } else if (subType === 'die_condition') {
-const autre = this.randInt(1, 6);
-const [condText, issuesList] = this.randChoice([
-['un nombre pair', '2, 4, 6'], ['un nombre impair', '1, 3, 5'], ['un nombre premier', '2, 3, 5'],
-['un multiple de 3', '3, 6'], ['un diviseur de 5', '1, 5'],
-['un multiple de 4', '4'], ['un multiple de 5', '5'],
-['un diviseur de 6', '1, 2, 3, 6'], ["un nombre qui n'est pas un multiple de 3", '1, 2, 4, 5'],
-["un nombre qui n'est pas un multiple de 5", '1, 2, 3, 4, 6'], [`un nombre différent de ${autre}`, [1, 2, 3, 4, 5, 6].filter(i => i !== autre).join(', ')]
-]);
+const D6 = [1, 2, 3, 4, 5, 6], EV = [['un nombre pair', (x) => x % 2 === 0], ['un nombre impair', (x) => x % 2 === 1], ['un nombre premier', (x) => [2, 3, 5].includes(x)]];
+for (const k of [3, 4, 5]) EV.push([`un multiple de ${k}`, (x) => x % k === 0], [`un nombre qui n'est pas un multiple de ${k}`, (x) => x % k !== 0]);
+for (const k of [2, 3, 4, 5, 6]) EV.push([`un diviseur de ${k}`, (x) => k % x === 0], [`un nombre qui n'est pas un diviseur de ${k}`, (x) => k % x !== 0]);
+for (const k of D6) EV.push([`un nombre différent de ${k}`, (x) => x !== k], [`un ${k}`, (x) => x === k], [`un nombre supérieur ou égal à ${k}`, (x) => x >= k], [`un nombre inférieur ou égal à ${k}`, (x) => x <= k], [`un nombre strictement supérieur à ${k}`, (x) => x > k], [`un nombre strictement inférieur à ${k}`, (x) => x < k]);
+const voulu = this.randInt(1, 5), [condText, convient] = this.randChoice(EV.filter((ev) => D6.filter(ev[1]).length === voulu)), issuesList = D6.filter(convient).join(', ');
 const count = issuesList.split(', ').length;
 const [sN, sD] = this.simplifyFraction(count, 6);
 return {
@@ -2349,6 +2398,31 @@ solution: `On numérote les $${tot}$ boules et on imagine le tableau à double e
 }
 }
 },
+_h5_spec5D1({ st, m }) {
+return [
+[/Lecture d'un effectif maximal/, () => { const n = [...st.matchAll(/ : \$(\d+)\$/g)].map(x => `$${x[1]}$`); return n.length >= 2 ? `Compare un à un les effectifs de la liste : ${n.join(', ')}, et retiens le plus grand.` : null; }],
+[/Retrouver un effectif manquant/, () => { const n = [...st.matchAll(/\$(\d+)\$/g)].map(x => x[1]); return n.length >= 3 ? `Additionne d'abord les effectifs connus : $${n.slice(1).join(' + ')}$, puis compare à l'effectif total.` : null; }],
+[/Fréquence sous forme de fraction/, () => { const n = [...st.matchAll(/\$(\d+)\$/g)].map(x => +x[1]); return n.length >= 2 ? `Repère les deux nombres utiles : l'effectif du groupe, $${Math.min(n[0], n[1])}$, et l'effectif total, $${Math.max(n[0], n[1])}$. Lequel va au numérateur ?` : null; }],
+[/Lire un diagramme en barres/, () => { const c = m(/catégorie « ([^»]+?) »/)[1]; return c ? `Ici, repère la barre « ${c} » et suis son sommet horizontalement jusqu'à l'axe des effectifs ; regarde d'abord de combien on avance à chaque graduation.` : null; }],
+[/Repérer un maximum sur un graphique/, () => /\*\*(En quelle|Quel jour|Quel mois|À quel|Quelle heure)/.test(st) ? "Ici, repère le point le plus haut, puis descends verticalement jusqu'à l'axe horizontal : c'est cette graduation qu'il faut donner, pas la hauteur du point." : null],
+[/Choisir une représentation/, () => { const d = m(/pour \*\*([^*]+)\*\*/)[1]; return d ? `Ici, le but est de ${d}. Ces catégories forment-elles ensemble un total ? Une date ou une durée est-elle en jeu ?` : null; }],
+[/Tableur : choisir la bonne formule/, () => { const c = m(/saisir en ([A-Z]\d+) \?/)[1]; return c ? `Ici, la formule va dans la cellule ${c} : repère les cellules qui contiennent les valeurs (pas les titres), vérifie que ${c} n'est pas dans la plage, puis regarde si la formule fait bien le calcul demandé.` : null; }]
+];
+},
+_h5_spec5D2({ st, m }) {
+return [
+[/nombre premier/, () => `Écris la liste des numéros, puis barre $1$ (qui n'est pas premier) et tout nombre qui a un diviseur autre que $1$ et lui-même.`],
+[/Probabilité en pourcentage (sur|dans)/, () => { const n = m(/soit \$?(\d+)\$? (?:jetons|boules)/)[1]; return n ? `Écris d'abord la probabilité sous forme de fraction de dénominateur $${n}$, puis cherche une fraction égale de dénominateur $100$.` : null; }],
+[/Dé à \d+ faces/, () => { const n = m(/à \$?(\d+)\$? faces/)[1]; return n ? `Parmi les $${n}$ faces, écris la liste de celles qui conviennent, puis compte-les.` : null; }],
+[/Compter les issues/, () => {
+if (/un dé /.test(st)) return "Ici, écris la liste des numéros que le dé peut afficher, du plus petit au plus grand, puis compte-les.";
+if (/roue/.test(st)) return "Ici, chaque secteur de la roue donne une issue : deux secteurs différents sont deux issues différentes, même s'ils se ressemblent.";
+if (/carton/.test(st)) return "Ici, chaque carton est une issue, même si deux cartons portent la même lettre : compte les cartons lettre par lettre, sans oublier les répétitions.";
+return null;
+}],
+[/Comparer deux probabilités/, () => { const k = m(/contient \$(\d+)\$ boules dont \$(\d+)\$[^$]*\$(\d+)\$ boules dont \$(\d+)\$/); return k[4] ? `Ici, écris la probabilité dans chaque sac sous forme de fraction : $\\dfrac{${k[2]}}{${k[1]}}$ pour le sac A et $\\dfrac{${k[4]}}{${k[3]}}$ pour le sac B. Il te reste à les comparer.` : null; }]
+];
+},
 _h5_pval(s) {
 const [a, b] = String(s).split('/').map(Number);
 return a / (b || 1);
@@ -2463,19 +2537,19 @@ hint1: `Calcule le quotient décimal : $${item.eff} \\div ${item.total}$.`,
 solution: `$$\\text{Fréquence} = \\frac{${item.eff}}{${item.total}} = ${item.eff} \\div ${item.total} = ${item.dec.replace(',', '{,}')}$$`
 };
 } else {
-const total = this.randChoice([30, 40, 50]);
-const dec0 = this.randChoice([0.2, 0.3, 0.4, 0.5]), dec = this._h5_n(dec0);
-const count = Math.round(total * dec0);
-return {
-chapterId: '5D1',
-tier: 2,
-title: "Retrouver un effectif à partir d'une fréquence",
-statement: `Dans une classe de $${total}$ élèves, la fréquence des demi-pensionnaires est de $${dec}$.\n**Combien d'élèves sont demi-pensionnaires ?**`,
-type: "exact",
-answer: String(count),
-hint1: `Multiplie l'effectif total par la fréquence : $${total} \\times ${dec}$.`,
-solution: `$$\\text{Effectif} = ${total} \\times ${dec} = ${count}\\text{ élèves}$$`
-};
+const N = (x) => this._h5_n(x), fin = (title, v, statement, hint1, hint2, solution, F) => ({ chapterId: '5D1', tier: t, title, type: 'exact', statement, answer: this._h5_a(v), hint1, hint2, solution, fautes: F.filter(([x], i) => Number.isInteger(Math.round(x * 1e6) / 1e2) && Math.abs(x - v) > 1e-9 && F.findIndex(([y]) => Math.abs(y - x) < 1e-9) === i).map(([x, m]) => ({ a: this._h5_a(x), m })), _v: { k: '5D1.lu', f: 1 } });
+const [L, G, gens, tout] = this.randChoice([
+[[20, 25, 30], ['demi-pensionnaires', 'élèves qui viennent à pied', 'élèves qui ont un animal'], 'une classe de $§$ élèves', 'élèves'],
+[[40, 60, 80, 120], ['adhérents de moins de $15$ ans', 'nouveaux adhérents'], 'un club de $§$ adhérents', 'adhérents'],
+[[200, 300, 400, 500], ['personnes qui trient leurs déchets', 'personnes qui lisent tous les jours', 'personnes qui font du vélo'], 'un sondage auprès de $§$ personnes', 'personnes'],
+[[60, 80, 120, 160, 200], ['voitures électriques', 'voitures grises'], 'un parking où sont garées $§$ voitures', 'voitures']
+]), nom = this.randChoice(G);
+const autres = this.randInt(0, 2) === 0; let n, q1; do { n = this.randChoice(L); q1 = this.randChoice(/électriques|nouveaux/.test(nom) ? [0.05, 0.1, 0.15, 0.2, 0.25] : [0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.55, 0.6, 0.65, 0.7, 0.75]); } while (Math.abs(n * q1 - Math.round(n * q1)) > 1e-9 || n === 100 || (autres && Math.abs(n * (1 - q1) - 100 * q1) < 1e-9));
+const e = Math.round(n * q1), v = autres ? n - e : e;
+return fin("Retrouver un effectif à partir d'une fréquence", v, `Dans ${gens.replace('§', n)}, la fréquence des ${nom} est $${N(q1)}$.\n**Quel est ${autres ? `le nombre des autres ${tout}` : `l'effectif des ${nom}`} ?**`,
+`Une fréquence est une partie du total. ${autres ? 'Trouve d\'abord l\'effectif du groupe dont on donne la fréquence.' : 'Quelle opération permet de prendre une partie d\'un nombre ?'}`, autres ? `L'effectif de ce groupe est $${n} \\times ${N(q1)}$. Compare-le ensuite au total.` : `Une fréquence de $${N(q1)}$, c'est $${N(100 * q1)}$ sur $100$. Combien cela fait-il sur $${n}$ ?`,
+`L'effectif des ${nom} est $${n} \\times ${N(q1)} = ${e}$.${autres ? `\nLes autres sont $${n} - ${e} = ${v}$.` : ''}`,
+[[n - v, autres ? 'C\'est l\'effectif du groupe dont on donne la fréquence. On demande tous les autres.' : 'C\'est l\'effectif de tous les autres. Relis la question.'], [Math.round(n / q1 * 100) / 100, 'Tu as divisé par la fréquence, et le résultat dépasse l\'effectif total. Prendre une partie d\'un nombre, c\'est multiplier.'], [100 * q1, 'C\'est la fréquence en pourcentage. On demande un effectif.'], [n * q1 / 10, 'La virgule est mal placée : refais la multiplication.'], [n * q1 * 10, 'La virgule est mal placée : refais la multiplication.']]);
 }
 } else if (t === 3) {
 const subType = this.randChoice(['pct_table', 'missing_pct']);
@@ -2636,18 +2710,27 @@ hint1: `Quelle fraction des boules est rouge ? Il y a $${n}$ boules en tout.`,
 solution: `On multiplie le numérateur et le dénominateur par $${100 / n}$ :\n$$P(\\text{rouge}) = \\frac{${r}}{${n}} = \\frac{${pct}}{100} = ${pct}\\,\\%$$`
 };
 } else if (vtype === 'pct_urn_20') {
-const b = this.randInt(3, 15);
-const j = 20 - b;
-const pct = b * 5;
+const N = (x) => this._h5_n(x), fin = (title, v, statement, hint1, hint2, solution, F) => ({ chapterId: '5D2', tier: t, title, type: 'exact', statement, answer: this._h5_a(v), hint1, hint2, solution, fautes: F.filter(([x], i) => Number.isInteger(Math.round(x * 1e6) / 1e2) && Math.abs(x - v) > 1e-9 && F.findIndex(([y]) => Math.abs(y - x) < 1e-9) === i).map(([x, m]) => ({ a: this._h5_a(x), m })), _v: { k: '5D2.vingt', f: 1 } });
+const [un, noms, C] = this.randChoice([['une boule', 'boules', ['rouge', 'verte', 'jaune']], ['un jeton', 'jetons', ['bleu', 'jaune', 'vert']], ['une perle', 'perles', ['noire', 'blanche', 'dorée']], ['un ticket', 'tickets', ['rose', 'jaune', 'orange']]]), trois = Math.random() < 0.6;
+const a = this.randInt(2, trois ? 11 : 17, [10]), b = trois ? this.randInt(1, 18 - a, [a, 20 - 2 * a, (20 - a) / 2]) : 20 - a, c = 20 - a - b, E = trois ? [a, b, c] : [a, b], i = this.randInt(0, E.length - 1), non = Math.random() < 0.35, k = non ? 20 - E[i] : E[i], v = 5 * k;
+const S = (x, j) => `$${x}$ ${x > 1 ? noms : noms.slice(0, -1)} ${C[j]}${x > 1 && !/s$/.test(C[j]) ? 's' : ''}`.replace('oranges', 'orange'), l = E.map(S);
+return fin('Probabilité en pourcentage sur 20 boules (5ème)', v, `Un sac contient ${l.slice(0, -1).join(', ')} et ${l[l.length - 1]} (soit $20$ ${noms} au total). On tire ${un} au hasard.\n**Quelle est la probabilité, en pourcentage, de tirer ${un} ${non ? `qui n'est pas ${C[i]}` : C[i]} ?** *(Indiquer uniquement le nombre)*`,
+`Compte ${/^une/.test(un) ? 'toutes celles' : 'tous ceux'} qui conviennent, puis compare au total.`, 'Écris la probabilité sous forme de fraction de dénominateur $20$, puis cherche une fraction égale de dénominateur $100$.',
+`${non ? `Il y a $20 - ${E[i]} = ${k}$ ${noms} qui conviennent.\n` : ''}La probabilité est $\\dfrac{${k}}{20}$. On multiplie le numérateur et le dénominateur par $5$ :\n$$\\dfrac{${k}}{20} = \\dfrac{${v}}{100} = ${v}\\,\\%$$`,
+[[100 - v, non ? 'Tu as calculé la probabilité de la couleur citée. L\'énoncé dit « qui n\'est pas ».' : 'C\'est le pourcentage de tout ce qui n\'a pas la couleur demandée. Relis la question.'], [k, 'C\'est le nombre d\'objets qui conviennent sur $20$. Combien y en aurait-il sur $100$ ?'], ...(trois ? E.map((x) => [5 * x, 'C\'est le pourcentage d\'une seule couleur. Relis ce que l\'on demande.']) : []), [10 * k, 'Le nombre d\'objets a été multiplié par un trop grand nombre. Par combien passe-t-on de $20$ à $100$ ?'], [k / 20, 'C\'est bien la probabilité, mais on la demande en pourcentage : écris-la sur $100$.']]);
+} else if (vtype === 'fraction_spinner' && Math.random() < 0.8) {
+const coul = Math.random() < 0.75, r = this.randInt(1, coul ? 6 : 7), b = coul ? this.randInt(1, 7 - r) : 8 - r, v = 8 - r - b;
+const [f, nom, noms] = coul ? this.randChoice([[r, 'rouge', 'rouges'], [b, 'bleu', 'bleus'], [v, 'vert', 'verts']]) : [b, 'perdant', 'perdants'];
+const S = (n, s, p) => `$${n}$ ${n > 1 ? p : s}`, [sN, sD] = this.simplifyFraction(f, 8);
 return {
 chapterId: '5D2',
 tier: 2,
-title: "Probabilité en pourcentage sur 20 boules (5ème)",
-statement: `Un sac contient $${b}$ jetons bleus et $${j}$ jetons jaunes (soit $20$ jetons au total).\n**Quelle est la probabilité en pourcentage de tirer un jeton bleu ?** *(Indiquer uniquement le nombre)*`,
+title: "Roue de loterie à 8 secteurs (5ème)",
+statement: `Une roue de loterie est partagée en $8$ secteurs identiques : ${coul ? `${S(r, 'rouge', 'rouges')}, ${S(b, 'bleu', 'bleus')} et ${S(v, 'vert', 'verts')}` : `${S(r, 'secteur gagnant', 'secteurs gagnants')}, et tous les autres sont perdants`}. On la fait tourner au hasard.\n**Quelle est la probabilité de tomber sur un secteur ${nom} ?**\n*(Donner le résultat sous forme d'une fraction)*`,
 type: "exact",
-answer: String(pct),
-hint1: "Quelle fraction des jetons est bleue ? Compte d'abord tous les jetons.",
-solution: `$$P(\\text{Bleu}) = \\frac{${b}}{20} = \\frac{${b} \\times 5}{100} = \\frac{${pct}}{100} = ${pct}\\%$$`
+answer: `${sN}/${sD}`,
+hint1: "Tous les secteurs ont la même taille. Compte ceux qui conviennent, puis compte tous les secteurs de la roue.",
+solution: `${coul ? '' : `Il y a $8 - ${r} = ${b}$ ${b > 1 ? 'secteurs perdants' : 'secteur perdant'}.\n`}Les $8$ secteurs sont identiques, et $${f}$ ${f > 1 ? `sont ${noms}` : `est ${nom}`} :\n$$P = \\frac{${f}}{8}${sD !== 8 ? ` = \\frac{${sN}}{${sD}}` : ''}$$`
 };
 } else if (vtype === 'fraction_spinner') {
 const totalSect = 8;
@@ -2666,26 +2749,27 @@ solution: `Les $8$ secteurs sont identiques, et $${win}$ ${win > 1 ? 'sont gagna
 };
 } else {
 const P5 = [2, 3, 5];
-const [ev, oui] = this.randChoice([["un nombre premier", x => P5.includes(x)], ["un nombre qui n'est pas premier", x => !P5.includes(x)], ["un nombre premier impair", x => x === 3 || x === 5]]);
-const bis = this.randChoice(ev === "un nombre premier" ? [0, 0, 1, 2, 3, 4, 5] : [0, 2, 3, 4, 5]), jetons = [1, 2, 3, 4, 5].concat(bis || []);
+const [ev, oui] = this.randChoice([["un nombre premier", x => P5.includes(x)], ["un nombre qui n'est pas premier", x => !P5.includes(x)], ["un nombre premier impair", x => x === 3 || x === 5], ["un nombre impair qui n'est pas premier", x => x === 1]]);
+const plus = Array.from({ length: this.randChoice([1, 2, 2]) }, () => this.randInt(1, 5)).sort((x, y) => x - y), jetons = [1, 2, 3, 4, 5].concat(plus), [p, q] = plus;
 const favorables = jetons.filter(oui).sort((x, y) => x - y), nbF = favorables.length, [sN, sD] = this.simplifyFraction(nbF, jetons.length);
 return {
 chapterId: '5D2',
 tier: 2,
 title: "Tirage d'un nombre premier de 1 à 5 (5ème)",
-statement: `Une urne contient 5 jetons numérotés de 1 à 5.${bis ? ` On y ajoute un second jeton numéro $${bis}$.` : ''} On tire un jeton au hasard.\n**Quelle est la probabilité de tirer un jeton portant ${ev} ?**\n*(Donner une fraction)*\n\n*Rappel : un nombre premier a exactement deux diviseurs, 1 et lui-même.*`,
+statement: `Une urne contient 5 jetons numérotés de 1 à 5. On y ajoute ${!q ? `un second jeton numéro $${p}$` : p === q ? `deux autres jetons numéro $${p}$` : `un second jeton numéro $${p}$ et un second jeton numéro $${q}$`}. On tire un jeton au hasard.\n**Quelle est la probabilité de tirer un jeton portant ${ev} ?**\n*(Donner une fraction)*\n\n*Rappel : un nombre premier a exactement deux diviseurs, 1 et lui-même.*`,
 type: "exact",
 answer: `${sN}/${sD}`,
-placeholder: "Ex: 4/7",
+placeholder: "Ex: 4/9",
 hint1: "Pour chaque numéro de 1 à 5, cherche tous ses diviseurs. Lesquels en ont exactement deux ?",
-hint2: `Le nombre 1 n'a qu'un seul diviseur : il n'est pas premier. Compte les jetons qui conviennent${bis ? ', sans oublier le jeton ajouté' : ''}, puis divise par le nombre total de jetons.`,
-solution: `Parmi les numéros de 1 à 5, les nombres premiers sont 2, 3 et 5 (1 n'a qu'un seul diviseur).\nLes jetons qui conviennent sont : ${favorables.join(', ')}, soit $${nbF}$ ${nbF > 1 ? 'jetons' : 'jeton'} sur $${jetons.length}$.\n$$P = \\frac{${nbF}}{${jetons.length}}${sD !== jetons.length ? ` = \\frac{${sN}}{${sD}}` : ''}$$`
+hint2: `Le nombre 1 n'a qu'un seul diviseur : il n'est pas premier. Compte les jetons qui conviennent, sans oublier ${q ? 'les jetons ajoutés' : 'le jeton ajouté'}, puis divise par le nombre total de jetons.`,
+solution: `Parmi les numéros de 1 à 5, les nombres premiers sont 2, 3 et 5 (1 n'a qu'un seul diviseur).\n${nbF > 1 ? `Les jetons qui conviennent portent les numéros : ${favorables.join(', ')}, soit $${nbF}$ jetons` : `Un seul jeton convient, celui qui porte le numéro ${favorables[0]}, soit $1$ jeton`} sur $${jetons.length}$.\n$$P = \\frac{${nbF}}{${jetons.length}}${sD !== jetons.length ? ` = \\frac{${sN}}{${sD}}` : ''}$$`,
+_v: { k: '5D2.prem' }
 };
 }
 } else {
-const vtype = this.randChoice(['faces_gt', 'faces_div']);
+const vtype = 'faces_gt';
 if (vtype === 'faces_gt') {
-const facesCount = this.randChoice([8, 10, 12]);
+const facesCount = this.randChoice([8, 10, 12, 20]);
 const seuil = this.randInt(2, facesCount - 3);
 const avecOu = Math.random() < 0.5, imp = (seuil % 2 === 1) !== avecOu, par = imp ? 'impair' : 'pair', lien = avecOu ? 'ou' : 'et';
 const oui = Array.from({ length: facesCount }, (_, i) => i + 1).filter(x => { const a = x % 2 === (imp ? 1 : 0), b = x > seuil; return avecOu ? a || b : a && b; }), nbIssues = oui.length;
@@ -3147,7 +3231,7 @@ _v: { k: '5D1.mg', n1, n2, m1, m2 }
 _h5_cfg5D2() {
 const EQ = "**Équiprobabilité** : lorsque toutes les issues ont la même chance de se produire, $P(\\text{événement}) = \\dfrac{\\text{nombre d'issues favorables}}{\\text{nombre d'issues possibles}}$.";
 return {
-old: [0, 2, 0, 1],
+old: [0, 2, 0, 0],
 h1: [
 [/dé à/, "Compte le nombre de faces du dé, puis le nombre de faces qui conviennent."],
 [/carte rouge/, "Combien de cartes rouges compte un jeu de 32 cartes ?"],
@@ -3165,8 +3249,8 @@ h2def: [EQ, EQ, EQ, EQ],
 f: {
 1: ['echelle', 'nb_issues', 'urne_simple', 'de_n', 'de_n', 'cartes', 'certain_impossible'],
 2: ['mot_lettres', 'urne_couleurs', 'issues_favorables'],
-3: ['comparer_urnes', 'roue_restant', 'tombola_perdants', 'pari_compare', 'intervalle_entiers'],
-4: ['urne_ajout', 'proba_inverse', 'deux_conditions']
+3: ['de_deux_conditions', 'comparer_urnes', 'roue_restant', 'tombola_perdants', 'pari_compare', 'intervalle_entiers'],
+4: ['urne_ajout', 'proba_inverse', 'deux_conditions', 'de_defi', 'dode_defi']
 }
 };
 },
@@ -3208,41 +3292,84 @@ _v: { k: '5D2.ech2', fav, tot }
 }, CAT[k], dist.slice(0, 3));
 }
 if (fam === 'certain_impossible') {
-const certain = Math.random() < 0.5, mot = certain ? 'certain' : 'impossible', n = this.randChoice([6, 8, 10, 12, 20]);
-const ev = Math.random() < 0.3 ? null : this.randChoice(certain
-? [`obtenir un nombre inférieur ou égal à $${n}$`, 'obtenir un nombre entier', 'obtenir un nombre strictement positif']
-: [`obtenir $${n + R(1, 5)}$`, 'obtenir $0$', `obtenir un nombre strictement supérieur à $${n}$`]);
-return this._h5_q({
-title: ev ? 'Événement certain ou impossible' : `Événement ${mot}`,
-statement: ev ? `On lance un dé équilibré à $${n}$ faces numérotées de 1 à $${n}$.\n**Quelle est la probabilité d'${ev} ?**` : `**Quelle est la probabilité d'un événement ${mot} ?**`,
-answer: certain ? '1' : '0',
-hint1: ev ? 'Écris la liste des faces qui conviennent : toutes, quelques-unes ou aucune ?' : `Un événement ${mot} ${certain ? 'se réalise à chaque fois' : 'ne se réalise jamais'} : quelle est sa place sur l'échelle des probabilités ?`,
-hint2: "L'**échelle des probabilités** va de $0$ à $1$ : plus un événement a de chances de se réaliser, plus sa probabilité est proche de $1$.",
-solution: ev
-? `**Étape 1** : le dé est équilibré : on suppose que les $${n}$ faces ont la même chance d'apparaître.\n**Étape 2** : ${certain ? `toutes les faces conviennent : $${n}$ issues favorables sur $${n}$` : `aucune face ne convient : $0$ issue favorable sur $${n}$`}.\n**Conclusion** : $P = ${certain ? F(n, n) : F(0, n)} = ${certain ? 1 : 0}$ : l'événement est ${mot}.`
-: `Un événement ${mot} ${certain ? 'se réalise à chaque fois' : 'ne se réalise jamais'}.\n**Conclusion** : sa probabilité est égale à $${certain ? 1 : 0}$.`,
-_v: { k: '5D2.cert', n, mot, ev }
-});
+const f = this.randChoice([0, 0, 0, 1, 1, 2, 2]), certain = f === 1, mot = certain ? 'certain' : 'impossible', ECH = "L'**échelle des probabilités** va de $0$ (impossible) à $1$ (certain) : plus un événement a de chances de se réaliser, plus sa probabilité est proche de $1$.";
+const fin = (o, rep, L) => this._h5_q(Object.assign(o, { answer: rep, fautes: L.filter(([x], i) => x !== rep && L.findIndex(([y]) => y === x) === i).map(([a, m]) => ({ a, m })), _v: { k: '5D2.cert', f: 1 } }));
+const c = this.randChoice([0, 0, 1, 1, 2, 2]), n = this.randChoice([6, 8, 10, 12, 20]), a = c ? R(11, 40) : 1, b = a + n - 1, objet = c ? 'tickets' : 'faces';
+const lieu = c ? `Une boîte contient $${n}$ tickets identiques, numérotés de $${a}$ à $${b}$. On tire un ticket au hasard et on lit son numéro.` : `On lance un dé équilibré à $${n}$ faces numérotées de $1$ à $${n}$.`;
+const r = R(2, 9), bl = this.randInt(2, 9, [r]), ve = this.randInt(2, 9, [r, bl]), S = (x, s) => `$${x}$ boules ${s}`;
+if (f === 0) {
+const k = this.randChoice([0, 1, 2, 2]), sac = c === 2, T = sac ? r + bl : n;
+const [ev, fav] = this.randChoice(sac
+? [[['de tirer une boule verte', 0], ['de tirer une boule qui n\'est ni rouge ni bleue', 0]], [['de tirer une boule rouge ou bleue', T], ['de tirer une boule qui n\'est pas verte', T]], [['de tirer une boule rouge', r], ['de tirer une boule qui n\'est pas rouge', bl]]][k]
+: [[[`d'obtenir $${b + R(1, 4)}$`, 0], [`d'obtenir un nombre strictement supérieur à $${b}$`, 0], [`d'obtenir un nombre strictement inférieur à $${a}$`, 0]],
+[[`d'obtenir un nombre inférieur ou égal à $${b}$`, n], [`d'obtenir un nombre strictement supérieur à $${a - 1}$`, n], [`d'obtenir un nombre supérieur ou égal à $${a}$`, n]],
+[[`d'obtenir un nombre strictement supérieur à $${b - 1}$`, 1], [`d'obtenir un nombre inférieur ou égal à $${a}$`, 1], [`d'obtenir un nombre strictement inférieur à $${b}$`, n - 1], [`d'obtenir un nombre strictement supérieur à $${a}$`, n - 1]]][k]);
+const Fr = (x) => this.fracAnswer(x, T), rep = k === 0 ? '0' : k === 1 ? '1' : Fr(fav);
+return fin({
+title: 'Événement certain ou impossible',
+statement: `${sac ? `Un sac contient ${S(r, 'rouges')} et ${S(bl, 'bleues')}, indiscernables au toucher. On tire une boule au hasard.` : lieu}\n**Quelle est la probabilité ${ev} ?** *(Donner un nombre entier ou une fraction.)*`,
+hint1: 'Écris la liste des issues qui conviennent : toutes, quelques-unes ou aucune ?', hint2: ECH,
+solution: `**Étape 1** : on suppose que les $${T}$ ${sac ? 'boules' : objet} ont ${c === 1 ? 'tous' : 'toutes'} la même chance de sortir.\n**Étape 2** : ${k === 0 ? 'aucune issue ne convient' : k === 1 ? 'toutes les issues conviennent' : `$${fav}$ ${fav > 1 ? 'issues conviennent' : 'issue convient'} sur $${T}$`}.\n**Conclusion** : ${k === 2 ? `$P = ${F(fav, T)}${this.gcd(fav, T) > 1 ? ` = ${FT(fav, T)}` : ''}$. L'événement n'est ni certain ni impossible` : `$P = ${rep}$. L'événement est ${k ? 'certain' : 'impossible'}`}.`
+}, rep, [
+['0', '$0$, c\'est pour un événement qui ne se réalise **jamais**. Est-ce le cas ici ?'], ['1', '$1$, c\'est pour un événement qui se réalise **toujours**. Est-ce le cas ici ?'],
+...(k === 2 ? [[Fr(T - fav), 'C\'est la probabilité de tout ce qui **ne convient pas**. Relis bien l\'événement demandé.']] : []),
+[Fr(1), 'C\'est la probabilité d\'une seule issue. Combien d\'issues conviennent ?'], [String(T), `C'est le nombre total ${sac ? 'de boules' : `de ${objet}`}. Une probabilité est toujours comprise entre $0$ et $1$.`],
+['1/2', '$\\dfrac{1}{2}$, c\'est une chance sur deux. Écris la liste des issues qui conviennent.']
+]);
+}
+if (c === 2) {
+if (bl + ve === r || r + bl === ve) return this._h5_gen5D2(t, fam);
+const non = !certain && Math.random() < 0.5, rep = certain ? bl + ve : r + bl;
+return fin({
+title: `Événement ${mot}`,
+statement: `Un sac contient ${S(r, 'rouges')}, ${S(bl, 'bleues')} et ${S(ve, 'vertes')}. On enlève des boules, puis on en tire une au hasard parmi celles qui restent. On veut que l'événement « ${certain ? 'tirer une boule rouge' : non ? 'tirer une boule qui n\'est pas verte' : 'tirer une boule rouge ou bleue'} » soit **${mot}**.\n**Combien de boules faut-il enlever, au minimum ?**`,
+hint1: certain ? 'Un événement certain se réalise à chaque fois. Quelles boules pourraient l\'empêcher de se réaliser ?' : 'Un événement impossible ne se réalise jamais. Quelles boules peuvent encore le réaliser ?',
+hint2: `Imagine le sac une fois les boules enlevées : il ne doit plus contenir que des boules ${certain ? 'qui réalisent' : 'qui ne réalisent pas'} l'événement.`,
+solution: `L'événement est ${mot} si ${certain ? 'toutes les boules du sac sont rouges' : 'le sac ne contient plus aucune boule rouge ni aucune boule bleue'}. Il faut donc enlever les $${certain ? bl : r}$ boules ${certain ? 'bleues' : 'rouges'} et les $${certain ? ve : bl}$ boules ${certain ? 'vertes' : 'bleues'}.\n**Conclusion** : $${certain ? `${bl} + ${ve}` : `${r} + ${bl}`} = ${rep}$ boules.`
+}, String(rep), [
+[String(certain ? r : ve), 'Ce sont des boules que l\'on peut garder dans le sac. Lesquelles gênent ?'],
+[String(r + bl + ve), 'Si l\'on enlève toutes les boules, on ne peut plus rien tirer. Lesquelles peut-on garder ?'],
+...(certain ? [bl, ve] : [r, bl]).map((x) => [String(x), `Tu as enlevé une seule couleur. Avec les boules qui restent, l'événement est-il vraiment ${mot} ?`])
+]);
+}
+const haut = !c || Math.random() < 0.5, large = Math.random() < 0.5, bout = haut ? b : a, pas = haut ? 1 : -1, k = large ? bout : bout + pas, court = k - pas;
+const dit = `${large === certain ? '' : 'strictement '}${haut === certain ? 'inférieur' : 'supérieur'}${large === certain ? ' ou égal' : ''}`;
+return fin({
+title: `Événement ${mot}`,
+statement: `${lieu}\nL'événement « obtenir un nombre ${dit} à $k$ » est **${mot}**.\n**Quel est le plus ${haut ? 'petit' : 'grand'} nombre entier $k$ possible ?**`,
+hint1: `${certain ? 'Tous les numéros doivent réaliser l\'événement' : 'Aucun numéro ne doit réaliser l\'événement'}. Quel est le numéro qui risque le plus de poser problème ?`,
+hint2: `Essaie plusieurs valeurs de $k$ proches du plus ${haut ? 'grand' : 'petit'} numéro. Pour chacune, regarde si ce numéro réalise l'événement.`,
+solution: `Les numéros vont de $${a}$ à $${b}$. ${certain ? `Tous doivent être ${large ? dit.replace('r ou égal', 'rs ou égaux') : `${dit}s`} à $k$, même $${bout}$` : `Aucun ne doit être ${dit} à $k$, pas même $${bout}$`}.\n• Avec $k = ${court}$, le numéro $${bout}$ ${certain ? 'ne convient pas' : 'convient'} : l'événement n'est pas ${mot}.\n• Avec $k = ${k}$, ${certain ? 'tous les numéros conviennent' : 'aucun numéro ne convient'} : l'événement est ${mot}.\n**Conclusion** : $k = ${k}$.`
+}, String(k), [
+[String(court), `Avec cette valeur, il y a un numéro qui ${certain ? 'ne réalise pas' : 'réalise encore'} l'événement. Lequel ? Relis « ${dit} ».`],
+[String(haut ? a : b), 'Avec cette valeur, regarde les autres numéros un par un. Que devient l\'événement ?'],
+[String(k + pas), `L'événement est bien ${mot}, mais on demande le plus ${haut ? 'petit' : 'grand'} nombre entier possible.`],
+...(n !== b ? [[String(n), 'C\'est le nombre de tickets. On demande un nombre à comparer aux numéros écrits dessus.']] : [])
+]);
 }
 if (fam === 'de_n') {
-const n = this.randChoice([4, 6, 8, 10, 12, 20]), ty = this.randChoice(['face', 'pair', 'multiple', 'sup_eg', 'sup', 'inf_eg']);
+const n = this.randChoice([4, 6, 8, 10, 12, 20]), ty = this.randChoice(['face', this.randChoice(['pair', 'impair']), 'multiple', 'sup_eg', 'sup', 'inf_eg', 'inf', 'diff', 'ou']);
 const FR = (a, b) => { const [p, q] = this.simplifyFraction(a, b); return q === 1 ? String(p) : `${p}/${q}`; };
 let txt, test, near = null, m = 0, s = 0;
 if (ty === 'face') { s = R(1, n); txt = `obtenir la face $${s}$`; test = x => x === s; }
 else if (ty === 'pair') { txt = 'obtenir un nombre pair'; test = x => x % 2 === 0; }
 else if (ty === 'multiple') { m = this.randChoice([3, 4, 5].filter(d => d < n)); txt = `obtenir un multiple de $${m}$`; test = x => x % m === 0; }
-else if (ty === 'sup_eg') { s = R(2, n - 1); txt = `obtenir un nombre supérieur ou égal à $${s}$`; test = x => x >= s; near = FR(n - s, n); }
-else if (ty === 'sup') { s = R(2, n - 2); txt = `obtenir un nombre strictement supérieur à $${s}$`; test = x => x > s; near = FR(n - s + 1, n); }
-else { s = R(2, n - 1); txt = `obtenir un nombre inférieur ou égal à $${s}$`; test = x => x <= s; near = FR(s - 1, n); }
+else if (ty === 'impair') { txt = 'obtenir un nombre impair'; test = x => x % 2 === 1; }
+else if (ty === 'diff') { s = R(1, n); txt = `obtenir un nombre différent de $${s}$`; test = x => x !== s; }
+else if (ty === 'ou') { s = R(1, n - 1); m = R(s + 1, n); txt = `obtenir $${s}$ ou $${m}$`; test = x => x === s || x === m; }
+else if (ty === 'inf') { s = R(2, n); txt = `obtenir un nombre strictement inférieur à $${s}$`; test = x => x < s; near = FR(s, n); }
+else if (ty === 'sup_eg') { s = R(2, n); txt = `obtenir un nombre supérieur ou égal à $${s}$`; test = x => x >= s; near = FR(n - s, n); }
+else if (ty === 'sup') { s = R(1, n - 1); txt = `obtenir un nombre strictement supérieur à $${s}$`; test = x => x > s; near = FR(n - s + 1, n); }
+else { s = R(1, n - 1); txt = `obtenir un nombre inférieur ou égal à $${s}$`; test = x => x <= s; near = FR(s - 1, n); }
 const L = []; for (let x = 1; x <= n; x++) if (test(x)) L.push(x);
 const fav = L.length, good = FR(fav, n);
-const dist = [fav < n ? FR(fav, n - fav) : null, near, FR(n - fav, n), fav > 1 ? FR(1, n) : FR(1, n - 1), FR(fav + 1, n)].filter(d => d && d !== good && this._h5_pval(d) > 0 && this._h5_pval(d) < 1);
+const dist = [fav < n ? FR(fav, n - fav) : null, near, FR(n - fav, n), fav > 1 ? FR(1, n) : FR(1, n - 1), FR(fav + 1, n), FR(fav - 1, n), FR(fav - 2, n), FR(1, n - 1)].filter(d => d && d !== good && this._h5_pval(d) > 0 && this._h5_pval(d) < 1);
 return this._h5_mcq({
 title: `Lancer d'un dé à ${n} faces`,
 statement: `On lance un dé équilibré à $${n}$ faces numérotées de 1 à $${n}$.\n**Quelle est la probabilité d'${txt} ?**`,
 hint1: 'Écris la liste des faces qui conviennent, puis compte-les ; le dénominateur est le nombre total de faces.',
 hint2: EQ,
-solution: `**Étape 1** : le dé est équilibré : on suppose que les $${n}$ faces ont la même chance d'apparaître.\n**Étape 2** : issues favorables : $${L.join(' ; ')}$, soit $${fav}$ issue${fav > 1 ? 's' : ''}${ty === 'sup_eg' || ty === 'inf_eg' ? ` (la valeur $${s}$ est comprise)` : ty === 'sup' ? ` (la valeur $${s}$ est exclue)` : ''}.\n**Étape 3** : $P = ${F(fav, n)}${this.gcd(fav, n) > 1 ? ` = ${FT(fav, n)}` : ''}$.`,
+solution: `**Étape 1** : le dé est équilibré : on suppose que les $${n}$ faces ont la même chance d'apparaître.\n**Étape 2** : issues favorables : $${L.join(' ; ')}$, soit $${fav}$ issue${fav > 1 ? 's' : ''}${ty === 'sup_eg' || ty === 'inf_eg' ? ` (la valeur $${s}$ est comprise)` : ty === 'sup' || ty === 'inf' ? ` (la valeur $${s}$ est exclue)` : ''}.\n**Étape 3** : $P = ${F(fav, n)}${this.gcd(fav, n) > 1 ? ` = ${FT(fav, n)}` : ''}$.`,
 _v: { k: '5D2.de', n, ty, s, m }
 }, good, dist);
 }
@@ -3269,16 +3396,17 @@ _v: { k: '5D2.carte', n, ev }
 }, good, dist);
 }
 if (fam === 'nb_issues') {
-const v = R(0, 2), n = v ? R(4, 20) : this.randChoice([4, 6, 8, 10, 12, 20]), w = 'MATHEMATIQUES|CHOCOLAT|BIBLIOTHEQUE|ORDINATEUR'.split('|')[R(0, 3)];
-const C = [[`On lance un dé équilibré à $${n}$ faces numérotées de 1 à $${n}$.`, n, `les entiers de 1 à $${n}$`], [`Une roue est partagée en $${n}$ secteurs identiques numérotés.`, n, `les $${n}$ secteurs`], [`On tire au hasard une lettre parmi les lettres (avec répétitions) du mot **${w}**, écrites chacune sur un carton.`, w.length, `les $${w.length}$ cartons`]][v];
+const v = this.randChoice([0, 1, 2, 2, 3, 3, 4]), a = R(5, 30), m = R(6, 25), b = a + m - 1, n = v ? R(4, 20) : this.randChoice([4, 6, 8, 10, 12, 20]), w = 'MATHEMATIQUES|CHOCOLAT|BIBLIOTHEQUE|ORDINATEUR|CARAVANE|TOBOGGAN|KANGOUROU|PASTEQUE|TROTTINETTE|ARAIGNEE|PAMPLEMOUSSE|MAMMOUTH|SAUTERELLE|CACAHUETE'.split('|')[R(0, 13)];
+const [quoi, nb, ce] = this.randChoice([['un jour de la semaine', 7, 'les sept jours, de lundi à dimanche'], ['un mois de l\'année', 12, 'les douze mois, de janvier à décembre'], ['une lettre de l\'alphabet', 26, 'les $26$ lettres, de A à Z'], ['un jour du mois de novembre', 30, 'les $30$ jours du mois'], ['un jour du mois de mars', 31, 'les $31$ jours du mois'], ['une voyelle de l\'alphabet', 6, 'A, E, I, O, U et Y'], ['un chiffre', 10, 'les chiffres de $0$ à $9$']]);
+const C = [[`On lance un dé équilibré à $${n}$ faces numérotées de 1 à $${n}$.`, n, `les entiers de 1 à $${n}$`], [`Une roue est partagée en $${n}$ secteurs identiques numérotés. On la fait tourner et on lit le numéro obtenu.`, n, `les $${n}$ secteurs`], [`On tire au hasard une lettre parmi les lettres (avec répétitions) du mot **${w}**, écrites chacune sur un carton.`, w.length, `les $${w.length}$ cartons`], [`Une boîte contient un ticket pour chaque nombre entier de $${a}$ à $${b}$. On tire un ticket au hasard.`, m, `les tickets de $${a}$ à $${b}$, le premier et le dernier compris. Leur nombre est $${b} - ${a} + 1 = ${m}$`], [`On choisit au hasard ${quoi}.`, nb, ce]][v];
 return this._h5_q({
 title: 'Compter les issues d\'une expérience',
 statement: `${C[0]}\n**Combien y a-t-il d'issues possibles ?**`,
 answer: String(C[1]),
-hint1: v === 2 ? 'Chaque carton est une issue : compte toutes les lettres du mot, même celles qui se répètent.' : 'Chaque résultat possible de l\'expérience est une issue : compte-les.',
+hint1: v === 2 ? 'Chaque carton est une issue : compte toutes les lettres du mot, même celles qui se répètent.' : v === 3 ? 'Chaque ticket est une issue. Combien y en aurait-il s\'ils étaient numérotés à partir de $1$ ? Lesquels manquent ici ?' : 'Chaque résultat possible de l\'expérience est une issue : compte-les.',
 hint2: "**Issue** : résultat possible d'une expérience aléatoire. Un **événement** est un ensemble d'issues.",
 solution: `Les issues possibles sont ${C[2]}.\n**Conclusion** : il y a $${C[1]}$ issues.`,
-_v: { k: '5D2.iss', v, n, w }
+_v: { k: '5D2.iss' }
 });
 }
 if (fam === 'urne_simple' || fam === 'urne_couleurs') {
@@ -3294,16 +3422,17 @@ _v: { k: '5D2.urne', r, b, v, not }
 });
 }
 if (fam === 'mot_lettres') {
-const w = this.randChoice(['MATHEMATIQUES', 'PROBABILITE', 'COLLEGE', 'GEOMETRIE', 'FRACTION', 'TRIANGLE', 'PARALLELE', 'CROCODILE', 'PARAPLUIE', 'AQUARIUM', 'ORDINATEUR', 'RECTANGLE', 'TROTTINETTE', 'BIBLIOTHEQUE', 'DINOSAURE', 'EQUATION', 'PAPILLON', 'GUITARE']);
-const voy = [...w].filter(c => 'AEIOUY'.includes(c)).length;
+const w = this.randChoice(['MATHEMATIQUES', 'PROBABILITE', 'COLLEGE', 'GEOMETRIE', 'FRACTION', 'TRIANGLE', 'PARALLELE', 'CROCODILE', 'PARAPLUIE', 'AQUARIUM', 'ORDINATEUR', 'RECTANGLE', 'TROTTINETTE', 'BIBLIOTHEQUE', 'DINOSAURE', 'EQUATION', 'PAPILLON', 'GUITARE', 'CARAVANE', 'ASTRONAUTE', 'MEDITERRANEE', 'KANGOUROU', 'TELESCOPE', 'BANANE', 'ANNIVERSAIRE', 'TOBOGGAN', 'LIBELLULE', 'POMME', 'CHOCOLAT', 'ACCORDEON']);
+const nbL = (l) => [...w].filter((c) => c === l).length, X = [...new Set(w)].filter((l) => nbL(l) > 1), g = X.length ? this.randChoice([0, 0, 1, 2, 2]) : R(0, 1), lettre = g === 2 ? this.randChoice(X) : '', dit = ['une voyelle', 'une consonne', `la lettre ${lettre}`][g];
+const L = [...w].filter((c) => (g === 2 ? c === lettre : 'AEIOUY'.includes(c) === (g === 0))), k = L.length;
 return this._h5_q({
 title: 'Probabilité : lettres d\'un mot',
-statement: `Chaque lettre du mot **${w}** est écrite sur un carton. On tire un carton au hasard.\n**Quelle est la probabilité d'obtenir une voyelle ?** (fraction, sous la forme $a/b$)`,
-answer: this.fracAnswer(voy, w.length),
-hint1: 'Compte le nombre total de cartons (toutes les lettres, même répétées), puis le nombre de voyelles (A, E, I, O, U, Y).',
+statement: `Chaque lettre du mot **${w}** est écrite sur un carton. On tire un carton au hasard.\n**Quelle est la probabilité d'obtenir ${dit} ?** (fraction, sous la forme $a/b$)`,
+answer: this.fracAnswer(k, w.length),
+hint1: `Compte le nombre total de cartons (toutes les lettres, même répétées), puis ${g === 2 ? `le nombre de cartons qui portent ${dit}` : `le nombre de ${dit.slice(4)}s`} (${g === 2 ? 'écris le mot et entoure-les' : 'les voyelles sont A, E, I, O, U, Y'}).`,
 hint2: EQ,
-solution: `**Étape 1** : le mot compte $${w.length}$ lettres, donc $${w.length}$ issues, que l'on suppose équiprobables.\n**Étape 2** : voyelles : ${[...w].filter(c => 'AEIOUY'.includes(c)).join(', ')}, soit $${voy}$ issues favorables.\n**Étape 3** : $P = ${F(voy, w.length)}${this.gcd(voy, w.length) > 1 ? ` = ${FT(voy, w.length)}` : ''}$.`,
-_v: { k: '5D2.mot', w }
+solution: `**Étape 1** : le mot compte $${w.length}$ lettres, donc $${w.length}$ issues, que l'on suppose équiprobables.\n**Étape 2** : ${g === 2 ? `${dit} est écrite sur $${k}$ cartons` : `${dit.slice(4)}s : ${L.join(', ')}, soit $${k}$ ${k > 1 ? 'issues favorables' : 'issue favorable'}`}.\n**Étape 3** : $P = ${F(k, w.length)}${this.gcd(k, w.length) > 1 ? ` = ${FT(k, w.length)}` : ''}$.`,
+_v: { k: '5D2.mot' }
 });
 }
 if (fam === 'issues_favorables') {
@@ -3411,17 +3540,83 @@ solution: `On suppose que tous les jetons ont la même chance d'être tirés.\n*
 _v: { k: '5D2.inv', fav, na, nd }
 });
 }
-const n = this.randChoice([20, 24, 30, 36, 40]), k1 = this.randChoice([2, 3]), k2 = k1 === 2 ? 5 : this.randChoice([5, 4]), ou = Math.random() < 0.5;
+if (fam === 'de_deux_conditions') return Object.assign(this._h5_old5D2(4), { title: 'Lancer un dé : deux conditions' });
+if (fam === 'de_defi' || fam === 'dode_defi') {
+const douze = fam === 'dode_defi', n = douze ? 12 : this.randChoice([8, 10, 12]), X = Array.from({ length: n }, (_, i) => i + 1), liste = L => L.map(x => `$${x}$`).join(', ');
+let texte, question, test, naifs = [], ici, calcul, forme = '\n*(Donner le résultat sous forme d\'une fraction)*', reponse = null;
+if (!douze) {
+const v = this.randChoice(n === 8 ? [1, 1, 1, 2, 3, 3, 4, 4, 4] : [1, 2, 3, 4]), ev = this.randChoice(['pair', 'impair', 'sup', 'sup']), a = v === 1 && ev !== 'sup' ? this.randChoice([3, 5]) : R(v === 1 ? 2 : 3, 5);
+if (v === 1) {
+const Y = X.map(x => (x % a ? x : 2 * x)), k = R(n / 2 - 1, n - 2), dit = y => (ev === 'sup' ? y > k : y % 2 === (ev === 'pair' ? 0 : 1));
+texte = `On lance un dé équilibré à $${n}$ faces numérotées de $1$ à $${n}$. Avant le lancer, on a remplacé chaque multiple de $${a}$ par son double.`;
+question = `Quelle est la probabilité d'obtenir un nombre ${ev === 'sup' ? `strictement supérieur à $${k}$` : ev} ?`;
+test = x => dit(Y[x - 1]); naifs = [dit];
+ici = 'Écris la liste des nombres qui figurent vraiment sur les faces, après le remplacement. Un même nombre peut y figurer deux fois.';
+calcul = `**Étape 1** : après le remplacement, les faces portent les nombres ${liste(Y)}.\n**Étape 2** : les faces qui conviennent portent ${liste(Y.filter((y, i) => test(i + 1)))}.`;
+} else if (v === 2) {
+const c = x => (x % a === 0 ? 'rouge' : x % 2 ? 'bleue' : 'blanche'), voulue = this.randChoice(['bleue', 'blanche']);
+texte = `On lance un dé équilibré à $${n}$ faces blanches, numérotées de $1$ à $${n}$. Avant le lancer, on a peint en rouge les faces qui portent un multiple de $${a}$. Ensuite, parmi les faces encore blanches, on a peint en bleu celles qui portent un nombre impair.`;
+question = `Quelle est la probabilité d'obtenir une face ${voulue} ?`; test = x => c(x) === voulue; naifs = [x => x % 2 === (voulue === 'bleue' ? 1 : 0), x => c(x) === 'rouge'];
+ici = 'Suis les deux étapes dans l\'ordre : écris tous les numéros, puis note la couleur de chaque face.';
+calcul = `**Étape 1** : ${X.filter(x => c(x) === 'rouge').length > 1 ? 'les faces rouges sont' : 'la seule face rouge est'} ${liste(X.filter(x => c(x) === 'rouge'))} ; les faces bleues sont ${liste(X.filter(x => c(x) === 'bleue'))} ; les autres restent blanches.\n**Étape 2** : les faces ${voulue}s sont ${liste(X.filter(test))}.`;
+} else if (v === 4) {
+const [k, m] = this.randChoice([[2, 3], [3, 4], [4, 5], [4, 7], [5, 6], [5, 7], [6, 8], [2, 7]].slice(n === 8 ? 1 : 0)), ni = Math.random() < 0.5;
+texte = `On lance un dé équilibré à $${n}$ faces numérotées de $1$ à $${n}$.`;
+question = ni ? `Quelle est la probabilité d'obtenir un nombre qui n'est ni un multiple de $${k}$ ni un multiple de $${m}$ ?` : `Quelle est la probabilité d'obtenir un multiple de $${k}$ ou un multiple de $${m}$, mais un seul des deux à la fois ?`;
+test = x => (ni ? x % k !== 0 && x % m !== 0 : (x % k === 0) !== (x % m === 0)); naifs = [k, m].map(d => x => (x % d === 0) !== ni);
+ici = ni ? 'Écris les numéros de toutes les faces, puis barre ceux qui sont dans l\'une des deux tables.' : 'Écris les deux listes de multiples. Que faut-il faire d\'un numéro présent dans les deux listes ?';
+calcul = `**Étape 1** : ${[k, m].map(d => `multiples de $${d}$ : ${liste(X.filter(x => x % d === 0))}`).join(' ; ')}.\n**Étape 2** : ${X.filter(test).length > 1 ? 'les faces qui conviennent sont' : 'la seule face qui convient est'} ${liste(X.filter(test))}.`;
+} else {
+const inf = Math.random() < 0.5, h = inf ? R(3, n) : this.randChoice(X.slice(0, n - 2).filter(x => x !== n / 2)), f = inf ? h - 1 : n - h, mot = inf ? 'inférieur' : 'supérieur', [p, d] = this.simplifyFraction(f, n);
+texte = `On lance un dé équilibré à $${n}$ faces numérotées de $1$ à $${n}$. Un numéro caché est écrit sur une carte. La probabilité d'obtenir un nombre strictement ${mot} au numéro caché est $${F(p, d)}$.`;
+question = 'Quel est le numéro caché ?'; forme = ''; reponse = String(h);
+ici = `Écris d'abord cette probabilité avec le dénominateur $${n}$ : combien de faces conviennent ?`;
+calcul = `**Étape 1** : ${d === n ? `la probabilité est $${F(f, n)}$` : `$${F(p, d)} = ${F(f, n)}$`}, donc $${f}$ faces conviennent.\n**Étape 2** : les $${f}$ ${inf ? 'plus petits' : 'plus grands'} numéros sont ${liste(inf ? X.slice(0, f) : X.slice(n - f))}.\n**Conclusion** : le numéro caché est $${h}$. ${inf ? 'Il est juste au-dessus' : 'Il est juste en dessous'}, et il ne compte pas, car « strictement ${mot} » l'exclut.`;
+}
+} else {
+const v = this.randChoice([1, 2, 3, 5, 5]);
+texte = 'On lance un dé équilibré à $12$ faces numérotées de $1$ à $12$.';
+if (v < 5) {
+let k, m, y;
+if (v < 3) { [k, m] = this.randChoice([[2, 6], [4, 6], [3, 6], [2, 4], [6, 9], [2, 10], [4, 10], [6, 10], [6, 4], [10, 15], [2, 8], [6, 8], [3, 12], [4, 12], [9, 12], [8, 12]]); y = x => x * k; }
+else { [m, k] = this.randChoice([[5, 3], [5, 4], [5, 8], [5, 9], [5, 3], [5, 8], [7, 2], [7, 4], [7, 5], [7, 9], [8, 4], [8, 5], [8, 7], [9, 6], [9, 8], [10, 8], [10, 9]]); y = x => x + k; }
+texte += v < 3 ? ` On multiplie le nombre obtenu par $${k}$.` : ` On ajoute $${k}$ au nombre obtenu.`;
+question = `Quelle est la probabilité que le résultat soit un multiple de $${m}$ ?`; test = x => y(x) % m === 0; naifs = [x => x % m === 0];
+ici = `Ce n'est pas le nombre obtenu qui doit être un multiple de $${m}$, mais le résultat du calcul. Fais ce calcul pour chaque face.`;
+calcul = `**Étape 1** : pour les faces de $1$ à $12$, le calcul donne ${liste(X.map(y))}.\n**Étape 2** : le résultat est un multiple de $${m}$ pour ${X.filter(test).length > 1 ? 'les faces' : 'la face'} ${liste(X.filter(test))}.`;
+} else {
+const [a, b] = this.randChoice([[2, 3], [2, 5], [3, 4], [3, 5], [4, 5], [4, 6], [2, 7], [3, 7], [3, 8], [5, 6], [2, 9], [4, 9]]), ni = Math.random() < 0.5;
+question = ni ? `Quelle est la probabilité d'obtenir un nombre qui n'est ni un multiple de $${a}$ ni un multiple de $${b}$ ?` : `Quelle est la probabilité d'obtenir un multiple de $${a}$ ou un multiple de $${b}$, mais un seul des deux à la fois ?`;
+test = x => (ni ? x % a !== 0 && x % b !== 0 : (x % a === 0) !== (x % b === 0)); naifs = [a, b].map(d => x => (x % d === 0) !== ni);
+ici = ni ? 'Écris les numéros de toutes les faces, puis barre ceux qui sont dans l\'une des deux tables.' : 'Écris les deux listes de multiples. Que faut-il faire d\'un numéro présent dans les deux listes ?';
+calcul = `**Étape 1** : les multiples de $${a}$ sont ${liste(X.filter(x => x % a === 0))} ; les multiples de $${b}$ sont ${liste(X.filter(x => x % b === 0))}.\n**Étape 2** : les faces qui conviennent sont ${liste(X.filter(test))}.`;
+}
+}
+const f = reponse ? 0 : X.filter(test).length;
+if (!reponse && (f === 0 || f === n || naifs.some(g => X.filter(g).length === f))) return this._h5_gen5D2(t, fam);
+return this._h5_q({
+title: douze ? 'Défi : Multiple sur un dodécaèdre (5ème)' : `Défi : Dé à ${n} faces (5ème)`,
+statement: `${texte}\n**${question}**${forme}`,
+answer: reponse || this.fracAnswer(f, n),
+hint1: ici,
+hint2: reponse ? 'Range les numéros dans l\'ordre et entoure ceux qui conviennent. Où s\'arrête la partie entourée ?' : 'Compte les faces qui conviennent, une par une, puis compare ce nombre au nombre total de faces du dé.',
+solution: `On suppose que toutes les faces ont la même chance d'apparaître.\n${calcul}${reponse ? '' : `\n**Conclusion** : $${f}$ ${f > 1 ? 'faces conviennent' : 'face convient'} sur $${n}$, donc $P = ${F(f, n)}${this.gcd(f, n) > 1 ? ` = ${FT(f, n)}` : ''}$.`}`,
+_v: { k: '5D2.defi' }
+});
+}
+const ou = Math.random() < 0.5, [une, objs, e] = this.randChoice([['une carte', 'cartes', 'e'], ['un jeton', 'jetons', ''], ['un ticket', 'tickets', ''], ['une boule', 'boules', 'e']]);
+const n = this.randChoice([20, 24, 25, 28, 30, 32, 36, 40, 42, 45, 48, 50]), [k1, k2] = this.randChoice([[2, 3], [2, 5], [3, 4], [3, 5], [2, 7], [4, 5], [4, 6], [5, 6], [6, 9], [6, 8], [3, 7], [4, 10], [4, 7], [6, 10]]);
 const fav = []; for (let i = 1; i <= n; i++) if (ou ? (i % k1 === 0 || i % k2 === 0) : (i % k1 === 0 && i % k2 === 0)) fav.push(i);
+if (!fav.length || fav.length > 24) return this._h5_gen5D2(t, fam);
 return this._h5_q({
 title: ou ? 'Défi : événement « ou »' : 'Défi : événement « et »',
-statement: `On tire au hasard une carte parmi $${n}$ cartes numérotées de 1 à $${n}$.\n**Quelle est la probabilité que le numéro soit un multiple de $${k1}$ ${ou ? '**ou**' : '**et**'} un multiple de $${k2}$ ?** (fraction, sous la forme $a/b$)`,
+statement: `On tire au hasard ${une} parmi $${n}$ ${objs} numéroté${e}s de 1 à $${n}$.\n**Quelle est la probabilité que le numéro soit un multiple de $${k1}$ ${ou ? '**ou**' : '**et**'} un multiple de $${k2}$ ?** (fraction, sous la forme $a/b$)`,
 answer: this.fracAnswer(fav.length, n),
 hint1: ou ? `Liste les multiples de $${k1}$, puis ajoute les multiples de $${k2}$ qui ne sont pas déjà dans la liste.` : `Liste les multiples de $${k1}$ et garde ceux qui sont aussi multiples de $${k2}$.`,
 hint2: ou
-? `Ici, il y a $${Math.floor(n / k1)}$ multiples de $${k1}$ entre $1$ et $${n}$ ; ajoute les multiples de $${k2}$ qui ne sont pas multiples de $${k1}$ (« ou » : on ne compte pas deux fois une même carte), puis divise par $${n}$.`
+? `Ici, il y a $${Math.floor(n / k1)}$ multiples de $${k1}$ entre $1$ et $${n}$ ; ajoute les multiples de $${k2}$ qui ne sont pas multiples de $${k1}$ (« ou » : on ne compte pas deux fois un même numéro), puis divise par $${n}$.`
 : `Ici, les multiples de $${k1}$ sont $${k1}$, $${2 * k1}$, $${3 * k1}$, … ; garde seulement ceux qui sont aussi multiples de $${k2}$ (« et » : les deux conditions à la fois), puis divise leur nombre par $${n}$.`,
-solution: `On suppose que les $${n}$ cartes ont la même chance d'être tirées.\n**Étape 1** : issues favorables : ${fav.join(', ')} ($${fav.length}$ issue${fav.length > 1 ? 's' : ''}).\n**Étape 2** : $P = ${F(fav.length, n)}${this.gcd(fav.length, n) > 1 ? ` = ${FT(fav.length, n)}` : ''}$.\n\n**Rappel de cours :** ${EQ}`,
+solution: `On suppose que les $${n}$ ${objs} ont la même chance d'être tiré${e}s.\n**Étape 1** : issues favorables : ${fav.join(', ')} ($${fav.length}$ issue${fav.length > 1 ? 's' : ''}).\n**Étape 2** : $P = ${F(fav.length, n)}${this.gcd(fav.length, n) > 1 ? ` = ${FT(fav.length, n)}` : ''}$.\n\n**Rappel de cours :** ${EQ}`,
 _v: { k: '5D2.two', n, k1, k2, ou }
 });
 }
@@ -4591,4 +4786,4 @@ return tire(tier, {
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["crpe-07"] = "bd2428";
+(window.MathsChapitres = window.MathsChapitres || {})["crpe-07"] = "322ec9";

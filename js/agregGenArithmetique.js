@@ -315,17 +315,33 @@
             r`$\Delta = -P'(x_1)P'(x_2)P'(x_3)$, ce qui mène à la formule $-4p^3 - 27q^2$ pour $X^3 + pX + q$.`,
             r`Pour $X^3 + pX + q$, $\Delta = -P'(x_1)P'(x_2)P'(x_3) = -4p^3 - 27q^2$. Avec $p = ${p}$ et $q = ${q}$ : $-4 \times ${U.paren(p * p * p)} - 27 \times ${q * q} = ${v}$. ${v > 0 ? 'Il est strictement positif : les trois racines sont réelles et distinctes.' : v < 0 ? 'Il est strictement négatif : une seule racine est réelle.' : 'Il est nul : il y a une racine multiple.'}`, v);
         },
-        /** Nombre de racines réelles de X^3 + pX + q */
+        /** Nombre de racines réelles distinctes d'un polynôme de degré trois : 1, 2 ou 3, choisi d'abord */
         racinesReelles() {
-          let p, q, D;
-          do { p = R(-14, 4); q = NZ(-20, 20); D = -4 * p * p * p - 27 * q * q; } while (D === 0 || p === 0);
-          const v = D > 0 ? 3 : 1;
-          return ask(id, t, 'Nombre de racines réelles d\'un polynôme de degré trois', 'Localiser les racines d\'un polynôme',
-            r`Combien le polynôme $${U.polyX([1, 0, p, q], 'X')}$ a-t-il de racines réelles ?`,
-            `$${v}$`, ['$0$', '$1$', '$2$', '$3$'],
-            r`Étudiez les variations, ou le signe du discriminant.`,
-            p > 0 ? r`La dérivée $3X^2 + ${p}$ ne s'annule pas sur $\mathbb{R}$.` : r`Le discriminant de $X^3 + pX + q$ est $-4p^3 - 27q^2$.`,
-            r`$\Delta = -4 \times ${U.paren(p)}^3 - 27 \times ${U.paren(q)}^2 = ${D}$. ${D > 0 ? r`Comme $\Delta > 0$, les racines sont réelles et distinctes : il y en a $3$.` : r`Comme $\Delta < 0$, deux racines sont complexes conjuguées non réelles : il y a $1$ racine réelle.`}`, v);
+          const v = pick([1, 2, 3]), titre = 'Nombre de racines réelles d\'un polynôme de degré trois', but = 'Localiser les racines d\'un polynôme';
+          const question = (P) => r`Combien le polynôme $${U.polyX(P, 'X')}$ a-t-il de racines réelles **distinctes** ?`;
+          const choix = ['$0$', '$1$', '$2$', '$3$'];
+          if (v !== 2 && Math.random() < 0.4) {
+            let p, q, D;
+            do { p = R(-14, 4); q = NZ(-20, 20); D = -4 * p * p * p - 27 * q * q; } while (D === 0 || p === 0 || (D > 0) !== (v === 3));
+            return ask(id, t, titre, but, question([1, 0, p, q]), `$${v}$`, choix,
+              r`Étudiez les variations, ou le signe du discriminant.`,
+              p > 0 ? r`La dérivée $3X^2 + ${p}$ ne s'annule pas sur $\mathbb{R}$.` : r`Le discriminant de $X^3 + pX + q$ est $-4p^3 - 27q^2$.`,
+              r`$\Delta = -4 \times ${U.paren(p)}^3 - 27 \times ${U.paren(q)}^2 = ${D}$. ${D > 0 ? r`Comme $\Delta > 0$, les racines sont réelles et distinctes : il y en a $3$.` : r`Comme $\Delta < 0$, deux racines sont complexes conjuguées non réelles : il y a $1$ racine réelle.`}`, v);
+          }
+          // Points critiques entiers a < b : P = X^3 - 3(a + b)/2 X^2 + 3ab X + c, avec P(a) maximum local et P(b) minimum local
+          let a, b, c, P, A, B;
+          do {
+            a = R(-4, 3); b = R(a + 1, 4); c = R(-40, 40);
+            const Q = [1, -3 * (a + b) / 2, 3 * a * b, 0];
+            if ((a + b) % 2) { A = NaN; continue; }
+            if (v === 2) c = -evalPoly(Q, pick([a, b]));
+            P = [1, Q[1], Q[2], c]; A = evalPoly(P, a); B = evalPoly(P, b);
+          } while (Number.isNaN(A) || (A * B === 0 ? 2 : A * B < 0 ? 3 : 1) !== v || Math.abs(c) > 60);
+          const der = a === 0 || b !== 0 ? `${lin(a)}${lin(b)}` : `${lin(b)}${lin(a)}`;
+          return ask(id, t, titre, but, question(P), `$${v}$`, choix,
+            r`Étudiez les variations de la fonction polynôme associée.`,
+            r`La dérivée est $3${der}$. Comparez à $0$ les valeurs du polynôme en $${a}$ et en $${b}$.`,
+            r`Notons $P$ ce polynôme. $P' = 3${der}$ : $P$ croît sur $]-\infty ; ${a}]$, décroît sur $[${a} ; ${b}]$, puis croît sur $[${b} ; +\infty[$. Le maximum local est $P(${a}) = ${A}$ et le minimum local est $P(${b}) = ${B}$. ${v === 3 ? r`Le premier est strictement positif et le second strictement négatif : $P$ s'annule une fois sur chacun des trois intervalles, il a $3$ racines réelles distinctes.` : v === 1 ? r`Ils sont non nuls et de même signe : $P$ ne s'annule que sur ${A > 0 ? 'le premier' : 'le dernier'} intervalle, il a une seule racine réelle.` : r`$P$ et $P'$ s'annulent en $${A === 0 ? a : b}$, qui est donc une racine double. $P$ a une autre racine, simple : il a $2$ racines réelles distinctes.`}`, v);
         },
         /** Résultant avec un polynôme du second degré scindé */
         resultant() {
@@ -356,7 +372,8 @@
     'agreg-07'(t, id) {
       const SF = [2, 3, 5, 6, 7, 10, 11, 13, 14, 15, 21, 22];
       const legendre = (a, p) => (mod(a, p) === 0 ? 0 : Array.from({ length: p - 1 }, (_, i) => ((i + 1) * (i + 1)) % p).includes(mod(a, p)) ? 1 : -1);
-      const leg = (a, p) => r`\left(\frac{${a}}{${p}}\right)`;
+      // accolades : sans elles, _polishQuestion retire les parenthèses, et le symbole devient une fraction
+      const leg = (a, p) => r`\left({\frac{${a}}{${p}}}\right)`;
       const fam = {
         /** Nombre de sous-corps */
         sousCorps() {
@@ -390,26 +407,33 @@
             r`Un groupe cyclique d'ordre $N$ a $\varphi(N)$ générateurs.`,
             r`$\mathbb{F}_{${q}}^\times$ est cyclique d'ordre $${q - 1} = ${texFactors(factorize(q - 1))}$. Il a donc $\varphi(${q - 1}) = ${v}$ générateurs.`, v);
         },
-        /** Degré de Q(√a, √b, √c) */
+        /** Degré de Q(√a, √b, …) : rang choisi d'abord, puis des radicaux dépendants des premiers */
         multiquadratique() {
-          let L;
+          let L, span, gens;
           const sf = (n) => factorize(n).reduce((x, [p, v]) => (v % 2 ? x * p : x), 1);
+          const k = t === 1 ? pick([1, 2, 3]) : pick([1, 2, 2, 3, 3, 4, 4]);
           do {
-            L = U.pickDistinct(SF, t === 1 ? R(2, 3) : R(3, 4));
-            if (Math.random() < 0.6) L[L.length - 1] = sf(L[0] * L[1]) * pick([1, 1, 4, 9]);
-          } while (new Set(L).size < L.length || L.some((x) => x > 200 || Number.isInteger(Math.sqrt(x))));
-          // rang sur F_2 des vecteurs d'exposants (réduction par ou exclusif des parties sans facteur carré)
-          const span = [1];
-          const gens = [];
-          L.forEach((x) => { const s = sf(x); if (!span.includes(s)) { gens.push(x); span.slice().forEach((y) => span.push(sf(y * s))); } });
+            const n = t === 1 ? (k === 3 ? pick([3, 3, 4]) : R(Math.max(2, k), 3)) : Math.max(k, R(3, 4));
+            const base = U.pickDistinct(SF, k);
+            L = base.slice();
+            while (L.length < n) {
+              const s = base.filter(() => Math.random() < 0.6);
+              L.push(sf((s.length ? s : [base[0]]).reduce((x, y) => x * y, 1)) * pick(k === 1 ? [4, 9, 16, 25] : [1, 1, 4, 9]));
+            }
+            if (k === 1 && Math.random() < 0.6) L[0] = base[0] * pick([4, 9, 16]);
+            L = L.map((x) => [x, Math.random()]).sort((x, y) => x[1] - y[1]).map((x) => x[0]);
+            // rang sur F_2 des vecteurs d'exposants (réduction par ou exclusif des parties sans facteur carré)
+            span = [1]; gens = [];
+            L.forEach((x) => { const s = sf(x); if (!span.includes(s)) { gens.push(x); span.slice().forEach((y) => span.push(sf(y * s))); } });
+          } while (gens.length !== k || new Set(L).size < L.length || L.some((x) => x > 200 || Number.isInteger(Math.sqrt(x))));
           const v = span.length;
           const dep = L.filter((x) => !gens.includes(x));
           return ask(id, t, 'Degré d\'une extension multiquadratique', 'Calculer le degré d\'une extension',
             r`Quel est le degré sur $\mathbb{Q}$ du corps $\mathbb{Q}(${L.map((x) => r`\sqrt{${x}}`).join(', ')})$ ?`,
-            `$${v}$`, [`$${v * 2}$`, `$${v / 2}$`, `$${L.length}$`, `$${2 * L.length}$`, '$6$'],
+            `$${v}$`, [2, 4, 8, 16].filter((x) => x !== v).map((x) => `$${x}$`), // toujours en QCM : en saisie, 4 pour 2 ferait dire « il reste à prendre la racine carrée »
             r`Y a-t-il, à un carré près, une relation multiplicative entre les nombres sous les radicaux ?`,
             r`On adjoint les racines une par une : chacune multiplie le degré par $1$ ou par $2$, selon que le nombre est ou non un carré dans le corps précédent.`,
-            r`Le degré est $2^k$, où $k$ est le nombre de générateurs indépendants modulo les carrés de $\mathbb{Q}$. ${dep.length ? r`Ici, ${dep.map((x) => r`$\sqrt{${x}}$`).join(' et ')} ${dep.length > 1 ? 'sont des produits' : 'est un produit'} de racines déjà adjointes et ${dep.length > 1 ? 'de rationnels' : 'd\'un rationnel'} : il reste $${gens.map((x) => r`\sqrt{${x}}`).join(', ')}$.` : r`Aucun produit de plusieurs de ces nombres n'est un carré de $\mathbb{Q}$ : ils sont tous indépendants.`} Le degré est $2^{${gens.length}} = ${v}$.`, v);
+            r`Le degré est $2^k$, où $k$ est le nombre de générateurs indépendants modulo les carrés de $\mathbb{Q}$. ${dep.length ? r`Ici, ${dep.map((x) => r`$\sqrt{${x}}$`).join(' et ')} ${dep.length > 1 ? 'sont des produits' : 'est un produit'} de racines déjà adjointes et ${dep.length > 1 ? 'de rationnels' : 'd\'un rationnel'} : il reste $${gens.map((x) => r`\sqrt{${x}}`).join(', ')}$.` : r`Aucun produit de plusieurs de ces nombres n'est un carré de $\mathbb{Q}$ : ils sont tous indépendants.`} Le degré est $2^{${gens.length}} = ${v}$.`, null);
         },
         /** Inverse dans F_p(θ), θ² = d */
         inverseRupture() {
@@ -439,12 +463,25 @@
             r`$\alpha^2 - ${a + b} = 2\sqrt{${a * b}}$.`,
             r`$\alpha^2 = ${a + b} + 2\sqrt{${a * b}}$, donc $(\alpha^2 - ${a + b})^2 = ${4 * a * b}$ et $\alpha^4 - ${2 * (a + b)}\alpha^2 + ${C} = 0$. Le degré est bien $4$, car $${a}$, $${b}$ et $${a * b}$ ne sont pas des carrés de $\mathbb{Q}$. Donc $${askC ? 'p' : 's'} = ${v}$.`, v);
         },
-        /** Symbole de Legendre par réciprocité */
+        /** Symbole de Legendre par réciprocité ; toujours en QCM : en saisie, « bonne au signe près » donnerait la réponse */
         legendreSymbole() {
           const p = pick([29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97, 101, 103, 107, 109, 113, 127, 131, 137, 139, 149, 151]);
-          let a;
-          do a = R(5, p - 1); while (Number.isInteger(Math.sqrt(a)));
-          const fac = factorize(a).filter(([, e]) => e % 2);
+          const vise = pick([1, 1, 1, -1, -1, -1, 0, 0]);
+          let a, b;
+          do {
+            b = vise ? R(5, p - 1) : 0;
+            a = vise ? b + p * pick([0, 0, R(1, 6), R(1, 6), R(1, 6)]) : p * R(2, 9);
+          } while (vise && (Number.isInteger(Math.sqrt(b)) || legendre(b, p) !== vise));
+          const red = a >= p ? r`$${a} = ${Math.floor(a / p)} \times ${p}${b ? ` + ${b}` : ''}$` : '';
+          if (!vise) {
+            return ask(id, t, 'Symbole de Legendre', 'Utiliser la réciprocité quadratique',
+              r`Calculez le symbole de Legendre $${leg(a, p)}$, où $${p}$ est premier. Il vaut $0$ si $${p}$ divise $${a}$ ; sinon, il vaut $1$ si $${a}$ est un carré modulo $${p}$, et $-1$ dans le cas contraire.`,
+              '$0$', ['$1$', '$-1$'],
+              r`Le symbole ne dépend que de la classe de $${a}$ modulo $${p}$ : commencez par réduire.`,
+              r`Effectuez la division euclidienne de $${a}$ par $${p}$.`,
+              r`${red} : $${p}$ divise $${a}$, donc $${leg(a, p)} = 0$.`, null);
+          }
+          const fac = factorize(b).filter(([, e]) => e % 2);
           const v = fac.reduce((x, [l]) => x * legendre(l, p), 1);
           const why = ([l]) => {
             if (l === 2) return r`$${leg(2, p)} = ${legendre(2, p)}$, car $${p} \equiv ${p % 8} \pmod 8$`;
@@ -452,11 +489,11 @@
             return r`$${leg(l, p)} = ${neg ? '-' : ''}${leg(p, l)} = ${neg ? '-' : ''}${leg(p % l, l)} = ${legendre(l, p)}$, car $${p % l}$ ${legendre(p, l) === 1 ? 'est' : 'n\'est pas'} un carré modulo $${l}$`;
           };
           return ask(id, t, 'Symbole de Legendre', 'Utiliser la réciprocité quadratique',
-            r`Calculez le symbole de Legendre $${leg(a, p)}$, qui vaut $1$ si $${a}$ est un carré modulo le nombre premier $${p}$ et $-1$ sinon.`,
+            r`Calculez le symbole de Legendre $${leg(a, p)}$, où $${p}$ est premier. Il vaut $0$ si $${p}$ divise $${a}$ ; sinon, il vaut $1$ si $${a}$ est un carré modulo $${p}$, et $-1$ dans le cas contraire.`,
             `$${v}$`, [`$${-v}$`, '$0$'],
-            r`Commencez par savoir si $${a}$ est premier ; sinon, utilisez la multiplicativité du symbole.`,
-            r`Appliquez la loi de réciprocité quadratique à chaque facteur premier impair d'exposant impair. Le signe change seulement si les deux nombres premiers sont congrus à $3$ modulo $4$.`,
-            r`${factorize(a).length === 1 && factorize(a)[0][1] === 1 ? r`$${a}$ est premier.` : r`$${a} = ${texFactors(factorize(a))}$${factorize(a).some(([, e]) => e % 2 === 0) ? ' ; un facteur d\'exposant pair ne compte pas' : ''}.`} ${fac.map(why).join(' ; ')}. ${fac.length > 1 ? 'Le produit donne' : 'Donc'} $${leg(a, p)} = ${v}$.`, v);
+            red ? r`Le symbole ne dépend que de la classe de $${a}$ modulo $${p}$ : commencez par réduire.` : r`Commencez par savoir si $${a}$ est premier ; sinon, utilisez la multiplicativité du symbole.`,
+            r`${red ? r`Le reste de $${a}$ modulo $${p}$ est $${b}$. ` : ''}${fac.some(([l]) => l === 2) ? r`Pour le facteur $2$, regardez $${p}$ modulo $8$. ` : ''}${fac.some(([l]) => l !== 2) ? r`Appliquez la loi de réciprocité quadratique à chaque facteur premier impair d'exposant impair${red ? r` de $${b}$` : ''}. Le signe change seulement si les deux nombres premiers sont congrus à $3$ modulo $4$.` : ''}`,
+            r`${red ? r`${red}, donc $${leg(a, p)} = ${leg(b, p)}$. ` : ''}${factorize(b).length === 1 && factorize(b)[0][1] === 1 ? r`$${b}$ est premier.` : r`$${b} = ${texFactors(factorize(b))}$${factorize(b).some(([, e]) => e % 2 === 0) ? ' ; un facteur d\'exposant pair ne compte pas' : ''}.`} ${fac.map(why).join(' ; ')}. ${fac.length > 1 ? 'Le produit donne' : 'Donc'} $${leg(a, p)} = ${v}$.`, null);
         },
         /** Nombre de polynômes irréductibles de degré n sur F_q */
         irreductibles() {

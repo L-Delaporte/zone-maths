@@ -39,20 +39,31 @@ const qq = this.randChoice([[1, 2], [2, 3], [3, 4], [-1, 2], [-2, 3], [3, 2], [5
 const c = this.randNonZero(-5, 5);
 const qs = this.frac(qq[0], qq[1]);
 const qv = qq[0] / qq[1];
+const k = this.randInt(0, 4) ? this.randNonZero(-6, 6) : 0;
+const plus = k ? ` et $u_n = ${k} ${c < 0 ? '-' : '+'} ${Math.abs(c) === 1 ? '' : Math.abs(c)}q^n$` : '';
 let ans; let why;
-if (Math.abs(qv) < 1) { ans = E(0); why = `$|q| = ${this.frac(Math.abs(qq[0]), qq[1])} < 1$ donc $q^n \\to 0$ et $u_n \\to 0$`; }
+if (Math.abs(qv) < 1) { ans = E(k); why = `$|q| = ${this.frac(Math.abs(qq[0]), qq[1])} < 1$ donc $q^n \\to 0$${plus} et $u_n \\to ${k}$`; }
 else if (qv > 1) { ans = c > 0 ? INF : MINF; why = `$q = ${qs} > 1$ donc $q^n \\to +\\infty$ ; comme $${c} ${c > 0 ? '>' : '<'} 0$, $u_n \\to ${c > 0 ? '+' : '-'}\\infty$`; }
-else { ans = NOLIM; why = `$q = ${qs} \\le -1$ : les termes changent de signe et $|u_n|$ ne tend pas vers $0$, donc $(u_n)$ n'a pas de limite`; }
-return this.makeMcq(
+else { ans = NOLIM; why = `$q = ${qs} \\le -1$ : les termes $q^n$ changent de signe et $|q^n|$ ne tend pas vers $0$, donc $(u_n)$ n'a pas de limite`; }
+const co = Math.abs(c) === 1 ? '' : Math.abs(c);
+const puissances = 'Écris les premières puissances $q$, $q^2$, $q^3$ : quel est leur signe, et grandissent-elles ? Tiens compte aussi du facteur placé devant.';
+const fautes = [
+{ a: E(k + c), m: 'C\'est la valeur de $u_0$. Que devient $q^n$ quand $n$ devient très grand ?' },
+{ a: E(k), m: 'Cela suppose que $q^n$ tend vers $0$. Compare $|q|$ avec $1$.' },
+...(k ? [{ a: E(0), m: 'Relis l\'expression de $u_n$ : vers quoi tend $q^n$, et que devient alors chacun des deux termes ?' }] : []),
+{ a: INF, m: puissances }, { a: MINF, m: puissances },
+{ a: NOLIM, m: 'Cela n\'arrive que si $q \\le -1$. Compare $q$ avec $-1$ et avec $1$.' }
+].filter((f) => f.a !== ans);
+return Object.assign(this.makeMcq(
 'L1-SUI', 1, "Limite d'une suite géométrique",
 "Utiliser le comportement de $q^n$ selon la valeur de $q$",
-`Soit la suite définie pour tout $n \\in \\mathbb{N}$ par $u_n = ${c === 1 ? '' : c === -1 ? '-' : c}\\left(${qs}\\right)^n$. Quelle est sa limite $\\ell$ ?`,
+`Soit la suite définie pour tout $n \\in \\mathbb{N}$ par $u_n = ${k ? `${k} ${c < 0 ? '-' : '+'} ` : c < 0 ? '-' : ''}${co}\\left(${qs}\\right)^n$. Quelle est sa limite $\\ell$ ?`,
 ans,
-[E(0), INF, MINF, NOLIM, E(c)],
-"Distingue les cas $|q| < 1$, $q > 1$ et $q \\le -1$.",
+k ? [E(k), INF, MINF, NOLIM, E(k + c), E(0)] : [E(0), INF, MINF, NOLIM, E(c)],
+`${k ? 'Cherche d\'abord la limite de $q^n$. ' : ''}Distingue les cas $|q| < 1$, $q > 1$ et $q \\le -1$.`,
 "Le signe du facteur constant compte lorsque $q > 1$.",
 `On a ${why}.`
-);
+), { fautes });
 }
 if (tier === 2) {
 const fam = this.randChoice(['eps1', 'eps2', 'conj']);
@@ -255,12 +266,17 @@ const juger = (o, banque) => {
 const v = G.shuffle(banque.filter((x) => x[1])), f = G.shuffle(banque.filter((x) => !x[1])), k = rnd(1, 3);
 return G._multiQuestion(Object.assign({ propositions: v.slice(0, k).concat(f.slice(0, 4 - k)).map(([t, w, p]) => ({ t, v: w, p })) }, o));
 };
-const fautive = (o) => exo({
+const amorcer = (o) => {
+const j = rnd(0, Math.max(0, Math.min(o.fausse - 1, o.lignes.length - 2)));
+return j ? Object.assign({}, o, { intro: `${o.intro}\n\n**Déjà vérifié, sans erreur.** ${o.lignes.slice(0, j).join(' ')}`, lignes: o.lignes.slice(j), fausse: o.fausse - j }) : o;
+};
+const autresLignes = (fausse) => [1, 2, 3, 4, 5, 6].filter((i) => i !== fausse).map((i) => ({ a: String(i), m: 'Reprends les lignes dans l\'ordre, depuis le début. Pour chacune, cherche la règle ou le théorème qui la justifie, puis vérifie toutes ses hypothèses.' }));
+const fautive = (o) => (o.amorce ? fautive(Object.assign(amorcer(o), { amorce: false })) : exo({
 title: o.titre, skill: o.competence || 'Repérer l\'étape fausse d\'un raisonnement',
 statement: `${o.intro}\n\n${o.lignes.map((l, i) => `**Ligne ${i + 1}** : ${l}`).join('\n\n')}\n\nCe raisonnement contient une erreur. **Quelle est la première ligne fausse ?**\n\n*Écrire seulement son numéro.*`,
-answer: String(o.fausse), acceptedAnswers: [`ligne ${o.fausse}`], placeholder: 'Numéro de la ligne', hint1: o.indice, hint2: o.indice2,
+answer: String(o.fausse), acceptedAnswers: [`ligne ${o.fausse}`], fautes: autresLignes(o.fausse), placeholder: 'Numéro de la ligne', hint1: o.indice, hint2: o.indice2,
 solution: `La première ligne fausse est la **ligne ${o.fausse}**. ${o.pourquoi}\n\n**Raisonnement corrigé.** ${o.correction}`
-});
+}));
 const BLEU = 'var(--fig-bleu, #2563eb)', ROUGE = 'var(--fig-rouge, #dc2626)', VERT = 'var(--fig-vert, #047857)', GRIS = 'var(--text-muted, #64748b)', NOIR = 'var(--text-main, #0f172a)';
 const repere = (o) => {
 const [x0, x1] = o.x, [y0, y1] = o.y, W = Math.round((x1 - x0) * o.ux + 50), H = Math.round((y1 - y0) * o.uy + 36);

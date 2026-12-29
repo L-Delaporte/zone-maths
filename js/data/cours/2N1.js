@@ -33,7 +33,7 @@
     + nombres([[9, 90, 87], [3, 168, 64], [6, 152, 92], [12, 182, 106], [1, 236, 64], [2, 258, 88], [4, 230, 108], [5, 30, 110], [7, 52, 156], [8, 138, 162], [10, 214, 162], [11, 304, 140]]));
 
   const py = (lignes) => ['```python', ...lignes, '```'].join('\n');
-  const BALAYAGE = py(['def balayage(n):', '    k = 10 ** n', '    while (k + 1) ** 2 <= 2 * 100 ** n:', '        k = k + 1', '    return k']);
+  const BALAYAGE = py(['def balayage(n):', '    k = 10 ** n', '    borne = 2 * 100 ** n', '    while (k + 1) ** 2 <= borne:', '        k = k + 1', '    return k']);
   const MULTIPLES = py(['def est_multiple(a, b):', '    return a % b == 0', '', 'def plus_grand_multiple(a, b):', '    return (b // a) * a']);
   const PREMIER = py(['def est_premier(n):', '    d = 2', '    while d * d <= n:', '        if n % d == 0:', '            return False', '        d = d + 1', '    return n >= 2']);
   const code = (s) => '`' + s + '`';
@@ -43,9 +43,9 @@
   window.MATHS_COURSES['2N1'] = {
     title: '2N1 : Ensembles de nombres, arithmétique et nombres réels',
     domain: 'Nombres et Calculs',
-    intro: r`Combien mesure la diagonale d'un carré de côté $1$ ? La calculatrice affiche $1{,}414213562$. Pourtant, le carré de ce nombre se termine par le chiffre $4$ : il ne vaut pas exactement $2$.
+    intro: r`Combien mesure la diagonale d'un carré de côté $1$ ? La calculatrice affiche $1{,}414213562$. Pourtant, le carré de ce nombre se termine par $4$ : il ne vaut pas $2$.
 
-**La question du chapitre :** les nombres décimaux et les fractions suffisent-ils pour tout mesurer ? On classe les nombres, puis on apprend à **démontrer** : un exemple ne suffit pas.`,
+**La question du chapitre :** les nombres décimaux et les fractions suffisent-ils pour tout mesurer ?`,
     prerequis: [
       { id: '4N4', pour: 'définition d\'une racine carrée, carrés parfaits' },
       { id: '4N2', pour: 'simplifier une fraction, nombres premiers' },
@@ -57,11 +57,11 @@
       'Encadrer un réel par deux nombres décimaux.',
       'Utiliser $\\in$, $\\subset$, $\\cap$, $\\cup$, le complémentaire et le cardinal.',
       'Démontrer avec les multiples et la parité.',
-      'Écrire une fraction sous forme irréductible ; pour aller plus loin, reconnaître un nombre premier.',
-      'Formuler une négation, une réciproque, une contraposée ; donner un contre-exemple.',
-      'Démontrer que $\\frac{1}{3}$ n\'est pas décimal et que $\\sqrt{2}$ est irrationnel.',
+      'Écrire une fraction sous forme irréductible.',
+      'Formuler une négation, une réciproque, une contraposée, un contre-exemple.',
+      'Démontrer que $\\frac{1}{3}$ n\'est pas décimal, que $\\sqrt{2}$ est irrationnel.',
       'Calculer avec des racines carrées et des puissances.',
-      'Lire un programme Python sur les multiples ou un balayage.'
+      'Lire un programme Python.'
     ],
     keyPoints: [
       {
@@ -71,24 +71,24 @@
 • $\mathbb{Z}$, les **entiers relatifs** : $\ldots$, $-2$, $-1$, $0$, $1$, $2$…
 • $\mathbb{D}$, les nombres **décimaux** : ils s'écrivent $\dfrac{a}{10^n}$, avec $a \in \mathbb{Z}$ et $n \in \mathbb{N}$. Leur écriture à virgule s'arrête.
 • $\mathbb{Q}$, les nombres **rationnels** : ils s'écrivent $\dfrac{a}{b}$, avec $a$ et $b$ entiers et $b \neq 0$.
-• $\mathbb{R}$, les nombres **réels** : ce sont les abscisses de tous les points d'une droite graduée.
+• $\mathbb{R}$, les nombres **réels** : les abscisses de tous les points d'une droite graduée.
 :::
 
 ` + ENSEMBLES + r`
 
-Chaque cadre contient tous les cadres plus petits. On écrit :
+Chaque cadre contient les plus petits :
 $$\mathbb{N} \subset \mathbb{Z} \subset \mathbb{D} \subset \mathbb{Q} \subset \mathbb{R}$$
 
 :::definition Appartenir, être inclus
-• $\in$ se lit « appartient à » : un **nombre** est dans un ensemble. $-12 \in \mathbb{Z}$, mais $-12 \notin \mathbb{N}$.
-• $\subset$ se lit « est inclus dans » : tous les éléments d'un **ensemble** sont dans un autre.
-• Un réel qui n'est pas rationnel est **irrationnel** : $\sqrt{2}$, $\pi$. L'ensemble des irrationnels se note $\mathbb{R} \setminus \mathbb{Q}$.
+• $\in$, « appartient à » : un **nombre** est dans un ensemble. $-12 \in \mathbb{Z}$, mais $-12 \notin \mathbb{N}$.
+• $\subset$, « est inclus dans » : tous les éléments d'un **ensemble** sont dans un autre.
+• Un réel non rationnel est **irrationnel** : $\sqrt{2}$, $\pi$. L'ensemble des irrationnels se note $\mathbb{R} \setminus \mathbb{Q}$.
 :::
 
 :::exemple On calcule avant de classer
-• $\dfrac{45}{9} = 5$, donc $\dfrac{45}{9} \in \mathbb{N}$.
+• $\dfrac{45}{9} = 5$ : c'est un entier naturel.
 • $\sqrt{1{,}44} = 1{,}2$ car $1{,}2^2 = 1{,}44$ : c'est un décimal.
-• $\sqrt{10}$ est irrationnel. On admet que la racine carrée d'un entier naturel est soit un entier, soit un irrationnel.
+• $\sqrt{10}$ est irrationnel : la racine carrée d'un entier naturel est soit un entier, soit un irrationnel (admis).
 :::
 
 :::question Le nombre $5$ est-il décimal ?
@@ -98,27 +98,29 @@ Oui : $5 = \dfrac{50}{10}$. « Décimal » ne veut pas dire « avec une virgule 
       {
         title: '2. Situer un réel sur la droite, l\'encadrer',
         content: r`:::idee
-$\sqrt{2}$ n'a pas d'écriture décimale exacte. Pourtant, il a une place exacte sur la droite.
+$\sqrt{2}$ n'a pas d'écriture décimale exacte, mais il a une place exacte sur la droite.
 :::
 
 ` + DROITE + r`
 
-D'après le théorème de Pythagore, le carré de la diagonale vaut $1^2 + 1^2 = 2$. La diagonale mesure donc $\sqrt{2}$, et l'arc de cercle reporte cette longueur sur la droite.
+Théorème de Pythagore : le carré de la diagonale vaut $1^2 + 1^2 = 2$. Elle mesure donc $\sqrt{2}$, et l'arc de cercle reporte cette longueur.
 
 :::definition Encadrement décimal
-Encadrer un réel $x$ à $10^{-n}$ près, c'est trouver deux décimaux qui l'entourent et dont l'écart, l'**amplitude**, vaut $10^{-n}$.
+Encadrer un réel $x$ à $10^{-n}$ près, c'est le placer entre deux décimaux dont l'écart, l'**amplitude**, vaut $10^{-n}$.
 :::
 
 :::exemple
 • $1{,}4^2 = 1{,}96$ et $1{,}5^2 = 2{,}25$, donc $1{,}4 < \sqrt{2} < 1{,}5$ : l'amplitude est $0{,}1$.
-• Pour un quotient, on pose la division et on **coupe sans arrondir** : $\dfrac{23}{17} = 1{,}352\ldots$, donc $1{,}35 \leqslant \dfrac{23}{17} < 1{,}36$.
+• Quotient : on pose la division et on **coupe sans arrondir**. $\dfrac{23}{17} = 1{,}352\ldots$, donc $1{,}35 \leqslant \dfrac{23}{17} < 1{,}36$.
 :::
 
-Cette fonction Python avance pas à pas : c'est un **balayage**. On y compare des entiers, pour éviter les arrondis (boucles : chapitre 2S4).
+:::question Comment un programme encadre-t-il $\sqrt{2}$ ?
+Il avance pas à pas : c'est un **balayage** (boucles : chapitre 2S4). Il compare des entiers, pour éviter les arrondis.
 
 ` + BALAYAGE + r`
 
 L'appel ` + code('balayage(3)') + r` renvoie $1414$, donc $1{,}414 \leqslant \sqrt{2} < 1{,}415$.
+:::
 
 :::propriete Ce que montre l'écriture décimale
 • Décimal : elle s'arrête.
@@ -126,8 +128,8 @@ L'appel ` + code('balayage(3)') + r` renvoie $1414$, donc $1{,}414 \leqslant \sq
 • Irrationnel : elle ne s'arrête pas et n'a pas de période.
 :::
 
-:::exemple Trouver un chiffre éloigné
-$\dfrac{6}{37} = 0{,}162\,162\ldots$ a une période de $3$ chiffres. Or $50 = 3 \times 16 + 2$ : le $50$ᵉ chiffre après la virgule est le deuxième de la période, $6$.
+:::question Quel est le $50$ᵉ chiffre après la virgule de $\dfrac{6}{37} = 0{,}162\,162\ldots$ ?
+La période a $3$ chiffres. Or $50 = 3 \times 16 + 2$ : c'est le deuxième chiffre de la période, $6$.
 :::
 
 :::question Le nombre $0{,}999\ldots$ est-il plus petit que $1$ ?
@@ -139,28 +141,28 @@ Non, ils sont **égaux**. $\dfrac{1}{3} = 0{,}333\ldots$ ; en multipliant par $3
         content: r`:::definition Réunion, intersection, complémentaire
 $A$ et $B$ sont deux **sous-ensembles** (parties) d'un ensemble $E$.
 • $A \cap B$, l'**intersection** : les éléments de $A$ **et** de $B$.
-• $A \cup B$, la **réunion** : les éléments de $A$ **ou** de $B$, ou des deux.
-• $\overline{A}$ ou $E \setminus A$, le **complémentaire** : les éléments de $E$ qui ne sont pas dans $A$.
+• $A \cup B$, la **réunion** : ceux de $A$ **ou** de $B$, ou des deux.
+• $\overline{A}$ ou $E \setminus A$, le **complémentaire** : ceux de $E$ qui ne sont pas dans $A$.
 • $\text{Card}(A)$, le **cardinal** : le nombre d'éléments de $A$.
 • $\varnothing$ : l'ensemble **vide**.
 :::
 
 :::exemple
-$E$ est l'ensemble des entiers de $1$ à $12$, $A$ celui des multiples de $3$, $B$ celui des diviseurs de $12$.
+$E$ : les entiers de $1$ à $12$ ; $A$ : les multiples de $3$ ; $B$ : les diviseurs de $12$.
 :::
 
 ` + VENN + r`
 
-$A \cap B = \{3 ; 6 ; 12\}$ est la partie commune, et $A \cup B = \{1 ; 2 ; 3 ; 4 ; 6 ; 9 ; 12\}$.
+$A \cap B = \{3 ; 6 ; 12\}$ et $A \cup B = \{1 ; 2 ; 3 ; 4 ; 6 ; 9 ; 12\}$.
 
 :::propriete Compter une réunion
 $$\text{Card}(A \cup B) = \text{Card}(A) + \text{Card}(B) - \text{Card}(A \cap B)$$
-Ici, $4 + 6 - 3 = 7$ : sans la soustraction, $3$, $6$ et $12$ seraient comptés deux fois.
+Ici, $4 + 6 - 3 = 7$ : on ne compte pas deux fois $3$, $6$ et $12$.
 :::
 
 :::exemple Compter des multiples, de $1$ à $70$
 • $70 = 9 \times 7 + 7$ : il y a $7$ multiples de $9$.
-• Un multiple de $6$ **et** de $9$ est un multiple de $18$, leur plus petit multiple commun (et non de $6 \times 9 = 54$). $70 = 18 \times 3 + 16$ : il y en a $3$.
+• Un multiple de $6$ **et** de $9$ est un multiple de $18$, leur plus petit multiple commun (et non $6 \times 9 = 54$). $70 = 18 \times 3 + 16$ : il y en a $3$.
 :::
 
 :::question Que valent $\mathbb{Z} \cap \mathbb{R}$ et $\mathbb{Z} \cup \mathbb{R}$ ?
@@ -168,7 +170,7 @@ $\mathbb{Z} \subset \mathbb{R}$ : la partie commune est le plus petit, $\mathbb{
 :::
 
 :::definition Couple
-Dans un **couple** $(x ; y)$, l'ordre compte : $(1 ; 2) \neq (2 ; 1)$. Le **produit cartésien** $E \times F$ est l'ensemble des couples $(x ; y)$ avec $x \in E$ et $y \in F$. Avec $2$ éléments dans $E$ et $3$ dans $F$, il y a $2 \times 3 = 6$ couples.
+Dans un **couple** $(x ; y)$, l'ordre compte : $(1 ; 2) \neq (2 ; 1)$. Le **produit cartésien** $E \times F$ est l'ensemble des couples $(x ; y)$ avec $x \in E$ et $y \in F$. Si $E$ a $2$ éléments et $F$ en a $3$, il y a $2 \times 3 = 6$ couples.
 :::`
       },
       {
@@ -180,14 +182,16 @@ Soient $a$ et $b$ deux entiers.
 :::
 
 :::exemple Le plus grand multiple de $13$ inférieur ou égal à $300$
-$300 = 13 \times 23 + 1$, donc c'est $13 \times 23 = 299$.
+$300 = 13 \times 23 + 1$ : c'est $13 \times 23 = 299$.
 :::
 
-En Python, ` + code('a % b') + r` donne le reste de la division euclidienne et ` + code('a // b') + r` le quotient :
+:::question Comment un programme reconnaît-il un multiple ?
+` + code('a % b') + r` donne le reste de la division euclidienne et ` + code('a // b') + r` le quotient :
 
 ` + MULTIPLES + r`
 
 La première fonction dit si $a$ est un multiple de $b$. La seconde renvoie le plus grand multiple de $a$ inférieur ou égal à $b$ : ` + code('plus_grand_multiple(13, 300)') + r` renvoie $299$.
+:::
 
 :::propriete Deux résultats à savoir démontrer
 • La somme de deux multiples de $a$ est un multiple de $a$.
@@ -216,29 +220,29 @@ Avec une seule lettre, on ne traiterait que le cas où les deux nombres sont ég
       },
       {
         title: '5. Nombres premiers et fractions irréductibles',
-        content: r`:::definition Pour aller plus loin (rappel du collège) : nombre premier
+        content: r`:::definition Nombre premier (rappel du collège)
 Un entier naturel est **premier** s'il a exactement deux diviseurs positifs : $1$ et lui-même. Les dix plus petits sont $2$, $3$, $5$, $7$, $11$, $13$, $17$, $19$, $23$, $29$.
 :::
 
-Tout entier supérieur ou égal à $2$ se décompose, d'une seule façon, en produit de facteurs premiers : $60 = 2^2 \times 3 \times 5$.
+Tout entier à partir de $2$ se décompose, d'une seule façon, en produit de facteurs premiers : $60 = 2^2 \times 3 \times 5$.
 
-:::methode Pour aller plus loin : savoir si $n$ est premier
-On teste les diviseurs premiers $2$, $3$, $5$… tant que leur carré ne dépasse pas $n$. Pour $113$ : ni $2$, ni $3$, ni $5$, ni $7$ ne conviennent, et $11^2 = 121 > 113$. Donc $113$ est premier.
-:::
+:::question Pour aller plus loin : comment savoir si $n$ est premier ?
+On teste les diviseurs premiers $2$, $3$, $5$… tant que leur carré ne dépasse pas $n$. $113$ n'est divisible ni par $2$, ni par $3$, ni par $5$, ni par $7$, et $11^2 = 121 > 113$ : il est premier.
 
 ` + PREMIER + r`
 
-Cette fonction essaie tous les entiers à partir de $2$, premiers ou non : c'est plus long, mais plus simple à programmer.
+Ce programme essaie tous les entiers à partir de $2$, premiers ou non : c'est plus simple à programmer.
+:::
 
 :::definition Fraction irréductible
 Une fraction est **irréductible** si son numérateur et son dénominateur n'ont pas d'autre diviseur commun positif que $1$.
 :::
 
 :::exemple Un partage
-Avec $48$ pommes et $60$ poires, on veut le plus grand nombre de paniers identiques, sans reste. Ce nombre divise $48$ et $60$ : le plus grand diviseur commun est $12$. On fait $12$ paniers de $4$ pommes et $5$ poires, et $\dfrac{48}{60} = \dfrac{4}{5}$.
+On partage $48$ pommes et $60$ poires en un maximum de paniers identiques, sans reste. Le plus grand diviseur commun à $48$ et $60$ est $12$ : on fait $12$ paniers de $4$ pommes et $5$ poires. De même, $\dfrac{48}{60} = \dfrac{4}{5}$.
 :::
 
-:::remarque Pour aller plus loin : décimal ou non ?
+:::question Pour aller plus loin : comment voir qu'une fraction n'est pas décimale ?
 Une fraction **irréductible** est décimale exactement quand son dénominateur n'a pas d'autre facteur premier que $2$ et $5$ (admis). $\dfrac{9}{20} = \dfrac{45}{100} = 0{,}45$ est décimal ; $\dfrac{11}{15}$ ne l'est pas, à cause du facteur $3$.
 :::`
       },
@@ -255,7 +259,7 @@ Une **proposition** est une phrase vraie ou fausse. « Si $P$, alors $Q$ » est 
 | **Contraposée** : on échange et on nie | si $n$ n'est pas multiple de $5$, alors $n$ n'est pas multiple de $10$ | oui |
 
 :::propriete
-Une implication et sa **contraposée** sont vraies ensemble ou fausses ensemble. La réciproque, elle, s'étudie à part. Si l'implication et sa réciproque sont vraies, on parle d'**équivalence** : $P \Leftrightarrow Q$.
+Une implication et sa **contraposée** sont vraies ensemble ou fausses ensemble. La réciproque s'étudie à part. Si elle est vraie aussi, on parle d'**équivalence** : $P \Leftrightarrow Q$.
 :::
 
 :::exemple La contraposée au travail
@@ -276,7 +280,7 @@ Une implication et sa **contraposée** sont vraies ensemble ou fausses ensemble.
 | $A$ **ou** $B$ | non $A$ **et** non $B$ |
 
 :::exemple Disjonction des cas
-Pour tout entier $n$, $n(n + 3)$ est pair. Si $n$ est pair, le produit est pair. Si $n$ est impair, $n + 3$ est pair, donc le produit aussi. Tous les cas sont traités.
+Pour tout entier $n$, $n(n + 3)$ est pair. En effet, si $n$ est pair, le produit est pair. Si $n$ est impair, $n + 3$ est pair, donc le produit aussi.
 :::
 
 :::question « Tout nombre impair est premier » : quel est le contre-exemple, $4$ ou $9$ ?
@@ -286,7 +290,7 @@ $9$ : il est impair **et** il n'est pas premier. $4$ n'est pas impair : la phras
       {
         title: '7. Deux démonstrations par l\'absurde',
         content: r`:::methode Raisonner par l'absurde
-On **suppose le contraire** de ce qu'on veut démontrer. On en déduit une contradiction. La supposition est donc fausse.
+On **suppose le contraire** de ce qu'on veut démontrer. On arrive à une contradiction : la supposition est fausse.
 :::
 
 :::theoreme
@@ -310,8 +314,8 @@ On **suppose le contraire** de ce qu'on veut démontrer. On en déduit une contr
 6. **Contradiction** : $p$ et $q$ sont pairs, donc la fraction se simplifie par $2$. Elle n'était pas irréductible.
 :::
 
-:::exemple S'appuyer sur ce résultat
-$5 + \sqrt{2}$ est irrationnel. S'il était égal à un rationnel $r$, alors $\sqrt{2} = r - 5$ serait rationnel : c'est faux.
+:::exemple $5 + \sqrt{2}$ est irrationnel
+S'il était égal à un rationnel $r$, alors $\sqrt{2} = r - 5$ serait rationnel : c'est faux.
 :::
 
 :::question La démonstration de $\sqrt{2}$ marche-t-elle aussi pour $\sqrt{3}$ ? pour $\sqrt{4}$ ?
@@ -333,8 +337,8 @@ Pour tout réel $a$, $\sqrt{a^2} = |a|$, la distance de $a$ à $0$ (chapitre 2N3
 :::
 
 :::exemple
-• $\sqrt{63} = \sqrt{9 \times 7} = 3\sqrt{7}$ : on cherche un carré parfait, le plus grand possible.
-• $\sqrt{63} + \sqrt{28}$ se réduit comme $3x + 2x$ : c'est $3\sqrt{7} + 2\sqrt{7} = 5\sqrt{7}$.
+• $\sqrt{63} = \sqrt{9 \times 7} = 3\sqrt{7}$ : on cherche le plus grand carré parfait.
+• $\sqrt{63} + \sqrt{28} = 3\sqrt{7} + 2\sqrt{7} = 5\sqrt{7}$, comme $3x + 2x = 5x$.
 • $\sqrt{(-6)^2} = \sqrt{36} = 6$, et non $-6$.
 :::
 
@@ -345,7 +349,7 @@ Pour tout réel $a$, $\sqrt{a^2} = |a|$, la distance de $a$ à $0$ (chapitre 2N3
 :::
 
 :::attention La racine d'une somme ne se coupe pas
-On traverse en diagonale un terrain de $6$ m sur $8$ m. On marche $\sqrt{36 + 64} = \sqrt{100} = 10$ m. En longeant deux côtés, on marche $\sqrt{36} + \sqrt{64} = 6 + 8 = 14$ m. La diagonale est plus courte.
+Un terrain mesure $6$ m sur $8$ m. En diagonale, on marche $\sqrt{36 + 64} = \sqrt{100} = 10$ m. En longeant deux côtés, on marche $\sqrt{36} + \sqrt{64} = 6 + 8 = 14$ m : c'est plus long.
 :::
 
 :::demonstration Pour aller plus loin : si $a > 0$ et $b > 0$, $\sqrt{a + b} < \sqrt{a} + \sqrt{b}$
@@ -366,7 +370,7 @@ $$\frac{7^3 \times 7^{-5}}{7^{-4}} = \frac{7^{-2}}{7^{-4}} = 7^{-2 - (-4)} = 7^2
 :::
 
 :::methode Passer d'une fraction à l'écriture décimale
-On cherche un dénominateur $10$, $100$ ou $1\,000$ : $\dfrac{13}{125} = \dfrac{13 \times 8}{125 \times 8} = \dfrac{104}{1\,000} = 0{,}104 = 10{,}4\,\%$.
+On vise le dénominateur $10$, $100$ ou $1\,000$ : $\dfrac{13}{125} = \dfrac{13 \times 8}{125 \times 8} = \dfrac{104}{1\,000} = 0{,}104 = 10{,}4\,\%$.
 :::
 
 | Grandeur | Conversion |
@@ -380,7 +384,7 @@ On cherche un dénominateur $10$, $100$ ou $1\,000$ : $\dfrac{13}{125} = \dfrac{
 Une heure compte $3\,600$ s. À $1$ m/s, on parcourt $3\,600$ m en une heure, soit $3{,}6$ km. On multiplie par $3{,}6$ pour passer aux km/h, on divise pour revenir aux m/s.
 :::
 
-**Contrôler un résultat.** $49{,}8 \times 0{,}21 \approx 50 \times 0{,}2 = 10$ : un résultat proche de $100$ est donc faux. Un cycliste à $300$ km/h aussi.`
+**Contrôler un résultat.** $49{,}8 \times 0{,}21 \approx 50 \times 0{,}2 = 10$ : un résultat proche de $100$ est donc faux.`
       }
     ],
     methods: [
@@ -389,8 +393,8 @@ Une heure compte $3\,600$ s. À $1$ m/s, on parcourt $3\,600$ m en une heure, so
         example: r`Trouver le plus petit ensemble contenant $A = -\sqrt{25}$, $B = -\dfrac{9}{4}$, $C = \dfrac{10}{6}$ et $D = \sqrt{15}$.`,
         steps: [
           r`**Simplifier d'abord.** $A = -5$ et $C = \dfrac{5}{3}$.`,
-          r`**Reconnaître un entier.** $A = -5$ est un entier négatif : c'est $\mathbb{Z}$. Un entier positif serait dans $\mathbb{N}$.`,
-          r`**Poser la division d'une fraction.** $B = -2{,}25$ : l'écriture s'arrête, c'est $\mathbb{D}$. $C = 1{,}666\ldots$ : elle ne s'arrête pas, c'est $\mathbb{Q}$.`,
+          r`**Reconnaître un entier.** $A = -5$ est un entier négatif : c'est $\mathbb{Z}$.`,
+          r`**Poser la division d'une fraction.** $B = -2{,}25$ : l'écriture s'arrête, c'est $\mathbb{D}$. $C = 1{,}666\ldots$ ne s'arrête pas : c'est $\mathbb{Q}$.`,
           r`**Regarder les racines qui restent.** $15$ n'est pas le carré d'un entier : $D$ est irrationnel, c'est $\mathbb{R}$.`
         ]
       },
@@ -411,7 +415,7 @@ Une heure compte $3\,600$ s. À $1$ m/s, on parcourt $3\,600$ m en une heure, so
           r`**Chercher les carrés parfaits.** $125 = 25 \times 5$, $45 = 9 \times 5$ et $80 = 16 \times 5$.`,
           r`**Simplifier chaque racine.** $\sqrt{125} = 5\sqrt{5}$, $\sqrt{45} = 3\sqrt{5}$ et $\sqrt{80} = 4\sqrt{5}$.`,
           r`**Réduire.** $A = 5\sqrt{5} - 6\sqrt{5} + 4\sqrt{5} = (5 - 6 + 4)\sqrt{5} = 3\sqrt{5}$.`,
-          r`**Contrôler à la calculatrice.** $A$ et $3\sqrt{5}$ valent tous deux environ $6{,}71$.`
+          r`**Contrôler à la calculatrice.** $A$ et $3\sqrt{5}$ valent environ $6{,}71$.`
         ]
       },
       {
@@ -426,20 +430,18 @@ Une heure compte $3\,600$ s. À $1$ m/s, on parcourt $3\,600$ m en une heure, so
       }
     ],
     traps: [
-      r`Classer un nombre sur son apparence. $\dfrac{35}{7}$ et $\sqrt{64}$ sont des entiers naturels : on simplifie d'abord.`,
-      r`Écrire $\dfrac{1}{3} = 0{,}33$. C'est une valeur approchée : $3 \times 0{,}33 = 0{,}99$. On écrit $\dfrac{1}{3} \approx 0{,}33$.`,
+      r`Classer un nombre sur son apparence. $\dfrac{35}{7}$ et $\sqrt{64}$ sont des entiers : on simplifie d'abord.`,
+      r`Écrire $\dfrac{1}{3} = 0{,}33$. C'est une valeur approchée : on écrit $\dfrac{1}{3} \approx 0{,}33$.`,
       r`Croire que « ne s'arrête pas » veut dire « irrationnel ». $0{,}666\ldots = \dfrac{2}{3}$ est rationnel.`,
-      r`Écrire $\sqrt{a + b} = \sqrt{a} + \sqrt{b}$. On ne coupe une racine que sur un **produit** ou un **quotient**.`,
       r`Confondre réciproque et contraposée. Pour la contraposée, on échange **et** on nie.`,
-      r`Démontrer avec un exemple. $3^2 = 9$ et $5^2 = 25$ sont impairs, mais cela ne dit rien des autres carrés.`,
-      r`Croire que $1$ est premier. Il n'a qu'un seul diviseur positif. Le plus petit nombre premier est $2$.`
+      r`Croire que $1$ est premier. Il n'a qu'un seul diviseur positif.`
     ],
     recap: [
       r`$\mathbb{N} \subset \mathbb{Z} \subset \mathbb{D} \subset \mathbb{Q} \subset \mathbb{R}$ ; on simplifie un nombre avant de le classer.`,
       r`$\cap$ : **et** (la partie commune). $\cup$ : **ou** (l'un, l'autre ou les deux).`,
       r`Multiple de $b$ : $kb$. Pair : $2k$. Impair : $2k + 1$, avec $k$ entier.`,
       r`Le carré d'un impair est impair ; si $n^2$ est pair, alors $n$ est pair.`,
-      r`Un contre-exemple suffit à montrer qu'une affirmation générale est fausse ; un exemple ne prouve pas qu'elle est vraie.`,
+      r`Un contre-exemple prouve qu'une affirmation générale est fausse. Un exemple ne prouve pas qu'elle est vraie.`,
       r`$\dfrac{1}{3}$ est rationnel, mais pas décimal ; $\sqrt{2}$ et $\pi$ sont irrationnels.`,
       r`$\sqrt{ab} = \sqrt{a}\sqrt{b}$, mais $\sqrt{a + b} \neq \sqrt{a} + \sqrt{b}$ dès que $a > 0$ et $b > 0$.`,
       r`$a^m \times a^n = a^{m + n}$, $\dfrac{a^m}{a^n} = a^{m - n}$ et $(a^m)^n = a^{m \times n}$.`

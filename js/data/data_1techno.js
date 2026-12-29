@@ -5,78 +5,7 @@
  */
 
 window.MATHS_COURSES_1TECHNO = {
-  "1T1": {
-    "title": "1T1 : Automatismes, ensembles et logique",
-    "domain": "Automatismes et Logique",
-    "objectives": [
-      "Mobiliser sans calculatrice les automatismes : proportions, pourcentages, évolutions successives et évolution réciproque.",
-      "Utiliser les notations $\\in$, $\\subset$, $\\varnothing$, $\\cap$, $\\cup$, le complémentaire, le cardinal et le produit cartésien.",
-      "Distinguer le statut d'une égalité (identité, équation, définition) et celui des lettres (variable, inconnue, paramètre).",
-      "Utiliser les connecteurs « et », « ou » ; réfuter une affirmation par un contre-exemple.",
-      "Formuler la réciproque et la contraposée d'une implication ; reconnaître une condition nécessaire, une condition suffisante."
-    ],
-    "keyPoints": [
-      {
-        "title": "1. Proportions et pourcentages",
-        "content": "• La **proportion** d'une sous-population $A$ dans une population $E$ est $p = \\frac{\\text{effectif de } A}{\\text{effectif de } E}$ ; elle s'écrit en fraction, en décimal ou en pourcentage : $\\frac{3}{4} = 0{,}75 = 75\\,\\%$.\n• Prendre $t\\,\\%$ d'une quantité $Q$, c'est calculer $Q \\times \\frac{t}{100}$ : $15\\,\\%$ de $80$ vaut $80 \\times 0{,}15 = 12$.\n• Proportion de proportion : si $40\\,\\%$ des élèves sont internes et que $25\\,\\%$ des internes font du sport, la proportion d'internes sportifs parmi les élèves est $0{,}4 \\times 0{,}25 = 0{,}1$, soit $10\\,\\%$."
-      },
-      {
-        "title": "2. Évolutions",
-        "content": "• Une hausse de $t\\,\\%$ revient à multiplier par le **coefficient multiplicateur** $1 + \\frac{t}{100}$ ; une baisse de $t\\,\\%$, à multiplier par $1 - \\frac{t}{100}$.\n• Le **taux d'évolution** entre une valeur de départ $V_D$ et une valeur d'arrivée $V_A$ est $\\frac{V_A - V_D}{V_D}$.\n• **Évolutions successives** : on multiplie les coefficients ; les pourcentages ne s'additionnent pas.\n• **Évolution réciproque** : son coefficient est l'inverse $\\frac{1}{CM}$. Après une hausse de $25\\,\\%$ ($CM = 1{,}25$), il faut une baisse de $20\\,\\%$ pour revenir au départ, car $\\frac{1}{1{,}25} = 0{,}8$."
-      },
-      {
-        "title": "3. Ensembles et notations",
-        "content": "• $x \\in A$ : l'élément $x$ appartient à l'ensemble $A$ ; $A \\subset B$ : tout élément de $A$ est aussi élément de $B$ ($A$ est **inclus** dans $B$) ; $\\varnothing$ désigne l'ensemble vide.\n• Un ensemble fini se décrit **en extension** entre accolades : $\\{2 ; 4 ; 6\\}$ ; un intervalle comme $[0 ; 5[$ est aussi un ensemble.\n• Un **couple** $(a ; b)$ est ordonné : $(1 ; 2) \\neq (2 ; 1)$. Le **produit cartésien** $A \\times B$ est l'ensemble des couples $(a ; b)$ avec $a \\in A$ et $b \\in B$, et $\\text{Card}(A \\times B) = \\text{Card}(A) \\times \\text{Card}(B)$."
-      },
-      {
-        "title": "4. Intersection, réunion, complémentaire",
-        "content": "Pour deux parties $A$ et $B$ d'un ensemble $E$ :\n• $A \\cap B$ contient les éléments qui sont dans $A$ **et** dans $B$ ;\n• $A \\cup B$ contient les éléments qui sont dans $A$ **ou** dans $B$ (le « ou » est inclusif : un élément des deux convient) ;\n• le complémentaire $\\overline{A}$ (aussi noté $E \\setminus A$) contient les éléments de $E$ qui ne sont pas dans $A$.\n• Pour des ensembles finis : $\\text{Card}(A \\cup B) = \\text{Card}(A) + \\text{Card}(B) - \\text{Card}(A \\cap B)$ et $\\text{Card}(\\overline{A}) = \\text{Card}(E) - \\text{Card}(A)$."
-      },
-      {
-        "title": "5. Statut d'une égalité et des lettres",
-        "content": "• Une **identité** est vraie pour toutes les valeurs des lettres : $(x + 1)^2 = x^2 + 2x + 1$.\n• Une **équation** pose une question : pour quelles valeurs de l'**inconnue** l'égalité est-elle vraie ? Dans $2x + 1 = 7$, la seule solution est $3$.\n• Une **définition** donne un nom à un objet : « $f(x) = 3x - 2$ » définit la fonction $f$ ; $x$ y est une **variable**.\n• Un **paramètre** est une lettre fixée dans un problème mais qui peut changer d'un problème à l'autre : dans $y = mx$, $m$ est un paramètre."
-      },
-      {
-        "title": "6. Implication, réciproque, contraposée",
-        "content": "• L'implication « si $P$, alors $Q$ » est fausse dès qu'un cas rend $P$ vraie et $Q$ fausse : un tel cas est un **contre-exemple**. Un exemple ne suffit jamais à prouver une affirmation générale.\n• Sa **réciproque** est « si $Q$, alors $P$ » : elle peut être fausse alors que l'implication est vraie.\n• Sa **contraposée** est « si non $Q$, alors non $P$ » : elle est vraie exactement lorsque l'implication l'est.\n• Si « $P$ implique $Q$ » est vraie, $P$ est une **condition suffisante** pour $Q$ et $Q$ est une **condition nécessaire** pour $P$. Si l'implication et sa réciproque sont vraies, $P$ et $Q$ sont **équivalentes**."
-      }
-    ],
-    "methods": [
-      {
-        "title": "Méthode : Calculer un taux d'évolution réciproque",
-        "example": "Un loyer augmente de $60\\,\\%$. De quel pourcentage doit-il baisser pour revenir à sa valeur initiale ?",
-        "steps": [
-          "**Étape 1 (coefficient)** : une hausse de $60\\,\\%$ correspond à $CM = 1{,}6$.",
-          "**Étape 2 (inverse)** : le coefficient réciproque est $\\frac{1}{1{,}6} = \\frac{10}{16} = \\frac{5}{8} = 0{,}625$.",
-          "**Étape 3 (taux)** : $0{,}625 - 1 = -0{,}375$.",
-          "**Conclusion** : il faut une baisse de $37{,}5\\,\\%$, et non de $60\\,\\%$."
-        ]
-      },
-      {
-        "title": "Méthode : Dénombrer avec intersection et réunion",
-        "example": "Dans un lycée, $120$ élèves sont inscrits à l'association sportive : $70$ pratiquent le handball, $45$ le badminton et $20$ les deux. Combien ne pratiquent aucun de ces deux sports ?",
-        "steps": [
-          "**Étape 1 (réunion)** : $\\text{Card}(H \\cup B) = 70 + 45 - 20 = 95$.",
-          "**Étape 2 (complémentaire)** : $\\text{Card}(\\overline{H \\cup B}) = 120 - 95 = 25$.",
-          "**Conclusion** : $25$ élèves ne pratiquent ni le handball ni le badminton. Un diagramme ou un tableau à double entrée permet de vérifier."
-        ]
-      },
-      {
-        "title": "Méthode : Étudier une implication et sa réciproque",
-        "example": "Pour un entier $n$, on considère « si $n$ est un multiple de $10$, alors $n$ est un multiple de $5$ ». Cette implication et sa réciproque sont-elles vraies ?",
-        "steps": [
-          "**Étape 1 (implication)** : si $n = 10k$, alors $n = 5 \\times 2k$ : $n$ est un multiple de $5$. L'implication est vraie.",
-          "**Étape 2 (réciproque)** : « si $n$ est un multiple de $5$, alors $n$ est un multiple de $10$ ». Le nombre $15$ est un contre-exemple : la réciproque est fausse.",
-          "**Conclusion** : être multiple de $10$ est une condition suffisante, mais pas nécessaire, pour être multiple de $5$."
-        ]
-      }
-    ],
-    "traps": [
-      "⚠️ Deux hausses successives de $10\\,\\%$ ne donnent pas $+20\\,\\%$ : $1{,}1 \\times 1{,}1 = 1{,}21$, soit $+21\\,\\%$.",
-      "⚠️ Une hausse de $t\\,\\%$ ne s'annule pas par une baisse de $t\\,\\%$ : il faut utiliser l'inverse du coefficient.",
-      "⚠️ Ne pas confondre $\\in$ (un élément) et $\\subset$ (un ensemble) : on écrit $2 \\in \\{1 ; 2\\}$ mais $\\{2\\} \\subset \\{1 ; 2\\}$.",
-      "⚠️ Une implication vraie peut avoir une réciproque fausse ; en revanche, sa contraposée a toujours la même valeur de vérité."
-    ],
+  "1T1": { // cours : js/data/cours/1T1.js
     "flashcards": [
       {
         "q": "Coefficient multiplicateur associé à une baisse de $8\\,\\%$ ?",
@@ -172,74 +101,7 @@ window.MATHS_COURSES_1TECHNO = {
       }
     ]
   },
-  "1T3": {
-    "title": "1T3 : Suites arithmétiques et géométriques",
-    "domain": "Analyse et Fonctions",
-    "objectives": [
-      "Calculer des termes d'une suite définie par une formule explicite ou par une relation de récurrence, avec les notations $u(n)$ et $u_n$.",
-      "Reconnaître et démontrer qu'une suite est arithmétique ou géométrique ; exprimer son terme général en fonction de $n$.",
-      "Déterminer le sens de variation d'une suite arithmétique ou géométrique à l'aide de sa raison.",
-      "Modéliser une évolution à variation absolue constante (croissance linéaire) ou à taux constant (croissance exponentielle) ; déterminer un seuil.",
-      "Calculer une somme de termes consécutifs d'une suite à l'aide d'un algorithme (accumulateur) ou d'un tableur."
-    ],
-    "keyPoints": [
-      {
-        "title": "1. Suites numériques",
-        "content": "• Une **suite** $u$ associe à chaque entier naturel $n$ un nombre $u(n)$, aussi noté $u_n$ : c'est le **terme de rang $n$**.\n• **Formule explicite** : $u(n) = 3n + 2$ permet de calculer directement $u(10) = 32$.\n• **Relation de récurrence** : $u(0) = 5$ et $u(n + 1) = 2u(n) - 1$ ; on calcule les termes de proche en proche : $u(1) = 9$, $u(2) = 17$.\n• On représente une suite par le nuage des points $(n ; u(n))$."
-      },
-      {
-        "title": "2. Suites arithmétiques",
-        "content": "• $u$ est **arithmétique de raison $r$** lorsque, pour tout $n$, $u(n + 1) = u(n) + r$ : on ajoute toujours le même nombre.\n• Terme général : $u(n) = u(0) + nr$ ; plus généralement $u(n) = u(p) + (n - p)r$.\n• Les points $(n ; u(n))$ sont **alignés** : c'est une **croissance linéaire** (variation absolue constante).\n• Sens de variation : croissante si $r > 0$, décroissante si $r < 0$, constante si $r = 0$."
-      },
-      {
-        "title": "3. Suites géométriques",
-        "content": "• $u$, à termes strictement positifs, est **géométrique de raison $q > 0$** lorsque, pour tout $n$, $u(n + 1) = q \\times u(n)$ : on multiplie toujours par le même nombre.\n• Terme général : $u(n) = u(0) \\times q^n$.\n• Une évolution de $t\\,\\%$ par période donne une suite géométrique de raison $q = 1 + \\frac{t}{100}$ (hausse) ou $q = 1 - \\frac{t}{100}$ (baisse) : c'est une **croissance exponentielle**.\n• Sens de variation : croissante si $q > 1$, décroissante si $0 < q < 1$, constante si $q = 1$."
-      },
-      {
-        "title": "4. Démontrer la nature d'une suite",
-        "content": "• Pour montrer que $u$ est arithmétique, on calcule $u(n + 1) - u(n)$ et l'on montre que cette différence ne dépend pas de $n$.\n*Exemple* : $u(n) = 4n - 7$ : $u(n + 1) - u(n) = 4(n + 1) - 7 - (4n - 7) = 4$ ; $u$ est arithmétique de raison $4$.\n• Pour montrer que $u$ (à termes strictement positifs) est géométrique, on montre que $\\frac{u(n + 1)}{u(n)}$ ne dépend pas de $n$, ou que $u(n + 1) = q \\times u(n)$.\n• Pour montrer qu'une suite **n'est pas** arithmétique (ou géométrique), il suffit de trouver trois termes consécutifs qui ne conviennent pas."
-      },
-      {
-        "title": "5. Sommes de termes consécutifs",
-        "content": "• Au programme, une somme de termes se calcule **pas à pas** : à la main pour quelques termes, avec un **accumulateur** en Python ou avec une colonne de cumul dans un tableur.\n```python\ns = 0\nu = 4\nfor k in range(10):\n    s = s + u\n    u = u + 3\n```\n• Pour une suite arithmétique, on peut regrouper le premier et le dernier terme, le deuxième et l'avant-dernier, etc. : ces paires ont toutes la même somme.\n• Les formules générales de somme ne sont pas exigibles : lorsqu'un exercice en a besoin, l'énoncé les rappelle.\n• De $u(0)$ à $u(n)$, il y a $n + 1$ termes."
-      }
-    ],
-    "methods": [
-      {
-        "title": "Méthode : Modéliser une évolution par une suite",
-        "example": "Une ville compte $20\\,000$ habitants en 2025. On étudie deux hypothèses : (A) la population augmente de $500$ habitants par an ; (B) elle augmente de $2\\,\\%$ par an. On note $a(n)$ et $b(n)$ la population en $2025 + n$.",
-        "steps": [
-          "**Étape 1 (hypothèse A)** : on ajoute $500$ chaque année : $a$ est arithmétique de raison $500$ et $a(n) = 20\\,000 + 500n$.",
-          "**Étape 2 (hypothèse B)** : on multiplie par $1{,}02$ chaque année : $b$ est géométrique de raison $1{,}02$ et $b(n) = 20\\,000 \\times 1{,}02^n$.",
-          "**Conclusion** : en 2027 ($n = 2$), $a(2) = 21\\,000$ et $b(2) = 20\\,000 \\times 1{,}0404 = 20\\,808$."
-        ]
-      },
-      {
-        "title": "Méthode : Déterminer un seuil",
-        "example": "On pose $u(n) = 1200 - 45n$. À partir de quel rang a-t-on $u(n) < 500$ ?",
-        "steps": [
-          "**Étape 1 (inéquation)** : $1200 - 45n < 500 \\iff 45n > 700 \\iff n > \\frac{700}{45} \\approx 15{,}6$.",
-          "**Étape 2 (vérification)** : $u(15) = 525$ et $u(16) = 480$.",
-          "**Conclusion** : $u(n) < 500$ à partir du rang $16$. Pour une suite géométrique, on calcule les termes successifs (à la main, au tableur ou avec une boucle `while`) jusqu'à franchir le seuil."
-        ]
-      },
-      {
-        "title": "Méthode : Calculer une somme de termes",
-        "example": "Une salle de spectacle a $20$ places au premier rang et chaque rang compte $2$ places de plus que le précédent. Combien de places compte-t-elle au total sur $16$ rangs ?",
-        "steps": [
-          "**Étape 1** : le nombre de places du rang $n$ (avec $n$ de $1$ à $16$) est arithmétique de raison $2$ ; le dernier rang a $20 + 15 \\times 2 = 50$ places.",
-          "**Étape 2** : on regroupe le premier et le dernier rang ($20 + 50 = 70$), le deuxième et l'avant-dernier ($22 + 48 = 70$), etc. : on obtient $8$ paires de $70$ places, soit $8 \\times 70 = 560$.",
-          "**Contrôle** : un accumulateur Python (`s = s + u` puis `u = u + 2`, répété $16$ fois à partir de `s = 0` et `u = 20`) ou une colonne de cumul dans un tableur donne aussi $560$.",
-          "**Conclusion** : la salle compte $560$ places."
-        ]
-      }
-    ],
-    "traps": [
-      "⚠️ Une hausse de $5\\,\\%$ par an pendant $n$ ans ne correspond pas à une hausse de $5n\\,\\%$ : on multiplie par $1{,}05^n$.",
-      "⚠️ Une baisse de $3\\,\\%$ donne la raison $q = 0{,}97$, et non $0{,}03$.",
-      "⚠️ De $u(0)$ à $u(n)$ il y a $n + 1$ termes, et non $n$.",
-      "⚠️ Vérifier une propriété sur les trois premiers termes ne démontre pas qu'une suite est arithmétique ou géométrique : il faut un calcul valable pour tout $n$."
-    ],
+  "1T3": { // cours : js/data/cours/1T3.js
     "flashcards": [
       {
         "q": "Terme général d'une suite arithmétique de premier terme $u(0)$ et de raison $r$ ?",
@@ -287,78 +149,7 @@ window.MATHS_COURSES_1TECHNO = {
       }
     ]
   },
-  "1T4": {
-    "title": "1T4 : Fonctions : taux de variation et second degré",
-    "domain": "Analyse et Fonctions",
-    "objectives": [
-      "Calculer un taux de variation et l'interpréter comme la pente d'une sécante.",
-      "Connaître l'allure de la courbe d'une fonction polynôme du second degré selon le signe de $a$, pour les formes $ax^2$, $ax^2 + c$ et $a(x - x_1)(x - x_2)$.",
-      "Déterminer l'axe de symétrie et le sommet d'une parabole ; dresser le tableau de variations.",
-      "Vérifier qu'un nombre est une racine et factoriser complètement un polynôme du second degré connaissant une racine.",
-      "Étudier le signe d'une fonction du second degré à partir de sa forme factorisée et résoudre une inéquation."
-    ],
-    "keyPoints": [
-      {
-        "title": "1. Taux de variation",
-        "content": "• Le **taux de variation** de $f$ entre $a$ et $b$ (avec $a \\neq b$) est $\\frac{f(b) - f(a)}{b - a}$.\n• C'est la **pente** (coefficient directeur) de la **sécante** passant par les points de la courbe d'abscisses $a$ et $b$.\n• S'il est positif, $f(b) > f(a)$ pour $a < b$ : la fonction a augmenté « en moyenne » entre $a$ et $b$.\n• Pour une fonction affine $x \\mapsto mx + p$, le taux de variation vaut toujours $m$."
-      },
-      {
-        "title": "2. Fonctions polynômes du second degré",
-        "content": "• Une fonction du second degré s'écrit $f(x) = ax^2 + bx + c$ avec $a \\neq 0$ ; sa courbe est une **parabole**.\n• Si $a > 0$, la parabole est tournée vers le haut et $f$ admet un **minimum** ; si $a < 0$, elle est tournée vers le bas et $f$ admet un **maximum**.\n• Le **sommet** $S(\\alpha ; \\beta)$ correspond à cet extremum ; la droite d'équation $x = \\alpha$ est l'**axe de symétrie** de la parabole."
-      },
-      {
-        "title": "3. Formes particulières",
-        "content": "• $f(x) = ax^2$ : sommet $O(0 ; 0)$, axe $x = 0$.\n• $f(x) = ax^2 + c$ : sommet $(0 ; c)$, axe $x = 0$.\n• $f(x) = a(x - x_1)(x - x_2)$ : les **racines** sont $x_1$ et $x_2$ (la courbe coupe l'axe des abscisses en ces points), l'axe de symétrie est $x = \\frac{x_1 + x_2}{2}$ et le sommet a pour ordonnée $f\\left(\\frac{x_1 + x_2}{2}\\right)$."
-      },
-      {
-        "title": "4. Symétrie et tableau de variations",
-        "content": "• Si $f(x_1) = f(x_2)$ avec $x_1 \\neq x_2$, l'axe de symétrie passe par le milieu : $\\alpha = \\frac{x_1 + x_2}{2}$.\n• Pour $a > 0$ : $f$ est décroissante sur $]-\\infty ; \\alpha]$ puis croissante sur $[\\alpha ; +\\infty[$.\n• Pour $a < 0$ : $f$ est croissante sur $]-\\infty ; \\alpha]$ puis décroissante sur $[\\alpha ; +\\infty[$."
-      },
-      {
-        "title": "5. Racines et factorisation",
-        "content": "• $x_1$ est une **racine** de $f$ lorsque $f(x_1) = 0$ : on le vérifie par un calcul.\n• Si $x_1$ est une racine de $f(x) = ax^2 + bx + c$, alors $f(x) = a(x - x_1)(x - x_2)$ ; en développant, le terme constant vaut $a \\times x_1 \\times x_2 = c$, ce qui donne l'autre racine $x_2$.\n*Exemple* : $f(x) = 2x^2 - 2x - 12$ et $f(3) = 0$ ; $2 \\times 3 \\times x_2 = -12$ donne $x_2 = -2$, donc $f(x) = 2(x - 3)(x + 2)$."
-      },
-      {
-        "title": "6. Signe d'une forme factorisée",
-        "content": "• Pour $x_1 < x_2$, $a(x - x_1)(x - x_2)$ est **du signe de $a$ à l'extérieur des racines** et du signe contraire entre les racines (tableau de signes).\n• Exemple : $-2(x + 1)(x - 4) \\geqslant 0$ équivaut à $x \\in [-1 ; 4]$, car $a = -2 < 0$."
-      }
-    ],
-    "methods": [
-      {
-        "title": "Méthode : Calculer un taux de variation",
-        "example": "Soit $f(x) = x^2 - 3x$. Calculer le taux de variation de $f$ entre $1$ et $4$.",
-        "steps": [
-          "**Étape 1 (images)** : $f(1) = 1 - 3 = -2$ et $f(4) = 16 - 12 = 4$.",
-          "**Étape 2 (quotient)** : $\\frac{f(4) - f(1)}{4 - 1} = \\frac{4 - (-2)}{3} = \\frac{6}{3} = 2$.",
-          "**Conclusion** : le taux de variation vaut $2$ : la sécante passant par les points d'abscisses $1$ et $4$ a pour pente $2$."
-        ]
-      },
-      {
-        "title": "Méthode : Sommet et tableau de variations d'une forme factorisée",
-        "example": "Soit $f(x) = -(x - 1)(x - 5)$. Déterminer le sommet de la parabole et le tableau de variations de $f$.",
-        "steps": [
-          "**Étape 1 (axe)** : les racines sont $1$ et $5$, donc $\\alpha = \\frac{1 + 5}{2} = 3$.",
-          "**Étape 2 (sommet)** : $\\beta = f(3) = -(3 - 1)(3 - 5) = -2 \\times (-2) = 4$ ; le sommet est $S(3 ; 4)$.",
-          "**Conclusion** : $a = -1 < 0$, donc $f$ est croissante sur $]-\\infty ; 3]$ et décroissante sur $[3 ; +\\infty[$ ; son maximum est $4$, atteint en $x = 3$."
-        ]
-      },
-      {
-        "title": "Méthode : Factoriser connaissant une racine, puis étudier le signe",
-        "example": "Soit $f(x) = x^2 + 2x - 8$. Vérifier que $2$ est une racine, factoriser $f(x)$ et résoudre $f(x) < 0$.",
-        "steps": [
-          "**Étape 1 (vérification)** : $f(2) = 4 + 4 - 8 = 0$.",
-          "**Étape 2 (autre racine)** : $f(x) = 1 \\times (x - 2)(x - x_2)$ et $1 \\times 2 \\times x_2 = -8$, d'où $x_2 = -4$ : $f(x) = (x - 2)(x + 4)$.",
-          "**Étape 3 (signe)** : $a = 1 > 0$, donc $f(x)$ est négatif entre les racines $-4$ et $2$.",
-          "**Conclusion** : l'ensemble des solutions de $f(x) < 0$ est $]-4 ; 2[$."
-        ]
-      }
-    ],
-    "traps": [
-      "⚠️ Dans un taux de variation, garder le même ordre en haut et en bas : $\\frac{f(b) - f(a)}{b - a}$, et non $\\frac{f(b) - f(a)}{a - b}$.",
-      "⚠️ $-3^2 = -9$ alors que $(-3)^2 = 9$ : mettre les nombres négatifs entre parenthèses lorsqu'on calcule une image.",
-      "⚠️ Le signe de $a(x - x_1)(x - x_2)$ entre les racines dépend du signe de $a$ : un tableau de signes évite les erreurs.",
-      "⚠️ En factorisant, ne pas oublier le coefficient $a$ : $2x^2 - 2x - 12 = 2(x - 3)(x + 2)$, et non $(x - 3)(x + 2)$."
-    ],
+  "1T4": { // cours : js/data/cours/1T4.js
     "flashcards": [
       {
         "q": "Formule du taux de variation de $f$ entre $a$ et $b$ ?",
@@ -402,85 +193,7 @@ window.MATHS_COURSES_1TECHNO = {
       }
     ]
   },
-  "1T5": {
-    "title": "1T5 : Dérivation : nombre dérivé, tangente et variations",
-    "domain": "Analyse et Fonctions",
-    "objectives": [
-      "Interpréter le nombre dérivé $f'(a)$ comme coefficient directeur de la tangente et le lire sur un graphique.",
-      "Déterminer l'équation réduite d'une tangente : $y = f'(a)(x - a) + f(a)$.",
-      "Calculer la dérivée d'une fonction polynôme de degré au plus $3$.",
-      "Déduire du signe de $f'$ (affine ou donnée sous forme factorisée) le tableau de variations de $f$.",
-      "Déterminer un extremum et résoudre un problème d'optimisation (bénéfice, volume, vitesse)."
-    ],
-    "keyPoints": [
-      {
-        "title": "1. Taux de variation et nombre dérivé",
-        "content": "• Le **taux de variation** de $f$ entre $a$ et $a + h$ est $\\frac{f(a + h) - f(a)}{h}$ : c'est le coefficient directeur de la sécante qui joint les points d'abscisses $a$ et $a + h$.\n• Lorsque $h$ devient de plus en plus proche de $0$, ce taux se rapproche d'un nombre, appelé **nombre dérivé** de $f$ en $a$ et noté $f'(a)$.\n• Si $d(t)$ est une distance parcourue à l'instant $t$, $d'(t)$ est la **vitesse instantanée** à cet instant."
-      },
-      {
-        "title": "2. Tangente à une courbe",
-        "content": "• La tangente à la courbe de $f$ au point d'abscisse $a$ est la droite qui passe par $A(a ; f(a))$ et a pour coefficient directeur $f'(a)$.\n• Son équation réduite est $y = f'(a)(x - a) + f(a)$.\n• **Lecture graphique** : si la tangente passe par deux points connus, $f'(a) = \\frac{\\Delta y}{\\Delta x}$ entre ces deux points.\n• La tangente est **horizontale** exactement lorsque $f'(a) = 0$."
-      },
-      {
-        "title": "3. Dérivées usuelles",
-        "content": "• $(k)' = 0$ ; $(x)' = 1$ ; $(x^2)' = 2x$ ; $(x^3)' = 3x^2$.\n• $(u + v)' = u' + v'$ et $(ku)' = ku'$ pour tout réel $k$.\n• En particulier $(ax^2 + bx + c)' = 2ax + b$.\n*Exemple* : $f(x) = 2x^3 - 6x + 1$ donne $f'(x) = 6x^2 - 6$."
-      },
-      {
-        "title": "4. Signe de la dérivée et variations",
-        "content": "• Si $f'(x) > 0$ sur un intervalle (sauf en des points isolés), $f$ y est strictement croissante ; si $f'(x) < 0$, elle y est strictement décroissante.\n• Pour étudier le signe de $f'$ : une expression affine $mx + p$ change de signe en $-\\frac{p}{m}$ ; une expression factorisée s'étudie dans un tableau de signes, facteur par facteur."
-      },
-      {
-        "title": "5. Extremums",
-        "content": "• Si $f'$ s'annule **en changeant de signe** en $a$, $f$ admet un extremum local en $a$ : un maximum si $f'$ passe de $+$ à $-$, un minimum si $f'$ passe de $-$ à $+$.\n• La valeur de l'extremum est l'image $f(a)$.\n*Exemple* : $f(x) = x^2 - 4x + 1$, $f'(x) = 2x - 4$ est négative avant $2$ et positive après : minimum $f(2) = -3$."
-      }
-    ],
-    "methods": [
-      {
-        "title": "Méthode : Lire un nombre dérivé sur un graphique",
-        "example": "La tangente à la courbe de $f$ au point $A(1 ; 2)$ passe aussi par $B(3 ; 6)$. Déterminer $f'(1)$.",
-        "steps": [
-          "**Étape 1** : $f'(1)$ est le coefficient directeur de la tangente en $A$.",
-          "**Étape 2** : entre $A$ et $B$, $\\Delta y = 6 - 2 = 4$ et $\\Delta x = 3 - 1 = 2$.",
-          "**Conclusion** : $f'(1) = \\frac{4}{2} = 2$."
-        ]
-      },
-      {
-        "title": "Méthode : Écrire l'équation d'une tangente",
-        "example": "Équation de la tangente à la courbe de $f(x) = x^2 - 3x$ au point d'abscisse $2$.",
-        "steps": [
-          "**Étape 1 (image)** : $f(2) = 4 - 6 = -2$.",
-          "**Étape 2 (nombre dérivé)** : $f'(x) = 2x - 3$, donc $f'(2) = 1$.",
-          "**Étape 3 (formule)** : $y = f'(2)(x - 2) + f(2) = 1 \\times (x - 2) - 2$.",
-          "**Conclusion** : la tangente a pour équation $y = x - 4$."
-        ]
-      },
-      {
-        "title": "Méthode : Dresser le tableau de variations d'un polynôme de degré 3",
-        "example": "Étudier les variations de $f(x) = x^3 - 3x + 1$ sur $\\mathbb{R}$.",
-        "steps": [
-          "**Étape 1 (dérivée)** : $f'(x) = 3x^2 - 3$, et l'on vérifie en développant que $3x^2 - 3 = 3(x - 1)(x + 1)$.",
-          "**Étape 2 (signe)** : le produit $3(x - 1)(x + 1)$ est positif sur $]-\\infty ; -1[$, négatif sur $]-1 ; 1[$, positif sur $]1 ; +\\infty[$.",
-          "**Étape 3 (images)** : $f(-1) = -1 + 3 + 1 = 3$ et $f(1) = 1 - 3 + 1 = -1$.",
-          "**Conclusion** : $f$ est croissante sur $]-\\infty ; -1]$, décroissante sur $[-1 ; 1]$, croissante sur $[1 ; +\\infty[$ ; maximum local $3$ en $-1$, minimum local $-1$ en $1$.\n\n| $x$ | $-\\infty$ |  | $-1$ |  | $1$ |  | $+\\infty$ |\n|---|---|---|---|---|---|---|---|\n| $f'(x)$ |  | $+$ | $0$ | $-$ | $0$ | $+$ |  |\n| $f(x)$ |  | ↗ | $3$ | ↘ | $-1$ | ↗ |  |"
-        ]
-      },
-      {
-        "title": "Méthode : Résoudre un problème d'optimisation",
-        "example": "Le bénéfice (en euros) pour $x$ articles vendus, $x \\in [0 ; 50]$, est $B(x) = -2x^2 + 120x - 1000$. Pour quelle quantité est-il maximal ?",
-        "steps": [
-          "**Étape 1 (dérivée)** : $B'(x) = -4x + 120$.",
-          "**Étape 2 (signe)** : $-4x + 120 > 0 \\iff x < 30$ ; $B'$ est positive sur $[0 ; 30[$ puis négative sur $]30 ; 50]$.",
-          "**Étape 3 (valeur)** : $B(30) = -1800 + 3600 - 1000 = 800$.",
-          "**Conclusion** : le bénéfice est maximal pour $30$ articles et vaut alors $800$ €."
-        ]
-      }
-    ],
-    "traps": [
-      "⚠️ La dérivée d'une constante est nulle : ne pas la recopier dans $f'(x)$.",
-      "⚠️ Le signe de $f'$ donne les **variations** de $f$, pas le signe de $f$.",
-      "⚠️ $f'(a) = 0$ ne suffit pas pour un extremum : il faut que $f'$ change de signe en $a$ (contre-exemple : $x^3$ en $0$).",
-      "⚠️ Dans l'équation de la tangente, on utilise le **nombre** $f'(a)$, pas l'expression $f'(x)$, et on n'oublie pas d'ajouter $f(a)$."
-    ],
+  "1T5": { // cours : js/data/cours/1T5.js
     "flashcards": [
       {
         "q": "Que vaut la dérivée de $x^3$ ?",
@@ -524,109 +237,7 @@ window.MATHS_COURSES_1TECHNO = {
       }
     ]
   },
-  "1T6": {
-    "title": "1T6 : Statistiques à deux variables",
-    "domain": "Probabilités et Statistiques",
-    "objectives": [
-      "Représenter une série statistique à deux variables par un nuage de points et calculer son point moyen $G(\\bar{x} ; \\bar{y})$.",
-      "Reconnaître un nuage de forme allongée justifiant un ajustement affine.",
-      "Déterminer l'équation d'une droite d'ajustement passant par $G$ (coefficient directeur donné, calculatrice ou tableur) ou passant par deux points choisis.",
-      "Utiliser un ajustement pour interpoler ou extrapoler, et discuter la pertinence d'une prévision.",
-      "Rappel : calculer des fréquences marginales et conditionnelles dans un tableau croisé."
-    ],
-    "keyPoints": [
-      {
-        "title": "1. Série à deux variables et nuage de points",
-        "content": "• Une série statistique à deux variables associe à chaque individu deux valeurs $x_i$ et $y_i$ (par exemple le rang d'une année et un chiffre d'affaires).\n• Dans un repère, l'ensemble des points $M_i(x_i ; y_i)$ forme le **nuage de points** de la série.\n• On choisit les unités des axes pour que le nuage occupe bien la figure ; l'origine du repère n'est pas forcément $(0 ; 0)$."
-      },
-      {
-        "title": "2. Point moyen",
-        "content": "Le **point moyen** du nuage est $G(\\bar{x} ; \\bar{y})$, où $\\bar{x}$ est la moyenne des $x_i$ et $\\bar{y}$ la moyenne des $y_i$.\n*Exemple* : pour $x$ : $1$, $2$, $3$, $4$ et $y$ : $5$, $8$, $9$, $14$, on a $\\bar{x} = \\frac{10}{4} = 2{,}5$ et $\\bar{y} = \\frac{36}{4} = 9$, donc $G(2{,}5 ; 9)$."
-      },
-      {
-        "title": "3. Ajustement affine",
-        "content": "• Lorsque les points du nuage sont presque alignés, on remplace le nuage par une **droite d'ajustement** $y = ax + b$.\n• Lorsque l'énoncé indique que la droite d'ajustement passe par le point moyen $G(\\bar{x} ; \\bar{y})$, les coordonnées de $G$ vérifient son équation : si l'on connaît $a$, on trouve $b = \\bar{y} - a\\bar{x}$.\n• On peut aussi tracer une droite **au jugé**, passant par deux points bien choisis : $a = \\frac{y_B - y_A}{x_B - x_A}$, puis $b = y_A - a x_A$."
-      },
-      {
-        "title": "4. Interpolation et extrapolation",
-        "content": "• **Interpoler**, c'est estimer une valeur à l'intérieur de la plage des données : la prévision est en général fiable.\n• **Extrapoler**, c'est estimer en dehors de cette plage : on suppose que la tendance se maintient, ce qui est d'autant moins sûr qu'on s'éloigne des données.\n• Pour une prévision, on remplace $x$ par la valeur voulue ; pour un seuil, on résout une inéquation $ax + b > s$."
-      },
-      {
-        "title": "5. Rappels et prudence",
-        "content": "• Dans un tableau croisé, fréquence marginale $= \\frac{\\text{effectif marginal}}{\\text{effectif total}}$ ; fréquence conditionnelle de $B$ parmi $A$ $= \\frac{\\text{effectif de } A \\cap B}{\\text{effectif de } A}$.\n• Une liaison entre deux variables (corrélation) ne prouve pas que l'une est la **cause** de l'autre."
-      },
-      {
-        "title": "6. Droite de Mayer",
-        "content": "• On range les points par abscisses croissantes et l'on partage le nuage en deux moitiés (deux **demi-nuages**).\n• On calcule le point moyen de chaque moitié : $G_1$ et $G_2$. La **droite de Mayer** est la droite $(G_1G_2)$.\n• Son équation s'obtient comme pour deux points quelconques : $a = \\frac{y_{G_2} - y_{G_1}}{x_{G_2} - x_{G_1}}$, puis $b = y_{G_1} - a x_{G_1}$.\n• Si les deux moitiés ont le même nombre de points, le point moyen $G$ de tout le nuage est le milieu de $[G_1G_2]$ : la droite de Mayer passe donc par $G$."
-      },
-      {
-        "title": "7. Principe des moindres carrés",
-        "content": "Pour comparer deux droites d'ajustement, on mesure à quel point chacune s'éloigne du nuage.\n• Pour la droite $y = ax + b$, l'**écart** au point $(x_i ; y_i)$ est $y_i - (ax_i + b)$ : valeur observée moins valeur donnée par la droite.\n• On calcule la **somme des carrés des écarts** : $S = \\big(y_1 - (ax_1 + b)\\big)^2 + \\big(y_2 - (ax_2 + b)\\big)^2 + \\dots$ On élève au carré pour que des écarts positifs et négatifs ne se compensent pas.\n• Plus $S$ est petite, mieux la droite ajuste le nuage. La **droite des moindres carrés** est celle qui rend $S$ minimale : c'est la droite que donnent la calculatrice et le tableur, et elle passe par le point moyen $G$."
-      }
-    ],
-    "methods": [
-      {
-        "title": "Méthode : Calculer le point moyen",
-        "example": "Calculer le point moyen de la série $x$ : $2$, $4$, $6$, $8$ ; $y$ : $10$, $13$, $15$, $22$.",
-        "steps": [
-          "**Étape 1** : $\\bar{x} = \\frac{2 + 4 + 6 + 8}{4} = \\frac{20}{4} = 5$.",
-          "**Étape 2** : $\\bar{y} = \\frac{10 + 13 + 15 + 22}{4} = \\frac{60}{4} = 15$.",
-          "**Conclusion** : $G(5 ; 15)$."
-        ]
-      },
-      {
-        "title": "Méthode : Trouver une droite d'ajustement passant par G",
-        "example": "Le point moyen d'un nuage est $G(2{,}5 ; 9)$ et la calculatrice donne un coefficient directeur $a = 2{,}8$. Déterminer l'équation de la droite d'ajustement.",
-        "steps": [
-          "**Étape 1** : la droite $y = 2{,}8x + b$ passe par $G$, donc $9 = 2{,}8 \\times 2{,}5 + b$.",
-          "**Étape 2** : $2{,}8 \\times 2{,}5 = 7$, d'où $b = 9 - 7 = 2$.",
-          "**Conclusion** : la droite d'ajustement a pour équation $y = 2{,}8x + 2$."
-        ]
-      },
-      {
-        "title": "Méthode : Faire une prévision et chercher un seuil",
-        "example": "Un ajustement du chiffre d'affaires $y$ (en milliers d'euros) en fonction du rang $x$ de l'année est $y = 2{,}5x + 40$. Estimer le chiffre d'affaires pour $x = 8$, puis le premier rang où il dépassera $75$ milliers d'euros.",
-        "steps": [
-          "**Étape 1 (prévision)** : $y = 2{,}5 \\times 8 + 40 = 20 + 40 = 60$.",
-          "**Étape 2 (seuil)** : $2{,}5x + 40 > 75 \\iff 2{,}5x > 35 \\iff x > 14$.",
-          "**Conclusion** : environ $60$ milliers d'euros au rang $8$ ; le seuil de $75$ milliers d'euros serait dépassé à partir du rang $15$, si la tendance se maintient."
-        ]
-      },
-      {
-        "title": "Méthode : Ajuster au jugé par deux points",
-        "example": "On trace une droite d'ajustement passant par $A(2 ; 10)$ et $B(6 ; 22)$. Déterminer son équation.",
-        "steps": [
-          "**Étape 1** : $a = \\frac{22 - 10}{6 - 2} = \\frac{12}{4} = 3$.",
-          "**Étape 2** : $b = 10 - 3 \\times 2 = 4$.",
-          "**Conclusion** : la droite a pour équation $y = 3x + 4$ (on vérifie : $3 \\times 6 + 4 = 22$)."
-        ]
-      },
-      {
-        "title": "Méthode : Déterminer la droite de Mayer",
-        "example": "Un nuage est formé des points $(0 ; 14)$, $(1 ; 18)$, $(2 ; 19)$, $(3 ; 22)$, $(4 ; 27)$ et $(5 ; 29)$. Déterminer l'équation de la droite de Mayer.",
-        "steps": [
-          "**Étape 1 (Premier demi-nuage)** : $\\frac{0 + 1 + 2}{3} = 1$ et $\\frac{14 + 18 + 19}{3} = 17$, donc $G_1(1 ; 17)$.",
-          "**Étape 2 (Second demi-nuage)** : $\\frac{3 + 4 + 5}{3} = 4$ et $\\frac{22 + 27 + 29}{3} = 26$, donc $G_2(4 ; 26)$.",
-          "**Étape 3 (Équation)** : $a = \\frac{26 - 17}{4 - 1} = 3$ et $b = 17 - 3 \\times 1 = 14$.",
-          "**Conclusion** : la droite de Mayer a pour équation $y = 3x + 14$ (on vérifie avec $G_2$ : $3 \\times 4 + 14 = 26$)."
-        ]
-      },
-      {
-        "title": "Méthode : Comparer deux droites par les moindres carrés",
-        "example": "Un nuage est formé des points $(1 ; 3)$, $(2 ; 4)$ et $(3 ; 8)$. Laquelle des droites $d_1 : y = 2x + 1$ et $d_2 : y = x + 3$ ajuste le mieux ce nuage ?",
-        "steps": [
-          "**Étape 1 (Écarts pour $d_1$)** : la droite donne $3$, $5$ et $7$. Les écarts sont $3 - 3 = 0$, $4 - 5 = -1$ et $8 - 7 = 1$, donc $S_1 = 0^2 + (-1)^2 + 1^2 = 2$.",
-          "**Étape 2 (Écarts pour $d_2$)** : la droite donne $4$, $5$ et $6$. Les écarts sont $3 - 4 = -1$, $4 - 5 = -1$ et $8 - 6 = 2$, donc $S_2 = (-1)^2 + (-1)^2 + 2^2 = 6$.",
-          "**Conclusion** : $S_1 < S_2$, donc $d_1$ ajuste mieux le nuage que $d_2$ au sens des moindres carrés."
-        ]
-      }
-    ],
-    "traps": [
-      "⚠️ Fréquence conditionnelle : diviser par l'effectif de la population de référence, pas par l'effectif total.",
-      "⚠️ Corrélation ne veut pas dire causalité : deux grandeurs peuvent évoluer ensemble sans que l'une agisse sur l'autre.",
-      "⚠️ Une extrapolation lointaine est peu fiable : la tendance observée peut changer.",
-      "⚠️ Lorsque $x$ est un **rang**, il faut convertir le rang trouvé en année (et inversement) avant de conclure."
-    ],
+  "1T6": { // cours : js/data/cours/1T6.js
     "flashcards": [
       {
         "q": "Coordonnées du point moyen ?",
@@ -670,88 +281,7 @@ window.MATHS_COURSES_1TECHNO = {
       }
     ]
   },
-  "1T7": {
-    "title": "1T7 : Probabilités : conditionnement, variables aléatoires et échantillonnage",
-    "domain": "Probabilités et Statistiques",
-    "objectives": [
-      "Calculer une probabilité conditionnelle à partir d'un tableau croisé ou d'un arbre pondéré, et utiliser la formule des probabilités totales.",
-      "Reconnaître deux événements indépendants.",
-      "Déterminer la loi de probabilité d'une variable aléatoire, calculer son espérance et l'interpréter (jeu équitable, gain moyen).",
-      "Représenter la répétition de $2$, $3$ ou $4$ épreuves de Bernoulli identiques et indépendantes par un arbre et calculer des probabilités.",
-      "Observer par simulation la fluctuation d'échantillonnage et l'effet de la taille de l'échantillon."
-    ],
-    "keyPoints": [
-      {
-        "title": "1. Probabilité conditionnelle",
-        "content": "• Si $P(A) \\neq 0$, la probabilité de $B$ sachant $A$ est $P_A(B) = \\frac{P(A \\cap B)}{P(A)}$.\n• On en déduit $P(A \\cap B) = P(A) \\times P_A(B)$.\n• Dans un tableau croisé d'effectifs, $P_A(B) = \\frac{\\text{effectif de } A \\cap B}{\\text{effectif de } A}$ : on se restreint à la population $A$."
-      },
-      {
-        "title": "2. Arbre pondéré et probabilités totales",
-        "content": "• Sur chaque branche, on inscrit une probabilité (conditionnelle à partir du second niveau) ; les branches issues d'un même nœud ont une somme égale à $1$.\n• La probabilité d'un chemin est le **produit** des probabilités rencontrées.\n• **Probabilités totales** : $P(B) = P(A \\cap B) + P(\\bar{A} \\cap B) = P(A) P_A(B) + P(\\bar{A}) P_{\\bar{A}}(B)$."
-      },
-      {
-        "title": "3. Indépendance",
-        "content": "Deux événements $A$ et $B$ (de probabilités non nulles) sont **indépendants** lorsque $P_A(B) = P(B)$, ce qui équivaut à $P(A \\cap B) = P(A) \\times P(B)$ : savoir que $A$ est réalisé ne modifie pas la probabilité de $B$.\nÀ ne pas confondre avec **incompatibles** ($A \\cap B = \\emptyset$)."
-      },
-      {
-        "title": "4. Variable aléatoire et espérance",
-        "content": "• Une variable aléatoire $X$ associe un nombre à chaque issue. Sa **loi** donne les valeurs $x_i$ et les probabilités $p_i = P(X = x_i)$, de somme $1$.\n• Son **espérance** est $E(X) = x_1 p_1 + x_2 p_2 + \\dots + x_k p_k$ : c'est la valeur moyenne de $X$ sur un grand nombre de répétitions.\n• Si $X$ est le gain algébrique d'un jeu, le jeu est **équitable** lorsque $E(X) = 0$."
-      },
-      {
-        "title": "5. Répétition d'épreuves de Bernoulli",
-        "content": "• Une **épreuve de Bernoulli** a deux issues : succès (probabilité $p$) et échec ($1 - p$). Une variable de Bernoulli a pour espérance $p$.\n• On répète $n$ fois ($n \\le 4$) la même épreuve de façon indépendante : on représente la situation par un arbre, et la probabilité d'un chemin est un produit.\n• $P(\\text{aucun succès}) = (1 - p)^n$, donc $P(\\text{au moins un succès}) = 1 - (1 - p)^n$."
-      },
-      {
-        "title": "6. Fluctuation d'échantillonnage",
-        "content": "• La fréquence de succès observée sur un échantillon de taille $n$ **fluctue** autour de $p$.\n• Si l'on simule de nombreux échantillons et que $s$ est l'écart type des fréquences obtenues, environ $95\\,\\%$ d'entre elles sont dans $[p - 2s ; p + 2s]$ (et presque toutes dans $[p - 3s ; p + 3s]$).\n• $s$ est de l'ordre de $\\frac{1}{\\sqrt{n}}$ : pour diviser la dispersion par $k$, il faut multiplier la taille $n$ par $k^2$."
-      }
-    ],
-    "methods": [
-      {
-        "title": "Méthode : Utiliser un arbre pondéré",
-        "example": "On sait que $P(A) = 0{,}3$, $P_A(B) = 0{,}8$ et $P_{\\bar{A}}(B) = 0{,}4$. Calculer $P(B)$ puis $P_B(A)$.",
-        "steps": [
-          "**Étape 1 (chemins)** : $P(A \\cap B) = 0{,}3 \\times 0{,}8 = 0{,}24$ et $P(\\bar{A} \\cap B) = 0{,}7 \\times 0{,}4 = 0{,}28$.",
-          "**Étape 2 (probabilités totales)** : $P(B) = 0{,}24 + 0{,}28 = 0{,}52$.",
-          "**Étape 3 (conditionnement inverse)** : $P_B(A) = \\frac{P(A \\cap B)}{P(B)} = \\frac{0{,}24}{0{,}52} = \\frac{6}{13}$.",
-          "**Conclusion** : $P(B) = 0{,}52$ et $P_B(A) = \\frac{6}{13} \\approx 0{,}46$."
-        ]
-      },
-      {
-        "title": "Méthode : Calculer une espérance",
-        "example": "Un jeu rapporte $10$ € avec probabilité $0{,}1$, $2$ € avec probabilité $0{,}3$ et fait perdre $1$ € sinon. Calculer l'espérance du gain.",
-        "steps": [
-          "**Étape 1 (loi complète)** : la probabilité de perdre vaut $1 - 0{,}1 - 0{,}3 = 0{,}6$.",
-          "**Étape 2 (formule)** : $E(X) = 10 \\times 0{,}1 + 2 \\times 0{,}3 + (-1) \\times 0{,}6$.",
-          "**Conclusion** : $E(X) = 1 + 0{,}6 - 0{,}6 = 1$ € : en moyenne, le joueur gagne $1$ € par partie ; le jeu lui est favorable."
-        ]
-      },
-      {
-        "title": "Méthode : Répéter une épreuve de Bernoulli",
-        "example": "Une graine germe avec probabilité $0{,}2$. On sème $3$ graines, de façon indépendante. Calculer la probabilité qu'au moins une germe, puis qu'exactement une germe.",
-        "steps": [
-          "**Étape 1 (aucun succès)** : $P(\\text{aucune}) = 0{,}8^3 = 0{,}512$.",
-          "**Étape 2 (au moins un)** : $P(\\text{au moins une}) = 1 - 0{,}512 = 0{,}488$.",
-          "**Étape 3 (exactement un)** : trois chemins (SÉÉ, ÉSÉ, ÉÉS) ont chacun pour probabilité $0{,}2 \\times 0{,}8^2 = 0{,}128$.",
-          "**Conclusion** : $P(\\text{exactement une}) = 3 \\times 0{,}128 = 0{,}384$."
-        ]
-      },
-      {
-        "title": "Méthode : Tester l'indépendance",
-        "example": "On sait que $P(A) = 0{,}4$, $P(B) = 0{,}5$ et $P(A \\cap B) = 0{,}2$. Les événements $A$ et $B$ sont-ils indépendants ?",
-        "steps": [
-          "**Étape 1** : $P(A) \\times P(B) = 0{,}4 \\times 0{,}5 = 0{,}2$.",
-          "**Étape 2** : on compare avec $P(A \\cap B) = 0{,}2$ : les deux valeurs sont égales.",
-          "**Conclusion** : $A$ et $B$ sont indépendants (on vérifie aussi que $P_A(B) = \\frac{0{,}2}{0{,}4} = 0{,}5 = P(B)$)."
-        ]
-      }
-    ],
-    "traps": [
-      "⚠️ $P_A(B)$ et $P_B(A)$ sont en général différentes : bien repérer quelle est la population de référence (ce qui suit « sachant »).",
-      "⚠️ La somme des probabilités d'une loi doit valoir $1$ : c'est un contrôle indispensable.",
-      "⚠️ L'espérance n'est pas forcément une valeur prise par $X$ : c'est une moyenne.",
-      "⚠️ Indépendants ne veut pas dire incompatibles : deux événements incompatibles de probabilités non nulles ne sont jamais indépendants."
-    ],
+  "1T7": { // cours : js/data/cours/1T7.js
     "flashcards": [
       {
         "q": "Formule de $P_A(B)$ ?",
@@ -794,8 +324,7 @@ window.MATHS_COURSES_1TECHNO = {
         "a": "En multipliant la taille de l'échantillon par $4$."
       }
     ]
-  }
-};
+  }};
 
 window.MATHS_EXERCISES_1TECHNO = {
   "1T1": [

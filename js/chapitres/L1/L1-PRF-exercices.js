@@ -254,38 +254,55 @@ _L1PRF_gauss() {
 const [p, q] = this.pickDistinct([2, 3, 5, 7], 2);
 const s = this.randChoice([1, 2, 3, 4, 5, 7].filter((x) => x % q !== 0)), t = this.randChoice([1, 2, 3, 4, 5, 7].filter((x) => x % p !== 0));
 const a = p * q, b = p * s, c = q * t;
-const pool = this.shuffleArray([
-['$a$ est un nombre pair.', 'pair', 0], ['$a$ est un nombre impair.', 'impair', 1],
-['$a$ est un carré parfait.', 'carré parfait', 2], ['$a$ est supérieur à $b$.', 'supérieur à $b$', 0]
-]).slice(0, 3);
-const cex = ['$a = 6$, $b = 4$, $c = 9$', '$a = 15$, $b = 10$, $c = 6$', '$a = 4$, $b = c = 2$'];
-const refute = [0, 1, 2].map((k) => pool.filter((x) => x[2] === k).map((x) => `« ${x[1]} »`))
-.map((l, k) => (l.length ? `${cex[k]} contredit ${l.join(' et ')}` : '')).filter(Boolean);
-const refTxt = refute.join(' ; ');
-return this._L23_mcq('L1-PRF', 4, 'Hypothèse nécessaire : lemme d\'Euclide',
-'Reconnaître l\'hypothèse rendant un énoncé vrai à partir d\'un contre-exemple',
-`Un étudiant affirme, pour des entiers strictement positifs : « si $a$ divise $bc$, alors $a$ divise $b$ ou $a$ divise $c$ ». Avec $a = ${a}$, $b = ${b}$ et $c = ${c}$, on a $bc = ${b * c}$, multiple de $${a}$, alors que $a$ ne divise ni $b$ ni $c$.\n**Quelle hypothèse sur $a$ rend l'affirmation vraie pour tous $b$ et $c$ ?**`,
-'$a$ est un nombre premier.',
-pool.map((x) => x[0]),
+const bon = this.randChoice([7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61]);
+const faux = this.pickDistinct([[3, 3], [3, 5], [3, 7], [5, 5], [3, 9], [3, 11], [5, 7], [3, 13], [7, 7], [3, 17], [5, 11], [3, 19], [7, 13], [2, 13], [2, 17], [2, 19]].filter(([x, y]) => x * y !== a), 3);
+return Object.assign(this._L23_mcq('L1-PRF', 4, 'Hypothèse nécessaire : lemme d\'Euclide',
+'Reconnaître les entiers pour lesquels le lemme d\'Euclide s\'applique',
+`Un étudiant affirme, pour des entiers strictement positifs : « si $a$ divise $bc$, alors $a$ divise $b$ ou $a$ divise $c$ ». Avec $a = ${a}$, $b = ${b}$ et $c = ${c}$, on a $bc = ${b * c}$, multiple de $${a}$, alors que $a$ ne divise ni $b$ ni $c$.\n**Pour laquelle de ces valeurs de $a$ l'affirmation est-elle vraie, quels que soient $b$ et $c$ ?**`,
+`$a = ${bon}$`,
+faux.map(([x, y]) => `$a = ${x * y}$`),
 `Regarde les facteurs premiers de $${a}$, et comment ils se répartissent entre $b$ et $c$.`,
-'Le lemme d\'Euclide s\'énonce pour un diviseur premier.',
-`Ici, $${a} = ${p} \\times ${q}$ : le facteur $${p}$ se trouve dans $b$ et le facteur $${q}$ dans $c$. C'est impossible si $a$ est premier : c'est le lemme d'Euclide. Les autres conditions ne suffisent pas : ${refTxt}.`);
+'Quelle hypothèse sur $a$ le lemme d\'Euclide demande-t-il ?',
+`Ici, $${a} = ${p} \\times ${q}$ : le facteur $${p}$ se trouve dans $b$ et le facteur $${q}$ dans $c$. C'est impossible si $a$ est **premier** : c'est le lemme d'Euclide. Or $${bon}$ est premier.\n\nLes autres valeurs ne sont pas premières, et chacune a un contre-exemple : ${faux.map(([x, y]) => `$${x * y}$ divise $${x} \\times ${y}$, mais ne divise ni $${x}$ ni $${y}$`.replace(/ni \$(\d+)\$ ni \$\1\$/, 'pas $$$1$$')).join(' ; ')}.`), {
+keepMcq: true, fautes: faux.map(([x, y]) => ({ a: `$a = ${x * y}$`, m: 'Décompose ce nombre en facteurs premiers, puis répartis ces facteurs entre $b$ et $c$ : $a$ divise-t-il forcément l\'un des deux ?' }))
+});
 },
 _L1PRF_bornes() {
-const a = this.randInt(-5, 5), b = a + this.randInt(1, 8);
-const [f, I, pourquoi] = this.randChoice([
-['x', `]${a} ; ${b}[`, `$f(x)$ se rapproche de $${b}$ sans jamais l'atteindre.`],
-[`\\frac{1}{${this.poly([[1, 'x'], [-a, '']])}}`, `]${a} ; ${b}]`, `$f(x)$ tend vers $+\\infty$ quand $x$ tend vers $${a}$.`],
-['x', `[${a} ; +\\infty[`, '$f(x)$ tend vers $+\\infty$ quand $x$ tend vers $+\\infty$.']
-]);
-return this._L23_mcq('L1-PRF', 4, 'Théorème des bornes atteintes : hypothèse manquante',
+const a = this.randInt(-5, 5), b = a + this.randInt(2, 8), c = this.randInt(a + 1, b - 1), k = this.randInt(1, 6);
+const lin = (r) => this.poly([[1, 'x'], [-r, '']]), K = k === 1 ? '' : k;
+const cas = this.randChoice(['ferme', 'borne', 'continue']);
+const [f, I, pourquoi] = this.randChoice({
+ferme: [
+[`f(x) = ${K}x`, `[${a} ; ${b}[`, `$f(x)$ se rapproche de $${k * b}$ quand $x$ tend vers $${b}$, sans jamais l'atteindre`],
+[`f(x) = -${K}x`, `]${a} ; ${b}]`, `$f(x)$ se rapproche de $${-k * a}$ quand $x$ tend vers $${a}$, sans jamais l'atteindre`],
+[`f(x) = \\frac{${k}}{${lin(a)}}`, `]${a} ; ${b}]`, `$f(x)$ tend vers $+\\infty$ quand $x$ tend vers $${a}$`]
+],
+borne: [
+[`f(x) = ${K}x`, `[${a} ; +\\infty[`, '$f(x)$ tend vers $+\\infty$ quand $x$ tend vers $+\\infty$'],
+[`f(x) = -${K}e^{-x}`, `[${a} ; +\\infty[`, '$f(x)$ se rapproche de $0$ quand $x$ tend vers $+\\infty$, sans jamais l\'atteindre'],
+[`f(x) = -${K}x`, `]-\\infty ; ${b}]`, '$f(x)$ tend vers $+\\infty$ quand $x$ tend vers $-\\infty$']
+],
+continue: [
+[`f(x) = ${K}x \\text{ si } x < ${c}, \\text{ et } f(x) = ${k * a - 1} \\text{ si } x \\ge ${c}`, `[${a} ; ${b}]`, `$f$ n'est pas continue en $${c}$ : $f(x)$ se rapproche de $${k * c}$ à gauche de $${c}$, sans jamais l'atteindre`],
+[`f(x) = \\frac{${k}}{${c === 0 ? 'x^2' : `(${lin(c)})^2`}} \\text{ si } x \\neq ${c}, \\text{ et } f(${c}) = 0`, `[${a} ; ${b}]`, `$f$ n'est pas continue en $${c}$ : $f(x)$ y tend vers $+\\infty$`]
+]
+}[cas]);
+const H = { ferme: `L'intervalle $I$ est fermé.`, borne: `L'intervalle $I$ est borné.`, continue: '$f$ est continue sur $I$.' };
+return Object.assign(this._L23_mcq('L1-PRF', 4, 'Théorème des bornes atteintes : hypothèse manquante',
 'Identifier l\'hypothèse d\'un théorème qui n\'est pas vérifiée',
-`La fonction $f : x \\mapsto ${f}$ est continue sur $I = ${I}$, mais n'admet pas de maximum sur $I$.\n**Quelle hypothèse du théorème des bornes atteintes n'est pas vérifiée ?**`,
-'$I$ doit être un segment, c\'est-à-dire un intervalle fermé et borné.',
-['$f$ doit être continue sur $I$.', '$f$ doit être dérivable sur $I$.', '$f$ doit être monotone sur $I$.'],
-'Compare la forme de $I$ avec celle demandée par le théorème.',
-'Le théorème dit : une fonction continue sur un segment est bornée et atteint ses bornes.',
-`$f$ est bien continue sur $I$, mais $I$ n'est pas un segment : ${pourquoi} La dérivabilité et la monotonie ne font pas partie des hypothèses du théorème.`);
+`Sur $I = ${I}$, on définit $f$ par $${f}$. Cette fonction n'admet pas de maximum sur $I$.\n**Quelle hypothèse du théorème des bornes atteintes n'est pas vérifiée ?**`,
+H[cas],
+Object.keys(H).filter((x) => x !== cas).map((x) => H[x]).concat('$f$ est dérivable sur $I$.'),
+'Le théorème porte sur une fonction continue sur un segment, c\'est-à-dire un intervalle fermé et borné.',
+'Contrôle les trois hypothèses une par une : fermé, borné, continue.',
+`Le théorème demande une fonction continue sur un intervalle fermé et borné. Ici, ${cas === 'continue' ? `$I$ est bien un segment, mais ${pourquoi}` : `$f$ est continue, et $I$ est ${cas === 'ferme' ? 'borné, mais pas fermé' : 'fermé, mais pas borné'} : ${pourquoi}`}. La dérivabilité ne fait pas partie des hypothèses.`), {
+keepMcq: true, fautes: [
+{ a: H.ferme, m: 'Un intervalle est fermé s\'il contient toutes ses bornes finies. Regarde le sens de chaque crochet de $I$ placé à côté d\'un nombre.' },
+{ a: H.borne, m: 'Un intervalle est borné si ses deux extrémités sont des nombres réels. Est-ce le cas de $I$ ?' },
+{ a: H.continue, m: 'Cherche un point de $I$ où la fonction a un saut ou une limite infinie. Si tu n\'en trouves pas, elle est continue sur $I$.' },
+{ a: '$f$ est dérivable sur $I$.', m: 'La dérivabilité ne fait pas partie des hypothèses : $x \\mapsto |x|$ atteint son minimum sur $[-1 ; 1]$ sans être dérivable en $0$.' }
+].filter((f) => f.a !== H[cas])
+});
 },
 _L1PRF_spd(n) {
 for (let d = 2; d * d <= n; d++) if (n % d === 0) return d;
@@ -429,13 +446,19 @@ return s || '0';
 };
 const exo = (o) => Object.assign({ type: 'exact' }, o);
 const tire = (tier, familles) => (familles[tier] ? pick(familles[tier])() : null);
-const fautive = (o) => exo({
+const amorcer = (o) => {
+const j = rnd(0, Math.max(0, Math.min(o.fausse - 1, o.lignes.length - 2)));
+return j ? Object.assign({}, o, { intro: `${o.intro}\n\n**Déjà vérifié, sans erreur.** ${o.lignes.slice(0, j).join(' ')}`, lignes: o.lignes.slice(j), fausse: o.fausse - j }) : o;
+};
+const autresLignes = (fausse) => [1, 2, 3, 4, 5, 6].filter((i) => i !== fausse).map((i) => ({ a: String(i), m: 'Reprends les lignes dans l\'ordre, depuis le début. Pour chacune, cherche la règle ou le théorème qui la justifie, puis vérifie toutes ses hypothèses.' }));
+const fautive = (o) => (o.amorce ? fautive(Object.assign(amorcer(o), { amorce: false })) : exo({
 title: o.titre, skill: o.competence || 'Repérer l\'étape fausse d\'un raisonnement',
 statement: `${o.intro}\n\n${o.lignes.map((l, i) => `**Ligne ${i + 1}** : ${l}`).join('\n\n')}\n\nCe raisonnement contient une erreur. **Quelle est la première ligne fausse ?**\n\n*Écrire seulement son numéro.*`,
-answer: String(o.fausse), acceptedAnswers: [`ligne ${o.fausse}`], placeholder: 'Numéro de la ligne', hint1: o.indice, hint2: o.indice2,
+answer: String(o.fausse), acceptedAnswers: [`ligne ${o.fausse}`], fautes: autresLignes(o.fausse), placeholder: 'Numéro de la ligne', hint1: o.indice, hint2: o.indice2,
 solution: `La première ligne fausse est la **ligne ${o.fausse}**. ${o.pourquoi}\n\n**Raisonnement corrigé.** ${o.correction}`
-});
+}));
 const BLEU = 'var(--fig-bleu, #2563eb)', ROUGE = 'var(--fig-rouge, #dc2626)', VERT = 'var(--fig-vert, #047857)', GRIS = 'var(--text-muted, #64748b)', NOIR = 'var(--text-main, #0f172a)';
+const courbe = (X, Y, f, a, b, color = BLEU) => { const p = []; for (let i = 0; i <= 120; i++) { const x = a + (b - a) * i / 120; p.push(`${X(x)},${Y(f(x))}`); } return `<polyline points="${p.join(' ')}" fill="none" stroke="${color}" stroke-width="2.2"/>`; };
 const point = (X, Y, x, y, color = ROUGE) => `<circle cx="${X(x)}" cy="${Y(y)}" r="3.6" fill="${color}"/>`;
 const D = r`\displaystyle\int`;
 const borne = (b) => (b === 1 ? r`{\,1}` : `{${b}}`);
@@ -701,6 +724,34 @@ solution: `La réponse est **${rep.join('')}**.\n\n${p.j.map((x, i) => `**(${i +
 });
 };
 const FAUX_PRF = {
+heredite: () => {
+const p = rnd(3, 9);
+return {
+intro: r`On veut démontrer que $${p}$ divise $${p + 1}^n + 1$ pour tout $n \in \mathbb{N}$.`, lignes: [r`Soit $n$ un entier naturel. On suppose que $${p}$ divise $${p + 1}^n + 1$ : il existe $k \in \mathbb{Z}$ tel que $${p + 1}^n + 1 = ${p}k$.`, r`On a $${p + 1}^{n+1} + 1 = ${p + 1}\left(${p + 1}^n + 1\right) - ${p}$.`, r`Donc $${p + 1}^{n+1} + 1 = ${p}(${p + 1}k - 1)$, qui est un multiple de $${p}$.`, r`La propriété passe du rang $n$ au rang $n + 1$ : elle est donc vraie pour tout $n \in \mathbb{N}$.`, r`En particulier, $${p}$ divise $${p + 1}^{10} + 1$.`], fausse: 4,
+indice: r`Teste l'énoncé pour les premières valeurs de $n$.`, indice2: r`Une preuve par récurrence a deux parties. Laquelle manque ?`, pourquoi: r`Il n'y a pas d'**initialisation**. Pour $n = 0$, $${p + 1}^0 + 1 = 2$, qui n'est pas un multiple de $${p}$.`, correction: r`L'hérédité est juste, mais elle ne démarre jamais. L'énoncé est même faux pour tout $n$ : $${p + 1}^n + 1$ a pour reste $2$ dans la division par $${p}$.`
+};
+},
+exemples: () => {
+const p = pick([5, 11, 17, 41]), v = (n) => n * n + n + p;
+return {
+intro: r`On veut démontrer que $P(n) = n^2 + n + ${p}$ est un nombre premier pour tout $n \in \mathbb{N}$.`, lignes: [r`$P(0) = ${v(0)}$ est un nombre premier.`, r`$P(1) = ${v(1)}$, $P(2) = ${v(2)}$ et $P(3) = ${v(3)}$ sont premiers aussi.`, r`La propriété est vérifiée sur les premiers entiers, donc elle est vraie pour tout $n \in \mathbb{N}$.`, r`En particulier, $P(${p - 1})$ est un nombre premier.`], fausse: 3,
+indice: r`Combien de valeurs de $n$ ont été testées ?`, indice2: r`Calcule $P(${p - 1})$ en factorisant $n^2 + n = n(n + 1)$.`, pourquoi: r`Des exemples ne prouvent pas un énoncé qui commence par « pour tout ».`, correction: r`L'énoncé est faux : $P(${p - 1}) = ${p - 1} \times ${p} + ${p} = ${p}^2$, qui n'est pas premier. Un seul contre-exemple suffit.`
+};
+},
+minoree: () => {
+const a = rnd(1, 9), b = rnd(1, 5);
+return {
+intro: r`Soit $u_n = ${a} + \dfrac{${b}}{n + 1}$. On étudie sa limite.`, lignes: [r`$(u_n)$ est décroissante, car $n + 1$ augmente avec $n$.`, r`Tous ses termes sont strictement positifs : elle est minorée par $0$, donc elle converge vers un réel $\ell \ge 0$.`, r`Comme $(u_n)$ est décroissante et minorée par $0$, sa limite est $\ell = 0$.`, r`On a donc $u_n \le \dfrac{1}{10}$ à partir d'un certain rang.`], fausse: 3,
+indice: r`Calcule $u_n$ pour $n = 1000$.`, indice2: r`Le théorème de la limite monotone donne-t-il la valeur de la limite ?`, pourquoi: r`Le théorème donne l'**existence** de la limite, et $\ell \ge 0$. Un minorant n'est pas forcément la limite.`, correction: r`$\dfrac{${b}}{n + 1} \to 0$, donc $\ell = ${a}$ : c'est la borne inférieure des termes, le plus grand des minorants.`
+};
+},
+ecarts: () => {
+const a = rnd(1, 9), A = a === 1 ? '' : a;
+return {
+intro: r`Soit $u_n = ${A}\sqrt{n}$. On veut démontrer que cette suite converge.`, lignes: [r`Pour tout $n$, $u_{n+1} - u_n = \dfrac{${a}}{\sqrt{n + 1} + \sqrt{n}}$.`, r`Donc $u_{n+1} - u_n \to 0$.`, r`Soit $\varepsilon > 0$. Il existe un rang $N$ tel que $|u_{n+1} - u_n| \le \varepsilon$ pour tout $n \ge N$.`, r`Donc $(u_n)$ est une suite de Cauchy.`, r`Dans $\mathbb{R}$, toute suite de Cauchy converge : $(u_n)$ converge.`], fausse: 4,
+indice: r`Quelle est la limite de $${A}\sqrt{n}$ ?`, indice2: r`Dans la définition d'une suite de Cauchy, quels indices compare-t-on ?`, pourquoi: r`Pour une suite de Cauchy, $|u_p - u_q| \le \varepsilon$ pour **tous** $p, q \ge N$, et pas seulement pour deux indices voisins.`, correction: r`$(u_n)$ tend vers $+\infty$. De petits écarts peuvent s'accumuler : $u_{4n} - u_n = ${A}\sqrt{n}$ ne tend pas vers $0$.`
+};
+},
 composee: () => ({
 intro: r`Soient $f : E \to F$ et $g : F \to G$ telles que $g \circ f$ est surjective. On veut démontrer que $f$ est surjective.`,
 lignes: [r`Soit $y \in F$. On pose $z = g(y)$, qui est un élément de $G$.`, r`Comme $g \circ f$ est surjective, il existe $x \in E$ tel que $g(f(x)) = z$.`, r`On a donc $g(f(x)) = g(y)$, d'où $f(x) = y$.`, r`$y$ a un antécédent par $f$ : $f$ est surjective.`], fausse: 3,
@@ -714,11 +765,11 @@ indice: r`La conclusion est vraie, mais cela ne prouve pas que le raisonnement e
 };
 },
 unicite: () => ({
-intro: r`On suppose que $u_n \to \ell$ et $u_n \to \ell'$, avec $\ell \neq \ell'$. On cherche une contradiction.`, lignes: [r`On pose $\varepsilon = \dfrac{|\ell - \ell'|}{2}$, qui est strictement positif.`, r`À partir d'un certain rang, $|u_n - \ell| \le \varepsilon$ et $|u_n - \ell'| \le \varepsilon$.`, r`Pour un tel $n$, $|\ell - \ell'| \le |\ell - u_n| + |u_n - \ell'| \le 2\varepsilon$.`, r`On obtient $|\ell - \ell'| \le |\ell - \ell'|$ : c'est une contradiction.`], fausse: 4,
+intro: r`On suppose que $u_n \to \ell$ et $u_n \to \ell'$, avec $\ell \neq \ell'$. On cherche une contradiction.`, lignes: [r`On pose $\varepsilon = \dfrac{|\ell - \ell'|}{2}$, qui est strictement positif.`, r`À partir d'un certain rang, $|u_n - \ell| \le \varepsilon$ et $|u_n - \ell'| \le \varepsilon$.`, r`Pour un tel $n$, $|\ell - \ell'| \le |\ell - u_n| + |u_n - \ell'| \le 2\varepsilon$.`, r`On obtient $|\ell - \ell'| \le |\ell - \ell'|$ : c'est une contradiction.`, r`La limite d'une suite est donc unique.`], fausse: 4,
 indice: r`Relis l'inégalité finale : est-elle vraiment impossible ?`, indice2: r`$x \le x$ est toujours vrai. Il faut un $\varepsilon$ un peu plus petit.`, pourquoi: r`L'inégalité $|\ell - \ell'| \le |\ell - \ell'|$ est vraie : elle ne contredit rien.`, correction: r`Avec $\varepsilon = \dfrac{|\ell - \ell'|}{3}$, on obtient $|\ell - \ell'| \le \dfrac{2}{3}|\ell - \ell'|$, qui est faux car $|\ell - \ell'| > 0$.`
 }),
 produit: () => ({
-intro: r`Soit $(u_n)$ une suite qui tend vers $0$ et $(v_n)$ une suite quelconque de réels non nuls. On veut démontrer que $u_nv_n \to 0$.`, lignes: [r`Soit $\varepsilon > 0$. On cherche un rang $N$ tel que $|u_nv_n| \le \varepsilon$ pour tout $n \ge N$.`, r`Il suffit d'avoir $|u_n| \le \dfrac{\varepsilon}{|v_n|}$ pour tout $n \ge N$.`, r`Comme $u_n \to 0$, la définition de la limite appliquée à $\varepsilon' = \dfrac{\varepsilon}{|v_n|} > 0$ donne un tel rang $N$.`], fausse: 3,
+intro: r`Soit $(u_n)$ une suite qui tend vers $0$ et $(v_n)$ une suite quelconque de réels non nuls. On veut démontrer que $u_nv_n \to 0$.`, lignes: [r`Soit $\varepsilon > 0$. On cherche un rang $N$ tel que $|u_nv_n| \le \varepsilon$ pour tout $n \ge N$.`, r`Il suffit d'avoir $|u_n| \le \dfrac{\varepsilon}{|v_n|}$ pour tout $n \ge N$.`, r`Comme $u_n \to 0$, la définition de la limite appliquée à $\varepsilon' = \dfrac{\varepsilon}{|v_n|} > 0$ donne un tel rang $N$.`, r`Donc $u_nv_n \to 0$.`], fausse: 3,
 indice: r`Teste l'énoncé avec $u_n = \dfrac{1}{n}$ et $v_n = n^2$ (pour $n \ge 1$).`, indice2: r`Dans la définition de la limite, $\varepsilon'$ est fixé avant $N$, donc avant $n$.`, pourquoi: r`$\varepsilon'$ dépend de $n$. Or, dans la définition, $\varepsilon'$ est un nombre fixé, choisi avant $n$.`, correction: r`Il faut une borne $M > 0$ avec $|v_n| \le M$ pour tout $n$. On prend alors $\varepsilon' = \dfrac{\varepsilon}{M}$, qui ne dépend pas de $n$. Sans cette hypothèse, l'énoncé est faux : $\dfrac{1}{n} \times n^2 = n$.`
 }),
 majoree: () => {
@@ -731,7 +782,7 @@ indice: r`Quelle hypothèse du théorème de la limite monotone n'est pas vérif
 bord: () => {
 const a = rnd(2, 9), b = rnd(1, 5);
 return {
-intro: r`Soit $f(x) = ${a}x$ sur $[0 ; ${b}]$. On étudie son maximum.`, lignes: [r`$f$ est continue sur le segment $[0 ; ${b}]$ : elle atteint son maximum.`, r`$f$ est croissante, donc ce maximum est atteint en $c = ${b}$.`, r`$f$ est dérivable et $f(c)$ est un maximum, donc $f'(c) = 0$.`], fausse: 3,
+intro: r`Soit $f(x) = ${a}x$ sur $[0 ; ${b}]$. On étudie son maximum.`, lignes: [r`$f$ est continue sur le segment $[0 ; ${b}]$ : elle atteint son maximum.`, r`$f$ est croissante, donc ce maximum est atteint en $c = ${b}$.`, r`$f$ est dérivable et $f(c)$ est un maximum, donc $f'(c) = 0$.`, r`La courbe de $f$ a donc une tangente horizontale au point d'abscisse $${b}$.`], fausse: 3,
 indice: r`Calcule $f'(x)$ directement.`, indice2: r`La preuve de Rolle utilise des points des deux côtés de $c$.`, pourquoi: r`« Un extremum annule la dérivée » n'est vrai qu'en un point **intérieur**. Ici, $c$ est au bord, et $f'(c) = ${a}$.`, correction: r`Au bord droit, le quotient $\dfrac{f(x) - f(c)}{x - c}$ n'est défini que pour $x < c$ : on obtient seulement $f'(c) \ge 0$.`
 };
 },
@@ -748,7 +799,7 @@ indice: r`Écris une base du noyau et une base de l'image.`, indice2: r`Le théo
 },
 extraite: () => ({
 intro: r`Soit $(u_n)$ une suite bornée. On veut en extraire une suite convergente.`, lignes: [r`Par dichotomie, on construit des segments emboîtés $[a_k ; b_k]$, dont la longueur tend vers $0$, et qui contiennent $u_n$ pour une infinité d'indices $n$.`, r`Pour chaque $k$, on choisit un indice $\varphi(k)$ tel que $u_{\varphi(k)} \in [a_k ; b_k]$.`, r`Les $\varphi(k)$ sont des entiers naturels, donc $(u_{\varphi(k)})$ est une suite extraite de $(u_n)$.`, r`Par encadrement, $(u_{\varphi(k)})$ converge.`], fausse: 3,
-indice: r`Quelle est la définition exacte d'une suite extraite ?`, indice2: r`Avec le choix de la ligne 2, a-t-on le droit de prendre $\varphi(k) = 5$ pour plusieurs valeurs de $k$ ?`, pourquoi: r`Il faut que $\varphi$ soit **strictement croissante**. Avec ce choix, on pourrait reprendre plusieurs fois le même indice, ou revenir en arrière.`, correction: r`On impose $\varphi(k + 1) > \varphi(k)$. C'est possible, car il y a une infinité d'indices dans chaque segment.`
+indice: r`Quelle est la définition exacte d'une suite extraite ?`, indice2: r`Avec ce choix des indices, a-t-on le droit de prendre $\varphi(k) = 5$ pour plusieurs valeurs de $k$ ?`, pourquoi: r`Il faut que $\varphi$ soit **strictement croissante**. Avec ce choix, on pourrait reprendre plusieurs fois le même indice, ou revenir en arrière.`, correction: r`On impose $\varphi(k + 1) > \varphi(k)$. C'est possible, car il y a une infinité d'indices dans chaque segment.`
 }),
 dicho: () => {
 const a = rnd(1, 9);
@@ -762,8 +813,8 @@ intro: r`Soit $f$ une fonction continue sur $]0 ; 1]$. On veut démontrer qu'ell
 indice: r`Teste avec $f(x) = \dfrac{1}{x}$ : quelle suite $(x_n)$ peut-on prendre ?`, indice2: r`Que devient une inégalité stricte à la limite ?`, pourquoi: r`Une inégalité stricte devient large à la limite : on a seulement $0 \le c \le 1$. Si $c = 0$, $f$ n'est pas définie en $c$.`, correction: r`L'énoncé est faux : $f(x) = \dfrac{1}{x}$ est continue sur $]0 ; 1]$ et n'est pas majorée. Il faut un segment $[a ; b]$.`
 })
 };
-const FAUX_LISTE = { 1: ['composee', 'somme', 'bord'], 2: ['composee', 'somme', 'unicite', 'majoree', 'bord'], 3: ['unicite', 'produit', 'majoree', 'dicho', 'extraite', 'deuxc'], 4: ['deuxc', 'noyau', 'extraite', 'segment', 'produit'] };
-const fauxPRF = (tier) => () => fautive(Object.assign({ titre: 'Trouver l\'erreur dans une démonstration', competence: 'Contrôler chaque étape d\'une démonstration' }, FAUX_PRF[pick(FAUX_LISTE[tier])]()));
+const FAUX_LISTE = { 1: ['composee', 'somme', 'bord', 'heredite', 'exemples'], 2: ['composee', 'somme', 'unicite', 'majoree', 'bord', 'heredite', 'exemples'], 3: ['unicite', 'produit', 'majoree', 'dicho', 'extraite', 'deuxc', 'minoree'], 4: ['deuxc', 'noyau', 'extraite', 'segment', 'produit', 'ecarts'] };
+const fauxPRF = (tier) => () => fautive(Object.assign({ titre: 'Trouver l\'erreur dans une démonstration', competence: 'Contrôler chaque étape d\'une démonstration', amorce: true }, FAUX_PRF[pick(FAUX_LISTE[tier])]()));
 window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
 'complement_L1-PRF'(tier) {
 const t = tier, F = [ordrePRF(t), usagePRF(t), trousPRF(t), fauxPRF(t)];

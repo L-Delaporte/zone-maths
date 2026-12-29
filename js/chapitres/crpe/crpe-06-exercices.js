@@ -55,6 +55,30 @@ s += `<polyline points="${pts.map(([x, y]) => `${X(x)},${Y(y)}`).join(' ')}" fil
 s += `<text x="${W - 4}" y="${Y(ys.min) - 4}" font-size="11" text-anchor="end" fill="#0f172a">${xLabel}</text><text x="${ml + 4}" y="${mt + 8}" font-size="11" fill="#0f172a">${yLabel}</text>`;
 return s + '</svg>';
 },
+_h4_cfg4P2() {
+const IMG = 'Pour calculer la valeur obtenue à partir d\'une formule, on remplace $x$ par la valeur de départ (entre parenthèses si elle est négative) et on respecte les priorités opératoires.';
+const ANT = 'Pour retrouver une valeur de départ, on remplace $y$ par la valeur obtenue dans la formule et on résout l\'équation ; dans un tableau de valeurs, on repère la colonne correspondante.';
+const PROG = 'Un programme de calcul s\'effectue étape par étape, dans l\'ordre ; chaque étape porte sur le résultat de l\'étape précédente.';
+return {
+bw: [2.5, 2, 2, 2],
+h2: IMG,
+patch: [
+[/Calcul direct à partir d'une formule/, { h1: 'Remplace la lettre par le nombre donné, puis effectue d\'abord la multiplication.', h2: IMG }],
+[/Formule avec soustraction/, { h1: 'Après avoir remplacé $x$, la multiplication passe avant la soustraction.', h2: IMG }],
+[/Formule et valeur de départ négative/, { h1: 'Remplace $x$ par le nombre négatif entre parenthèses, applique la règle des signes au produit, puis ajoute.', h2: IMG }],
+[/Formule avec un carré/, { h1: 'Le carré ne porte que sur $x$ : calcule-le d\'abord, puis multiplie par le coefficient.', h2: `${IMG} Les puissances passent avant les multiplications.` }],
+[/Programme de calcul : résultat obtenu/, { h1: 'Suis le programme dans l\'ordre : la multiplication porte sur le résultat de l\'addition (pense aux parenthèses).', h2: PROG }],
+[/Programme de calcul à deux opérations/, { h1: 'Effectue les deux étapes du programme dans l\'ordre où elles sont écrites.', h2: PROG }],
+[/Lecture dans un tableau/, { h1: 'Dans un tableau de valeurs, la valeur obtenue se lit sous la valeur de départ, sur la ligne des $y$.', h2: 'Dans un tableau de valeurs, la première ligne contient les valeurs de départ $x$, la seconde les valeurs obtenues $y$.' }],
+[/Carré d'un nombre négatif dans une formule/, { h1: 'Remplace $x$ par le nombre négatif entre parenthèses : le carré d\'un nombre négatif est positif.', h2: `${IMG} Attention : $(-a)^2 = a^2$ alors que $-a^2$ est négatif.` }],
+[/parenthèse et carré/, { h1: 'Calcule d\'abord la parenthèse, puis le carré, et ajoute en dernier.', h2: `${IMG} Ordre : parenthèses, puissances, puis additions.` }],
+[/Retrouver une valeur de départ$/, { h1: 'Remplace $y$ par la valeur donnée : tu obtiens une équation d\'inconnue $x$ à résoudre.', h2: ANT }],
+[/Valeur de départ avec soustraction/, { h1: 'Écris l\'équation « formule = valeur donnée », puis isole $x$ en commençant par le nombre soustrait.', h2: ANT }],
+[/Lire une valeur de départ dans un tableau/, { h1: 'Cette fois, cherche le nombre sur la ligne des $y$, puis remonte sur la ligne des $x$.', h2: ANT }],
+[/Valeur de départ qui donne 0/, { h1: 'Écris l\'équation « formule = 0 », puis isole $x$.', h2: ANT }]
+]
+};
+},
 _h4_base4P2(tier = 1, mastery = 0) {
 const t = this.resolveTier(tier);
 if (t === 1) {
@@ -588,20 +612,6 @@ _v: { k: '4P2.plDeux', x0, r0, r }
 };
 return T[t];
 },
-_h3a_mcq(q, correct, wrongs, max = 4) {
-const seen = new Set([String(correct).replace(/\s+/g, '')]);
-const opts = [correct];
-for (const w of wrongs) {
-const k = String(w).replace(/\s+/g, '');
-if (!seen.has(k) && opts.length < max) { seen.add(k); opts.push(w); }
-}
-const sh = this.shuffle(opts);
-q.type = 'mcq';
-q.options = sh;
-q.correctIndex = sh.indexOf(correct);
-q.answer = correct;
-return q;
-},
 _h3a_d(u, v) {
 return v === 0 ? this.formatDecimal(u) : `${this.formatDecimal(u)} - ${this._h3a_p(v)}`;
 },
@@ -915,18 +925,44 @@ _v: { k: '3Org3.lin', p, q }
 };
 },
 _h3a_Org3_point1(t) {
+const title = 'Un point appartient-il à une droite ?', forme = this.randChoice(['oui', 'lequel', 'fonction']);
+const H2 = "Rappel : le point $M(x ; y)$ appartient à la droite représentative de $f$ si et seulement si $y = f(x)$.";
+const detail = (a, b, x) => { const u = this._h3a_m(a, this._h3a_p(x)), s = `${u}${b === 0 ? '' : ` ${b > 0 ? '+' : '-'} ${Math.abs(b)}`}`, v = a * x + b; return s === String(v) ? s : `${s} = ${v}`; };
+if (forme !== 'oui') {
+const lequel = forme === 'lequel';
+let a, b, x, y, faux, essais = 0;
+do {
+a = this.randInt(-5, 5, [0]); b = this.randInt(-9, 9, [0]); x = this.randInt(-6, 6, [0]); y = a * x + b;
+const x2 = this.randInt(-5, 5, [0, x]), x3 = this.randInt(-5, 5, [0, x]), a2 = this.randInt(-3, 3, [0, a]), jumeau = ([u, v]) => (lequel ? [v, u] : [u, -v]);
+const autres = this.shuffle(lequel ? [[a, b], [x2, a * x2 - b], [x3, a + x3 + b]] : [[x, y], [y, x], [a2, x - a2 * y]]);
+faux = this.randInt(0, 1) ? [jumeau(lequel ? [x, y] : [a, b]), autres[0], jumeau(autres[0])] : autres;
+} while ((!y || Math.abs(y) > 20 || new Set([lequel ? [x, y] : [a, b], ...faux].map(String)).size < 4
+|| faux.some(([u, v]) => Math.abs(u) > 25 || Math.abs(v) > 25 || (lequel ? a * u + b === v : !u || !v || u * x + v === y))) && ++essais < 5000);
+faux = this.shuffle(faux);
+const ecrit = ([u, v]) => (lequel ? `$(${u} ; ${v})$` : `$f(x) = ${this.formatPoly([u, v])}$`), bon = ecrit(lequel ? [x, y] : [a, b]);
+return this._h3a_mcq({
+title,
+statement: lequel ? `Soit $f(x) = ${this.formatPoly([a, b])}$. **Lequel de ces points appartient à la droite représentative de $f$ ?**`
+: `La droite représentative d'une fonction affine $f$ passe par le point $P(${x} ; ${y})$. **Laquelle de ces expressions peut être celle de $f$ ?**`,
+hint1: lequel ? 'Pour chaque point, calcule l\'image de son abscisse par $f$ et compare-la à son ordonnée.' : 'Avec chaque expression, calcule l\'image de l\'abscisse de $P$ et compare-la à l\'ordonnée de $P$.',
+hint2: H2,
+solution: lequel ? `Pour l'abscisse $${x}$, on calcule $f(${x}) = ${detail(a, b, x)}$ : c'est l'ordonnée du point $(${x} ; ${y})$.\nPour les autres points, l'image de l'abscisse n'est pas l'ordonnée :\n${faux.map(([u, v]) => `• $(${u} ; ${v})$ : $f(${u}) = ${a * u + b}$, et $${a * u + b} \\neq ${v}$.`).join('\n')}\n**Conclusion** : c'est le point $(${x} ; ${y})$.`
+: `On cherche l'expression pour laquelle l'image de $${x}$ est $${y}$.\nAvec ${bon}, on trouve $f(${x}) = ${detail(a, b, x)}$ : la droite passe par $P$.\nAvec les autres expressions, l'image de $${x}$ n'est pas $${y}$ :\n${faux.map(([u, v]) => `• ${ecrit([u, v])} donne $f(${x}) = ${u * x + v}$.`).join('\n')}`,
+fautes: faux.map((w) => ({ a: ecrit(w), m: lequel ? `L'image de $${w[0]}$ par $f$ est $${a * w[0] + b}$. Est-ce l'ordonnée de ce point ?` : `Avec cette expression, l'image de $${x}$ est $${w[0] * x + w[1]}$. Est-ce l'ordonnée de $P$ ?` })),
+_v: { k: '3Org3.pointb', forme }
+}, bon, faux.map(ecrit));
+}
 const a = this.randInt(-5, 5, [0]), b = this.randInt(-9, 9);
 const x = this.randInt(-6, 6, [0]);
-const y = Math.random() < 0.5 ? a * x + b : a * x + b + this.randChoice([1, -1, 2]);
-const v = a * x + b;
+const v = a * x + b, y = Math.random() < 0.5 ? v : v + this.randChoice([1, -1, 2]);
 return {
-title: 'Un point appartient-il à une droite ?',
+title,
 statement: `Soit $f(x) = ${this.formatPoly([a, b])}$. Le point $A(${x} ; ${y})$ appartient-il à la droite représentative de $f$ ? Répondre par oui ou non.`,
 answer: v === y ? 'oui' : 'non',
 placeholder: 'oui ou non',
 hint1: `Calcule l'image de l'abscisse de $A$ par $f$ et compare-la à l'ordonnée de $A$.`,
-hint2: "Rappel : le point $M(x ; y)$ appartient à la droite représentative de $f$ si et seulement si $y = f(x)$.",
-solution: `$f(${x}) = ${this._h3a_m(a, this._h3a_p(x))}${b === 0 ? '' : ` ${b > 0 ? '+' : '-'} ${Math.abs(b)}`} = ${v}$.\n${v === y ? `On trouve l'ordonnée de $A$.` : `$${v} \\neq ${y}$.`}\n**Conclusion** : ${v === y ? '**oui**, $A$ appartient à la droite' : '**non**, $A$ n\'appartient pas à la droite'}.`,
+hint2: H2,
+solution: `$f(${x}) = ${detail(a, b, x)}$.\n${v === y ? `On trouve l'ordonnée de $A$.` : `$${v} \\neq ${y}$.`}\n**Conclusion** : ${v === y ? '**oui**, $A$ appartient à la droite' : '**non**, $A$ n\'appartient pas à la droite'}.`,
 _v: { k: '3Org3.point', a, b, x, y }
 };
 },
@@ -1492,31 +1528,55 @@ hint1: `Résous l'équation $${a}x + ${b} = ${y}$ : commence par soustraire $${b
 solution: `$$${a}x + ${b} = ${y} \\iff ${a}x = ${y} - ${b} = ${y - b} \\iff x = \\frac{${y - b}}{${a}} = ${ans}$$`
 };
 } else {
-const a = this.randChoice([-5, -4, -3, -2, -1, 1, 2, 3, 4, 5, -0.5, 0.5, -1.5, 1.5, -2.5, 2.5, -0.2, 0.2]);
-const b = this.randInt(-9, 9);
-const ax = `${a === 1 ? '' : a === -1 ? '-' : this.formatDecimal(a)}x`;
-const expr = b === 0 ? ax : this.randInt(0, 2) ? `${ax} ${b > 0 ? '+' : '-'} ${Math.abs(b)}` : `${b} ${a > 0 ? '+' : '-'} ${(a === 1 || a === -1) ? '' : this.formatDecimal(Math.abs(a))}x`;
-const isCroissante = a > 0;
-const correct = isCroissante ? "Strictement croissante (la droite monte)" : "Strictement décroissante (la droite descend)";
-const wrong = isCroissante ? "Strictement décroissante (la droite descend)" : "Strictement croissante (la droite monte)";
-return {
-chapterId: 'Org3',
-tier: 2,
-title: "Sens de variation d'une fonction affine",
-h2: `Ici, le nombre qui multiplie $x$ est $${this.formatDecimal(a)}$. Est-il positif ou négatif ?`,
-statement: `**Pour aller plus loin** (étudié en Seconde).\n\nOn considère la fonction affine $f$ définie par $f(x) = ${expr}$.\nQuel est son sens de variation ?`,
-type: "mcq",
-options: [
-correct,
-wrong,
-"Constante (la droite est horizontale)",
-"On ne peut pas savoir sans tracer la courbe"
-],
-answer: correct,
-correctIndex: 0,
-hint1: "Le sens de variation dépend uniquement du signe du coefficient directeur $a$ devant $x$.",
-solution: `Le coefficient directeur (le nombre qui multiplie $x$) est $a = ${this.formatDecimal(a)}$${b !== 0 ? ` ; l'ordonnée à l'origine $${b}$ n'intervient pas` : ''}. Comme $a ${isCroissante ? '> 0' : '< 0'}$, la fonction $f$ est **${correct.toLowerCase()}**.`
+const signe = this.randChoice([1, 1, -1, -1, 0]), forme = this.randChoice(['lire', 'lire', 'lire', 'situation', 'situation', 'comparer', 'laquelle']);
+const pente = (s) => s * this.randChoice([1, 2, 3, 4, 5, 0.5, 1.5, 2.5, 0.2]);
+const ecrit = (a, b) => {
+const k = Math.abs(a) === 1 ? '' : this.formatDecimal(Math.abs(a));
+return !a ? `${b}` : b === 0 ? `${a < 0 ? '-' : ''}${k}x` : this.randInt(0, 2) ? `${a < 0 ? '-' : ''}${k}x ${b > 0 ? '+' : '-'} ${Math.abs(b)}` : `${b} ${a > 0 ? '+' : '-'} ${k}x`;
 };
+const SENS = { 1: 'Strictement croissante (la droite monte)', '-1': 'Strictement décroissante (la droite descend)', 0: 'Constante (la droite est horizontale)' }, FLOU = 'On ne peut pas savoir sans tracer la courbe';
+const pose = (o, bon, faux) => Object.assign({ chapterId: 'Org3', tier: 2, title: "Sens de variation d'une fonction affine", type: 'mcq', options: [bon, ...faux.map((f) => f[0])], answer: bon, correctIndex: 0 },
+faux[0][1] ? { fautes: faux.map(([a, m]) => ({ a, m })) } : {}, o, { statement: `**Pour aller plus loin** (étudié en Seconde).\n\n${o.statement}` });
+const H1 = "Le sens de variation dépend uniquement du signe du coefficient directeur $a$ devant $x$.";
+if (forme === 'situation') {
+const A = this.randInt(15, 30), B = this.randInt(2, 4), C = 50 * this.randInt(4, 12), D = this.randInt(5, 20);
+const [recit, a, b, raison] = this.randChoice({
+1: [[`Un club demande $${A}$ € d'inscription, puis $${B}$ € par séance. On note $f(x)$ le prix total, en euros, pour $x$ séances.`, B, A, `Chaque séance ajoute $${B}$ € au prix`], [`Une plante mesure $${A}$ cm et grandit de $${B}$ cm par semaine. On note $f(x)$ sa hauteur, en cm, au bout de $x$ semaines.`, B, A, `Chaque semaine ajoute $${B}$ cm`]],
+'-1': [[`Une bougie de $${A}$ cm raccourcit de $${B}$ cm par heure. On note $f(x)$ sa hauteur, en cm, au bout de $x$ heures, tant qu'elle brûle.`, -B, A, `Chaque heure enlève $${B}$ cm`], [`Une cuve contient $${C}$ L d'eau. On la vide de $${D}$ L par minute. On note $f(x)$ le volume restant, en litres, au bout de $x$ minutes, tant que la cuve n'est pas vide.`, -D, C, `Chaque minute enlève $${D}$ L`]],
+0: [[`Un forfait de téléphone coûte $${A}$ € par mois, quel que soit le nombre d'appels. On note $f(x)$ le prix, en euros, d'un mois avec $x$ appels.`, 0, A, 'Le nombre d\'appels ne change pas le prix'], [`Un parking demande $${B + 4}$ € pour la journée, quelle que soit la durée. On note $f(x)$ le prix, en euros, pour $x$ heures dans la journée.`, 0, B + 4, 'La durée ne change pas le prix']]
+}[signe]), Q = 'Compare $f(1)$ et $f(2)$ : quand $x$ augmente, que devient $f(x)$ ?';
+return pose({
+statement: `${recit}\n**Quel est le sens de variation de la fonction affine $f$ ?**`, h2: Q,
+hint1: 'Imagine la situation : quand $x$ augmente de 1, que se passe-t-il pour $f(x)$ ?',
+solution: `On écrit $f(x) = ${a ? `${b} ${a > 0 ? '+' : '-'} ${Math.abs(a)}x` : b}$. ${raison} : le coefficient directeur est $a = ${a}$.\nLa fonction $f$ est **${SENS[signe].toLowerCase()}**.`
+}, SENS[signe], [1, -1, 0].filter((s) => s !== signe).map((s) => [SENS[s], Q]).concat([[FLOU, 'L\'énoncé dit comment $f(x)$ change quand $x$ augmente de 1 : cela suffit pour répondre.']]));
+}
+if (forme === 'comparer') {
+const a = pente(this.randChoice([1, -1])), b = this.randInt(-9, 9, [0]), u = this.randInt(-40, 60, [0]) / 10, v = u + this.randInt(1, 9) / 100, [m, n] = this.shuffle([u, v]).map((x) => this.formatDecimal(Math.round(x * 100) / 100));
+const croit = a > 0, avant = this.formatDecimal(Math.round(u * 100) / 100) === m, S = avant === croit ? '<' : '>', dire = (s) => `$f(${m}) ${s} f(${n})$`;
+return pose({
+statement: `On considère la fonction affine $f$ définie par $f(x) = ${ecrit(a, b)}$.\n**Sans calculer ces images, comparer $f(${m})$ et $f(${n})$.**`,
+h2: `Compare d'abord $${m}$ et $${n}$. Ensuite, demande-toi si $f$ est croissante ou décroissante.`, hint1: H1,
+solution: `Le coefficient directeur est $a = ${this.formatDecimal(a)}$. Comme $a ${croit ? '> 0' : '< 0'}$, la fonction $f$ est strictement ${croit ? 'croissante : elle range les images dans le même ordre que les nombres' : 'décroissante : elle range les images dans l\'ordre contraire'}.\nOr $${m} ${avant ? '<' : '>'} ${n}$, donc ${dire(S)}.`
+}, dire(S), [[dire(S === '<' ? '>' : '<'), `Dans quel ordre sont rangés $${m}$ et $${n}$ ? La fonction garde-t-elle cet ordre ? Regarde le signe du nombre qui multiplie $x$.`], [dire('='), 'Ces deux images seraient égales si $f$ était constante. Ici, $x$ est multiplié par un nombre différent de $0$.'], ['On ne peut pas savoir sans calculer', 'Le sens de variation de $f$ suffit pour ranger deux images.']]);
+}
+if (forme === 'laquelle') {
+const s = this.randChoice([1, -1]), mot = s > 0 ? 'croissante' : 'décroissante', E = (x) => `$f(x) = ${x}$`, w = () => this.randInt(1, 9);
+const [p1, p2, p3] = this.shuffle([1, 2, 3, 4, 5, 0.5, 1.5, 2.5]), bon = ecrit(s * p1, -s * w());
+const faux = [[ecrit(-s * p2, s * w()), -s * p2], [ecrit(-s * p3, this.randChoice([1, -1]) * w()), -s * p3], [`${s * w()}`, 0]];
+return pose({
+statement: `**Laquelle de ces expressions définit une fonction strictement ${mot} ?**`,
+h2: 'Dans chaque expression, entoure le nombre qui multiplie $x$, avec son signe.', hint1: H1,
+solution: `On cherche l'expression où $x$ est multiplié par un nombre ${s > 0 ? 'positif' : 'négatif'}.\nC'est ${E(bon)}, avec $a = ${this.formatDecimal(s * p1)}$ : cette fonction est **strictement ${mot}**.`
+}, E(bon), faux.map(([x, a]) => [E(x), a ? `Ici, $x$ est multiplié par $${this.formatDecimal(a)}$. Quand $x$ augmente, que devient $f(x)$ ?` : 'Cette expression ne contient pas $x$ : toutes les images sont égales.']));
+}
+const a = pente(signe), b = this.randInt(-9, 9, signe ? [] : [0]);
+return pose({
+statement: `On considère la fonction affine $f$ définie par $f(x) = ${ecrit(a, b)}$.\nQuel est son sens de variation ?`,
+h2: signe ? `Ici, le nombre qui multiplie $x$ est $${this.formatDecimal(a)}$. Est-il positif ou négatif ?` : 'Calcule $f(0)$, $f(1)$ et $f(2)$. Que remarques-tu ?', hint1: H1,
+solution: signe ? `Le coefficient directeur (le nombre qui multiplie $x$) est $a = ${this.formatDecimal(a)}$${b !== 0 ? ` ; l'ordonnée à l'origine $${b}$ n'intervient pas` : ''}. Comme $a ${signe > 0 ? '> 0' : '< 0'}$, la fonction $f$ est **${SENS[signe].toLowerCase()}**.`
+: `L'expression ne contient pas $x$ : tous les nombres ont la même image, $${b}$. Le coefficient directeur est $a = 0$. La fonction $f$ est **${SENS[0].toLowerCase()}**.`
+}, SENS[signe], [1, -1, 0].filter((s) => s !== signe).map((s) => [SENS[s]]).concat([[FLOU]]));
 }
 } else if (t === 3) {
 const a = this.randChoice([-3, -2, -1, 2, 3, 4]);
@@ -1553,6 +1613,12 @@ hint1: `Comme $A(${x0} ; ${y0})$ est sur la droite, on a $f(${x0}) = ${y0}$, soi
 solution: `$$f(${x0}) = ${y0} \\implies ${a} \\times ${this._h3a_p(x0)} + b = ${y0} \\implies ${a * x0} + b = ${y0}$$\n$$b = ${this._h3a_sd(y0, a * x0, b)}$$\nL'expression complète de la fonction est donc $f(x) = ${a}x ${b > 0 ? '+ ' + b : '- ' + Math.abs(b)}$.`
 };
 }
+},
+_h5_spec5P2({ sol, m }) {
+return [
+[/Vitesse en \d+ minutes/, () => { const f = m(/en (\d+) minutes/)[1]; return f ? `Cherche combien de fois $${f}$ minutes sont contenues dans une heure : la distance est multipliée par ce nombre.` : null; }],
+[/Point à placer pour tracer/, () => { const k = sol.match(/Pour \$([a-zA-Z]) = ([^$]+)\$/); return k ? `Ici, cherche dans le tableau la colonne où $${k[1]} = ${k[2]}$ : ce nombre donne l'abscisse du point, et celui écrit juste en dessous donne son ordonnée.` : null; }]
+];
 },
 _h5_curve(pts, gx, gy, xLab, yLab, xMax, yMax, nuage = false) {
 const L = 46, T = 16, Wp = 270, Hp = 170, X = x => L + (x / xMax) * Wp, Y = y => T + Hp - (y / yMax) * Hp;
@@ -1630,51 +1696,59 @@ solution: `$$\\text{Consommation} = ${conso} \\times \\frac{${dist}}{100} = ${co
 } else if (t === 2) {
 const vtype = this.randChoice(['perim_rect', 'area_rect', 'perim_square', 'tank_flow']);
 if (vtype === 'perim_rect') {
-const larg = this.randInt(3, 15);
-const correct = `$2x + ${larg * 2}$`;
-const opts = this.shuffle([
-correct,
-`$${larg}x$`,
-`$x + ${larg * 2}$`,
-`$2x + ${larg}$`
-]);
-return {
-chapterId: '5P2',
-tier: 2,
-title: "Périmètre en fonction de la longueur (5ème)",
-statement: `Un rectangle a une largeur fixe de $${larg}\\text{ cm}$ et une longueur variable notée $x$.\n**Quelle est l'expression de son périmètre en fonction de $x$ ?**`,
-type: "mcq",
-options: opts,
-answer: correct,
-correctIndex: opts.indexOf(correct),
-hint1: "Le périmètre est le tour du rectangle : additionne les quatre côtés, deux longueurs et deux largeurs.",
-solution: `$$P = 2 \\times (x + ${larg}) = 2x + ${larg * 2}$$`
-};
+const qc = (title, statement, bon, faux, hint1, hint2, solution) => { const options = this.shuffle([bon, ...faux.map(([x]) => x)]); return { chapterId: '5P2', tier: 2, title, type: 'mcq', statement, options, answer: bon, correctIndex: options.indexOf(bon), hint1, hint2, solution, fautes: faux.map(([a, m]) => ({ a, m })), _v: { k: '5P2.lit', f: 1 } }; };
+const f = this.randInt(0, 5), T = 'Périmètre en fonction de la longueur (5ème)', TOUR = 'Le périmètre est le tour du rectangle : écris les quatre côtés à la suite.';
+const [objet, u] = this.randChoice([['Un rectangle', 'cm'], ['Un potager rectangulaire', 'm'], ['Un enclos rectangulaire', 'm'], ['Une nappe rectangulaire', 'dm']]), l = this.randInt(u === 'dm' ? 8 : 3, 15);
+if (f < 3) return qc(T, `${objet} a une largeur fixe de $${l}$ ${u} et une longueur variable, notée $x$ (en ${u}).\n**Quelle expression donne son périmètre en fonction de $x$ ?**`, `$2x + ${2 * l}$`,
+[[`$${l}x$`, 'C\'est longueur fois largeur : une aire. Le périmètre est la somme des quatre côtés.'], [`$x + ${2 * l}$`, 'Combien de côtés mesurent $x$ ? Fais un dessin et écris une longueur sur chaque côté.'], [`$2x + ${l}$`, `Combien de côtés mesurent $${l}$ ${u} ? Fais un dessin et écris une longueur sur chaque côté.`]],
+TOUR, `Fais un dessin : deux côtés mesurent $x$. Et les deux autres ?`, `On additionne les quatre côtés : $x + ${l} + x + ${l}$.\nIl y a deux fois $x$ et deux fois $${l}$ : le périmètre est $2x + ${2 * l}$.`);
+const b = this.randInt(2, 9);
+if (f < 5) return qc(T, `La longueur d'${objet.replace(/^U/, 'u')} mesure $${b}$ ${u} de plus que sa largeur. On note $x$ la largeur (en ${u}).\n**Quelle expression donne son périmètre en fonction de $x$ ?**`, `$4x + ${2 * b}$`,
+[[`$4x + ${b}$`, 'Combien de côtés mesurent $x$ plus quelque chose ? Écris les quatre longueurs, puis additionne.'], [`$2x + ${b}$`, 'C\'est une largeur plus une longueur : la moitié du tour seulement.'], [`$4x + ${4 * b}$`, 'As-tu ajouté ce nombre aux quatre côtés ? Seules les longueurs sont plus grandes.']],
+TOUR, `La largeur mesure $x$ et la longueur mesure $x + ${b}$. Écris maintenant les quatre côtés.`, `La largeur est $x$ et la longueur est $x + ${b}$. On additionne les quatre côtés :\n$$x + x + ${b} + x + x + ${b} = 4x + ${2 * b}$$`);
+return qc(T, `${objet} a une longueur variable, notée $x$ (en ${u}). Son périmètre (en ${u}) est donné par l'expression $2x + ${2 * l}$.\n**Quelle est sa largeur (en ${u}) ?**`, `$${l}$`,
+[[`$${2 * l}$`, 'Ce nombre correspond aux deux largeurs ensemble.'], ['$2x$', 'Cette partie de l\'expression correspond aux deux longueurs.'], [`$x + ${l}$`, 'C\'est la somme d\'une longueur et d\'une largeur : la moitié du tour.']],
+TOUR, `Dans $2x + ${2 * l}$, la partie $2x$ vient des deux longueurs. D'où vient l'autre partie ?`, `Les deux longueurs font $2x$. Les deux largeurs font donc $${2 * l}$ ${u}.\nUne largeur mesure $${2 * l} \\div 2 = ${l}$ ${u}.`);
 } else if (vtype === 'area_rect') {
-const larg = this.randInt(3, 15);
-const correct = `$${larg}x$`;
-const opts = this.shuffle([
-correct,
-`$2x + ${larg * 2}$`,
-`$x + ${larg}$`,
-`$${larg}x^2$`
-]);
-return {
-chapterId: '5P2',
-tier: 2,
-title: "Aire en fonction de la longueur (5ème)",
-statement: `Un rectangle a une largeur fixe de $${larg}\\text{ cm}$ et une longueur variable notée $x$.\n**Quelle est l'expression de son aire en $\\text{cm}^2$ en fonction de $x$ ?**`,
-type: "mcq",
-options: opts,
-answer: correct,
-correctIndex: opts.indexOf(correct),
-hint1: "L'aire d'un rectangle se calcule par : $\\text{Longueur} \\times \\text{largeur}$.",
-solution: `$$\\mathcal{A} = x \\times ${larg} = ${larg}x$$`
-};
+const qc = (title, statement, bon, faux, hint1, hint2, solution) => { const options = this.shuffle([bon, ...faux.map(([x]) => x)]); return { chapterId: '5P2', tier: 2, title, type: 'mcq', statement, options, answer: bon, correctIndex: options.indexOf(bon), hint1, hint2, solution, fautes: faux.map(([a, m]) => ({ a, m })), _v: { k: '5P2.lit', f: 1 } }; };
+const f = this.randInt(0, 5), a = this.randInt(3, 15), b = this.randInt(2, 9, [a]), T = 'Aire en fonction de la longueur (5ème)';
+const [objet, u] = this.randChoice([['Un rectangle', 'cm'], ['Un potager rectangulaire', 'm'], ['Une bande de tissu rectangulaire', 'dm'], ['Un couloir rectangulaire', 'm']]), l = u === 'm' && /couloir/.test(objet) ? this.randInt(2, 4) : a;
+if (f < 3) return qc(T, `${objet} a une largeur fixe de $${l}$ ${u} et une longueur variable, notée $x$ (en ${u}).\n**Quelle expression donne son aire (en ${u}²) en fonction de $x$ ?**`, `$${l}x$`,
+[[`$2x + ${2 * l}$`, 'C\'est le périmètre du rectangle, le tour. L\'aire mesure la surface.'], [`$x + ${l}$`, 'Tu as additionné la longueur et la largeur. Quelle opération donne l\'aire d\'un rectangle ?'], [`$${l}x^2$`, 'Un seul côté mesure $x$ : ce nombre n\'est pas multiplié par lui-même.']],
+'Quelle opération donne l\'aire d\'un rectangle ?', `Écris le calcul pour une longueur de $10$ ${u}, puis remplace $10$ par $x$.`, `L'aire d'un rectangle est le produit de la longueur par la largeur : $x \\times ${l} = ${l}x$.`);
+if (f < 5) return qc(T, `Deux parcelles rectangulaires ont la même longueur, notée $x$ (en m). L'une a une largeur de $${a}$ m, l'autre une largeur de $${b}$ m.\n**Quelle expression donne leur aire totale (en m²) en fonction de $x$ ?**`, `$${a + b}x$`,
+[[`$${a * b}x$`, 'Tu as multiplié les deux largeurs. Calcule l\'aire de chaque parcelle, puis additionne.'], [`$${a}x + ${b}$`, 'Tu as calculé l\'aire de la première parcelle, puis ajouté une largeur. Quelle est l\'aire de la seconde ?'], [`$x + ${a + b}$`, 'Tu as additionné des longueurs. Chaque aire est un produit.']],
+'Écris l\'aire de chaque parcelle, puis pense à l\'aire totale.', 'Imagine les deux parcelles côte à côte, le long du côté de longueur $x$ : quel rectangle obtient-on ?', `Les aires sont $${a}x$ et $${b}x$. L'aire totale est $${a}x + ${b}x = ${a + b}x$.\nCôte à côte, les deux parcelles forment un rectangle de largeur $${a} + ${b} = ${a + b}$ m.`);
+return qc(T, `${objet} a une longueur variable, notée $x$ (en ${u}). Son aire (en ${u}²) est donnée par l'expression $${l}x$.\n**Quelle est sa largeur (en ${u}) ?**`, `$${l}$`,
+[[`$${l}x$`, 'C\'est l\'aire elle-même. La largeur est un seul côté du rectangle.'], ['$x$', 'C\'est la longueur, déjà nommée $x$ dans l\'énoncé. On demande l\'autre côté.'], [`$${2 * l}$`, 'Multiplie $x$ par ce nombre : retrouves-tu l\'aire donnée dans l\'énoncé ?']],
+'L\'aire est le produit de la longueur par la largeur. Quel est l\'autre facteur ?', `Écris $${l}x$ avec le signe $\\times$, puis repère la longueur.`, `L'aire est $${l}x = ${l} \\times x$. La longueur est $x$, donc la largeur est l'autre facteur : $${l}$ ${u}.`);
 } else if (vtype === 'perim_square') {
 const isTri = Math.random() > 0.5;
 const shape = isTri ? "triangle équilatéral" : "carré";
 const nSides = isTri ? 3 : 4;
+const sorte = this.randInt(0, 5);
+if (sorte > 1) {
+const tri = isTri ? 'triangle équilatéral' : 'carré', m = this.randInt(1, 7), c = m > 1 ? `${m}x` : 'x', b = this.randInt(2, 9), g = this.randInt(2, 7), P = nSides * g;
+const objet = this.randChoice([['Un massif de fleurs', 'la longueur (en m) de la bordure qui en fait le tour', 'm'], ['Un foulard', 'la longueur (en cm) du galon cousu tout autour', 'cm'], ['Un cadre en bois', 'la longueur totale (en cm) de ses côtés', 'cm']]);
+const [enonce, bon, faux, indice, corrige, indice2] = sorte === 2 ? [
+`${objet[0]} a la forme d'un ${tri}. Chaque côté mesure $${c}$ (en ${objet[2]}), où $x$ est une longueur variable.\n**Quelle expression donne ${objet[1]} ?**`, `$${nSides * m}x$`,
+[[`$${c} + ${nSides}$`, 'Tu as ajouté le nombre de côtés à une longueur. Additionne plutôt les longueurs de tous les côtés.'], [`$${2 * nSides * m}x$`, 'Compte les côtés de la figure, puis additionne leurs longueurs une par une.'], [`$${m > 1 ? Math.pow(m, nSides) : ''}x^${nSides}$`, 'Tu as multiplié des côtés entre eux. Un tour est une somme de longueurs.']],
+'Cette longueur est le périmètre de la figure : combien y a-t-il de côtés égaux ?', `C'est le périmètre du ${tri}, qui a $${nSides}$ côtés de $${c}$ ${objet[2]} :\n$$${nSides} \\times ${c} = ${nSides * m}x$$`,
+`Écris l'addition des ${nSides} longueurs. Combien y a-t-il de $x$ en tout ?`
+] : sorte < 5 ? [
+`Chaque côté d'un ${tri} mesure $x + ${b}$, où $x$ est une longueur variable.\n**Quelle est l'expression de son périmètre en fonction de $x$ ?**`, `$${nSides}x + ${nSides * b}$`,
+[[`$${nSides}x + ${b}$`, `Tu as compté $x$ pour chaque côté, mais $${b}$ une seule fois. Écris la longueur de chaque côté, puis additionne.`], [`$x + ${nSides * b}$`, `Tu as compté $${b}$ pour chaque côté, mais $x$ une seule fois. Écris la longueur de chaque côté, puis additionne.`], [`$${nSides * b}x$`, `Tu as multiplié $x$ par $${b}$. Or chaque côté mesure $x$ plus $${b}$.`]],
+`Écris la somme des ${nSides} côtés, sans rien calculer : $(x + ${b})$ apparaît une fois par côté.`, `On additionne les ${nSides} côtés, égaux à $x + ${b}$. Il y a ${nSides} fois $x$, et ${nSides} fois $${b}$ :\n$$P = ${nSides}x + ${nSides * b}$$`,
+'Dans cette somme, compte les $x$ ensemble, puis additionne les nombres ensemble.'
+] : [
+`Le périmètre d'un ${tri} est égal à $${P}x$, où $x$ est une longueur variable.\n**Quelle est l'expression de la longueur d'un côté ?**`, `$${g}x$`,
+[[`$${nSides * P}x$`, 'Tu as multiplié le périmètre. Un côté est plus court que le tour complet.'], [`$${P - nSides}x$`, `Tu as retiré $${nSides}$. Les côtés se partagent le périmètre en parts égales.`], [`$${P}x - ${nSides}$`, 'Tu as retiré le nombre de côtés du périmètre. Les côtés se partagent le périmètre en parts égales.']],
+'Les côtés sont tous égaux : ils se partagent le périmètre.', `Le périmètre est la somme de $${nSides}$ côtés égaux, donc on le partage en $${nSides}$. Comme $${nSides} \\times ${g}x = ${P}x$, un côté mesure $${g}x$.`,
+`Quelle longueur, additionnée ${nSides} fois, donne $${P}x$ ?`
+];
+const choix = this.shuffle([bon, ...faux.map(([x]) => x)]);
+return { chapterId: '5P2', tier: 2, title: `Périmètre d'un ${shape} (5ème)`, statement: enonce, type: "mcq", options: choix, answer: bon, correctIndex: choix.indexOf(bon), hint1: indice, hint2: indice2, solution: corrige, fautes: faux.map(([a, m]) => ({ a, m })), _v: { k: '5P2.tour' } };
+}
 const k = this.randInt(1, 6), cote = k > 1 ? `${k}x` : 'x', correct = `$${nSides * k}x$`;
 const opts = this.shuffle([correct, `$${cote} + ${nSides}$`, `$${2 * nSides * k}x$`, `$${k > 1 ? Math.pow(k, nSides) : ''}x^${nSides}$`]);
 return {
@@ -1690,21 +1764,19 @@ hint1: `Le ${shape} possède ${nSides} côtés de même longueur, $${cote}$.`,
 solution: `Les ${nSides} côtés mesurent $${cote}$ :\n$$P = ${nSides} \\times ${cote} = ${nSides * k}x$$`
 };
 } else {
-const debit = this.randInt(3, 15);
-const correct = `$${debit}t$`;
-const opts = this.shuffle([correct, `$t + ${debit}$`, `$${debit * 2}t$`, `$\\frac{${debit}}{t}$`]);
-return {
-chapterId: '5P2',
-tier: 2,
-title: "Volume d'eau écoulé en fonction du temps (5ème)",
-statement: `Un robinet remplit un récipient à un débit régulier de $${debit}\\text{ L/min}$.\n**Quelle est la formule donnant le volume d'eau $V$ en litres écoulé au bout de $t\\text{ minutes}$ ?**`,
-type: "mcq",
-options: opts,
-answer: correct,
-correctIndex: opts.indexOf(correct),
-hint1: "Volume = Débit × Temps.",
-solution: `À chaque minute, il coule $${debit}$ litres :\n$$V = ${debit} \\times t = ${debit}t$$`
-};
+const qc = (title, statement, bon, faux, hint1, hint2, solution) => { const options = this.shuffle([bon, ...faux.map(([x]) => x)]); return { chapterId: '5P2', tier: 2, title, type: 'mcq', statement, options, answer: bon, correctIndex: options.indexOf(bon), hint1, hint2, solution, fautes: faux.map(([a, m]) => ({ a, m })), _v: { k: '5P2.lit', f: 1 } }; };
+const f = this.randInt(0, 4), d = this.randInt(3, 15), T = "Volume d'eau écoulé en fonction du temps (5ème)", lieu = this.randChoice(['un bac', 'une cuve', 'un petit bassin', 'une citerne']), Q = 'Quelle formule donne le volume d\'eau';
+const debit = 'Le volume qui coule est proportionnel au temps : chaque minute apporte la même quantité.';
+if (f < 2) return qc(T, `Un robinet remplit ${lieu}, vide au départ, à un débit régulier de $${d}$ L par minute.\n**${Q} $V$ (en L) écoulé au bout de $t$ minutes ?**`, `$V = ${d}t$`,
+[[`$V = t + ${d}$`, 'Tu as additionné des minutes et des litres. Le même volume coule à chaque minute.'], [`$V = ${2 * d}t$`, 'Essaie avec $t = 1$ : quel volume a coulé au bout d\'une minute ?'], [`$V = \\dfrac{${d}}{t}$`, 'Avec cette formule, le volume diminue quand le temps passe. Or le robinet coule toujours.']],
+debit, 'Calcule le volume au bout de $2$ minutes, puis de $3$ minutes. Quel calcul fais-tu à chaque fois ?', `À chaque minute, il coule $${d}$ L. En $t$ minutes, il coule $${d} \\times t$ L.\nLa formule est $V = ${d}t$.`);
+const v0 = f === 4 ? 10 * d * this.randInt(3, 6) : 5 * this.randInt(4, 16);
+if (f < 4) return qc(T, `Il y a déjà $${v0}$ L d'eau dans ${lieu}. On ouvre un robinet, qui ajoute $${d}$ L par minute.\n**${Q} $V$ (en L) présent au bout de $t$ minutes ?**`, `$V = ${d}t + ${v0}$`,
+[[`$V = ${d}t$`, 'C\'est seulement l\'eau ajoutée par le robinet. Combien y en avait-il au départ ?'], [`$V = ${v0}t + ${d}$`, 'Essaie avec $t = 0$ : trouves-tu le volume de départ ?'], [`$V = ${d + v0}t$`, 'Avec cette formule, l\'eau du départ serait ajoutée à chaque minute. Essaie avec $t = 0$.']],
+'Qu\'est-ce qui change avec le temps ? Qu\'est-ce qui est là dès le départ ?', `Calcule le volume au bout de $2$ minutes, sans oublier les $${v0}$ L du départ. Remplace ensuite $2$ par $t$.`, `En $t$ minutes, le robinet ajoute $${d}t$ L. Il y avait déjà $${v0}$ L.\nLa formule est $V = ${d}t + ${v0}$.`);
+return qc(T, `Il y a $${v0}$ L d'eau dans ${lieu}. On ouvre la vidange : il s'écoule $${d}$ L par minute.\n**${Q} $V$ (en L) qui reste au bout de $t$ minutes, tant qu'il reste de l'eau ?**`, `$V = ${v0} - ${d}t$`,
+[[`$V = ${v0} + ${d}t$`, 'Avec cette formule, le volume augmente. Or on vide le récipient.'], [`$V = ${d}t$`, 'C\'est le volume d\'eau déjà parti. On demande celui qui reste.'], [`$V = ${v0 - d}t$`, 'Essaie avec $t = 0$ : trouves-tu le volume de départ ?']],
+'Quel volume est déjà parti au bout de $t$ minutes ?', `Calcule ce qui reste au bout de $2$ minutes, en partant de $${v0}$ L. Remplace ensuite $2$ par $t$.`, `En $t$ minutes, il s'écoule $${d}t$ L. On les retire des $${v0}$ L du départ.\nLa formule est $V = ${v0} - ${d}t$.`);
 }
 } else if (t === 3) {
 const vtype = this.randChoice(['fixed_daily', 'taxi_fare', 'annual_sub']);
@@ -2419,4 +2491,4 @@ return tire(tier, {
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["crpe-06"] = "bd2428";
+(window.MathsChapitres = window.MathsChapitres || {})["crpe-06"] = "322ec9";

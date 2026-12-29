@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/atelier.js, js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFiguresTale.js, js/erreursLycee.js, js/schemas.js, js/methodes.js, js/complementairesGenerators.js, js/complementsLycee.js, js/familles/TA1.js, js/familles/TA2.js, js/familles/TA3.js, js/familles/TA4.js, js/familles/TA5.js, js/familles/TA6.js, js/familles/TA7.js, js/familles/TA8.js, js/familles/TA9.js, js/familles/TG1.js, js/familles/TG2.js, js/familles/TS1.js, js/familles/TS2.js, js/familles/TS3.js, js/familles/TS4.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/atelier.js, js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFiguresTale.js, js/erreursLycee.js, js/schemas.js, js/methodes.js, js/complementairesGenerators.js, js/complementsLycee.js, js/familles/TA1.js, js/familles/TA2.js, js/familles/TA3.js, js/familles/TA4.js, js/familles/TA5.js, js/familles/TA6.js, js/familles/TA7.js, js/familles/TA8.js, js/familles/TA9.js, js/familles/TG1.js, js/familles/TG2.js, js/familles/TS1.js, js/familles/TS2.js, js/familles/TS3.js, js/familles/TS4.js, js/familles/TX1.js, js/familles/TX2.js, js/familles/TX3.js, js/familles/TX4.js, js/familles/TX5.js, js/familles/TC1.js, js/familles/TC2.js : ne pas modifier.
 window.MathsLyceeGenerators = Object.assign(window.MathsLyceeGenerators || {}, {
 _XDER(k) { return `Écrire $f${"'".repeat(k)}(x)$ sous forme développée et réduite.`; },
 _XDROITE: 'Écrire l\'équation réduite sous la forme $y = mx + p$.',
@@ -355,6 +355,32 @@ ans,
 ), this._xeq(m, p), this._XDROITE, null, 'equationDroite');
 }
 if (f === 1) {
+if (Math.random() < 0.75) {
+const g = this.randChoice(['carre', 'carre', 'quatre', 'inverse', 'exp']);
+let F; let D = '\\mathbb{R}'; let c; let d; let v; let tg; let faux;
+const aff = (m, p) => this.poly([[m, 'x'], [p, '']]);
+if (g === 'carre' || g === 'quatre') {
+const k = g === 'carre' ? 2 : 4; F = `x^${k}`; c = this.randNonZero(k === 2 ? -6 : -2, k === 2 ? 6 : 2);
+d = k * c ** (k - 1); v = c ** k; tg = aff(d, v - c * d); faux = [aff(d, v + c * d), aff(d, v)];
+} else if (g === 'inverse') {
+F = '\\frac{1}{x}'; D = ']0 ; +\\infty['; c = this.randInt(1, 6);
+d = this.frac(-1, c * c); v = this.frac(1, c); tg = aff(d, this.frac(2, c)); faux = [aff(this.frac(1, c * c), 0), aff(d, this.frac(3, c))];
+} else {
+F = 'e^{-x}'; c = this.randInt(-3, 3); const P = c === -1 ? 'e' : c === 0 ? '1' : `e^{${-c}}`;
+const T0 = (s) => (c === 0 ? this.poly([[-1, 'x'], [s, '']]) : s === 0 ? `-${P}\\,x` : `${P}(${this.poly([[-1, 'x'], [s, '']])})`);
+d = `-${P}`; v = P; tg = T0(c + 1); faux = [T0(c + 2), T0(c + 3)];
+}
+const pour = D === '\\mathbb{R}' ? 'tout réel $x$' : 'tout $x > 0$';
+return this.makeMcq(T, 4, 'Convexité et position par rapport à une tangente',
+'Utiliser la convexité pour établir une inégalité',
+`La fonction $f$ définie sur $${D}$ par $f(x) = ${F}$ est convexe sur $${D}$. Quelle inégalité, valable pour ${pour}, obtient-on avec la tangente à sa courbe au point d'abscisse $${c}$ ?`,
+`$${F} \\ge ${tg}$`,
+[`$${F} \\le ${tg}$`, `$${F} \\ge ${faux[0]}$`, `$${F} \\${Math.random() < 0.5 ? 'g' : 'l'}e ${faux[1]}$`],
+'La courbe d\'une fonction convexe est au-dessus de toutes ses tangentes.',
+`Calcule $f'(x)$, puis l'équation de la tangente : $y = f'(${c})(x ${this.formatSign(-c)}) + f(${c})$.`.replace('(x + 0)', 'x'),
+`$f(${c}) = ${v}$ et $f'(${c}) = ${d}$ : la tangente au point d'abscisse $${c}$ a pour équation $y = ${tg}$. $f$ est convexe, donc sa courbe est au-dessus de cette tangente : $${F} \\ge ${tg}$ pour ${pour}.`
+);
+}
 const a = this.randInt(-2, 3);
 const E = a === 1 ? 'e' : `e^{${a}}`;
 const tan = (s) => (a === 0 ? this.poly([[1, 'x'], [s, '']]) : s === 0 ? `${E}\\,x` : `${E}(${this.poly([[1, 'x'], [s, '']])})`);
@@ -371,16 +397,27 @@ a === 0 ? 'Tangente en $0$ : $y = \\exp\'(0) \\times x + \\exp(0) = x + 1$.' : `
 );
 }
 if (f === 2) {
-const a = this.randInt(2, 6);
-const tg = `\\frac{x}{${a}} + \\ln(${a}) - 1`;
+const [k, a, d, v, tg, f1, f2] = (() => {
+const r = Math.random();
+if (r < 0.4) { const n = this.randInt(2, 10); return [1, n, `\\frac{1}{${n}}`, `\\ln(${n})`, `\\frac{x}{${n}} + \\ln(${n}) - 1`, this.randChoice([`\\frac{x}{${n}} - \\ln(${n}) - 1`, `${n}x + \\ln(${n}) - ${n * n}`]), `\\frac{x}{${n}} - 1`]; }
+if (r < 0.65) {
+const n = this.randInt(2, 5);
+return this.randChoice([
+[1, 1, '1', '0', 'x - 1', '1 - x', 'x + 1'], [1, 'e', '\\frac{1}{e}', '1', '\\frac{x}{e}', '\\frac{x}{e} - 1', '\\frac{x}{e} + 1'], [1, 'e^2', '\\frac{1}{e^2}', '2', '\\frac{x}{e^2} + 1', '\\frac{x}{e^2} - 1', '\\frac{x}{e^2} + 2'],
+[1, '\\frac{1}{e}', 'e', '-1', 'ex - 2', '\\frac{x}{e} - 2', 'ex - 1'], [1, `\\frac{1}{${n}}`, String(n), `-\\ln(${n})`, `${n}x - \\ln(${n}) - 1`, `\\frac{x}{${n}} - \\ln(${n}) - 1`, `${n}x + \\ln(${n}) - 1`]]);
+}
+const n = this.randInt(2, 6); const c = this.randInt(2, 5); const m = this.coefStr(this.frac(c, n), 'x');
+return [c, n, this.frac(c, n), `${c}\\ln(${n})`, `${m} + ${c}\\ln(${n}) - ${c}`, `${m} - ${c}\\ln(${n}) - ${c}`, `${m} + \\ln(${n}) - 1`];
+})();
+const F = this.coefStr(k, '\\ln(x)');
 return this.makeMcq(T, 4, 'Concavité du logarithme et tangente',
 'Utiliser la concavité pour établir une inégalité',
-`(Exercice utilisant la fonction $\\ln$ du chapitre TA5, de dérivée $x \\mapsto \\frac{1}{x}$.) La fonction $\\ln$ est concave sur $]0 ; +\\infty[$. Quelle inégalité, valable pour tout $x > 0$, obtient-on avec sa tangente au point d'abscisse $${a}$ ?`,
-`$\\ln(x) \\le ${tg}$`,
-[`$\\ln(x) \\ge ${tg}$`, `$\\ln(x) \\le \\frac{x}{${a}} - \\ln(${a}) - 1$`, `$\\ln(x) \\le ${a}x + \\ln(${a}) - ${a * a}$`, `$\\ln(x) \\ge \\frac{x}{${a}} - 1$`],
+`(Exercice utilisant la fonction $\\ln$ du chapitre TA5, de dérivée $x \\mapsto \\frac{1}{x}$.) La fonction ${k === 1 ? '$\\ln$' : `$f$ définie par $f(x) = ${F}$`} est concave sur $]0 ; +\\infty[$. Quelle inégalité, valable pour tout $x > 0$, obtient-on avec la tangente à sa courbe au point d'abscisse $${a}$ ?`,
+`$${F} \\le ${tg}$`,
+[`$${F} \\ge ${tg}$`, `$${F} \\le ${f1}$`, `$${F} \\ge ${f2}$`],
 'La courbe d\'une fonction concave est en dessous de ses tangentes.',
-`$\\ln'(${a}) = \\frac{1}{${a}}$ : la tangente est $y = \\frac{1}{${a}}(x - ${a}) + \\ln(${a})$.`,
-`Tangente en $${a}$ : $y = \\frac{1}{${a}}(x - ${a}) + \\ln(${a}) = ${tg}$. Par concavité, $\\ln(x) \\le ${tg}$ pour tout $x > 0$.`
+`Au point d'abscisse $${a}$, le nombre dérivé vaut $${d}$ et l'ordonnée vaut $${v}$. Écris l'équation de la tangente.`,
+`Au point d'abscisse $${a}$, l'ordonnée est $${v}$ et la tangente a pour coefficient directeur $${d}$ : son équation réduite est $y = ${tg}$. Par concavité, la courbe est en dessous : $${F} \\le ${tg}$ pour tout $x > 0$.`
 );
 }
 const k = this.randInt(1, 4);
@@ -559,7 +596,7 @@ return parChoix((t) => (/Deux/.test(t) ? 'Regarde la courbe de chaque côté de 
 case 'Convexité et position par rapport à une tangente': case 'Concavité du logarithme et tangente': {
 const E = /^Conv/.test(q.title), sens = E ? /\\le/ : /\\ge/;
 return parChoix((t) => (sens.test(t) ? (E ? 'Trace une courbe convexe et une de ses tangentes : laquelle est au-dessus de l\'autre ?' : 'Trace une courbe concave et une de ses tangentes : laquelle est au-dessus de l\'autre ?')
-: `Contrôle la droite : elle passe par le point de la courbe d'abscisse donnée, et son coefficient directeur est $${E ? '\\exp\'' : '\\ln\''}$ en ce nombre.`));
+: 'Contrôle la droite choisie : la tangente passe par le point de la courbe d\'abscisse donnée, et son coefficient directeur est la valeur de la dérivée en ce nombre.'));
 }
 case 'Position de la courbe par rapport à une tangente':
 return [{ a: /uniquement/, m: 'L\'exponentielle est convexe sur $\\mathbb{R}$ entier. Teste aussi un nombre négatif, par exemple $x = -1$.' }, { a: /./, m: 'Une courbe convexe est-elle au-dessus ou au-dessous de ses tangentes ? Contrôle avec $x = 1$.' }];

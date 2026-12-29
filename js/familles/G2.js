@@ -36,8 +36,8 @@
   const TRIPLETS = [[8, 15, 17], [20, 21, 29], [28, 45, 53], [33, 56, 65], [48, 55, 73], [36, 77, 85], [39, 80, 89], [65, 72, 97], [5, 12, 13], [12, 35, 37]];
 
   // ------------------------------------------------------------------ erreurs reconnues
-  const RADIANS = 'C\'est ce qu\'on trouve avec une calculatrice en radians. Vérifie le mode : $\\sin(30)$ doit donner $0{,}5$.';
-  const GRADES = 'C\'est ce qu\'on trouve avec une calculatrice en grades. Vérifie le mode : $\\sin(30)$ doit donner $0{,}5$.';
+  const RADIANS = 'C\'est ce qu\'on trouve avec une calculatrice en radians. Vérifie le mode : $\\sin(90)$ doit donner $1$.';
+  const GRADES = 'C\'est ce qu\'on trouve avec une calculatrice en grades. Vérifie le mode : $\\sin(90)$ doit donner $1$.';
   const dec = (x, d = 10) => String(+Number(x).toFixed(d)).replace('.', ',');
   const unite = (x) => ({ a: dec(x, 0), m: 'Tu es tout près. As-tu arrondi à l\'unité, ou avant la fin du calcul ? On demande un arrondi au dixième, à la dernière opération.' });
   /** Erreurs déclarées, sans la bonne réponse ni une valeur déjà expliquée par une erreur plus probable */
@@ -66,6 +66,7 @@
 
   Object.assign(G, {
     fautes_G2(q, o) {
+      if (q.fautes && /^Calcul (?:du côté opposé avec le sinus|avec la tangente)/.test(q.title)) return []; // messages écrits par le générateur
       const S = q.statement.replace(/<svg[\s\S]*?<\/svg>|<[^>]*>/g, ' '), n = o.nombres(S.replace(/\^\\circ/g, ' ')), juste = String(q.answer).replace('.', ',');
       // Triangle rectangle en R, angle de sommet V : nature d'un côté nommé
       const R = (S.match(/rectangle en \$(\w)\$/) || [])[1], V = (S.match(/widehat\{\w?(\w)\w?\}/) || [])[1];

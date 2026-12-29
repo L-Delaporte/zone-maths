@@ -436,6 +436,7 @@ indice: 'Fais un dessin et repasse $[AB]$, puis $[OM]$ et $[MN]$.', indice2: 'Le
 if (typeof window === 'undefined' || !window.MathsGenerators) return;
 const G = window.MathsGenerators;
 const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
 const R = (v) => Math.round(v * 100) / 100;
 const INK = 'var(--text-main, #0f172a)';
 const BLUE = 'var(--primary, #2563eb)';
@@ -450,18 +451,18 @@ const un = { personnes: 'une personne', messages: 'un message', pièces: 'une pi
 window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
 schema_6G1(tier) {
 if (tier > 2) return null;
-const r = rnd(2, 15), cx = 120, cy = 95, k = 72;
+const r = tier === 1 ? pick([rnd(2, 20), rnd(4, 29) / 2]) : rnd(2, 15), cx = 120, cy = 95, k = 72, cm = (x) => String(x).replace('.', ','), tx = (x) => String(x).replace('.', '{,}');
 if (tier === 1) {
 const versD = Math.random() < 0.5, [mx, my] = polar(cx, cy, k, 35);
-const fig = svg(240, 190, `Cercle de centre O. [AB] est un diamètre, M est un point du cercle. ${versD ? `OM = ${r} cm` : `AB = ${2 * r} cm`}.`,
+const fig = svg(240, 190, `Cercle de centre O. [AB] est un diamètre, M est un point du cercle. ${versD ? `OM = ${cm(r)} cm` : `AB = ${2 * r} cm`}.`,
 `<circle cx="${cx}" cy="${cy}" r="${k}" fill="none" stroke="${BLUE}" stroke-width="2.2"/>` + L(cx - k, cy, cx + k, cy) + L(cx, cy, mx, my, { c: RED }) + dot(cx, cy) + dot(cx - k, cy) + dot(cx + k, cy) + dot(mx, my)
 + T(cx - 4, cy + 18, 'O') + T(cx - k - 13, cy + 5, 'A') + T(cx + k + 13, cy + 5, 'B') + T(mx + 12, my - 4, 'M')
-+ (versD ? T((cx + mx) / 2 - 24, (cy + my) / 2, `${r} cm`, { s: 13, c: RED }) : T(cx, 184, `AB = ${2 * r} cm`, { s: 13 })));
++ (versD ? T((cx + mx) / 2 - 16 - 4 * cm(r).length, (cy + my) / 2, `${cm(r)} cm`, { s: 13, c: RED }) : T(cx, 184, `AB = ${2 * r} cm`, { s: 13 })));
 return exo({
 title: versD ? 'Lire un diamètre sur une figure' : 'Lire un rayon sur une figure', skill: 'Relier rayon et diamètre d\'un cercle',
 statement: `${fig}$[AB]$ est un diamètre du cercle de centre $O$, et $M$ est un point du cercle. Combien mesure $${versD ? 'AB' : 'OM'}$, en centimètres ?`, answer: String(versD ? 2 * r : r),
 hint1: 'Repère le centre : quel segment est un rayon, quel segment est un diamètre ?', hint2: 'Le centre est le milieu de chaque diamètre.',
-solution: versD ? `$[OM]$ est un rayon et $[AB]$ est un diamètre : $AB = 2 \\times ${r} = ${2 * r}$ cm.` : `$[OM]$ est un rayon et $[AB]$ est un diamètre : $OM = ${2 * r} \\div 2 = ${r}$ cm.`
+solution: versD ? `$[OM]$ est un rayon et $[AB]$ est un diamètre : $AB = 2 \\times ${tx(r)} = ${2 * r}$ cm.` : `$[OM]$ est un rayon et $[AB]$ est un diamètre : $OM = ${2 * r} \\div 2 = ${tx(r)}$ cm.`
 });
 }
 const e = rnd(1, 7, [r]), nx = cx + 60 + 55, c0 = 80;

@@ -251,32 +251,29 @@ _v: { k: '3N1.prob3', n1, d1, n2, d2, ask }
 };
 },
 _h3a_N1_vf3(t) {
-const claim = this.randChoice(['entier', 'décimal']);
-let a, b, c, d;
-if (claim === 'entier' && this.randChoice([true, false])) {
-b = this.randChoice([3, 4, 5, 6, 8]); d = b;
-a = this._h3a_coprime(1, 11, b);
-c = b * Math.ceil((a + 1) / b) - a;
-} else {
-b = this.randChoice([2, 3, 4, 5, 6, 8]); d = this.randChoice([3, 4, 6, 10, 12, 15]);
-a = this._h3a_coprime(1, 11, b); c = this._h3a_coprime(1, 11, d);
-}
-const m = this._h3a_lcm(b, d), num = a * m / b + c * m / d;
-const [p, q] = this.simplifyFraction(num, m);
-const f = this._h3a_factors(q);
-const isInt = q === 1, isDec = f.every(x => x === 2 || x === 5);
-const truth = claim === 'entier' ? isInt : isDec;
+const but = this.randChoice([0, 1, 2]);
+let a, b, c, d, m, num, p, q, f, cas, i = 0;
+do {
+b = this.randChoice([2, 3, 4, 5, 6, 8, 10, 12, 15]); d = but === 0 ? b : this.randChoice([3, 4, 5, 6, 8, 10, 12, 15, 20]);
+a = this._h3a_coprime(1, 11, b); c = this._h3a_coprime(1, 13, d);
+m = this._h3a_lcm(b, d); num = a * m / b + c * m / d; [p, q] = this.simplifyFraction(num, m); f = this._h3a_factors(q);
+cas = q === 1 ? 0 : f.every(x => x === 2 || x === 5) ? 1 : 2;
+} while (cas !== but && ++i < 2000);
+const inv = Math.random() < 0.5, seule = [1, 2].map((x) => `Seule l'affirmation ${x} est vraie`);
+const R = ['Les deux affirmations sont vraies', seule[inv ? 0 : 1], 'Les deux affirmations sont fausses', seule[inv ? 1 : 0]], bon = R[cas], dit = inv ? ['décimal', 'entier'] : ['entier', 'décimal'];
+const M = ['Simplifie la fraction obtenue. Pour que $A$ soit entier, son dénominateur doit alors valoir $1$.', 'Tout se lit sur le dénominateur, une fois la fraction simplifiée. Vaut-il $1$ ? A-t-il un facteur premier autre que $2$ et $5$ ?', 'As-tu simplifié la fraction avant de conclure ? Certains facteurs du dénominateur peuvent disparaître.', 'Un nombre entier est aussi un nombre décimal : $40 = 40{,}0$. Ce cas est donc impossible.'];
+const options = this.shuffle(R.slice());
 return {
 title: 'Vrai ou faux argumenté : nature d\'une somme',
-statement: `On considère $A = \\dfrac{${a}}{${b}} + \\dfrac{${c}}{${d}}$.\n**Affirmation : « $A$ est un nombre ${claim} ».** Répondre par vrai ou faux (en justifiant sur une feuille).`,
-answer: truth ? 'vrai' : 'faux',
-placeholder: 'vrai ou faux',
+statement: `On considère $A = \\dfrac{${a}}{${b}} + \\dfrac{${c}}{${d}}$.\n• **Affirmation 1 : « $A$ est un nombre ${dit[0]} ».**\n• **Affirmation 2 : « $A$ est un nombre ${dit[1]} ».**\n\nLesquelles sont vraies ? *(Justifier sur une feuille.)*`,
+type: 'mcq', options, correctIndex: options.indexOf(bon), answer: bon,
+fautes: R.map((r, k) => ({ a: r, m: M[k] })).filter((x) => x.a !== bon),
 hint1: `Calcule $A$ sous forme de fraction irréductible, puis examine son dénominateur.`,
-hint2: claim === 'entier' ? "Rappel : une fraction irréductible représente un entier seulement si son dénominateur vaut 1." : "Rappel : une fraction irréductible est un nombre décimal si et seulement si son dénominateur n'a pas d'autres facteurs premiers que 2 et 5.",
+hint2: "Rappel : une fraction irréductible est un entier si son dénominateur vaut 1. C'est un nombre décimal si son dénominateur n'a pas d'autres facteurs premiers que 2 et 5.",
 solution: `**Calcul** : $$A = \\dfrac{${a * m / b}}{${m}} + \\dfrac{${c * m / d}}{${m}} = \\dfrac{${num}}{${m}}${this.gcd(num, m) > 1 ? ` = ${this._h3a_fr(num, m)}` : ''}$$\n` +
-(q === 1 ? `$A$ est égal à l'entier ${p}.` : `La fraction irréductible a pour dénominateur $${q}${f.length > 1 ? ` = ${this._h3a_factTex(q)}` : ''}$ : ${isDec ? `seuls 2 et 5 apparaissent, donc $A$ est décimal ($A = ${this.formatDecimal(p / q)}$) mais pas entier.` : `un facteur premier autre que 2 et 5 apparaît, donc $A$ n'est pas décimal (ni entier).`}`) +
-`\n**Conclusion** : l'affirmation est **${truth ? 'vraie' : 'fausse'}**.`,
-_v: { k: '3N1.vf3', a, b, c, d, claim }
+(q === 1 ? `$A$ est égal à l'entier ${p}. Un entier est aussi un nombre décimal.` : `La fraction irréductible a pour dénominateur $${q}${f.length > 1 ? ` = ${this._h3a_factTex(q)}` : ''}$ : ${cas === 1 ? `seuls 2 et 5 apparaissent, donc $A$ est décimal ($A = ${this.formatDecimal(p / q)}$) mais pas entier.` : `un facteur premier autre que 2 et 5 apparaît, donc $A$ n'est pas décimal (ni entier).`}`) +
+`\n**Conclusion** : ${bon.charAt(0).toLowerCase() + bon.slice(1)}.`,
+_v: { k: '3N1.vf3', inv, a, b, c, d }
 };
 },
 _h3a_N1_prod3(t) {
@@ -1104,7 +1101,7 @@ default: return [];
 }
 };
 window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
-fautes_N1(q, o) { return nettes(erreurs(q, o), q); },
+fautes_N1(q, o) { return q.fautes && /^Vrai ou faux argumenté : nature/.test(q.title) ? [] : nettes(erreurs(q, o), q); },
 familles_N1() {
 return {
 1: [
@@ -1390,4 +1387,4 @@ fautes: k > 1 ? [
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["N1"] = "bcb9d3";
+(window.MathsChapitres = window.MathsChapitres || {})["N1"] = "4f615e";

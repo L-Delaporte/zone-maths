@@ -969,10 +969,13 @@ Avec $x = ${s}$, on obtient $f(${s * s}) = ${v}$.`
     }
   });
 
+  /** Même message pour toute autre ligne : il ne dit pas où est l'erreur, et les règles communes (« il reste à prendre la racine carrée ») se taisent */
+  const autresLignes = (fausse) => [1, 2, 3, 4, 5, 6].filter((i) => i !== fausse).map((i) => ({ a: String(i), m: 'Reprends les lignes dans l\'ordre, depuis le début. Pour chacune, cherche la règle ou le théorème qui la justifie, puis vérifie toutes ses hypothèses.' }));
   /** « Trouver l'erreur » : banque de { i: énoncé, l: lignes, k: rang de la ligne fausse, p: raison, c: travail corrigé } */
   const erreur = (sujet, competence, banque, indice, indice2) => {
-    const e = pick(banque)();
-    return G._errorQuestion({ sujet, competence, intro: e.i, lignes: e.l, fausse: e.k, pourquoi: e.p, correction: e.c, indice: e.h || indice, indice2: e.h2 || indice2 });
+    // Raisonnement repris en cours de route : j premières lignes, justes, données comme vérifiées ; le rang de la ligne fausse varie ainsi d'un tirage à l'autre
+    const e = pick(banque)(), j = rnd(0, Math.max(0, Math.min(e.k - 1, e.l.length - 2)));
+    return Object.assign(G._errorQuestion({ sujet, competence, intro: j ? `${e.i}\n\n**Déjà vérifié, sans erreur.** ${e.l.slice(0, j).join(' ')}` : e.i, lignes: e.l.slice(j), fausse: e.k - j, pourquoi: e.p, correction: e.c, indice: e.h || indice, indice2: e.h2 || indice2 }), { fautes: autresLignes(e.k - j) });
   };
   /** Banque d'affirmations à propositions vraies et fausses : j vraies, 4 - j fausses */
   const reperer = (o, oui, non) => {
@@ -1211,20 +1214,26 @@ La fonction est positive : ces deux conditions sont nécessaires et suffisantes.
   };
 
   const ingErreur = () => erreur('intégrale généralisée', 'Contrôler les hypothèses d\'un calcul d\'intégrale', [
+    () => { const [p, q] = pick([[3, 2], [4, 3], [5, 2], [5, 3], [5, 4], [7, 4], [2, 1], [3, 1]]), A = ff(p, q); return { i: r`Un étudiant étudie $I = \int_{0}^{+\infty} \frac{dt}{t^{\alpha}}$ avec $\alpha = ${A}$.`, k: 4, l: [
+      r`La fonction est continue et positive sur $]0 ; +\infty[$ : il faut étudier séparément $0$ et $+\infty$.`, r`En $+\infty$, $\alpha > 1$ : l'intégrale $\int_{1}^{+\infty} \frac{dt}{t^{\alpha}}$ converge.`, r`En $0$, la fonction n'est pas bornée : il faut encore étudier $\int_{0}^{1} \frac{dt}{t^{\alpha}}$.`, r`Comme $\alpha > 1$, l'intégrale $\int_{0}^{1} \frac{dt}{t^{\alpha}}$ converge aussi.`, r`Les deux morceaux convergent, donc $I$ converge.`],
+    p: r`En $0$, la condition est inversée : $\int_0^1 \frac{dt}{t^\alpha}$ converge si et seulement si $\alpha < 1$.`, c: r`$\int_0^1 \frac{dt}{t^{\alpha}}$ diverge pour $\alpha = ${A}$, donc $I$ **diverge**. Aucune valeur de $\alpha$ ne fait converger les deux morceaux à la fois.` }; },
+    () => { const k = rnd(1, 6); return { i: r`Un étudiant étudie $I = \int_{0}^{+\infty} \frac{dt}{\sqrt{t}\,(t + ${k * k})}$ en posant $u = \sqrt{t}$.`, k: 4, l: [
+      r`La fonction $t \mapsto \sqrt{t}$ est une bijection de classe $\mathcal{C}^1$ de $]0 ; +\infty[$ sur $]0 ; +\infty[$.`, r`On a $t = u^2$, donc $dt = 2u\, du$.`, r`Les bornes restent $0$ et $+\infty$.`, r`Donc $I$ est de même nature que $\int_{0}^{+\infty} \frac{2}{u(u^2 + ${k * k})}\, du$.`, r`Cette fonction est équivalente à $${k === 1 ? r`\frac{2}{u}` : r`\frac{${k % 2 ? 2 : 1}}{${k % 2 ? k * k : k * k / 2}u}`}$ en $0$ : $I$ diverge.`],
+    p: r`On a oublié de simplifier par $u$ : $\frac{1}{\sqrt{t}}\, dt = \frac{1}{u} \times 2u\, du = 2\, du$.`, c: r`$I = \int_0^{+\infty} \frac{2}{u^2 + ${k * k}}\, du = \frac{2}{${k}} \times \frac{\pi}{2} = ${k === 1 ? r`\pi` : r`\frac{\pi}{${k}}`}$ : $I$ **converge**.` }; },
     () => { const a = rnd(1, 4); return { i: r`Un étudiant calcule $I = \int_{-${a}}^{${a}} \frac{1}{t^2}\, dt$.`, k: 2, l: [
       r`Une primitive de $\frac{1}{t^2}$ sur $]0 ; +\infty[$, comme sur $]-\infty ; 0[$, est $-\frac{1}{t}$.`, r`Donc $I = \left[-\frac{1}{t}\right]_{-${a}}^{${a}}$.`, r`On trouve $I = -${ff(1, a)} - ${ff(1, a)} = -${ff(2, a)}$.`],
     p: r`La fonction n'est pas bornée en $0$, qui est **dans** l'intervalle : il faut couper en $0$. Le résultat négatif, pour une fonction positive, aurait dû alerter.`, c: r`$\int_0^{${a}} \frac{dt}{t^2}$ est une intégrale de Riemann en $0$, d'exposant $2 \ge 1$ : elle diverge. Donc $I$ **diverge**.` }; },
-    () => { const k = rnd(1, 6); return { i: r`Un étudiant étudie $I = \int_{1}^{+\infty} \left(\frac{1}{t} - \frac{1}{t + ${k}}\right) dt$.`, k: 1, l: [
-      r`Par linéarité, $I = \int_{1}^{+\infty} \frac{dt}{t} - \int_{1}^{+\infty} \frac{dt}{t + ${k}}$.`, r`Or l'intégrale $\int_{1}^{+\infty} \frac{dt}{t}$ diverge.`, r`Donc $I$ diverge.`],
+    () => { const k = rnd(1, 6); return { i: r`Un étudiant étudie $I = \int_{1}^{+\infty} \left(\frac{1}{t} - \frac{1}{t + ${k}}\right) dt$.`, k: 2, l: [
+      r`La fonction est continue et positive sur $[1 ; +\infty[$ : seule la borne $+\infty$ est à étudier.`, r`Par linéarité, $I = \int_{1}^{+\infty} \frac{dt}{t} - \int_{1}^{+\infty} \frac{dt}{t + ${k}}$.`, r`Or l'intégrale $\int_{1}^{+\infty} \frac{dt}{t}$ diverge.`, r`Donc $I$ diverge.`],
     p: r`La linéarité ne s'applique qu'à des intégrales **convergentes**. Ici, les deux morceaux divergent, et leurs divergences se compensent.`, c: r`La fonction vaut $\frac{${k}}{t(t + ${k})} \sim \frac{${k}}{t^2}$ : $I$ converge. On trouve $I = \ln(${k + 1})$.` }; },
     () => { const k = rnd(1, 9); return { i: r`Un étudiant étudie $I = \int_{0}^{+\infty} \frac{1}{\sqrt{t + ${k}}}\, dt$.`, k: 3, l: [
-      r`La fonction $f(t) = \frac{1}{\sqrt{t + ${k}}}$ est continue et positive sur $[0 ; +\infty[$.`, r`On a $f(t) \to 0$ quand $t \to +\infty$.`, r`Une fonction positive qui tend vers $0$ a une intégrale convergente, donc $I$ converge.`],
+      r`La fonction $f(t) = \frac{1}{\sqrt{t + ${k}}}$ est continue et positive sur $[0 ; +\infty[$.`, r`On a $f(t) \to 0$ quand $t \to +\infty$.`, r`Une fonction positive qui tend vers $0$ a une intégrale convergente, donc $I$ converge.`, r`En particulier, $\int_{X}^{+\infty} f(t)\, dt \to 0$ quand $X \to +\infty$.`],
     p: r`Tendre vers $0$ ne suffit pas : il faut tendre vers $0$ **assez vite**.`, c: r`$f(t) \sim \frac{1}{t^{1/2}}$ en $+\infty$, avec $\frac{1}{2} \le 1$ : par équivalence de fonctions positives, $I$ **diverge**.` }; },
     () => { const k = rnd(1, 9), a = rnd(2, 7); return { i: r`Un étudiant étudie $I = \int_{-\infty}^{+\infty} \frac{${a}t}{t^2 + ${k}}\, dt$.`, k: 3, l: [
-      r`La fonction est continue et impaire sur $\mathbb{R}$.`, r`Donc $\int_{-R}^{R} \frac{${a}t}{t^2 + ${k}}\, dt = 0$ pour tout $R > 0$.`, r`En faisant tendre $R$ vers $+\infty$, on conclut que $I$ converge et vaut $0$.`],
+      r`La fonction est continue et impaire sur $\mathbb{R}$.`, r`Donc $\int_{-R}^{R} \frac{${a}t}{t^2 + ${k}}\, dt = 0$ pour tout $R > 0$.`, r`En faisant tendre $R$ vers $+\infty$, on conclut que $I$ converge et vaut $0$.`, r`L'intégrale sur $]-\infty ; 0]$ est donc finie, et opposée à l'intégrale sur $[0 ; +\infty[$.`],
     p: r`Les deux bornes doivent être étudiées **séparément**. Une limite prise avec des bornes symétriques ne prouve pas la convergence.`, c: r`En $+\infty$, $\frac{${a}t}{t^2 + ${k}} \sim \frac{${a}}{t}$ : $\int_0^{+\infty}$ diverge, donc $I$ **diverge**.` }; },
     () => { const k = rnd(2, 9); return { i: r`Un étudiant étudie $J = \int_{1}^{+\infty} \frac{|\sin(${k}t)|}{t}\, dt$.`, k: 3, l: [
-      r`Pour $t \ge 1$, on a $0 \le \frac{|\sin(${k}t)|}{t} \le \frac{1}{t}$.`, r`L'intégrale $\int_{1}^{+\infty} \frac{dt}{t}$ diverge.`, r`Par comparaison de fonctions positives, $J$ diverge.`],
+      r`Pour $t \ge 1$, on a $0 \le \frac{|\sin(${k}t)|}{t} \le \frac{1}{t}$.`, r`L'intégrale $\int_{1}^{+\infty} \frac{dt}{t}$ diverge.`, r`Par comparaison de fonctions positives, $J$ diverge.`, r`La fonction n'est donc pas intégrable sur $[1 ; +\infty[$.`],
     p: r`Être **inférieur** à une fonction d'intégrale divergente ne prouve rien. La conclusion est juste, mais pas l'argument.`, c: r`On minore : $|\sin(x)| \ge \sin^2(x) = \frac{1 - \cos(2x)}{2}$. Or $\int_1^{+\infty} \frac{1 - \cos(${2 * k}t)}{2t}\, dt$ diverge (le terme $\frac{1}{2t}$ diverge, l'autre converge). Donc $J$ **diverge**.` }; }
   ], 'Où la fonction pose-t-elle problème ? Quel théorème chaque ligne utilise-t-elle, et avec quelles hypothèses ?', 'Un théorème de comparaison a un sens : majorer par une fonction d\'intégrale convergente, ou minorer par une fonction d\'intégrale divergente.');
 
@@ -1645,6 +1654,12 @@ Ainsi $\theta(${n * tau}) = ${a} + ${Tn - a} = ${Tn}$. C'est l'**écart** qui es
   };
 
   const edoErreur = () => erreur('équation différentielle', 'Contrôler une résolution étape par étape', [
+    () => { const a = rnd(2, 6), k = rnd(2, 6), c = rnd(1, 5); return { i: r`Un étudiant résout $y' + ${a}y = ${k}e^{-${a}t}$ avec $y(0) = ${c}$.`, k: 3, l: [
+      r`L'équation homogène a pour solutions $t \mapsto Ce^{-${a}t}$, avec $C$ constante.`, r`On fait varier la constante : on cherche $y(t) = C(t)e^{-${a}t}$, avec $C$ dérivable.`, r`En remplaçant dans l'équation, il reste $C(t)e^{-${a}t} = ${k}e^{-${a}t}$, donc $C(t) = ${k}$.`, r`On obtient $y(t) = ${k}e^{-${a}t}$.`],
+    p: r`Quand on remplace, les termes en $C(t)$ se détruisent et il reste $C'(t)$ : c'est la **dérivée** $C'(t)$ qui vaut $${k}$.`, c: r`$C'(t)e^{-${a}t} = ${k}e^{-${a}t}$ donne $C(t) = ${k}t + K$, et $y(0) = K = ${c}$. Donc $y(t) = (${k}t + ${c})e^{-${a}t}$.` }; },
+    () => { const w = rnd(2, 9); return { i: r`Un étudiant cherche les solutions de $y'' + ${w * w}y = 0$ telles que $y(0) = 0$ et $y\left(\frac{\pi}{${w}}\right) = 0$.`, k: 4, l: [
+      r`Les solutions de l'équation sont $y(t) = A\cos(${w}t) + B\sin(${w}t)$.`, r`La condition $y(0) = 0$ donne $A = 0$.`, r`Donc $y\left(\frac{\pi}{${w}}\right) = B\sin(\pi)$.`, r`La condition $y\left(\frac{\pi}{${w}}\right) = 0$ donne donc $B = 0$.`, r`La seule solution du problème est la fonction nulle.`],
+    p: r`$\sin(\pi) = 0$ : la seconde condition s'écrit $0 = 0$ et ne donne rien sur $B$.`, c: r`Toutes les fonctions $t \mapsto B\sin(${w}t)$ conviennent. L'unicité est assurée pour des conditions $y(t_0)$ et $y'(t_0)$ au **même** point, pas pour des conditions en deux points.` }; },
     () => { const a = rnd(2, 4), j = rnd(1, 4), c = rnd(5, 9); return { i: r`Un étudiant résout $y' + ${a}y = ${a * j}$ avec $y(0) = ${c}$.`, k: 2, l: [
       r`L'équation homogène a pour solutions $y(t) = Ce^{-${a}t}$.`, r`La condition $y(0) = ${c}$ donne $C = ${c}$.`, r`La fonction constante $${j}$ est une solution particulière.`, r`Donc $y(t) = ${c}e^{-${a}t} + ${j}$.`],
     p: r`La condition initiale porte sur la solution **complète**, pas sur la solution homogène. On l'utilise en dernier.`, c: r`$y(t) = Ce^{-${a}t} + ${j}$ et $y(0) = C + ${j} = ${c}$, donc $C = ${c - j}$ : $y(t) = ${co(c - j)}e^{-${a}t} + ${j}$.` }; },
@@ -1655,10 +1670,10 @@ Ainsi $\theta(${n * tau}) = ${a} + ${Tn - a} = ${Tn}$. C'est l'**écart** qui es
       r`L'équation caractéristique est $r^2 + ${w * w} = 0$.`, r`Ses solutions sont $${w}$ et $-${w}$.`, r`Donc $y(t) = Ae^{${w}t} + Be^{-${w}t}$.`],
     p: r`$${w}^2 + ${w * w} = ${2 * w * w} \neq 0$ : l'équation $r^2 = -${w * w}$ n'a pas de solution réelle.`, c: r`Les racines sont $${w}i$ et $-${w}i$, donc $y(t) = A\cos(${w}t) + B\sin(${w}t)$.` }; },
     () => { const c = rnd(2, 6); return { i: r`Un étudiant résout $y' = y^2$ avec $y(0) = ${c}$ et cherche $y(1)$.`, k: 4, l: [
-      r`Tant que $y$ ne s'annule pas, $\frac{y'}{y^2} = 1$, donc $-\frac{1}{y(t)} = t + K$.`, r`La condition initiale donne $K = -${ff(1, c)}$.`, r`Donc $y(t) = \frac{${c}}{1 - ${c}t}$ près de $0$.`, r`On remplace $t$ par $1$ : $y(1) = -${ff(c, c - 1)}$.`],
+      r`Tant que $y$ ne s'annule pas, $\frac{y'}{y^2} = 1$, donc $-\frac{1}{y(t)} = t + K$.`, r`La condition initiale donne $K = -${ff(1, c)}$.`, r`Donc $y(t) = \frac{${c}}{1 - ${c}t}$ près de $0$.`, r`On remplace $t$ par $1$ : $y(1) = -${ff(c, c - 1)}$.`, r`La solution, positive en $0$, est donc négative en $1$.`],
     p: r`La formule n'est valable que sur l'intervalle contenant $0$ où elle a un sens : $]-\infty ; ${ff(1, c)}[$. Or $1$ n'y est pas.`, c: r`La solution tend vers $+\infty$ quand $t \to ${ff(1, c)}$ : la solution maximale est définie sur $]-\infty ; ${ff(1, c)}[$, et $y(1)$ n'existe pas.` }; },
-    () => { const a = rnd(2, 5); return { i: r`Un étudiant résout $t\,y' - ${a}y = 0$ sur $\mathbb{R}$.`, k: 2, l: [
-      r`Sur $]0 ; +\infty[$, les solutions sont $y(t) = Ct^${a}$, avec $C$ constante.`, r`L'équation est linéaire d'ordre $1$, donc l'espace des solutions sur $\mathbb{R}$ est de dimension $1$.`, r`Les solutions sur $\mathbb{R}$ sont donc les fonctions $t \mapsto Ct^${a}$.`],
+    () => { const a = rnd(2, 5); return { i: r`Un étudiant résout $t\,y' - ${a}y = 0$ sur $\mathbb{R}$.`, k: 3, l: [
+      r`Sur $]0 ; +\infty[$, l'équation s'écrit $y' = \frac{${a}}{t}\,y$.`, r`Sur cet intervalle, les solutions sont $y(t) = Ct^${a}$, avec $C$ constante.`, r`L'équation est linéaire d'ordre $1$, donc l'espace des solutions sur $\mathbb{R}$ est de dimension $1$.`, r`Les solutions sur $\mathbb{R}$ sont donc les fonctions $t \mapsto Ct^${a}$.`],
     p: r`Le théorème demande une équation $y' + a(t)y = b(t)$ avec $a$ **continue**. Ici, $a(t) = -\frac{${a}}{t}$ n'est pas définie en $0$.`, c: r`On peut prendre deux constantes différentes à gauche et à droite de $0$ : comme $${a} \ge 2$, le raccord est dérivable en $0$. L'espace des solutions sur $\mathbb{R}$ est de dimension $2$.` }; }
   ], 'Remplace chaque fonction proposée dans l\'équation : c\'est le contrôle le plus rapide.', 'Relis les hypothèses : équation sous forme résolue, coefficient continu sur un intervalle, racine déjà utilisée dans la solution homogène.');
 
@@ -2019,14 +2034,17 @@ On passe d'un paramètre réel à une suite en prenant une suite $(x_n)$ quelcon
   };
 
   const parErreur = () => erreur('intégrale à paramètre', 'Contrôler les hypothèses de domination et de dérivation', [
+    () => { const k = rnd(1, 8); return { i: r`Un étudiant étudie $I_n = \int_0^1 \frac{t^n}{t + ${k}}\, dt$ quand $n \to +\infty$.`, k: 4, l: [
+      r`Pour chaque $t \in [0 ; 1[$, $\frac{t^n}{t + ${k}} \to 0$ quand $n \to +\infty$.`, r`Pour tous $n$ et $t \in [0 ; 1]$, on a $0 \le \frac{t^n}{t + ${k}} \le ${ff(1, k)}$, et cette constante est intégrable sur $[0 ; 1]$.`, r`D'après le théorème de convergence dominée, $I_n \to 0$.`, r`Comme $I_n \to 0$, on a aussi $nI_n \to 0$.`, r`Donc $I_n$ est négligeable devant $\frac{1}{n}$.`],
+    p: r`$nI_n$ est un produit de la forme « $\infty \times 0$ » : sa limite ne se déduit pas de celle de $I_n$.`, c: r`En intégrant par parties, $I_n = \frac{1}{n + 1}\left(${ff(1, k + 1)} + \int_0^1 \frac{t^{n+1}}{(t + ${k})^2}\, dt\right)$, et la dernière intégrale tend vers $0$. Donc $nI_n \to ${ff(1, k + 1)}$.` }; },
     () => { const a = rnd(1, 6); return { i: r`Un étudiant cherche la limite de $I_n = \int_0^{+\infty} f_n(t)\, dt$, avec $f_n(t) = \frac{${a}}{n}e^{-t/n}$.`, k: 3, l: [
-      r`Pour chaque $t \ge 0$, $f_n(t) \to 0$ quand $n \to +\infty$.`, r`Pour $n \ge 1$ et $t \ge 0$, on a $0 \le f_n(t) \le ${a}$.`, r`La constante $${a}$ ne dépend pas de $n$ : le théorème de convergence dominée donne $I_n \to 0$.`],
+      r`Pour chaque $t \ge 0$, $f_n(t) \to 0$ quand $n \to +\infty$.`, r`Pour $n \ge 1$ et $t \ge 0$, on a $0 \le f_n(t) \le ${a}$.`, r`La constante $${a}$ ne dépend pas de $n$ : le théorème de convergence dominée donne $I_n \to 0$.`, r`En particulier, $I_n \le \frac{1}{10}$ à partir d'un certain rang.`],
     p: r`La fonction dominante doit être **intégrable** sur $[0 ; +\infty[$. Une constante non nulle ne l'est pas.`, c: r`On calcule directement : $I_n = \left[-${co(a)}e^{-t/n}\right]_0^{+\infty} = ${a}$ pour tout $n$. La limite est $${a}$, pas $0$.` }; },
     () => { const k = rnd(1, 5); return { i: r`Un étudiant étudie la continuité de $F(x) = \int_0^{+\infty} \frac{e^{-xt}}{t + ${k}}\, dt$ sur $]0 ; +\infty[$.`, k: 3, l: [
-      r`Pour chaque $t \ge 0$, la fonction $x \mapsto \frac{e^{-xt}}{t + ${k}}$ est continue.`, r`Pour $x > 0$ et $t \ge 0$, on a $\left|\frac{e^{-xt}}{t + ${k}}\right| \le ${k === 1 ? '' : r`\frac{1}{${k}}`}e^{-xt}$.`, r`La fonction $\varphi(t) = ${k === 1 ? '' : r`\frac{1}{${k}}`}e^{-xt}$ est intégrable : l'hypothèse de domination est vérifiée, donc $F$ est continue.`],
+      r`Pour chaque $t \ge 0$, la fonction $x \mapsto \frac{e^{-xt}}{t + ${k}}$ est continue.`, r`Pour $x > 0$ et $t \ge 0$, on a $\left|\frac{e^{-xt}}{t + ${k}}\right| \le ${k === 1 ? '' : r`\frac{1}{${k}}`}e^{-xt}$.`, r`La fonction $\varphi(t) = ${k === 1 ? '' : r`\frac{1}{${k}}`}e^{-xt}$ est intégrable : l'hypothèse de domination est vérifiée, donc $F$ est continue.`, r`En particulier, $F(x) \to F(1)$ quand $x \to 1$.`],
     p: r`Cette fonction $\varphi$ **dépend de $x$** : ce n'est pas une domination. La conclusion est juste, mais pas l'argument.`, c: r`Soit $a > 0$. Pour $x \ge a$, $\frac{e^{-xt}}{t + ${k}} \le ${k === 1 ? '' : r`\frac{1}{${k}}`}e^{-at}$, intégrable et indépendante de $x$. Donc $F$ est continue sur $[a ; +\infty[$ pour tout $a > 0$, donc sur $]0 ; +\infty[$.` }; },
-    () => { const k = rnd(2, 6); return { i: r`Un étudiant dérive $F(x) = \int_0^1 e^{-${k}xt^2}\, dt$ sur $\mathbb{R}$.`, k: 1, l: [
-      r`La dérivée partielle de la fonction à intégrer est $-${2 * k}xt\,e^{-${k}xt^2}$.`, r`Elle est continue sur $\mathbb{R} \times [0 ; 1]$, donc on peut dériver sous l'intégrale.`, r`Donc $F'(x) = -${2 * k}x\int_0^1 t\,e^{-${k}xt^2}\, dt$.`],
+    () => { const k = rnd(2, 6); return { i: r`Un étudiant dérive $F(x) = \int_0^1 e^{-${k}xt^2}\, dt$ sur $\mathbb{R}$.`, k: 2, l: [
+      r`La fonction $(x, t) \mapsto e^{-${k}xt^2}$ est de classe $\mathcal{C}^1$ sur $\mathbb{R} \times [0 ; 1]$.`, r`La dérivée partielle par rapport à $x$ de la fonction à intégrer est $-${2 * k}xt\,e^{-${k}xt^2}$.`, r`Elle est continue sur $\mathbb{R} \times [0 ; 1]$, donc on peut dériver sous l'intégrale.`, r`Donc $F'(x) = -${2 * k}x\int_0^1 t\,e^{-${k}xt^2}\, dt$.`],
     p: r`Il a dérivé par rapport à $t$. Le paramètre est $x$ : la dérivée partielle est $-${k}t^2e^{-${k}xt^2}$.`, c: r`$F'(x) = -${k}\int_0^1 t^2e^{-${k}xt^2}\, dt$. L'argument de continuité sur un segment est correct.` }; },
     () => { const k = rnd(4, 7); return { i: r`Un étudiant calcule $\Gamma(${k})$.`, k: 3, l: [
       r`Pour tout $x > 0$, $\Gamma(x + 1) = x\,\Gamma(x)$.`, r`On a $\Gamma(1) = \int_0^{+\infty} e^{-t}\, dt = 1$.`, r`Par récurrence, $\Gamma(n) = n!$ pour tout entier $n \ge 1$.`, r`Donc $\Gamma(${k}) = ${G.factorial ? G.factorial(k) : [24, 120, 720, 5040][k - 4]}$.`],
@@ -2401,6 +2419,15 @@ Donc $c = ${fq(c)}$.`
   };
 
   const mulErreur = () => erreur('intégrale double', 'Contrôler le domaine, l\'élément d\'aire et l\'ordre d\'intégration', [
+    () => { const R = rnd(2, 6); return { i: r`Un étudiant calcule le volume $V$ compris entre le plan $z = 0$ et la surface $z = ${R * R} - x^2 - y^2$.`, k: 4, l: [
+      r`La surface est au-dessus du plan sur le disque $D$ de centre $(0, 0)$ et de rayon $${R}$.`, r`Donc $V = \iint_D (${R * R} - x^2 - y^2)\, dx\, dy$.`, r`En polaires, $V = 2\pi\int_0^{${R}} (${R * R} - r^2)\,r\, dr$.`, r`Or $\int_0^{${R}} (${R * R} - r^2)\,r\, dr = ${R * R} \times ${ff(R * R, 2)} - ${ff(R ** 3, 3)}$.`, r`On obtient $V = ${pis(sim(3 * R ** 4 - 2 * R ** 3, 3))}$.`],
+    p: r`Le second terme à intégrer est $r^2 \times r = r^3$, dont une primitive est $\frac{r^4}{4}$ et non $\frac{r^3}{3}$.`, c: r`$\int_0^{${R}} (${R * R}r - r^3)\, dr = ${ff(R ** 4, 2)} - ${ff(R ** 4, 4)} = ${ff(R ** 4, 4)}$, donc $V = ${pis(sim(R ** 4, 2))}$.` }; },
+    () => { const R = rnd(1, 6); return { i: r`Un étudiant calcule $I = \iint_D x\, dx\, dy$, où $D$ est le demi-disque $x^2 + y^2 \le ${R * R}$, $x \ge 0$.`, k: 3, l: [
+      r`On passe en polaires : $x = r\cos(\theta)$, $y = r\sin(\theta)$ et $dx\, dy = r\, dr\, d\theta$, avec $0 \le r \le ${R}$.`, r`Pour $r > 0$, la condition $x \ge 0$ s'écrit $\cos(\theta) \ge 0$.`, r`Le demi-disque est donc décrit par $0 \le \theta \le \pi$.`, r`On trouve $I = \int_0^{${R}} r^2\, dr \times \int_0^{\pi} \cos(\theta)\, d\theta = 0$.`],
+    p: r`$\cos(\theta) \ge 0$ correspond à $-\frac{\pi}{2} \le \theta \le \frac{\pi}{2}$. L'intervalle $[0 ; \pi]$ décrit le demi-disque $y \ge 0$.`, c: r`$I = \int_0^{${R}} r^2\, dr \times \int_{-\pi/2}^{\pi/2} \cos(\theta)\, d\theta = ${ff(R ** 3, 3)} \times 2 = ${ff(2 * R ** 3, 3)}$, qui est bien strictement positif.` }; },
+    () => { const a = rnd(2, 6); return { i: r`Un étudiant calcule $I = \iint_T y\, dx\, dy$, où $T$ est le triangle $x \ge 0$, $y \ge 0$, $x + y \le ${a}$.`, k: 4, l: [
+      r`Sur $T$, $x$ varie de $0$ à $${a}$.`, r`Pour $x$ fixé, $y$ varie de $0$ à $${a} - x$.`, r`Donc $I = \int_0^{${a}} \left(\int_0^{${a} - x} y\, dy\right) dx = \int_0^{${a}} \frac{(${a} - x)^2}{2}\, dx$.`, r`Une primitive de $\frac{(${a} - x)^2}{2}$ est $\frac{(${a} - x)^3}{6}$.`, r`On obtient $I = 0 - ${ff(a ** 3, 6)} = -${ff(a ** 3, 6)}$.`],
+    p: r`En dérivant $\frac{(${a} - x)^3}{6}$, on trouve $-\frac{(${a} - x)^2}{2}$ : il manque le signe moins de la fonction intérieure.`, c: r`Une primitive est $-\frac{(${a} - x)^3}{6}$, donc $I = ${ff(a ** 3, 6)}$. Le signe négatif était impossible, car $y \ge 0$ sur $T$.` }; },
     () => { const R = rnd(2, 5); return { i: r`Un étudiant calcule $I = \iint_D (x^2 + y^2)\, dx\, dy$, où $D$ est le disque de centre $(0, 0)$ et de rayon $${R}$.`, k: 2, l: [
       r`En polaires, $D$ correspond à $0 \le r \le ${R}$ et $0 \le \theta \le 2\pi$.`, r`On remplace $x^2 + y^2$ par $r^2$ et $dx\, dy$ par $dr\, d\theta$.`, r`Donc $I = 2\pi\int_0^{${R}} r^2\, dr = ${pis(sim(2 * R ** 3, 3))}$.`],
     p: r`L'élément d'aire est $dx\, dy = r\, dr\, d\theta$ : il manque le jacobien $r$.`, c: r`$I = 2\pi\int_0^{${R}} r^3\, dr = ${pis(sim(R ** 4, 2))}$.` }; },
@@ -2408,13 +2435,13 @@ Donc $c = ${fq(c)}$.`
       r`Le domaine est $0 \le y \le x \le ${a}$.`, r`On échange les deux intégrales : $I = \int_0^x \left(\int_0^{${a}} f(x, y)\, dx\right) dy$.`, r`On calcule d'abord l'intégrale en $x$, puis celle en $y$.`],
     p: r`Les bornes de l'intégrale extérieure doivent être des **constantes** : $x$ n'a plus de sens à l'extérieur. Il faut redécrire le domaine.`, c: r`Pour $y$ fixé entre $0$ et $${a}$, $x$ varie de $y$ à $${a}$ : $I = \int_0^{${a}} \left(\int_y^{${a}} f(x, y)\, dx\right) dy$.` }; },
     () => { const R = rnd(1, 4); return { i: r`Un étudiant calcule $I = \iint_D y\, dx\, dy$, où $D$ est le demi-disque $x^2 + y^2 \le ${R * R}$, $y \ge 0$.`, k: 3, l: [
-      r`La fonction $f(x, y) = y$ vérifie $f(x, -y) = -f(x, y)$.`, r`Le disque de rayon $${R}$ est symétrique par rapport à l'axe des abscisses.`, r`Donc, par symétrie, $I = 0$.`],
+      r`La fonction $f(x, y) = y$ vérifie $f(x, -y) = -f(x, y)$.`, r`Le disque de rayon $${R}$ est symétrique par rapport à l'axe des abscisses.`, r`Donc, par symétrie, $I = 0$.`, r`La valeur moyenne de $y$ sur $D$ est donc $0$.`],
     p: r`Il faut que le domaine d'intégration $D$ soit lui-même symétrique. Or le **demi**-disque ne l'est pas par rapport à l'axe des abscisses. D'ailleurs, $y \ge 0$ sur $D$ : $I$ est strictement positive.`, c: r`$I = \int_0^{\pi} \sin(\theta)\, d\theta \times \int_0^{${R}} r^2\, dr = 2 \times ${ff(R ** 3, 3)} = ${ff(2 * R ** 3, 3)}$.` }; },
     () => { const a = 2 * rnd(1, 3); return { i: r`Un étudiant calcule $I = \iint_T xy\, dx\, dy$, où $T$ est le triangle $0 \le y \le x \le ${a}$.`, k: 2, l: [
       r`La fonction est le produit d'une fonction de $x$ et d'une fonction de $y$.`, r`Donc $I = \left(\int_0^{${a}} x\, dx\right) \times \left(\int_0^{${a}} y\, dy\right)$.`, r`On trouve $I = ${a * a / 2} \times ${a * a / 2} = ${a ** 4 / 4}$.`],
     p: r`On ne peut séparer que si le **domaine** est un rectangle. Ce produit est l'intégrale sur le carré $[0 ; ${a}]^2$.`, c: r`$I = \int_0^{${a}} x\left(\int_0^x y\, dy\right) dx = \int_0^{${a}} \frac{x^3}{2}\, dx = ${a ** 4 / 8}$.` }; },
-    () => { const a = rnd(1, 5), b = rnd(1, 5); return { i: r`Un étudiant calcule l'aire de $D = \{(x, y) : |x + y| \le ${a},\ |x - y| \le ${b}\}$.`, k: 2, l: [
-      r`On pose $u = x + y$ et $v = x - y$. Le jacobien de $(x, y) \mapsto (u, v)$ vaut $-2$.`, r`On en déduit $dx\, dy = 2\, du\, dv$.`, r`L'aire vaut donc $2 \times ${2 * a} \times ${2 * b} = ${8 * a * b}$.`],
+    () => { const a = rnd(1, 5), b = rnd(1, 5); return { i: r`Un étudiant calcule l'aire de $D = \{(x, y) : |x + y| \le ${a},\ |x - y| \le ${b}\}$.`, k: 3, l: [
+      r`On pose $u = x + y$ et $v = x - y$ : le domaine devient $|u| \le ${a}$, $|v| \le ${b}$.`, r`Le jacobien de $(x, y) \mapsto (u, v)$ vaut $-2$.`, r`On en déduit $dx\, dy = 2\, du\, dv$.`, r`L'aire vaut donc $2 \times ${2 * a} \times ${2 * b} = ${8 * a * b}$.`],
     p: r`C'est l'inverse : $du\, dv = |-2|\, dx\, dy$, donc $dx\, dy = \frac{1}{2}\, du\, dv$.`, c: r`L'aire vaut $\frac{1}{2} \times ${2 * a} \times ${2 * b} = ${2 * a * b}$. On peut le contrôler : $D$ est un rectangle de côtés $${a === 1 ? '' : a}\sqrt{2}$ et $${b === 1 ? '' : b}\sqrt{2}$.` }; }
   ], 'Fais un dessin du domaine. Vérifie ensuite l\'élément d\'aire, les bornes et les symétries.', 'Estime le signe et l\'ordre de grandeur du résultat : une fonction positive ne peut pas avoir une intégrale nulle.');
 
@@ -2810,14 +2837,21 @@ La linéarité de l'espérance est vraie même si les indicatrices ne sont pas i
   });
 
   const prbErreur = () => erreur('couples et variances', 'Contrôler l\'usage de l\'indépendance et de la variance', [
+    () => { const [V, a] = pick([[1, 2], [4, 4], [9, 6], [1, 3], [4, 6], [9, 9], [2, 4], [3, 6], [5, 5], [4, 8]]), m = rnd(10, 60); return { i: r`$X$ a pour espérance $${m}$ et pour variance $${V}$. On ne sait rien d'autre de sa loi. Un étudiant majore $P(X \ge ${m + a})$.`, k: 4, l: [
+      r`L'inégalité de Bienaymé-Tchebychev donne $P(|X - ${m}| \ge ${a}) \le \frac{${V}}{${a}^2} = ${ff(V, a * a)}$.`, r`Si $X \ge ${m + a}$, alors $|X - ${m}| \ge ${a}$.`, r`Donc $P(X \ge ${m + a}) \le ${ff(V, a * a)}$.`, r`Les écarts vers le haut et vers le bas ont la même probabilité, donc $P(X \ge ${m + a}) \le ${ff(V, 2 * a * a)}$.`, r`On a ainsi divisé la majoration par $2$.`],
+    p: r`Rien ne dit que la loi de $X$ est symétrique autour de $${m}$.`, c: r`On garde $P(X \ge ${m + a}) \le ${ff(V, a * a)}$. La moitié peut être dépassée : si $X$ prend la valeur $${m + a}$ avec la probabilité $p = ${ff(V, V + a * a)}$ et la valeur $${m} - ${ff(V, a)}$ sinon, on retrouve la même espérance et la même variance, et $p > ${ff(V, 2 * a * a)}$.` }; },
+    () => { const n = pick([4, 6, 8, 10, 12, 20]); return { i: r`On lance deux dés équilibrés à $${n}$ faces, numérotées de $1$ à $${n}$. $M$ est le plus grand des deux résultats $X$ et $Y$. Un étudiant cherche $P(M = ${n - 1})$.`, k: 4, l: [
+      r`$X$ et $Y$ sont indépendantes et suivent la loi uniforme sur les entiers de $1$ à $${n}$.`,
+      r`L'événement $\{M \le k\}$ est l'intersection de $\{X \le k\}$ et de $\{Y \le k\}$.`, r`Par indépendance, $P(M \le k) = \left(\frac{k}{${n}}\right)^2$ pour $1 \le k \le ${n}$.`, r`L'événement $\{M = k\}$ est, lui aussi, l'intersection de $\{X = k\}$ et de $\{Y = k\}$.`, r`Donc $P(M = ${n - 1}) = ${ff(1, n * n)}$.`],
+    p: r`$M = k$ demande que **l'un** des résultats soit $k$ et que l'autre soit au plus $k$. L'intersection oublie par exemple $X = ${n - 1}$ et $Y = 1$.`, c: r`$P(M = ${n - 1}) = P(M \le ${n - 1}) - P(M \le ${n - 2}) = \frac{${(n - 1) ** 2} - ${(n - 2) ** 2}}{${n * n}} = ${ff(2 * n - 3, n * n)}$.` }; },
     () => { const a = rnd(2, 5); return { i: r`$X$ est uniforme sur $\{-${a}, 0, ${a}\}$ et $Y = X^2$. Un étudiant étudie leur indépendance.`, k: 3, l: [
-      r`$E(X) = 0$ et $E(XY) = E(X^3) = 0$.`, r`Donc $\text{Cov}(X, Y) = E(XY) - E(X)\,E(Y) = 0$.`, r`La covariance est nulle, donc $X$ et $Y$ sont indépendantes.`],
+      r`$E(X) = 0$ et $E(XY) = E(X^3) = 0$.`, r`Donc $\text{Cov}(X, Y) = E(XY) - E(X)\,E(Y) = 0$.`, r`La covariance est nulle, donc $X$ et $Y$ sont indépendantes.`, r`En particulier, $P(X = 0, Y = 0) = P(X = 0)\,P(Y = 0)$.`],
     p: r`La réciproque est fausse : une covariance nulle ne donne pas l'indépendance.`, c: r`$P(X = 0, Y = 0) = \frac{1}{3}$, alors que $P(X = 0)\,P(Y = 0) = \frac{1}{9}$ : $X$ et $Y$ ne sont pas indépendantes. D'ailleurs, $X$ détermine $Y$.` }; },
     () => { const a = rnd(2, 9), b = rnd(1, a - 1); return { i: r`$X$ et $Y$ sont indépendantes, avec $V(X) = ${a}$ et $V(Y) = ${b}$. Un étudiant calcule $V(X - Y)$.`, k: 2, l: [
       r`Les variables sont indépendantes, donc $\text{Cov}(X, Y) = 0$.`, r`On en déduit $V(X - Y) = V(X) - V(Y)$.`, r`Donc $V(X - Y) = ${a - b}$.`],
     p: r`$V(-Y) = (-1)^2\,V(Y) = V(Y)$ : les variances s'**ajoutent**, même pour une différence.`, c: r`$V(X - Y) = V(X) + V(Y) - 2\,\text{Cov}(X, Y) = ${a} + ${b} = ${a + b}$.` }; },
     () => { const n = rnd(3, 9), V = rnd(2, 6); return { i: r`$X$ a pour variance $${V}$. Un étudiant compare $${n}X$ et la somme $S$ de $${n}$ variables indépendantes de même loi que $X$.`, k: 3, l: [
-      r`Par linéarité, $E(${n}X) = E(S) = ${n}\,E(X)$.`, r`Par indépendance, $V(S) = ${n} \times ${V} = ${n * V}$.`, r`De même, $V(${n}X) = ${n} \times ${V} = ${n * V}$.`],
+      r`Par linéarité, $E(${n}X) = E(S) = ${n}\,E(X)$.`, r`Par indépendance, $V(S) = ${n} \times ${V} = ${n * V}$.`, r`De même, $V(${n}X) = ${n} \times ${V} = ${n * V}$.`, r`Les variables $${n}X$ et $S$ ont donc la même espérance et la même variance.`],
     p: r`Dans $${n}X$, c'est la **même** variable qui est répétée. Le coefficient sort au carré.`, c: r`$V(${n}X) = ${n}^2 \times ${V} = ${n * n * V}$. Répéter la même mesure amplifie les écarts, alors que des mesures indépendantes se compensent en partie.` }; },
     () => { const k = pick([2, 4, 5, 10]); return { i: r`Un étudiant calcule $E\left(\frac{1}{X}\right)$ pour $X$ uniforme sur $\{1, ${k}\}$.`, k: 2, l: [
       r`On a $E(X) = \frac{1 + ${k}}{2} = ${ff(k + 1, 2)}$.`, r`Donc $E\left(\frac{1}{X}\right) = \frac{1}{E(X)}$.`, r`On trouve $E\left(\frac{1}{X}\right) = ${ff(2, k + 1)}$.`],
@@ -3238,17 +3272,20 @@ Le résultat est valable quelle que soit la façon de s'approcher de $(0, 0)$, p
   };
 
   const calErreur = () => erreur('fonctions de deux variables', 'Contrôler une étude de limite, de différentiabilité ou d\'extremum', [
+    () => { const a = rnd(1, 6), b = rnd(1, 6), A = r`${co(a)}x^2 + ${co(b)}y^3`; return { i: r`Un étudiant étudie les extremums de $f(x, y) = ${A}$.`, k: 4, l: [
+      r`On a $\frac{\partial f}{\partial x} = ${2 * a}x$ et $\frac{\partial f}{\partial y} = ${3 * b}y^2$.`, r`Le seul point critique est $(0, 0)$.`, r`En ce point, $r = ${2 * a}$, $s = 0$ et $t = 0$, donc $rt - s^2 = 0$.`, r`Comme $r > 0$ et que $rt - s^2$ n'est pas négatif, $(0, 0)$ est un minimum local.`, r`Donc $f(x, y) \ge 0$ près de $(0, 0)$.`],
+    p: r`Quand $rt - s^2 = 0$, les dérivées secondes **ne permettent pas de conclure** : il faut étudier directement le signe de $f(x, y) - f(0, 0)$.`, c: r`$f(0, y) = ${co(b)}y^3$ change de signe en $0$, et $f(0, 0) = 0$ : $(0, 0)$ n'est ni un minimum ni un maximum. $f$ n'a aucun extremum local.` }; },
     () => { const k = rnd(1, 5); return { i: r`Un étudiant étudie la limite en $(0, 0)$ de $f(x, y) = \frac{${co(k)}x^2y}{x^4 + y^2}$.`, k: 3, l: [
-      r`Sur la droite $y = mx$ avec $m \neq 0$, $f(x, mx) = \frac{${co(k)}mx}{x^2 + m^2}$, qui tend vers $0$.`, r`Sur les deux axes, $f$ est nulle : sa limite est encore $0$.`, r`La limite est $0$ sur toutes les droites, donc $f(x, y) \to 0$ quand $(x, y) \to (0, 0)$.`],
+      r`Sur la droite $y = mx$ avec $m \neq 0$, $f(x, mx) = \frac{${co(k)}mx}{x^2 + m^2}$, qui tend vers $0$.`, r`Sur les deux axes, $f$ est nulle : sa limite est encore $0$.`, r`La limite est $0$ sur toutes les droites, donc $f(x, y) \to 0$ quand $(x, y) \to (0, 0)$.`, r`On peut donc prolonger $f$ par continuité en posant $f(0, 0) = 0$.`],
     p: r`Il faudrait la même limite sur **tous** les chemins, pas seulement sur les droites.`, c: r`Sur la parabole $y = x^2$, $f(x, x^2) = ${ff(k, 2)}$ : $f$ n'a pas de limite en $(0, 0)$.` }; },
     () => { const a = rnd(1, 4), b = 2 * a + rnd(1, 3); return { i: r`Un étudiant étudie le point critique $(0, 0)$ de $f(x, y) = ${co(a)}x^2 + ${b}xy + ${co(a)}y^2$.`, k: 3, l: [
-      r`Les dérivées secondes sont $r = ${2 * a}$, $s = ${b}$ et $t = ${2 * a}$.`, r`On a $rt - s^2 = ${4 * a * a - b * b}$.`, r`Comme $r > 0$ et $t > 0$, $(0, 0)$ est un minimum local.`],
+      r`Les dérivées secondes sont $r = ${2 * a}$, $s = ${b}$ et $t = ${2 * a}$.`, r`On a $rt - s^2 = ${4 * a * a - b * b}$.`, r`Comme $r > 0$ et $t > 0$, $(0, 0)$ est un minimum local.`, r`Donc $f(x, y) \ge 0$ près de $(0, 0)$.`],
     p: r`C'est le signe de $rt - s^2$ qui décide d'abord. Il est négatif : c'est un col.`, c: r`$(0, 0)$ est un col. En effet, $f(x, x) = ${2 * a + b}x^2 > 0$, mais $f(x, -x) = ${co(2 * a - b)}x^2 < 0$ pour $x \neq 0$.` }; },
     () => { const k = rnd(1, 5); return { i: r`Soit $f(x, y) = \frac{${co(k)}xy}{x^2 + y^2}$ si $(x, y) \neq (0, 0)$ et $f(0, 0) = 0$. Un étudiant étudie $f$ en $(0, 0)$.`, k: 2, l: [
       r`$f$ est nulle sur les deux axes, donc $\frac{\partial f}{\partial x}(0, 0) = \frac{\partial f}{\partial y}(0, 0) = 0$.`, r`Les dérivées partielles existent en $(0, 0)$, donc $f$ est différentiable en ce point.`, r`En particulier, $f$ est continue en $(0, 0)$.`],
     p: r`L'existence des dérivées partielles ne suffit pas : il faudrait par exemple qu'elles soient continues près du point.`, c: r`$f(x, x) = ${ff(k, 2)}$ ne tend pas vers $f(0, 0) = 0$ : $f$ n'est pas continue en $(0, 0)$, donc pas différentiable.` }; },
     () => { const R = rnd(1, 5); return { i: r`Un étudiant cherche le maximum de $f(x, y) = x^2 + 2y^2$ sur le disque fermé $K : x^2 + y^2 \le ${R * R}$.`, k: 3, l: [
-      r`$f$ est continue et $K$ est fermé et borné : le maximum existe.`, r`Le seul point critique de $f$ à l'intérieur est $(0, 0)$.`, r`Le maximum est donc atteint en $(0, 0)$ et vaut $0$.`],
+      r`$f$ est continue et $K$ est fermé et borné : le maximum existe.`, r`Le seul point critique de $f$ à l'intérieur est $(0, 0)$.`, r`Le maximum est donc atteint en $(0, 0)$ et vaut $0$.`, r`On a donc $f(x, y) \le 0$ sur tout le disque.`],
     p: r`Un maximum sur un compact peut être atteint sur le **bord**, où le gradient n'est pas forcément nul. Ici, $(0, 0)$ est le minimum.`, c: r`Sur le bord, $x^2 = ${R * R} - y^2$, donc $f = ${R * R} + y^2$, maximal pour $y^2 = ${R * R}$. Le maximum vaut $${2 * R * R}$, atteint en $(0, ${R})$ et $(0, -${R})$.` }; },
     () => { const a = rnd(2, 5), b = rnd(2, 5); return { i: r`Soit $f(x, y) = x^{${a}}y$ et $g(t) = f(t, t^{${b}})$. Un étudiant calcule $g'(1)$.`, k: 2, l: [
       r`On a $\frac{\partial f}{\partial x} = ${a}${pui('x', a - 1)}y$ et $\frac{\partial f}{\partial y} = x^{${a}}$.`, r`D'après la règle de la chaîne, $g'(t) = \frac{\partial f}{\partial x}(t, t^{${b}}) + \frac{\partial f}{\partial y}(t, t^{${b}})$.`, r`Donc $g'(1) = ${a} + 1 = ${a + 1}$.`],

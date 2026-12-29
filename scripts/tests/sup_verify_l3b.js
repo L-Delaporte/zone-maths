@@ -662,7 +662,8 @@ const MES = {
     // exposant critique : la norme cesse de décroître entre n = 10¹⁰ et n = 10²⁰
     let a = 0.01, b = 100; for (let i = 0; i < 80; i++) { const p = (a + b) / 2; if (N(1e20, p) < N(1e10, p)) a = p; else b = p; } return `[1;${frac(a, 5, 1e-7)}[`;
   },
-  'L3-MES | Trouver l\'erreur : hypothèses des théorèmes d\'intégration': (q) => selon(q.statement, [[/limite de \$I_n = \\displaystyle\\int_0/, 2], [/\[n ; \+\\infty\[/, 3], [/tous les rationnels\.\n/, 4], [/x\^2 - y\^2/, 3], [/1 \+ \|x\|/, 3]]),
+  'L3-MES | Trouver l\'erreur : hypothèses des théorèmes d\'intégration': (q) => selon(q.statement, [[/limite de \$I_n = \\displaystyle\\int_0/, 2], [/\[n ; \+\\infty\[/, 3], [/tous les rationnels\.\n/, 4], [/x\^2 - y\^2/, 3], [/1 \+ \|x\|/, 3],
+    [/1 \+ n\^2x\^2/, 1], [/\\sin\(\d+x\)/, 1], [/\\sqrt\{x\}/, 1], [/e\^\{-tx\}/, 2], [/n \+ 1 ; n \+ 2/, 2], [/\\mathbf\{1\}_\{\\mathbb\{Q\}\}/, 4], [/f_n\(x\) = \d+x\^n/, 4]]),
   'L3-MES | Mesure et intégrale : juger des affirmations': (q) => multi(q, [
     [/partie dénombrable/, true], [/\\int f\\,d\\lambda = 0/, true], [/finie presque partout/, true], [/L\^2\(\[0/, true], [/\\sum \\int/, true], [/croissante vers/, true],
     [/ouvert dense/, false], [/L\^2\(\\mathbb/, false], [/^Si \$f_n \\ge 0\$/, false], [/continue et intégrable/, false], [/^Si \$\\int \|f_n/, false], [/partie négligeable/, false]

@@ -65,10 +65,9 @@ S[kind], Object.keys(S).filter((k) => k !== kind && !(kind === 'div' && d === 0 
 `$f(x) \\sim ${eq}$ en $+\\infty$. ${d >= 2 ? `Exposant $${d} > 1$ : l'intégrale converge` : `Exposant $${d} \\leq 1$ : l'intégrale diverge`} (critère d'équivalence pour les fonctions positives).`
 );
 }
-const alphas = [[1, 2], [1, 1], [2, 1], [3, 2], [3, 1]];
-const betas = [[-1, 1], [1, 2], [1, 1], [2, 1], [3, 1]];
-const [ap, aq] = this.randChoice(alphas);
-const [bp, bq] = this.randChoice(betas);
+const cas = this.randInt(0, 3), toutBeta = [[-3, 1], [-2, 1], [-1, 1], [1, 2], [1, 1], [3, 2], [2, 1], [3, 1], [4, 1], [5, 1]];
+const [ap, aq] = this.randChoice(cas === 0 ? [[2, 1], [3, 2], [3, 1], [4, 3], [5, 4], [6, 5]] : cas === 1 ? [[1, 2], [1, 3], [2, 3], [3, 4], [4, 5], [9, 10]] : [[1, 1]]);
+const [bp, bq] = this.randChoice(cas < 2 ? toutBeta : cas === 2 ? [[2, 1], [3, 1], [4, 1], [5, 1], [6, 1], [3, 2], [4, 3], [5, 4], [5, 2], [11, 10]] : [[1, 1], [1, 2], [1, 3], [2, 3], [3, 4], [9, 10], [-1, 1], [-2, 1], [-3, 1], [-4, 1]]);
 const al = ap / aq, be = bp / bq;
 const aStr = this.frac(ap, aq), bStr = this.frac(bp, bq);
 const xa = this.pow('x', aStr);
@@ -83,7 +82,7 @@ b: 'Converge (car $\\alpha = 1$ et $\\beta > 1$)',
 c: 'Diverge (car $\\alpha < 1$)',
 d: 'Diverge (car $\\alpha = 1$ et $\\beta \\leq 1$)'
 };
-return this.makeMcq('L2-ING', 4, 'Intégrales de Bertrand',
+return Object.assign(this.makeMcq('L2-ING', 4, 'Intégrales de Bertrand',
 'Discuter la nature de $\\int_2^{+\\infty} \\frac{dx}{x^{\\alpha}(\\ln x)^{\\beta}}$',
 `Quelle est la nature de $\\int_2^{+\\infty} ${fx} \\, dx$ ? (On l'écrit sous la forme $\\frac{1}{x^{\\alpha}(\\ln x)^{\\beta}}$.)`,
 S[kind], Object.keys(S).filter((k) => k !== kind).map((k) => S[k]),
@@ -92,7 +91,13 @@ S[kind], Object.keys(S).filter((k) => k !== kind).map((k) => S[k]),
 kind === 'a' ? `$\\alpha = ${aStr} > 1$ : on compare à $\\frac{1}{x^{\\gamma}}$ avec $1 < \\gamma < \\alpha$, l'intégrale converge.`
 : kind === 'c' ? `$\\alpha = ${aStr} < 1$ : $\\frac{1}{x^{\\alpha}(\\ln x)^{\\beta}}$ domine $\\frac{1}{x}$ au voisinage de $+\\infty$, l'intégrale diverge.`
 : `$\\alpha = 1$ : avec $u = \\ln x$, on obtient $\\int_{\\ln 2}^{+\\infty} \\frac{du}{u^{\\beta}}$, avec $\\beta = ${bStr}$ : ${kind === 'b' ? 'convergente car $\\beta > 1$' : 'divergente car $\\beta \\leq 1$'}.`
-);
+), {
+fautes: Object.keys(S).filter((k) => k !== kind).map((k) => ({
+a: S[k], m: k === 'a' || k === 'c' ? 'Lis de nouveau l\'exposant de $x$ au dénominateur, puis compare-le avec $1$.'
+: al === 1 ? 'Compare de nouveau $\\beta$ avec $1$. Un logarithme au numérateur correspond à un exposant $\\beta$ négatif.'
+: 'Le logarithme ne décide que dans le cas limite. Lis d\'abord l\'exposant de $x$ au dénominateur.'
+}))
+});
 },
 _L2ING_fams(tier) {
 return {
@@ -300,9 +305,10 @@ const out = [];
 for (let i = 0; i < n - 1; i++) for (let j = 0; j < 12; j++) { const s = j / 12, s2 = s * s, s3 = s2 * s; out.push([i + s, v[i] * (2 * s3 - 3 * s2 + 1) + t[i] * (s3 - 2 * s2 + s) + v[i + 1] * (3 * s2 - 2 * s3) + t[i + 1] * (s3 - s2)]); }
 out.push([n - 1, v[n - 1]]); return out;
 };
+const autresLignes = (fausse) => [1, 2, 3, 4, 5, 6].filter((i) => i !== fausse).map((i) => ({ a: String(i), m: 'Reprends les lignes dans l\'ordre, depuis le début. Pour chacune, cherche la règle ou le théorème qui la justifie, puis vérifie toutes ses hypothèses.' }));
 const erreur = (sujet, competence, banque, indice, indice2) => {
-const e = pick(banque)();
-return G._errorQuestion({ sujet, competence, intro: e.i, lignes: e.l, fausse: e.k, pourquoi: e.p, correction: e.c, indice: e.h || indice, indice2: e.h2 || indice2 });
+const e = pick(banque)(), j = rnd(0, Math.max(0, Math.min(e.k - 1, e.l.length - 2)));
+return Object.assign(G._errorQuestion({ sujet, competence, intro: j ? `${e.i}\n\n**Déjà vérifié, sans erreur.** ${e.l.slice(0, j).join(' ')}` : e.i, lignes: e.l.slice(j), fausse: e.k - j, pourquoi: e.p, correction: e.c, indice: e.h || indice, indice2: e.h2 || indice2 }), { fautes: autresLignes(e.k - j) });
 };
 const reperer = (o, oui, non) => {
 const j = rnd(1, 3);
@@ -526,20 +532,26 @@ indice2: r`Pour $0 < \alpha \le 1$, une intégration par parties montre que $\in
 ]);
 };
 const ingErreur = () => erreur('intégrale généralisée', 'Contrôler les hypothèses d\'un calcul d\'intégrale', [
+() => { const [p, q] = pick([[3, 2], [4, 3], [5, 2], [5, 3], [5, 4], [7, 4], [2, 1], [3, 1]]), A = ff(p, q); return { i: r`Un étudiant étudie $I = \int_{0}^{+\infty} \frac{dt}{t^{\alpha}}$ avec $\alpha = ${A}$.`, k: 4, l: [
+r`La fonction est continue et positive sur $]0 ; +\infty[$ : il faut étudier séparément $0$ et $+\infty$.`, r`En $+\infty$, $\alpha > 1$ : l'intégrale $\int_{1}^{+\infty} \frac{dt}{t^{\alpha}}$ converge.`, r`En $0$, la fonction n'est pas bornée : il faut encore étudier $\int_{0}^{1} \frac{dt}{t^{\alpha}}$.`, r`Comme $\alpha > 1$, l'intégrale $\int_{0}^{1} \frac{dt}{t^{\alpha}}$ converge aussi.`, r`Les deux morceaux convergent, donc $I$ converge.`],
+p: r`En $0$, la condition est inversée : $\int_0^1 \frac{dt}{t^\alpha}$ converge si et seulement si $\alpha < 1$.`, c: r`$\int_0^1 \frac{dt}{t^{\alpha}}$ diverge pour $\alpha = ${A}$, donc $I$ **diverge**. Aucune valeur de $\alpha$ ne fait converger les deux morceaux à la fois.` }; },
+() => { const k = rnd(1, 6); return { i: r`Un étudiant étudie $I = \int_{0}^{+\infty} \frac{dt}{\sqrt{t}\,(t + ${k * k})}$ en posant $u = \sqrt{t}$.`, k: 4, l: [
+r`La fonction $t \mapsto \sqrt{t}$ est une bijection de classe $\mathcal{C}^1$ de $]0 ; +\infty[$ sur $]0 ; +\infty[$.`, r`On a $t = u^2$, donc $dt = 2u\, du$.`, r`Les bornes restent $0$ et $+\infty$.`, r`Donc $I$ est de même nature que $\int_{0}^{+\infty} \frac{2}{u(u^2 + ${k * k})}\, du$.`, r`Cette fonction est équivalente à $${k === 1 ? r`\frac{2}{u}` : r`\frac{${k % 2 ? 2 : 1}}{${k % 2 ? k * k : k * k / 2}u}`}$ en $0$ : $I$ diverge.`],
+p: r`On a oublié de simplifier par $u$ : $\frac{1}{\sqrt{t}}\, dt = \frac{1}{u} \times 2u\, du = 2\, du$.`, c: r`$I = \int_0^{+\infty} \frac{2}{u^2 + ${k * k}}\, du = \frac{2}{${k}} \times \frac{\pi}{2} = ${k === 1 ? r`\pi` : r`\frac{\pi}{${k}}`}$ : $I$ **converge**.` }; },
 () => { const a = rnd(1, 4); return { i: r`Un étudiant calcule $I = \int_{-${a}}^{${a}} \frac{1}{t^2}\, dt$.`, k: 2, l: [
 r`Une primitive de $\frac{1}{t^2}$ sur $]0 ; +\infty[$, comme sur $]-\infty ; 0[$, est $-\frac{1}{t}$.`, r`Donc $I = \left[-\frac{1}{t}\right]_{-${a}}^{${a}}$.`, r`On trouve $I = -${ff(1, a)} - ${ff(1, a)} = -${ff(2, a)}$.`],
 p: r`La fonction n'est pas bornée en $0$, qui est **dans** l'intervalle : il faut couper en $0$. Le résultat négatif, pour une fonction positive, aurait dû alerter.`, c: r`$\int_0^{${a}} \frac{dt}{t^2}$ est une intégrale de Riemann en $0$, d'exposant $2 \ge 1$ : elle diverge. Donc $I$ **diverge**.` }; },
-() => { const k = rnd(1, 6); return { i: r`Un étudiant étudie $I = \int_{1}^{+\infty} \left(\frac{1}{t} - \frac{1}{t + ${k}}\right) dt$.`, k: 1, l: [
-r`Par linéarité, $I = \int_{1}^{+\infty} \frac{dt}{t} - \int_{1}^{+\infty} \frac{dt}{t + ${k}}$.`, r`Or l'intégrale $\int_{1}^{+\infty} \frac{dt}{t}$ diverge.`, r`Donc $I$ diverge.`],
+() => { const k = rnd(1, 6); return { i: r`Un étudiant étudie $I = \int_{1}^{+\infty} \left(\frac{1}{t} - \frac{1}{t + ${k}}\right) dt$.`, k: 2, l: [
+r`La fonction est continue et positive sur $[1 ; +\infty[$ : seule la borne $+\infty$ est à étudier.`, r`Par linéarité, $I = \int_{1}^{+\infty} \frac{dt}{t} - \int_{1}^{+\infty} \frac{dt}{t + ${k}}$.`, r`Or l'intégrale $\int_{1}^{+\infty} \frac{dt}{t}$ diverge.`, r`Donc $I$ diverge.`],
 p: r`La linéarité ne s'applique qu'à des intégrales **convergentes**. Ici, les deux morceaux divergent, et leurs divergences se compensent.`, c: r`La fonction vaut $\frac{${k}}{t(t + ${k})} \sim \frac{${k}}{t^2}$ : $I$ converge. On trouve $I = \ln(${k + 1})$.` }; },
 () => { const k = rnd(1, 9); return { i: r`Un étudiant étudie $I = \int_{0}^{+\infty} \frac{1}{\sqrt{t + ${k}}}\, dt$.`, k: 3, l: [
-r`La fonction $f(t) = \frac{1}{\sqrt{t + ${k}}}$ est continue et positive sur $[0 ; +\infty[$.`, r`On a $f(t) \to 0$ quand $t \to +\infty$.`, r`Une fonction positive qui tend vers $0$ a une intégrale convergente, donc $I$ converge.`],
+r`La fonction $f(t) = \frac{1}{\sqrt{t + ${k}}}$ est continue et positive sur $[0 ; +\infty[$.`, r`On a $f(t) \to 0$ quand $t \to +\infty$.`, r`Une fonction positive qui tend vers $0$ a une intégrale convergente, donc $I$ converge.`, r`En particulier, $\int_{X}^{+\infty} f(t)\, dt \to 0$ quand $X \to +\infty$.`],
 p: r`Tendre vers $0$ ne suffit pas : il faut tendre vers $0$ **assez vite**.`, c: r`$f(t) \sim \frac{1}{t^{1/2}}$ en $+\infty$, avec $\frac{1}{2} \le 1$ : par équivalence de fonctions positives, $I$ **diverge**.` }; },
 () => { const k = rnd(1, 9), a = rnd(2, 7); return { i: r`Un étudiant étudie $I = \int_{-\infty}^{+\infty} \frac{${a}t}{t^2 + ${k}}\, dt$.`, k: 3, l: [
-r`La fonction est continue et impaire sur $\mathbb{R}$.`, r`Donc $\int_{-R}^{R} \frac{${a}t}{t^2 + ${k}}\, dt = 0$ pour tout $R > 0$.`, r`En faisant tendre $R$ vers $+\infty$, on conclut que $I$ converge et vaut $0$.`],
+r`La fonction est continue et impaire sur $\mathbb{R}$.`, r`Donc $\int_{-R}^{R} \frac{${a}t}{t^2 + ${k}}\, dt = 0$ pour tout $R > 0$.`, r`En faisant tendre $R$ vers $+\infty$, on conclut que $I$ converge et vaut $0$.`, r`L'intégrale sur $]-\infty ; 0]$ est donc finie, et opposée à l'intégrale sur $[0 ; +\infty[$.`],
 p: r`Les deux bornes doivent être étudiées **séparément**. Une limite prise avec des bornes symétriques ne prouve pas la convergence.`, c: r`En $+\infty$, $\frac{${a}t}{t^2 + ${k}} \sim \frac{${a}}{t}$ : $\int_0^{+\infty}$ diverge, donc $I$ **diverge**.` }; },
 () => { const k = rnd(2, 9); return { i: r`Un étudiant étudie $J = \int_{1}^{+\infty} \frac{|\sin(${k}t)|}{t}\, dt$.`, k: 3, l: [
-r`Pour $t \ge 1$, on a $0 \le \frac{|\sin(${k}t)|}{t} \le \frac{1}{t}$.`, r`L'intégrale $\int_{1}^{+\infty} \frac{dt}{t}$ diverge.`, r`Par comparaison de fonctions positives, $J$ diverge.`],
+r`Pour $t \ge 1$, on a $0 \le \frac{|\sin(${k}t)|}{t} \le \frac{1}{t}$.`, r`L'intégrale $\int_{1}^{+\infty} \frac{dt}{t}$ diverge.`, r`Par comparaison de fonctions positives, $J$ diverge.`, r`La fonction n'est donc pas intégrable sur $[1 ; +\infty[$.`],
 p: r`Être **inférieur** à une fonction d'intégrale divergente ne prouve rien. La conclusion est juste, mais pas l'argument.`, c: r`On minore : $|\sin(x)| \ge \sin^2(x) = \frac{1 - \cos(2x)}{2}$. Or $\int_1^{+\infty} \frac{1 - \cos(${2 * k}t)}{2t}\, dt$ diverge (le terme $\frac{1}{2t}$ diverge, l'autre converge). Donc $J$ **diverge**.` }; }
 ], 'Où la fonction pose-t-elle problème ? Quel théorème chaque ligne utilise-t-elle, et avec quelles hypothèses ?', 'Un théorème de comparaison a un sens : majorer par une fonction d\'intégrale convergente, ou minorer par une fonction d\'intégrale divergente.');
 const ingManque = () => manque([

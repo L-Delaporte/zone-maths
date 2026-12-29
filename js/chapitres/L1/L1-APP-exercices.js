@@ -441,7 +441,7 @@ K(ker, good),
 `Les deux lignes ne sont pas proportionnelles : le système est de rang 2 et ses solutions forment une droite. On vérifie que $${vec(ker)}$ est solution : $${r1.map((c, i) => [c, ker[i]]).filter(([c, k]) => c && k).map(([c, k]) => `${this.paren(c)} \\times ${this.paren(k)}`).join(' + ') || '0'} = 0$ et $${r2.map((c, i) => [c, ker[i]]).filter(([c, k]) => c && k).map(([c, k]) => `${this.paren(c)} \\times ${this.paren(k)}`).join(' + ') || '0'} = 0$. Donc $\\text{Ker}(f) = \\text{Vect}(${vec(ker)})$, $f$ n'est pas injective, et $\\text{rg}(f) = 3 - 1 = 2 = \\dim \\mathbb{R}^2$ : $f$ est surjective.`
 );
 }
-const inj = this.randInt(0, 2) > 0;
+const inj = this.randInt(0, 2) === 0;
 let rows;
 do {
 if (inj) rows = [0, 1, 2].map(() => [this.randInt(-3, 3), this.randInt(-3, 3)]);
@@ -453,18 +453,26 @@ const nz = rows.find((r) => r[0] || r[1]);
 const ker = norm([-nz[1], nz[0]]);
 const A1 = '$\\text{Ker}(g) = \\{(0, 0)\\}$ : $g$ est injective mais pas surjective (rang 2 < 3)';
 const A2 = `$\\text{Ker}(g) = \\text{Vect}(${vec(ker)})$ : $g$ n'est ni injective ni surjective (rang 1)`;
-return this.makeMcq(
+const essai = 'Remplace $x$ et $y$ par les coordonnées de ce vecteur dans $g(x, y)$ : les trois composantes sont-elles nulles ?';
+const dim = 'Le rang de $g$ est au plus $2$, et l\'espace d\'arrivée est de dimension $3$ : $g$ peut-elle atteindre tous les vecteurs de $\\mathbb{R}^3$ ?';
+const faux = [
+inj ? [A2, essai] : [A1, 'Compare les composantes de $g$ : sont-elles proportionnelles ? Combien d\'équations vraiment différentes faut-il résoudre ?'],
+['$\\text{Ker}(g) = \\{(0, 0)\\}$ : $g$ est bijective', dim],
+[`$\\text{Ker}(g) = \\text{Vect}(${vec(ker)})$ : $g$ est surjective`, dim],
+[`$\\text{Ker}(g) = \\text{Vect}(${vec(norm([nz[0], nz[1]]))})$ : $g$ n'est ni injective ni surjective (rang 1)`, essai]
+];
+return Object.assign(this.makeMcq(
 'L1-APP', 2, 'Noyau et injectivité : $\\mathbb{R}^2 \\to \\mathbb{R}^3$',
 'Calculer le noyau et comparer le rang à la dimension d\'arrivée',
 `Soit $g : \\mathbb{R}^2 \\to \\mathbb{R}^3$ définie par $${g}$. Que peut-on dire de $\\text{Ker}(g)$ et de $g$ ?`,
 inj ? A1 : A2,
-[inj ? A2 : A1, '$\\text{Ker}(g) = \\{(0, 0)\\}$ : $g$ est bijective', `$\\text{Ker}(g) = \\text{Vect}(${vec(ker)})$ : $g$ est surjective`, `$\\text{Ker}(g) = \\text{Vect}(${vec(norm([nz[0], nz[1]]))})$ : $g$ n'est ni injective ni surjective (rang 1)`],
+faux.map((x) => x[0]),
 'Une application de $\\mathbb{R}^2$ dans $\\mathbb{R}^3$ a un rang au plus 2 : elle n\'est jamais surjective.',
 'Cherche si deux composantes non proportionnelles existent.',
 inj
 ? `Deux composantes ne sont pas proportionnelles, donc $g(x, y) = 0$ impose $x = y = 0$ : $g$ est injective, de rang 2 < 3, donc non surjective.`
 : `Toutes les composantes sont proportionnelles à $${comp(nz, V2)}$ : $g(x, y) = 0 \\iff ${comp(nz, V2)} = 0$, d'où $\\text{Ker}(g) = \\text{Vect}(${vec(ker)})$ et $\\text{rg}(g) = 1$.`
-);
+), { fautes: faux.map(([a, m]) => ({ a, m })) });
 },
 _L1APP_struct() {
 const fam = this.randChoice(['proj', 'sym', 'nil', 'rank']);
@@ -590,12 +598,17 @@ const juger = (o, banque) => {
 const v = G.shuffle(banque.filter((x) => x[1])), f = G.shuffle(banque.filter((x) => !x[1])), k = rnd(1, 3);
 return G._multiQuestion(Object.assign({ propositions: v.slice(0, k).concat(f.slice(0, 4 - k)).map(([t, w, p]) => ({ t, v: w, p })) }, o));
 };
-const fautive = (o) => exo({
+const amorcer = (o) => {
+const j = rnd(0, Math.max(0, Math.min(o.fausse - 1, o.lignes.length - 2)));
+return j ? Object.assign({}, o, { intro: `${o.intro}\n\n**Déjà vérifié, sans erreur.** ${o.lignes.slice(0, j).join(' ')}`, lignes: o.lignes.slice(j), fausse: o.fausse - j }) : o;
+};
+const autresLignes = (fausse) => [1, 2, 3, 4, 5, 6].filter((i) => i !== fausse).map((i) => ({ a: String(i), m: 'Reprends les lignes dans l\'ordre, depuis le début. Pour chacune, cherche la règle ou le théorème qui la justifie, puis vérifie toutes ses hypothèses.' }));
+const fautive = (o) => (o.amorce ? fautive(Object.assign(amorcer(o), { amorce: false })) : exo({
 title: o.titre, skill: o.competence || 'Repérer l\'étape fausse d\'un raisonnement',
 statement: `${o.intro}\n\n${o.lignes.map((l, i) => `**Ligne ${i + 1}** : ${l}`).join('\n\n')}\n\nCe raisonnement contient une erreur. **Quelle est la première ligne fausse ?**\n\n*Écrire seulement son numéro.*`,
-answer: String(o.fausse), acceptedAnswers: [`ligne ${o.fausse}`], placeholder: 'Numéro de la ligne', hint1: o.indice, hint2: o.indice2,
+answer: String(o.fausse), acceptedAnswers: [`ligne ${o.fausse}`], fautes: autresLignes(o.fausse), placeholder: 'Numéro de la ligne', hint1: o.indice, hint2: o.indice2,
 solution: `La première ligne fausse est la **ligne ${o.fausse}**. ${o.pourquoi}\n\n**Raisonnement corrigé.** ${o.correction}`
-});
+}));
 const BLEU = 'var(--fig-bleu, #2563eb)', ROUGE = 'var(--fig-rouge, #dc2626)', VERT = 'var(--fig-vert, #047857)', GRIS = 'var(--text-muted, #64748b)', NOIR = 'var(--text-main, #0f172a)';
 const repere = (o) => {
 const [x0, x1] = o.x, [y0, y1] = o.y, W = Math.round((x1 - x0) * o.ux + 50), H = Math.round((y1 - y0) * o.uy + 36);
@@ -794,7 +807,21 @@ const APP_BANQUE = [
 [r`Si $\dim E < \dim F$, alors $u : E \to F$ est injective.`, false, r`L'application nulle n'est pas injective. On sait seulement que $u$ n'est pas surjective.`], [r`Si $\text{rg}(u) = \text{rg}(v)$, alors $\text{Im}(u) = \text{Im}(v)$.`, false, r`$u(x, y) = (x, 0)$ et $v(x, y) = (0, y)$ ont le même rang, mais des images différentes.`]
 ];
 const jugerAPP = () => juger({ titre: 'Noyau, image et rang : juger des affirmations', competence: 'Connaître les théorèmes sur les applications linéaires', sujet: r`$E$ et $F$ sont des espaces vectoriels non nuls de dimension finie. Sauf autre indication, $u$ et $v$ sont des applications linéaires de $E$ dans $F$. Une proposition est juste si elle est toujours vraie.`, indice: r`Teste avec l'application nulle et avec $u(x, y) = (y, 0)$.`, indice2: r`Écris le théorème du rang : $\dim E = \dim\text{Ker}(u) + \text{rg}(u)$.` }, APP_BANQUE);
-const erreurAPP = () => fautive(Object.assign({ titre: 'Trouver l\'erreur : applications linéaires', competence: 'Repérer un raisonnement incorrect sur les applications linéaires' }, pick([
+const erreurAPP = () => fautive(Object.assign({ titre: 'Trouver l\'erreur : applications linéaires', competence: 'Repérer un raisonnement incorrect sur les applications linéaires', amorce: true }, pick([
+() => {
+const p = rnd(2, 5), n = p + rnd(1, 3);
+return {
+intro: r`Soit $u : \mathbb{R}^{${n}} \to \mathbb{R}^{${p}}$ une application linéaire quelconque.`, lignes: [r`$\text{Im}(u) \subset \mathbb{R}^{${p}}$, donc $\text{rg}(u) \le ${p}$.`, r`D'après le théorème du rang, $\dim \text{Ker}(u) = ${n} - \text{rg}(u)$.`, r`Donc $\dim \text{Ker}(u) \ge ${n - p}$ : $u$ n'est pas injective.`, r`L'espace de départ est plus grand que l'espace d'arrivée, donc $u$ est surjective.`, r`Finalement, $\text{rg}(u) = ${p}$ et $\dim \text{Ker}(u) = ${n - p}$.`], fausse: 4,
+indice: r`Teste chaque ligne avec l'application nulle.`, indice2: r`Que donnent les dimensions : l'impossibilité d'être injective, ou l'obligation d'être surjective ?`, pourquoi: r`L'application nulle va aussi de $\mathbb{R}^{${n}}$ dans $\mathbb{R}^{${p}}$, et elle n'est pas surjective.`, correction: r`Quand $\dim E > \dim F$, on sait seulement que $u$ n'est **pas injective**. Elle est surjective si et seulement si $\text{rg}(u) = ${p}$, ce qui dépend de $u$.`
+};
+},
+() => {
+const k = rnd(2, 6), b = rnd(1, 4);
+return {
+intro: r`Soit $f(x, y) = (x + ${k}y,\ ${b === 1 ? '' : b}xy)$. On étudie $f : \mathbb{R}^2 \to \mathbb{R}^2$.`, lignes: [r`On calcule $f(0, 0) = (0, 0)$.`, r`L'image du vecteur nul est le vecteur nul, donc $f$ est linéaire.`, r`$f(1, 0) = (1, 0)$ et $f(0, 1) = (${k}, 0)$ : la matrice de $f$ est $${mat([[1, k], [0, 0]])}$.`, r`Cette matrice est de rang $1$ : le noyau de $f$ est une droite.`], fausse: 2,
+indice: r`Compare $f(1, 1)$ et $f(1, 0) + f(0, 1)$.`, indice2: r`« $f(0) = 0$ » est une condition nécessaire pour être linéaire. Est-elle suffisante ?`, pourquoi: r`$f(1, 1) = (${1 + k}, ${b})$, alors que $f(1, 0) + f(0, 1) = (${1 + k}, 0)$ : $f$ n'est pas linéaire.`, correction: r`Il faut vérifier $f(\lambda X + \mu Y) = \lambda f(X) + \mu f(Y)$ pour tous les vecteurs. Le terme $${b === 1 ? '' : b}xy$ l'empêche : $f$ n'a ni matrice, ni rang.`
+};
+},
 () => {
 const k = rnd(2, 6);
 return {
@@ -805,21 +832,21 @@ indice: r`Que vaut $u(1)$ ?`, indice2: r`Quelle hypothèse sur l'espace de dépa
 () => {
 const a = rnd(2, 5), b = rnd(1, 5);
 return {
-intro: r`Soit $u(x, y) = (x + y,\ ${a}x + ${a}y)$ et $v = (${b}, -${b})$. On veut montrer que $u$ est injectif.`, lignes: [r`$u$ est linéaire, donc $u(0, 0) = (0, 0)$.`, r`Donc $(0, 0)$ est dans $\text{Ker}(u)$.`, r`Ainsi $\text{Ker}(u) = \{(0, 0)\}$, et $u$ est injectif.`], fausse: 3,
+intro: r`Soit $u(x, y) = (x + y,\ ${a}x + ${a}y)$ et $v = (${b}, -${b})$. On veut montrer que $u$ est injectif.`, lignes: [r`$u$ est linéaire, donc $u(0, 0) = (0, 0)$.`, r`Donc $(0, 0)$ est dans $\text{Ker}(u)$.`, r`Ainsi $\text{Ker}(u) = \{(0, 0)\}$, et $u$ est injectif.`, r`D'après le théorème du rang, $\text{rg}(u) = 2$.`], fausse: 3,
 indice: r`Calcule $u(${b}, -${b})$.`, indice2: r`Le vecteur nul est dans le noyau de **toute** application linéaire.`, pourquoi: r`On a montré $\{0\} \subset \text{Ker}(u)$, ce qui est toujours vrai. Il fallait prouver l'autre inclusion, et elle est fausse : $u(${b}, -${b}) = (0, 0)$.`, correction: r`$\text{Ker}(u) = \text{Vect}\big((1, -1)\big)$ : $u$ n'est pas injectif.`
 };
 },
 () => {
 const l = rnd(2, 5);
 return {
-intro: r`Soit $u$ un endomorphisme de $\mathbb{R}^2$ tel que $u^2 = ${l}u$, avec $u^2 = u \circ u$.`, lignes: [r`$u^2 - ${l}u = 0$, donc $u \circ (u - ${l}\,\mathrm{id}) = 0$.`, r`Donc, pour tout $x$, $u(x) - ${l}x$ est dans $\text{Ker}(u)$.`, r`Un produit nul a un facteur nul : $u = 0$ ou $u = ${l}\,\mathrm{id}$.`], fausse: 3,
+intro: r`Soit $u$ un endomorphisme de $\mathbb{R}^2$ tel que $u^2 = ${l}u$, avec $u^2 = u \circ u$.`, lignes: [r`$u^2 - ${l}u = 0$, donc $u \circ (u - ${l}\,\mathrm{id}) = 0$.`, r`Donc, pour tout $x$, $u(x) - ${l}x$ est dans $\text{Ker}(u)$.`, r`Un produit nul a un facteur nul : $u = 0$ ou $u = ${l}\,\mathrm{id}$.`, r`Dans les deux cas, $u$ multiplie tous les vecteurs par un même nombre.`], fausse: 3,
 indice: r`Teste avec $u(x, y) = (${l}x, 0)$.`, indice2: r`$u \circ v = 0$ signifie seulement $\text{Im}(v) \subset \text{Ker}(u)$.`, pourquoi: r`$u(x, y) = (${l}x, 0)$ vérifie $u^2 = ${l}u$, mais n'est ni nul ni égal à $${l}\,\mathrm{id}$.`, correction: r`On obtient $\text{Im}(u - ${l}\,\mathrm{id}) \subset \text{Ker}(u)$. Ici, $\frac{1}{${l}}u$ est un projecteur : il peut projeter sur n'importe quel sous-espace.`
 };
 },
 () => {
 const [e, f] = pick(basesAPP.slice(0, 2)), n = [f, e][0] && [[f[1], -f[0]], [-e[1], e[0]]];
 return {
-intro: r`$A$ est la matrice de $u$ dans la base canonique. La base $\mathcal{B}'$ est formée de $e'_1 = ${vec(e)}$ et $e'_2 = ${vec(f)}$. On cherche la matrice $A'$ de $u$ dans $\mathcal{B}'$.`, lignes: [r`La matrice de passage de la base canonique à $\mathcal{B}'$ est $P = ${mat([[e[0], f[0]], [e[1], f[1]]])}$.`, r`$\det(P) = ${e[0] * f[1] - e[1] * f[0]}$, donc $P$ est inversible et $P^{-1} = ${mat([[f[1], -f[0]], [-e[1], e[0]]])}$.`, r`La formule de changement de base donne $A' = PAP^{-1}$.`], fausse: 3,
+intro: r`$A$ est la matrice de $u$ dans la base canonique. La base $\mathcal{B}'$ est formée de $e'_1 = ${vec(e)}$ et $e'_2 = ${vec(f)}$. On cherche la matrice $A'$ de $u$ dans $\mathcal{B}'$.`, lignes: [r`La matrice de passage de la base canonique à $\mathcal{B}'$ est $P = ${mat([[e[0], f[0]], [e[1], f[1]]])}$.`, r`$\det(P) = ${e[0] * f[1] - e[1] * f[0]}$, donc $P$ est inversible et $P^{-1} = ${mat([[f[1], -f[0]], [-e[1], e[0]]])}$.`, r`La formule de changement de base donne $A' = PAP^{-1}$.`, r`On calcule donc $PA$, puis on multiplie le résultat à droite par $P^{-1}$.`], fausse: 3,
 indice: r`Teste la formule : dans $A'$, la première colonne doit contenir les coordonnées de $u(e'_1)$ dans $\mathcal{B}'$.`, indice2: r`Lis le produit de droite à gauche : on part des coordonnées dans $\mathcal{B}'$. Quelle matrice donne les anciennes coordonnées ?`, pourquoi: r`$X = PX'$ donne les anciennes coordonnées en fonction des nouvelles : c'est $P$ qui agit en premier, donc à droite.`, correction: r`$Y = AX$ s'écrit $PY' = APX'$, donc $Y' = P^{-1}APX'$ et $A' = P^{-1}AP$.`
 };
 }

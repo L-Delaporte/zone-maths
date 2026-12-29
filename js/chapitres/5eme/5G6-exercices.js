@@ -3,6 +3,23 @@ window.MathsGenerators.registerCollege({
 generate5G6(tier = 1, mastery = 0) {
 return this._h5_run('5G6', tier, mastery);
 },
+_h5_spec5G6({ title, m }) {
+return [
+[/Faces latérales d'un prisme/, () => `Chaque côté de la base donne exactement une face latérale : compte les côtés de la base.`],
+[/Conversion de volume : dm/, () => `Un décimètre cube contient exactement un litre : compare l'unité de départ et l'unité demandée.`],
+[/Patron d'un prisme droit/, () => { const a = m(/de côtés \$(\d+)\$ cm/)[1]; return a ? `Ici, les trois faces latérales sont posées côte à côte : la première a pour longueur $${a}$ cm. Quelles sont les longueurs des deux autres, et que faut-il en faire ?` : null; }],
+[/Volume et contenance/, () => { const k = m(/\\text\{ ?([^}]+)\}(\^3)? = \\dots\$ ?([^.\s]+)/); return k[3] ? `Ici, tu passes des ${k[1]}${k[2] ? '³' : ''} aux ${k[3]} : écris d'abord l'égalité qui relie ces deux unités, puis regarde comment le nombre change.` : null; }],
+[/Prisme droit : nombre d(?:e |')(sommets|faces|arêtes)/, () => {
+const n = m(/\((\d+) côtés\)/)[1];
+if (!n) return null;
+if (/sommets/.test(title)) return `Ici, chaque base a $${n}$ sommets : combien le prisme a-t-il de bases ?`;
+if (/faces/.test(title)) return `Ici, il y a une face latérale par côté de la base, soit $${n}$ faces latérales : n'oublie pas de compter aussi les bases.`;
+return `Ici, chaque base a $${n}$ arêtes ; compte ensuite les arêtes latérales, une pour chaque sommet d'une base.`;
+}],
+[/quelle expression \?/, () => { const u = m(/rayon \$[\d{},]+\$ (\w+)/)[1]; return u ? `Ici, le rayon est en $\\text{${u}}$ : le résultat cherché s'exprime-t-il en $\\text{${u}}$ ou en $\\text{${u}}^2$ ? Cela te dit si le rayon doit être élevé au carré.` : null; }],
+[/Défi : cylindre dans un pavé/, () => { const a = m(/côté \$(\d+)\$/)[1], h = m(/hauteur \$(\d+)\$/)[1]; return a && h ? `Ici, commence par la boîte : base carrée de côté $${a}$ cm et hauteur $${h}$ cm, soit $${a} \\times ${a} \\times ${h}$. Calcule ensuite le volume du cylindre avant de soustraire.` : null; }]
+];
+},
 _h5_old5G6(tier = 1, mastery = 0) {
 const t = this.resolveTier(tier);
 if (t === 1) {
@@ -77,17 +94,21 @@ hint1: "La formule du volume d'un pavé droit est $V = L \\times l \\times h$.",
 solution: `$$V = ${L} \\times ${l} \\times ${h} = ${vol}\\text{ cm}^3$$`
 };
 } else {
-const sides = this.randChoice([3, 4, 5, 6]);
-const polyName = { 3: 'triangle', 4: 'quadrilatère', 5: 'pentagone (5 côtés)', 6: 'hexagone (6 côtés)' }[sides];
+const forme = this.randInt(0, 7), n = this.randInt(3, 10), objet = this.randChoice([['Un crayon neuf a la forme d\'un prisme droit à base hexagonale (6 côtés).', 6], ['Un kiosque a la forme d\'un prisme droit à base octogonale (8 côtés).', 8], ['Un présentoir a la forme d\'un prisme droit à base triangulaire (3 côtés).', 3], ['Une tour a la forme d\'un prisme droit à base pentagonale (5 côtés).', 5], ['Une boîte à bijoux a la forme d\'un prisme droit à base décagonale (10 côtés).', 10]]);
+const cas = forme < 3 ? 0 : forme === 3 ? 1 : forme < 6 ? 2 : forme - 3, sides = cas === 1 ? objet[1] : n;
+const POLY = { 3: 'triangle', 4: 'quadrilatère', 5: 'pentagone', 6: 'hexagone', 7: 'heptagone', 8: 'octogone', 9: 'ennéagone', 10: 'décagone' }, donne = [0, 0, sides + 2, 2 * sides, 3 * sides][cas];
 return {
 chapterId: '5G6',
 tier: 1,
 title: "Faces latérales d'un prisme droit",
-statement: `Un prisme droit a pour base un ${polyName}.\n**Combien de faces latérales rectangulaires possède-t-il ?**`,
+statement: [`Un prisme droit a pour base un ${POLY[sides]} (${sides} côtés).`, objet[0], `Un prisme droit a $${donne}$ faces au total.`, `Un prisme droit a $${donne}$ sommets.`, `Un prisme droit a $${donne}$ arêtes.`][cas] + `\n**Combien ${cas === 1 ? 'cet objet' : 'ce prisme'} a-t-il de faces latérales ?**`,
 type: "exact",
 answer: String(sides),
-hint1: "Un prisme droit a autant de faces latérales que sa base compte de côtés.",
-solution: `La base a ${sides} côtés, donc le prisme possède exactement **${sides}** faces latérales rectangulaires (et 2 bases identiques, soit ${sides + 2} faces au total).`
+hint1: ["Un prisme droit a autant de faces latérales que sa base compte de côtés.", "Un prisme droit a autant de faces latérales que sa base compte de côtés.", 'Quelles faces d\'un prisme droit ne sont pas latérales ? Combien y en a-t-il ?', 'Les sommets sont ceux des deux bases. Combien y en a-t-il sur une seule base ?', 'Il y a autant d\'arêtes sur chacune des deux bases que d\'arêtes latérales.'][cas],
+hint2: ['Imagine que tu fais le tour du solide posé sur une base : chaque côté de la base porte un rectangle.', 'Imagine que tu fais le tour du solide posé sur une base : chaque côté de la base porte un rectangle.', `Parmi les $${donne}$ faces, mets de côté les bases.`, `Partage les $${donne}$ sommets entre les deux bases. La base a autant de côtés que de sommets.`, `Partage les $${donne}$ arêtes en trois groupes égaux : une base, l'autre base, les arêtes latérales.`][cas],
+solution: ['', '', `Un prisme droit a deux bases : $${donne} - 2 = ${sides}$.\n`, `Chaque base a la moitié des sommets : $${donne} \\div 2 = ${sides}$. La base a donc $${sides}$ côtés.\n`, `Chaque base a un tiers des arêtes : $${donne} \\div 3 = ${sides}$. La base a donc $${sides}$ côtés.\n`][cas] + (cas === 2 ? `Il a donc $${sides}$ faces latérales, qui sont des rectangles.` : `Chaque côté de la base porte une face latérale rectangulaire : il y en a $${sides}$.`),
+fautes: [[donne, 'C\'est le nombre donné dans l\'énoncé. Compte seulement les faces qui entourent les bases.'], [cas === 2 ? sides + 1 : 0, 'Combien un prisme droit a-t-il de bases ? Pense aussi à celle que l\'on ne voit pas quand il est posé.'], [sides + 2, 'C\'est le nombre total de faces, bases comprises. On demande seulement les faces latérales.'], [cas > 2 ? donne - 2 : 0, `L'énoncé donne le nombre ${cas === 3 ? 'de sommets' : 'd\'arêtes'}, pas le nombre de faces. Cherche d'abord combien la base a de côtés.`], [cas === 4 ? donne / 2 : 0, 'Tu as partagé les arêtes en deux groupes. As-tu pensé aux arêtes qui relient les deux bases ?'], [3 * sides, 'C\'est le nombre d\'arêtes du prisme. Combien de rectangles entourent la base ?'], [2 * sides, 'C\'est le nombre de sommets du prisme. Combien de rectangles entourent la base ?']].filter(([x], i, l) => x > 0 && Number.isInteger(x) && x !== sides && l.findIndex(([y]) => y === x) === i).map(([x, m]) => ({ a: String(x), m })),
+_v: { k: '5G6.compte' }
 };
 }
 } else if (t === 2) {
@@ -165,31 +186,40 @@ solution: `$$l = \\frac{${aire}}{${L}} = ${l}\\text{ cm}$$`
 } else if (t === 3) {
 const subType = this.randChoice(['disk_area', 'circle_perim_r', 'circle_perim_d', 'volume_cylindre', 'conversion_volume']);
 if (subType === 'disk_area') {
-const r = this.randInt(3, 9);
-const coeff = r * r;
+const forme = this.randInt(0, 7), cas = forme < 2 ? 0 : forme < 4 ? 1 : forme < 6 ? 2 : forme - 3;
+const r = cas > 2 ? this.randChoice([6, 10, 12, 14]) : cas ? this.randInt(3, 12, [4]) : this.randInt(3, 12), part = cas === 3 ? 2 : cas === 4 ? 4 : 1, coeff = r * r / part;
+const quoi = ['', '', '', 'demi-disque', 'quart de disque'][cas], donne = [r, 2 * r, 2 * r, r, r][cas];
+const l = cas === 0 ? [[2 * r, 'Tu as calculé le double du rayon. Le carré d\'un nombre, c\'est ce nombre multiplié par lui-même.'], [4 * r * r, 'Tu as doublé le rayon avant de calculer le carré. L\'énoncé donne déjà le rayon.'], [r, 'C\'est le rayon. Dans la formule de l\'aire, il est au carré.']]
+: cas === 1 ? [[4 * r * r, 'Tu as utilisé le diamètre à la place du rayon. Dans l\'aire d\'un disque, c\'est le rayon qui est au carré.'], [r, 'C\'est le rayon. Il reste à calculer l\'aire.'], [2 * r, 'C\'est le diamètre, donné dans l\'énoncé. Quel est le rayon ?'], [2 * r * r, 'Partage d\'abord le diamètre en deux, puis calcule le carré : l\'ordre change le résultat.']]
+: cas === 2 ? [[2 * r, 'Ce nombre vient du périmètre, donné dans l\'énoncé. Sers-t\'en pour trouver le rayon.'], [r, 'C\'est le rayon. Il reste à calculer l\'aire.'], [4 * r * r, 'Tu as élevé au carré le nombre du périmètre. Il correspond au diamètre : il faut le rayon.']]
+: [[r * r, `C'est le nombre qui convient pour le disque entier. Ici, il s'agit d'un ${quoi}.`], [r, 'C\'est le rayon. Calcule d\'abord l\'aire du disque entier.'], [2 * r / part, 'Le carré d\'un nombre, c\'est ce nombre multiplié par lui-même, et non par $2$.'], [(r / part) ** 2, 'Tu as partagé le rayon avant de calculer le carré. C\'est l\'aire du disque qu\'il faut partager.']];
 return {
 chapterId: '5G6',
 tier: 3,
 title: "Aire exacte d'un disque",
-statement: `Calculer la valeur exacte de l'aire d'un disque de rayon $R = ${r}\\text{ cm}$.\nDonner la réponse sous la forme $n\\pi\\text{ cm}^2$ (saisir uniquement le nombre $n$).`,
+statement: [`Calculer la valeur exacte de l'aire d'un disque de rayon $R = ${donne}\\text{ cm}$.`, `Un disque a pour diamètre $D = ${donne}\\text{ cm}$.\n**Calculer la valeur exacte de son aire.**`, `Le périmètre d'un disque est égal à $${donne}\\pi\\text{ cm}$.\n**Calculer la valeur exacte de son aire.**`, `On coupe un disque de rayon $R = ${donne}\\text{ cm}$ en deux parties égales, le long d'un diamètre.\n**Calculer la valeur exacte de l'aire d'un demi-disque.**`, `On coupe un disque de rayon $R = ${donne}\\text{ cm}$ en quatre parts égales, à partir du centre.\n**Calculer la valeur exacte de l'aire d'un quart de disque.**`][cas] + `\nDonner la réponse sous la forme $n\\pi\\text{ cm}^2$ (saisir uniquement le nombre $n$).`,
 type: "exact",
 answer: String(coeff),
-hint1: "Formule : $\\mathcal{A} = \\pi \\times R^2$. Calcule $R^2$.",
-solution: `$$\\mathcal{A} = \\pi \\times ${r}^2 = ${coeff}\\pi\\text{ cm}^2$$`
+hint1: ["Formule : $\\mathcal{A} = \\pi \\times R^2$. Calcule $R^2$.", 'La formule de l\'aire utilise le rayon. L\'énoncé donne-t-il le rayon ?', 'Le périmètre s\'obtient en multipliant $\\pi$ par le diamètre. Quel est ce diamètre, puis le rayon ?', 'Calcule d\'abord l\'aire du disque entier, avec son rayon au carré.', 'Calcule d\'abord l\'aire du disque entier, avec son rayon au carré.'][cas],
+hint2: cas === 0 ? `Le nombre qui multiplie $\\pi$ est $${r} \\times ${r}$.` : cas === 1 ? `Le rayon est la moitié de $${donne}$ cm. Il est ensuite multiplié par lui-même.` : cas === 2 ? `Le diamètre mesure $${donne}$ cm, car $\\pi \\times ${donne} = ${donne}\\pi$. Cherche le rayon, puis son carré.` : `Pour le disque entier, on multiplie $\\pi$ par $${r} \\times ${r}$. Partage ensuite cette aire en $${part}$.`,
+solution: cas === 0 ? `$$\\mathcal{A} = \\pi \\times ${r}^2 = ${coeff}\\pi\\text{ cm}^2$$` : cas < 3 ? `${cas === 2 ? `Le périmètre est égal à $\\pi \\times D$ : le diamètre mesure $${donne}$ cm. ` : ''}Le rayon est la moitié du diamètre : $${donne} \\div 2 = ${r}$ cm.\n$$\\mathcal{A} = \\pi \\times ${r}^2 = ${coeff}\\pi\\text{ cm}^2$$` : `L'aire du disque entier est $\\pi \\times ${r}^2 = ${r * r}\\pi$ cm².\nOn partage cette aire en $${part}$ : $${r * r} \\div ${part} = ${coeff}$. L'aire cherchée est $${coeff}\\pi$ cm².`,
+fautes: l.filter(([x], i) => Number.isInteger(x) && x !== coeff && l.findIndex(([y]) => y === x) === i).map(([x, m]) => ({ a: String(x), m })).concat([[Math.PI, 1], [Math.PI, 2], [3.14, 2]].map(([p, k]) => ({ a: String(Math.round(p * coeff * 10 ** k) / 10 ** k).replace('.', ','), m: 'C\'est une valeur approchée de l\'aire. On demande seulement le nombre qui multiplie $\\pi$.' }))),
+_v: { k: '5G6.disque' }
 };
 } else if (subType === 'circle_perim_r') {
-const r = this.randInt(3, 10);
-const coeff = 2 * r;
-return {
-chapterId: '5G6',
-tier: 3,
-title: "Périmètre exact d'un cercle (Rayon)",
-statement: `Calculer la valeur exacte du périmètre d'un cercle de rayon $R = ${r}\\text{ cm}$.\nDonner la réponse sous la forme $k\\pi\\text{ cm}$ (saisir uniquement le nombre $k$).`,
-type: "exact",
-answer: String(coeff),
-hint1: "Formule : $\\mathcal{P} = 2 \\times \\pi \\times R = (2 \\times R)\\pi$.",
-solution: `$$\\mathcal{P} = 2 \\times \\pi \\times ${r} = ${coeff}\\pi\\text{ cm}$$`
-};
+const N = (x) => this._h5_n(x), fin = (title, v, statement, hint1, hint2, solution, F) => ({ chapterId: '5G6', tier: t, title, type: 'exact', statement, answer: this._h5_a(v), hint1, hint2, solution, fautes: F.filter(([x], i) => Number.isInteger(Math.round(x * 1e6) / 1e2) && Math.abs(x - v) > 1e-9 && F.findIndex(([y]) => Math.abs(y - x) < 1e-9) === i).map(([x, m]) => ({ a: this._h5_a(x), m })), _v: { k: '5G6.lu', f: 1 } });
+const f = this.randInt(0, 5), r = this.randInt(3, 24, [4]) / 2, T = "Périmètre exact d'un cercle (Rayon)", K = 'Donner la réponse sous la forme $k\\pi$ cm (saisir uniquement le nombre $k$).';
+if (f < 3) return fin(T, 2 * r, f < 2 ? `Calculer la valeur exacte du périmètre d'un cercle de rayon $R = ${N(r)}\\text{ cm}$.\n${K}` : `On trace un cercle avec un compas. L'écart entre la pointe et le crayon est de $${N(r)}$ cm.\n**Quel est le périmètre exact de ce cercle ?** ${K}`,
+'Le périmètre d\'un cercle est le produit de $\\pi$ par le diamètre. Que donne l\'énoncé ?', `Le nombre qui multiplie $\\pi$ est le diamètre. Le rayon mesure $${N(r)}$ cm.`, `Le diamètre mesure $2 \\times ${N(r)} = ${N(2 * r)}$ cm.\nLe périmètre exact est $\\pi \\times ${N(2 * r)} = ${N(2 * r)}\\pi$ cm.`,
+[[r * r, 'C\'est le nombre qui sert pour l\'aire du disque. Le périmètre est une longueur : il n\'y a pas de carré.'], [r, 'Tu as multiplié $\\pi$ par le rayon. Pour le tour complet, il faut le diamètre.'], [4 * r, 'Le diamètre est le double du rayon. Ne double qu\'une seule fois.']]);
+if (f < 5) {
+const n = this.randInt(2, 8), quoi = this.randChoice(['Une roue de vélo', 'Une roue de brouette', 'Un cerceau']), rr = quoi === 'Une roue de vélo' ? 5 * this.randInt(5, 7) : quoi === 'Un cerceau' ? 5 * this.randInt(6, 9) : 5 * this.randInt(3, 4);
+return fin(T, 2 * rr * n, `${quoi} de $${rr}$ cm de rayon roule sans glisser. ${/^Une/.test(quoi) ? 'Elle' : 'Il'} fait exactement $${n}$ tours.\n**Quelle est la distance exacte parcourue ?** ${K}`,
+'À chaque tour, la distance parcourue est égale au périmètre du cercle.', `Calcule le périmètre du cercle avec $\\pi$, puis compte les $${n}$ tours.`, `Un tour mesure $2 \\times \\pi \\times ${rr} = ${2 * rr}\\pi$ cm.\nPour $${n}$ tours : $${n} \\times ${2 * rr}\\pi = ${N(2 * rr * n)}\\pi$ cm.`,
+[[2 * rr, 'C\'est la distance pour un seul tour. Combien de tours fait-on ?'], [rr * n, 'Tu as multiplié $\\pi$ par le rayon. Pour un tour complet, il faut le diamètre.'], [rr * rr * n, 'Le carré du rayon sert pour l\'aire du disque. Une distance se calcule avec le périmètre.']]);
+}
+return fin(T, r, `Un cercle a un périmètre égal à $${N(2 * r)}\\pi$ cm.\n**Quel est son rayon (en cm) ?**`, 'Le périmètre d\'un cercle est le produit de $\\pi$ par le diamètre.', 'Compare le périmètre donné à cette formule : tu lis le diamètre. Que vaut alors le rayon ?', `Le périmètre est $\\pi \\times D = ${N(2 * r)}\\pi$ : le diamètre mesure $${N(2 * r)}$ cm.\nLe rayon est la moitié du diamètre : $${N(2 * r)} \\div 2 = ${N(r)}$ cm.`,
+[[2 * r, 'C\'est le diamètre du cercle. On demande son rayon.'], [4 * r, 'Tu as multiplié par $2$. Le rayon est plus petit que le diamètre.'], [r / 2, 'Tu as divisé par $4$. Le nombre placé devant $\\pi$ est le diamètre.']]);
 } else if (subType === 'volume_cylindre') {
 const r = this.randInt(3, 7);
 const h = this.randInt(8, 15);
@@ -207,43 +237,57 @@ solution: `$$V = \\pi \\times ${r}^2 \\times ${h} = \\pi \\times ${r * r} \\time
 } else if (subType === 'conversion_volume') {
 const isLitreToDm3 = Math.random() < 0.5;
 if (isLitreToDm3) {
-const val = this.randChoice([3, 7, 12, 25, 50, 120]);
+const N = (x) => this._h5_n(x), f = this.randInt(0, 5), val = this.randInt(0, 1) ? this.randInt(2, 60) : this.randInt(11, 95) / 10;
+const [de, u, vers, w, k, quoi] = [
+[val, '\\text{ dm}^3', 'litres', '\\text{ L}', 1, 'Une boîte a un volume de'],
+[val, '\\text{ L}', 'dm³', '\\text{ dm}^3', 1, 'Un bidon contient'],
+[val, '\\text{ dm}^3', 'mL', '\\text{ mL}', 1000, 'Un vase a un volume de'],
+[val * 100, '\\text{ mL}', 'dm³', '\\text{ dm}^3', 0.001, 'Un flacon contient'],
+[val * 100, '\\text{ cm}^3', 'litres', '\\text{ L}', 0.001, 'Une brique a un volume de'],
+[val, '\\text{ L}', 'cm³', '\\text{ cm}^3', 1000, 'Un arrosoir contient']
+][f];
+const a = Math.round(de * 10) / 10, r = Math.round(a * k * 1e4) / 1e4;
 return {
 chapterId: '5G6',
 tier: 3,
 title: "Conversion de volume : dm³ et Litres",
-statement: `Combien de litres ($\\text{L}$) contient un volume de $${val}\\text{ dm}^3$ ?`,
+statement: `${quoi} $${N(a)}${u}$.\n**Combien cela fait-il de ${vers} ?**`,
 type: "exact",
-answer: String(val),
-hint1: "Rappel fondamental : $1\\text{ dm}^3 = 1\\text{ L}$.",
-solution: `Comme $1\\text{ dm}^3 = 1\\text{ L}$, alors $${val}\\text{ dm}^3 = ${val}\\text{ L}$.`
+answer: this._h5_a(r),
+hint1: "Rappel fondamental : $1\\text{ dm}^3 = 1\\text{ L}$, et $1\\text{ cm}^3 = 1\\text{ mL}$.",
+hint2: k === 1 ? 'Ces deux unités mesurent-elles le même volume ?' : `Il faut $1\\,000$ petites unités pour faire la grande. La réponse doit-elle être un nombre plus grand ou plus petit que $${N(a)}$ ?`,
+solution: k === 1 ? `Comme $1\\text{ dm}^3 = 1\\text{ L}$, alors $${N(a)}${u} = ${N(r)}${w}$.` : `$1\\text{ dm}^3 = 1\\text{ L} = 1\\,000\\text{ mL} = 1\\,000\\text{ cm}^3$, donc $${N(a)}${u} = ${N(a)} ${k > 1 ? '\\times' : '\\div'} 1\\,000${w} = ${N(r)}${w}$.`
 };
 } else {
-const m3 = this.randInt(2, 8);
-const ans = m3 * 1000;
+const N = (x) => this._h5_n(x), m3 = this.randInt(0, 1) ? this.randInt(2, 20) : this.randInt(2, 99) / 10, L = Math.round(m3 * 1000), versL = this.randInt(0, 2) > 0;
+const quoi = this.randChoice(m3 < 10 ? ['Un réservoir', 'Une citerne', 'Un bassin'] : ['Une petite piscine', 'Un camion-citerne', 'Une grande cuve']);
 return {
 chapterId: '5G6',
 tier: 3,
 title: "Conversion de volume : m³ en Litres",
-statement: `Un réservoir a une contenance de $${m3}\\text{ m}^3$.\n**Combien de litres ($\\text{L}$) cela représente-t-il ?**`,
+statement: versL ? `${quoi} a une contenance de $${N(m3)}\\text{ m}^3$.\n**Combien de litres ($\\text{L}$) cela représente-t-il ?**` : `${quoi} a une contenance de $${N(L)}$ litres.\n**Combien de mètres cubes ($\\text{m}^3$) cela représente-t-il ?**`,
 type: "exact",
-answer: String(ans),
+answer: this._h5_a(versL ? L : m3),
 hint1: "Rappel : $1\\text{ m}^3 = 1\\,000\\text{ dm}^3 = 1\\,000\\text{ L}$.",
-solution: `$$${m3}\\text{ m}^3 = ${m3} \\times 1\\,000\\text{ L} = ${m3}\\,000\\text{ L}$$`
+hint2: 'Un mètre cube est bien plus grand qu\'un litre. Le nombre cherché est-il plus grand ou plus petit que celui de l\'énoncé ?',
+solution: versL ? `$$${N(m3)}\\text{ m}^3 = ${N(m3)} \\times 1\\,000\\text{ L} = ${N(L)}\\text{ L}$$` : `$$${N(L)}\\text{ L} = ${N(L)} \\div 1\\,000\\text{ m}^3 = ${N(m3)}\\text{ m}^3$$`
 };
 }
 } else {
-const d = this.randInt(4, 14);
-return {
-chapterId: '5G6',
-tier: 3,
-title: "Périmètre exact d'un cercle (Diamètre)",
-statement: `Calculer la valeur exacte du périmètre d'un cercle de diamètre $D = ${d}\\text{ cm}$.\nDonner la réponse sous la forme $k\\pi\\text{ cm}$ (saisir uniquement le nombre $k$).`,
-type: "exact",
-answer: String(d),
-hint1: "Formule avec le diamètre : $\\mathcal{P} = \\pi \\times D = D\\pi$.",
-solution: `$$\\mathcal{P} = \\pi \\times ${d} = ${d}\\pi\\text{ cm}$$`
-};
+const N = (x) => this._h5_n(x), fin = (title, v, statement, hint1, hint2, solution, F) => ({ chapterId: '5G6', tier: t, title, type: 'exact', statement, answer: this._h5_a(v), hint1, hint2, solution, fautes: F.filter(([x], i) => Number.isInteger(Math.round(x * 1e6) / 1e2) && Math.abs(x - v) > 1e-9 && F.findIndex(([y]) => Math.abs(y - x) < 1e-9) === i).map(([x, m]) => ({ a: this._h5_a(x), m })), _v: { k: '5G6.lu', f: 1 } });
+const f = this.randInt(0, 7), d = this.randInt(9, 36) / 2, T = "Périmètre exact d'un cercle (Diamètre)", K = 'Donner la réponse sous la forme $k\\pi$ cm (saisir uniquement le nombre $k$).';
+const LONG = 'Le périmètre d\'un cercle est le produit de $\\pi$ par le diamètre.', AIRE = 'C\'est le nombre qui sert pour l\'aire du disque. Ici, on cherche une longueur.';
+if (f < 2) return fin(T, d, `Calculer la valeur exacte du périmètre d'un cercle de diamètre $D = ${N(d)}\\text{ cm}$.\n${K}`, LONG, 'L\'énoncé donne-t-il le rayon ou le diamètre ? Relis la formule avant de calculer.', `$$\\mathcal{P} = \\pi \\times ${N(d)} = ${N(d)}\\pi\\text{ cm}$$`,
+[[2 * d, 'C\'est ce qu\'on obtient en doublant le diamètre. C\'est le rayon que l\'on double pour obtenir le diamètre.'], [d / 2, 'C\'est le rayon. Le périmètre s\'obtient en multipliant $\\pi$ par le diamètre.'], [d * d / 4, AIRE]]);
+if (f < 4) {
+const [quoi, D, il] = this.randChoice([['Une roue de trottinette', [18, 20, 23], 'Elle'], ['Une roue de vélo', [50, 60, 65, 70], 'Elle'], ['Un rouleau à peinture', [5, 7, 8], 'Il'], ['Une pièce de monnaie', [2, 2.5], 'Elle']]), x = this.randChoice(D), n = this.randInt(3, 8);
+return fin(T, x * n, `${quoi} de $${N(x)}$ cm de diamètre roule sans glisser. ${il} fait exactement $${n}$ tours.\n**Quelle est la distance exacte parcourue ?** ${K}`, 'À chaque tour, la distance parcourue est égale au périmètre du cercle.', `Calcule le périmètre du cercle avec $\\pi$, puis compte les $${n}$ tours.`, `Un tour mesure $\\pi \\times ${N(x)} = ${N(x)}\\pi$ cm.\nPour $${n}$ tours : $${n} \\times ${N(x)}\\pi = ${N(x * n)}\\pi$ cm.`,
+[[x, 'C\'est la distance pour un seul tour. Combien de tours fait-on ?'], [2 * x * n, 'Tu as doublé le diamètre. C\'est le rayon que l\'on double, et l\'énoncé donne le diamètre.'], [x * n / 2, 'Tu as utilisé le rayon. Le périmètre s\'obtient en multipliant $\\pi$ par le diamètre.']]);
+}
+if (f < 6) return fin(T, d, `Un demi-cercle a pour diamètre $${N(2 * d)}$ cm. On mesure seulement la ligne courbe, sans le diamètre.\n**Quelle est la longueur exacte de cette ligne ?** ${K}`, LONG, 'Calcule le périmètre du cercle entier. Quelle partie du cercle garde-t-on ?', `Le cercle entier a un périmètre de $${N(2 * d)}\\pi$ cm.\nLe demi-cercle en est la moitié : $${N(2 * d)}\\pi \\div 2 = ${N(d)}\\pi$ cm.`,
+[[2 * d, 'C\'est le nombre qui convient pour le cercle entier. On demande la moitié du tour.'], [d / 2, 'Tu as divisé deux fois par $2$. L\'énoncé donne le diamètre, et on garde la moitié du cercle.'], [d * d, AIRE], [4 * d, 'Tu as doublé le diamètre. C\'est le rayon que l\'on double.']]);
+return fin(T, d, `Le tour d'un disque mesure exactement $${N(d)}\\pi$ cm. On trace un segment qui passe par le centre et joint deux points du cercle.\n**Quelle est la longueur de ce segment (en cm) ?**`, LONG, 'La longueur cherchée est un diamètre. Compare le périmètre donné à la formule.', `Le périmètre est $\\pi \\times D = ${N(d)}\\pi$ : le diamètre mesure $${N(d)}$ cm.`,
+[[d / 2, 'C\'est le rayon. Le segment va d\'un bord à l\'autre du disque.'], [2 * d, 'Tu as multiplié par $2$. Le nombre placé devant $\\pi$, est-ce le rayon ou le diamètre ?']]);
 }
 } else {
 const L = this.randInt(12, 18);
@@ -396,20 +440,37 @@ _v: { k: '5G6.dF', r, aire }
 }, aire ? OA : OP, this.shuffle([aire ? OP : OA, ...OD]));
 }
 if (fam === 'aire_disque_diam') {
-const C = this.randChoice([['un disque', 'cm', 6, 30], ['une pizza', 'cm', 24, 36], ['un tapis rond', 'dm', 8, 24], ['un bassin circulaire', 'm', 4, 16]]);
+const C = this.randChoice([['un disque', 'cm', 6, 30], ['une pizza', 'cm', 24, 36], ['un tapis rond', 'dm', 8, 24], ['un bassin circulaire', 'm', 6, 16], ['une table ronde', 'dm', 8, 16], ['un couvercle rond', 'cm', 8, 28], ['une nappe ronde', 'dm', 12, 24]]);
 const mode = this.randChoice(['exact_d', 'arr_r', 'arr_d']), u = C[1];
 let d = R(C[2], C[3]);
 if (mode !== 'arr_d' && d % 2) d += 1;
 const r = d / 2, A = Math.PI * r * r, A1 = Math.round(A * 10) / 10, n = r * r;
-if (mode === 'exact_d') return this._h5_q({
-title: 'Aire d\'un disque connaissant son diamètre',
-statement: `Calculer la valeur exacte de l'aire d'${C[0]} de diamètre $${d}$ ${u}.\nDonner la réponse sous la forme $n\\pi$ ${u}² (saisir uniquement le nombre $n$).`,
+if (mode === 'exact_d') {
+const f = this.randChoice([0, 0, 1, 2]), forme = (w) => `\nDonner la réponse sous la forme $n\\pi$ ${w}² (saisir uniquement le nombre $n$).`, titre = 'Aire d\'un disque connaissant son diamètre';
+if (f === 2) {
+const [quoi, w, D] = this.randChoice([['Une fenêtre', 'dm', [12, 16, 20]], ['Un massif de fleurs', 'm', [12, 16, 20]], ['Un tapis', 'dm', [12, 16, 20]], ['Un vitrail', 'dm', [12, 16, 20, 24, 28]], ['Un éventail ouvert', 'cm', [36, 40, 44, 48]]]), e = this.randChoice(D), k = e / 2, m = k * k / 2;
+return this._h5_q({
+title: titre,
+statement: `${quoi} a la forme d'un demi-disque de diamètre $${e}$ ${w}.\n**Calculer la valeur exacte de son aire.**${forme(w)}`,
+answer: String(m),
+hint1: 'Imagine d\'abord le disque entier. Quel est son rayon ?',
+hint2: `**Aire du disque entier** : $\\mathcal{A} = \\pi \\times R^2$. Ici, $R = ${e} \\div 2$. Quelle part du disque veut-on ?`,
+solution: `**Étape 1** : $R = ${e} \\div 2 = ${k}$ ${w}.\n**Étape 2** : l'aire du disque entier est $\\pi \\times ${k}^2 = ${k * k}\\pi$ ${w}².\n**Étape 3** : un demi-disque en est la moitié : $${k * k} \\div 2 = ${m}$.\n**Conclusion** : l'aire est $${m}\\pi$ ${w}², donc $n = ${m}$.`,
+fautes: [[k * k, 'C\'est l\'aire du disque entier. Relis la forme décrite par l\'énoncé.'], [e * e / 2, 'Tu as utilisé le diamètre à la place du rayon. Dans l\'aire d\'un disque, c\'est le rayon qui est au carré.'], [e * e, 'Tu as utilisé le diamètre à la place du rayon, et l\'aire d\'un disque entier. Relis l\'énoncé.'], [k, 'C\'est ce qu\'on obtient avec le rayon, sans calculer son carré.'], [e, 'C\'est la donnée de l\'énoncé, le diamètre. Commence par calculer le rayon.']].map(([x, m]) => ({ a: String(x), m })),
+_v: { k: '5G6.dD' }
+});
+}
+const faux = this.randChoice([d * d, d, d * d / 2]);
+return this._h5_q({
+title: titre,
+statement: f ? `Pour l'aire d'${C[0]} de diamètre $${d}$ ${u}, ${this.randChoice(['Nino', 'Salomé', 'Adam', 'Lina'])} trouve $${N(faux)}\\pi$ ${u}². Ce résultat est faux.\n**Quelle est la valeur exacte de cette aire ?**${forme(u)}` : `Calculer la valeur exacte de l'aire d'${C[0]} de diamètre $${d}$ ${u}.${forme(u)}`,
 answer: String(n),
 hint1: 'Le diamètre est le double du rayon : commence par calculer le rayon.',
 hint2: `**Aire du disque** : $\\mathcal{A} = \\pi \\times R^2$. Ici, $R = ${d} \\div 2$.`,
-solution: `**Étape 1** : $R = ${d} \\div 2 = ${r}$ ${u}.\n**Étape 2** : $\\mathcal{A} = \\pi \\times ${r}^2 = ${n}\\pi$ ${u}².\n**Conclusion** : $n = ${n}$.`,
-_v: { k: '5G6.dD', mode, d }
+solution: `**Étape 1** : $R = ${d} \\div 2 = ${r}$ ${u}.\n**Étape 2** : $\\mathcal{A} = \\pi \\times ${r}^2 = ${n}\\pi$ ${u}².\n**Conclusion** : $n = ${n}$.${f ? `\nLe résultat faux vient ${faux === d ? `du double du rayon, $2 \\times ${r}$, calculé à la place de son carré` : faux === d * d ? `du diamètre, utilisé à la place du rayon : $${d}^2 = ${N(faux)}$` : `du carré du diamètre, partagé en deux : $${d}^2 \\div 2 = ${N(faux)}$. Il faut partager le diamètre en deux avant de calculer le carré`}.` : ''}`,
+_v: { k: '5G6.dD' }
 });
+}
 return this._h5_q({
 title: 'Aire d\'un disque (valeur approchée)',
 statement: mode === 'arr_r'
@@ -439,16 +500,17 @@ _v: { k: '5G6.cou', r1, r2 }
 });
 }
 if (fam === 'rayon_depuis_aire') {
-const r = this.randChoice([3, 5, 6, 7, 8, 9, 10, 11, 12]), n = r * r, rayon = this.randChoice([true, true, false]), ans = rayon ? r : 2 * r;
-return this._h5_q({
-title: rayon ? 'Retrouver le rayon d\'un disque' : 'Retrouver le diamètre d\'un disque',
-statement: `Un disque a pour aire $${n}\\pi$ cm².\n**Quel est ${rayon ? 'son rayon' : 'son diamètre'} (en cm) ?**`,
-answer: String(ans),
-hint1: 'Compare avec la formule $\\mathcal{A} = \\pi \\times R^2$ : le nombre qui multiplie $\\pi$ est le carré du rayon.',
-hint2: `Cherche le nombre positif dont le carré est $${n}$.${rayon ? '' : ' Pense ensuite au lien entre le rayon et le diamètre.'}`,
-solution: `$\\pi \\times R^2 = ${n}\\pi$, donc $R^2 = ${n}$. Comme $${r}^2 = ${n}$, on a $R = ${r}$ cm.${rayon ? '' : `\nLe diamètre vaut $2 \\times ${r} = ${ans}$ cm.`}\n**Conclusion** : ${rayon ? 'le rayon' : 'le diamètre'} mesure $${ans}$ cm.`,
-_v: { k: '5G6.dR', n, rayon }
-});
+const fin = (title, v, statement, hint1, hint2, solution, F) => ({ chapterId: '5G6', tier: t, title, type: 'exact', statement, answer: this._h5_a(v), hint1, hint2, solution, fautes: F.filter(([x], i) => Number.isInteger(Math.round(x * 1e6) / 1e2) && Math.abs(x - v) > 1e-9 && F.findIndex(([y]) => Math.abs(y - x) < 1e-9) === i).map(([x, m]) => ({ a: this._h5_a(x), m })), _v: { k: '5G6.lu', f: 1 } });
+const f = R(0, 6), part = f < 4 ? 1 : f === 4 ? 2 : f === 5 ? 4 : 0, r = part === 1 ? this.randChoice([1.5, 2.5, 3, 5, 6, 7, 8, 9, 10, 11, 12, 20]) : part ? 2 * R(3, 10, [4]) : R(5, 24) / 2;
+const rayon = R(0, 2) > 0, v = rayon ? r : 2 * r, n = part ? r * r / part : 2 * r, u = this.randChoice(['cm', 'm']), nom = ['', 'Un disque', 'Un demi-disque', '', 'Un quart de disque'][part], quoi = rayon ? 'le rayon' : 'le diamètre', carre = N(r * r);
+if (!part) return fin(`Retrouver ${quoi} d'un disque`, v, `Le périmètre d'un disque mesure exactement $${N(n)}\\pi$ ${u}.\n**Quel est ${rayon ? 'son rayon' : 'son diamètre'} (en ${u}) ?**`, 'L\'énoncé donne un périmètre, pas une aire. Quelle formule relie le périmètre et le diamètre ?', `Le périmètre est le produit de $\\pi$ par le diamètre.${rayon ? ' Pense ensuite au lien entre le diamètre et le rayon.' : ' Compare avec le périmètre donné.'}`,
+`Le périmètre est $\\pi \\times D = ${N(n)}\\pi$, donc $D = ${N(n)}$ ${u}.${rayon ? `\nLe rayon est la moitié du diamètre : $${N(n)} \\div 2 = ${N(r)}$ ${u}.` : ''}`,
+[[rayon ? n : r, rayon ? 'C\'est le diamètre du disque. On demande son rayon.' : 'C\'est le rayon du disque. On demande son diamètre.'], [4 * r, 'Tu as doublé le nombre placé devant $\\pi$. Ce nombre est-il le rayon ou le diamètre ?'], [r / 2, 'Tu as divisé par $4$. Le nombre placé devant $\\pi$ est le diamètre.']]);
+return fin(`Retrouver ${quoi} d'un disque`, v, part === 1 ? `Un disque a pour aire $${N(n)}\\pi$ ${u}².\n**Quel est ${rayon ? 'son rayon' : 'son diamètre'} (en ${u}) ?**` : `${nom} a pour aire $${N(n)}\\pi$ ${u}².\n**Quel est ${quoi} du disque entier (en ${u}) ?**`,
+part === 1 ? 'Dans l\'aire d\'un disque, le nombre qui multiplie $\\pi$ est le carré du rayon.' : 'Calcule d\'abord l\'aire du disque entier. Le nombre qui multiplie $\\pi$ est alors le carré du rayon.',
+`${part === 1 ? `Cherche le nombre positif dont le carré est $${N(n)}$.` : `Le disque entier est formé de ${part === 2 ? 'deux' : 'quatre'} parts comme celle-ci. Cherche ensuite un nombre d'après son carré.`}${rayon ? '' : ' Pense enfin au lien entre le rayon et le diamètre.'}`,
+`${part === 1 ? '' : `Le disque entier a pour aire $${part} \\times ${N(n)}\\pi = ${carre}\\pi$ ${u}².\n`}Le carré du rayon est $${carre}$. Comme $${N(r)} \\times ${N(r)} = ${carre}$, le rayon mesure $${N(r)}$ ${u}.${rayon ? '' : `\nLe diamètre mesure $2 \\times ${N(r)} = ${N(v)}$ ${u}.`}`,
+[[rayon ? 2 * r : r, rayon ? 'C\'est le diamètre du disque. L\'énoncé demande son rayon.' : 'C\'est le rayon du disque. L\'énoncé demande son diamètre.'], [part > 1 ? r * r : NaN, 'C\'est le carré du rayon. Quel nombre a ce carré ?'], [n, part === 1 ? 'C\'est le carré du rayon. Quel nombre a ce carré ?' : 'Tu as recopié le nombre placé devant $\\pi$. Il correspond à une partie du disque.'], [part === 4 && rayon ? r / 2 : NaN, 'Tu as cherché un nombre d\'après l\'aire du quart de disque. Le carré du rayon se lit sur l\'aire du disque entier.'], [r * r / 2, 'Tu as divisé un carré par $2$. On cherche un nombre qui, multiplié par lui-même, donne ce carré.'], [n / 2, 'Tu as divisé par $2$. On cherche un nombre qui, multiplié par lui-même, donne le carré du rayon.']]);
 }
 if (fam === 'persp_reconnaitre') {
 const s = this.randChoice([1, -1]), sol = this.randChoice(['pave', 'cube', 'prisme', 'cylD', 'cylC']);
@@ -502,17 +564,29 @@ const F = [
 ['Sur le dessin d\'un cylindre de révolution debout, quelle partie est en pointillés ?', 'La moitié arrière de la base du bas', ['La moitié avant de la base du bas', 'Toute la base du haut', 'Les deux segments verticaux'], 'On regarde le cylindre d\'un peu au-dessus : cherche ce qui est masqué par le cylindre lui-même.', 'on voit toute la base du haut et la moitié avant de la base du bas ; le reste est caché'],
 ['Un cylindre de révolution est couché, une base face à nous. Cette base est représentée par :', 'Un disque en vraie grandeur', ['Un ovale', 'Un carré', 'Un segment'], 'Cette base est une face avant : elle n\'est pas déformée.', 'une base face à nous est une face avant, donc en vraie grandeur'],
 ['Un prisme droit à base triangulaire est dessiné avec une base à l\'avant. Cette base est représentée par :', 'Un triangle en vraie grandeur', ['Un rectangle', 'Un triangle réduit de moitié', 'Un parallélogramme'], 'Une base placée à l\'avant est une face avant.', 'la base à l\'avant est une face avant, donc en vraie grandeur'],
-['Sur le dessin d\'un cube, sur quelles faces les angles droits restent-ils droits ?', 'Sur la face avant et sur la face arrière', ['Sur toutes les faces', 'Sur aucune face', 'Sur la face du dessus seulement'], 'Seules les faces parallèles à la feuille gardent leurs angles.', 'seules les faces parallèles à la feuille sont dessinées en vraie grandeur']
+['Sur le dessin d\'un cube, sur quelles faces les angles droits restent-ils droits ?', 'Sur la face avant et sur la face arrière', ['Sur toutes les faces', 'Sur aucune face', 'Sur la face du dessus seulement'], 'Seules les faces parallèles à la feuille gardent leurs angles.', 'seules les faces parallèles à la feuille sont dessinées en vraie grandeur'],
+['Une arête est dessinée en pointillés. Que peut-on en déduire ?', 'Elle est cachée par le solide', ['Elle est plus courte que les autres', 'Elle est sur la face avant', 'Elle n\'existe pas sur le solide'], 'Pense à ce que l\'on verrait si le solide était en bois, et non en verre.', 'les pointillés indiquent une arête que l\'on ne voit pas', 'Les pointillés ne parlent ni de la longueur ni de la direction d\'une arête. Que verrait-on sur un solide en bois ?'],
+['Quelles arêtes d\'un pavé droit sont dessinées par des fuyantes ?', 'Les arêtes perpendiculaires à la face avant', ['Les arêtes de la face avant', 'Les arêtes de la face arrière', 'Toutes les arêtes verticales'], 'Les fuyantes relient la face avant à une autre face. Laquelle ?', 'les fuyantes représentent les arêtes qui partent de la face avant vers l\'arrière', 'Les fuyantes sont les traits obliques du dessin. Quelles arêtes du pavé représentent-ils ?'],
+['On dessine un cube d\'arête $4$ cm. Combien mesure un côté de la face avant sur le dessin ?', '$4$ cm', ['$2$ cm', '$8$ cm', '$3$ cm'], 'La face avant est-elle déformée ?', 'la face avant est en vraie grandeur : ses côtés mesurent $4$ cm', 'La réduction porte sur les fuyantes seulement. La face avant est-elle réduite ?'],
+['On dessine un cube de façon à voir trois de ses faces. Combien d\'arêtes sont en trait plein ?', '$9$', ['$3$', '$6$', '$12$'], 'Un cube a douze arêtes. Retire celles que l\'on ne voit pas.', 'trois arêtes sur douze sont cachées, et $12 - 3 = 9$', 'Compte les arêtes d\'un cube, puis cherche celles qui partent du sommet caché.'],
+['Combien de fuyantes trace-t-on, visibles ou cachées, pour dessiner un pavé droit ?', '$4$', ['$2$', '$3$', '$12$'], 'Une fuyante part de chaque sommet de la face avant.', 'une fuyante part de chacun des quatre sommets de la face avant', 'Compte aussi les fuyantes cachées, mais pas les arêtes de la face avant ni de la face arrière.'],
+['On dessine un prisme droit avec une base triangulaire à l\'avant. Combien de fuyantes trace-t-on, visibles ou cachées ?', '$3$', ['$2$', '$6$', '$9$'], 'Une fuyante part de chaque sommet de la base placée à l\'avant.', 'une fuyante part de chacun des trois sommets du triangle', 'Les fuyantes relient les sommets d\'une base à ceux de l\'autre base. Combien une base a-t-elle de sommets ?'],
+['Comment dessine-t-on la face arrière d\'un cube ?', 'Par un carré de même taille que la face avant', ['Par un carré plus petit que la face avant', 'Par un parallélogramme incliné', 'Par un rectangle réduit de moitié'], 'La face arrière est parallèle à la feuille, comme la face avant.', 'la face arrière est parallèle à la face avant, et elle a les mêmes dimensions sur le dessin', 'Un objet éloigné paraît plus petit à l\'œil, mais ce n\'est pas la règle ici. Que relient les fuyantes, toutes de même longueur ?'],
+['Deux arêtes perpendiculaires d\'un solide sont-elles toujours perpendiculaires sur le dessin ?', 'Non, un angle droit peut être déformé', ['Oui, tous les angles sont conservés', 'Non, elles sont toujours parallèles', 'Oui, sauf pour les arêtes cachées'], 'Regarde la face du dessus sur le dessin d\'un cube.', 'les angles sont conservés seulement sur les faces parallèles à la feuille', 'Regarde une fuyante et un côté de la face avant sur le dessin d\'un cube : quel angle vois-tu ?'],
+['Une arête est dessinée par une fuyante. Où place-t-on le milieu de cette arête ?', 'Au milieu du segment dessiné', ['Plus près de l\'avant', 'Plus près de l\'arrière', 'En dehors du segment dessiné'], 'Toute la fuyante est réduite avec le même coefficient, ses deux moitiés aussi.', 'les deux moitiés de l\'arête sont réduites de la même façon : le milieu reste au milieu', 'Les deux moitiés de l\'arête ont la même longueur. Sont-elles réduites de la même façon ?'],
+['On refait un dessin en choisissant un autre coefficient de réduction. Qu\'est-ce qui change ?', 'La longueur des fuyantes', ['La taille de la face avant', 'Le nombre d\'arêtes cachées', 'Les angles de la face avant'], 'Quelles arêtes multiplie-t-on par ce coefficient ?', 'le coefficient de réduction ne s\'applique qu\'aux fuyantes', 'La face avant ne dépend pas du coefficient, et le solide reste le même.'],
+['Quelles arêtes d\'un cube gardent leur vraie longueur sur le dessin ?', 'Celles de la face avant et de la face arrière', ['Toutes les arêtes', 'Seulement les arêtes visibles', 'Celles qui relient l\'avant à l\'arrière'], 'Seules les fuyantes sont réduites.', 'les faces avant et arrière sont en vraie grandeur, et les fuyantes sont réduites', 'Une seule sorte d\'arêtes est réduite. Lesquelles ?'],
+['Comment dessine-t-on une fuyante que l\'on voit ?', 'En trait plein, inclinée', ['En pointillés, inclinée', 'En trait plein, horizontale', 'En trait plein, verticale'], 'Pense à deux choses : est-elle visible ? quelle est sa direction ?', 'une arête visible est en trait plein, et une fuyante est inclinée', 'Il y a deux choses à vérifier : le type de trait et la direction.']
 ];
 const i = R(0, F.length - 1), x = F[i];
-return this._h5_mcq({
+return Object.assign(this._h5_mcq({
 title: 'Règles de la perspective cavalière',
 statement: `En perspective cavalière :\n**${x[0]}**`,
 hint1: 'Rappelle-toi les règles du dessin : face avant, fuyantes, arêtes cachées.',
 hint2: x[3],
 solution: `${/^la perspective/.test(x[4]) ? `L${x[4].slice(1)}` : `En perspective cavalière, ${x[4]}`}.\n**Réponse** : ${x[1]}.`,
 _v: { k: '5G6.pQ', i }
-}, x[1], x[2]);
+}, x[1], x[2]), x[5] ? { fautes: x[2].map((a) => ({ a, m: x[5] })), _v: { k: '5G6.regle', i, f: 1 } } : {});
 }
 if (fam === 'persp_fuyante') {
 const k = this.randChoice([0.5, 0.5, 0.6, 0.4, 0.75, 0.8]);
@@ -678,17 +752,20 @@ _v: { k: '5G6.pV', sol, X, c: k, r }
 });
 }
 if (fam === 'elements_prisme') {
-const n = R(3, 8), what = this.randChoice(['faces', 'arêtes', 'sommets']);
-const POLY = { 3: 'un triangle', 4: 'un quadrilatère', 5: 'un pentagone', 6: 'un hexagone', 7: 'un heptagone', 8: 'un octogone' };
-const val = what === 'faces' ? n + 2 : what === 'arêtes' ? 3 * n : 2 * n;
+const what = this.randChoice(['faces', 'arêtes', 'sommets']), forme = R(0, 6), objet = this.randChoice([['Un crayon neuf a la forme d\'un prisme droit à base hexagonale (6 côtés).', 6], ['Un kiosque a la forme d\'un prisme droit à base octogonale (8 côtés).', 8], ['Un présentoir a la forme d\'un prisme droit à base triangulaire (3 côtés).', 3], ['Une tour a la forme d\'un prisme droit à base pentagonale (5 côtés).', 5]]);
+const cas = forme < 4 ? 0 : forme === 4 ? 1 : 2, n = cas === 1 ? objet[1] : R(3, 10);
+const POLY = { 3: 'triangle', 4: 'quadrilatère', 5: 'pentagone', 6: 'hexagone', 7: 'heptagone', 8: 'octogone', 9: 'ennéagone', 10: 'décagone' };
+const nb = { faces: n + 2, 'arêtes': 3 * n, sommets: 2 * n }, val = nb[what], mot = (w) => (w === 'arêtes' ? "d'arêtes" : `de ${w}`), autre = this.randChoice(Object.keys(nb).filter((w) => w !== what));
+const retour = { faces: `Un prisme droit a deux bases. Il a donc $${n + 2} - 2 = ${n}$ faces latérales : la base a $${n}$ côtés.`, 'arêtes': `Les arêtes forment trois groupes égaux : $${3 * n} \\div 3 = ${n}$. La base a donc $${n}$ côtés.`, sommets: `Chaque base a la moitié des sommets : $${2 * n} \\div 2 = ${n}$. La base a donc $${n}$ côtés.` };
 return this._h5_q({
-title: `Prisme droit : nombre ${what === 'arêtes' ? "d'arêtes" : `de ${what}`}`,
-statement: `Un prisme droit a pour base ${POLY[n]} (${n} côtés).\n**Combien a-t-il ${what === 'arêtes' ? "d'arêtes" : `de ${what}`} au total ?**`,
+title: `Prisme droit : nombre ${mot(what)}`,
+statement: (cas === 0 ? `Un prisme droit a pour base un ${POLY[n]} (${n} côtés).` : cas === 1 ? objet[0] : `Un prisme droit a $${nb[autre]}$ ${autre}.`) + `\n**Combien ${cas === 1 ? 'cet objet' : 'ce prisme'} a-t-il ${mot(what)} au total ?**`,
 answer: String(val),
-hint1: what === 'faces' ? 'Compte les faces latérales (une par côté de la base), puis ajoute les deux bases.' : what === 'arêtes' ? 'Compte les arêtes de la base du dessus, de la base du dessous, puis les arêtes latérales qui les relient.' : 'Chaque base a autant de sommets que de côtés ; il y a deux bases.',
-hint2: "**Prisme droit** : deux bases superposables et parallèles (des polygones) reliées par des faces latérales rectangulaires, une par côté de la base.",
-solution: what === 'faces' ? `$${n}$ faces latérales $+ 2$ bases $= ${val}$ faces.` : what === 'arêtes' ? `$${n}$ arêtes sur chaque base ($2 \\times ${n} = ${2 * n}$) $+ ${n}$ arêtes latérales $= ${val}$ arêtes.` : `$2$ bases de $${n}$ sommets : $2 \\times ${n} = ${val}$ sommets.`,
-_v: { k: '5G6.elt', n, what }
+hint1: cas === 2 ? 'Cherche d\'abord combien la base a de côtés.' : what === 'faces' ? 'Compte les faces latérales (une par côté de la base), puis ajoute les deux bases.' : what === 'arêtes' ? 'Compte les arêtes de la base du dessus, de la base du dessous, puis les arêtes latérales qui les relient.' : 'Chaque base a autant de sommets que de côtés ; il y a deux bases.',
+hint2: cas === 2 ? { faces: `Parmi les $${nb.faces}$ faces, il y a les deux bases. Chaque autre face correspond à un côté de la base.`, 'arêtes': `Partage les $${nb['arêtes']}$ arêtes en trois groupes égaux : une base, l'autre base, les arêtes latérales.`, sommets: `Partage les $${nb.sommets}$ sommets entre les deux bases. Une base a autant de côtés que de sommets.` }[autre] : "**Prisme droit** : deux bases superposables et parallèles (des polygones) reliées par des faces latérales rectangulaires, une par côté de la base.",
+solution: (cas === 2 ? `${retour[autre]}\n` : '') + (what === 'faces' ? `$${n}$ faces latérales et $2$ bases : $${n} + 2 = ${val}$ faces.` : what === 'arêtes' ? `$${n}$ arêtes sur chaque base et $${n}$ arêtes latérales : $3 \\times ${n} = ${val}$ arêtes.` : `$2$ bases de $${n}$ sommets : $2 \\times ${n} = ${val}$ sommets.`),
+fautes: (cas === 2 ? [[nb[autre], `C'est le nombre ${mot(autre)}, donné dans l'énoncé. On demande le nombre ${mot(what)}.`], [n, `C'est le nombre de côtés de la base. Il reste à trouver le nombre ${mot(what)} de tout le solide.`], ...Object.keys(nb).filter((w) => w !== what && w !== autre).map((w) => [nb[w], what === 'arêtes' && w === 'sommets' ? 'As-tu compté les arêtes des deux bases, et aussi celles qui les relient ?' : `C'est le nombre ${mot(w)}. On demande le nombre ${mot(what)}.`])] : []).filter(([x]) => x !== val).map(([x, m]) => ({ a: String(x), m })),
+_v: { k: '5G6.compte' }
 });
 }
 if (fam === 'conv_simple') {
@@ -717,7 +794,23 @@ S.push(
 [`Un prisme droit à base ${PB[0]}`, `deux bases qui sont des ${PB[2]} superposables et parallèles, et ${PB[1]} faces latérales rectangulaires`],
 ['Un cylindre de révolution', 'la forme d\'une boîte de conserve : deux disques de même rayon reliés par une surface courbe'],
 ['Un cône de révolution', 'la forme d\'un cornet de glace fermé par un disque : une seule base en forme de disque et un sommet'],
-['Une pyramide', `une base qui est un ${this.randChoice(['carré', 'triangle', 'pentagone', 'hexagone'])} et des faces latérales triangulaires qui se rejoignent en un même point`]
+['Une pyramide', `une base qui est un ${this.randChoice(['carré', 'triangle', 'pentagone', 'hexagone'])} et des faces latérales triangulaires qui se rejoignent en un même point`],
+['Un prisme droit à base triangulaire', 'cinq faces, six sommets et neuf arêtes'],
+['Un prisme droit à base triangulaire', 'un patron formé de trois rectangles et de deux triangles superposables'],
+['Un prisme droit à base triangulaire', 'la forme d\'un toit de maison à deux pentes, avec ses deux pignons et son plancher'],
+['Un prisme droit à base hexagonale', 'huit faces, douze sommets et dix-huit arêtes'],
+['Un pavé droit', 'huit sommets, douze arêtes et six faces qui sont toutes des rectangles'],
+['Un pavé droit', 'la forme d\'une brique ou d\'une boîte à chaussures'],
+['Un cube', 'un patron formé de six carrés superposables'],
+['Un cube', 'douze arêtes, toutes de la même longueur, et des angles droits à chaque sommet'],
+['Un cylindre de révolution', 'un patron formé d\'un rectangle et de deux disques superposables'],
+['Un cylindre de révolution', 'la forme obtenue en faisant tourner un rectangle autour d\'un de ses côtés'],
+['Un cône de révolution', 'la forme obtenue en faisant tourner un triangle rectangle autour d\'un côté de l\'angle droit'],
+['Une pyramide', 'un patron formé d\'un carré et de quatre triangles'],
+['Une pyramide', 'cinq faces, cinq sommets et huit arêtes'],
+['Une pyramide', 'quatre faces, qui sont toutes des triangles'],
+['Une boule', 'une surface entièrement courbe, sans arête, sans sommet et sans face plane'],
+['Une boule', 'une surface dont tous les points sont à la même distance du centre']
 );
 const k = R(0, S.length - 1), ans = S[k][0];
 const pool = ans.indexOf('prisme') >= 0 ? ['Un pavé droit', 'Une pyramide', 'Un cylindre de révolution', `Un prisme droit à base ${PB[1] === 3 ? 'hexagonale' : 'triangulaire'}`]
@@ -728,7 +821,7 @@ const pool = ans.indexOf('prisme') >= 0 ? ['Un pavé droit', 'Une pyramide', 'Un
 const dis = this.shuffle(pool.filter(x => x !== ans)).slice(0, 3);
 return this._h5_mcq({
 title: 'Reconnaître un solide',
-statement: `Un solide possède ${S[k][1]}.\n**De quel solide s'agit-il ?**`,
+statement: `Un solide a ${S[k][1]}.\n**De quel solide s'agit-il ?**`,
 hint1: 'Regarde la forme des bases (polygone ou disque) et le nombre de bases (une ou deux).',
 hint2: "Un **prisme droit** a deux bases polygonales superposables et des faces latérales rectangulaires ; un **cylindre de révolution** a deux bases qui sont des disques ; une **pyramide** ou un **cône** n'a qu'une base et un sommet.",
 solution: `Description : ${S[k][1]}.\n**Conclusion** : c'est ${ans.charAt(0).toLowerCase() + ans.slice(1)}.`,
@@ -797,16 +890,19 @@ _v: { k: '5G6.cap', L, l, h }
 });
 }
 if (fam === 'patron_cylindre') {
-const r = R(3, 12), P = 2 * Math.PI * r;
-return this._h5_q({
-title: 'Patron d\'un cylindre',
-statement: `Dans le patron d'un cylindre de révolution de rayon $${r}$ cm, la surface latérale est un rectangle.\n**Quelle est la longueur de ce rectangle, arrondie au dixième de cm ?**`,
-answer: this._h5_a(Math.round(P * 10) / 10),
-hint1: 'En s\'enroulant, la longueur du rectangle fait exactement le tour d\'un disque de base.',
-hint2: "**Patron d'un cylindre** : deux disques et un rectangle dont la longueur est le **périmètre du disque de base**, $2 \\times \\pi \\times r$, et la largeur la hauteur du cylindre.",
-solution: `**Étape 1** : longueur $= 2 \\times \\pi \\times ${r} = ${2 * r}\\pi$ cm.\n**Étape 2** : $${2 * r}\\pi \\approx ${N(Math.round(P * 100) / 100)}$.\n**Conclusion** : environ $${N(Math.round(P * 10) / 10)}$ cm.`,
-_v: { k: '5G6.patc', r }
-});
+const fin = (title, v, statement, hint1, hint2, solution, F) => ({ chapterId: '5G6', tier: t, title, type: 'exact', statement, answer: this._h5_a(v), hint1, hint2, solution, fautes: F.filter(([x], i) => Number.isInteger(Math.round(x * 1e6) / 1e2) && Math.abs(x - v) > 1e-9 && F.findIndex(([y]) => Math.abs(y - x) < 1e-9) === i).map(([x, m]) => ({ a: this._h5_a(x), m })), _v: { k: '5G6.lu', f: 1 } });
+const f = R(0, 3), arr = (x) => Math.round(x * 10) / 10;
+let x, L; do { x = f === 0 ? R(5, 24) / 2 : R(10, 30) / 2; L = Math.PI * x * (f === 0 ? 2 : 1); } while (Number.isInteger(arr(L)) || Math.abs(L * 10 % 1 - 0.5) < 0.05 || arr(3.14 * L / Math.PI) !== arr(L));
+const v = arr(L) + (f === 3 ? 1 : 0), D = f ? x : 2 * x;
+return fin('Patron d\'un cylindre', v, [
+`Dans le patron d'un cylindre de révolution de rayon $${N(x)}$ cm, la surface latérale est un rectangle. Un de ses côtés fait le tour du disque de base.\n**Quelle est la longueur de ce côté, arrondie au dixième de cm ?**`,
+`Dans le patron d'un cylindre de révolution de diamètre $${N(x)}$ cm, la surface latérale est un rectangle. Un de ses côtés fait le tour du disque de base.\n**Quelle est la longueur de ce côté, arrondie au dixième de cm ?**`,
+`Une boîte de conserve est un cylindre de diamètre $${N(x)}$ cm. Son étiquette, un rectangle, en fait exactement le tour.\n**Quelle est la longueur de cette étiquette, arrondie au dixième de cm ?**`,
+`Un bocal est un cylindre de diamètre $${N(x)}$ cm. On l'entoure d'une bande de papier. Pour la coller, il faut que ses deux bouts se recouvrent sur $1$ cm.\n**Quelle longueur de bande faut-il, arrondie au dixième de cm ?**`][f],
+'Imagine le rectangle qui s\'enroule autour d\'un disque de base. Quelle longueur du disque retrouve-t-on ?', `La longueur cherchée est liée au périmètre du disque de base. L'énoncé donne-t-il le rayon ou le diamètre ?${f === 3 ? ' Pense aussi au centimètre de papier en plus.' : ''}`,
+`**Étape 1** : le rectangle fait le tour d'un disque de diamètre $${N(D)}$ cm. Ce tour mesure $\\pi \\times ${N(D)}$ cm.\n**Étape 2** : $\\pi \\times ${N(D)} \\approx ${N(arr(L))}$.\n${f === 3 ? `**Étape 3** : on ajoute $1$ cm pour le collage : $${N(arr(L))} + 1 = ${N(v)}$.\n` : ''}**Conclusion** : environ $${N(v)}$ cm.`,
+[...(f === 0 ? [[arr(L / 2), 'C\'est la moitié du tour. L\'énoncé donne le rayon : le périmètre du cercle utilise le diamètre.'], [2 * x, 'C\'est le diamètre. Le rectangle fait tout le tour du disque.'], [arr(Math.PI * x * x), 'C\'est l\'aire du disque. On cherche une longueur : celle du tour.']]
+: [[f === 3 ? arr(L) : NaN, 'C\'est exactement le tour du bocal. Les deux bouts de la bande doivent aussi se recouvrir.'], [arr(2 * L), 'Tu as doublé le diamètre. C\'est le rayon que l\'on double, et l\'énoncé donne le diamètre.'], [f === 3 ? arr(2 * L) + 1 : NaN, 'Tu as doublé le diamètre. C\'est le rayon que l\'on double, et l\'énoncé donne le diamètre.'], [f === 3 ? arr(L) + 2 : NaN, 'Un recouvrement de $1$ cm demande $1$ cm de papier en plus, pas deux.'], [arr(Math.PI * x * x / 4), 'C\'est l\'aire du disque. On cherche une longueur : celle du tour.'], [arr(L / 2), 'C\'est la moitié du tour. L\'énoncé donne le diamètre, et non le rayon.']])]);
 }
 if (fam === 'remplissage') {
 const L = R(4, 10) * 10, l = R(3, 6) * 10, h = R(3, 6) * 10, V = L * l * h / 1000, deb = this.randChoice([2, 4, 5, 6, 8, 10]);
@@ -959,6 +1055,7 @@ const MILLE = 'Entre m³, dm³ et cm³, on passe d\'une unité à la suivante en
 const MOITIE = 'La base est un triangle : son aire est la moitié de celle d\'un rectangle. As-tu divisé par $2$ ?';
 window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
 fautes_5G6(q, o) {
+if (q.fautes && q._v && q._v.f) return [];
 const texte = q.statement.replace(/<svg[\s\S]*?<\/svg>/g, ' ').replace(/<[^>]*>/g, ' '), [a, b, c, d] = o.nombres(texte), pi = Math.PI, au = (x, n = 0) => o.decimal(Math.round(x * 10 ** n) / 10 ** n), bon = Number(String(q.answer).replace(',', '.'));
 switch (q.title) {
 case 'Reconnaître un solide en perspective cavalière': case 'Reconnaître un solide': return SOLIDES;
@@ -974,16 +1071,19 @@ return [{ a: o.decimal(a * sens, 6), m: 'Tu as converti dans l\'autre sens. Avec
 }
 case 'Volume d\'un pavé droit':
 return [{ a: 2 * (a * b + b * c + a * c), m: 'C\'est l\'aire totale des six faces. Le volume compte les cubes à l\'intérieur.' }, { a: [a + b + c, a * b, b * c, a * c], m: 'Tu as additionné les dimensions, ou multiplié deux d\'entre elles seulement. Pour un volume, les trois se multiplient.' }];
-case 'Aire d\'un disque (valeur exacte)': case 'Aire exacte d\'un disque':
+case 'Aire exacte d\'un disque': if (q.fautes) return [];
+case 'Aire d\'un disque (valeur exacte)':
 return [{ a: 2 * a, m: 'Tu as calculé le double du rayon. ' + DOUBLE }, { a: a, m: 'C\'est le rayon. Dans la formule de l\'aire, il est au carré.' }, { a: 4 * a * a, m: 'Tu as doublé le rayon avant de calculer le carré. L\'énoncé donne déjà le rayon.' }, { a: [au(pi * a * a, 1), au(pi * a * a, 2), au(pi * a * a), au(3.14 * a * a, 2)], m: 'C\'est une valeur approchée de l\'aire. On demande seulement le nombre qui multiplie $\\pi$.' }];
 case 'Aire d\'un disque connaissant son diamètre':
+if (q.fautes) return [];
 return [{ a: a * a, m: DIAM }, { a: a / 2, m: 'C\'est le rayon : l\'étape est juste. Il reste à calculer son carré.' }, { a: a, m: 'C\'est ce qu\'on obtient avec le double du rayon. ' + DOUBLE }, { a: a * a / 2, m: 'Partage d\'abord le diamètre en deux, puis calcule le carré : l\'ordre change le résultat.' }];
 case 'Aire d\'un disque (valeur approchée)': {
 const r = /diamètre/.test(texte) ? a / 2 : a, A = pi * r * r;
 return [{ a: au(4 * A, 1), m: r === a ? 'Tu as doublé le rayon. L\'énoncé donne déjà le rayon.' : DIAM }, { a: au(2 * pi * r, 1), m: 'C\'est le périmètre du cercle. ' + DOUBLE }, { a: r * r, m: 'C\'est le carré du rayon. Il reste à le multiplier par $\\pi$.' }, { a: [au(3.14 * r * r, 1), au(3.14 * r * r, 2), au(3 * r * r, 1), au(3.1 * r * r, 1)], m: 'La méthode est bonne, mais ta valeur de $\\pi$ est trop peu précise. Utilise la touche $\\pi$ de la calculatrice.' }];
 }
 case 'Faces latérales d\'un prisme droit': case 'Prisme droit : nombre de faces': case 'Prisme droit : nombre de sommets': case 'Prisme droit : nombre d\'arêtes': {
-const n = COTES[Object.keys(COTES).find((k) => texte.includes(k))], quoi = /latérales/.test(q.title) ? 0 : /faces/.test(q.title) ? 1 : /sommets/.test(q.title) ? 2 : 3;
+if (q.fautes && q.fautes.length) return [];
+const n = Number((texte.match(/\((\d+) côtés\)/) || [])[1]) || COTES[Object.keys(COTES).find((k) => texte.includes(k))], quoi = /latérales/.test(q.title) ? 0 : /faces/.test(q.title) ? 1 : /sommets/.test(q.title) ? 2 : 3;
 return [
 [{ a: n + 2, m: 'Tu as compté les deux bases avec les autres faces. On demande seulement les faces latérales.' }, { a: 3 * n, m: 'C\'est le nombre d\'arêtes du prisme. Combien de rectangles entourent la base ?' }, { a: 2 * n, m: 'C\'est le nombre de sommets du prisme. Combien de rectangles entourent la base ?' }],
 [{ a: n, m: 'C\'est le nombre de faces latérales. As-tu compté toutes les faces du solide ?' }, { a: n + 1, m: 'Un prisme droit a deux bases, une de chaque côté : les as-tu comptées toutes les deux ?' }, { a: [2 * n, 3 * n], m: 'Compte les faces, et non les sommets ou les arêtes : les rectangles, puis les bases.' }],
@@ -1257,4 +1357,4 @@ fautes: [{ a: String(4 * n), m: DIAM }, { a: String((R - r) ** 2 * l), m: 'Tu as
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["5G6"] = "5e7d5b";
+(window.MathsChapitres = window.MathsChapitres || {})["5G6"] = "0fbc98";

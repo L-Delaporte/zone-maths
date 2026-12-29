@@ -6,6 +6,28 @@ return this._h4_run('4G4', tier, mastery);
 generate5G6(tier = 1, mastery = 0) {
 return this._h5_run('5G6', tier, mastery);
 },
+_h4_cfg4G4() {
+const PRISME = 'Volume d\'un prisme droit : $\\mathcal{V} = \\mathcal{B} \\times h$ (aire de la base $\\times$ hauteur).';
+const CYL = 'Volume d\'un cylindre de rayon $R$ et de hauteur $h$ : $\\mathcal{V} = \\mathcal{B} \\times h$, avec $\\mathcal{B} = \\pi R^2$.';
+const PYRA = 'Volume d\'une pyramide : $\\mathcal{V} = \\frac{1}{3} \\times \\mathcal{B} \\times h$ (aire de la base $\\times$ hauteur, le tout divisé par trois).';
+const CONE = 'Volume d\'un cône de rayon $R$ et de hauteur $h$ : $\\mathcal{V} = \\frac{1}{3} \\times \\mathcal{B} \\times h$, avec $\\mathcal{B} = \\pi R^2$.';
+const PYR = 'Volume d\'une pyramide ou d\'un cône : $\\mathcal{V} = \\frac{1}{3} \\times \\mathcal{B} \\times h$. Pour un cône de rayon $R$ : $\\mathcal{B} = \\pi R^2$.';
+return {
+bw: [1, 1, 2, 0.5],
+h2: PYR,
+patch: [
+[/Volume d'un pavé droit/, { h1: 'Le pavé droit est un prisme dont la base est un rectangle : multiplie les trois dimensions.', h2: PRISME }],
+[/Volume d'un cube/, { h1: 'Les trois dimensions d\'un cube sont égales à son arête.', h2: `${PRISME} Pour un cube d'arête $c$ : $\\mathcal{V} = c^3$.` }],
+[/prisme droit à base triangulaire/, { h1: 'Calcule d\'abord l\'aire du triangle de base (triangle rectangle), puis multiplie par la hauteur du prisme.', h2: `${PRISME} Aire d'un triangle rectangle : produit des côtés de l'angle droit divisé par 2.` }],
+[/Volume d'un cylindre/, { h1: 'Calcule l\'aire du disque de base en gardant $\\pi$, puis multiplie par la hauteur.', h2: CYL }],
+[/Hauteur d'un cylindre/, { h1: 'Écris le volume sous la forme « aire de la base $\\times$ hauteur » : la hauteur s\'obtient par une division.', h2: CYL }],
+[/Aire de la base d'un cylindre/, { h1: 'La base d\'un cylindre est un disque : élève le rayon au carré.', h2: 'Aire d\'un disque de rayon $R$ : $\\mathcal{A} = \\pi R^2$.' }],
+[/Volume d'un cône de révolution/, { h1: 'Calcule d\'abord l\'aire du disque de base (en gardant $\\pi$), puis multiplie par la hauteur et divise par 3.', h2: CONE }],
+[/pyramide à base carrée/, { h1: 'L\'aire de la base est celle d\'un carré ; n\'oublie pas le facteur $\\frac{1}{3}$ propre aux pyramides.', h2: PYRA }],
+[/Contenance d'un prisme/, { h1: 'Pour obtenir directement des litres, convertis toutes les longueurs en décimètres avant de calculer.', h2: `${PRISME} Conversion : $1\\text{ L} = 1\\text{ dm}^3$.` }]
+]
+};
+},
 _h4_base4G4(tier = 1, mastery = 0) {
 const t = this.resolveTier(tier);
 if (t === 1) {
@@ -102,19 +124,20 @@ solution: `$$\\mathcal{A} = \\pi \\times ${r}^2 = ${aire}\\pi\\text{ cm}^2$$`
 } else if (t === 3) {
 const subType = this.randChoice(['cone', 'pyramide_carree']);
 if (subType === 'cone') {
-const r = this.randChoice([3, 6]);
-const h = this.randChoice([4, 5, 7, 8, 10, 11, 12]);
-const coeff = (r * r * h) / 3;
-return {
-chapterId: '4G4',
-tier: 3,
+const forme = this.randInt(0, 2), [objet, lr, lh] = this.randChoice([['Un cornet de glace', [3], [10, 11, 12, 13, 14]], ['Un chapeau de clown', [6, 9], [20, 22, 25, 28]], ['Un entonnoir', [5, 6, 7], [9, 12]], ['Une bougie', [3, 4, 5], [9, 10, 12, 15]], ['Un gobelet pointu', [3, 4], [9, 11, 12]]]);
+let r, h; do { r = forme === 1 ? this.randChoice(lr) : this.randInt(3, 12); h = forme === 1 ? this.randChoice(lh) : this.randInt(4, 15); } while (r * r * h % 3 || r === h);
+const B = r * r, n = B * h / 3, TIERS = 'As-tu divisé par $3$ ? Un cône finit en pointe : son volume est le tiers de celui du cylindre de même base et de même hauteur.';
+return this._h4_Q('4G4', 3, {
 title: "Volume d'un cône de révolution",
-statement: `Un cône de révolution a un rayon de base $R = ${r}\\text{ cm}$ et une hauteur $h = ${h}\\text{ cm}$.\nDonner la valeur exacte de son volume sous la forme $n\\pi\\text{ cm}^3$ (saisir le nombre $n$).`,
-type: "exact",
-answer: String(coeff),
-hint1: "Formule du cône : $\\mathcal{V} = \\frac{1}{3}\\pi R^2 h$.",
-solution: `$$\\mathcal{V} = \\frac{1}{3} \\times \\pi \\times ${r}^2 \\times ${h} = \\frac{${r*r * h}}{3}\\pi = ${coeff}\\pi\\text{ cm}^3$$`
-};
+statement: `${forme === 0 ? `Un cône de révolution a un rayon de base $R = ${r}\\text{ cm}$ et une hauteur $h = ${h}\\text{ cm}$.` : forme === 1 ? `${objet} a la forme d'un cône de révolution. Sa base a un rayon de $${r}$ cm et sa hauteur est de $${h}$ cm.` : `La base d'un cône de révolution a une aire de $${B}\\pi$ cm². Sa hauteur est de $${h}$ cm.`}\nDonner la valeur exacte de son volume sous la forme $n\\pi\\text{ cm}^3$ (saisir le nombre $n$).`,
+answer: String(n),
+hint1: forme === 2 ? 'L\'aire de la base est déjà donnée : que reste-t-il à faire pour obtenir le volume ?' : 'Calcule d\'abord l\'aire du disque de base, en gardant $\\pi$, puis utilise la hauteur.',
+hint2: 'Volume d\'un cône : $\\mathcal{V} = \\frac{1}{3} \\times \\mathcal{B} \\times h$, où $\\mathcal{B}$ est l\'aire de la base.',
+solution: `**Aire de la base.** ${forme === 2 ? `Elle est donnée : $\\mathcal{B} = ${B}\\pi$ cm².` : `$\\mathcal{B} = \\pi \\times ${r}^2 = ${B}\\pi$ cm².`}\n**Volume.**\n$$\\mathcal{V} = \\frac{1}{3} \\times ${B}\\pi \\times ${h} = \\frac{${B * h}}{3}\\pi = ${n}\\pi\\text{ cm}^3$$\n**Conclusion :** $n = ${n}$.`,
+fautes: [{ a: B * h, m: TIERS }, ...(forme === 2 ? [{ a: B * B * h / 3, m: 'Tu as mis au carré le nombre de l\'énoncé. C\'est déjà une aire, et non un rayon.' }, { a: r * h / 3, m: 'As-tu cherché le rayon ? Il ne sert plus : la formule utilise l\'aire de la base, qui est donnée.' }]
+: [{ a: r * h / 3, m: 'Le rayon est au carré dans l\'aire du disque : $\\pi \\times r \\times r$. Tu ne l\'as compté qu\'une fois.' }, { a: 2 * r * h / 3, m: '$r^2$ veut dire $r \\times r$, et non $2 \\times r$.' }, { a: r * h * h / 3, m: 'Tu as échangé le rayon et la hauteur : c\'est le rayon qui est au carré.' }]), { a: B * h / 2, m: 'Tu as divisé par $2$, comme pour l\'aire d\'un triangle. Pour un cône, on divise par un autre nombre.' }].map((x) => ({ a: this.roundNum(x.a, 4), m: x.m })).filter((x, i, l) => x.a !== n && l.findIndex((y) => y.a === x.a) === i),
+_v: { k: '4G4.coneBase' }
+});
 } else {
 const c = this.randInt(3, 8);
 const h = this.randChoice([3, 6, 9, 12]);
@@ -174,22 +197,25 @@ _v: { k: '4G4.elements', n, ask }
 () => {
 const s = this.randInt(0, 3);
 if (s > 0) {
-const n = this.randChoice([3, 4, 5, 6]), NB = { 3: 'trois', 4: 'quatre', 5: 'cinq', 6: 'six' }, PL = { 3: 'triangles', 4: 'carrés', 5: 'pentagones', 6: 'hexagones' };
-const SG = { 3: 'Un triangle', 4: 'Un carré', 5: 'Un pentagone', 6: 'Un hexagone' };
-const sol = s === 1 ? `une pyramide à base ${POLY[n]}` : s === 2 ? `un prisme droit à base ${POLY[n]}` : 'un cylindre de révolution';
-const good = s === 1 ? `${SG[n]} et ${NB[n]} triangles` : s === 2 ? `Deux ${PL[n]} et ${NB[n]} rectangles` : 'Deux disques et un rectangle';
-const dis = s === 1 ? [`Deux ${PL[n]} et ${NB[n]} triangles`, `${SG[n]} et ${NB[n]} rectangles`, `${SG[n]} et ${NB[n === 6 ? 5 : n + 1]} triangles`]
-: s === 2 ? [`${SG[n]} et ${NB[n]} triangles`, `Deux ${PL[n]} et ${NB[n === 6 ? 5 : n + 1]} rectangles`, `Deux ${PL[n]} et ${NB[n]} triangles`]
-: ['Un disque et une portion de disque', 'Deux disques et un triangle', 'Un disque et un rectangle'];
+const g = this.randChoice(['pyr', 'pyr', 'pri', 'pri', 'cyl']), n = this.randChoice(g === 'pyr' ? [4, 5, 6, 8] : [3, 4, 5, 6, 8]), n2 = n === 8 ? 6 : n === 6 ? 5 : n + 1, NB = { 3: 'trois', 4: 'quatre', 5: 'cinq', 6: 'six', 8: 'huit' }, PL = { 3: 'triangles', 4: 'carrés', 5: 'pentagones', 6: 'hexagones', 8: 'octogones' };
+const SG = { 3: 'Un triangle', 4: 'Un carré', 5: 'Un pentagone', 6: 'Un hexagone', 8: 'Un octogone' }, inv = Math.random() < 0.5, min = (x) => x.charAt(0).toLowerCase() + x.slice(1);
+const PYR = (m) => `Une pyramide à base ${POLY[m]}`, PRI = (m) => `Un prisme droit à base ${POLY[m]}`, CYL = 'Un cylindre de révolution', fP = (m, l) => m === 3 ? 'Quatre triangles' : `${SG[m]} et ${NB[l]} triangles`, fD = (m, l) => `Deux ${PL[m]} et ${NB[l]} rectangles`;
+const BASE = g === 'pyr' ? 'Compte les bases : une pyramide n\'en a qu\'une, et de l\'autre côté elle finit en pointe.' : g === 'pri' ? 'Compte les bases : un prisme droit en a deux, identiques, une en bas et une en haut.' : 'Compte les bases : un cylindre a un disque en bas et un autre en haut.';
+const COMPTE = 'Compte les côtés d\'une base, puis les faces latérales : il y a une face latérale par côté de la base.', objet = this.randChoice(['cylindre de révolution', 'boîte de conserve cylindrique', 'bidon cylindrique fermé', 'boîte de thé cylindrique', 'pot cylindrique à couvercle plat', 'boîte ronde à couvercle plat']);
+const solide = g === 'pyr' ? PYR(n) : g === 'pri' ? PRI(n) : /^bo/.test(objet) ? `Une ${objet}` : `Un ${objet}`, patron = g === 'pyr' ? fP(n, n) : g === 'pri' ? fD(n, n) : 'Deux disques et un rectangle';
+const LAT = g === 'cyl' ? 'Déroule l\'étiquette d\'une boîte de conserve : ses quatre coins sont des angles droits.' : g === 'pyr' ? 'Les faces latérales d\'une pyramide se rejoignent en un seul point : quelle forme ont-elles ?' : 'Les faces latérales d\'un prisme droit relient deux bases identiques : quelle forme ont-elles ?';
+const POINTE = 'Des faces latérales triangulaires se rejoignent en un point ; des rectangles relient deux bases identiques. Regarde les faces de ce patron.';
+const faux = inv ? (g === 'pyr' ? [[PRI(n), POINTE], [PYR(n2), COMPTE], [PRI(n2), POINTE]] : g === 'pri' ? [[PYR(n), POINTE], [PRI(n2), COMPTE], [PYR(n2), POINTE]] : [['Un cône de révolution', 'Un cône n\'a qu\'une base et finit en pointe. Compte les disques de ce patron.'], ['Un prisme droit à base carrée', 'Les bases d\'un prisme droit sont des polygones. Regarde la forme des deux bases de ce patron.'], ['Une boule', 'Une boule n\'a pas de patron : sa surface ne peut pas être mise à plat.']])
+: g === 'pyr' ? [[`Deux ${PL[n]} et ${NB[n]} triangles`, BASE], [`${SG[n]} et ${NB[n]} rectangles`, LAT], [fP(n, n2), COMPTE]] : g === 'pri' ? [[fP(n, n), BASE], [fD(n, n2), COMPTE], [`Deux ${PL[n]} et ${NB[n]} triangles`, LAT]] : [['Un disque et une portion de disque', 'Une portion de disque donne une surface qui finit en pointe : c\'est le patron d\'un cône.'], ['Deux disques et un triangle', LAT], ['Un disque et un rectangle', BASE]];
+const good = inv ? (g === 'cyl' ? CYL : solide) : patron;
 return this._h4_mcq('4G4', t, {
 title: 'Patron d\'un solide',
-statement: `De quelles figures se compose le **patron d'${sol}** ?`,
-hint1: 'Compte les bases (une ou deux ?) puis les faces latérales (une par côté de la base).',
+statement: inv ? `Un patron est formé de ces figures : **${min(patron)}**.\nQuel solide obtient-on en le pliant ?` : `De quelles figures se compose le **patron d'${min(solide)}** ?`,
+hint1: inv ? 'Repère d\'abord la ou les bases, puis la forme des faces latérales.' : 'Compte les bases (une ou deux ?) puis les faces latérales (une par côté de la base).',
 hint2: 'Une pyramide a **une** base et des faces latérales triangulaires ; un prisme droit a **deux** bases superposables et des faces latérales rectangulaires ; la surface latérale d\'un cylindre, déroulée, est un rectangle.',
-solution: s === 3 ? 'Un cylindre de révolution a deux bases qui sont des **disques** de même rayon ; sa surface latérale, une fois déroulée, est un **rectangle** dont une dimension est la hauteur et l\'autre le périmètre de la base.\n**Conclusion :** deux disques et un rectangle.'
-: `Le solide est ${sol}. ${s === 1 ? `Il a une base (${SG[n].toLowerCase()}) et une face latérale triangulaire par côté de la base, soit ${n} triangles.` : `Il a deux bases (des ${PL[n]} superposables) et une face latérale rectangulaire par côté de la base, soit ${n} rectangles.`}\n**Conclusion :** ${good.charAt(0).toLowerCase() + good.slice(1)}.`,
-_v: { k: '4G4.patron', good }
-}, good, dis);
+solution: `${g === 'cyl' ? 'Un cylindre de révolution a deux bases qui sont des **disques** de même rayon ; sa surface latérale, une fois déroulée, est un **rectangle** dont une dimension est la hauteur et l\'autre le périmètre de la base.' : `${solide} a ${g === 'pyr' ? `une base (${min(SG[n])}) et une face latérale triangulaire` : `deux bases (des ${PL[n]} superposables) et une face latérale rectangulaire`} par côté de la base, soit $${n}$ ${g === 'pyr' ? 'triangles' : 'rectangles'}.`}\n**Conclusion :** ${inv ? `on obtient ${min(good)}` : min(good)}.`,
+fautes: faux.map(([a, m]) => ({ a, m })), _v: { k: '4G4.patSolide' }
+}, good, faux.map((x) => x[0]));
 }
 const vc = this.randInt(0, 4);
 if (vc > 0) {
@@ -289,29 +315,64 @@ _v: { k: '4G4.pyrH', c, V }
 ],
 4: [
 () => {
-const [r, h, g] = this.randChoice([[3, 4, 5], [6, 8, 10], [5, 12, 13], [9, 12, 15], [8, 15, 17], [12, 9, 15], [4, 3, 5], [12, 5, 13]]);
-const k = r * r * h / 3;
-if (!Number.isInteger(k)) return null;
+const [u, v, g] = this.randChoice([[3, 4, 5], [6, 8, 10], [9, 12, 15], [12, 16, 20], [15, 20, 25], [5, 12, 13], [10, 24, 26], [8, 15, 17], [7, 24, 25], [20, 21, 29], [12, 35, 37]]), [r, h] = this.shuffle([u, v]), inv = Math.random() < 0.5, k = r * r * h / 3;
 return Q({
 title: 'Défi : cône connaissant sa génératrice',
-statement: `Un cône de révolution a pour rayon de base $${r}$ cm et ses génératrices (segments reliant le sommet au cercle de base) mesurent $${g}$ cm.\nSon volume exact s'écrit $k\\pi$ cm³. **Donner $k$.**`,
+statement: `Un cône de révolution a pour ${inv ? 'hauteur' : 'rayon de base'} $${inv ? h : r}$ cm et ses génératrices (segments reliant le sommet au cercle de base) mesurent $${g}$ cm.\nSon volume exact s'écrit $k\\pi$ cm³. **Donner $k$.**`,
 answer: String(k),
-hint1: 'La hauteur manque : le sommet, le centre de la base et un point du cercle de base forment un triangle rectangle dont la génératrice est l\'hypoténuse.',
+hint1: `Il manque ${inv ? 'le rayon' : 'la hauteur'} : le sommet, le centre de la base et un point du cercle de base forment un triangle rectangle dont la génératrice est l'hypoténuse.`,
 hint2: `${VCONE} Théorème de Pythagore : $g^2 = r^2 + h^2$.`,
-solution: `**Étape 1 (hauteur).** Dans le triangle rectangle formé par la hauteur, un rayon et une génératrice : $h^2 = ${g}^2 - ${r}^2 = ${g * g} - ${r * r} = ${h * h}$, donc $h = ${h}$ cm.\n**Étape 2 (volume).** $\\mathcal{V} = \\frac{1}{3} \\times \\pi \\times ${r}^2 \\times ${h} = \\frac{${r * r * h}}{3}\\pi = ${k}\\pi$.\n**Conclusion :** $k = ${k}$.`,
-_v: { k: '4G4.coneG', r, g }
+solution: `**Étape 1 (${inv ? 'rayon' : 'hauteur'}).** Dans le triangle rectangle formé par la hauteur, un rayon et une génératrice : ${inv ? `$r^2 = ${g}^2 - ${h}^2 = ${g * g} - ${h * h} = ${r * r}$, donc $r = ${r}$ cm.` : `$h^2 = ${g}^2 - ${r}^2 = ${g * g} - ${r * r} = ${h * h}$, donc $h = ${h}$ cm.`}\n**Étape 2 (volume).** $\\mathcal{V} = \\frac{1}{3} \\times \\pi \\times ${r}^2 \\times ${h} = \\frac{${r * r * h}}{3}\\pi = ${k}\\pi$.\n**Conclusion :** $k = ${k}$.`,
+fautes: [{ a: r * r * h, m: 'As-tu divisé par $3$ ? Un cône finit en pointe : son volume est le tiers de celui du cylindre de même base et de même hauteur.' },
+{ a: inv ? g * g * h / 3 : r * r * g / 3, m: `Tu as pris la génératrice pour ${inv ? 'le rayon' : 'la hauteur'}. Elle est penchée : c'est l'hypoténuse d'un triangle rectangle.` }, { a: h * h * r / 3, m: 'Tu as échangé le rayon et la hauteur : c\'est le rayon qui est au carré.' }].map((x) => ({ a: this.roundNum(x.a, 4), m: x.m })).filter((x) => x.a !== k),
+_v: { k: '4G4.coneG' }
 });
 },
 () => {
-const c = this.randChoice([3, 6, 9, 12, 15]);
+const forme = this.randChoice(['volume', 'volume', 'reste', 'reste', 'arete', 'eau', 'centre']);
+const c = this.randChoice(forme === 'centre' ? [12, 18, 24] : forme === 'eau' ? [6, 9, 12, 15, 18, 24] : forme === 'arete' ? [6, 9, 12, 15, 30] : [6, 9, 12, 15, 18]), V = c * c * c, P = V / 3;
+const ou = this.randChoice(['le centre de la face opposée', 'l\'un des quatre sommets de la face opposée', 'le milieu d\'une arête de la face opposée']);
+const nb = (x) => this.formatThousands(x);
+const pyr = `pour base une face du cube et pour sommet ${ou}`;
+const HAUT = 'Le sommet est dans le plan de la face opposée : la distance de ce plan à la base est l\'arête du cube.';
+const TIERS = 'As-tu divisé par $3$ ? La pyramide finit en pointe : elle n\'occupe pas tout le cube.';
+const MOITIE = 'Tu as pris la moitié du cube. Pour un solide en pointe de même base et de même hauteur, on divise par $3$.';
+const F = {
+volume: {
+s: `Un cube a pour arête $${c}$ cm. On construit la pyramide qui a ${pyr}.\n**Calculer le volume de cette pyramide (en cm³).**`, r: P,
+h1: 'Quelle est l\'aire de la base de la pyramide ? Et quelle est sa hauteur, c\'est-à-dire la distance de son sommet à cette base ?', h2: VPYR,
+c: `**Étape 1 (base).** C'est une face du cube : $\\mathcal{B} = ${c}^2 = ${c * c}$ cm².\n**Étape 2 (hauteur).** ${HAUT} $h = ${c}$ cm.\n**Étape 3 (volume).** $\\mathcal{V} = \\frac{1}{3} \\times ${c * c} \\times ${c} = ${nb(P)}$.\n**Conclusion :** $${nb(P)}$ cm³, soit le tiers du volume du cube.`,
+f: [[V, TIERS], [V / 2, MOITIE], [V / 6, 'As-tu pris la moitié de l\'arête pour hauteur ? La hauteur va de la base jusqu\'à la face opposée.'], [c * c, 'C\'est l\'aire de la base, en cm². Il reste à utiliser la hauteur.']]
+},
+reste: {
+s: `Dans un cube en bois d'arête $${c}$ cm, un menuisier taille la pyramide qui a ${pyr}.\n**Quel volume de bois enlève-t-il (en cm³) ?**`, r: V - P,
+h1: 'Le bois enlevé est ce qui reste du cube quand on retire la pyramide. Quels volumes faut-il connaître ?', h2: VPYR,
+c: `**Étape 1 (cube).** $${c}^3 = ${nb(V)}$ cm³.\n**Étape 2 (pyramide).** Sa base est une face du cube, d'aire $${c * c}$ cm². ${HAUT} $\\mathcal{V} = \\frac{1}{3} \\times ${c * c} \\times ${c} = ${nb(P)}$ cm³.\n**Étape 3 (différence).** $${nb(V)} - ${nb(P)} = ${nb(V - P)}$.\n**Conclusion :** il enlève $${nb(V - P)}$ cm³ de bois.`,
+f: [[P, 'C\'est le volume de la pyramide. On demande le bois qui est enlevé autour.'], [V, 'C\'est le volume du cube entier. Il reste la pyramide : le menuisier n\'enlève pas tout.'], [V / 2, MOITIE]]
+},
+arete: {
+s: `Dans un cube, on construit la pyramide qui a ${pyr}. Son volume est $${nb(P)}$ cm³.\n**Quelle est l'arête du cube (en cm) ?**`, r: c,
+h1: 'Quelle fraction du volume du cube la pyramide occupe-t-elle ? Retrouve d\'abord le volume du cube.', h2: `${VPYR} Ici, la base est une face du cube, et la hauteur est égale à l'arête.`,
+c: `**Étape 1.** Notons $a$ l'arête du cube. La base a pour aire $a^2$ et la hauteur est $a$ : le volume de la pyramide est $\\frac{1}{3} \\times a^3$, le tiers du volume du cube.\n**Étape 2 (volume du cube).** $3 \\times ${nb(P)} = ${nb(V)}$ cm³.\n**Étape 3 (arête).** $${c} \\times ${c} \\times ${c} = ${nb(V)}$.\n**Conclusion :** l'arête du cube mesure $${c}$ cm.`,
+f: [[V, 'C\'est le volume du cube. Il reste à trouver le nombre qui, multiplié trois fois comme facteur, donne ce volume.'], [P / 3, 'As-tu divisé le volume par $3$ ? Le cube est plus grand que la pyramide qu\'il contient.'], [c * c, 'C\'est l\'aire d\'une face du cube. On demande la longueur de son arête.']]
+},
+eau: {
+s: `Un récipient a la forme d'un cube d'arête $${c}$ cm. Un autre a la forme d'une pyramide : sa base est un carré identique à une face de ce cube, et sa hauteur est égale à l'arête du cube. On remplit d'eau la pyramide, puis on verse toute cette eau dans le cube vide.\n**Quelle est la hauteur d'eau dans le cube (en cm) ?**`, r: c / 3,
+h1: 'Dans le cube, l\'eau prend la forme d\'un pavé droit. Quelle est l\'aire de sa base, et quel est son volume ?', h2: VPYR,
+c: `**Étape 1 (volume d'eau).** $\\mathcal{V} = \\frac{1}{3} \\times ${c}^2 \\times ${c} = \\frac{1}{3} \\times ${c * c} \\times ${c} = ${nb(P)}$ cm³.\n**Étape 2 (hauteur).** Dans le cube, l'eau forme un pavé droit de base $${c * c}$ cm² : $${nb(P)} \\div ${c * c} = ${c / 3}$.\n**Conclusion :** l'eau monte à $${c / 3}$ cm, le tiers de la hauteur du cube.`,
+f: [[c, 'Le cube serait alors plein. La pyramide contient-elle autant d\'eau que le cube ?'], [c / 2, 'Tu as pris la moitié. Compare le volume de la pyramide et celui du cube : dans la formule, par combien divise-t-on ?'], [P, 'C\'est le volume d\'eau, en cm³. Il reste à trouver la hauteur du pavé droit formé par cette eau.']]
+},
+centre: {
+s: `Un cube a pour arête $${c}$ cm. On construit la pyramide qui a pour base une face du cube et pour sommet le centre du cube.\n**Calculer le volume de cette pyramide (en cm³).**`, r: V / 6,
+h1: 'À quelle distance d\'une face se trouve le centre du cube ?', h2: VPYR,
+c: `**Étape 1 (base).** $\\mathcal{B} = ${c}^2 = ${c * c}$ cm².\n**Étape 2 (hauteur).** Le centre du cube est à égale distance de deux faces opposées : $h = ${c} \\div 2 = ${c / 2}$ cm.\n**Étape 3 (volume).** $\\mathcal{V} = \\frac{1}{3} \\times ${c * c} \\times ${c / 2} = ${nb(V / 6)}$.\n**Conclusion :** $${nb(V / 6)}$ cm³. Six pyramides comme celle-ci remplissent le cube.`,
+f: [[P, 'Tu as pris l\'arête entière pour hauteur. Le sommet est au centre du cube, et non sur la face opposée.'], [V / 2, 'As-tu divisé par $3$ ? Ce solide finit en pointe.'], [V, 'C\'est le volume du cube entier. La pyramide n\'en occupe qu\'une partie.']]
+}
+}[forme];
 return Q({
-title: 'Défi : pyramide dans un cube',
-statement: `Un cube a pour arête $${c}$ cm. On construit la pyramide qui a pour base une face du cube et pour sommet le centre de la face opposée.\n**Calculer le volume de cette pyramide (en cm³).**`,
-answer: String(c * c * c / 3),
-hint1: 'Identifie l\'aire de la base de la pyramide (une face du cube) et sa hauteur (la distance entre deux faces opposées).',
-hint2: VPYR,
-solution: `**Étape 1 (base).** C'est une face du cube : $\\mathcal{B} = ${c}^2 = ${c * c}$ cm².\n**Étape 2 (hauteur).** Le sommet est sur la face opposée : $h = ${c}$ cm.\n**Étape 3 (volume).** $\\mathcal{V} = \\frac{1}{3} \\times ${c * c} \\times ${c} = ${c * c * c / 3}$.\n**Conclusion :** $${c * c * c / 3}$ cm³, soit le tiers du volume du cube.`,
-_v: { k: '4G4.pyrCube', c }
+title: 'Défi : pyramide dans un cube', statement: F.s, answer: String(F.r), hint1: F.h1, hint2: F.h2, solution: F.c,
+fautes: F.f.filter(([a], i, l) => a !== F.r && l.findIndex((x) => x[0] === a) === i).map(([a, m]) => ({ a: this.formatDecimal(a, { text: true }), m })),
+_v: { k: '4G4.pyrCube' }
 });
 },
 () => {
@@ -378,7 +439,44 @@ _v: { k: '4G4.repLire', L, l, h, n, ask }
 });
 },
 () => {
-const it = this.randChoice([
+const nouvelle = (q, good, faux, h1, h2, sol) => ({ q, good, bad: faux.map((f) => f[0]), h1, h2, sol, m: faux.map(([a, m]) => ({ a, m })) });
+const BIAIS = 'C\'est la forme réelle, vue d\'en haut. Sur le dessin, cette face est vue de biais.', PASFACE = 'Ce n\'est pas le contour de cette face. Combien de côtés a-t-elle, et sont-ils droits ?';
+const FUYANTE = 'Une fuyante représente une arête qui s\'enfonce vers l\'arrière. Est-ce le cas ici ?';
+const autres = [
+() => { const [s, f] = this.randChoice([['Un cube est posé', 'sa face du dessus'], ['Un pavé droit est posé', 'sa face du dessus'], ['Une pyramide à base rectangulaire est posée', 'sa base'], ['Un pavé droit est posé', 'sa face de droite']]);
+return nouvelle(`${s} sur une table, ${/pyramide/.test(s) ? 'un côté de cette base tourné' : 'une face tournée'} vers nous. En perspective cavalière, quelle figure dessine-t-on pour ${f} ?`, 'Un parallélogramme sans angle droit', [[/cube/.test(s) ? 'Un carré' : 'Un rectangle', /droite/.test(f) ? 'C\'est la forme réelle, vue de côté. Sur le dessin, cette face est vue de biais.' : BIAIS], ['Un ovale', PASFACE], ['Un triangle', PASFACE]],
+'Parmi les côtés de cette face, lesquels sont de face, et lesquels s\'enfoncent ?', 'Les côtés qui s\'enfoncent sont dessinés sur des fuyantes : inclinées, réduites et parallèles entre elles.', `Deux côtés de cette face sont sur des fuyantes, parallèles et inclinées. Les deux autres sont parallèles et en vraie grandeur. Les angles droits ne se voient plus.\n**Conclusion :** on dessine un parallélogramme sans angle droit.`); },
+() => { const h = this.randInt(0, 1), s = ['Un cylindre est posé debout', 'Un cylindre est couché, une de ses bases tournée vers nous et dessinée en vraie grandeur'][h];
+return nouvelle(`${s}. En perspective cavalière, quelle figure dessine-t-on pour ${h ? 'cette base' : 'sa base du dessus'} ?`, h ? 'Un cercle' : 'Un ovale aplati', [[h ? 'Un ovale aplati' : 'Un cercle', h ? 'Un disque paraît écrasé quand on le voit de biais. Cette base est-elle vue de biais ?' : BIAIS], ['Un rectangle', 'C\'est la forme de la surface latérale une fois déroulée. On demande une base.'], ['Un parallélogramme', PASFACE]],
+'La base est un disque. Est-il vu de face ou de biais ?', 'Une face tournée vers nous est dessinée en vraie grandeur ; une face horizontale est vue de biais, comme écrasée.', h ? 'La base est tournée vers nous : elle est dessinée en vraie grandeur.\n**Conclusion :** on dessine un cercle.' : 'La base du dessus est un disque horizontal, vu de biais : sa profondeur est réduite.\n**Conclusion :** on dessine un ovale aplati.'); },
+() => { const x = this.randChoice([40, 50, 55, 65, 70]), y = 180 - x;
+return nouvelle(`La base $ABCD$ d'une pyramide est un carré, posé sur une table. Sur un dessin en perspective cavalière, l'angle $\\widehat{ABC}$ dessiné mesure $${x}^\\circ$. Combien mesure cet angle dans la réalité ?`, '$90^\\circ$', [[`$${x}^\\circ$`, 'C\'est la mesure prise sur le dessin. La perspective cavalière déforme les angles : cherche plutôt la nature de $ABCD$.'], [`$${y}^\\circ$`, 'C\'est la mesure de l\'angle voisin, sur le dessin. Ne mesure rien sur le dessin : utilise la nature de $ABCD$.'], [`$${2 * x}^\\circ$`, 'Un angle dessiné ne se corrige pas en le doublant : le coefficient de réduction concerne les longueurs des fuyantes.']],
+'Un dessin en perspective donne-t-il les vraies mesures des angles ?', 'On ne mesure rien sur un dessin en perspective : on lit les données de l\'énoncé. Quelle est la nature de la base ?', 'La perspective cavalière ne conserve pas les angles. L\'énoncé dit que $ABCD$ est un carré : ses angles sont droits.\n**Conclusion :** l\'angle $\\widehat{ABC}$ mesure $90^\\circ$ dans la réalité.'); },
+() => { const L = 2 * this.randInt(2, 7), f = Math.random() < 0.5, objet = this.randChoice(['un pavé droit', 'une pyramide à base rectangulaire', 'un prisme droit']);
+return nouvelle(`On dessine ${objet} en perspective cavalière. Les fuyantes sont réduites avec le coefficient $0{,}5$. Une arête de $${L}$ cm ${f ? 's\'enfonce vers l\'arrière, perpendiculairement au plan de face' : 'est parallèle au plan de face'}. Quelle est sa longueur sur le dessin ?`, `$${f ? L / 2 : L}$ cm`, [[`$${f ? L : L / 2}$ cm`, f ? 'Cette longueur est celle d\'une arête parallèle au plan de face. Celle-ci s\'enfonce vers l\'arrière.' : 'Le coefficient de réduction ne concerne que les fuyantes. Cette arête en est-elle une ?'], [`$${2 * L}$ cm`, 'Aucune arête n\'est agrandie sur ce dessin : le coefficient $0{,}5$ est plus petit que $1$.'], [`$${this.formatDecimal(L - 0.5)}$ cm`, 'Un coefficient de réduction se multiplie : il ne se soustrait pas.']],
+'Cette arête est-elle dessinée sur une fuyante ?', 'Les arêtes parallèles au plan de face gardent leur longueur ; les fuyantes sont multipliées par le coefficient.', f ? `L'arête est sur une fuyante : $${L} \\times 0{,}5 = ${L / 2}$.\n**Conclusion :** elle mesure $${L / 2}$ cm sur le dessin.` : `L'arête est parallèle au plan de face : elle est dessinée en vraie grandeur.\n**Conclusion :** elle mesure $${L}$ cm sur le dessin.`); },
+() => { const [b, n] = this.randChoice([['triangulaire', 3], ['carrée', 4], ['pentagonale', 5], ['hexagonale', 6]]), tout = Math.random() < 0.5;
+return nouvelle(`On dessine une pyramide à base ${b}, arêtes cachées comprises. Combien de segments faut-il tracer pour ${tout ? 'représenter toutes ses arêtes' : 'relier son sommet principal à la base, sans compter la hauteur'} ?`, `$${tout ? 2 * n : n}$`, tout ? [[`$${n}$`, 'Tu n\'as compté qu\'une partie des arêtes : il y a le contour de la base, et les arêtes qui montent au sommet principal.'], [`$${n + 1}$`, 'C\'est le nombre de sommets, qui est aussi celui des faces. On demande les arêtes.'], [`$${3 * n}$`, 'C\'est le nombre d\'arêtes du prisme de même base. Une pyramide n\'a qu\'une seule base.']] : [[`$${2 * n}$`, 'Tu as compté aussi les côtés de la base. On demande seulement les arêtes latérales.'], [`$${n + 1}$`, 'As-tu compté la hauteur ? Ce n\'est pas une arête, et l\'énoncé demande de ne pas la compter.'], [`$${n - 1}$`, 'As-tu oublié une arête cachée ? Elle est en pointillés, mais on la trace aussi.']],
+'Fais un croquis : trace la base, place le sommet principal, puis relie.', 'Chaque sommet de la base est relié au sommet principal par une arête latérale.', `La base a $${n}$ côtés, donc $${n}$ sommets. Chacun est relié au sommet principal : cela fait $${n}$ arêtes latérales${tout ? `, qui s'ajoutent aux $${n}$ côtés de la base : $${n} + ${n} = ${2 * n}$` : ''}.\n**Conclusion :** il faut tracer $${tout ? 2 * n : n}$ segments.`); },
+() => { const s = this.randChoice(['une pyramide à base carrée, posée sur sa base, dont le sommet est à la verticale du centre de la base', 'un cône de révolution posé sur sa base', 'un cylindre posé debout']);
+return nouvelle(`On dessine ${s}. En perspective cavalière, comment trace-t-on sa hauteur ?`, 'Un segment vertical, en vraie grandeur', [['Un segment vertical, réduit', 'La réduction concerne les fuyantes. La hauteur s\'enfonce-t-elle vers l\'arrière ?'], ['Un segment incliné, en vraie grandeur', 'Ce sont les fuyantes qui sont inclinées. La hauteur est perpendiculaire à la table.'], ['Un segment incliné, réduit', FUYANTE]],
+'La hauteur est perpendiculaire à la table. Est-elle parallèle au plan de face ?', 'Tout ce qui est parallèle au plan de face garde sa direction et sa longueur.', 'La hauteur est verticale, donc parallèle au plan de face : elle garde sa direction et sa longueur.\n**Conclusion :** on trace un segment vertical, en vraie grandeur.'); },
+() => { const [x, y, z] = this.randChoice([['A', 'B', 'I'], ['E', 'F', 'M'], ['R', 'S', 'K']]), f = Math.random() < 0.5;
+return nouvelle(`$[${x}${y}]$ est une arête d'un pavé droit, dessinée en perspective cavalière ${f ? 'sur une fuyante' : 'en vraie grandeur'}. $${z}$ est le milieu de cette arête. Où faut-il le placer sur le dessin ?`, 'Au milieu du segment dessiné', [[`Plus près de $${x}$`, `Sur le dessin, les deux moitiés de l'arête sont ${f ? 'réduites avec le même coefficient' : 'en vraie grandeur'}. Restent-elles égales ?`], [`Plus près de $${y}$`, `Sur le dessin, les deux moitiés de l'arête sont ${f ? 'réduites avec le même coefficient' : 'en vraie grandeur'}. Restent-elles égales ?`], ['À l\'extérieur du segment dessiné', 'Un point de l\'arête est dessiné sur le segment qui représente cette arête.']],
+'Compare les deux moitiés de l\'arête, dans la réalité puis sur le dessin.', 'Sur une même arête, toutes les longueurs sont dessinées avec le même coefficient.', `Dans la réalité, les deux moitiés de l'arête ont la même longueur. Sur le dessin, elles sont ${f ? 'multipliées par le même coefficient' : 'en vraie grandeur'} : elles restent égales.\n**Conclusion :** $${z}$ se place au milieu du segment dessiné.`); },
+() => { const a = this.randInt(3, 9), f = Math.random() < 0.5;
+return nouvelle(`On dessine un cube de $${a}$ cm d'arête en perspective cavalière : la face de devant est en vraie grandeur, les fuyantes sont réduites. Combien d'arêtes ${f ? 'sont dessinées plus courtes que' : 'mesurent aussi'} $${a}$ cm sur le dessin ?`, `$${f ? 4 : 8}$`, f ? [['$8$', 'La face de derrière a ses côtés parallèles à ceux de la face de devant : ils ne sont pas réduits.'], ['$3$', 'As-tu oublié une arête cachée ? Une arête en pointillés compte aussi.'], ['$12$', 'C\'est le nombre total d\'arêtes du cube. Certaines sont en vraie grandeur.']] : [['$4$', 'As-tu pensé à la face de derrière ? Ses côtés sont parallèles à ceux de la face de devant.'], ['$12$', 'C\'est le nombre total d\'arêtes du cube. Celles qui s\'enfoncent sont réduites.'], ['$6$', 'C\'est le nombre de faces du cube. On demande des arêtes.']],
+'Un cube a une face de devant, une face de derrière, et des arêtes qui les relient.', 'Les arêtes parallèles au plan de face sont en vraie grandeur. Lesquelles sont sur des fuyantes ?', `La face de devant et la face de derrière ont chacune $4$ côtés, en vraie grandeur : cela fait $8$ arêtes de $${a}$ cm. Les $4$ arêtes qui relient ces deux faces sont sur des fuyantes, donc plus courtes.\n**Conclusion :** il y en a $${f ? 4 : 8}$.`); },
+() => { const V = this.randChoice(['ABCDEFGH', 'IJKLMNOP', 'RSTUVWXY']).split(''), e = ([i, j]) => `$[${V[i]}${V[j]}]$`, fuy = [[0, 3], [1, 2], [4, 7], [5, 6]], face = [[0, 1], [4, 5], [0, 4], [1, 5]], der = [[3, 2], [7, 6], [3, 7], [2, 6]], inv = Math.random() < 0.5;
+const noms = `$${V[0]}${V[1]}${V[5]}${V[4]}$`, dos = `$${V[3]}${V[2]}${V[6]}${V[7]}$`, good = this.randChoice(inv ? [...face, ...der] : fuy), faux = inv ? this.shuffle(fuy).slice(0, 3) : [this.randChoice(face), ...this.shuffle([...face, ...der])];
+const vus = new Set(), bad = faux.map(e).filter((x) => !vus.has(x) && vus.add(x)).slice(0, 3);
+return nouvelle(`Le pavé droit $${V.join('')}$ est dessiné en perspective cavalière. Sa face de devant est ${noms}, sa face de derrière est ${dos}. Laquelle de ces arêtes est dessinée ${inv ? 'en vraie grandeur' : 'sur une fuyante'} ?`, e(good), bad.map((x) => [x, inv ? 'Une extrémité de cette arête est devant, l\'autre est derrière : elle s\'enfonce.' : 'Les deux extrémités de cette arête sont sur une même face, devant ou derrière : elle ne s\'enfonce pas.']),
+'Pour chaque arête, cherche si ses deux extrémités sont devant, derrière, ou une de chaque côté.', 'Une fuyante représente une arête qui s\'enfonce : elle joint la face de devant à la face de derrière.', `${e(good)} ${inv ? 'a ses deux extrémités sur la même face, devant ou derrière : elle est parallèle au plan de face, donc en vraie grandeur' : 'joint un sommet de la face de devant à un sommet de la face de derrière : elle s\'enfonce, donc elle est dessinée sur une fuyante'}.\n**Conclusion :** c'est l'arête ${e(good)}.`); },
+() => { const s = this.randChoice(['un cube', 'un pavé droit', 'un prisme droit']);
+return nouvelle(`On dessine ${s} en perspective cavalière. Laquelle de ces propriétés n'est pas toujours conservée sur le dessin ?`, 'Deux arêtes perpendiculaires restent perpendiculaires', [['Deux arêtes parallèles restent parallèles', 'Pense aux fuyantes : elles ont toutes la même direction. Cette propriété est conservée.'], ['Le milieu d\'une arête reste au milieu', 'Sur une même arête, tout est réduit avec le même coefficient. Cette propriété est conservée.'], ['Des points alignés restent alignés', 'Une arête est dessinée par un segment : ses points restent alignés.']],
+'Imagine un cube dessiné en perspective, et contrôle chaque propriété sur une fuyante.', 'Regarde la face du dessus d\'un cube : quelle figure la représente ? Qu\'ont perdu ses angles ?', 'Le parallélisme, les milieux et l\'alignement sont conservés. En revanche, la face du dessus d\'un pavé, qui est un rectangle, est dessinée comme un parallélogramme sans angle droit.\n**Conclusion :** la perpendicularité n\'est pas toujours conservée.'); }
+];
+const it = Math.random() < 0.8 ? this.randChoice(autres)() : this.randChoice([
 { q: 'Une pyramide à base carrée est posée sur une table. En perspective cavalière, quelle figure dessine-t-on pour sa base ?', good: 'Un parallélogramme', bad: ['Un carré', 'Un cercle', 'Un triangle'], h1: 'La base est horizontale : deux de ses côtés partent vers l\'arrière.', h2: 'Les côtés qui partent vers l\'arrière suivent des fuyantes, inclinées et réduites : ils restent parallèles deux à deux, mais les angles droits ne se voient plus.', sol: 'La base est horizontale : deux côtés sont dessinés sur des fuyantes, inclinées et réduites. Les côtés restent parallèles deux à deux, mais les angles droits disparaissent.\n**Conclusion :** on dessine un parallélogramme.' },
 { q: 'En perspective cavalière, comment dessine-t-on les arêtes **cachées** d\'une pyramide ?', good: 'En pointillés', bad: ['En trait plein', 'On ne les dessine pas', 'En trait plus épais'], h1: 'Le dessin doit montrer tout le solide, y compris ce qu\'on ne voit pas de face.', h2: 'On distingue sur le dessin les arêtes visibles des arêtes cachées par un type de trait différent.', sol: 'Les arêtes visibles sont en trait plein. Les arêtes cachées sont dessinées, mais avec un autre trait.\n**Conclusion :** on les dessine en pointillés.' },
 { q: 'Un cône de révolution est posé sur une table. En perspective cavalière, quelle figure dessine-t-on pour sa base ?', good: 'Un ovale aplati', bad: ['Un cercle', 'Un carré', 'Un triangle'], h1: 'La base est un disque horizontal, vu en biais.', h2: 'Vu en biais, un disque paraît écrasé : sa largeur reste égale au diamètre, mais sa profondeur est réduite.', sol: 'La base est un disque horizontal, vu en biais : sa largeur est le diamètre en vraie grandeur et sa profondeur est réduite.\n**Conclusion :** on dessine un ovale aplati, dont la moitié arrière est en pointillés.' },
@@ -391,6 +489,7 @@ statement: it.q,
 hint1: it.h1,
 hint2: it.h2,
 solution: it.sol,
+fautes: it.m,
 _v: { k: '4G4.perspQ', good: it.good }
 }, it.good, it.bad);
 },
@@ -398,15 +497,25 @@ _v: { k: '4G4.perspQ', good: it.good }
 const [n, d] = this.randChoice([[2, 1], [3, 1], [4, 1], [5, 1], [1, 2], [1, 3], [3, 2], [2, 3], [3, 4]]);
 const agr = n > d;
 if (this.randInt(0, 2) === 0) {
-const good = agr ? 'Un agrandissement' : 'Une réduction';
+const cas = this.randInt(0, 2), REP = ['Un agrandissement', 'Une réduction', 'Ni l\'un ni l\'autre'], good = REP[cas], forme = cas === 2 && Math.random() < 0.85 ? this.randInt(1, 2) : cas === 2 ? 0 : this.randInt(0, 2);
+const [k, num, den] = this.randChoice([[['2', 2, 1], ['3', 3, 1], ['\\dfrac{3}{2}', 3, 2], ['\\dfrac{5}{4}', 5, 4], ['\\dfrac{4}{3}', 4, 3], ['1{,}2', 6, 5], ['2{,}5', 5, 2], ['1{,}5', 3, 2]], [['\\dfrac{1}{2}', 1, 2], ['\\dfrac{2}{3}', 2, 3], ['\\dfrac{3}{4}', 3, 4], ['\\dfrac{4}{5}', 4, 5], ['0{,}5', 1, 2], ['0{,}75', 3, 4], ['0{,}9', 9, 10], ['0{,}2', 1, 5]], [['1', 1, 1]]][cas]);
+const objet = this.randChoice(['Un rectangle', 'Une photo rectangulaire', 'Un drapeau rectangulaire', 'Un logo rectangulaire']), il = /^Une/.test(objet) ? 'Elle' : 'Il', x = this.randInt(2, 4), y = x + this.randInt(1, 4), e = this.randInt(2, 6);
+const plus = Math.random() < 0.5, un = Math.random() < 0.4; let a = den * x, b = den * y, a2 = num * x, b2 = num * y;
+if (cas === 2 && forme) { a = 5 + x; b = a + this.randInt(2, 6); [a2, b2] = un ? [a, plus ? 2 * b : b + e] : plus ? [a + e, b + e] : [a - 3, b - 3]; }
+const quoi = cas < 2 ? `On ${num > den || Math.random() < 0.5 ? `multiplie par $${k}$` : num === 1 ? `divise par $${den}$` : `multiplie par $${k}$`} toutes les longueurs d'un${this.randChoice([' triangle', 'e pyramide', ' pavé droit', ' cône'])}.`
+: un ? `On double la longueur d'un rectangle de $${a}$ cm sur $${b}$ cm, sans changer sa largeur.` : `On ${plus ? 'ajoute' : 'retire'} $${plus ? e : 3}$ cm à la longueur et à la largeur d'un rectangle de $${a}$ cm sur $${b}$ cm.`;
+const [p, q, p2, q2] = cas === 2 && forme === 2 ? (un ? [a, b, a, 2 * b] : [a, b, a2, b2]) : [a, b, a2, b2], qt = (n, d) => { const [u, v] = this.simplifyFraction(n, d); return v === 1 ? String(u) : `\\dfrac{${u}}{${v}}`; };
 return this._h4_mcq('4G4', t, {
 title: 'Agrandissement ou réduction ?',
-statement: `On multiplie toutes les longueurs d'une figure par $k = ${kT(n, d)}$.\nQu'obtient-on ?`,
-hint1: 'Compare le rapport $k$ au nombre $1$.',
-hint2: 'Si toutes les longueurs sont multipliées par un nombre plus grand que $1$, la figure grandit ; si ce nombre est compris entre $0$ et $1$, elle rétrécit.',
-solution: `Ici $k = ${kT(n, d)}$ et $k ${agr ? '>' : '<'} 1$.\n**Conclusion :** on obtient ${agr ? 'un agrandissement' : 'une réduction'}.`,
-_v: { k: '4G4.agrNat', n, d }
-}, good, [agr ? 'Une réduction' : 'Un agrandissement', 'Ni l\'un ni l\'autre']);
+statement: `${forme === 0 ? `On multiplie toutes les longueurs d'une figure par $k = ${k}$.` : forme === 1 ? `${objet} mesure $${a}$ cm sur $${b}$ cm. ${il} est transformé${il === 'Elle' ? 'e' : ''} : ${il.toLowerCase()} mesure maintenant $${a2}$ cm sur $${b2}$ cm.` : quoi}\nQu'obtient-on ?`,
+hint1: 'Toutes les longueurs sont-elles multipliées par un même nombre ? Si oui, compare ce nombre à $1$.',
+hint2: 'Un nombre plus grand que $1$ donne un agrandissement, un nombre compris entre $0$ et $1$ donne une réduction. Si les longueurs ne sont pas multipliées par un même nombre, ou si ce nombre est $1$, ce n\'est ni l\'un ni l\'autre.',
+solution: cas === 2 && !forme ? 'Multiplier par $1$ ne change aucune longueur : la figure garde la même taille.\n**Conclusion :** ni agrandissement, ni réduction.'
+: forme === 1 || cas === 2 ? `On compare les quotients des longueurs : $\\dfrac{${p2}}{${p}} = ${qt(p2, p)}$ et $\\dfrac{${q2}}{${q}} = ${qt(q2, q)}$.\n${cas === 2 ? 'Ils sont différents : les longueurs ne sont pas multipliées par un même nombre.\n**Conclusion :** ni agrandissement, ni réduction.' : `Ils sont égaux : toutes les longueurs sont multipliées par $${qt(p2, p)}$, un nombre plus ${cas ? 'petit' : 'grand'} que $1$.\n**Conclusion :** c'est ${cas ? 'une réduction' : 'un agrandissement'}.`}`
+: `Toutes les longueurs sont multipliées par $${qt(num, den)}$, un nombre plus ${cas ? 'petit' : 'grand'} que $1$.\n**Conclusion :** on obtient ${cas ? 'une réduction' : 'un agrandissement'}.`,
+fautes: REP.filter((r) => r !== good).map((r) => ({ a: r, m: cas === 2 ? 'Dans ce cas, toutes les longueurs seraient multipliées par un même nombre, différent de $1$. Vérifie-le pour chaque longueur.' : r === REP[2] ? 'Cherche par quel nombre chaque longueur est multipliée : est-ce toujours le même, et est-il différent de $1$ ?' : 'Prends une longueur de la figure de départ : devient-elle plus grande ou plus petite ?' })),
+_v: { k: '4G4.agrNat' }
+}, good, REP.filter((r) => r !== good));
 }
 const L = d * this.randInt(2, 7);
 const v = L * n / d;
@@ -590,16 +699,18 @@ _v: { k: '4G4.tronc', V, n, d }
 });
 },
 () => {
-const [r, h, g] = this.randChoice(TRIPLES);
-const a = 360 * r / g, n = r * r * h / 3;
+const arc = Math.random() < 0.5, z = this.randInt(1, 6), [u, v, g] = arc ? this.randChoice([[3, 4, 5], [6, 8, 10], [5, 12, 13], [8, 15, 17], [7, 24, 25], [9, 12, 15], [20, 21, 29], [10, 24, 26], [12, 16, 20]]) : [3 * z, 4 * z, 5 * z], [r, h] = this.shuffle([u, v]);
+const a = 360 * r / g, haut = Math.random() < 0.3, n = r * r * h / 3, ans = haut ? h : n;
 return Q({
 title: 'Défi : retrouver un cône à partir de son patron',
-statement: `Le patron d'un cône de révolution est formé d'un disque et d'un secteur circulaire de rayon $${g}$ cm et d'angle $${a}^\\circ$.\n**Déterminer la valeur exacte du volume de ce cône sous la forme $n\\pi$ cm³ (saisir le nombre $n$).**`,
-answer: String(n),
-hint1: 'L\'angle du secteur donne le rayon de la base, car $\\dfrac{\\alpha}{360^\\circ} = \\dfrac{r}{g}$. Cherche ensuite la hauteur.',
-hint2: 'Le rayon, la hauteur et la génératrice forment un triangle rectangle dont l\'hypoténuse est $g$ : $h^2 = g^2 - r^2$. Termine avec $\\mathcal{V} = \\frac{1}{3} \\pi r^2 h$.',
-solution: `**Rayon.** $\\dfrac{r}{${g}} = \\dfrac{${a}}{360}$, donc $r = ${g} \\times \\dfrac{${a}}{360} = ${r}$ cm.\n**Hauteur.** $h^2 = ${g}^2 - ${r}^2 = ${g * g} - ${r * r} = ${h * h}$, donc $h = ${h}$ cm.\n**Volume.** $\\mathcal{V} = \\dfrac{\\pi \\times ${r}^2 \\times ${h}}{3} = ${n}\\pi$ cm³.\n**Conclusion :** $n = ${n}$.`,
-_v: { k: '4G4.patInverse', r, h }
+statement: `Le patron d'un cône de révolution est formé d'un disque et d'un secteur circulaire de rayon $${g}$ cm${arc ? `. L'arc de ce secteur mesure $${2 * r}\\pi$ cm` : ` et d'angle $${a}^\\circ$`}.\n${haut ? '**Quelle est la hauteur de ce cône, en cm ?**' : '**Déterminer la valeur exacte du volume de ce cône sous la forme $n\\pi$ cm³ (saisir le nombre $n$).**'}`,
+answer: String(ans),
+hint1: arc ? 'L\'arc du secteur s\'enroule autour du disque de base : que peux-tu en déduire pour ce disque ? Cherche ensuite la hauteur.' : 'L\'angle du secteur donne le rayon de la base, car $\\dfrac{\\alpha}{360^\\circ} = \\dfrac{r}{g}$. Cherche ensuite la hauteur.',
+hint2: `Le rayon, la hauteur et la génératrice forment un triangle rectangle dont l'hypoténuse est $g$ : $h^2 = g^2 - r^2$.${haut ? '' : ' Termine avec $\\mathcal{V} = \\frac{1}{3} \\pi r^2 h$.'}`,
+solution: `**Rayon.** ${arc ? `L'arc a la même longueur que le cercle de base : $2 \\times \\pi \\times r = ${2 * r}\\pi$, donc $r = ${r}$ cm.` : `$\\dfrac{r}{${g}} = \\dfrac{${a}}{360}$, donc $r = ${g} \\times \\dfrac{${a}}{360} = ${r}$ cm.`}\n**Hauteur.** Le rayon du secteur est la génératrice du cône : $h^2 = ${g}^2 - ${r}^2 = ${g * g} - ${r * r} = ${h * h}$, donc $h = ${h}$ cm.\n${haut ? `**Conclusion :** la hauteur est $${h}$ cm.` : `**Volume.** $\\mathcal{V} = \\dfrac{\\pi \\times ${r}^2 \\times ${h}}{3} = ${n}\\pi$ cm³.\n**Conclusion :** $n = ${n}$.`}`,
+fautes: (haut ? [{ a: r, m: 'C\'est le rayon de la base. Il reste à calculer la hauteur dans un triangle rectangle.' }, { a: g, m: 'C\'est la génératrice : elle est penchée. La hauteur est perpendiculaire à la base.' }, { a: g - r, m: 'Tu as soustrait les longueurs. Dans le théorème de Pythagore, ce sont les carrés des longueurs qu\'on soustrait.' }]
+: [{ a: r * r * h, m: 'As-tu divisé par $3$ ? Un cône finit en pointe : son volume est le tiers de celui du cylindre de même base et de même hauteur.' }, { a: r * r * g / 3, m: 'Tu as pris la génératrice pour la hauteur. Le rayon, la hauteur et la génératrice forment un triangle rectangle.' }, { a: g * g * h / 3, m: 'Tu as pris le rayon du secteur pour celui de la base : c\'est la génératrice.' }]).map((x) => ({ a: this.roundNum(x.a, 4), m: x.m })).filter((x) => x.a !== ans),
+_v: { k: '4G4.patInverse' }
 });
 },
 () => {
@@ -618,6 +729,23 @@ _v: { k: '4G4.repDiag', L, l, h }
 ]
 };
 return T[t];
+},
+_h5_spec5G6({ title, m }) {
+return [
+[/Faces latérales d'un prisme/, () => `Chaque côté de la base donne exactement une face latérale : compte les côtés de la base.`],
+[/Conversion de volume : dm/, () => `Un décimètre cube contient exactement un litre : compare l'unité de départ et l'unité demandée.`],
+[/Patron d'un prisme droit/, () => { const a = m(/de côtés \$(\d+)\$ cm/)[1]; return a ? `Ici, les trois faces latérales sont posées côte à côte : la première a pour longueur $${a}$ cm. Quelles sont les longueurs des deux autres, et que faut-il en faire ?` : null; }],
+[/Volume et contenance/, () => { const k = m(/\\text\{ ?([^}]+)\}(\^3)? = \\dots\$ ?([^.\s]+)/); return k[3] ? `Ici, tu passes des ${k[1]}${k[2] ? '³' : ''} aux ${k[3]} : écris d'abord l'égalité qui relie ces deux unités, puis regarde comment le nombre change.` : null; }],
+[/Prisme droit : nombre d(?:e |')(sommets|faces|arêtes)/, () => {
+const n = m(/\((\d+) côtés\)/)[1];
+if (!n) return null;
+if (/sommets/.test(title)) return `Ici, chaque base a $${n}$ sommets : combien le prisme a-t-il de bases ?`;
+if (/faces/.test(title)) return `Ici, il y a une face latérale par côté de la base, soit $${n}$ faces latérales : n'oublie pas de compter aussi les bases.`;
+return `Ici, chaque base a $${n}$ arêtes ; compte ensuite les arêtes latérales, une pour chaque sommet d'une base.`;
+}],
+[/quelle expression \?/, () => { const u = m(/rayon \$[\d{},]+\$ (\w+)/)[1]; return u ? `Ici, le rayon est en $\\text{${u}}$ : le résultat cherché s'exprime-t-il en $\\text{${u}}$ ou en $\\text{${u}}^2$ ? Cela te dit si le rayon doit être élevé au carré.` : null; }],
+[/Défi : cylindre dans un pavé/, () => { const a = m(/côté \$(\d+)\$/)[1], h = m(/hauteur \$(\d+)\$/)[1]; return a && h ? `Ici, commence par la boîte : base carrée de côté $${a}$ cm et hauteur $${h}$ cm, soit $${a} \\times ${a} \\times ${h}$. Calcule ensuite le volume du cylindre avant de soustraire.` : null; }]
+];
 },
 _h5_old5G6(tier = 1, mastery = 0) {
 const t = this.resolveTier(tier);
@@ -693,17 +821,21 @@ hint1: "La formule du volume d'un pavé droit est $V = L \\times l \\times h$.",
 solution: `$$V = ${L} \\times ${l} \\times ${h} = ${vol}\\text{ cm}^3$$`
 };
 } else {
-const sides = this.randChoice([3, 4, 5, 6]);
-const polyName = { 3: 'triangle', 4: 'quadrilatère', 5: 'pentagone (5 côtés)', 6: 'hexagone (6 côtés)' }[sides];
+const forme = this.randInt(0, 7), n = this.randInt(3, 10), objet = this.randChoice([['Un crayon neuf a la forme d\'un prisme droit à base hexagonale (6 côtés).', 6], ['Un kiosque a la forme d\'un prisme droit à base octogonale (8 côtés).', 8], ['Un présentoir a la forme d\'un prisme droit à base triangulaire (3 côtés).', 3], ['Une tour a la forme d\'un prisme droit à base pentagonale (5 côtés).', 5], ['Une boîte à bijoux a la forme d\'un prisme droit à base décagonale (10 côtés).', 10]]);
+const cas = forme < 3 ? 0 : forme === 3 ? 1 : forme < 6 ? 2 : forme - 3, sides = cas === 1 ? objet[1] : n;
+const POLY = { 3: 'triangle', 4: 'quadrilatère', 5: 'pentagone', 6: 'hexagone', 7: 'heptagone', 8: 'octogone', 9: 'ennéagone', 10: 'décagone' }, donne = [0, 0, sides + 2, 2 * sides, 3 * sides][cas];
 return {
 chapterId: '5G6',
 tier: 1,
 title: "Faces latérales d'un prisme droit",
-statement: `Un prisme droit a pour base un ${polyName}.\n**Combien de faces latérales rectangulaires possède-t-il ?**`,
+statement: [`Un prisme droit a pour base un ${POLY[sides]} (${sides} côtés).`, objet[0], `Un prisme droit a $${donne}$ faces au total.`, `Un prisme droit a $${donne}$ sommets.`, `Un prisme droit a $${donne}$ arêtes.`][cas] + `\n**Combien ${cas === 1 ? 'cet objet' : 'ce prisme'} a-t-il de faces latérales ?**`,
 type: "exact",
 answer: String(sides),
-hint1: "Un prisme droit a autant de faces latérales que sa base compte de côtés.",
-solution: `La base a ${sides} côtés, donc le prisme possède exactement **${sides}** faces latérales rectangulaires (et 2 bases identiques, soit ${sides + 2} faces au total).`
+hint1: ["Un prisme droit a autant de faces latérales que sa base compte de côtés.", "Un prisme droit a autant de faces latérales que sa base compte de côtés.", 'Quelles faces d\'un prisme droit ne sont pas latérales ? Combien y en a-t-il ?', 'Les sommets sont ceux des deux bases. Combien y en a-t-il sur une seule base ?', 'Il y a autant d\'arêtes sur chacune des deux bases que d\'arêtes latérales.'][cas],
+hint2: ['Imagine que tu fais le tour du solide posé sur une base : chaque côté de la base porte un rectangle.', 'Imagine que tu fais le tour du solide posé sur une base : chaque côté de la base porte un rectangle.', `Parmi les $${donne}$ faces, mets de côté les bases.`, `Partage les $${donne}$ sommets entre les deux bases. La base a autant de côtés que de sommets.`, `Partage les $${donne}$ arêtes en trois groupes égaux : une base, l'autre base, les arêtes latérales.`][cas],
+solution: ['', '', `Un prisme droit a deux bases : $${donne} - 2 = ${sides}$.\n`, `Chaque base a la moitié des sommets : $${donne} \\div 2 = ${sides}$. La base a donc $${sides}$ côtés.\n`, `Chaque base a un tiers des arêtes : $${donne} \\div 3 = ${sides}$. La base a donc $${sides}$ côtés.\n`][cas] + (cas === 2 ? `Il a donc $${sides}$ faces latérales, qui sont des rectangles.` : `Chaque côté de la base porte une face latérale rectangulaire : il y en a $${sides}$.`),
+fautes: [[donne, 'C\'est le nombre donné dans l\'énoncé. Compte seulement les faces qui entourent les bases.'], [cas === 2 ? sides + 1 : 0, 'Combien un prisme droit a-t-il de bases ? Pense aussi à celle que l\'on ne voit pas quand il est posé.'], [sides + 2, 'C\'est le nombre total de faces, bases comprises. On demande seulement les faces latérales.'], [cas > 2 ? donne - 2 : 0, `L'énoncé donne le nombre ${cas === 3 ? 'de sommets' : 'd\'arêtes'}, pas le nombre de faces. Cherche d'abord combien la base a de côtés.`], [cas === 4 ? donne / 2 : 0, 'Tu as partagé les arêtes en deux groupes. As-tu pensé aux arêtes qui relient les deux bases ?'], [3 * sides, 'C\'est le nombre d\'arêtes du prisme. Combien de rectangles entourent la base ?'], [2 * sides, 'C\'est le nombre de sommets du prisme. Combien de rectangles entourent la base ?']].filter(([x], i, l) => x > 0 && Number.isInteger(x) && x !== sides && l.findIndex(([y]) => y === x) === i).map(([x, m]) => ({ a: String(x), m })),
+_v: { k: '5G6.compte' }
 };
 }
 } else if (t === 2) {
@@ -781,31 +913,40 @@ solution: `$$l = \\frac{${aire}}{${L}} = ${l}\\text{ cm}$$`
 } else if (t === 3) {
 const subType = this.randChoice(['disk_area', 'circle_perim_r', 'circle_perim_d', 'volume_cylindre', 'conversion_volume']);
 if (subType === 'disk_area') {
-const r = this.randInt(3, 9);
-const coeff = r * r;
+const forme = this.randInt(0, 7), cas = forme < 2 ? 0 : forme < 4 ? 1 : forme < 6 ? 2 : forme - 3;
+const r = cas > 2 ? this.randChoice([6, 10, 12, 14]) : cas ? this.randInt(3, 12, [4]) : this.randInt(3, 12), part = cas === 3 ? 2 : cas === 4 ? 4 : 1, coeff = r * r / part;
+const quoi = ['', '', '', 'demi-disque', 'quart de disque'][cas], donne = [r, 2 * r, 2 * r, r, r][cas];
+const l = cas === 0 ? [[2 * r, 'Tu as calculé le double du rayon. Le carré d\'un nombre, c\'est ce nombre multiplié par lui-même.'], [4 * r * r, 'Tu as doublé le rayon avant de calculer le carré. L\'énoncé donne déjà le rayon.'], [r, 'C\'est le rayon. Dans la formule de l\'aire, il est au carré.']]
+: cas === 1 ? [[4 * r * r, 'Tu as utilisé le diamètre à la place du rayon. Dans l\'aire d\'un disque, c\'est le rayon qui est au carré.'], [r, 'C\'est le rayon. Il reste à calculer l\'aire.'], [2 * r, 'C\'est le diamètre, donné dans l\'énoncé. Quel est le rayon ?'], [2 * r * r, 'Partage d\'abord le diamètre en deux, puis calcule le carré : l\'ordre change le résultat.']]
+: cas === 2 ? [[2 * r, 'Ce nombre vient du périmètre, donné dans l\'énoncé. Sers-t\'en pour trouver le rayon.'], [r, 'C\'est le rayon. Il reste à calculer l\'aire.'], [4 * r * r, 'Tu as élevé au carré le nombre du périmètre. Il correspond au diamètre : il faut le rayon.']]
+: [[r * r, `C'est le nombre qui convient pour le disque entier. Ici, il s'agit d'un ${quoi}.`], [r, 'C\'est le rayon. Calcule d\'abord l\'aire du disque entier.'], [2 * r / part, 'Le carré d\'un nombre, c\'est ce nombre multiplié par lui-même, et non par $2$.'], [(r / part) ** 2, 'Tu as partagé le rayon avant de calculer le carré. C\'est l\'aire du disque qu\'il faut partager.']];
 return {
 chapterId: '5G6',
 tier: 3,
 title: "Aire exacte d'un disque",
-statement: `Calculer la valeur exacte de l'aire d'un disque de rayon $R = ${r}\\text{ cm}$.\nDonner la réponse sous la forme $n\\pi\\text{ cm}^2$ (saisir uniquement le nombre $n$).`,
+statement: [`Calculer la valeur exacte de l'aire d'un disque de rayon $R = ${donne}\\text{ cm}$.`, `Un disque a pour diamètre $D = ${donne}\\text{ cm}$.\n**Calculer la valeur exacte de son aire.**`, `Le périmètre d'un disque est égal à $${donne}\\pi\\text{ cm}$.\n**Calculer la valeur exacte de son aire.**`, `On coupe un disque de rayon $R = ${donne}\\text{ cm}$ en deux parties égales, le long d'un diamètre.\n**Calculer la valeur exacte de l'aire d'un demi-disque.**`, `On coupe un disque de rayon $R = ${donne}\\text{ cm}$ en quatre parts égales, à partir du centre.\n**Calculer la valeur exacte de l'aire d'un quart de disque.**`][cas] + `\nDonner la réponse sous la forme $n\\pi\\text{ cm}^2$ (saisir uniquement le nombre $n$).`,
 type: "exact",
 answer: String(coeff),
-hint1: "Formule : $\\mathcal{A} = \\pi \\times R^2$. Calcule $R^2$.",
-solution: `$$\\mathcal{A} = \\pi \\times ${r}^2 = ${coeff}\\pi\\text{ cm}^2$$`
+hint1: ["Formule : $\\mathcal{A} = \\pi \\times R^2$. Calcule $R^2$.", 'La formule de l\'aire utilise le rayon. L\'énoncé donne-t-il le rayon ?', 'Le périmètre s\'obtient en multipliant $\\pi$ par le diamètre. Quel est ce diamètre, puis le rayon ?', 'Calcule d\'abord l\'aire du disque entier, avec son rayon au carré.', 'Calcule d\'abord l\'aire du disque entier, avec son rayon au carré.'][cas],
+hint2: cas === 0 ? `Le nombre qui multiplie $\\pi$ est $${r} \\times ${r}$.` : cas === 1 ? `Le rayon est la moitié de $${donne}$ cm. Il est ensuite multiplié par lui-même.` : cas === 2 ? `Le diamètre mesure $${donne}$ cm, car $\\pi \\times ${donne} = ${donne}\\pi$. Cherche le rayon, puis son carré.` : `Pour le disque entier, on multiplie $\\pi$ par $${r} \\times ${r}$. Partage ensuite cette aire en $${part}$.`,
+solution: cas === 0 ? `$$\\mathcal{A} = \\pi \\times ${r}^2 = ${coeff}\\pi\\text{ cm}^2$$` : cas < 3 ? `${cas === 2 ? `Le périmètre est égal à $\\pi \\times D$ : le diamètre mesure $${donne}$ cm. ` : ''}Le rayon est la moitié du diamètre : $${donne} \\div 2 = ${r}$ cm.\n$$\\mathcal{A} = \\pi \\times ${r}^2 = ${coeff}\\pi\\text{ cm}^2$$` : `L'aire du disque entier est $\\pi \\times ${r}^2 = ${r * r}\\pi$ cm².\nOn partage cette aire en $${part}$ : $${r * r} \\div ${part} = ${coeff}$. L'aire cherchée est $${coeff}\\pi$ cm².`,
+fautes: l.filter(([x], i) => Number.isInteger(x) && x !== coeff && l.findIndex(([y]) => y === x) === i).map(([x, m]) => ({ a: String(x), m })).concat([[Math.PI, 1], [Math.PI, 2], [3.14, 2]].map(([p, k]) => ({ a: String(Math.round(p * coeff * 10 ** k) / 10 ** k).replace('.', ','), m: 'C\'est une valeur approchée de l\'aire. On demande seulement le nombre qui multiplie $\\pi$.' }))),
+_v: { k: '5G6.disque' }
 };
 } else if (subType === 'circle_perim_r') {
-const r = this.randInt(3, 10);
-const coeff = 2 * r;
-return {
-chapterId: '5G6',
-tier: 3,
-title: "Périmètre exact d'un cercle (Rayon)",
-statement: `Calculer la valeur exacte du périmètre d'un cercle de rayon $R = ${r}\\text{ cm}$.\nDonner la réponse sous la forme $k\\pi\\text{ cm}$ (saisir uniquement le nombre $k$).`,
-type: "exact",
-answer: String(coeff),
-hint1: "Formule : $\\mathcal{P} = 2 \\times \\pi \\times R = (2 \\times R)\\pi$.",
-solution: `$$\\mathcal{P} = 2 \\times \\pi \\times ${r} = ${coeff}\\pi\\text{ cm}$$`
-};
+const N = (x) => this._h5_n(x), fin = (title, v, statement, hint1, hint2, solution, F) => ({ chapterId: '5G6', tier: t, title, type: 'exact', statement, answer: this._h5_a(v), hint1, hint2, solution, fautes: F.filter(([x], i) => Number.isInteger(Math.round(x * 1e6) / 1e2) && Math.abs(x - v) > 1e-9 && F.findIndex(([y]) => Math.abs(y - x) < 1e-9) === i).map(([x, m]) => ({ a: this._h5_a(x), m })), _v: { k: '5G6.lu', f: 1 } });
+const f = this.randInt(0, 5), r = this.randInt(3, 24, [4]) / 2, T = "Périmètre exact d'un cercle (Rayon)", K = 'Donner la réponse sous la forme $k\\pi$ cm (saisir uniquement le nombre $k$).';
+if (f < 3) return fin(T, 2 * r, f < 2 ? `Calculer la valeur exacte du périmètre d'un cercle de rayon $R = ${N(r)}\\text{ cm}$.\n${K}` : `On trace un cercle avec un compas. L'écart entre la pointe et le crayon est de $${N(r)}$ cm.\n**Quel est le périmètre exact de ce cercle ?** ${K}`,
+'Le périmètre d\'un cercle est le produit de $\\pi$ par le diamètre. Que donne l\'énoncé ?', `Le nombre qui multiplie $\\pi$ est le diamètre. Le rayon mesure $${N(r)}$ cm.`, `Le diamètre mesure $2 \\times ${N(r)} = ${N(2 * r)}$ cm.\nLe périmètre exact est $\\pi \\times ${N(2 * r)} = ${N(2 * r)}\\pi$ cm.`,
+[[r * r, 'C\'est le nombre qui sert pour l\'aire du disque. Le périmètre est une longueur : il n\'y a pas de carré.'], [r, 'Tu as multiplié $\\pi$ par le rayon. Pour le tour complet, il faut le diamètre.'], [4 * r, 'Le diamètre est le double du rayon. Ne double qu\'une seule fois.']]);
+if (f < 5) {
+const n = this.randInt(2, 8), quoi = this.randChoice(['Une roue de vélo', 'Une roue de brouette', 'Un cerceau']), rr = quoi === 'Une roue de vélo' ? 5 * this.randInt(5, 7) : quoi === 'Un cerceau' ? 5 * this.randInt(6, 9) : 5 * this.randInt(3, 4);
+return fin(T, 2 * rr * n, `${quoi} de $${rr}$ cm de rayon roule sans glisser. ${/^Une/.test(quoi) ? 'Elle' : 'Il'} fait exactement $${n}$ tours.\n**Quelle est la distance exacte parcourue ?** ${K}`,
+'À chaque tour, la distance parcourue est égale au périmètre du cercle.', `Calcule le périmètre du cercle avec $\\pi$, puis compte les $${n}$ tours.`, `Un tour mesure $2 \\times \\pi \\times ${rr} = ${2 * rr}\\pi$ cm.\nPour $${n}$ tours : $${n} \\times ${2 * rr}\\pi = ${N(2 * rr * n)}\\pi$ cm.`,
+[[2 * rr, 'C\'est la distance pour un seul tour. Combien de tours fait-on ?'], [rr * n, 'Tu as multiplié $\\pi$ par le rayon. Pour un tour complet, il faut le diamètre.'], [rr * rr * n, 'Le carré du rayon sert pour l\'aire du disque. Une distance se calcule avec le périmètre.']]);
+}
+return fin(T, r, `Un cercle a un périmètre égal à $${N(2 * r)}\\pi$ cm.\n**Quel est son rayon (en cm) ?**`, 'Le périmètre d\'un cercle est le produit de $\\pi$ par le diamètre.', 'Compare le périmètre donné à cette formule : tu lis le diamètre. Que vaut alors le rayon ?', `Le périmètre est $\\pi \\times D = ${N(2 * r)}\\pi$ : le diamètre mesure $${N(2 * r)}$ cm.\nLe rayon est la moitié du diamètre : $${N(2 * r)} \\div 2 = ${N(r)}$ cm.`,
+[[2 * r, 'C\'est le diamètre du cercle. On demande son rayon.'], [4 * r, 'Tu as multiplié par $2$. Le rayon est plus petit que le diamètre.'], [r / 2, 'Tu as divisé par $4$. Le nombre placé devant $\\pi$ est le diamètre.']]);
 } else if (subType === 'volume_cylindre') {
 const r = this.randInt(3, 7);
 const h = this.randInt(8, 15);
@@ -823,43 +964,57 @@ solution: `$$V = \\pi \\times ${r}^2 \\times ${h} = \\pi \\times ${r * r} \\time
 } else if (subType === 'conversion_volume') {
 const isLitreToDm3 = Math.random() < 0.5;
 if (isLitreToDm3) {
-const val = this.randChoice([3, 7, 12, 25, 50, 120]);
+const N = (x) => this._h5_n(x), f = this.randInt(0, 5), val = this.randInt(0, 1) ? this.randInt(2, 60) : this.randInt(11, 95) / 10;
+const [de, u, vers, w, k, quoi] = [
+[val, '\\text{ dm}^3', 'litres', '\\text{ L}', 1, 'Une boîte a un volume de'],
+[val, '\\text{ L}', 'dm³', '\\text{ dm}^3', 1, 'Un bidon contient'],
+[val, '\\text{ dm}^3', 'mL', '\\text{ mL}', 1000, 'Un vase a un volume de'],
+[val * 100, '\\text{ mL}', 'dm³', '\\text{ dm}^3', 0.001, 'Un flacon contient'],
+[val * 100, '\\text{ cm}^3', 'litres', '\\text{ L}', 0.001, 'Une brique a un volume de'],
+[val, '\\text{ L}', 'cm³', '\\text{ cm}^3', 1000, 'Un arrosoir contient']
+][f];
+const a = Math.round(de * 10) / 10, r = Math.round(a * k * 1e4) / 1e4;
 return {
 chapterId: '5G6',
 tier: 3,
 title: "Conversion de volume : dm³ et Litres",
-statement: `Combien de litres ($\\text{L}$) contient un volume de $${val}\\text{ dm}^3$ ?`,
+statement: `${quoi} $${N(a)}${u}$.\n**Combien cela fait-il de ${vers} ?**`,
 type: "exact",
-answer: String(val),
-hint1: "Rappel fondamental : $1\\text{ dm}^3 = 1\\text{ L}$.",
-solution: `Comme $1\\text{ dm}^3 = 1\\text{ L}$, alors $${val}\\text{ dm}^3 = ${val}\\text{ L}$.`
+answer: this._h5_a(r),
+hint1: "Rappel fondamental : $1\\text{ dm}^3 = 1\\text{ L}$, et $1\\text{ cm}^3 = 1\\text{ mL}$.",
+hint2: k === 1 ? 'Ces deux unités mesurent-elles le même volume ?' : `Il faut $1\\,000$ petites unités pour faire la grande. La réponse doit-elle être un nombre plus grand ou plus petit que $${N(a)}$ ?`,
+solution: k === 1 ? `Comme $1\\text{ dm}^3 = 1\\text{ L}$, alors $${N(a)}${u} = ${N(r)}${w}$.` : `$1\\text{ dm}^3 = 1\\text{ L} = 1\\,000\\text{ mL} = 1\\,000\\text{ cm}^3$, donc $${N(a)}${u} = ${N(a)} ${k > 1 ? '\\times' : '\\div'} 1\\,000${w} = ${N(r)}${w}$.`
 };
 } else {
-const m3 = this.randInt(2, 8);
-const ans = m3 * 1000;
+const N = (x) => this._h5_n(x), m3 = this.randInt(0, 1) ? this.randInt(2, 20) : this.randInt(2, 99) / 10, L = Math.round(m3 * 1000), versL = this.randInt(0, 2) > 0;
+const quoi = this.randChoice(m3 < 10 ? ['Un réservoir', 'Une citerne', 'Un bassin'] : ['Une petite piscine', 'Un camion-citerne', 'Une grande cuve']);
 return {
 chapterId: '5G6',
 tier: 3,
 title: "Conversion de volume : m³ en Litres",
-statement: `Un réservoir a une contenance de $${m3}\\text{ m}^3$.\n**Combien de litres ($\\text{L}$) cela représente-t-il ?**`,
+statement: versL ? `${quoi} a une contenance de $${N(m3)}\\text{ m}^3$.\n**Combien de litres ($\\text{L}$) cela représente-t-il ?**` : `${quoi} a une contenance de $${N(L)}$ litres.\n**Combien de mètres cubes ($\\text{m}^3$) cela représente-t-il ?**`,
 type: "exact",
-answer: String(ans),
+answer: this._h5_a(versL ? L : m3),
 hint1: "Rappel : $1\\text{ m}^3 = 1\\,000\\text{ dm}^3 = 1\\,000\\text{ L}$.",
-solution: `$$${m3}\\text{ m}^3 = ${m3} \\times 1\\,000\\text{ L} = ${m3}\\,000\\text{ L}$$`
+hint2: 'Un mètre cube est bien plus grand qu\'un litre. Le nombre cherché est-il plus grand ou plus petit que celui de l\'énoncé ?',
+solution: versL ? `$$${N(m3)}\\text{ m}^3 = ${N(m3)} \\times 1\\,000\\text{ L} = ${N(L)}\\text{ L}$$` : `$$${N(L)}\\text{ L} = ${N(L)} \\div 1\\,000\\text{ m}^3 = ${N(m3)}\\text{ m}^3$$`
 };
 }
 } else {
-const d = this.randInt(4, 14);
-return {
-chapterId: '5G6',
-tier: 3,
-title: "Périmètre exact d'un cercle (Diamètre)",
-statement: `Calculer la valeur exacte du périmètre d'un cercle de diamètre $D = ${d}\\text{ cm}$.\nDonner la réponse sous la forme $k\\pi\\text{ cm}$ (saisir uniquement le nombre $k$).`,
-type: "exact",
-answer: String(d),
-hint1: "Formule avec le diamètre : $\\mathcal{P} = \\pi \\times D = D\\pi$.",
-solution: `$$\\mathcal{P} = \\pi \\times ${d} = ${d}\\pi\\text{ cm}$$`
-};
+const N = (x) => this._h5_n(x), fin = (title, v, statement, hint1, hint2, solution, F) => ({ chapterId: '5G6', tier: t, title, type: 'exact', statement, answer: this._h5_a(v), hint1, hint2, solution, fautes: F.filter(([x], i) => Number.isInteger(Math.round(x * 1e6) / 1e2) && Math.abs(x - v) > 1e-9 && F.findIndex(([y]) => Math.abs(y - x) < 1e-9) === i).map(([x, m]) => ({ a: this._h5_a(x), m })), _v: { k: '5G6.lu', f: 1 } });
+const f = this.randInt(0, 7), d = this.randInt(9, 36) / 2, T = "Périmètre exact d'un cercle (Diamètre)", K = 'Donner la réponse sous la forme $k\\pi$ cm (saisir uniquement le nombre $k$).';
+const LONG = 'Le périmètre d\'un cercle est le produit de $\\pi$ par le diamètre.', AIRE = 'C\'est le nombre qui sert pour l\'aire du disque. Ici, on cherche une longueur.';
+if (f < 2) return fin(T, d, `Calculer la valeur exacte du périmètre d'un cercle de diamètre $D = ${N(d)}\\text{ cm}$.\n${K}`, LONG, 'L\'énoncé donne-t-il le rayon ou le diamètre ? Relis la formule avant de calculer.', `$$\\mathcal{P} = \\pi \\times ${N(d)} = ${N(d)}\\pi\\text{ cm}$$`,
+[[2 * d, 'C\'est ce qu\'on obtient en doublant le diamètre. C\'est le rayon que l\'on double pour obtenir le diamètre.'], [d / 2, 'C\'est le rayon. Le périmètre s\'obtient en multipliant $\\pi$ par le diamètre.'], [d * d / 4, AIRE]]);
+if (f < 4) {
+const [quoi, D, il] = this.randChoice([['Une roue de trottinette', [18, 20, 23], 'Elle'], ['Une roue de vélo', [50, 60, 65, 70], 'Elle'], ['Un rouleau à peinture', [5, 7, 8], 'Il'], ['Une pièce de monnaie', [2, 2.5], 'Elle']]), x = this.randChoice(D), n = this.randInt(3, 8);
+return fin(T, x * n, `${quoi} de $${N(x)}$ cm de diamètre roule sans glisser. ${il} fait exactement $${n}$ tours.\n**Quelle est la distance exacte parcourue ?** ${K}`, 'À chaque tour, la distance parcourue est égale au périmètre du cercle.', `Calcule le périmètre du cercle avec $\\pi$, puis compte les $${n}$ tours.`, `Un tour mesure $\\pi \\times ${N(x)} = ${N(x)}\\pi$ cm.\nPour $${n}$ tours : $${n} \\times ${N(x)}\\pi = ${N(x * n)}\\pi$ cm.`,
+[[x, 'C\'est la distance pour un seul tour. Combien de tours fait-on ?'], [2 * x * n, 'Tu as doublé le diamètre. C\'est le rayon que l\'on double, et l\'énoncé donne le diamètre.'], [x * n / 2, 'Tu as utilisé le rayon. Le périmètre s\'obtient en multipliant $\\pi$ par le diamètre.']]);
+}
+if (f < 6) return fin(T, d, `Un demi-cercle a pour diamètre $${N(2 * d)}$ cm. On mesure seulement la ligne courbe, sans le diamètre.\n**Quelle est la longueur exacte de cette ligne ?** ${K}`, LONG, 'Calcule le périmètre du cercle entier. Quelle partie du cercle garde-t-on ?', `Le cercle entier a un périmètre de $${N(2 * d)}\\pi$ cm.\nLe demi-cercle en est la moitié : $${N(2 * d)}\\pi \\div 2 = ${N(d)}\\pi$ cm.`,
+[[2 * d, 'C\'est le nombre qui convient pour le cercle entier. On demande la moitié du tour.'], [d / 2, 'Tu as divisé deux fois par $2$. L\'énoncé donne le diamètre, et on garde la moitié du cercle.'], [d * d, AIRE], [4 * d, 'Tu as doublé le diamètre. C\'est le rayon que l\'on double.']]);
+return fin(T, d, `Le tour d'un disque mesure exactement $${N(d)}\\pi$ cm. On trace un segment qui passe par le centre et joint deux points du cercle.\n**Quelle est la longueur de ce segment (en cm) ?**`, LONG, 'La longueur cherchée est un diamètre. Compare le périmètre donné à la formule.', `Le périmètre est $\\pi \\times D = ${N(d)}\\pi$ : le diamètre mesure $${N(d)}$ cm.`,
+[[d / 2, 'C\'est le rayon. Le segment va d\'un bord à l\'autre du disque.'], [2 * d, 'Tu as multiplié par $2$. Le nombre placé devant $\\pi$, est-ce le rayon ou le diamètre ?']]);
 }
 } else {
 const L = this.randInt(12, 18);
@@ -1012,20 +1167,37 @@ _v: { k: '5G6.dF', r, aire }
 }, aire ? OA : OP, this.shuffle([aire ? OP : OA, ...OD]));
 }
 if (fam === 'aire_disque_diam') {
-const C = this.randChoice([['un disque', 'cm', 6, 30], ['une pizza', 'cm', 24, 36], ['un tapis rond', 'dm', 8, 24], ['un bassin circulaire', 'm', 4, 16]]);
+const C = this.randChoice([['un disque', 'cm', 6, 30], ['une pizza', 'cm', 24, 36], ['un tapis rond', 'dm', 8, 24], ['un bassin circulaire', 'm', 6, 16], ['une table ronde', 'dm', 8, 16], ['un couvercle rond', 'cm', 8, 28], ['une nappe ronde', 'dm', 12, 24]]);
 const mode = this.randChoice(['exact_d', 'arr_r', 'arr_d']), u = C[1];
 let d = R(C[2], C[3]);
 if (mode !== 'arr_d' && d % 2) d += 1;
 const r = d / 2, A = Math.PI * r * r, A1 = Math.round(A * 10) / 10, n = r * r;
-if (mode === 'exact_d') return this._h5_q({
-title: 'Aire d\'un disque connaissant son diamètre',
-statement: `Calculer la valeur exacte de l'aire d'${C[0]} de diamètre $${d}$ ${u}.\nDonner la réponse sous la forme $n\\pi$ ${u}² (saisir uniquement le nombre $n$).`,
+if (mode === 'exact_d') {
+const f = this.randChoice([0, 0, 1, 2]), forme = (w) => `\nDonner la réponse sous la forme $n\\pi$ ${w}² (saisir uniquement le nombre $n$).`, titre = 'Aire d\'un disque connaissant son diamètre';
+if (f === 2) {
+const [quoi, w, D] = this.randChoice([['Une fenêtre', 'dm', [12, 16, 20]], ['Un massif de fleurs', 'm', [12, 16, 20]], ['Un tapis', 'dm', [12, 16, 20]], ['Un vitrail', 'dm', [12, 16, 20, 24, 28]], ['Un éventail ouvert', 'cm', [36, 40, 44, 48]]]), e = this.randChoice(D), k = e / 2, m = k * k / 2;
+return this._h5_q({
+title: titre,
+statement: `${quoi} a la forme d'un demi-disque de diamètre $${e}$ ${w}.\n**Calculer la valeur exacte de son aire.**${forme(w)}`,
+answer: String(m),
+hint1: 'Imagine d\'abord le disque entier. Quel est son rayon ?',
+hint2: `**Aire du disque entier** : $\\mathcal{A} = \\pi \\times R^2$. Ici, $R = ${e} \\div 2$. Quelle part du disque veut-on ?`,
+solution: `**Étape 1** : $R = ${e} \\div 2 = ${k}$ ${w}.\n**Étape 2** : l'aire du disque entier est $\\pi \\times ${k}^2 = ${k * k}\\pi$ ${w}².\n**Étape 3** : un demi-disque en est la moitié : $${k * k} \\div 2 = ${m}$.\n**Conclusion** : l'aire est $${m}\\pi$ ${w}², donc $n = ${m}$.`,
+fautes: [[k * k, 'C\'est l\'aire du disque entier. Relis la forme décrite par l\'énoncé.'], [e * e / 2, 'Tu as utilisé le diamètre à la place du rayon. Dans l\'aire d\'un disque, c\'est le rayon qui est au carré.'], [e * e, 'Tu as utilisé le diamètre à la place du rayon, et l\'aire d\'un disque entier. Relis l\'énoncé.'], [k, 'C\'est ce qu\'on obtient avec le rayon, sans calculer son carré.'], [e, 'C\'est la donnée de l\'énoncé, le diamètre. Commence par calculer le rayon.']].map(([x, m]) => ({ a: String(x), m })),
+_v: { k: '5G6.dD' }
+});
+}
+const faux = this.randChoice([d * d, d, d * d / 2]);
+return this._h5_q({
+title: titre,
+statement: f ? `Pour l'aire d'${C[0]} de diamètre $${d}$ ${u}, ${this.randChoice(['Nino', 'Salomé', 'Adam', 'Lina'])} trouve $${N(faux)}\\pi$ ${u}². Ce résultat est faux.\n**Quelle est la valeur exacte de cette aire ?**${forme(u)}` : `Calculer la valeur exacte de l'aire d'${C[0]} de diamètre $${d}$ ${u}.${forme(u)}`,
 answer: String(n),
 hint1: 'Le diamètre est le double du rayon : commence par calculer le rayon.',
 hint2: `**Aire du disque** : $\\mathcal{A} = \\pi \\times R^2$. Ici, $R = ${d} \\div 2$.`,
-solution: `**Étape 1** : $R = ${d} \\div 2 = ${r}$ ${u}.\n**Étape 2** : $\\mathcal{A} = \\pi \\times ${r}^2 = ${n}\\pi$ ${u}².\n**Conclusion** : $n = ${n}$.`,
-_v: { k: '5G6.dD', mode, d }
+solution: `**Étape 1** : $R = ${d} \\div 2 = ${r}$ ${u}.\n**Étape 2** : $\\mathcal{A} = \\pi \\times ${r}^2 = ${n}\\pi$ ${u}².\n**Conclusion** : $n = ${n}$.${f ? `\nLe résultat faux vient ${faux === d ? `du double du rayon, $2 \\times ${r}$, calculé à la place de son carré` : faux === d * d ? `du diamètre, utilisé à la place du rayon : $${d}^2 = ${N(faux)}$` : `du carré du diamètre, partagé en deux : $${d}^2 \\div 2 = ${N(faux)}$. Il faut partager le diamètre en deux avant de calculer le carré`}.` : ''}`,
+_v: { k: '5G6.dD' }
 });
+}
 return this._h5_q({
 title: 'Aire d\'un disque (valeur approchée)',
 statement: mode === 'arr_r'
@@ -1055,16 +1227,17 @@ _v: { k: '5G6.cou', r1, r2 }
 });
 }
 if (fam === 'rayon_depuis_aire') {
-const r = this.randChoice([3, 5, 6, 7, 8, 9, 10, 11, 12]), n = r * r, rayon = this.randChoice([true, true, false]), ans = rayon ? r : 2 * r;
-return this._h5_q({
-title: rayon ? 'Retrouver le rayon d\'un disque' : 'Retrouver le diamètre d\'un disque',
-statement: `Un disque a pour aire $${n}\\pi$ cm².\n**Quel est ${rayon ? 'son rayon' : 'son diamètre'} (en cm) ?**`,
-answer: String(ans),
-hint1: 'Compare avec la formule $\\mathcal{A} = \\pi \\times R^2$ : le nombre qui multiplie $\\pi$ est le carré du rayon.',
-hint2: `Cherche le nombre positif dont le carré est $${n}$.${rayon ? '' : ' Pense ensuite au lien entre le rayon et le diamètre.'}`,
-solution: `$\\pi \\times R^2 = ${n}\\pi$, donc $R^2 = ${n}$. Comme $${r}^2 = ${n}$, on a $R = ${r}$ cm.${rayon ? '' : `\nLe diamètre vaut $2 \\times ${r} = ${ans}$ cm.`}\n**Conclusion** : ${rayon ? 'le rayon' : 'le diamètre'} mesure $${ans}$ cm.`,
-_v: { k: '5G6.dR', n, rayon }
-});
+const fin = (title, v, statement, hint1, hint2, solution, F) => ({ chapterId: '5G6', tier: t, title, type: 'exact', statement, answer: this._h5_a(v), hint1, hint2, solution, fautes: F.filter(([x], i) => Number.isInteger(Math.round(x * 1e6) / 1e2) && Math.abs(x - v) > 1e-9 && F.findIndex(([y]) => Math.abs(y - x) < 1e-9) === i).map(([x, m]) => ({ a: this._h5_a(x), m })), _v: { k: '5G6.lu', f: 1 } });
+const f = R(0, 6), part = f < 4 ? 1 : f === 4 ? 2 : f === 5 ? 4 : 0, r = part === 1 ? this.randChoice([1.5, 2.5, 3, 5, 6, 7, 8, 9, 10, 11, 12, 20]) : part ? 2 * R(3, 10, [4]) : R(5, 24) / 2;
+const rayon = R(0, 2) > 0, v = rayon ? r : 2 * r, n = part ? r * r / part : 2 * r, u = this.randChoice(['cm', 'm']), nom = ['', 'Un disque', 'Un demi-disque', '', 'Un quart de disque'][part], quoi = rayon ? 'le rayon' : 'le diamètre', carre = N(r * r);
+if (!part) return fin(`Retrouver ${quoi} d'un disque`, v, `Le périmètre d'un disque mesure exactement $${N(n)}\\pi$ ${u}.\n**Quel est ${rayon ? 'son rayon' : 'son diamètre'} (en ${u}) ?**`, 'L\'énoncé donne un périmètre, pas une aire. Quelle formule relie le périmètre et le diamètre ?', `Le périmètre est le produit de $\\pi$ par le diamètre.${rayon ? ' Pense ensuite au lien entre le diamètre et le rayon.' : ' Compare avec le périmètre donné.'}`,
+`Le périmètre est $\\pi \\times D = ${N(n)}\\pi$, donc $D = ${N(n)}$ ${u}.${rayon ? `\nLe rayon est la moitié du diamètre : $${N(n)} \\div 2 = ${N(r)}$ ${u}.` : ''}`,
+[[rayon ? n : r, rayon ? 'C\'est le diamètre du disque. On demande son rayon.' : 'C\'est le rayon du disque. On demande son diamètre.'], [4 * r, 'Tu as doublé le nombre placé devant $\\pi$. Ce nombre est-il le rayon ou le diamètre ?'], [r / 2, 'Tu as divisé par $4$. Le nombre placé devant $\\pi$ est le diamètre.']]);
+return fin(`Retrouver ${quoi} d'un disque`, v, part === 1 ? `Un disque a pour aire $${N(n)}\\pi$ ${u}².\n**Quel est ${rayon ? 'son rayon' : 'son diamètre'} (en ${u}) ?**` : `${nom} a pour aire $${N(n)}\\pi$ ${u}².\n**Quel est ${quoi} du disque entier (en ${u}) ?**`,
+part === 1 ? 'Dans l\'aire d\'un disque, le nombre qui multiplie $\\pi$ est le carré du rayon.' : 'Calcule d\'abord l\'aire du disque entier. Le nombre qui multiplie $\\pi$ est alors le carré du rayon.',
+`${part === 1 ? `Cherche le nombre positif dont le carré est $${N(n)}$.` : `Le disque entier est formé de ${part === 2 ? 'deux' : 'quatre'} parts comme celle-ci. Cherche ensuite un nombre d'après son carré.`}${rayon ? '' : ' Pense enfin au lien entre le rayon et le diamètre.'}`,
+`${part === 1 ? '' : `Le disque entier a pour aire $${part} \\times ${N(n)}\\pi = ${carre}\\pi$ ${u}².\n`}Le carré du rayon est $${carre}$. Comme $${N(r)} \\times ${N(r)} = ${carre}$, le rayon mesure $${N(r)}$ ${u}.${rayon ? '' : `\nLe diamètre mesure $2 \\times ${N(r)} = ${N(v)}$ ${u}.`}`,
+[[rayon ? 2 * r : r, rayon ? 'C\'est le diamètre du disque. L\'énoncé demande son rayon.' : 'C\'est le rayon du disque. L\'énoncé demande son diamètre.'], [part > 1 ? r * r : NaN, 'C\'est le carré du rayon. Quel nombre a ce carré ?'], [n, part === 1 ? 'C\'est le carré du rayon. Quel nombre a ce carré ?' : 'Tu as recopié le nombre placé devant $\\pi$. Il correspond à une partie du disque.'], [part === 4 && rayon ? r / 2 : NaN, 'Tu as cherché un nombre d\'après l\'aire du quart de disque. Le carré du rayon se lit sur l\'aire du disque entier.'], [r * r / 2, 'Tu as divisé un carré par $2$. On cherche un nombre qui, multiplié par lui-même, donne ce carré.'], [n / 2, 'Tu as divisé par $2$. On cherche un nombre qui, multiplié par lui-même, donne le carré du rayon.']]);
 }
 if (fam === 'persp_reconnaitre') {
 const s = this.randChoice([1, -1]), sol = this.randChoice(['pave', 'cube', 'prisme', 'cylD', 'cylC']);
@@ -1118,17 +1291,29 @@ const F = [
 ['Sur le dessin d\'un cylindre de révolution debout, quelle partie est en pointillés ?', 'La moitié arrière de la base du bas', ['La moitié avant de la base du bas', 'Toute la base du haut', 'Les deux segments verticaux'], 'On regarde le cylindre d\'un peu au-dessus : cherche ce qui est masqué par le cylindre lui-même.', 'on voit toute la base du haut et la moitié avant de la base du bas ; le reste est caché'],
 ['Un cylindre de révolution est couché, une base face à nous. Cette base est représentée par :', 'Un disque en vraie grandeur', ['Un ovale', 'Un carré', 'Un segment'], 'Cette base est une face avant : elle n\'est pas déformée.', 'une base face à nous est une face avant, donc en vraie grandeur'],
 ['Un prisme droit à base triangulaire est dessiné avec une base à l\'avant. Cette base est représentée par :', 'Un triangle en vraie grandeur', ['Un rectangle', 'Un triangle réduit de moitié', 'Un parallélogramme'], 'Une base placée à l\'avant est une face avant.', 'la base à l\'avant est une face avant, donc en vraie grandeur'],
-['Sur le dessin d\'un cube, sur quelles faces les angles droits restent-ils droits ?', 'Sur la face avant et sur la face arrière', ['Sur toutes les faces', 'Sur aucune face', 'Sur la face du dessus seulement'], 'Seules les faces parallèles à la feuille gardent leurs angles.', 'seules les faces parallèles à la feuille sont dessinées en vraie grandeur']
+['Sur le dessin d\'un cube, sur quelles faces les angles droits restent-ils droits ?', 'Sur la face avant et sur la face arrière', ['Sur toutes les faces', 'Sur aucune face', 'Sur la face du dessus seulement'], 'Seules les faces parallèles à la feuille gardent leurs angles.', 'seules les faces parallèles à la feuille sont dessinées en vraie grandeur'],
+['Une arête est dessinée en pointillés. Que peut-on en déduire ?', 'Elle est cachée par le solide', ['Elle est plus courte que les autres', 'Elle est sur la face avant', 'Elle n\'existe pas sur le solide'], 'Pense à ce que l\'on verrait si le solide était en bois, et non en verre.', 'les pointillés indiquent une arête que l\'on ne voit pas', 'Les pointillés ne parlent ni de la longueur ni de la direction d\'une arête. Que verrait-on sur un solide en bois ?'],
+['Quelles arêtes d\'un pavé droit sont dessinées par des fuyantes ?', 'Les arêtes perpendiculaires à la face avant', ['Les arêtes de la face avant', 'Les arêtes de la face arrière', 'Toutes les arêtes verticales'], 'Les fuyantes relient la face avant à une autre face. Laquelle ?', 'les fuyantes représentent les arêtes qui partent de la face avant vers l\'arrière', 'Les fuyantes sont les traits obliques du dessin. Quelles arêtes du pavé représentent-ils ?'],
+['On dessine un cube d\'arête $4$ cm. Combien mesure un côté de la face avant sur le dessin ?', '$4$ cm', ['$2$ cm', '$8$ cm', '$3$ cm'], 'La face avant est-elle déformée ?', 'la face avant est en vraie grandeur : ses côtés mesurent $4$ cm', 'La réduction porte sur les fuyantes seulement. La face avant est-elle réduite ?'],
+['On dessine un cube de façon à voir trois de ses faces. Combien d\'arêtes sont en trait plein ?', '$9$', ['$3$', '$6$', '$12$'], 'Un cube a douze arêtes. Retire celles que l\'on ne voit pas.', 'trois arêtes sur douze sont cachées, et $12 - 3 = 9$', 'Compte les arêtes d\'un cube, puis cherche celles qui partent du sommet caché.'],
+['Combien de fuyantes trace-t-on, visibles ou cachées, pour dessiner un pavé droit ?', '$4$', ['$2$', '$3$', '$12$'], 'Une fuyante part de chaque sommet de la face avant.', 'une fuyante part de chacun des quatre sommets de la face avant', 'Compte aussi les fuyantes cachées, mais pas les arêtes de la face avant ni de la face arrière.'],
+['On dessine un prisme droit avec une base triangulaire à l\'avant. Combien de fuyantes trace-t-on, visibles ou cachées ?', '$3$', ['$2$', '$6$', '$9$'], 'Une fuyante part de chaque sommet de la base placée à l\'avant.', 'une fuyante part de chacun des trois sommets du triangle', 'Les fuyantes relient les sommets d\'une base à ceux de l\'autre base. Combien une base a-t-elle de sommets ?'],
+['Comment dessine-t-on la face arrière d\'un cube ?', 'Par un carré de même taille que la face avant', ['Par un carré plus petit que la face avant', 'Par un parallélogramme incliné', 'Par un rectangle réduit de moitié'], 'La face arrière est parallèle à la feuille, comme la face avant.', 'la face arrière est parallèle à la face avant, et elle a les mêmes dimensions sur le dessin', 'Un objet éloigné paraît plus petit à l\'œil, mais ce n\'est pas la règle ici. Que relient les fuyantes, toutes de même longueur ?'],
+['Deux arêtes perpendiculaires d\'un solide sont-elles toujours perpendiculaires sur le dessin ?', 'Non, un angle droit peut être déformé', ['Oui, tous les angles sont conservés', 'Non, elles sont toujours parallèles', 'Oui, sauf pour les arêtes cachées'], 'Regarde la face du dessus sur le dessin d\'un cube.', 'les angles sont conservés seulement sur les faces parallèles à la feuille', 'Regarde une fuyante et un côté de la face avant sur le dessin d\'un cube : quel angle vois-tu ?'],
+['Une arête est dessinée par une fuyante. Où place-t-on le milieu de cette arête ?', 'Au milieu du segment dessiné', ['Plus près de l\'avant', 'Plus près de l\'arrière', 'En dehors du segment dessiné'], 'Toute la fuyante est réduite avec le même coefficient, ses deux moitiés aussi.', 'les deux moitiés de l\'arête sont réduites de la même façon : le milieu reste au milieu', 'Les deux moitiés de l\'arête ont la même longueur. Sont-elles réduites de la même façon ?'],
+['On refait un dessin en choisissant un autre coefficient de réduction. Qu\'est-ce qui change ?', 'La longueur des fuyantes', ['La taille de la face avant', 'Le nombre d\'arêtes cachées', 'Les angles de la face avant'], 'Quelles arêtes multiplie-t-on par ce coefficient ?', 'le coefficient de réduction ne s\'applique qu\'aux fuyantes', 'La face avant ne dépend pas du coefficient, et le solide reste le même.'],
+['Quelles arêtes d\'un cube gardent leur vraie longueur sur le dessin ?', 'Celles de la face avant et de la face arrière', ['Toutes les arêtes', 'Seulement les arêtes visibles', 'Celles qui relient l\'avant à l\'arrière'], 'Seules les fuyantes sont réduites.', 'les faces avant et arrière sont en vraie grandeur, et les fuyantes sont réduites', 'Une seule sorte d\'arêtes est réduite. Lesquelles ?'],
+['Comment dessine-t-on une fuyante que l\'on voit ?', 'En trait plein, inclinée', ['En pointillés, inclinée', 'En trait plein, horizontale', 'En trait plein, verticale'], 'Pense à deux choses : est-elle visible ? quelle est sa direction ?', 'une arête visible est en trait plein, et une fuyante est inclinée', 'Il y a deux choses à vérifier : le type de trait et la direction.']
 ];
 const i = R(0, F.length - 1), x = F[i];
-return this._h5_mcq({
+return Object.assign(this._h5_mcq({
 title: 'Règles de la perspective cavalière',
 statement: `En perspective cavalière :\n**${x[0]}**`,
 hint1: 'Rappelle-toi les règles du dessin : face avant, fuyantes, arêtes cachées.',
 hint2: x[3],
 solution: `${/^la perspective/.test(x[4]) ? `L${x[4].slice(1)}` : `En perspective cavalière, ${x[4]}`}.\n**Réponse** : ${x[1]}.`,
 _v: { k: '5G6.pQ', i }
-}, x[1], x[2]);
+}, x[1], x[2]), x[5] ? { fautes: x[2].map((a) => ({ a, m: x[5] })), _v: { k: '5G6.regle', i, f: 1 } } : {});
 }
 if (fam === 'persp_fuyante') {
 const k = this.randChoice([0.5, 0.5, 0.6, 0.4, 0.75, 0.8]);
@@ -1294,17 +1479,20 @@ _v: { k: '5G6.pV', sol, X, c: k, r }
 });
 }
 if (fam === 'elements_prisme') {
-const n = R(3, 8), what = this.randChoice(['faces', 'arêtes', 'sommets']);
-const POLY = { 3: 'un triangle', 4: 'un quadrilatère', 5: 'un pentagone', 6: 'un hexagone', 7: 'un heptagone', 8: 'un octogone' };
-const val = what === 'faces' ? n + 2 : what === 'arêtes' ? 3 * n : 2 * n;
+const what = this.randChoice(['faces', 'arêtes', 'sommets']), forme = R(0, 6), objet = this.randChoice([['Un crayon neuf a la forme d\'un prisme droit à base hexagonale (6 côtés).', 6], ['Un kiosque a la forme d\'un prisme droit à base octogonale (8 côtés).', 8], ['Un présentoir a la forme d\'un prisme droit à base triangulaire (3 côtés).', 3], ['Une tour a la forme d\'un prisme droit à base pentagonale (5 côtés).', 5]]);
+const cas = forme < 4 ? 0 : forme === 4 ? 1 : 2, n = cas === 1 ? objet[1] : R(3, 10);
+const POLY = { 3: 'triangle', 4: 'quadrilatère', 5: 'pentagone', 6: 'hexagone', 7: 'heptagone', 8: 'octogone', 9: 'ennéagone', 10: 'décagone' };
+const nb = { faces: n + 2, 'arêtes': 3 * n, sommets: 2 * n }, val = nb[what], mot = (w) => (w === 'arêtes' ? "d'arêtes" : `de ${w}`), autre = this.randChoice(Object.keys(nb).filter((w) => w !== what));
+const retour = { faces: `Un prisme droit a deux bases. Il a donc $${n + 2} - 2 = ${n}$ faces latérales : la base a $${n}$ côtés.`, 'arêtes': `Les arêtes forment trois groupes égaux : $${3 * n} \\div 3 = ${n}$. La base a donc $${n}$ côtés.`, sommets: `Chaque base a la moitié des sommets : $${2 * n} \\div 2 = ${n}$. La base a donc $${n}$ côtés.` };
 return this._h5_q({
-title: `Prisme droit : nombre ${what === 'arêtes' ? "d'arêtes" : `de ${what}`}`,
-statement: `Un prisme droit a pour base ${POLY[n]} (${n} côtés).\n**Combien a-t-il ${what === 'arêtes' ? "d'arêtes" : `de ${what}`} au total ?**`,
+title: `Prisme droit : nombre ${mot(what)}`,
+statement: (cas === 0 ? `Un prisme droit a pour base un ${POLY[n]} (${n} côtés).` : cas === 1 ? objet[0] : `Un prisme droit a $${nb[autre]}$ ${autre}.`) + `\n**Combien ${cas === 1 ? 'cet objet' : 'ce prisme'} a-t-il ${mot(what)} au total ?**`,
 answer: String(val),
-hint1: what === 'faces' ? 'Compte les faces latérales (une par côté de la base), puis ajoute les deux bases.' : what === 'arêtes' ? 'Compte les arêtes de la base du dessus, de la base du dessous, puis les arêtes latérales qui les relient.' : 'Chaque base a autant de sommets que de côtés ; il y a deux bases.',
-hint2: "**Prisme droit** : deux bases superposables et parallèles (des polygones) reliées par des faces latérales rectangulaires, une par côté de la base.",
-solution: what === 'faces' ? `$${n}$ faces latérales $+ 2$ bases $= ${val}$ faces.` : what === 'arêtes' ? `$${n}$ arêtes sur chaque base ($2 \\times ${n} = ${2 * n}$) $+ ${n}$ arêtes latérales $= ${val}$ arêtes.` : `$2$ bases de $${n}$ sommets : $2 \\times ${n} = ${val}$ sommets.`,
-_v: { k: '5G6.elt', n, what }
+hint1: cas === 2 ? 'Cherche d\'abord combien la base a de côtés.' : what === 'faces' ? 'Compte les faces latérales (une par côté de la base), puis ajoute les deux bases.' : what === 'arêtes' ? 'Compte les arêtes de la base du dessus, de la base du dessous, puis les arêtes latérales qui les relient.' : 'Chaque base a autant de sommets que de côtés ; il y a deux bases.',
+hint2: cas === 2 ? { faces: `Parmi les $${nb.faces}$ faces, il y a les deux bases. Chaque autre face correspond à un côté de la base.`, 'arêtes': `Partage les $${nb['arêtes']}$ arêtes en trois groupes égaux : une base, l'autre base, les arêtes latérales.`, sommets: `Partage les $${nb.sommets}$ sommets entre les deux bases. Une base a autant de côtés que de sommets.` }[autre] : "**Prisme droit** : deux bases superposables et parallèles (des polygones) reliées par des faces latérales rectangulaires, une par côté de la base.",
+solution: (cas === 2 ? `${retour[autre]}\n` : '') + (what === 'faces' ? `$${n}$ faces latérales et $2$ bases : $${n} + 2 = ${val}$ faces.` : what === 'arêtes' ? `$${n}$ arêtes sur chaque base et $${n}$ arêtes latérales : $3 \\times ${n} = ${val}$ arêtes.` : `$2$ bases de $${n}$ sommets : $2 \\times ${n} = ${val}$ sommets.`),
+fautes: (cas === 2 ? [[nb[autre], `C'est le nombre ${mot(autre)}, donné dans l'énoncé. On demande le nombre ${mot(what)}.`], [n, `C'est le nombre de côtés de la base. Il reste à trouver le nombre ${mot(what)} de tout le solide.`], ...Object.keys(nb).filter((w) => w !== what && w !== autre).map((w) => [nb[w], what === 'arêtes' && w === 'sommets' ? 'As-tu compté les arêtes des deux bases, et aussi celles qui les relient ?' : `C'est le nombre ${mot(w)}. On demande le nombre ${mot(what)}.`])] : []).filter(([x]) => x !== val).map(([x, m]) => ({ a: String(x), m })),
+_v: { k: '5G6.compte' }
 });
 }
 if (fam === 'conv_simple') {
@@ -1333,7 +1521,23 @@ S.push(
 [`Un prisme droit à base ${PB[0]}`, `deux bases qui sont des ${PB[2]} superposables et parallèles, et ${PB[1]} faces latérales rectangulaires`],
 ['Un cylindre de révolution', 'la forme d\'une boîte de conserve : deux disques de même rayon reliés par une surface courbe'],
 ['Un cône de révolution', 'la forme d\'un cornet de glace fermé par un disque : une seule base en forme de disque et un sommet'],
-['Une pyramide', `une base qui est un ${this.randChoice(['carré', 'triangle', 'pentagone', 'hexagone'])} et des faces latérales triangulaires qui se rejoignent en un même point`]
+['Une pyramide', `une base qui est un ${this.randChoice(['carré', 'triangle', 'pentagone', 'hexagone'])} et des faces latérales triangulaires qui se rejoignent en un même point`],
+['Un prisme droit à base triangulaire', 'cinq faces, six sommets et neuf arêtes'],
+['Un prisme droit à base triangulaire', 'un patron formé de trois rectangles et de deux triangles superposables'],
+['Un prisme droit à base triangulaire', 'la forme d\'un toit de maison à deux pentes, avec ses deux pignons et son plancher'],
+['Un prisme droit à base hexagonale', 'huit faces, douze sommets et dix-huit arêtes'],
+['Un pavé droit', 'huit sommets, douze arêtes et six faces qui sont toutes des rectangles'],
+['Un pavé droit', 'la forme d\'une brique ou d\'une boîte à chaussures'],
+['Un cube', 'un patron formé de six carrés superposables'],
+['Un cube', 'douze arêtes, toutes de la même longueur, et des angles droits à chaque sommet'],
+['Un cylindre de révolution', 'un patron formé d\'un rectangle et de deux disques superposables'],
+['Un cylindre de révolution', 'la forme obtenue en faisant tourner un rectangle autour d\'un de ses côtés'],
+['Un cône de révolution', 'la forme obtenue en faisant tourner un triangle rectangle autour d\'un côté de l\'angle droit'],
+['Une pyramide', 'un patron formé d\'un carré et de quatre triangles'],
+['Une pyramide', 'cinq faces, cinq sommets et huit arêtes'],
+['Une pyramide', 'quatre faces, qui sont toutes des triangles'],
+['Une boule', 'une surface entièrement courbe, sans arête, sans sommet et sans face plane'],
+['Une boule', 'une surface dont tous les points sont à la même distance du centre']
 );
 const k = R(0, S.length - 1), ans = S[k][0];
 const pool = ans.indexOf('prisme') >= 0 ? ['Un pavé droit', 'Une pyramide', 'Un cylindre de révolution', `Un prisme droit à base ${PB[1] === 3 ? 'hexagonale' : 'triangulaire'}`]
@@ -1344,7 +1548,7 @@ const pool = ans.indexOf('prisme') >= 0 ? ['Un pavé droit', 'Une pyramide', 'Un
 const dis = this.shuffle(pool.filter(x => x !== ans)).slice(0, 3);
 return this._h5_mcq({
 title: 'Reconnaître un solide',
-statement: `Un solide possède ${S[k][1]}.\n**De quel solide s'agit-il ?**`,
+statement: `Un solide a ${S[k][1]}.\n**De quel solide s'agit-il ?**`,
 hint1: 'Regarde la forme des bases (polygone ou disque) et le nombre de bases (une ou deux).',
 hint2: "Un **prisme droit** a deux bases polygonales superposables et des faces latérales rectangulaires ; un **cylindre de révolution** a deux bases qui sont des disques ; une **pyramide** ou un **cône** n'a qu'une base et un sommet.",
 solution: `Description : ${S[k][1]}.\n**Conclusion** : c'est ${ans.charAt(0).toLowerCase() + ans.slice(1)}.`,
@@ -1413,16 +1617,19 @@ _v: { k: '5G6.cap', L, l, h }
 });
 }
 if (fam === 'patron_cylindre') {
-const r = R(3, 12), P = 2 * Math.PI * r;
-return this._h5_q({
-title: 'Patron d\'un cylindre',
-statement: `Dans le patron d'un cylindre de révolution de rayon $${r}$ cm, la surface latérale est un rectangle.\n**Quelle est la longueur de ce rectangle, arrondie au dixième de cm ?**`,
-answer: this._h5_a(Math.round(P * 10) / 10),
-hint1: 'En s\'enroulant, la longueur du rectangle fait exactement le tour d\'un disque de base.',
-hint2: "**Patron d'un cylindre** : deux disques et un rectangle dont la longueur est le **périmètre du disque de base**, $2 \\times \\pi \\times r$, et la largeur la hauteur du cylindre.",
-solution: `**Étape 1** : longueur $= 2 \\times \\pi \\times ${r} = ${2 * r}\\pi$ cm.\n**Étape 2** : $${2 * r}\\pi \\approx ${N(Math.round(P * 100) / 100)}$.\n**Conclusion** : environ $${N(Math.round(P * 10) / 10)}$ cm.`,
-_v: { k: '5G6.patc', r }
-});
+const fin = (title, v, statement, hint1, hint2, solution, F) => ({ chapterId: '5G6', tier: t, title, type: 'exact', statement, answer: this._h5_a(v), hint1, hint2, solution, fautes: F.filter(([x], i) => Number.isInteger(Math.round(x * 1e6) / 1e2) && Math.abs(x - v) > 1e-9 && F.findIndex(([y]) => Math.abs(y - x) < 1e-9) === i).map(([x, m]) => ({ a: this._h5_a(x), m })), _v: { k: '5G6.lu', f: 1 } });
+const f = R(0, 3), arr = (x) => Math.round(x * 10) / 10;
+let x, L; do { x = f === 0 ? R(5, 24) / 2 : R(10, 30) / 2; L = Math.PI * x * (f === 0 ? 2 : 1); } while (Number.isInteger(arr(L)) || Math.abs(L * 10 % 1 - 0.5) < 0.05 || arr(3.14 * L / Math.PI) !== arr(L));
+const v = arr(L) + (f === 3 ? 1 : 0), D = f ? x : 2 * x;
+return fin('Patron d\'un cylindre', v, [
+`Dans le patron d'un cylindre de révolution de rayon $${N(x)}$ cm, la surface latérale est un rectangle. Un de ses côtés fait le tour du disque de base.\n**Quelle est la longueur de ce côté, arrondie au dixième de cm ?**`,
+`Dans le patron d'un cylindre de révolution de diamètre $${N(x)}$ cm, la surface latérale est un rectangle. Un de ses côtés fait le tour du disque de base.\n**Quelle est la longueur de ce côté, arrondie au dixième de cm ?**`,
+`Une boîte de conserve est un cylindre de diamètre $${N(x)}$ cm. Son étiquette, un rectangle, en fait exactement le tour.\n**Quelle est la longueur de cette étiquette, arrondie au dixième de cm ?**`,
+`Un bocal est un cylindre de diamètre $${N(x)}$ cm. On l'entoure d'une bande de papier. Pour la coller, il faut que ses deux bouts se recouvrent sur $1$ cm.\n**Quelle longueur de bande faut-il, arrondie au dixième de cm ?**`][f],
+'Imagine le rectangle qui s\'enroule autour d\'un disque de base. Quelle longueur du disque retrouve-t-on ?', `La longueur cherchée est liée au périmètre du disque de base. L'énoncé donne-t-il le rayon ou le diamètre ?${f === 3 ? ' Pense aussi au centimètre de papier en plus.' : ''}`,
+`**Étape 1** : le rectangle fait le tour d'un disque de diamètre $${N(D)}$ cm. Ce tour mesure $\\pi \\times ${N(D)}$ cm.\n**Étape 2** : $\\pi \\times ${N(D)} \\approx ${N(arr(L))}$.\n${f === 3 ? `**Étape 3** : on ajoute $1$ cm pour le collage : $${N(arr(L))} + 1 = ${N(v)}$.\n` : ''}**Conclusion** : environ $${N(v)}$ cm.`,
+[...(f === 0 ? [[arr(L / 2), 'C\'est la moitié du tour. L\'énoncé donne le rayon : le périmètre du cercle utilise le diamètre.'], [2 * x, 'C\'est le diamètre. Le rectangle fait tout le tour du disque.'], [arr(Math.PI * x * x), 'C\'est l\'aire du disque. On cherche une longueur : celle du tour.']]
+: [[f === 3 ? arr(L) : NaN, 'C\'est exactement le tour du bocal. Les deux bouts de la bande doivent aussi se recouvrir.'], [arr(2 * L), 'Tu as doublé le diamètre. C\'est le rayon que l\'on double, et l\'énoncé donne le diamètre.'], [f === 3 ? arr(2 * L) + 1 : NaN, 'Tu as doublé le diamètre. C\'est le rayon que l\'on double, et l\'énoncé donne le diamètre.'], [f === 3 ? arr(L) + 2 : NaN, 'Un recouvrement de $1$ cm demande $1$ cm de papier en plus, pas deux.'], [arr(Math.PI * x * x / 4), 'C\'est l\'aire du disque. On cherche une longueur : celle du tour.'], [arr(L / 2), 'C\'est la moitié du tour. L\'énoncé donne le diamètre, et non le rayon.']])]);
 }
 if (fam === 'remplissage') {
 const L = R(4, 10) * 10, l = R(3, 6) * 10, h = R(3, 6) * 10, V = L * l * h / 1000, deb = this.randChoice([2, 4, 5, 6, 8, 10]);
@@ -2053,16 +2260,17 @@ solution: `Une couche : $${a} \\times ${b} = ${a * b}$ cubes. Avec ${c} couches 
 _v: { k: '6M3.count', a, b, c }
 });
 }
-const c = this.randChoice([3, 4, 5, 7, 8, 9, 10, 12, 20]);
-return mk({
-title: 'Un grand cube de petits cubes',
-statement: `Un grand cube plein est construit avec des petits cubes de $1\\text{ cm}^3$ : il y a ${c} petits cubes sur chaque arête.\n**Quel est le volume du grand cube, en cm³ ?**`,
-type: 'exact', answer: String(c * c * c),
-hint1: 'Compte les petits cubes d\'une couche, puis le nombre de couches.',
-hint2: `Une couche est un carré de ${c} rangées de ${c} petits cubes.`,
-solution: `Une couche : $${c} \\times ${c} = ${c * c}$ petits cubes. Il y a ${c} couches :\n$$${c * c} \\times ${c} = ${T(c * c * c)}\\text{ petits cubes, soit } ${T(c * c * c)}\\text{ cm}^3$$`,
-_v: { k: '6M3.cube', c }
-});
+const X = (x) => this._6tex(x), fin = (title, v, statement, hint1, hint2, solution, F) => this._6mQ('6M3', 1, { title, type: 'exact', statement, answer: this._6ans(v), placeholder: v === 30 ? 'Ex : 40' : 'Ex : 30', hint1, hint2, solution, fautes: F.filter(([x], i) => Number.isInteger(Math.round(x * 1e6) / 1e2) && Math.abs(x - v) > 1e-9 && F.findIndex(([y]) => Math.abs(y - x) < 1e-9) === i).map(([x, m]) => ({ a: this._6ans(x), m })), _v: { k: '6M3.lu', f: 1 } }, 'Calculer');
+const f = this.randInt(0, 5), c = f < 2 ? this.randChoice([3, 4, 5, 7, 8, 9, 10, 11, 12, 20]) : this.randInt(3, 10, [6]), T = 'Un grand cube de petits cubes', u = '$1\\text{ cm}^3$', k = c * c, V = k * c;
+const F = [[k, 'C\'est le nombre de petits cubes d\'une seule couche. Combien y a-t-il de couches ?'], [3 * c, 'Tu as additionné. Des couches identiques se comptent avec une multiplication.'], [6 * k, 'Tu as compté les carrés visibles sur les six faces. Il faut aussi les petits cubes de l\'intérieur.']];
+const sol = `Une couche : $${c} \\times ${c} = ${k}$ petits cubes. Il y a $${c}$ couches :\n$$${k} \\times ${c} = ${X(V)}$$`;
+if (f === 4) return fin(T, V - k, `On construit un grand cube avec des petits cubes de ${u}. Le grand cube terminé doit avoir $${c}$ petits cubes sur chaque arête. Pour l'instant, il manque toute la couche du haut.\n**Quel est le volume du solide déjà construit, en cm³ ?**`,
+'Compte les petits cubes d\'une couche. Combien de couches sont déjà posées ?', `Une couche est un carré de $${c}$ rangées de $${c}$ petits cubes. Le cube terminé a $${c}$ couches, et il en manque une.`, `Une couche : $${c} \\times ${c} = ${k}$ petits cubes. Il y a $${c} - 1 = ${c - 1}$ couches déjà posées :\n$$${k} \\times ${c - 1} = ${X(V - k)}$$\nLe volume est de $${X(V - k)}\\text{ cm}^3$.`,
+[[V, 'C\'est le volume du cube terminé. Il manque encore une couche.'], F[0], [V - 1, 'Il manque toute une couche, pas un seul petit cube.'], [V - c, 'Tu as retiré une rangée. Il manque toute une couche.']]);
+if (f === 5) return fin(T, V, `Une boîte cubique a une arête intérieure de $${c}\\text{ cm}$.\n**Combien de petits cubes de ${u} faut-il pour la remplir entièrement ?**`,
+'Compte les petits cubes d\'une couche, puis le nombre de couches.', `Au fond de la boîte, on pose $${c}$ rangées de $${c}$ petits cubes.`, `${sol}\nIl faut **$${X(V)}$ petits cubes**.`, F);
+return fin(T, V, f < 2 ? `Un grand cube plein est construit avec des petits cubes de ${u} : il y a $${c}$ petits cubes sur chaque arête.\n**Quel est le volume du grand cube, en cm³ ?**` : `On empile $${c}$ couches identiques. Chaque couche est un carré de $${c}$ rangées de $${c}$ petits cubes de ${u}.\n**Quel est le volume du solide obtenu, en cm³ ?**`,
+'Compte les petits cubes d\'une couche, puis le nombre de couches.', `Une couche est un carré de $${c}$ rangées de $${c}$ petits cubes.`, `${sol}\nLe volume est de $${X(V)}\\text{ cm}^3$.`, F);
 }
 if (t === 2) {
 const st = this.randChoice(['pave', 'conv', 'height']);
@@ -2589,14 +2797,13 @@ _v: { k: '6M2.gridaire', hs }
 });
 G._6X_add('6M2', 1, function () {
 const items = [
-['la surface d\'un terrain de football', 'm²'], ['la surface d\'une page de cahier', 'cm²'],
-['la surface de la tête d\'une épingle', 'mm²'], ['la surface d\'une région française', 'km²'],
-['la surface d\'une carte à jouer', 'cm²'],
-['le tour d\'un jardin', 'm'], ['le tour d\'une cour de récréation', 'm'], ['la superficie d\'un appartement', 'm²'],
-['la surface d\'un timbre', 'cm²'], ['la surface d\'un grain de riz', 'mm²'], ['la surface d\'une fourmi vue de dessus', 'mm²'],
-['la superficie de la France', 'km²'], ['la superficie d\'un département', 'km²'], ['la surface d\'un mur de la classe', 'm²']
+...['d\'un terrain de football', 'd\'un appartement', 'd\'un mur de la classe', 'd\'une cour de récréation', 'd\'une place de parking', 'du sol d\'un gymnase', 'd\'une piscine', 'd\'un potager'].map(x => [`la surface ${x}`, 'm²']),
+...['d\'une page de cahier', 'd\'une carte à jouer', 'd\'un timbre', 'de l\'écran d\'un téléphone', 'd\'une photo d\'identité', 'de la couverture d\'un livre', 'd\'une tranche de pain', 'de la paume de ta main'].map(x => [`la surface ${x}`, 'cm²']),
+...['de la tête d\'une épingle', 'd\'un grain de riz', 'd\'une fourmi vue de dessus', 'du trou d\'une aiguille', 'd\'une graine de sésame', 'd\'un point écrit au stylo', 'd\'un grain de sel'].map(x => [`la surface ${x}`, 'mm²']),
+...['d\'une région française', 'de la France', 'd\'un département', 'de la Corse', 'de l\'océan Atlantique', 'de la ville de Paris', 'du lac Léman', 'du désert du Sahara'].map(x => [`la superficie ${x}`, 'km²']),
+...['d\'un jardin', 'd\'une cour de récréation', 'd\'un terrain de basket', 'd\'une piscine', 'd\'une salle de classe', 'd\'un rond-point', 'd\'une maison', 'd\'un potager'].map(x => [`le tour ${x}`, 'm'])
 ];
-const [obj, u] = this.randChoice(items);
+const uni = this.randChoice(['m²', 'cm²', 'mm²', 'km²', 'm']), [obj, u] = this.randChoice(items.filter(x => x[1] === uni));
 const all = ['m²', 'cm²', 'mm²', 'km²', 'm'];
 const fmt = x => (x.includes('²') ? `$\\text{${x.replace('²', '')}}^2$` : `$\\text{${x}}$`);
 const q = this._6mQ('6M2', 1, {
@@ -2647,37 +2854,55 @@ return this._6mcq(q, correct, opts.filter(o => o !== correct));
 });
 G._6X_origWeight('6M2', 2, 4);
 G._6X_add('6M2', 2, function () {
-const same = Math.random() < 0.5;
-let w, h, c;
-do { w = this.randInt(4, 9); h = this.randInt(1, 4); c = this.randInt(Math.ceil(w / 2), w - 1); } while ((h === w - c) !== same);
-const u = 20, nx = w + c + 4, ny = 2 * h + 2;
-const X0 = (w + 3) * u, yB = (2 * h + 1) * u, yM = yB - h * u, yT = yB - 2 * h * u;
+const cas = this.randChoice([0, 0, 1, 1, 1, 2, 2, 3, 3]), jete = cas > 1, entaille = cas === 3 && Math.random() < 0.5, gauche = Math.random() < 0.5;
+const ca = (n, mot = 'carreau') => `${n} ${mot}${n > 1 ? 'x' : ''}`;
+let w, h, c, a, b, x0 = 0, V, F2, vu;
+if (!jete) {
+do { w = this.randInt(4, 9); h = this.randInt(1, 4); c = this.randInt(Math.ceil(w / 2), w - 1); } while ((h === w - c) !== (cas === 0));
+a = w - c; b = h; x0 = this.randInt(0, c - a); V = [c, 0, a, h];
+F2 = [[x0, 0], [x0 + a, 0], [x0 + a, h], [c, h], [c, 2 * h], [0, 2 * h], [0, h], [x0, h]];
+vu = `Figure 1 : rectangle de ${ca(w)} sur ${h}, coupé par un pointillé vertical en un morceau bleu de ${ca(c)} de large, à gauche, et un morceau vert de ${ca(a)} de large. Figure 2 : le morceau vert est posé sur le morceau bleu, ${x0 ? `à ${ca(x0)} de son bord gauche` : 'aligné sur son bord gauche'}.`;
+} else {
+w = this.randInt(4, 7); h = this.randInt(3, 5); a = this.randInt(1, entaille ? w - 3 : Math.floor(w / 2)); b = this.randInt(1, h - 1);
+const x = entaille ? this.randInt(1, w - a - 1) : 0, M = (P) => (gauche || entaille ? P : P.map((p) => [w - p[0], p[1]]));
+if (cas === 3 && !entaille) b = h;
+V = [entaille ? x : gauche ? 0 : w - a, 0, a, b];
+F2 = M(entaille ? [[0, 0], [x, 0], [x, b], [x + a, b], [x + a, 0], [w, 0], [w, h], [0, h]] : [[a, 0], [w, 0], [w, h], [0, h], [0, b], [a, b]]);
+if (b === h) F2 = M([[a, 0], [w, 0], [w, h], [a, h]]);
+vu = `Figure 1 : rectangle de ${ca(w)} sur ${h}. Un morceau vert de ${ca(a)} de large et ${ca(b)} de haut est limité par des pointillés, ${entaille ? `contre le côté du haut, à ${ca(x)} du bord gauche` : `${b === h ? 'sur toute la hauteur' : 'dans un coin du haut'}, à ${gauche ? 'gauche' : 'droite'}`}. Figure 2 : la figure 1 sans le morceau vert.`;
+}
+F2 = F2.filter((p, i) => String(p) !== String(F2[(i + F2.length - 1) % F2.length]));
+F2 = F2.filter((p, i) => { const l = F2[(i + F2.length - 1) % F2.length], r = F2[(i + 1) % F2.length]; return !(l[0] === p[0] && p[0] === r[0]) && !(l[1] === p[1] && p[1] === r[1]); });
+const sides = F2.map((p, i) => { const r = F2[(i + 1) % F2.length]; return Math.abs(p[0] - r[0]) + Math.abs(p[1] - r[1]); });
+const p1 = 2 * (w + h), p2 = sides.reduce((s, x) => s + x, 0), A2 = w * h - (jete ? a * b : 0);
+const u = 20, T = jete ? h : 2 * h, nx = w + (jete ? w : c) + 4, ny = T + 2, Y1 = T + 1 - h, X2 = w + 3;
 let s = '';
 for (let i = 0; i <= nx; i++) s += `<line x1="${i * u}" y1="0" x2="${i * u}" y2="${ny * u}" stroke="var(--border-color, #cbd5e1)" stroke-width="1"/>`;
 for (let j = 0; j <= ny; j++) s += `<line x1="0" y1="${j * u}" x2="${nx * u}" y2="${j * u}" stroke="var(--border-color, #cbd5e1)" stroke-width="1"/>`;
 const blue = 'rgba(37, 99, 235, 0.35)', green = 'rgba(16, 185, 129, 0.35)', ink = 'var(--text-main, #334155)';
-s += `<rect x="${u}" y="${yM}" width="${c * u}" height="${h * u}" fill="${blue}"/><rect x="${(1 + c) * u}" y="${yM}" width="${(w - c) * u}" height="${h * u}" fill="${green}"/>`;
-s += `<rect x="${u}" y="${yM}" width="${w * u}" height="${h * u}" fill="none" stroke="${ink}" stroke-width="2"/>`;
-s += `<line x1="${(1 + c) * u}" y1="${yM}" x2="${(1 + c) * u}" y2="${yB}" stroke="${ink}" stroke-width="1.8" stroke-dasharray="5 4"/>`;
-s += `<rect x="${X0}" y="${yM}" width="${c * u}" height="${h * u}" fill="${blue}"/><rect x="${X0}" y="${yT}" width="${(w - c) * u}" height="${h * u}" fill="${green}"/>`;
-s += `<polygon points="${X0},${yT} ${X0 + (w - c) * u},${yT} ${X0 + (w - c) * u},${yM} ${X0 + c * u},${yM} ${X0 + c * u},${yB} ${X0},${yB}" fill="none" stroke="${ink}" stroke-width="2"/>`;
-s += `<line x1="${X0}" y1="${yM}" x2="${X0 + (w - c) * u}" y2="${yM}" stroke="${ink}" stroke-width="1.8" stroke-dasharray="5 4"/>`;
+const pose = (P, x, y, plus) => `<polygon points="${P.map((p) => `${(x + p[0]) * u},${(y + p[1]) * u}`).join(' ')}" ${plus}/>`;
+const rect = (x, y, l, k, fond) => `<rect x="${x * u}" y="${y * u}" width="${l * u}" height="${k * u}" fill="${fond}"/>`;
+const tirets = (x, y, X, Y) => `<line x1="${x * u}" y1="${y * u}" x2="${X * u}" y2="${Y * u}" stroke="${ink}" stroke-width="1.8" stroke-dasharray="5 4"/>`;
+const bord = `fill="none" stroke="${ink}" stroke-width="2"`, vx = 1 + V[0];
+s += (jete ? pose(F2, 1, Y1, `fill="${blue}"`) : rect(1, Y1, c, h, blue)) + rect(vx, Y1, a, b, green) + pose([[0, 0], [w, 0], [w, h], [0, h]], 1, Y1, bord);
+if (V[0] > 0) s += tirets(vx, Y1, vx, Y1 + b);
+if (V[0] + a < w) s += tirets(vx + a, Y1, vx + a, Y1 + b);
+if (b < h) s += tirets(vx, Y1 + b, vx + a, Y1 + b);
+s += jete ? pose(F2, X2, 1, `fill="${blue}"`) : rect(X2, 1 + h, c, h, blue) + rect(X2 + x0, 1, a, h, green) + tirets(X2 + x0, 1 + h, X2 + x0 + a, 1 + h);
+s += pose(F2, X2, 1, bord);
 s += this._6svgText((1 + w / 2) * u, ny * u - 5, 'Figure 1', { size: 13, weight: '700' });
-s += this._6svgText(X0 + c * u / 2, ny * u - 5, 'Figure 2', { size: 13, weight: '700' });
-const fig = this._6svg(nx * u, ny * u, s, 360).replace('<svg ', `<svg role="img" aria-label="Figure 1 : rectangle de ${w} carreaux sur ${h}, coupé par un pointillé vertical en un morceau bleu de ${c} carreaux de large et un morceau vert de ${w - c} de large. Figure 2 : le morceau vert est posé sur le morceau bleu, aligné sur son bord gauche." `);
-const OK_SAME = 'elle a la même aire et le même périmètre', OK_DIFF = 'elle a la même aire, mais un périmètre différent';
-const correct = same ? OK_SAME : OK_DIFF;
-const p1 = 2 * (w + h), p2 = 2 * c + 4 * h;
-const sides = [w - c, h, 2 * c - w, h, c, 2 * h].filter(x => x > 0);
+s += this._6svgText((X2 + (!jete ? c : b < h ? w : gauche ? w + a : w - a) / 2) * u, ny * u - 5, 'Figure 2', { size: 13, weight: '700' });
+const fig = this._6svg(nx * u, ny * u, s, 360).replace('<svg ', `<svg role="img" aria-label="${vu}" `);
+const CHOIX = ['elle a la même aire et le même périmètre', 'elle a la même aire, mais un périmètre différent', 'elle a une aire différente, mais le même périmètre', 'elle a une aire et un périmètre différents'];
 const q = this._6mQ('6M2', 2, {
 title: 'Découper et recoller : aire et périmètre',
-statement: `La figure 2 est obtenue en découpant la figure 1 le long du pointillé, puis en recollant les deux morceaux sans trou ni chevauchement.\n${fig}**Que peut-on dire de la figure 2 par rapport à la figure 1 ?**`,
-hint1: 'Les morceaux sont les mêmes : demande-toi ce que cela entraîne pour la surface, puis compte les côtés de carreaux sur le contour de chaque figure.',
-hint2: 'Découper et recoller sans trou ni chevauchement ne change pas l\'aire ; le périmètre, lui, peut changer : fais le tour de chaque figure.',
-solution: `**Aire :** les deux figures sont formées des mêmes morceaux, recollés sans trou ni chevauchement, donc elles ont la même aire ($${w * h}$ carreaux).\n**Périmètre**, en côtés de carreau :\n• Figure 1 : $2 \\times (${w} + ${h}) = ${p1}$.\n• Figure 2, en faisant le tour du contour : $${sides.join(' + ')} = ${p2}$.\n**Conclusion :** ${same ? `les deux périmètres sont égaux : la figure 2 a **la même aire et le même périmètre**.` : `$${p1} \\neq ${p2}$ : la figure 2 a **la même aire, mais un périmètre différent**.`}`,
-_v: { k: '6M2.recolle', w, h, c }
+statement: `La figure 2 est obtenue en découpant la figure 1 le long ${jete && b < h ? 'des pointillés' : 'du pointillé'}, puis en ${jete ? 'jetant le morceau vert' : 'recollant les deux morceaux sans trou ni chevauchement'}.\n${fig}**Que peut-on dire de la figure 2 par rapport à la figure 1 ?**`,
+hint1: jete ? 'Étudie les deux grandeurs l\'une après l\'autre : la surface à colorier, puis la longueur du tour.' : 'Les morceaux sont les mêmes : demande-toi ce que cela entraîne pour la surface, puis compte les côtés de carreaux sur le contour de chaque figure.',
+hint2: jete ? 'Pour l\'aire, compte les carreaux de chaque figure. Pour le périmètre, compte les côtés de carreaux en faisant le tour, sans oublier les bords créés par la découpe.' : 'Découper et recoller sans trou ni chevauchement ne change pas l\'aire ; le périmètre, lui, peut changer : fais le tour de chaque figure.',
+solution: `${jete ? `**Aire :** la figure 1 a $${w} \\times ${h} = ${w * h}$ carreaux. On en a jeté $${a * b}$ : la figure 2 n'en a plus que $${A2}$.` : `**Aire :** les deux figures sont formées des mêmes morceaux, recollés sans trou ni chevauchement, donc elles ont la même aire ($${w * h}$ carreaux).`}\n**Périmètre**, en côtés de carreau :\n• Figure 1 : $2 \\times (${w} + ${h}) = ${p1}$.\n• Figure 2, en faisant le tour du contour : $${sides.join(' + ')} = ${p2}$.\n**Conclusion :** ${p1 === p2 ? 'les deux périmètres sont égaux' : `$${p1} \\neq ${p2}$`}. La figure 2 a **${CHOIX[cas].slice(7)}**.`,
+_v: { k: '6M2.recolle' }
 }, 'Raisonner');
-return this._6mcq(q, correct, this.shuffle([same ? OK_DIFF : OK_SAME, 'elle a une aire différente, mais le même périmètre', 'elle a une aire et un périmètre différents']));
+return this._6mcq(q, CHOIX[cas], this.shuffle(CHOIX.filter((x, i) => i !== cas)));
 });
 G._6X_add('6M2', 2, function () {
 const ask = this.randChoice(['aire', 'périmètre']), want = this.randChoice([1, 1, -1, -1, 0]);
@@ -2868,17 +3093,25 @@ _v: { k: '6M3.couche', n, c }
 });
 G._6X_origWeight('6M3', 2, 3);
 G._6X_add('6M3', 2, function () {
-const a = this.randChoice([4, 5, 7, 8, 9, 10, 11, 12, 20]);
-const V = a * a * a;
-return this._6mQ('6M3', 2, {
-title: "Retrouver l'arête d'un grand cube",
-statement: `Un grand cube plein est formé de $${this._6tex(V)}$ petits cubes de $1\\text{ cm}^3$.\n**Combien de petits cubes y a-t-il sur une arête ?**`,
-type: 'exact', answer: String(a), placeholder: 'Ex : 4',
-hint1: 'Essaie des nombres entiers : $2 \\times 2 \\times 2$, $3 \\times 3 \\times 3$… jusqu\'à retrouver le nombre de petits cubes.',
-hint2: 'Si une arête compte $n$ petits cubes, il y a $n$ couches de $n \\times n$ petits cubes.',
-solution: `On cherche le nombre $n$ de petits cubes sur une arête, tel que $n \\times n \\times n = ${this._6tex(V)}$.\nOr $${a} \\times ${a} \\times ${a} = ${a * a} \\times ${a} = ${this._6tex(V)}$.\nIl y a **${a} petits cubes** sur chaque arête.`,
-_v: { k: '6M3.arete', V }
-}, 'Raisonner');
+const X = (x) => this._6tex(x), fin = (title, v, statement, hint1, hint2, solution, F) => this._6mQ('6M3', 2, { title, type: 'exact', statement, answer: this._6ans(v), placeholder: v === 30 ? 'Ex : 40' : 'Ex : 30', hint1, hint2, solution, fautes: F.filter(([x], i) => Number.isInteger(Math.round(x * 1e6) / 1e2) && Math.abs(x - v) > 1e-9 && F.findIndex(([y]) => Math.abs(y - x) < 1e-9) === i).map(([x, m]) => ({ a: this._6ans(x), m })), _v: { k: '6M3.lu', f: 1 } }, 'Raisonner');
+const f = this.randInt(0, 9), T = 'Retrouver l\'arête d\'un grand cube', P = (a) => `${a} \\times ${a} \\times ${a}`;
+const H1 = 'Essaie des nombres entiers l\'un après l\'autre. Écris chaque essai trois fois dans une multiplication, puis compare le résultat au nombre de petits cubes.';
+if (f < 4) {
+const a = this.randChoice([3, 4, 5, 7, 8, 9, 10, 11, 12, 20]), V = a * a * a;
+return fin(T, a, `Un grand cube plein est formé de $${X(V)}$ petits cubes de $1\\text{ cm}^3$.\n**Combien de petits cubes y a-t-il sur une arête ?**`, H1, 'Si une arête compte $n$ petits cubes, il y a $n$ couches de $n \\times n$ petits cubes.',
+`On cherche un nombre écrit trois fois comme facteur : $${P(a)} = ${a * a} \\times ${a} = ${X(V)}$.\nIl y a **$${a}$ petits cubes** sur chaque arête.`,
+[[V / 3, 'Tu as divisé par $3$. On cherche un nombre qui, multiplié par lui-même puis encore par lui-même, donne le total.'], [a * a, 'C\'est le nombre de petits cubes d\'une couche. On demande combien il y en a sur une arête.'], [V / 6, 'Diviser par le nombre de faces ne marche pas : essaie plutôt des nombres entiers.'], [V / 12, 'Diviser par le nombre d\'arêtes ne marche pas : essaie plutôt des nombres entiers.']]);
+}
+if (f < 7) {
+const u = this.randChoice([2, 3, 4, 5]), a = this.randInt(3, 6, [u]), V = a * a * a;
+return fin(T, a * u, `On assemble $${X(V)}$ cubes identiques, de $${u}\\text{ cm}$ d'arête, pour former un grand cube plein.\n**Combien mesure l'arête du grand cube, en cm ?**`, 'Cherche d\'abord combien de cubes il y a le long d\'une arête du grand cube.', `Essaie des nombres entiers jusqu'à obtenir $${X(V)}$ cubes. Chaque cube mesure ensuite $${u}\\text{ cm}$.`,
+`$${P(a)} = ${X(V)}$ : il y a $${a}$ cubes le long de chaque arête.\nChaque cube mesure $${u}\\text{ cm}$ : l'arête du grand cube mesure $${a} \\times ${u} = ${a * u}\\text{ cm}$.`,
+[[a, 'C\'est le nombre de cubes sur une arête. On demande une longueur en centimètres.'], [a + u, 'Tu as additionné. Le long d\'une arête, chaque cube ajoute sa propre longueur.'], [a * a, 'C\'est le nombre de cubes d\'une couche. Cherche combien il y en a sur une seule arête.'], [V / 3, 'Tu as divisé par $3$. On cherche un nombre écrit trois fois dans une multiplication.']]);
+}
+const a = this.randInt(2, 5), n = this.randInt(a * a * a + 1, (a + 1) * (a + 1) * (a + 1) - 1, [a * a * a + a]);
+return fin(T, a, `On a $${n}$ petits cubes identiques. On construit le plus grand cube plein possible, et il reste des petits cubes.\n**Combien de petits cubes y a-t-il sur une arête du cube construit ?**`, H1, `Pour chaque essai, demande-toi si $${n}$ petits cubes suffisent.`,
+`$${P(a)} = ${a * a * a}$ : on a assez de petits cubes.\n$${P(a + 1)} = ${(a + 1) * (a + 1) * (a + 1)}$ : on n'en a pas assez.\nLe cube construit a **$${a}$ petits cubes** sur chaque arête.`,
+[[a + 1, 'Calcule combien de petits cubes il faut pour ce cube : en a-t-on assez ?'], [a * a, 'C\'est le nombre de petits cubes d\'une couche. On demande combien il y en a sur une arête.'], [n - a * a * a, 'C\'est le nombre de petits cubes qui restent. On demande l\'arête du cube construit.'], [a * a * a, 'C\'est le nombre de petits cubes utilisés. On demande l\'arête du cube construit.']]);
 });
 G._6X_add('6M3', 2, function () {
 const L = this.randChoice([10, 20, 25, 30, 40, 50]), l = this.randChoice([5, 8, 10, 12, 15, 20]), h = this.randChoice([4, 5, 6, 10, 12, 15]);
@@ -2998,17 +3231,14 @@ G._6X_add('6M3', 3, function () {
 const n = this.randInt(3, 6), e = this.randInt(2, Math.min(n, 5));
 const h = [];
 for (let i = 0; i < n; i++) { h.push([]); for (let j = 0; j < n; j++) h[i].push(Math.min(e, n - Math.max(i, j))); }
-const cs = []; let tot = 0;
-for (let k = 0; k < e; k++) { cs.push((n - k) * (n - k)); tot += (n - k) * (n - k); }
-return this._6mQ('6M3', 3, {
-title: 'Un empilement de couches carrées',
-statement: `Cet empilement est formé de cubes de $1\\text{ cm}$ d'arête. La couche du bas est un carré de ${n} cubes de côté et chaque couche posée au-dessus a un côté plus court d'un cube. Il y a ${e} couches.\n${this._6E_iso(h)}\n**Quel est son volume, en cm³ ?**`,
-type: 'exact', answer: String(tot), placeholder: 'Ex : 30',
-hint1: 'Calcule le nombre de cubes de chaque couche, en partant du bas, puis additionne.',
-hint2: `La couche du bas contient ${n} × ${n} cubes ; la suivante est un carré de ${n - 1} cubes de côté.`,
-solution: `Couche par couche, en partant du bas : $${cs.join(' + ')} = ${tot}$ cubes.\nLe volume est **$${tot}\\text{ cm}^3$**.`,
-_v: { k: '6M3.pyramide', n, e }
-}, 'Raisonner');
+const cs = Array.from({ length: e }, (_, k) => (n - k) * (n - k));
+const tot = cs.reduce((x, y) => x + y, 0), plein = n * n * e, aj = plein !== 2 * tot && Math.random() < 0.5;
+const X = (x) => this._6tex(x), fin = (title, v, statement, hint1, hint2, solution, F) => this._6mQ('6M3', 3, { title, type: 'exact', statement, answer: this._6ans(v), placeholder: v === 30 ? 'Ex : 40' : 'Ex : 30', hint1, hint2, solution, fautes: F.filter(([x], i) => Number.isInteger(Math.round(x * 1e6) / 1e2) && Math.abs(x - v) > 1e-9 && F.findIndex(([y]) => Math.abs(y - x) < 1e-9) === i).map(([x, m]) => ({ a: this._6ans(x), m })), _v: { k: '6M3.lu', f: 1 } }, 'Raisonner');
+const s = cs.map((_, k) => n - k), F = [[n * n, 'C\'est le nombre de cubes de la couche du bas. Compte aussi les couches posées dessus.'], [s.reduce((x, y) => x + y, 0), 'Tu as additionné les côtés des carrés. Pour compter les cubes d\'une couche carrée, on multiplie le côté par lui-même.'], [4 * s.reduce((x, y) => x + y, 0), 'Tu as calculé le tour des carrés. Pour compter les cubes d\'une couche carrée, on multiplie le côté par lui-même.']];
+return fin('Un empilement de couches carrées', aj ? plein - tot : tot, `Cet empilement est formé de cubes de $1\\text{ cm}$ d'arête. La couche du bas est un carré de $${n}$ cubes de côté et chaque couche posée au-dessus a un côté plus court d'un cube. Il y a $${e}$ couches.\n${this._6E_iso(h)}\n${aj ? `On veut le compléter pour obtenir un pavé droit plein, avec $${e}$ couches identiques à celle du bas.\n**Combien de cubes faut-il ajouter ?**` : '**Quel est son volume, en cm³ ?**'}`,
+aj ? 'Compte les cubes du pavé terminé, puis ceux qui sont déjà posés.' : 'Calcule le nombre de cubes de chaque couche, en partant du bas, puis additionne.', `La couche du bas contient $${n} \\times ${n}$ cubes ; la suivante est un carré de $${n - 1}$ cubes de côté.`,
+`Couche par couche, en partant du bas : $${cs.join(' + ')} = ${tot}$ cubes.\n${aj ? `Le pavé terminé a $${e}$ couches de $${n * n}$ cubes, soit $${n * n} \\times ${e} = ${plein}$ cubes.\nIl faut ajouter $${plein} - ${tot} = ${plein - tot}$ cubes.` : `Le volume est de $${tot}\\text{ cm}^3$.`}`,
+aj ? [[plein, 'C\'est le nombre de cubes du pavé terminé. Certains sont déjà posés.'], [tot, 'C\'est le nombre de cubes déjà posés. On demande ceux qu\'il faut ajouter.'], [n * n - s[e - 1] * s[e - 1], 'Tu as complété seulement la couche du haut. Regarde aussi les autres couches.']] : [[plein, 'Tu as compté des couches toutes identiques. Ici, chaque couche est plus petite que celle du dessous.'], ...F]);
 });
 G._6X_add('6M3', 3, function () {
 let a, b, c, r;
@@ -3059,61 +3289,46 @@ _v: { k: '6M3.agrandir', a, kf: k, ask }
 }, 'Raisonner');
 });
 G._6X_add('6M3', 4, function () {
-const ask = this.randChoice(['deux', 'une', 'aucune']), n = this.randChoice(ask === 'aucune' ? [4, 5, 6, 7] : [3, 5, 6, 7, 8]), k = n - 2;
-const pc = x => `${x} petit${x > 1 ? 's' : ''} cube${x > 1 ? 's' : ''}`;
-const d = {
-deux: {
-q: 'ont exactement deux faces peintes', fin: 'avec exactement deux faces peintes', ans: 12 * k,
-h2: `Ces petits cubes sont sur les arêtes du grand cube, sans les sommets : sur une arête de ${n} petits cubes, on retire ceux des deux extrémités.`,
-sol: `Ils sont sur les arêtes, sans les sommets. Sur une arête, il y en a $${n} - 2 = ${k}$. Le grand cube a $12$ arêtes : $$12 \\times ${k} = ${12 * k}$$`
-},
-une: {
-q: 'ont exactement une face peinte', fin: 'avec exactement une face peinte', ans: 6 * k * k,
-h2: 'Ces petits cubes sont sur les faces du grand cube, sans toucher aucune arête : sur chaque face, on retire le contour.',
-sol: `Ils sont sur les faces, sans toucher aucune arête. Sur chaque face, il reste un carré dont le côté compte $${n} - 2 = ${k}$ petit${k > 1 ? 's' : ''} cube${k > 1 ? 's' : ''}, soit $${k} \\times ${k} = ${k * k}$ par face. Le grand cube a $6$ faces : $$6 \\times ${k * k} = ${6 * k * k}$$`
-},
-aucune: {
-q: 'n\'ont aucune face peinte', fin: 'sans aucune face peinte', ans: k * k * k,
-h2: 'Ces petits cubes sont à l\'intérieur : ils forment un cube plus petit, plus court de deux petits cubes sur chaque arête.',
-sol: `Ils forment un cube intérieur dont l'arête compte $${n} - 2 = ${k}$ petit${k > 1 ? 's' : ''} cube${k > 1 ? 's' : ''} : $$${k} \\times ${k} \\times ${k} = ${k * k * k}$$`
-}
-}[ask];
-return this._6mQ('6M3', 4, {
-title: 'Un grand cube peint',
-statement: `Un grand cube plein est formé de petits cubes de $1\\text{ cm}^3$, avec ${n} petits cubes sur chaque arête. On peint toutes les faces extérieures du grand cube.\n**Combien de petits cubes ${d.q} ?**`,
-type: 'exact', answer: String(d.ans), placeholder: 'Ex : 24',
-hint1: 'Repère où se trouvent ces petits cubes : aux sommets, sur les arêtes, sur les faces ou à l\'intérieur du grand cube.',
-hint2: d.h2,
-solution: `${d.sol}\nIl y a **${pc(d.ans)}** ${d.fin}.`,
-_v: { k: '6M3.peint', n, ask }
-}, 'Raisonner');
+const X = (x) => this._6tex(x), fin = (title, v, statement, hint1, hint2, solution, F) => this._6mQ('6M3', 4, { title, type: 'exact', statement, answer: this._6ans(v), placeholder: v === 30 ? 'Ex : 40' : 'Ex : 30', hint1, hint2, solution, fautes: F.filter(([x], i) => Number.isInteger(Math.round(x * 1e6) / 1e2) && Math.abs(x - v) > 1e-9 && F.findIndex(([y]) => Math.abs(y - x) < 1e-9) === i).map(([x, m]) => ({ a: this._6ans(x), m })), _v: { k: '6M3.lu', f: 1 } }, 'Raisonner');
+const cas = this.randInt(0, 6), n = this.randInt(cas === 2 ? 4 : 3, 8, [[4], [4], [8], [], [], [6], [3]][cas]), k = n - 2, tout = cas < 4, T = 'Un grand cube peint';
+const v = [12 * k, 6 * k * k, k * k * k, n * n * n - k * k * k, n * k * k, 4 * k * n, 4 * n][cas];
+const q = ['ont exactement deux faces peintes', 'ont exactement une face peinte', 'n\'ont aucune face peinte', 'ont au moins une face peinte', 'n\'ont aucune face peinte', 'ont exactement une face peinte', 'ont exactement deux faces peintes'][cas];
+const h1 = tout ? 'Repère où se trouvent ces petits cubes : aux sommets, sur les arêtes, sur les faces ou à l\'intérieur du grand cube.' : 'Toutes les couches horizontales se ressemblent. Étudie une seule couche, vue de dessus.';
+const h2 = [`Ces petits cubes sont sur les arêtes, sans les sommets : sur une arête de $${n}$ petits cubes, on retire ceux des deux extrémités.`, 'Ces petits cubes sont sur les faces du grand cube, sans toucher aucune arête : sur chaque face, on retire le contour.', 'Ces petits cubes sont à l\'intérieur : ils forment un cube plus petit, plus court de deux petits cubes sur chaque arête.',
+'Compte tous les petits cubes, puis ceux qui n\'ont aucune face peinte. Ils sont cachés à l\'intérieur.', `Dans une couche de $${n}$ rangées de $${n}$ petits cubes, retire le contour.`, 'Dans une couche, ces petits cubes sont sur les côtés du carré, sans les coins.', 'Dans une couche, ces petits cubes sont à des endroits bien précis du carré. Lesquels touchent deux côtés à la fois ?'][cas];
+const sol = [`Ils sont sur les arêtes, sans les sommets. Sur une arête, il y en a $${n} - 2 = ${k}$. Le grand cube a $12$ arêtes : $12 \\times ${k} = ${v}$.`, `Sur chaque face, sans le contour, il reste un carré de $${n} - 2 = ${k}$ de côté : $${k} \\times ${k} = ${k * k}$. Le grand cube a $6$ faces : $6 \\times ${k * k} = ${v}$.`,
+`Ils forment un cube intérieur. Son arête compte $${n} - 2 = ${k}$ petits cubes : $${k} \\times ${k} \\times ${k} = ${v}$.`, `En tout, il y a $${n} \\times ${n} \\times ${n} = ${X(n * n * n)}$ petits cubes. À l'intérieur, sans peinture, il y en a $${k} \\times ${k} \\times ${k} = ${k * k * k}$.\nLes autres ont au moins une face peinte : $${X(n * n * n)} - ${k * k * k} = ${X(v)}$.`,
+`Dans une couche, sans le contour, il reste un carré de $${n} - 2 = ${k}$ de côté, soit $${k} \\times ${k} = ${k * k}$. Il y a $${n}$ couches : $${k * k} \\times ${n} = ${v}$.`, `Dans une couche, sans les coins, il y en a $${n} - 2 = ${k}$ sur chacun des $4$ côtés, soit $4 \\times ${k} = ${4 * k}$. Il y a $${n}$ couches : $${4 * k} \\times ${n} = ${v}$.`, `Dans une couche, ce sont les $4$ coins. Il y a $${n}$ couches : $4 \\times ${n} = ${v}$.`][cas];
+const total = [n * n * n, 'C\'est le nombre total de petits cubes. Relis la condition demandée.'], bords = [(n - 1) * (n - 1) * (n - 1), 'Dans chaque direction, il faut retirer un petit cube à chaque bout, donc aux deux bouts.'];
+const F = [[[12 * n, 'Tu as compté tous les cubes des arêtes. Ceux des sommets ont trois faces peintes, et chacun est sur trois arêtes.'], [12 * (n - 1), 'Une arête a deux extrémités : ce sont deux sommets, et leurs cubes ont trois faces peintes.'], [k, 'C\'est ce qu\'on trouve sur une seule arête. Combien d\'arêtes un cube a-t-il ?'], [8, 'C\'est le nombre de sommets. Les petits cubes des sommets ont trois faces peintes.'], [6 * k * k, 'Ces petits cubes ont une seule face peinte : ils sont au milieu des faces.']],
+[[6 * n * n, 'Tu as compté toute la face. Les petits cubes du bord ont deux ou trois faces peintes.'], [k * k, 'C\'est ce qu\'on trouve sur une seule face du grand cube. Combien de faces a-t-il ?'], [12 * k, 'Ces petits cubes sont sur les arêtes : ils ont deux faces peintes.'], [6 * (n - 1) * (n - 1), 'Sur une face, il faut retirer les petits cubes des deux côtés, à gauche et à droite, en haut et en bas.']],
+[total, bords, [6 * k * k, 'Ces petits cubes sont au milieu des faces : ils ont une face peinte.'], [k * k, 'C\'est une seule couche du cube intérieur. Combien en a-t-il ?']],
+[[6 * n * n, 'Tu as compté les carrés peints. Un petit cube du bord a plusieurs faces peintes, mais il ne compte qu\'une fois.'], [k * k * k, 'Ce sont les petits cubes sans peinture. On demande tous les autres.'], total, [6 * k * k, 'Ces petits cubes ont exactement une face peinte. Certains en ont deux ou trois.']],
+[[k * k * k, 'Le dessus et le dessous ne sont pas peints : les couches du haut et du bas comptent aussi.'], [k * k, 'C\'est ce qu\'on trouve dans une seule couche. Combien y a-t-il de couches ?'], total],
+[[4 * n * n, 'Tu as compté toutes les faces entières. Les petits cubes des coins ont deux faces peintes.'], [4 * k * k, 'Le dessus et le dessous ne sont pas peints : les couches du haut et du bas comptent aussi.'], [6 * k * k, 'Seules quatre faces du grand cube sont peintes. Relis l\'énoncé.'], [4 * k, 'C\'est ce qu\'on trouve dans une seule couche. Combien y a-t-il de couches ?']],
+[[12 * k, 'Seules quatre faces du grand cube sont peintes. Sur quelles arêtes deux faces peintes se touchent-elles ?'], [4 * k, 'Le dessus et le dessous ne sont pas peints : les couches du haut et du bas comptent aussi.'], [4 * k * n, 'Ces petits cubes ont une seule face peinte. Lesquels en ont deux ?'], [8 * n, 'Chaque arête verticale appartient à deux faces : tu as compté ses petits cubes deux fois.'], [4, 'C\'est ce qu\'on trouve dans une seule couche. Combien y a-t-il de couches ?']]][cas];
+return fin(T, v, `Un grand cube plein est formé de petits cubes de $1\\text{ cm}^3$, avec $${n}$ petits cubes sur chaque arête. ${tout ? 'On peint toutes les faces extérieures du grand cube.' : 'Il est posé sur une table. On peint seulement ses quatre faces verticales, ni le dessus ni le dessous.'}\n**Combien de petits cubes ${q} ?**`, h1, h2, `${sol}\nLe nombre cherché est **$${X(v)}$**.`, F);
 });
 G._6X_add('6M3', 4, function () {
-const n = this.randChoice([3, 5, 7, 9]), t = this.randInt(1, 3);
-const N = n * n * n, R = t * n - (t - 1), ans = N - R;
-const txt = t === 1 ? 'un tunnel qui passe' : t === 2 ? 'deux tunnels perpendiculaires qui passent' : 'trois tunnels perpendiculaires deux à deux qui passent';
-return this._6mQ('6M3', 4, {
-title: 'Percer un grand cube',
-statement: `Un grand cube plein est formé de petits cubes de $1\\text{ cm}^3$, avec ${n} petits cubes sur chaque arête. On perce ${txt} par le petit cube central : un tunnel retire une file droite de petits cubes, d'une face du grand cube à la face opposée.\n**Combien de petits cubes reste-t-il ?**`,
-type: 'exact', answer: String(ans), placeholder: 'Ex : 120',
-hint1: t === 1 ? 'Calcule le nombre de petits cubes du grand cube, puis retire ceux de la file.' : 'Calcule le nombre de petits cubes du grand cube, puis ceux qui sont retirés : les tunnels ont en commun le petit cube central, qu\'il ne faut compter qu\'une fois.',
-hint2: `Une file d'une face à la face opposée contient ${n} petits cubes.`,
-solution: `**Étape 1 :** grand cube : $${n} \\times ${n} \\times ${n} = ${this._6tex(N)}$ petits cubes.\n**Étape 2 :** petits cubes retirés : ` + (t === 1 ? `$${n}$.` : `$${Array(t).fill(n).join(' + ')} - ${t - 1} = ${R}$ (le petit cube central n'est compté qu'une fois).`) + `\n**Étape 3 :** $${this._6tex(N)} - ${R} = ${this._6tex(ans)}$. Il reste **${this._6tex(ans)} petits cubes**.`,
-_v: { k: '6M3.tunnel', n, t }
-}, 'Raisonner');
+const X = (x) => this._6tex(x), fin = (title, v, statement, hint1, hint2, solution, F) => this._6mQ('6M3', 4, { title, type: 'exact', statement, answer: this._6ans(v), placeholder: v === 30 ? 'Ex : 40' : 'Ex : 30', hint1, hint2, solution, fautes: F.filter(([x], i) => Number.isInteger(Math.round(x * 1e6) / 1e2) && Math.abs(x - v) > 1e-9 && F.findIndex(([y]) => Math.abs(y - x) < 1e-9) === i).map(([x, m]) => ({ a: this._6ans(x), m })), _v: { k: '6M3.lu', f: 1 } }, 'Raisonner');
+const cas = this.randInt(0, 3), n = cas > 1 ? this.randChoice([3, 5, 7, 9, 11]) : this.randInt(cas ? 4 : 3, 12), t = cas === 3 ? 3 : cas ? 2 : 1, croix = cas > 1;
+const V = n * n * n, R = t * n - (croix ? t - 1 : 0), ans = V - R;
+const txt = ['un tunnel', 'deux tunnels qui ne se rencontrent pas', 'deux tunnels perpendiculaires qui passent par le petit cube central', 'trois tunnels perpendiculaires deux à deux qui passent par le petit cube central'][cas];
+return fin('Percer un grand cube', ans, `Un grand cube plein est formé de petits cubes de $1\\text{ cm}^3$, avec $${n}$ petits cubes sur chaque arête. On perce ${txt}. Chaque tunnel retire une file droite de petits cubes, d'une face du grand cube à la face opposée.\n**Combien de petits cubes reste-t-il ?**`,
+croix ? 'Calcule le nombre de petits cubes du grand cube, puis ceux qui sont retirés. Un petit cube ne peut être retiré qu\'une seule fois.' : 'Calcule le nombre de petits cubes du grand cube, puis ceux qui sont retirés.', `Une file, d'une face à la face opposée, contient $${n}$ petits cubes.${croix ? ' Les tunnels ont un petit cube en commun, au centre.' : ''}`,
+`**Étape 1 :** grand cube : $${n} \\times ${n} \\times ${n} = ${X(V)}$ petits cubes.\n**Étape 2 :** petits cubes retirés : ${t === 1 ? `$${n}$.` : croix ? `$${Array(t).fill(n).join(' + ')} - ${t - 1} = ${R}$ (le petit cube central n'est compté qu'une fois).` : `$${n} + ${n} = ${R}$.`}\n**Étape 3 :** $${X(V)} - ${R} = ${X(ans)}$. Il reste **$${X(ans)}$ petits cubes**.`,
+[[V, 'C\'est le nombre de petits cubes avant de percer. Relis la question.'], [R, 'C\'est le nombre de petits cubes retirés. On demande ce qui reste.'], [croix ? V - t * n : NaN, 'Les tunnels se croisent au centre : tu as retiré plusieurs fois le petit cube central.'], [t > 1 ? V - n : NaN, 'Tu as compté les petits cubes d\'un seul tunnel. Relis l\'énoncé.'], [V - t, 'Un tunnel ne retire pas un seul petit cube : il traverse le grand cube d\'une face à l\'autre.']]);
 });
 G._6X_add('6M3', 4, function () {
-const m = this.randInt(5, 14), T = m * (m + 1) / 2;
-const liste = Array.from({ length: m }, (_, i) => i + 1).join(' + ');
-return this._6mQ('6M3', 4, {
-title: 'Retrouver le nombre de marches',
-statement: `On construit un escalier avec des cubes de $1\\text{ cm}^3$, en posant côte à côte une colonne de $1$ cube, une colonne de $2$ cubes, une colonne de $3$ cubes, et ainsi de suite. On a utilisé ${T} cubes en tout.\n**Combien de colonnes cet escalier a-t-il ?**`,
-type: 'exact', answer: String(m), placeholder: 'Ex : 6',
-hint1: 'Ajoute les colonnes l\'une après l\'autre : $1 + 2 + 3 + \\dots$ jusqu\'à atteindre le total.',
-hint2: `Note la somme obtenue après chaque nouvelle colonne et arrête-toi quand elle atteint ${T}.`,
-solution: `$$${liste} = ${T}$$\nL'escalier a **${m} colonnes**.`,
-_v: { k: '6M3.escalierInv', T }
-}, 'Raisonner');
+const X = (x) => this._6tex(x), fin = (title, v, statement, hint1, hint2, solution, F) => this._6mQ('6M3', 4, { title, type: 'exact', statement, answer: this._6ans(v), placeholder: v === 30 ? 'Ex : 40' : 'Ex : 30', hint1, hint2, solution, fautes: F.filter(([x], i) => Number.isInteger(Math.round(x * 1e6) / 1e2) && Math.abs(x - v) > 1e-9 && F.findIndex(([y]) => Math.abs(y - x) < 1e-9) === i).map(([x, m]) => ({ a: this._6ans(x), m })), _v: { k: '6M3.lu', f: 1 } }, 'Raisonner');
+const f = this.randInt(0, 2), m = f === 1 ? this.randInt(4, 9) : this.randInt(5, 14), S = m * (m + 1) / 2, p = this.randInt(2, 5), r = this.randInt(1, m - 1), n = f === 1 ? S * p : f === 2 ? S + r : S;
+const liste = Array.from({ length: m }, (_, i) => i + 1).join(' + '), T = 'Retrouver le nombre de marches', H1 = 'Ajoute les colonnes l\'une après l\'autre : $1 + 2 + 3$, et ainsi de suite.', debut = 'On construit un escalier avec des cubes de $1\\text{ cm}^3$, en posant côte à côte une colonne de $1$ cube, une colonne de $2$ cubes, une colonne de $3$ cubes, et ainsi de suite.';
+const F = [[n, 'C\'est le nombre de cubes. On demande le nombre de colonnes.'], [n / 2, 'Diviser par $2$ ne suffit pas : les colonnes n\'ont pas toutes la même hauteur. Additionne-les une à une.'], [m + 1, 'Compte les cubes d\'un escalier qui a ce nombre de colonnes : en a-t-on assez ?']];
+if (f === 0) return fin(T, m, `${debut} On a utilisé $${n}$ cubes en tout.\n**Combien de colonnes cet escalier a-t-il ?**`, H1, `Note la somme obtenue après chaque nouvelle colonne et arrête-toi quand elle atteint $${n}$.`, `$$${liste} = ${S}$$\nL'escalier a **$${m}$ colonnes**.`, F);
+if (f === 1) return fin(T, m, `On construit un escalier large de $${p}$ cubes, avec des cubes de $1\\text{ cm}^3$. Il est formé de $${p}$ tranches identiques. Chaque tranche a une colonne de $1$ cube, une colonne de $2$ cubes, une colonne de $3$ cubes, et ainsi de suite. On a utilisé $${n}$ cubes en tout.\n**Combien de marches cet escalier a-t-il, une par colonne ?**`, 'Cherche d\'abord combien de cubes contient une seule tranche.', `Partage les $${n}$ cubes en $${p}$ tranches égales. Ajoute ensuite les colonnes d'une tranche, une par une.`,
+`Une tranche contient $${n} \\div ${p} = ${S}$ cubes.\n$$${liste} = ${S}$$\nL'escalier a **$${m}$ marches**.`, [[n, 'C\'est le nombre de cubes. On demande le nombre de marches.'], [S, 'C\'est le nombre de cubes d\'une seule tranche. Combien a-t-elle de colonnes ?'], [m * p, 'Toutes les tranches ont les mêmes marches : ne les compte qu\'une fois.'], [m + 1, 'Compte les cubes d\'une tranche qui a ce nombre de colonnes : en a-t-on assez ?']]);
+return fin(T, m, `${debut} On a $${n}$ cubes et on construit le plus long escalier possible.\n**Combien de colonnes cet escalier a-t-il ?**`, H1, `Note la somme obtenue après chaque nouvelle colonne. Une colonne incomplète ne compte pas : ne dépasse pas $${n}$.`,
+`$$${liste} = ${S}$$\nIl reste $${n} - ${S} = ${r}$ ${r > 1 ? 'cubes' : 'cube'}. La colonne suivante demande $${m + 1}$ cubes : on ne peut pas la terminer.\nL'escalier a **$${m}$ colonnes**.`, [...F, [r, 'C\'est le nombre de cubes en trop. On demande le nombre de colonnes.']]);
 });
 G._6X_add('6M3', 4, function () {
 const [L, l, a] = this.randChoice([[25, 20, 10], [20, 20, 10], [40, 20, 10], [50, 40, 10], [50, 20, 15], [30, 25, 15], [50, 40, 20], [50, 50, 20], [40, 40, 20], [80, 50, 20], [80, 40, 20], [50, 32, 20], [60, 60, 30], [90, 50, 30], [100, 50, 20]]);
@@ -3749,4 +3964,4 @@ return tire(tier, {
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["crpe-08"] = "bd2428";
+(window.MathsChapitres = window.MathsChapitres || {})["crpe-08"] = "322ec9";

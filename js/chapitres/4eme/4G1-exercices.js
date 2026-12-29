@@ -201,6 +201,27 @@ s += `<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="3" fill="#0f172a"/><text x="${X(p
 }
 return s + '</svg>';
 },
+_h4_cfg4G1() {
+const TH = '**Théorème de Pythagore** : si un triangle est rectangle, alors le carré de la longueur de l\'hypoténuse est égal à la somme des carrés des longueurs des deux autres côtés.';
+const REC = '**Réciproque** : si le carré du plus grand côté est égal à la somme des carrés des deux autres côtés, alors le triangle est rectangle (l\'angle droit est opposé au plus grand côté).';
+const CONTRAP = `${REC} **Pour aller plus loin** (contraposée) : s'il n'y a pas égalité, le triangle n'est pas rectangle.`;
+const HYP = 'Dans un triangle rectangle, l\'hypoténuse est le côté opposé à l\'angle droit ; c\'est le plus long des trois côtés.';
+return {
+bw: [2, 1, 2, 2],
+h2: TH,
+patch: [
+[/Égalité de Pythagore/, { h1: 'Commence par repérer l\'angle droit sur la figure : le côté qui lui fait face joue un rôle particulier dans l\'égalité.', h2: `${HYP} ${TH}` }],
+[/Identifier l'hypoténuse/, { h1: 'Place ton doigt sur le sommet de l\'angle droit : l\'hypoténuse est le seul côté qui ne passe pas par ce sommet.', h2: HYP }],
+[/Sommet de l'angle droit/, { h1: 'Dans l\'égalité, un côté est seul dans un membre : c\'est l\'hypoténuse. Cherche ensuite le sommet commun aux deux autres côtés.', h2: `${TH} L'angle droit est le sommet opposé à l'hypoténuse.` }],
+[/Calcul de l'hypoténuse/, { h1: 'Écris l\'égalité de Pythagore en commençant par l\'hypoténuse, remplace les longueurs connues, puis termine par une racine carrée.', h2: TH }],
+[/Calcul d'un côté de l'angle droit/, { h1: 'L\'inconnue est un côté de l\'angle droit : après avoir écrit l\'égalité de Pythagore, isole son carré par une soustraction.', h2: `${TH} Si $a^2 = c^2 - b^2$ avec $a > 0$, alors $a = \\sqrt{c^2 - b^2}$.` }],
+[/Réciproque du théorème/, { h1: 'Repère le plus long côté, calcule séparément son carré et la somme des carrés des deux autres côtés, puis compare.', h2: REC }],
+[/contraposée du théorème/i, { h1: 'Calcule d\'une part le carré du plus long côté, d\'autre part la somme des carrés des deux autres côtés : les deux résultats sont-ils égaux ?', h2: CONTRAP }],
+[/Hauteur atteinte par une échelle/, { h1: 'Le mur et le sol sont perpendiculaires : l\'échelle est l\'hypoténuse du triangle rectangle et la hauteur cherchée est un côté de l\'angle droit.', h2: `${TH} Pour un côté de l'angle droit, on soustrait : $h^2 = L^2 - d^2$.` }],
+[/Longueur de l'échelle/, { h1: 'Le mur et le sol sont perpendiculaires : l\'échelle est l\'hypoténuse du triangle rectangle formé avec le mur et le sol.', h2: `${TH} Ici $L^2 = d^2 + h^2$.` }]
+]
+};
+},
 _h4_base4G1(tier = 1, mastery = 0) {
 const t = this.resolveTier(tier);
 if (t === 1) {
@@ -272,26 +293,22 @@ hint1: `L'hypoténuse est le plus grand côté d'un triangle rectangle, situé e
 solution: `Le côté opposé à l'angle droit $${tri.right}$ est l'hypoténuse : **${tri.hyp}**.`
 };
 } else {
-const cases = [
-{ expr: "AB^2 = AC^2 + BC^2", vertex: "C", tri: "ABC" },
-{ expr: "EF^2 = EG^2 + FG^2", vertex: "G", tri: "EFG" },
-{ expr: "RT^2 = RS^2 + ST^2", vertex: "S", tri: "RST" },
-{ expr: "KM^2 = KL^2 + LM^2", vertex: "L", tri: "KLM" }, { expr: "BC^2 = AB^2 + AC^2", vertex: "A", tri: "ABC" }, { expr: "AC^2 = AB^2 + BC^2", vertex: "B", tri: "ABC" }, { expr: "FG^2 = EF^2 + EG^2", vertex: "E", tri: "EFG" }, { expr: "EG^2 = EF^2 + FG^2", vertex: "F", tri: "EFG" }, { expr: "RS^2 = RT^2 + ST^2", vertex: "T", tri: "RST" }, { expr: "ST^2 = RS^2 + RT^2", vertex: "R", tri: "RST" }, { expr: "KL^2 = KM^2 + LM^2", vertex: "M", tri: "KLM" }, { expr: "LM^2 = KL^2 + KM^2", vertex: "K", tri: "KLM" }
-];
-const c = this.randChoice(cases);
-const letters = c.tri.split('');
-const opts = this.shuffle(letters);
+const tri = this.randChoice(['EFG', 'RST', 'KLM', 'MNP', 'PQR', 'UVW', 'IJK', 'HKL', 'FGH', 'STU']), S = this.randChoice([...tri]), [P, Q2] = this.shuffle([...tri].filter((x) => x !== S));
+const cote = (x, y) => [x, y].sort().join(''), H = cote(P, Q2), c1 = cote(S, P), c2 = cote(S, Q2), forme = this.randInt(0, 2), opts = this.shuffle([...tri]);
 return {
 chapterId: '4G1',
 tier: 1,
 title: "Sommet de l'angle droit à partir de l'égalité",
-statement: `Dans un triangle $${c.tri}$, on a l'égalité : $$${c.expr}$$\n**En quel sommet ce triangle est-il rectangle ?**`,
-type: "mcq",
+statement: `Dans un triangle $${tri}$, on a l'égalité : $$${forme === 0 ? `${H}^2 = ${c1}^2 + ${c2}^2` : forme === 1 ? `${c1}^2 + ${c2}^2 = ${H}^2` : `${c1}^2 = ${H}^2 - ${c2}^2`}$$\n**En quel sommet ce triangle est-il rectangle ?**`,
+type: 'mcq',
 options: opts,
-answer: c.vertex,
-correctIndex: opts.indexOf(c.vertex),
-hint1: "L'hypoténuse est le côté isolé à gauche de l'égalité. L'angle droit est le sommet commun aux deux autres côtés.",
-solution: `L'égalité montre que le triangle est rectangle en **${c.vertex}**.`
+answer: S,
+correctIndex: opts.indexOf(S),
+hint1: 'Cherche d\'abord l\'hypoténuse : son carré est égal à la somme des carrés des deux autres côtés.',
+hint2: 'L\'angle droit est en face de l\'hypoténuse : son sommet est le point commun aux deux autres côtés.',
+solution: `${forme === 2 ? `L'égalité s'écrit aussi $${H}^2 = ${c1}^2 + ${c2}^2$.\n` : ''}D'après la réciproque du théorème de Pythagore, le triangle est rectangle et son hypoténuse est $[${H}]$.\nL'angle droit est en face de $[${H}]$ : le triangle est rectangle en **${S}**.`,
+fautes: [P, Q2].map((x) => ({ a: x, m: 'Ce point est une extrémité de l\'hypoténuse, le côté dont le carré est la somme des deux autres. L\'angle droit est en face.' })),
+_v: { k: '4G1.sommet' }
 };
 }
 } else if (t === 2) {
@@ -459,57 +476,40 @@ solution: `Dans le triangle $${n.tri}$, le plus long côté est $[${n.hyp}]$ :\n
 };
 }
 } else {
-const ladders = [
-{ d: 6, h: 8, l: 10 },
-{ d: 9, h: 12, l: 15 },
-{ d: 5, h: 12, l: 13 },
-{ d: 8, h: 15, l: 17 },
-{ d: 12, h: 16, l: 20 },
-{ d: 3, h: 4, l: 5 },
-{ d: 15, h: 20, l: 25 },
-{ d: 7, h: 24, l: 25 },
-{ d: 10, h: 24, l: 26 }
-];
-const lad = this.randChoice(ladders);
-const dSol = lad.d;
-const hMur = lad.h;
-const lEchelle = lad.l;
-const isFindingHypotenuse = Math.random() < 0.5;
-if (!isFindingHypotenuse) {
-const figSvg = this.buildLadderSvg({
-L: lEchelle,
-d: dSol,
-h: '?',
-unknown: 'h'
-});
+const [dSol, hMur, lEchelle] = this.randChoice([[0.7, 2.4, 2.5], [1.4, 4.8, 5], [2.1, 7.2, 7.5], [2.8, 9.6, 10], [1.5, 3.6, 3.9], [2, 4.8, 5.2], [2.5, 6, 6.5], [1, 2.4, 2.6], [1.6, 3, 3.4], [2.4, 4.5, 5.1], [0.9, 4, 4.1], [1.8, 8, 8.2], [1.2, 3.5, 3.7], [2.4, 7, 7.4], [1.1, 6, 6.1], [7, 24, 25], [5, 12, 13], [6, 17.5, 18.5], [3.5, 12, 12.5], [8, 15, 17]]);
+const f = (x) => this.formatDecimal(x), ft = (x) => this.formatDecimal(x, { text: true }), net = (x) => this.roundNum(x, 6), car = (x) => f(net(x * x)), pompiers = lEchelle > 10, plus = Math.random() < 0.45;
+const DROIT = 'Le mur et le sol sont perpendiculaires : l\'échelle est l\'hypoténuse du triangle rectangle formé.';
+if (Math.random() < 0.5) {
+const e = this.randChoice([0.3, 0.4, 0.5, 0.6, 0.8, 1.2].filter((x) => net(hMur + x) !== lEchelle)), H = net(hMur + e), ans = plus ? e : hMur, naif = net(lEchelle - dSol), racine = Math.sqrt(lEchelle * lEchelle + dSol * dSol);
 return {
 chapterId: '4G1',
 tier: 4,
 title: "Défi : Hauteur atteinte par une échelle (Pythagore)",
-statement: `${figSvg}${lEchelle > 10 ? 'Une grande échelle de pompiers' : 'Une échelle'} de longueur $L = ${lEchelle}\\text{ m}$ est posée contre un mur vertical. Le pied de l'échelle est situé à une distance $d = ${dSol}\\text{ m}$ de la base du mur.\n\n**À quelle hauteur $h$ sur le mur le sommet de l'échelle parvient-il (en mètres) ?**`,
-type: "exact",
-answer: String(hMur),
-hint1: "Le mur vertical et le sol horizontal forment un angle droit. L'échelle correspond à l'hypoténuse.",
-hint2: `D'après le théorème de Pythagore : $L^2 = d^2 + h^2 \\implies h^2 = L^2 - d^2 = ${lEchelle}^2 - ${dSol}^2$.`,
-solution: `Dans le triangle rectangle formé par le mur vertical, le sol horizontal et l'échelle (hypoténuse) :\n$$L^2 = d^2 + h^2 \\implies h^2 = L^2 - d^2$$\n$$h^2 = ${lEchelle}^2 - ${dSol}^2 = ${lEchelle*lEchelle} - ${dSol*dSol} = ${hMur*hMur}$$\nComme une hauteur est positive ($h > 0$) :\n$$h = \\sqrt{${hMur*hMur}} = ${hMur}\\text{ m}$$`
+statement: `${this.buildLadderSvg({ L: ft(lEchelle), d: ft(dSol), h: '?', unknown: 'h' })}${pompiers ? 'Une grande échelle de pompiers' : 'Une échelle'} de longueur $L = ${f(lEchelle)}\\text{ m}$ est posée contre un mur vertical. Le pied de l'échelle est à une distance $d = ${f(dSol)}\\text{ m}$ de la base du mur. La figure n'est pas en vraie grandeur.\n\n${plus ? `On note $h$ la hauteur à laquelle l'échelle touche le mur. Le bord d'une fenêtre se trouve à $${f(H)}\\text{ m}$ du sol, au-dessus de l'échelle.\n**Quelle distance, en mètres, sépare le haut de l'échelle du bord de la fenêtre ?**` : '**À quelle hauteur $h$, en mètres, le haut de l\'échelle touche-t-il le mur ?**'}`,
+type: 'exact',
+answer: String(ans),
+hint1: plus ? `${DROIT} Cherche d'abord la hauteur atteinte.` : `${DROIT} Quel côté cherches-tu ?`,
+hint2: `D'après le théorème de Pythagore, $L^2 = d^2 + h^2$, donc $h^2 = ${f(lEchelle)}^2 - ${f(dSol)}^2$.`,
+solution: `Dans le triangle rectangle formé par le mur, le sol et l'échelle (hypoténuse) :\n$$L^2 = d^2 + h^2$$\nDonc :\n$$h^2 = ${f(lEchelle)}^2 - ${f(dSol)}^2 = ${car(lEchelle)} - ${car(dSol)} = ${car(hMur)}$$\nUne hauteur est positive : $h = \\sqrt{${car(hMur)}} = ${f(hMur)}\\text{ m}$.${plus ? `\n**Distance jusqu'à la fenêtre.** $${f(H)} - ${f(hMur)} = ${f(e)}$, soit $${f(e)}$ m.` : ''}`,
+fautes: [...(plus ? [{ a: hMur, m: 'C\'est la hauteur atteinte par l\'échelle. Il reste à la comparer à la hauteur de la fenêtre.' }, { a: net(Math.abs(H - lEchelle)), m: 'Tu as comparé la fenêtre à la longueur de l\'échelle. L\'échelle est penchée : calcule d\'abord la hauteur qu\'elle atteint.' }] : [{ a: naif, m: 'Tu as soustrait les longueurs. Dans le théorème de Pythagore, ce sont les carrés des longueurs qu\'on soustrait.' }]),
+{ a: net(hMur * hMur), m: 'C\'est le carré de la hauteur. Il reste à prendre la racine carrée.' }, { a: [String(this.roundNum(racine, 1)), String(this.roundNum(racine, 2))], m: 'Tu as ajouté les carrés. L\'échelle est déjà le plus long côté du triangle rectangle : son carré est la somme des deux autres.' }].filter((x) => x.a !== ans && ![].concat(x.a).includes(String(ans))),
+_v: { k: '4G1.echelle', f: plus ? 'reste' : 'h' }
 };
 } else {
-const figSvg = this.buildLadderSvg({
-L: '?',
-d: dSol,
-h: hMur,
-unknown: 'L'
-});
+const sup = plus && !pompiers && hMur >= 2.4, ans = sup ? net(lEchelle + 1) : lEchelle, somme = net(dSol + hMur);
 return {
 chapterId: '4G1',
 tier: 4,
 title: "Défi : Longueur de l'échelle nécessaire (Calcul de l'hypoténuse)",
-statement: `${figSvg}Pour atteindre une hauteur $h = ${hMur}\\text{ m}$ sur un mur vertical, ${lEchelle > 10 ? 'des pompiers placent le pied de leur échelle' : "on place le pied d'une échelle"} à une distance $d = ${dSol}\\text{ m}$ de la base du mur.\n\n**Quelle doit être la longueur $L$ de l'échelle pour atteindre cette hauteur (en mètres) ?**`,
-type: "exact",
-answer: String(lEchelle),
-hint1: "Le mur vertical et le sol horizontal forment un angle droit. L'échelle correspond à l'hypoténuse.",
-hint2: `D'après le théorème de Pythagore : $L^2 = d^2 + h^2 = ${dSol}^2 + ${hMur}^2$.`,
-solution: `Dans le triangle rectangle formé par le mur vertical, le sol horizontal et l'échelle (qui joue le rôle de l'hypoténuse) :\n$$L^2 = d^2 + h^2$$\n$$L^2 = ${dSol}^2 + ${hMur}^2 = ${dSol*dSol} + ${hMur*hMur} = ${lEchelle*lEchelle}$$\nComme une longueur est positive ($L > 0$) :\n$$L = \\sqrt{${lEchelle*lEchelle}} = ${lEchelle}\\text{ m}$$`
+statement: `${this.buildLadderSvg({ L: '?', d: ft(dSol), h: ft(hMur), unknown: 'L' })}${sup ? `Pour monter sur un toit plat, on appuie une échelle sur le bord du toit, à une hauteur $h = ${f(hMur)}\\text{ m}$. Le pied de l'échelle est à $d = ${f(dSol)}\\text{ m}$ du mur. Par sécurité, l'échelle doit dépasser le bord du toit de $1$ m, mesuré le long de l'échelle. Sur la figure, qui n'est pas en vraie grandeur, $L$ est la longueur entre le sol et le bord du toit.\n**Quelle doit être la longueur totale de l'échelle, en mètres ?**` : `Pour atteindre une hauteur $h = ${f(hMur)}\\text{ m}$ sur un mur vertical, ${pompiers ? 'des pompiers placent le pied de leur échelle' : 'on place le pied d\'une échelle'} à une distance $d = ${f(dSol)}\\text{ m}$ de la base du mur. La figure n'est pas en vraie grandeur.\n\n**Quelle doit être la longueur $L$ de l'échelle, en mètres ?**`}`,
+type: 'exact',
+answer: String(ans),
+hint1: sup ? `${DROIT} Calcule d'abord la longueur $L$ entre le sol et le bord du toit.` : `${DROIT} Quelle égalité peux-tu écrire ?`,
+hint2: `D'après le théorème de Pythagore : $L^2 = d^2 + h^2 = ${f(dSol)}^2 + ${f(hMur)}^2$.`,
+solution: `Dans le triangle rectangle formé par le mur, le sol et l'échelle (hypoténuse) :\n$$L^2 = d^2 + h^2$$\n$$L^2 = ${f(dSol)}^2 + ${f(hMur)}^2 = ${car(dSol)} + ${car(hMur)} = ${car(lEchelle)}$$\nUne longueur est positive : $L = \\sqrt{${car(lEchelle)}} = ${f(lEchelle)}\\text{ m}$.${sup ? `\n**Longueur totale.** $${f(lEchelle)} + 1 = ${f(ans)}$, soit $${f(ans)}$ m.` : ''}`,
+fautes: [...(sup ? [{ a: lEchelle, m: 'C\'est la longueur entre le sol et le bord du toit. Relis ce que demande la règle de sécurité.' }, { a: net(somme + 1), m: 'Tu as additionné les longueurs. Dans le théorème de Pythagore, ce sont les carrés des longueurs qu\'on additionne.' }] : []),
+{ a: somme, m: 'Tu as additionné les longueurs. Dans le théorème de Pythagore, ce sont les carrés des longueurs qu\'on additionne.' }, { a: net(lEchelle * lEchelle), m: 'C\'est le carré de la longueur. Il reste à prendre la racine carrée.' }].filter((x, i, l) => x.a !== ans && l.findIndex((y) => y.a === x.a) === i),
+_v: { k: '4G1.echelle', f: sup ? 'total' : 'L' }
 };
 }
 }
@@ -649,17 +649,21 @@ _v: { k: '4G1.equerre', a, b }
 });
 },
 () => {
-const [[a, b, c], [, e, f]] = this.randChoice([[[3, 4, 5], [5, 12, 13]], [[6, 8, 10], [10, 24, 26]], [[9, 12, 15], [15, 20, 25]], [[9, 12, 15], [15, 36, 39]], [[12, 16, 20], [20, 21, 29]], [[8, 6, 10], [10, 24, 26]], [[4, 3, 5], [5, 12, 13]], [[12, 9, 15], [15, 8, 17]], [[15, 20, 25], [25, 60, 65]], [[7, 24, 25], [25, 60, 65]], [[16, 12, 20], [20, 15, 25]], [[18, 24, 30], [30, 16, 34]], [[24, 18, 30], [30, 40, 50]], [[12, 16, 20], [20, 48, 52]]]);
+const SUITE = { 5: [[12, 13]], 10: [[24, 26]], 15: [[20, 25], [8, 17], [36, 39]], 20: [[15, 25], [21, 29], [48, 52]], 25: [[60, 65]], 30: [[16, 34], [40, 50]], 39: [[52, 65], [80, 89]], 40: [[9, 41], [30, 50], [42, 58]] };
+const [u, v, c] = this.randChoice([[3, 4, 5], [6, 8, 10], [9, 12, 15], [9, 12, 15], [12, 16, 20], [12, 16, 20], [15, 20, 25], [7, 24, 25], [18, 24, 30], [18, 24, 30], [15, 36, 39], [24, 32, 40], [24, 32, 40]]), [a, b] = this.shuffle([u, v]), [e, f] = this.randChoice(SUITE[c]);
+const tour = Math.random() < 0.4, ans = tour ? a + b + e + f : f;
 const B = { n: 'B', x: 1, y: 0.6 }, A = { n: 'A', x: 1, y: 4.2 }, Cc = { n: 'C', x: 5.2, y: 0.6 }, D = { n: 'D', x: 9.2, y: 4.6 };
 const svg = this._h4_svgTri([A, B, Cc], [D], [[A, D], [Cc, D]]);
 return Q({
 title: 'Défi : deux triangles rectangles accolés',
-statement: `${svg}Le triangle $ABC$ est rectangle en $B$ avec $AB = ${a}$ cm et $BC = ${b}$ cm.\nLe triangle $ACD$ est rectangle en $C$ avec $CD = ${e}$ cm.\n**Calculer la longueur $AD$ (en cm).**`,
-answer: String(f),
-hint1: 'Le segment $[AC]$ est commun aux deux triangles : calcule d\'abord $AC$ dans le premier triangle, puis utilise-le dans le second.',
+statement: `${svg}Le triangle $ABC$ est rectangle en $B$ avec $AB = ${a}$ cm et $BC = ${b}$ cm.\nLe triangle $ACD$ est rectangle en $C$ avec $CD = ${e}$ cm. La figure n'est pas en vraie grandeur.\n**Calculer ${tour ? 'le périmètre du quadrilatère $ABCD$' : 'la longueur $AD$'} (en cm).**`,
+answer: String(ans),
+hint1: tour ? 'Quel côté du quadrilatère manque ? Il est dans un triangle rectangle dont on ne connaît qu\'un seul côté : commence par l\'autre triangle.' : 'Le segment $[AC]$ est commun aux deux triangles : calcule d\'abord $AC$ dans le premier triangle, puis utilise-le dans le second.',
 hint2: `${TH(null)} Dans $ACD$ rectangle en $C$, l'hypoténuse est $[AD]$.`,
-solution: `**Étape 1 (triangle $ABC$ rectangle en $B$).** $AC^2 = AB^2 + BC^2 = ${a * a} + ${b * b} = ${c * c}$, donc $AC = ${c}$ cm.\n**Étape 2 (triangle $ACD$ rectangle en $C$).** $AD^2 = AC^2 + CD^2 = ${c * c} + ${e * e} = ${f * f}$.\n**Étape 3.** $AD = \\sqrt{${f * f}} = ${f}$.\n**Conclusion :** $AD = ${f}$ cm.`,
-_v: { k: '4G1.deuxTri', a, b, e }
+solution: `**Étape 1 (triangle $ABC$ rectangle en $B$).** $AC^2 = AB^2 + BC^2 = ${a * a} + ${b * b} = ${c * c}$, donc $AC = ${c}$ cm.\n**Étape 2 (triangle $ACD$ rectangle en $C$).** $AD^2 = AC^2 + CD^2 = ${c * c} + ${e * e} = ${f * f}$, donc $AD = \\sqrt{${f * f}} = ${f}$ cm.\n${tour ? `**Étape 3 (périmètre).** $AB + BC + CD + DA = ${a} + ${b} + ${e} + ${f} = ${ans}$.\n**Conclusion :** le périmètre de $ABCD$ est $${ans}$ cm.` : `**Conclusion :** $AD = ${f}$ cm.`}`,
+fautes: [{ a: c, m: 'C\'est la longueur $AC$. Elle sert maintenant dans le triangle $ACD$.' }, ...(tour ? [{ a: f, m: 'C\'est la longueur $AD$. Il reste à calculer le périmètre du quadrilatère.' }, { a: ans + c, m: 'Tu as compté aussi $[AC]$. C\'est une diagonale : elle est à l\'intérieur du quadrilatère, pas sur son contour.' }, { a: a + b + e, m: 'Tu as ajouté les trois longueurs données. Un quadrilatère a quatre côtés : lequel manque ?' }]
+: [{ a: c + e, m: 'Tu as ajouté $AC$ et $CD$. Dans le triangle $ACD$, rectangle en $C$, ce sont les carrés qui s\'ajoutent.' }, { a: f * f, m: 'C\'est le carré de $AD$. Il reste à prendre la racine carrée.' }, { a: a + b + e, m: 'Tu as ajouté les longueurs des trois côtés donnés. Calcule d\'abord $AC$ avec le théorème de Pythagore.' }])].filter((x, i, l) => x.a !== ans && l.findIndex((y) => y.a === x.a) === i),
+_v: { k: '4G1.deuxTri' }
 });
 },
 () => {
@@ -675,16 +679,23 @@ _v: { k: '4G1.losange', a, b }
 });
 },
 () => {
-const [L, H] = this.randChoice([[80, 45], [100, 56], [70, 40], [120, 68], [60, 34], [90, 51], [48, 27], [53, 30], [66, 37], [110, 62], [140, 79], [36, 24]]);
-const s = L * L + H * H, v = Math.round(Math.sqrt(s));
+let quoi, L, H, s, x;
+const inv = Math.random() < 0.4;
+do {
+const [o, lo, hi, p, r] = this.randChoice([['un téléviseur', 70, 165, 16, 9], ['un ordinateur portable', 29, 38, 16, 10], ['un ordinateur de bureau', 47, 70, 16, 9], ['une tablette', 20, 28, 4, 3], ['une salle de réunion', 180, 260, 16, 9]]);
+quoi = o; L = this.randInt(lo, hi); H = Math.round(L * r / p); if (inv) H = Math.round(Math.hypot(L, H)); s = inv ? H * H - L * L : L * L + H * H; x = Math.sqrt(s);
+} while (Number.isInteger(x) || Math.abs(x - Math.floor(x) - 0.5) < 0.1);
+const v = Math.round(x), petit = Math.round(Math.sqrt(H * H + L * L));
 return Q({
 title: 'Défi : diagonale d\'un écran',
-statement: `La taille d'un écran se mesure par la longueur de sa diagonale. Un écran rectangulaire mesure $${L}$ cm de large et $${H}$ cm de haut.\n**Quelle est la longueur de sa diagonale, arrondie au centimètre ?**`,
+statement: inv ? `L'écran rectangulaire d'${quoi} mesure $${L}$ cm de large. Sa diagonale mesure $${H}$ cm.\n**Quelle est la hauteur de cet écran, arrondie au centimètre ?**`
+: `La taille d'un écran se mesure par la longueur de sa diagonale. L'écran rectangulaire d'${quoi} mesure $${L}$ cm de large et $${H}$ cm de haut.\n**Quelle est la longueur de sa diagonale, arrondie au centimètre ?**`,
 answer: String(v),
 hint1: 'Fais un schéma : la largeur, la hauteur et la diagonale forment un triangle rectangle. Quelle est son hypoténuse ?',
 hint2: `${TH(null)} Arrondir à l'unité : on regarde le chiffre des dixièmes.`,
-solution: `**Étape 1.** La largeur et la hauteur sont perpendiculaires : la diagonale est l'hypoténuse d'un triangle rectangle.\n**Étape 2.** $d^2 = ${L}^2 + ${H}^2 = ${L * L} + ${H * H} = ${s}$.\n**Étape 3.** $d = \\sqrt{${s}} \\approx ${v}$.\n**Conclusion :** la diagonale mesure environ $${v}$ cm.`,
-_v: { k: '4G1.ecran', L, H }
+solution: `**Étape 1.** La largeur et la hauteur sont perpendiculaires : la diagonale est l'hypoténuse d'un triangle rectangle.\n${inv ? `**Étape 2.** On note $h$ la hauteur : $${H}^2 = ${L}^2 + h^2$, donc $h^2 = ${H * H} - ${L * L} = ${s}$.\n**Étape 3.** $h = \\sqrt{${s}} \\approx ${v}$.\n**Conclusion :** l'écran a une hauteur d'environ $${v}$ cm.` : `**Étape 2.** $d^2 = ${L}^2 + ${H}^2 = ${L * L} + ${H * H} = ${s}$.\n**Étape 3.** $d = \\sqrt{${s}} \\approx ${v}$.\n**Conclusion :** la diagonale mesure environ $${v}$ cm.`}`,
+fautes: [{ a: inv ? H - L : L + H, m: `Tu as ${inv ? 'soustrait' : 'additionné'} les longueurs. Dans le théorème de Pythagore, on utilise les carrés des longueurs.` }, { a: s, m: 'C\'est un carré. Il reste à prendre la racine carrée, puis à arrondir.' }, ...(inv ? [{ a: petit, m: 'Tu as ajouté les carrés. La diagonale est déjà le plus long côté du triangle rectangle : la hauteur est plus courte.' }] : []), { a: x > v ? v + 1 : v - 1, m: 'Regarde le chiffre des dixièmes affiché par la calculatrice : de quel entier le résultat est-il le plus proche ?' }].filter((y) => y.a !== v),
+_v: { k: '4G1.ecran' }
 });
 }
 ]
@@ -828,6 +839,7 @@ return fig(dit, o.seg.map(([a, b, d]) => trait(P[a], P[b], C.encre, d ? 1.6 : 2.
 };
 window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
 fautes_4G1(q, o) {
+if (q.fautes && /^Sommet de l'angle droit|échelle|rectangles accolés|diagonale d'un écran/.test(q.title)) return [];
 const s = q.statement.replace(/<svg[\s\S]*?<\/svg>|<[^>]*>/g, ' ').replace(/\b4e\b/g, ''), n = o.nombres(s), [a, b, c] = n;
 switch (q.title) {
 case 'Carré de l\'hypoténuse':
@@ -1138,4 +1150,4 @@ fautes: [{ a: [`${b * b - a * a};${a * a + b * b}`, `${a * a + b * b};${b * b - 
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["4G1"] = "49b511";
+(window.MathsChapitres = window.MathsChapitres || {})["4G1"] = "1b84b3";

@@ -24,7 +24,7 @@ module.exports = {
   // on compte les bouts de traits, étage par étage
   'Compter avec une puissance': (q) => { const [, n, k] = label(q).match(/à (\d+) étages\. .*? partent (\d+) traits/).map(Number); let bouts = [0]; for (let i = 0; i < n; i++) bouts = bouts.flatMap(() => Array(k).fill(0)); return q.options.map((o) => val(o) === bouts.length); },
   'Positif ou négatif ?': (q, o) => { const neg = /sont négatifs/.test(q.statement); return o.multi(q, (t) => (val(t) < 0) === neg); },
-  'Des mots aux puissances de 10': (q) => { const m = q.statement.match(/\*\*(\S+)\*\*/)[1]; return m === 'mille' ? 3 : (/iard/.test(m) ? 9 : /ion/.test(m) ? 6 : 3) * (/ième/.test(m) ? -1 : 1); },
+  'Des mots aux puissances de 10': (q) => { const m = q.statement.match(/\*\*(\S+)\*\*/)[1]; return m === 'mille' ? 3 : /^dix/.test(m) ? -1 : /^cent/.test(m) ? -2 : (/iard/.test(m) ? 9 : /ion/.test(m) ? 6 : 3) * (/ième/.test(m) ? -1 : 1); },
   'Lire une échelle de tailles': (q) => { const L = Object.fromEntries([...label(q).matchAll(/(?:\. | ; )([^;.:]+) : 10([⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+)/g)].map((m) => [m[1].toLowerCase(), bas(m[2])])), [, a, b] = q.statement.match(/passer de « (.*?) » à « (.*?) »/); let e = L[a.toLowerCase()], n = 0; while (e < L[b.toLowerCase()]) { e++; n++; } return n; },
   'Nombre décomposé avec des puissances de 10': (q) => ecrire(val(q.statement.match(/\$\$(.*?)\$\$/)[1])),
   "Lire l'écran d'une calculatrice": (q) => ecrire(Number(label(q).match(/affiche (\S+)$/)[1])),

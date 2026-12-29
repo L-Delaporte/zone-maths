@@ -427,6 +427,17 @@ module.exports = {
   '6M3.conv': v => r6(v.val * CM3[v.from] / CM3[v.to]),
   '6M3.count': v => v.a * v.b * v.c,
   '6M3.cube': v => v.c ** 3,
+  // Relu dans l'énoncé : cubes construits, peints ou retirés un par un
+  '6M3.lu': (v, q) => {
+    const s = q.statement.replace(/<svg[\s\S]*?<\/svg>/g, ' ').replace(/\\,/g, ''), T = q.title.replace('Défi : ', ''), n = [...s.matchAll(/\$(\d+)(?:\$|\\text\{ cm\}\$)/g)].map((m) => +m[1]);
+    const pave = (a, b, c) => { const l = []; for (let i = 0; i < a; i++) for (let j = 0; j < b; j++) for (let k = 0; k < c; k++) l.push([i, j, k]); return l; };
+    if (/petits cubes$/.test(T)) return pave(n[0], n[0], /il manque toute la couche/.test(s) ? n[0] - 1 : n[0]).length;
+    if (/arête d'un grand cube/.test(T)) { let a = 0; while (pave(a + 1, a + 1, a + 1).length <= n[0]) a++; return /Combien mesure/.test(s) ? a * n[1] : a; }
+    if (/empilement/.test(T)) { let t = 0; n[0] = +s.match(/carré de \$(\d+)\$/)[1]; const e = +s.match(/Il y a \$(\d+)\$ couches/)[1]; for (let k = 0; k < e; k++) t += pave(n[0] - k, n[0] - k, 1).length; return /ajouter/.test(s) ? pave(n[0], n[0], e).length - t : t; }
+    if (/peint/.test(T)) { const N = n[0], but = /aucune/.test(s) ? (f) => f === 0 : /au moins/.test(s) ? (f) => f > 0 : /exactement deux/.test(s) ? (f) => f === 2 : (f) => f === 1; return pave(N, N, N).filter((c) => but(c.slice(0, /ni le dessus/.test(s) ? 2 : 3).reduce((t, x) => t + (x === 0) + (x === N - 1), 0))).length; }
+    if (/Percer/.test(T)) { const N = n[0], m = (N - 1) / 2, t = /trois tunnels/.test(s) ? 3 : /deux tunnels/.test(s) ? 2 : 1; const dans = (c) => (/central/.test(s) ? [0, 1, 2].slice(0, t).some((d) => c.every((x, i) => i === d || x === m)) : [0, 1].slice(0, t).some((d) => c[1] === 2 * d && c[2] === 0)); return pave(N, N, N).filter((c) => !dans(c)).length; }
+    if (/marches/.test(T)) { const X = n[n.length - 1], p = /large/.test(s) ? n[0] : 1; let m = 0, r = X; while (r >= p * (m + 1)) { m++; r -= p * m; } return r && !/le plus long/.test(s) ? 'ERREUR' : m; }
+  },
   '6M3.pave': v => r6(v.L * v.l * v.h),
   '6M3.height': v => v.V / (v.L * v.l),
   '6M3.aqua': v => r6(v.L * v.l * v.h / 1000),
@@ -854,7 +865,7 @@ const vB_gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = 
 const vB_fr = (n, d) => { const g = vB_gcd(n, d); n /= g; d /= g; return d === 1 ? String(n) : `${n}/${d}`; };
 const vB_dec = x => String(Math.round(x * 1e6) / 1e6).replace('.', ',');
 // Nombre de carreaux d'un motif : formule fermée (premier terme + écart constant)
-const vB_motif = (shape, n) => ({ L: 2 * n + 1, croix: 4 * n + 1, T: 3 * n + 1, double: 2 * n + 2 })[shape];
+const vB_motif = (shape, n) => ({ L: 2 * n + 1, croix: 4 * n + 1, T: 3 * n + 1, double: 2 * n + 2, triple: 3 * (n + 1), U: 2 * n + 3, H: 4 * n + 3, cadre: 3 * (n + 2) - n, F: 5 + 2 * n, E: 5 + 3 * n })[shape];
 module.exports = {
   '6N6.shaded': v => vB_fr(v.a, v.r * v.c),
   '6N6.dec2frac': v => vB_dec(v.N / 100 * v.d),
@@ -925,10 +936,15 @@ module.exports = {
     const t = hs => hs.reduce((s, x) => s + x, 0), a = t(v.hsA), b = t(v.hsB);
     return a === b ? 'les deux figures ont la même aire' : a > b ? 'la figure $A$' : 'la figure $B$';
   },
-  '6M2.recolle': v => {
-    // Figure 2 : boîte englobante c × 2h (la partie haute, plus étroite ou égale, est alignée à gauche)
-    const p1 = 2 * (v.w + v.h), p2 = 2 * (v.c + 2 * v.h);
-    return p1 === p2 ? 'elle a la même aire et le même périmètre' : 'elle a la même aire, mais un périmètre différent';
+  '6M2.recolle': (v, q) => {
+    // Relu dans la description de la figure : chaque figure est un ensemble de carreaux, aire et contour comptés case par case
+    const d = q.statement.match(/aria-label="([^"]*)"/)[1], n = (re) => { const m = d.match(re); return m ? +m[1] : 0; }, w = n(/rectangle de (\d+)/), h = n(/sur (\d+)/), a = n(/morceau vert de (\d+)/);
+    const pave = (x, y, l, k) => { const L = []; for (let i = 0; i < l; i++) for (let j = 0; j < k; j++) L.push(`${x + i},${y + j}`); return L; }, un = pave(0, 0, w, h); let deux;
+    if (/est posé sur/.test(d)) deux = pave(0, 0, w - a, h).concat(pave(n(/à (\d+) carreaux? de son bord/), h, a, h));
+    else { const b = n(/large et (\d+) carreaux? de haut/), x = /contre le côté/.test(d) ? n(/à (\d+) carreaux? du bord/) : /, à gauche/.test(d) ? 0 : w - a, V = new Set(pave(x, h - b, a, b)); deux = un.filter((c) => !V.has(c)); }
+    const tour = (L) => { const S = new Set(L); let p = 0; for (const c of L) { const [x, y] = c.split(',').map(Number); for (const z of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) if (!S.has(z.join(','))) p++; } return p; };
+    const A = un.length === deux.length, P = tour(un) === tour(deux);
+    return A ? (P ? 'elle a la même aire et le même périmètre' : 'elle a la même aire, mais un périmètre différent') : P ? 'elle a une aire différente, mais le même périmètre' : 'elle a une aire et un périmètre différents';
   },
   '6M2.decoupe': v => v.w.reduce((s, x, i) => s + x * v.h[i], 0),
   '6M3.unite': v => vC_unit(v.u),
@@ -1020,7 +1036,10 @@ module.exports = {
   '6G2.repere': v => String(v.a + (v.a - v.x)),
   '6G2.angtri': v => String(180 - v.a - v.b),
   '6G2.deuxsym': v => { const A = -v.x, A1 = -A, A2 = 2 * v.e - A1; return String(Math.abs(A2 - A)); },
-  '6G2.polyreg': v => String(v.n),
+  '6G2.polyreg': (v, q) => { // relu dans l'énoncé
+    const x = (q.statement.match(/\$\d+\$/g) || []).map((s) => +s.replace(/\$/g, ''));
+    return String(/Quel est son périmètre/.test(q.statement) ? x[0] * x[1] : /longueur d'un de ses côtés|a un périmètre de/.test(q.statement) ? Math.max(...x) / Math.min(...(/longueur d'un/.test(q.statement) ? [x[0]] : [x[1]])) : /passent par deux sommets/.test(q.statement) ? x[0] / 2 : x[0]);
+  },
   '6G3.rapp': v => String(v.x),
   '6G3.compte': v => String(v.list.filter(x => (v.kind === 'aigus' ? x > 0 && x < 90 : x > 90 && x < 180)).length),
   '6G3.droit': v => String(90 - v.x),
@@ -1093,10 +1112,11 @@ module.exports = {
   '6G5.maxvues': v => { let t = 0; v.f.forEach(a => v.s.forEach(b => { t += a < b ? a : b; })); return String(t); },
   '6G5.airepatron': v => String(2 * v.L * v.l + 2 * v.l * v.h + 2 * v.L * v.h),
   '6G5.visibles': v => {
-    // simulation : chaque cube a 6 faces ; on retire les faces collées et posées sur la table
-    let visible = 6 * v.n - 2 * (v.n - 1);
-    visible -= v.kind === 'pile' ? 1 : v.n;
-    return String(visible);
+    // simulation : chaque cube a 6 faces ; on retire les faces collées entre cubes, posées sur la table ou contre le mur
+    const cachees = (n) => 2 * (n - 1) + (v.kind === 'pile' ? 1 : n) + (v.ask === 'mur' ? n : 0);
+    if (v.ask === 'cachees') return String(cachees(v.n));
+    if (v.ask !== 'cubes') return String(6 * v.n - cachees(v.n));
+    const N = 6 * v.n - cachees(v.n); let n = 1; while (6 * n - cachees(n) < N) n++; return String(n);
   }
 };
   return module.exports;

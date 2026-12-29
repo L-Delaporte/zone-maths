@@ -121,16 +121,21 @@
           solution: `Effectif effacé : $${t} - ${c.filter((x, j) => j !== i).map((x) => x[1]).join(' - ')} = ${c[i][1]}$.\n\nFréquence : $\\dfrac{${c[i][1]}}{${t}} = ${dec(c[i][1] / t)}$.`
         });
       }
-      const s = pick([[4, 1], [5, 1], [5, 2], [10, 3], [8, 3], [4, 3], [10, 1]]), n = gros, prevu = n * s[1] / s[0];
-      if (!Number.isInteger(prevu)) return this.complement_5D2(tier);
       if (tier === 3) {
+        const de = [4, 6, 8, 10, 12, 20], [s, n] = pick([[4, 1], [5, 1], [5, 2], [10, 3], [8, 3], [4, 3], [10, 1], [5, 3], [8, 5], [10, 7], [20, 3], [6, 1], [12, 5], [12, 7], [6, 5], [20, 7]].flatMap((x) => [200, 240, 300, 400, 480, 500, 600, 1000].filter((y) => (y * x[1]) % x[0] === 0).map((y) => [x, y]))), prevu = n * s[1] / s[0], x = s[1] > 1, mil = (v) => String(v).replace(/\B(?=(\d{3})+$)/g, '\\,');
+        const [texte, quoi, gain] = pick([
+          [`Une roue équilibrée a $${s[0]}$ secteurs identiques, dont $${s[1]}$ ${x ? 'gagnants' : 'gagnant'}. On la fait tourner $${mil(n)}$ fois.`, 'gagner', 'gains'],
+          [`Un sac contient $${s[0]}$ billes de même taille, dont $${s[1]}$ ${x ? 'rouges' : 'rouge'}. On tire une bille au hasard, on note sa couleur et on la remet dans le sac. On fait ainsi $${mil(n)}$ tirages.`, 'tirer une bille rouge', 'tirages d\'une bille rouge'],
+          ...(de.includes(s[0]) ? [[`Un dé équilibré a $${s[0]}$ faces, dont $${s[1]}$ ${x ? 'peintes' : 'peinte'} en vert. On le lance $${mil(n)}$ fois.`, 'obtenir une face verte', 'faces vertes']] : [])
+        ]);
         return exo({
           title: 'Prévoir un effectif à partir d\'une probabilité', skill: 'Relier fréquence et probabilité',
-          statement: `Une roue équilibrée a $${s[0]}$ secteurs identiques, dont $${s[1]}$ ${s[1] > 1 ? 'gagnants' : 'gagnant'}. On la fait tourner $${n}$ fois. Environ combien de fois peut-on s'attendre à gagner ?`, answer: String(prevu),
-          hint1: 'Sur un grand nombre d\'essais, la fréquence est proche de la probabilité.', hint2: `La probabilité de gagner est $\\dfrac{${s[1]}}{${s[0]}}$.`,
-          solution: `La probabilité de gagner est $\\dfrac{${s[1]}}{${s[0]}}$. Sur $${n}$ essais, on s'attend à environ $\\dfrac{${s[1]}}{${s[0]}} \\times ${n} = ${prevu}$ gains.\n\nLe nombre réel sera proche de $${prevu}$, rarement égal.`
+          statement: `${texte} Environ combien de fois peut-on s'attendre à ${quoi} ?`, answer: String(prevu),
+          hint1: 'Sur un grand nombre d\'essais, la fréquence est proche de la probabilité.', hint2: `La probabilité ${/^o/.test(quoi) ? 'd\'' : 'de '}${quoi} est $\\dfrac{${s[1]}}{${s[0]}}$.`,
+          solution: `La probabilité ${/^o/.test(quoi) ? 'd\'' : 'de '}${quoi} est $\\dfrac{${s[1]}}{${s[0]}}$. Sur $${mil(n)}$ essais, on s'attend à environ $\\dfrac{${s[1]}}{${s[0]}} \\times ${mil(n)} = ${prevu}$ ${gain}.\n\nLe nombre réel sera proche de $${prevu}$, rarement égal.`
         });
       }
+      const n = gros;
       const total = pick([10, 12, 20]), g = rnd(2, total - 3), freq = (n / total) * g, ecart = pick([-2, -1, 1, 2]) * (n / 100);
       const obs = Math.round(freq + ecart);
       return exo({
@@ -308,27 +313,31 @@
           solution: `De A1 à A${n}, on ajoute $${n - 1}$ fois $${r}$ : $${u} + ${n - 1} \\times ${r} = ${u} + ${(n - 1) * r} = ${u + (n - 1) * r}$.`
         });
       }
-      const k = pick([2, 3]), d = rnd(1, 6), t = [d, d * k, d * k * k, d * k ** 3];
+      const k = pick([2, 2, 3, 3, 4, 5, 10]), div = k < 10 && Math.random() < 0.45, d = rnd(1, k > 3 ? 6 : 9), S = [0, 1, 2, 3, 4].map((i) => d * k ** (div ? 4 - i : i)), t = S.slice(0, 4), mil = (x) => String(x).replace(/\B(?=(\d{3})+$)/g, '\\,');
       return exo({
         title: 'Retrouver la règle d\'une suite au tableur', skill: 'Trouver une régularité',
-        statement: `Dans un tableur, une formule a été recopiée vers le bas à partir de **A2**. On lit : A1 : $${t[0]}$ ; A2 : $${t[1]}$ ; A3 : $${t[2]}$ ; A4 : $${t[3]}$. Quel nombre s'affiche dans **A5** ?`, answer: String(d * k ** 4),
-        hint1: 'Compare chaque nombre au précédent : ajoute-t-on toujours la même quantité ?', hint2: 'Cherche par quel nombre on multiplie à chaque étape.',
-        solution: `$${t[1]} \\div ${t[0]} = ${k}$, $${t[2]} \\div ${t[1]} = ${k}$ et $${t[3]} \\div ${t[2]} = ${k}$ : chaque cellule est égale à $${k}$ fois celle du dessus.\n\nDans A5 : $${t[3]} \\times ${k} = ${d * k ** 4}$.`
+        statement: `Dans un tableur, une formule a été recopiée vers le bas à partir de **A2**. On lit : A1 : $${t[0]}$ ; A2 : $${t[1]}$ ; A3 : $${t[2]}$ ; A4 : $${t[3]}$. Quel nombre s'affiche dans **A5** ?`, answer: String(S[4]),
+        hint1: `Compare chaque nombre au précédent : ${div ? 'enlève-t-on' : 'ajoute-t-on'} toujours la même quantité ?`, hint2: `Cherche par quel nombre on ${div ? 'divise' : 'multiplie'} à chaque étape.`,
+        solution: div ? `$${mil(t[0])} \\div ${mil(t[1])} = ${k}$, $${mil(t[1])} \\div ${mil(t[2])} = ${k}$ et $${mil(t[2])} \\div ${mil(t[3])} = ${k}$ : on divise par $${k}$ à chaque étape.\n\nDans A5 : $${mil(t[3])} \\div ${k} = ${S[4]}$.`
+          : `$${mil(t[1])} \\div ${mil(t[0])} = ${k}$, $${mil(t[2])} \\div ${mil(t[1])} = ${k}$ et $${mil(t[3])} \\div ${mil(t[2])} = ${k}$ : chaque cellule est égale à $${k}$ fois celle du dessus.\n\nDans A5 : $${mil(t[3])} \\times ${k} = ${mil(S[4])}$.`
       });
     },
 
     // ------------------------------------------------------------------ 3e
     complement_Org3(tier) {
       if (tier === 1) {
-        const w = rnd(1, 10), versKm = Math.random() < 0.5, ms = 5 * rnd(1, 12), kmh = ms * 3.6, mil = (x) => String(x).replace(/\B(?=(\d{3})+$)/g, '\\,');
+        const versKm = Math.random() < 0.5, mil = (x) => String(x).replace(/\B(?=(\d{3})+$)/g, '\\,');
+        // [qui, plus petite et plus grande vitesse en m/s] : tortue de mer, coureur, cycliste…
+        const [qui, lo, hi] = pick([['Une coureuse', 3, 7], ['Un cycliste', 5, 13], ['Une nageuse avec des palmes', 2, 3], ['Un dauphin', 7, 13], ['Une autruche', 10, 19], ['Un guépard', 20, 30], ['Une voiture', 10, 35], ['Un train', 22, 88], ['Un faucon en piqué', 50, 90], ['Un avion de ligne', 200, 250], ['Un ascenseur de gratte-ciel', 5, 15]]);
+        const ms = versKm ? rnd(lo, hi) : pick(Array.from({ length: Math.floor(hi / 2.5) - Math.ceil(lo / 2.5) + 1 }, (_, i) => 2.5 * (Math.ceil(lo / 2.5) + i))), kmh = +(ms * 3.6).toFixed(1), verbe = /voiture|train/.test(qui) ? 'roule' : /ascenseur/.test(qui) ? 'monte' : 'avance';
         return versKm ? exo({
-          title: 'Convertir une vitesse en km/h', skill: 'Convertir une grandeur composée', statement: `Un ${pick(['cycliste', 'train', 'guépard', 'scooter'])} avance à $${ms}$ m/s. Quelle est sa vitesse en km/h ?`.replace(/Un \S+/, ms > 30 ? 'Un train' : ms > 15 ? 'Un guépard' : 'Un cycliste'), answer: txt(kmh),
-          hint1: 'Combien de mètres parcourt-il en une heure ?', hint2: 'Une heure compte $3\\,600$ secondes ; un kilomètre, $1\\,000$ mètres.',
-          solution: `En $1$ h, soit $3\\,600$ s, il parcourt $${ms} \\times 3\\,600 = ${mil(ms * 3600)}$ m, c'est-à-dire $${dec(kmh)}$ km. Sa vitesse est $${dec(kmh)}$ km/h.`
+          title: 'Convertir une vitesse en km/h', skill: 'Convertir une grandeur composée', statement: `${qui} ${verbe} à $${ms}$ m/s. Quelle est sa vitesse en km/h ?`, answer: txt(kmh),
+          hint1: 'Combien de mètres sont parcourus en une heure ?', hint2: 'Une heure compte $3\\,600$ secondes ; un kilomètre, $1\\,000$ mètres.',
+          solution: `En $1$ h, soit $3\\,600$ s, la distance parcourue est $${ms} \\times 3\\,600 = ${mil(ms * 3600)}$ m, c'est-à-dire $${dec(kmh)}$ km. La vitesse est $${dec(kmh)}$ km/h.`
         }) : exo({
-          title: 'Convertir une vitesse en m/s', skill: 'Convertir une grandeur composée', statement: `${w > 7 ? 'Un train' : 'Une voiture'} roule à $${18 * w}$ km/h. Quelle est sa vitesse en m/s ?`, answer: String(5 * w),
-          hint1: 'Convertis les kilomètres en mètres et les heures en secondes.', hint2: `$${18 * w}$ km, c'est $${mil(18000 * w)}$ m, parcourus en $3\\,600$ secondes.`,
-          solution: `En $1$ h, soit $3\\,600$ s, on parcourt $${18 * w}$ km, soit $${mil(18000 * w)}$ m. $${mil(18000 * w)} \\div 3\\,600 = ${5 * w}$ : la vitesse est $${5 * w}$ m/s.`
+          title: 'Convertir une vitesse en m/s', skill: 'Convertir une grandeur composée', statement: `${qui} ${verbe} à $${kmh}$ km/h. Quelle est sa vitesse en m/s ?`, answer: txt(ms),
+          hint1: 'Convertis les kilomètres en mètres et les heures en secondes.', hint2: `$${kmh}$ km, c'est $${mil(kmh * 1000)}$ m, parcourus en $3\\,600$ secondes.`,
+          solution: `En $1$ h, soit $3\\,600$ s, on parcourt $${kmh}$ km, soit $${mil(kmh * 1000)}$ m. $${mil(kmh * 1000)} \\div 3\\,600 = ${dec(ms)}$ : la vitesse est $${dec(ms)}$ m/s.`
         });
       }
       const v = pick([60, 80, 90, 100, 120]), min = pick([15, 30, 45, 75, 90, 105, 12, 20, 40].filter((t) => (v * t) % 6 === 0));

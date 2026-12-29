@@ -87,6 +87,7 @@
             { a: 90 + a, m: 'Tu as additionné l\'angle droit et l\'angle connu. Il reste à calculer ce qui manque pour faire $180^\\circ$.' }]);
         }
         case 'Angles d\'un triangle équilatéral': case 'Angles d\'un triangle rectangle isocèle': {
+          if (q.fautes) return []; // angle partagé ou prolongé : messages écrits avec la question
           const equi = /équilatéral/.test(q.title), un = equi && !/carré/.test(q.statement) ? 60 : equi ? 0 : 45;
           return F([{ a: un, m: 'C\'est bien la mesure d\'un angle du triangle, mais la question porte sur un autre angle. Relis-la, ou fais un dessin.' },
             { a: 180, m: equi ? '$180^\\circ$, c\'est la somme des trois angles du triangle. Combien d\'angles égaux se la partagent ?' : '$180^\\circ$, c\'est la somme des trois angles du triangle $RST$. L\'angle droit en prend déjà une partie : commence par le retirer.' },

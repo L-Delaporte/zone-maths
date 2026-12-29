@@ -1150,15 +1150,16 @@ window.MathsLyceeGenerators = {
         );
       }
       if (kind === 1) {
-        const x = this.randNonZero(-5, 5);
+        const [p, q] = Math.random() < 0.5 ? [this.randChoice([1, 2, 3, 4, 5, 6, 10]), 1] : this.randChoice([[1, 2], [3, 2], [5, 2], [1, 3], [2, 3], [4, 3], [1, 4], [3, 4], [1, 5], [2, 5], [1, 10], [3, 10]]);
+        const s = this.randChoice([1, -1]), x = this.frac(s * p, q), P = q > 1 ? `\\left(${x}\\right)` : this.paren(s * p), y = this.frac(s * p ** 3, q ** 3);
         return this.makeMcq('2A3', 1, 'Image par la fonction cube',
-          'Calculer le cube d\'un entier relatif',
+          'Calculer le cube d\'un nombre',
           `**Pour aller plus loin** : calculer l'image de $${x}$ par la fonction cube $x \\mapsto x^3$.`,
-          `$${x ** 3}$`,
-          [`$${-(x ** 3)}$`, `$${3 * x}$`, `$${x * x}$`, `$${x ** 3 + x}$`],
+          `$${y}$`,
+          [`$${this.frac(-s * p ** 3, q ** 3)}$`, `$${3 * p % q || q < 2 ? this.frac(3 * s * p, q) : this.frac(s * p, q ** 3)}$`, ...(q > 1 ? [`$${this.frac(s * p ** 3, q)}$`] : []), `$${this.frac(p * p, q * q)}$`, ...(q > 1 ? [] : [`$${s * p ** 3 + s * p}$`])],
           'Le cube d\'un nombre a le même signe que ce nombre.',
-          `$${this.paren(x)}^3 = ${this.paren(x)} \\times ${this.paren(x)} \\times ${this.paren(x)}$.`,
-          `$${this.paren(x)}^3 = ${x ** 3}$.`
+          `$${P}^3 = ${P} \\times ${P} \\times ${P}$.`,
+          `$${P}^3 = ${y}$.`
         );
       }
       if (kind === 2) {
@@ -1214,16 +1215,17 @@ window.MathsLyceeGenerators = {
         );
       }
       if (kind === 1) {
-        const x = this.randNonZero(-5, 5);
-        const k = x ** 3;
-        return this._xa([String(x)], '2A3', 2, 'Équation $x^3 = k$',
+        const [p, q] = Math.random() < 0.5 ? [this.randChoice([1, 2, 3, 4, 5, 6, 10]), 1] : this.randChoice([[1, 2], [3, 2], [5, 2], [1, 3], [2, 3], [4, 3], [1, 4], [3, 4], [1, 5], [2, 5], [1, 10], [3, 10]]);
+        const s = this.randChoice([1, -1]), x = this.frac(s * p, q), a = this.frac(p, q), k = this.frac(s * p ** 3, q ** 3), P = q > 1 ? `\\left(${x}\\right)` : this.paren(s * p);
+        const S = (t) => (q > 1 ? `$S = \\left\\{${t}\\right\\}$` : `$S = \\{${t}\\}$`);
+        return this._xa([this._xf(s * p, q)], '2A3', 2, 'Équation $x^3 = k$',
           'Résoudre une équation avec la fonction cube',
           `**Pour aller plus loin** : résoudre dans $\\mathbb{R}$ l'équation $x^3 = ${k}$.`,
-          `$S = \\{${x}\\}$`,
-          [`$S = \\{-${Math.abs(x)} ; ${Math.abs(x)}\\}$`, `$S = \\{${-x}\\}$`, '$S = \\emptyset$', `$S = \\{${this.frac(k, 3)}\\}$`],
+          S(x),
+          [S(`-${a} ; ${a}`), S(this.frac(-s * p, q)), '$S = \\emptyset$', S(this.frac(s * p ** 3, 3 * q ** 3))],
           'La fonction cube est strictement croissante sur $\\mathbb{R}$ : chaque réel a un unique antécédent.',
-          `Cherche le nombre dont le cube vaut $${k}$.`,
-          `$${this.paren(x)}^3 = ${k}$ et la fonction cube est strictement croissante, donc l'unique solution est $${x}$ : $S = \\{${x}\\}$.`
+          q > 1 ? 'Cherche un nombre dont le numérateur et le dénominateur ont pour cubes ceux du nombre de droite.' : `Cherche le nombre dont le cube vaut $${k}$.`,
+          `$${P}^3 = ${k}$ et la fonction cube est strictement croissante, donc l'unique solution est $${x}$ : ${S(x)}.`
         );
       }
       let p = this.randNonZero(-9, 9);
@@ -2172,8 +2174,34 @@ window.MathsLyceeGenerators = {
         ask === 0 ? `La boucle \`for k in range(${N})\` s'exécute ${N} fois et chaque passage simule un échantillon de taille ${n} : le programme simule ${N} échantillons.` : `\`frequence(${n})\` est appelée ${N} fois et effectue chaque fois ${n} tirages : au total $${N} \\times ${n} = ${n * N}$ appels à \`random()\`.`,
         { instruction: 'Saisir un nombre entier.' });
     }
-    const n1 = this.randChoice([10, 20, 25]);
-    const n2 = this.randChoice([1000, 2500, 10000]);
+    const n1 = this.randChoice([10, 20, 25, 50]);
+    const n2 = this.randChoice([500, 1000, 2000, 5000].filter((n) => n >= 20 * n1));
+    const forme = this.randInt(1, 9);
+    if (forme <= 4) { // deux séries de fréquences : à quelle taille correspond chacune ?
+      const p = this.randChoice([0.3, 0.4, 0.5, 0.6, 0.7]), petit = Math.random() < 0.5, d = [n1, n2].map((n) => (1.9 + Math.random() * 0.7) * Math.sqrt(p * (1 - p) / n)), pas = [1 / n1, 0.01];
+      const V = d.map((e, i) => [p - e, p + e].map((f) => this.dec(Math.min(1, Math.max(0, Math.round(f / pas[i]) * pas[i])), 2)));
+      const L = Math.random() < 0.5 ? [0, 1] : [1, 0], j = L.indexOf(petit ? 0 : 1);
+      return this.makeMcq(T, 4, 'Taille de l\'échantillon et fluctuation', 'Interpréter la variabilité d\'un échantillon à l\'aide de la loi des grands nombres',
+        `**Pour aller plus loin** : on répète une expérience de probabilité de succès $${this.dec(p)}$. On simule $50$ échantillons de taille $${n1}$, puis $50$ échantillons de taille $${n2}$. Pour chaque échantillon, on calcule la fréquence de succès.\n\n- Première série : les fréquences vont de $${V[L[0]][0]}$ à $${V[L[0]][1]}$.\n- Seconde série : les fréquences vont de $${V[L[1]][0]}$ à $${V[L[1]][1]}$.\n\nL'ordre des deux séries est inconnu. À quels échantillons attribuer la ${j ? 'seconde' : 'première'} série ?`,
+        `Aux échantillons de taille $${petit ? n1 : n2}$`,
+        [`Aux échantillons de taille $${petit ? n2 : n1}$`, 'Aux uns ou aux autres : seule la probabilité $p$ compte', 'Aux uns ou aux autres : il y a $50$ échantillons dans chaque série'],
+        'Compare l\'étendue des deux séries de fréquences.',
+        'Quand la taille des échantillons augmente, leurs fréquences se resserrent-elles autour de $p$, ou s\'en écartent-elles ?',
+        `Les fréquences des petits échantillons sont plus dispersées autour de $p$ que celles des grands. La ${j ? 'seconde' : 'première'} série est la plus ${petit ? 'dispersée' : 'resserrée'} : on l'attribue aux échantillons de taille $${petit ? n1 : n2}$.`
+      );
+    }
+    if (forme <= 8) { // où une fréquence écartée de 0,5, ou proche de 0,5, est-elle la plus probable ?
+      const [debut, quoi, mot] = this.randChoice([['On lance une pièce équilibrée et on note la fréquence de « Pile »', 'pièce', 'lancers'], ['On lance un dé équilibré à six faces et on note la fréquence des nombres pairs', 'dé', 'lancers'], ['On fait tourner une roue dont la moitié est rouge et on note la fréquence du rouge', 'roue', 'tours'], ['On tire une carte d\'un jeu de $52$ cartes, on la remet, on mélange, et ainsi de suite. On note la fréquence des cartes rouges', 'expérience', 'tirages']]);
+      const loin = Math.random() < 0.5, x = n1 === 10 ? 0.7 : 0.6, cond = loin ? this.randChoice([`supérieure à $${this.dec(x)}$`, `inférieure à $${this.dec(1 - x)}$`]) : 'comprise entre $0{,}45$ et $0{,}55$';
+      return this.makeMcq(T, 4, 'Taille de l\'échantillon et fluctuation', 'Interpréter la variabilité d\'un échantillon à l\'aide de la loi des grands nombres',
+        `**Pour aller plus loin** : ${debut[0].toLowerCase()}${debut.slice(1)}. On compare deux échantillons : $${n1}$ ${mot} et $${n2}$ ${mot}.\n\nDans quel cas a-t-on le plus de chances d'obtenir une fréquence ${cond} ?`,
+        `Avec $${loin ? n1 : n2}$ ${mot}`,
+        [`Avec $${loin ? n2 : n1}$ ${mot}`, `Autant de chances dans les deux cas : ${quoi === 'dé' ? 'le dé est le même' : `la ${quoi} est la même`}`.replace('la expérience', 'l\'expérience'), 'On ne peut pas comparer les deux cas sans faire l\'expérience'],
+        'La probabilité vaut $0{,}5$. La fréquence cherchée en est-elle proche ou éloignée ?',
+        `Quelle est la taille des échantillons dont la fréquence s'écarte facilement de $0{,}5$ ?`,
+        `La probabilité vaut $0{,}5$. D'après la loi des grands nombres, avec $${n2}$ ${mot}, la fréquence est presque toujours proche de $0{,}5$. Avec $${n1}$ ${mot}, elle fluctue beaucoup plus.\n\n${loin ? `Une fréquence ${cond} est éloignée de $0{,}5$ : elle est plus probable avec $${n1}$ ${mot}.` : `Une fréquence ${cond} est proche de $0{,}5$ : elle est plus probable avec $${n2}$ ${mot}.`}`
+      );
+    }
     return this.makeMcq(T, 4, 'Taille de l\'échantillon et fluctuation',
       'Interpréter la variabilité d\'un échantillon à l\'aide de la loi des grands nombres',
       `**Pour aller plus loin** : on simule de nombreux échantillons de taille $${n1}$, puis de nombreux échantillons de taille $${n2}$, d'une même expérience de probabilité de succès $p$. Quelle affirmation est correcte ?`,
@@ -2758,18 +2786,25 @@ window.MathsLyceeGenerators = {
         `La boucle multiplie \`p\` par $${f.join(' \\times ')} = ${p / k}$. ${k > 1 ? `Le résultat doit être $${k}$ fois plus grand : on part de $${k}$.` : 'Il faut partir de $1$, qui ne change pas un produit.'} On obtient $${k} \\times ${p / k} = ${p}$. Avec $0$, le produit resterait nul.`
       );
     }
-    const n = kind === 0 ? this.randInt(5, 12) : this.randInt(3, 7);
-    const ans = kind === 0 ? 's = s + i' : 's = s + i ** 2';
-    const wr = kind === 0 ? ['s = i', 's + i', 's = s * i'] : ['s = s + 2 * i', 's = i ** 2', 's + i ** 2'];
-    let s = 0;
-    for (let i = 1; i <= n; i++) s += kind === 0 ? i : i * i;
+    const n = this.randInt(4, 8), k = this.randInt(3, 9), a = this.randInt(5, 20), r = this.randInt(2, 5);
+    // [somme demandée, terme ajouté, ses valeurs, instruction fausse, indice, boucle à partir de 0]
+    const [quoi, terme, val, faux, aide, zero] = this.randChoice([
+      [`la somme des entiers de 1 à ${n + 4}`, 'i', (i) => i, 's = s * i', 'La valeur actuelle de `s` doit être conservée : elle apparaît à droite du signe `=`.'],
+      [`la somme des carrés des entiers de 1 à ${n}`, 'i ** 2', (i) => i * i, 's = s + 2 * i', 'Le terme à ajouter est le carré de `i` : en Python, la puissance s\'écrit `**`.'],
+      [`la somme des cubes des entiers de 1 à ${n}`, 'i ** 3', (i) => i ** 3, 's = s + 3 * i', 'Le terme à ajouter est le cube de `i` : en Python, la puissance s\'écrit `**`.'],
+      [`la somme des nombres pairs de 2 à ${2 * n}`, '2 * i', (i) => 2 * i, 's = s + i ** 2', 'Quand `i` vaut $1$, puis $2$, puis $3$, quel nombre faut-il ajouter ?'],
+      [`la somme des nombres impairs de 1 à ${2 * n - 1}`, '2 * i - 1', (i) => 2 * i - 1, 's = s + 2 * i + 1', 'Quand `i` vaut $1$, puis $2$, puis $3$, quel nombre faut-il ajouter ?'],
+      [`la somme des multiples de ${k}, de ${k} à ${k * n}`, `${k} * i`, (i) => k * i, `s = s + ${k}`, 'Quand `i` vaut $1$, puis $2$, puis $3$, quel nombre faut-il ajouter ?'],
+      [`la somme économisée en ${n} semaines : ${a} € la première semaine, puis chaque semaine ${r} € de plus que la précédente`, `${a} + ${r} * i`, (i) => a + r * i, `s = s + ${a + r} * i`, 'Au premier tour, `i` vaut $0$ : combien économise-t-on la première semaine ? Et la suivante ?', true]
+    ]);
+    const tours = terme === 'i' ? n + 4 : n, T = Array.from({ length: tours }, (_, i) => val(zero ? i : i + 1)), s = T.reduce((x, y) => x + y, 0), ans = `s = s + ${terme}`;
     return this._2S4_w(2, 'Écrire l\'accumulateur', 'Écrire l\'instruction d\'une boucle d\'accumulation',
-      this._2S4_st(`calculer la somme ${kind === 0 ? `des entiers de 1 à ${n}` : `des carrés des entiers de 1 à ${n}`}`, N(s), 'Quelle instruction faut-il écrire à la place de `___` ?',
-        ['s = 0', `for i in range(1, ${n + 1}):`, '    ___', 'print(s)']),
-      C(ans), wr.map(C),
+      this._2S4_st(`calculer ${quoi}`, N(s), 'Quelle instruction faut-il écrire à la place de `___` ?',
+        ['s = 0', zero ? `for i in range(${tours}):` : `for i in range(1, ${tours + 1}):`, '    ___', 'print(s)']),
+      C(ans), [`s = ${terme}`, `s + ${terme}`, faux].map(C),
       'À chaque tour, on ajoute un nouveau terme à ce qui a déjà été accumulé dans `s`.',
-      kind === 0 ? 'La valeur actuelle de `s` doit être conservée : elle apparaît à droite du signe `=`.' : 'Le terme à ajouter est le carré de `i` : en Python, la puissance s\'écrit `**`.',
-      `L'accumulateur doit garder l'ancienne valeur de \`s\` et lui ajouter le nouveau terme : ${C(ans)}. On obtient $s = ${Array.from({ length: n }, (_, i) => (kind === 0 ? i + 1 : (i + 1) * (i + 1))).join(' + ')} = ${s}$ : le programme affiche ${N(s)}.`
+      aide,
+      `L'accumulateur doit garder l'ancienne valeur de \`s\` et lui ajouter le nouveau terme : ${C(ans)}. On obtient $s = ${T.join(' + ')} = ${s}$ : le programme affiche ${N(s)}.`
     );
   },
 
@@ -2919,28 +2954,53 @@ window.MathsLyceeGenerators = {
     const WHILE_OK = 'Une boucle non bornée `while`, car on ne connaît pas à l\'avance le nombre de répétitions';
     const FOR_KO = 'Une boucle bornée `for`, car on ne connaît pas à l\'avance le nombre de répétitions';
     const WHILE_KO = 'Une boucle non bornée `while`, car on connaît à l\'avance le nombre de répétitions';
-    const [txt, isFor] = this.randChoice([
-      ['afficher la table de multiplication de $7$, de $7 \\times 1$ à $7 \\times 10$', true],
-      ['calculer la somme des $50$ premiers entiers', true],
-      ['simuler $100$ lancers d\'un dé', true],
-      ['calculer l\'évolution d\'un capital sur $12$ mois', true],
-      ['afficher les carrés des entiers de $1$ à $20$', true],
-      ['compter les multiples de $7$ parmi les entiers de $1$ à $1\\,000$', true],
-      ['déterminer au bout de combien d\'années un capital dépasse $2\\,000$ euros', false],
-      ['lancer un dé jusqu\'à obtenir un $6$', false],
-      ['trouver le plus petit entier $n$ tel que $2^n$ dépasse $1\\,000$', false],
-      ['diviser un entier par $2$ jusqu\'à obtenir $0$', false],
-      ['retirer de l\'eau d\'une cuve, par seaux de $15$ L, jusqu\'à ce qu\'elle soit vide', false],
-      ['redemander un mot de passe tant qu\'il est faux', false]
-    ]);
+    const SANS = 'Aucune boucle : un calcul ou un test, fait une seule fois, suffit';
+    const cas = this.randInt(0, 2), r = (a, b, p = 1) => p * this.randInt(a, b);
+    const txt = this.randChoice([[
+      `afficher la table de multiplication de $${r(3, 12)}$, jusqu'à $10$ fois ce nombre`,
+      `calculer la somme des inverses des entiers de $1$ à $${r(3, 20, 10)}$`,
+      `simuler $${r(2, 20, 50)}$ lancers d'un dé et compter les « 6 »`,
+      `afficher la valeur d'un capital à la fin de chaque mois, pendant $${r(6, 24)}$ mois`,
+      `afficher les carrés des entiers de $1$ à $${r(3, 10, 5)}$`,
+      `afficher tous les multiples de $${r(6, 13)}$ compris entre $1$ et $500$`,
+      `demander les notes des $${r(24, 35)}$ élèves d'une classe, puis calculer leur moyenne`,
+      `dessiner un polygone régulier à $${r(5, 12)}$ côtés, côté après côté`,
+      `afficher les températures relevées chaque jour pendant $${r(10, 50)}$ jours, avec une ligne par jour`,
+      `afficher la population prévue d'une ville, année par année, pendant $${r(5, 20)}$ ans`
+    ], [
+      `déterminer au bout de combien d'années un capital dépasse $${r(2, 9)}\\,000$ euros`,
+      `lancer un dé jusqu'à obtenir un $${r(1, 6)}$`,
+      `trouver le plus petit entier $n$ tel que $2^n$ dépasse $${r(1, 9)}\\,000$`,
+      'remplacer un entier donné par son quotient dans la division euclidienne par $2$, et recommencer jusqu\'à obtenir $0$',
+      `retirer de l'eau d'une cuve, par seaux de $${r(8, 15)}$ L, jusqu'à ce qu'elle soit vide`,
+      'redemander un mot de passe tant qu\'il est faux',
+      `ajouter les entiers $1$, $2$, $3$, etc. jusqu'à ce que la somme dépasse $${r(5, 20, 50)}$`,
+      `tirer des nombres au hasard entre $1$ et $${r(2, 10, 10)}$ jusqu'à retomber sur le premier nombre tiré`,
+      'faire deviner un nombre secret tant que le joueur ne l\'a pas trouvé',
+      `chercher en quelle année une population, qui baisse de $${r(1, 5)}\\,\\%$ par an, passera sous la moitié de sa valeur`
+    ], [
+      `dire si un entier donné est un multiple de $${r(3, 13)}$`,
+      'calculer l\'aire d\'un disque dont on donne le rayon',
+      'afficher le plus grand de deux nombres donnés',
+      `afficher le prix à payer, avec une remise de $${r(1, 6, 5)}\\,\\%$ si l'achat dépasse $${r(4, 15, 10)}$ €`,
+      `convertir $${r(90, 400)}$ minutes en heures et minutes`,
+      'calculer la longueur de l\'hypoténuse d\'un triangle rectangle dont on donne les deux autres côtés',
+      `choisir le tarif d'une entrée : réduit avant $${r(12, 18)}$ ans, plein ensuite`,
+      `calculer l'image de $${r(2, 30)}$ par une fonction affine`,
+      'calculer les coordonnées du milieu d\'un segment dont on donne les extrémités',
+      `calculer le nouveau prix d'un article après une hausse de $${r(2, 25)}\\,\\%$`
+    ]][cas]);
+    const bon = [FOR_OK, WHILE_OK, SANS][cas];
     return this._2S4_w(3, 'Choisir sa boucle', 'Choisir entre une boucle bornée et une boucle non bornée',
-      `On veut écrire un programme pour ${txt}. Quelle boucle est la plus adaptée ?`,
-      isFor ? FOR_OK : WHILE_OK, isFor ? [WHILE_OK, FOR_KO, WHILE_KO] : [FOR_OK, FOR_KO, WHILE_KO],
-      'Demande-toi si le nombre de tours est connu avant de lancer le programme.',
+      `On veut écrire un programme pour ${txt}. Que faut-il choisir ?`,
+      bon, [...[FOR_OK, WHILE_OK, SANS].filter((x) => x !== bon), this.randChoice([FOR_KO, WHILE_KO])],
+      'Le programme doit-il refaire plusieurs fois la même chose ? Si oui, sait-on combien de fois avant de le lancer ?',
       'Une répétition jusqu\'à ce qu\'une condition soit réalisée n\'a pas un nombre de tours fixé d\'avance.',
-      isFor
-        ? 'Le nombre de répétitions est connu dès le départ : on choisit une boucle bornée `for`.'
-        : 'On répète tant qu\'une condition est vraie, sans savoir à l\'avance combien de fois : on choisit une boucle non bornée `while`.'
+      [
+        'Le nombre de répétitions est connu dès le départ : on choisit une boucle bornée `for`.',
+        'On répète tant qu\'une condition est vraie, sans savoir à l\'avance combien de fois : on choisit une boucle non bornée `while`.',
+        'Rien n\'est à répéter : le programme fait son calcul, ou son test avec `if`, une seule fois. Une boucle serait inutile.'
+      ][cas]
     );
   },
 
@@ -4156,8 +4216,9 @@ window.MathsLyceeGenerators = {
   },
 
   _xTX3poly(tier) {
-    const m = this.randChoice([5, 7, 9, 11, 13]); const r = this.randInt(1, m - 1);
-    const a = this.randInt(1, 5); const b = this.randInt(-6, 6); const c = this.randInt(0, 20);
+    const m = this.randChoice([5, 7, 9, 11, 13]); const r = this.randInt(0, 5) ? this.randInt(3, m - 1) : 1;
+    let a; do { a = this.randInt(1, 5); } while ((a > 1 && (a * a - a) * r * r % m === 0) || a * r * (r - 2) % m === 0);
+    const b = this.randInt(-6, 6); const c = this.randInt(0, 20);
     const V = a * r * r + b * r + c; const res = ((V % m) + m) % m;
     const ex = this.polyX([a, b, c], 'n');
     const sub = `${a === 1 ? '' : `${a} \\times `}${r}^2${b === 0 ? '' : ` ${b > 0 ? '+' : '-'} ${Math.abs(b) === 1 ? '' : `${Math.abs(b)} \\times `}${r}`}${c === 0 ? '' : ` + ${c}`}`;
@@ -4173,9 +4234,10 @@ window.MathsLyceeGenerators = {
 
   _xTX3fer(tier) {
     const p = this.randChoice([5, 7, 11, 13]);
-    let a; do { a = this.randInt(2, 40); } while (a % p === 0);
-    const q = this.randInt(10, 200); const s = this.randInt(0, p - 2);
+    let a; do { a = this.randInt(2, 40); } while (a % p < 2);
+    let q; let s; do { q = this.randInt(10, 200); s = this.randInt(0, 7) ? this.randInt(2, p - 2) : 0; } while (this._TGSX_modpow(a, ((p - 1) * q + s) % p, p) === this._TGSX_modpow(a, s, p) || (a % p !== p - 1 && this._TGSX_modpow(a, s, p) === a % p));
     const e = (p - 1) * q + s; const a0 = a % p;
+    if (a0 === p - 1 || (a0 * e) % p === this._TGSX_modpow(a, e, p)) return this._xTX3fer(tier); // base congrue à -1 (réponse évidente), ou base × exposant qui donne la réponse
     const res = this._TGSX_modpow(a, e, p);
     return this.makeExact('TX3', tier, 'Petit théorème de Fermat',
       'Utiliser le petit théorème de Fermat pour calculer un reste',
@@ -4204,7 +4266,7 @@ window.MathsLyceeGenerators = {
 
   _xTX3chin(tier) {
     const [m1, m2] = this.randChoice([[3, 4], [3, 5], [4, 5], [3, 7], [5, 7], [4, 7], [5, 8], [7, 8], [5, 9], [7, 9], [3, 8], [4, 9], [5, 6], [6, 7]]);
-    const x0 = this.randInt(1, m1 * m2 - 1); const a = x0 % m1; const b = x0 % m2;
+    const x0 = this.randInt(m2, m1 * m2 - 1); const a = x0 % m1; const b = x0 % m2;
     const list = []; for (let x = b; x <= x0; x += m2) list.push(x);
     return this.makeExact('TX3', tier, 'Système de congruences',
       'Résoudre un système de deux congruences',
@@ -4219,7 +4281,7 @@ window.MathsLyceeGenerators = {
   // ---- TX4 ----
   _xTX4ppd(tier) {
     const P = [7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47];
-    const i = this.randInt(0, 4); const p = P[i]; const q = P[this.randInt(i, P.length - 1)];
+    const i = this.randInt(0, 4); const p = P[i]; const q = P[this.randInt(i + 1, P.length - 1)];
     const N = p * q;
     const before = [2, 3, 5, 7, 11, 13, 17, 19].filter((x) => x < p);
     return this.makeExact('TX4', tier, 'Plus petit diviseur premier',
@@ -4233,7 +4295,7 @@ window.MathsLyceeGenerators = {
   },
 
   _xTX4ndc(tier) {
-    const g = this.randChoice([6, 8, 10, 12, 14, 15, 16, 18, 20, 24, 28, 30, 36]);
+    const g = this.randChoice([8, 10, 12, 16, 18, 24, 25, 30, 36, 40, 48]);
     let x; let y;
     do { x = this.randInt(2, 9); y = this.randInt(2, 9); } while (x === y || this.gcd(x, y) !== 1);
     const divs = []; for (let d = 1; d <= g; d++) if (g % d === 0) divs.push(d);
@@ -4250,7 +4312,7 @@ window.MathsLyceeGenerators = {
   _xTX4gau(tier) {
     let a1; let b1;
     do { a1 = this.randInt(2, 9); b1 = this.randInt(2, 9); } while (this.gcd(a1, b1) !== 1);
-    const g = this.randInt(2, 6); const a = g * a1; const b = g * b1;
+    const g = this.randChoice([2, 3, 4, 5, 6].filter((x) => x !== a1)); const a = g * a1; const b = g * b1;
     return this.makeExact('TX4', tier, 'Théorème de Gauss',
       'Utiliser le théorème de Gauss',
       `Déterminer le plus petit entier naturel $n \\ge 1$ tel que $${a}$ divise $${b}n$.`,
@@ -4262,7 +4324,7 @@ window.MathsLyceeGenerators = {
   },
 
   _xTX4pgn(tier) {
-    const a = this.randInt(2, 5); const c = this.randInt(1, 6); const D = this.randInt(2, 13);
+    let a; let c; let D; do { a = this.randInt(2, 5); c = this.randInt(1, 6); D = this.randInt(2, 13); } while (c % D === 0 || c * (a - 1) === 2 * D);
     const b = a * c + D * (a * c - D > 0 && Math.random() < 0.5 ? -1 : 1);
     const n0 = ((-c % D) + D) % D;
     const e1 = this.polyX([a, b], 'n'); const e2 = this.polyX([1, c], 'n');
@@ -4282,7 +4344,7 @@ window.MathsLyceeGenerators = {
       ex = pr.map(() => this.randInt(0, 4));
       N = pr.reduce((s, p, i) => s * p ** ex[i], 1);
       k = pr.reduce((s, p, i) => (ex[i] % 2 ? s * p : s), 1);
-    } while (N > 30000 || N < 50 || k === 1 || ex.filter((e) => e > 0).length < 2);
+    } while (N > 30000 || N < 50 || k === 1 || ex.filter((e) => e > 0).length < 2 || !ex.some((e) => e > 0 && e % 2 === 0));
     const dec = pr.map((p, i) => (ex[i] ? (ex[i] === 1 ? `${p}` : `${p}^{${ex[i]}}`) : null)).filter(Boolean).join(' \\times ');
     const odd = pr.filter((p, i) => ex[i] % 2);
     return this.makeExact('TX4', tier, 'Rendre un entier carré parfait',
@@ -4297,7 +4359,7 @@ window.MathsLyceeGenerators = {
 
   _xTX4inv(tier) {
     const n = this.randChoice([26, 29, 31, 35, 37, 41, 43, 47, 53]);
-    let a; do { a = this.randInt(3, n - 2); } while (this.gcd(a, n) !== 1);
+    let a; do { a = this.randInt(3, n - 2); } while (this.gcd(a, n) !== 1 || (a * a) % n === 1);
     // algorithme d'Euclide étendu : a*u0 + n*v0 = 1
     let [r0, r1, u0, u1, v0, v1] = [a, n, 1, 0, 0, 1];
     while (r1 !== 0) { const q = Math.floor(r0 / r1); [r0, r1] = [r1, r0 - q * r1]; [u0, u1] = [u1, u0 - q * u1]; [v0, v1] = [v1, v0 - q * v1]; }
@@ -4330,7 +4392,7 @@ window.MathsLyceeGenerators = {
       String(ask === 0 ? E : deg),
       'Le coefficient de la ligne $i$ et de la colonne $j$ vaut $1$ si les sommets $i$ et $j$ sont adjacents, $0$ sinon.',
       ask === 0 ? 'Chaque arête apparaît deux fois dans la matrice (elle est symétrique) : additionne tous les coefficients et divise par $2$.' : `Le degré de $${L[v]}$ est le nombre de $1$ sur sa ligne.`,
-      ask === 0 ? `La somme des coefficients vaut $${degs.filter((x) => x > 0).join(' + ')} = ${2 * E}$ ; chaque arête est comptée deux fois, donc le graphe a $${E}$ arêtes.` : `La ligne de $${L[v]}$ est $(${M[v].join(' ; ')})$ : elle contient $${deg}$ coefficients égaux à $1$, donc $${L[v]}$ est de degré $${deg}$.`,
+      ask === 0 ? `La somme des coefficients vaut $${degs.filter((x) => x > 0).join(' + ')} = ${2 * E}$ ; chaque arête est comptée deux fois, donc le graphe a $${E}$ arêtes.` : `La ligne de $${L[v]}$ est $(${M[v].join(' ; ')})$ : la somme de ses coefficients est $${deg}$, donc $${L[v]}$ est de degré $${deg}$.`,
       { instruction: 'Saisir un nombre entier.' });
   },
 
@@ -4358,6 +4420,7 @@ window.MathsLyceeGenerators = {
     const T = [[10 - a, a], [b, 10 - b]];
     const i = this.randInt(0, 1); const j = this.randInt(0, 1);
     const S = ['A', 'B'];
+    if (a + b === 10) return this._xTX5p2(tier);
     const v = T[i][0] * T[0][j] + T[i][1] * T[1][j]; // centièmes
     const d = (x) => this.dec(x / 10);
     return this.makeExact('TX5', tier, 'Probabilité après deux transitions',
@@ -4686,57 +4749,115 @@ window.MathsLyceeGenerators = {
   _x2N1rac() {
     const SK = 'Comprendre le raisonnement par l\'absurde';
     const T2 = 'Irrationalité de $\\sqrt{2}$';
-    const kind = this.randInt(0, 4);
-    if (kind === 0) {
-      return this._xa('keep', '2N1', 4, T2, SK,
-        'On veut démontrer par l\'absurde que $\\sqrt{2}$ n\'est pas un nombre rationnel. Quelle hypothèse prend-on comme point de départ ?',
+    // les étapes de la démonstration (avec d'autres lettres d'un tirage à l'autre), ce qu'elle ne prouve pas, et des nombres qui s'en déduisent
+    const kind = this.randChoice(['r', 'r', 'r', 'r', 'hyp', 'pair', 'sub', 'fin', 'irred', 'calc', 'carre', 'T3', 'T3', 'T3']);
+    const [L1, L2] = this.randChoice([['p', 'q'], ['a', 'b'], ['m', 'n']]);
+    const z = (s) => s.replace(/\$[^$]*\$/g, (f) => f.replace(/\\[a-z]+|[pq]/g, (c) => (c === 'p' ? L1 : c === 'q' ? L2 : c)));
+    /** faux : [[choix, ce qui a pu se passer], …] */
+    const T2q = (enonce, bon, faux, h1, h2, sol) => {
+      const q = this._xa('keep', '2N1', 4, T2, SK, z(enonce), z(bon), faux.map((f) => z(f[0])), z(h1), z(h2), z(sol));
+      q.fautes = faux.map(([a, m]) => ({ a: z(a), m: z(m) }));
+      return q;
+    };
+    const RIEN = 'Relis l\'égalité obtenue, puis l\'hypothèse faite au départ sur la fraction : on peut conclure.';
+    if (kind === 'r') {
+      const n = this.randInt(2, 12);
+      const [x, iso, faux, op, dit] = this.randChoice([
+        [`${n} + \\sqrt{2}`, `r - ${n}`, [`r + ${n}`, `${n} - r`, `\\frac{r}{${n}}`], `On soustrait $${n}$ aux deux membres.`, 'Une différence de deux rationnels'],
+        [`\\sqrt{2} - ${n}`, `r + ${n}`, [`r - ${n}`, `${n} - r`, `${n}r`], `On ajoute $${n}$ aux deux membres.`, 'Une somme de deux rationnels'],
+        [`${n} - \\sqrt{2}`, `${n} - r`, [`r - ${n}`, `r + ${n}`, `\\frac{r}{${n}}`], `On ajoute $\\sqrt{2}$ aux deux membres, puis on soustrait $r$.`, 'Une différence de deux rationnels'],
+        [`${n}\\sqrt{2}`, `\\frac{r}{${n}}`, [`r - ${n}`, `${n}r`, `\\frac{${n}}{r}`], `On divise les deux membres par $${n}$.`, 'Le quotient d\'un rationnel par un entier non nul'],
+        [`\\frac{\\sqrt{2}}{${n}}`, `${n}r`, [`\\frac{r}{${n}}`, `r + ${n}`, `\\frac{${n}}{r}`], `On multiplie les deux membres par $${n}$.`, 'Le produit de deux rationnels']
+      ]);
+      return T2q(`On sait que $\\sqrt{2}$ est irrationnel. On veut démontrer par l'absurde que $${x}$ est irrationnel aussi : on suppose que $${x} = r$, avec $r$ rationnel. Quelle égalité, déduite de cette hypothèse, mène à une contradiction ?`,
+        `$\\sqrt{2} = ${iso}$`, faux.map((e) => [`$\\sqrt{2} = ${e}$`, `Cette égalité ne découle pas de l'hypothèse. Pars de $${x} = r$, et effectue la même opération sur les deux membres.`]),
+        'On sait quelque chose de $\\sqrt{2}$ : isole ce nombre dans l\'égalité supposée.', 'Quelle opération, faite sur les deux membres, laisse $\\sqrt{2}$ seul d\'un côté ?',
+        `$${x} = r$. ${op} On obtient $\\sqrt{2} = ${iso}$. ${dit} est un rationnel : $\\sqrt{2}$ serait donc rationnel, ce qui est faux. La supposition est fausse : $${x}$ est irrationnel.`);
+    }
+    if (kind === 'hyp') {
+      return T2q('On veut démontrer par l\'absurde que $\\sqrt{2}$ n\'est pas un nombre rationnel. Quelle hypothèse prend-on comme point de départ ?',
         '$\\sqrt{2} = \\frac{p}{q}$, avec $p$ et $q$ entiers, $q > 0$ et la fraction $\\frac{p}{q}$ irréductible.',
         [
-          '$\\sqrt{2} = \\frac{p}{q}$, avec $p$ et $q$ entiers tous deux pairs.',
-          '$\\sqrt{2}$ n\'est pas le quotient de deux entiers.',
-          '$\\sqrt{2} = 1{,}414$ exactement.',
-          '$\\sqrt{2}$ est un nombre réel positif.'
+          ['$\\sqrt{2} = \\frac{p}{q}$, avec $p$ et $q$ entiers tous deux pairs.', 'C\'est ce qu\'on trouvera à la fin. Au départ, on choisit une fraction qu\'on ne peut plus simplifier.'],
+          ['$\\sqrt{2}$ n\'est pas le quotient de deux entiers.', 'C\'est ce qu\'on veut démontrer. Pour raisonner par l\'absurde, on suppose le contraire.'],
+          ['$\\sqrt{2} = 1{,}414$ exactement.', 'Le contraire de « irrationnel » ne donne aucune valeur précise. De plus, $1{,}414^2$ ne vaut pas exactement $2$.'],
+          ['$\\sqrt{2}$ est un nombre réel positif.', 'C\'est vrai, mais cela ne contredit pas ce qu\'on veut démontrer.']
         ],
         'Raisonner par l\'absurde, c\'est supposer le contraire de ce que l\'on veut démontrer.',
         'Le contraire de « irrationnel » est « rationnel » : comment écrit-on un nombre rationnel ?',
         'On suppose le contraire de ce que l\'on veut démontrer : $\\sqrt{2}$ est rationnel. Il s\'écrit alors $\\frac{p}{q}$, avec $p$ entier et $q$ entier strictement positif, et on peut choisir cette fraction irréductible.');
     }
-    if (kind === 1) {
-      return this._xa('keep', '2N1', 4, T2, SK,
-        'Dans la démonstration de l\'irrationalité de $\\sqrt{2}$, on a obtenu $p^2 = 2q^2$, avec $\\frac{p}{q}$ irréductible. Que déduit-on pour $p$, et pour quelle raison ?',
+    if (kind === 'pair') {
+      return T2q('Dans la démonstration de l\'irrationalité de $\\sqrt{2}$, on a obtenu $p^2 = 2q^2$, avec $\\frac{p}{q}$ irréductible. Que déduit-on pour $p$, et pour quelle raison ?',
         '$p$ est pair : si $p$ était impair, son carré serait impair, or $p^2$ est pair.',
         [
-          '$p$ est pair, car $p^2 = 2q^2$ donne $p = 2q$.',
-          '$p$ est impair, car $2q^2$ est pair.',
-          '$p$ est pair, car tout carré d\'entier est pair.',
-          'On ne peut rien déduire sur la parité de $p$.'
+          ['$p$ est pair, car $p^2 = 2q^2$ donne $p = 2q$.', 'Le carré ne se « retire » pas ainsi : il faudrait aussi prendre la racine carrée du coefficient $2$.'],
+          ['$p$ est impair, car $2q^2$ est pair.', 'Que peut-on dire du carré d\'un nombre impair ? Compare avec la parité de $2q^2$.'],
+          ['$p$ est pair, car tout carré d\'entier est pair.', 'Teste cette phrase sur de petits carrés : $1$, $4$, $25$, $49$. Elle est fausse.'],
+          ['On ne peut rien déduire sur la parité de $p$.', RIEN]
         ],
         '$p^2$ est le double de l\'entier $q^2$ : quelle est sa parité ?',
         'Utilise la propriété du cours : le carré d\'un nombre impair est impair.',
         '$p^2 = 2q^2$ est pair. Or le carré d\'un nombre impair est impair ; par contraposée, si $p^2$ est pair, alors $p$ est pair. Donc $p$ est pair.');
     }
-    if (kind === 2) {
-      return this._xa('keep', '2N1', 4, T2, SK,
-        'Dans la démonstration de l\'irrationalité de $\\sqrt{2}$, on a $p^2 = 2q^2$ et on a montré que $p$ est pair : on pose $p = 2k$, avec $k$ entier. À quelle égalité aboutit-on ?',
+    if (kind === 'sub') {
+      const SUB = 'Refais la substitution : le carré porte sur tout le produit $2k$. Simplifie ensuite les deux membres par le même nombre.';
+      return T2q('Dans la démonstration de l\'irrationalité de $\\sqrt{2}$, on a $p^2 = 2q^2$ et on a montré que $p$ est pair : on pose $p = 2k$, avec $k$ entier. À quelle égalité aboutit-on ?',
         '$q^2 = 2k^2$',
-        ['$q^2 = 4k^2$', '$q = 2k$', '$q^2 = k^2$', '$2q^2 = k^2$'],
+        [['$q^2 = 4k^2$', SUB], ['$q = 2k$', SUB], ['$q^2 = k^2$', SUB], ['$2q^2 = k^2$', SUB]],
         'Remplace $p$ par $2k$ dans l\'égalité $p^2 = 2q^2$.',
         'Développe $(2k)^2$, puis divise les deux membres par le même nombre.',
         '$(2k)^2 = 2q^2 \\iff 4k^2 = 2q^2 \\iff q^2 = 2k^2$. Donc $q^2$ est pair, et $q$ est pair pour la même raison que $p$.');
     }
-    if (kind === 3) {
-      return this._xa('keep', '2N1', 4, T2, SK,
-        'Dans la démonstration de l\'irrationalité de $\\sqrt{2}$, on a montré que $p$ est pair puis, à partir de $q^2 = 2k^2$, que $q$ est pair. Quelle contradiction termine la démonstration ?',
+    if (kind === 'fin') {
+      return T2q('Dans la démonstration de l\'irrationalité de $\\sqrt{2}$, on a montré que $p$ est pair puis, à partir de $q^2 = 2k^2$, que $q$ est pair. Quelle contradiction termine la démonstration ?',
         '$p$ et $q$ sont tous deux pairs, ce qui contredit l\'irréductibilité de $\\frac{p}{q}$.',
         [
-          '$p$ et $q$ sont égaux, donc $\\sqrt{2} = 1$.',
-          '$q$ est nul, ce qui est interdit.',
-          '$p^2 = 2q^2$ est impossible car $2q^2$ n\'est jamais pair.',
-          '$p$ est pair et $q$ est impair, ce qui est impossible.'
+          ['$p$ et $q$ sont égaux, donc $\\sqrt{2} = 1$.', 'Deux nombres pairs ne sont pas forcément égaux : pense à $4$ et à $10$.'],
+          ['$q$ est nul, ce qui est interdit.', 'Être pair ne veut pas dire être nul. Reviens à l\'hypothèse faite sur la fraction.'],
+          ['$p^2 = 2q^2$ est impossible car $2q^2$ n\'est jamais pair.', 'Un nombre de la forme $2 \\times$ (entier) est toujours pair. Cette égalité, seule, ne contredit rien.'],
+          ['$p$ est pair et $q$ est impair, ce qui est impossible.', 'Relis ce qu\'on vient de démontrer sur la parité de $q$.']
         ],
         'Repère l\'hypothèse faite au tout début sur la fraction $\\frac{p}{q}$.',
         'Si $p$ et $q$ sont pairs, par quel entier peut-on simplifier $\\frac{p}{q}$ ?',
         '$p$ et $q$ sont tous deux pairs : la fraction $\\frac{p}{q}$ serait simplifiable par $2$, ce qui contredit son irréductibilité. Donc $\\sqrt{2}$ est irrationnel.');
+    }
+    if (kind === 'irred') {
+      return T2q('Pour démontrer par l\'absurde que $\\sqrt{2}$ est irrationnel, on suppose que $\\sqrt{2} = \\frac{p}{q}$, avec $\\frac{p}{q}$ **irréductible**. À quoi sert ce dernier mot dans la démonstration ?',
+        'À obtenir une contradiction quand on aura montré que $p$ et $q$ sont pairs.',
+        [
+          ['À garantir que $\\frac{p}{q}$ est un nombre rationnel.', 'Une fraction d\'entiers qu\'on peut simplifier, comme $\\frac{4}{6}$, est aussi un nombre rationnel.'],
+          ['À garantir que $p$ et $q$ sont tous deux impairs.', 'La fraction $\\frac{2}{3}$ est irréductible. Ses deux termes sont-ils impairs ?'],
+          ['À pouvoir élever au carré les deux membres.', 'On peut élever au carré les deux membres de n\'importe quelle égalité.'],
+          ['À garantir que $\\frac{p}{q}$ est positif.', 'La fraction $\\frac{-2}{3}$ est irréductible, et pourtant négative.']
+        ],
+        'Va au bout de la démonstration : quelle phrase la termine ?',
+        'Une fraction irréductible ne se simplifie plus. Quelle propriété commune ses deux termes ne peuvent-ils pas avoir ?',
+        'La démonstration établit que $p$ et $q$ sont tous deux pairs : la fraction se simplifierait par $2$. Cela contredit le mot « irréductible » : sans lui, il n\'y aurait pas de contradiction.');
+    }
+    if (kind === 'calc') {
+      const N = this.randInt(4, 9), t = '414213562'.slice(0, N);
+      return T2q(`Une calculatrice affiche $\\sqrt{2} = 1{,}${t}$. Que peut-on en conclure sur la nature du nombre $\\sqrt{2}$ ?`,
+        'Rien : l\'écran ne montre qu\'une valeur approchée.',
+        [
+          ['$\\sqrt{2}$ est décimal, car il a un nombre fini de chiffres.', 'C\'est l\'écran qui a un nombre fini de chiffres. Le carré du nombre affiché vaut-il exactement $2$ ?'],
+          ['$\\sqrt{2}$ est rationnel, car on peut l\'écrire sous forme de fraction.', 'La fraction obtenue avec les chiffres de l\'écran est-elle exactement égale à $\\sqrt{2}$ ? Pense à son carré.'],
+          ['$\\sqrt{2}$ est irrationnel, car les chiffres affichés ne se répètent pas.', 'Quelques chiffres ne prouvent rien : une répétition peut commencer beaucoup plus loin.']
+        ],
+        'L\'écran affiche-t-il la valeur exacte de $\\sqrt{2}$ ?', 'Le carré d\'un nombre décimal dont le dernier chiffre est non nul a encore des chiffres après la virgule : peut-il être égal à $2$ ?',
+        `Le nombre affiché a pour dernier chiffre $${t[N - 1]}$, et son carré se termine par $${(+t[N - 1]) ** 2 % 10}$ après la virgule : ce carré n'est pas égal à $2$. L'écran donne donc une valeur approchée, qui ne dit rien sur la nature de $\\sqrt{2}$. Seule une démonstration prouve qu'il est irrationnel.`);
+    }
+    if (kind === 'carre') {
+      const r = this.randInt(2, 7), n = r * r;
+      return T2q(`On essaie d'adapter la démonstration de l'irrationalité de $\\sqrt{2}$ au nombre $\\sqrt{${n}}$. Elle doit échouer, puisque $\\sqrt{${n}} = ${r}$. Quelle affirmation est fausse ?`,
+        `Si $p^2$ est un multiple de $${n}$, alors $p$ est un multiple de $${n}$.`,
+        [
+          [`On peut écrire $\\sqrt{${n}} = \\frac{p}{q}$, avec $\\frac{p}{q}$ irréductible.`, `Cette phrase est vraie : $${r} = \\frac{${r}}{1}$, et cette fraction est irréductible.`],
+          [`Si $\\sqrt{${n}} = \\frac{p}{q}$, alors $p^2 = ${n}q^2$.`, 'Cette phrase est vraie : on élève au carré, puis on multiplie les deux membres par $q^2$.'],
+          [`Si $p^2 = ${n}q^2$, alors $p^2$ est un multiple de $${n}$.`, `Cette phrase est vraie : $q^2$ est un entier, donc $${n}q^2$ est un multiple de $${n}$.`]
+        ],
+        `Teste chaque phrase avec $p = ${r}$ et $q = 1$.`, `Le carré de $${r}$ est-il un multiple de $${n}$ ? Et $${r}$ lui-même ?`,
+        `Avec $p = ${r}$ : $p^2 = ${n}$ est un multiple de $${n}$, mais $${r}$ n'est pas un multiple de $${n}$. Cette étape, vraie pour $2$, est fausse pour $${n}$ : la démonstration ne s'adapte pas.`);
     }
     const etape = this.randInt(0, 3), T3 = 'Irrationalité de $\\sqrt{3}$', D3 = 'On adapte la démonstration à $\\sqrt{3}$ : on suppose par l\'absurde que $\\sqrt{3} = \\frac{a}{b}$, avec $\\frac{a}{b}$ irréductible, ce qui donne $a^2 = 3b^2$.';
     if (etape === 1) {
@@ -5958,42 +6079,91 @@ window.MathsLyceeGenerators = {
   },
 
   _x2A3gid(tier) {
-    const kind = this.randChoice(['carre', 'abs', 'inv']);
-    const R = this._figRef(kind);
-    const fig = this._figRefPlot(R, { label: R.desc });
     const mode = this.randChoice(['id', 'sens', 'img']);
+    const kind = this.randChoice(mode === 'id' ? ['carre', 'abs', 'inv', 'lin'] : ['carre', 'abs', 'inv']);
+    const R = kind === 'lin' ? { f: (x) => x, tex: 'x', win: { xmin: -4, xmax: 4, ymin: -4, ymax: 4 } } : this._figRef(kind);
+    const fig = kind === 'lin' ? '' : this._figRefPlot(R, { label: R.desc });
     if (mode === 'id') {
+      // une portion de courbe, ou deux points de la courbe : un point bien choisi suffit pour écarter les trois autres fonctions
       const opt = { carre: '$x \\mapsto x^2$', abs: '$x \\mapsto |x|$', inv: '$x \\mapsto \\frac{1}{x}$', lin: '$x \\mapsto x$' };
-      const h2 = {
-        carre: 'La courbe passe par les points $(2 ; 4)$ et $(-2 ; 4)$ : quelle expression donne $4$ pour $x = 2$ comme pour $x = -2$ ?',
-        abs: 'La courbe passe par les points $(3 ; 3)$ et $(-3 ; 3)$ : quelle expression donne $3$ pour $x = 3$ comme pour $x = -3$ ?',
-        inv: 'La courbe passe par les points $(1 ; 1)$ et $\\left(2 ; \\frac{1}{2}\\right)$, et elle n\'a aucun point d\'abscisse $0$ : pour quelle expression $x = 0$ est-il interdit ?',
-      };
-      const sol = {
-        carre: 'La courbe est une parabole de sommet l\'origine, symétrique par rapport à l\'axe des ordonnées, et elle passe par $(2 ; 4)$ et $(-2 ; 4)$ : c\'est la fonction carré $x \\mapsto x^2$.',
-        abs: 'La courbe est formée de deux demi-droites de même origine, symétriques par rapport à l\'axe des ordonnées, et elle passe par $(3 ; 3)$ et $(-3 ; 3)$ : c\'est la fonction valeur absolue $x \\mapsto |x|$.',
-        inv: 'La courbe est une hyperbole à deux branches, sans point d\'abscisse $0$, et elle passe par $(1 ; 1)$ et $\\left(2 ; \\frac{1}{2}\\right)$ : c\'est la fonction inverse $x \\mapsto \\frac{1}{x}$.',
-      };
-      return this._xa('keep', '2A3', tier, 'Reconnaître une courbe de référence',
-        'Associer une fonction de référence à sa courbe',
-        `La courbe ci-dessous représente une fonction de référence.\n${fig}Quelle est cette fonction ?`,
-        opt[kind], Object.keys(opt).filter((c) => c !== kind).map((c) => opt[c]),
-        'Compare la forme de la courbe à celles du cours, puis teste un ou deux points de la courbe.', h2[kind], sol[kind]);
+      const nom = { carre: 'la fonction carré', abs: 'la fonction valeur absolue', inv: 'la fonction inverse', lin: 'la fonction affine' };
+      const val = (c, x) => (c === 'inv' ? this.frac(1, x) : String({ carre: x * x, abs: Math.abs(x), lin: x }[c]));
+      const trace = this.randInt(0, 1) === 1;
+      let x0, x1, enonce;
+      if (trace) {
+        const [a, b] = this.randChoice({
+          carre: [[-3, 3], [-3, 1], [-1, 3], [-2, 3], [-3, 2], [0, 3], [-3, 0], [-2, 1]],
+          abs: [[-5, 5], [-4, 2], [-2, 4], [-3, 5], [-5, 3], [-2, 5], [-3, 2]],
+          inv: [[-4, 4], [0, 4], [-4, 0], [-4, 2], [-2, 4]],
+          lin: [[-4, 4], [-4, 2], [-3, 4], [-2, 3], [-3, 1], [-4, 0]]
+        }[kind]);
+        const pts = Array.from({ length: b - a + 1 }, (_, i) => a + i).filter((x) => (kind === 'inv' ? [1, 2, 4].includes(Math.abs(x)) : true));
+        const lus = pts.filter((x) => (kind === 'inv' ? Math.abs(x) === 2 : Math.abs(x) >= 2 && (x < 0 || kind === 'carre')));
+        x0 = this.randChoice(lus);
+        const forme = { carre: 'Courbe arrondie', abs: 'Courbe formée de deux segments de même extrémité, l\'origine', inv: a < 0 && b > 0 ? 'Courbe formée de deux branches séparées par l\'axe des ordonnées' : 'Courbe d\'une seule branche, qui se rapproche de l\'axe des ordonnées sans le toucher', lin: 'Segment de droite' }[kind];
+        const label = `${forme}, tracé${kind === 'lin' ? '' : 'e'} entre les abscisses ${a} et ${b}, passant par les points ${pts.map((x) => `(${x} ; ${String(R.f(x)).replace('.', ',')})`).join(', ')}.`;
+        enonce = `La courbe ci-dessous représente une fonction de référence, entre les abscisses $${a}$ et $${b}$.\n${this._figRefPlot(R, { a, b, label })}Quelle est cette fonction ?`;
+      } else {
+        x0 = -this.randInt(2, 6);
+        x1 = this.randInt(2, 6, [-x0]);
+        const pt = (n, x) => `$${n}\\left(${x} ; ${val(kind, x)}\\right)$`;
+        const [u, v] = this.randInt(0, 1) ? [x0, x1] : [x1, x0];
+        enonce = `La courbe d'une fonction de référence passe par les points ${pt('A', u)} et ${pt('B', v)}.\nQuelle est cette fonction ?`;
+      }
+      const autres = Object.keys(opt).filter((c) => c !== kind);
+      const q = this._xa('keep', '2A3', tier, 'Reconnaître une courbe de référence',
+        'Associer une fonction de référence à sa courbe', enonce,
+        opt[kind], autres.map((c) => opt[c]),
+        trace ? 'Lis les coordonnées d\'un ou deux points de la courbe, puis teste chaque fonction proposée.' : 'Un point est sur la courbe de $f$ si son ordonnée est l\'image de son abscisse par $f$.',
+        `Calcule l'image de $${x0}$ par chaque fonction proposée, puis compare avec l'ordonnée du point d'abscisse $${x0}$.`,
+        `Le point d'abscisse $${x0}$ a pour ordonnée $${val(kind, x0)}$. Or l'image de $${x0}$ est $${val(kind, x0)}$ par $x \\mapsto ${R.tex}$. Par les autres fonctions proposées, elle est différente : ${autres.map((c) => `$${val(c, x0)}$ par $x \\mapsto ${{ carre: 'x^2', abs: '|x|', inv: '\\frac{1}{x}', lin: 'x' }[c]}$`).join(', ')}. C'est donc ${nom[kind]} ${opt[kind]}.`);
+      q.fautes = autres.map((c) => ({ a: opt[c], m: `Cette fonction associe $${val(c, x0)}$ à $${x0}$. Est-ce bien l'ordonnée du point d'abscisse $${x0}$ ?` }));
+      return q;
     }
     if (mode === 'sens') {
-      const up = kind !== 'inv' && Math.random() < 0.5;
-      const right = kind === 'inv' ? Math.random() < 0.5 : up;
-      const mot = up ? 'croissante' : 'décroissante';
-      const zone = kind === 'inv' ? (right ? ']0 ; +\\infty[' : ']-\\infty ; 0[') : (up ? '[0 ; +\\infty[' : ']-\\infty ; 0]');
-      const wrong = kind === 'inv' ? ['\\mathbb{R}^{*}', ']-1 ; 1[', '[-2 ; 2]'] : [up ? ']-\\infty ; 0]' : '[0 ; +\\infty[', '\\mathbb{R}', '[-1 ; 1]'];
-      return this._xa('keep', '2A3', tier, 'Sens de variation lu sur une courbe de référence',
-        'Lire le sens de variation d\'une fonction de référence sur sa courbe',
-        `La courbe ci-dessous représente la fonction $x \\mapsto ${R.tex}$.\n${fig}Sur lequel de ces intervalles cette fonction est-elle ${mot} ?`,
+      const lim = kind === 'carre' ? 3 : kind === 'abs' ? 5 : 4;
+      const T = 'Sens de variation lu sur une courbe de référence', SK = 'Lire le sens de variation d\'une fonction de référence sur sa courbe';
+      const debut = `La courbe ci-dessous représente la fonction $x \\mapsto ${R.tex}$.\n${fig}`;
+      if (this.randInt(0, 2) > 0) {
+        // l'intervalle est donné : croissante, décroissante, ou un changement de sens en chemin
+        const cas = kind === 'inv' ? this.randInt(0, 1) : this.randInt(0, 2), bas = kind === 'inv' ? 1 : 0;
+        const u = this.randInt(bas, lim - 1), w = this.randInt(u + 1, lim);
+        const [a, b] = cas === 2 ? [-this.randInt(1, lim), this.randInt(1, lim)] : cas === 1 ? [u, w] : [u ? -w : -w, u ? -u : 0];
+        const CR = 'croissante', DE = 'décroissante', DC = 'décroissante, puis croissante', CD = 'croissante, puis décroissante', CO = 'constante';
+        const bon = kind === 'inv' ? DE : [DE, CR, DC][cas];
+        const suivre = `Repère $${a}$ et $${b}$ sur l'axe des abscisses, puis suis la courbe de gauche à droite, de l'un à l'autre.`;
+        const M = {
+          [CR]: cas === 2 ? 'Suis la courbe sur tout l\'intervalle, en partant de sa borne de gauche : va-t-elle toujours dans le même sens ?' : `${suivre} Monte-t-elle ?`,
+          [DE]: cas === 2 ? 'Suis la courbe sur tout l\'intervalle, jusqu\'à sa borne de droite : va-t-elle toujours dans le même sens ?' : `${suivre} Descend-elle ?`,
+          [DC]: kind === 'inv' ? `${suivre} Change-t-elle de sens en chemin ?` : 'Cherche où la courbe change de sens. Cette abscisse est-elle à l\'intérieur de l\'intervalle donné ?',
+          [CD]: `${suivre} Que fait-elle en premier ?`,
+          [CO]: 'La courbe d\'une fonction constante est horizontale. Est-ce le cas ici ?'
+        };
+        const q = this._xa('keep', '2A3', tier, T, SK, `${debut}Sur l'intervalle $[${a} ; ${b}]$, quel est le sens de variation de cette fonction ?`,
+          `Elle est ${bon}.`, [CR, DE, DC, CD, CO].filter((x) => x !== bon).map((x) => `Elle est ${x}.`),
+          'Une fonction est croissante si sa courbe monte quand on la parcourt de gauche à droite, décroissante si elle descend.', suivre,
+          kind === 'inv' ? `L'intervalle $[${a} ; ${b}]$ ne contient pas $0$ : la courbe y est d'un seul tenant. De gauche à droite, elle descend. La fonction inverse est donc décroissante sur cet intervalle.`
+            : `La courbe descend jusqu'à l'origine, puis remonte. ${cas === 2 ? `L'intervalle $[${a} ; ${b}]$ contient $0$ à l'intérieur : la fonction est décroissante sur $[${a} ; 0]$, puis croissante sur $[0 ; ${b}]$.` : `L'intervalle $[${a} ; ${b}]$ est entièrement ${cas ? 'du côté des nombres positifs : la courbe y monte, donc la fonction y est croissante' : 'du côté des nombres négatifs : la courbe y descend, donc la fonction y est décroissante'}.`}`);
+        q.fautes = Object.keys(M).filter((x) => x !== bon).map((x) => ({ a: `Elle est ${x}.`, m: M[x] }));
+        return q;
+      }
+      // le sens est donné : un intervalle entier, une demi-droite, ou un intervalle qui passe par 0
+      const up = kind !== 'inv' && Math.random() < 0.5, mot = up ? 'croissante' : 'décroissante', p0 = kind === 'inv' ? 1 : 0;
+      const cote = (droite) => { const u = this.randInt(p0, lim - 1), w = this.randInt(u + 1, lim); return this.randInt(0, 2) === 0 ? (kind === 'inv' ? (droite ? ']0 ; +\\infty[' : ']-\\infty ; 0[') : droite ? '[0 ; +\\infty[' : ']-\\infty ; 0]') : droite ? `[${u} ; ${w}]` : `[${-w} ; ${u ? -u : 0}]`; };
+      const travers = () => `[${-this.randInt(1, lim)} ; ${this.randInt(1, lim)}]`;
+      const zone = cote(kind === 'inv' ? Math.random() < 0.5 : up);
+      const x1 = travers();
+      let x2 = travers();
+      if (x2 === x1) x2 = x1 === '[-1 ; 1]' ? '[-2 ; 1]' : '[-1 ; 1]';
+      const wrong = kind === 'inv' ? [x1, x2, ']-1 ; 1['] : [cote(!up), x1, '\\mathbb{R}'];
+      const q = this._xa('keep', '2A3', tier, T, SK, `${debut}Sur lequel de ces intervalles cette fonction est-elle ${mot} ?`,
         `$${zone}$`, wrong.map((w) => `$${w}$`),
         `Une fonction est ${mot} sur un intervalle si sa courbe y ${up ? 'monte' : 'descend'} quand on la parcourt de gauche à droite.`,
         kind === 'inv' ? 'La courbe est coupée en deux branches de part et d\'autre de $x = 0$ : un intervalle qui contient $0$ peut-il convenir ?' : 'Parcours la courbe de gauche à droite et repère l\'abscisse à laquelle elle change de sens.',
-        kind === 'inv' ? `La fonction inverse n'est pas définie en $0$ : on étudie chaque branche séparément. Sur $${zone}$, la courbe descend quand on la parcourt de gauche à droite, donc la fonction y est décroissante. Attention : elle n'est pas décroissante sur $\\mathbb{R}^{*}$, qui n'est pas un intervalle.`
-          : `La courbe descend jusqu'à l'origine, puis remonte. La fonction est donc décroissante sur $]-\\infty ; 0]$ et croissante sur $[0 ; +\\infty[$ : la bonne réponse est $${zone}$.`);
+        kind === 'inv' ? `La fonction inverse n'est pas définie en $0$ : on étudie chaque branche séparément, et un intervalle qui contient $0$ ne convient pas. Sur $${zone}$, la courbe descend quand on la parcourt de gauche à droite : la fonction y est décroissante.`
+          : `La courbe descend jusqu'à l'origine, puis remonte. La fonction est donc décroissante sur $]-\\infty ; 0]$ et croissante sur $[0 ; +\\infty[$. Parmi les intervalles proposés, seul $${zone}$ est entièrement du bon côté.`);
+      q.fautes = wrong.map((w, i) => ({ a: `$${w}$`, m: kind === 'inv' ? 'Cet intervalle contient $0$, qui n\'a pas d\'inverse : la courbe y est coupée en deux.' : i ? 'Cet intervalle contient des nombres négatifs et des nombres positifs : la courbe y change de sens.' : 'Sur cette partie de l\'axe, parcours la courbe de gauche à droite : monte-t-elle ou descend-elle ?' }));
+      return q;
     }
     const a = kind === 'inv' ? this.randChoice([-1, 1]) : this.randNonZero(kind === 'abs' ? -4 : -3, kind === 'abs' ? 4 : 3);
     const v = R.f(a);
@@ -7548,12 +7718,40 @@ window.MathsLyceeGenerators = {
           `Initialisation : $${cf(A, b, '0', L)} = ${u0} = u_0$. Hérédité : si $u_k = ${cf(A, b, 'k', L)}$, alors $${hk}$. Par récurrence, $u_n = ${ans}$ pour tout $n$.`
         ), [A, b, L], 'La formule s\'écrit $u_n = \\alpha \\times \\beta^{n} + \\gamma$ : saisir (α ; β ; γ).');
       }
-      const a = this.randInt(2, 9);
+      const forme = Math.random();
+      if (forme < 0.35) {
+        // base décimale : 1 + t
+        const t = this.randChoice([2, 4, 5, 10, 15, 20, 25, 30, 40, 50, 60, 80]);
+        const td = this.dec(t / 100); const Bd = this.dec(1 + t / 100); const p = this.dec(t * (100 + t) / 10000);
+        const res = this.poly([[p, 'k'], [Bd, '']]);
+        return this._Tx(this.makeMcq(T, 2, "Hérédité de l'inégalité de Bernoulli",
+          "Rédiger l'étape d'hérédité d'une inégalité",
+          `On démontre par récurrence que, pour tout $n \\in \\mathbb{N}$, $${Bd}^{n} \\ge 1 + ${td}n$. Pour l'hérédité, on suppose $${Bd}^{k} \\ge 1 + ${td}k$ pour un entier $k$ fixé, puis on multiplie les deux membres par $${Bd} > 0$. Quelle minoration de $${Bd}^{k+1}$ obtient-on en développant le membre de droite ?`,
+          `$${Bd}^{k+1} \\ge ${res}$`,
+          [this.poly([[td, 'k'], [Bd, '']]), this.poly([[p, 'k'], [1, '']]), this.poly([[Bd, 'k'], [td, '']]), this.poly([[p, 'k'], [td, '']])].map((d) => `$${Bd}^{k+1} \\ge ${d}$`),
+          'Multiplier une inégalité par un réel strictement positif conserve son sens.',
+          `Développe $${Bd}(1 + ${td}k)$.`,
+          `$${Bd}^{k+1} = ${Bd} \\times ${Bd}^{k} \\ge ${Bd}(1 + ${td}k) = ${res}$. Comme $${p}k \\ge ${td}k$ et $${Bd} = 1 + ${td}$, ce minorant est supérieur ou égal à $1 + ${td}(k+1)$ : la propriété est vraie au rang $k+1$.`
+        ), [this.decText(t * (100 + t) / 10000), this.decText(1 + t / 100)], 'Le minorant obtenu s\'écrit $\\alpha k + \\beta$ : saisir (α ; β).');
+      }
+      const a = this.randInt(2, 12);
       const B = a + 1;
+      if (forme < 0.65 && a > 2) {
+        // dernière étape de l'hérédité : la différence à étudier
+        return this._Tx(this.makeMcq(T, 2, "Hérédité de l'inégalité de Bernoulli",
+          "Rédiger l'étape d'hérédité d'une inégalité",
+          `On démontre par récurrence que, pour tout $n \\in \\mathbb{N}$, $${B}^{n} \\ge 1 + ${a}n$. Dans l'hérédité, on a déjà obtenu $${B}^{k+1} \\ge ${B}(1 + ${a}k)$. Pour conclure, on compare ce minorant à celui que l'on veut. Que vaut la différence $${B}(1 + ${a}k) - (1 + ${a}(k+1))$ ?`,
+          `$${a * a}k$`,
+          [`$${a * B}k$`, `$${a * a}k + ${a}$`, `$${a * a}k + ${2 * a}$`, `$${a * B}k + ${B}$`],
+          'Développe les deux expressions séparément avant de les soustraire.',
+          `$${B}(1 + ${a}k) = ${a * B}k + ${B}$. Développe de même $1 + ${a}(k+1)$.`,
+          `$${B}(1 + ${a}k) = ${a * B}k + ${B}$ et $1 + ${a}(k+1) = ${a}k + ${B}$. La différence vaut $${a * B}k - ${a}k = ${a * a}k$. Elle est positive ou nulle, donc $${B}^{k+1} \\ge 1 + ${a}(k+1)$ : la propriété est vraie au rang $k+1$.`
+        ), a * a, 'Cette différence s\'écrit $\\alpha k$ : saisir α.');
+      }
       const ans = this.poly([[a * B, 'k'], [B, '']]);
       return this._Tx(this.makeMcq(T, 2, "Hérédité de l'inégalité de Bernoulli",
         "Rédiger l'étape d'hérédité d'une inégalité",
-        `On démontre par récurrence que, pour tout $n \\in \\mathbb{N}$, $${B}^{n} \\ge 1 + ${a}n$. Pour l'hérédité, on suppose $${B}^{k} \\ge 1 + ${a}k$ pour un entier $k$ fixé, puis on multiplie les deux membres par $${B} > 0$. Quelle minoration de $${B}^{k+1}$ obtient-on ?`,
+        `On démontre par récurrence que, pour tout $n \\in \\mathbb{N}$, $${B}^{n} \\ge 1 + ${a}n$. Pour l'hérédité, on suppose $${B}^{k} \\ge 1 + ${a}k$ pour un entier $k$ fixé, puis on multiplie les deux membres par $${B} > 0$. Quelle minoration de $${B}^{k+1}$ obtient-on en développant le membre de droite ?`,
         `$${B}^{k+1} \\ge ${ans}$`,
         [this.poly([[a, 'k'], [B, '']]), this.poly([[a * B, 'k'], [1, '']]), this.poly([[B, 'k'], [a, '']]), this.poly([[a * B, 'k'], [a, '']])].map((d) => `$${B}^{k+1} \\ge ${d}$`),
         'Multiplier une inégalité par un réel strictement positif conserve son sens.',
@@ -7720,13 +7918,15 @@ window.MathsLyceeGenerators = {
         }
         const D = this.randInt(1, 9);
         const den = this.poly([[C, g], [D, '']]);
-        return this.makeMcq(T, 1, title, skill,
-          `Déterminer la limite de la suite définie pour tout $n \\ge 1$ par $u_n = \\frac{${head}}{${den}}$.`,
-          '$0$',
-          [`$${A}$`, `$${this.frac(A, C)}$`, PI, MI, FI],
+        const E = Math.random() < 0.2 ? 0 : this.randNonZero(-9, 9);
+        const quo = `\\frac{${head}}{${den}}`;
+        return this._xa(Math.random() < 0.6 ? 'keep' : null, T, 1, title, skill,
+          `Déterminer la limite de la suite définie pour tout $n \\ge 1$ par $u_n = ${E ? `${E} + ` : ''}${quo}$.`,
+          `$${E}$`,
+          E ? ['$0$', `$${E + A}$`, `$${this.frac(E * C + A, C)}$`, PI, FI] : [`$${A}$`, `$${this.frac(A, C)}$`, PI, MI, FI],
           h1,
           `Le numérateur tend vers $${A}$ et le dénominateur vers $+\\infty$.`,
-          `$\\lim \\left(${head}\\right) = ${A}$ par somme, et $\\lim \\left(${den}\\right) = +\\infty$. Par quotient d'une limite finie par une limite infinie, $\\lim u_n = 0$.`
+          `$\\lim \\left(${head}\\right) = ${A}$ par somme, et $\\lim \\left(${den}\\right) = +\\infty$. Par quotient d'une limite finie par une limite infinie, $\\lim ${quo} = 0$. ${E ? `Par somme, $\\lim u_n = ${E}$.` : 'Donc $\\lim u_n = 0$.'}`
         );
       }
       if (f === 1) {
@@ -7762,6 +7962,23 @@ window.MathsLyceeGenerators = {
           `Ici $q = ${Q[0]}$.`,
           conv ? `Comme $-1 < ${Q[0]} < 1$, $\\left(${Q[0]}\\right)^{n} \\to 0$, donc $\\lim u_n = ${L}$.`
             : `Comme $${Q[0]} > 1$, $\\left(${Q[0]}\\right)^{n} \\to +\\infty$ ; le coefficient $${k}$ étant ${k > 0 ? 'positif' : 'négatif'}, $\\lim u_n = ${k > 0 ? '+' : '-'}\\infty$.`
+        );
+      }
+      if (Math.random() < 0.6) {
+        // Produit à développer : les termes en n² se compensent, il reste une constante ou un terme en n
+        const p = this.randInt(1, 3); const s = this.randInt(1, 6); const e = this.randInt(-9, 9);
+        const w = Math.random() < 0.6 ? -s : this.randNonZero(-9, 9);
+        const lin = p * (s + w); const cst = s * w + e;
+        const u = `(${this.poly([[p, 'n'], [s, '']])})(${this.poly([[p, 'n'], [w, '']])}) - ${this.coefStr(p * p, 'n^2')}${e ? ' ' + this.formatSign(e) : ''}`;
+        const red = this.poly([[lin, 'n'], [cst, '']]);
+        return this._xa('keep', T, 1, "Limite d'une suite polynomiale",
+          'Réduire une expression, puis utiliser le terme de plus haut degré',
+          `Déterminer la limite de la suite définie par $u_n = ${u}$.`,
+          lin ? inf(lin) : `$${cst}$`,
+          lin ? [inf(-lin), `$${cst}$`, lin === cst ? '$0$' : `$${lin}$`] : [PI, MI, `$${e}$`],
+          'Avant de chercher la limite, développe et réduis : quel est le terme de plus haut degré ?',
+          `Développe $(${this.poly([[p, 'n'], [s, '']])})(${this.poly([[p, 'n'], [w, '']])})$, puis regroupe les termes en $n^2$ et les termes en $n$.`,
+          `Le produit vaut $${this.poly([[p * p, 'n^2'], [lin, 'n'], [s * w, '']])}$. Les termes en $n^2$ se compensent : $u_n = ${red}$ pour tout $n$. ${lin ? `Le coefficient de $n$ est ${lin > 0 ? 'positif' : 'négatif'}, donc $\\lim u_n = ${lin > 0 ? '+' : '-'}\\infty$.` : `La suite est constante, donc $\\lim u_n = ${cst}$.`}`
         );
       }
       const a = this.randNonZero(-5, 5);
@@ -7814,16 +8031,21 @@ window.MathsLyceeGenerators = {
       }
       const a = this.randInt(1, 6);
       const b = this.randInt(-9, 9);
-      const up = Math.random() < 0.5;
-      const rhs = up ? this.poly([[a, this.randChoice(['n', 'n^2', '\\sqrt{n}'])], [b, '']]) : this.poly([[-a, this.randChoice(['n', 'n^2', '\\sqrt{n}'])], [b, '']]);
+      const up = Math.random() < 0.5; // u_n minorée ou majorée
+      const conclut = Math.random() < 0.68; // sinon, l'inégalité est dans le mauvais sens
+      const cr = conclut ? up : !up;
+      const rhs = this.poly([[cr ? a : -a, this.randChoice(['n', 'n^2', '\\sqrt{n}'])], [b, '']]);
+      const NON = 'On ne peut pas conclure';
+      const op = up ? '\\ge' : '\\le'; const L = cr ? '+\\infty' : '-\\infty';
       return this.makeMcq(T, 2, 'Théorème de comparaison',
-        'Déduire une limite infinie par comparaison',
-        `Soit une suite $(u_n)$ telle que, pour tout $n \\in \\mathbb{N}$, $u_n ${up ? '\\ge' : '\\le'} ${rhs}$. Que peut-on dire de la limite de $(u_n)$ ?`,
-        up ? PI : MI,
-        [up ? MI : PI, '$0$', `$${b}$`, 'On ne peut pas conclure'],
-        `Quelle est la limite de $${rhs}$ ?`,
-        up ? 'Une suite minorée par une suite qui tend vers $+\\infty$ tend vers $+\\infty$.' : 'Une suite majorée par une suite qui tend vers $-\\infty$ tend vers $-\\infty$.',
-        `$\\lim (${rhs}) = ${up ? '+' : '-'}\\infty$ ; par comparaison, $\\lim u_n = ${up ? '+' : '-'}\\infty$.`
+        'Savoir quand une comparaison donne une limite infinie',
+        `Soit une suite $(u_n)$ telle que, pour tout $n \\in \\mathbb{N}$, $u_n ${op} ${rhs}$. Que peut-on dire de la limite de $(u_n)$ ?`,
+        conclut ? inf(cr ? 1 : -1) : NON,
+        conclut ? [inf(cr ? -1 : 1), NON, this.randChoice(['$0$', `$${b}$`])] : [PI, MI, this.randChoice(['$0$', `$${b}$`])],
+        `Quelle est la limite de $${rhs}$ ? Les termes $u_n$ sont-ils au-dessus ou au-dessous de cette suite ?`,
+        'Être au-dessus d\'une suite qui tend vers $+\\infty$ oblige à tendre vers $+\\infty$ ; être au-dessous d\'une suite qui tend vers $-\\infty$ oblige à tendre vers $-\\infty$. Es-tu dans l\'un de ces deux cas ?',
+        conclut ? `$\\lim (${rhs}) = ${L}$ et $u_n ${op} ${rhs}$ pour tout $n$ : par comparaison, $\\lim u_n = ${L}$.`
+          : `$\\lim (${rhs}) = ${L}$, mais les termes $u_n$ sont ${up ? 'au-dessus' : 'au-dessous'} de cette suite : l'inégalité n'impose rien. Par exemple, la suite de terme général $${rhs}$ vérifie l'inégalité et tend vers $${L}$ ; la suite constante égale à $${up ? 10 : -10}$ la vérifie aussi et tend vers $${up ? 10 : -10}$. On ne peut pas conclure.`
       );
     }
     if (tier === 3) {
@@ -7858,6 +8080,22 @@ window.MathsLyceeGenerators = {
           `Factorise numérateur et dénominateur par $${a}^{n}$.`,
           `$\\left(${this.frac(b, a)}\\right)^{n} \\to 0$ et $\\frac{${c}}{${a}^{n}} \\to 0$.`,
           `$u_n = \\frac{${p} + \\left(${this.frac(b, a)}\\right)^{n}}{${q} + \\frac{${c}}{${a}^{n}}}$ et comme $0 < ${this.frac(b, a)} < 1$, $\\lim u_n = ${lim}$.`
+        );
+      }
+      if (Math.random() < 0.42) {
+        // Différence d'un quotient et d'un terme en n : la limite est finie
+        const p = this.randInt(1, 5); const m = this.randInt(1, 6); let r = this.randNonZero(-9, 9);
+        if (r === p * m) r = -r;
+        const v = r - p * m; const s = this.randChoice([1, -1]);
+        const quo = `\\frac{${this.poly([[p, 'n^2'], [r, 'n']])}}{n + ${m}}`; const pn = this.coefStr(p, 'n');
+        return this._xa('keep', T, 3, 'Forme indéterminée « $\\infty - \\infty$ »',
+          'Lever une indétermination en réduisant au même dénominateur',
+          `Déterminer la limite de $u_n = ${s > 0 ? `${quo} - ${pn}` : `${pn} - ${quo}`}$.`,
+          `$${s * v}$`,
+          [PI, MI, this.randChoice(['$0$', `$${s * r}$`])],
+          'Les deux termes ont pour limite $+\\infty$, et on les soustrait : transforme l\'écriture avant de conclure.',
+          `Réduis au même dénominateur : $${pn} = \\frac{${this.poly([[p, 'n^2'], [p * m, 'n']])}}{n + ${m}}$.`,
+          `Au même dénominateur, les termes en $n^2$ se compensent : $u_n = \\frac{${this.coefStr(s * v, 'n')}}{n + ${m}}$. Pour $n \\ge 1$, on divise en haut et en bas par $n$ : $u_n = \\frac{${s * v}}{1 + \\frac{${m}}{n}}$. Le dénominateur tend vers $1$, donc $\\lim u_n = ${s * v}$.`
         );
       }
       const a = this.randNonZero(-5, 5);
@@ -8032,27 +8270,33 @@ window.MathsLyceeGenerators = {
           `$f$ est continue et strictement croissante sur $[${k} ; ${k + 1}]$, avec $f(${k}) = ${f(k)} < 0$ et $f(${k + 1}) = ${f(k + 1)} > 0$. D'après le corollaire du TVI, $\\alpha \\in [${k} ; ${k + 1}]$.`
         ), k, 'L\'intervalle cherché est de la forme $[m ; m + 1]$ avec $m$ entier : saisir l\'entier $m$.');
       }
-      const a = this.randInt(1, 2);
-      const q = this.randInt(-5, 5);
-      const max = 2 * a ** 3 + q;
-      const min = -2 * a ** 3 + q;
-      const m = this.randChoice([this.randInt(min - 5, max + 5), max, min, this.randInt(min + 1, max - 1)]);
-      const n = m > max || m < min ? 1 : (m === max || m === min ? 2 : 3);
-      const expr = this.poly([[1, 'x^3'], [-3 * a * a, 'x'], [q, '']]);
+      const q = this.randInt(-5, 5); const deg4 = Math.random() < 0.5;
+      const a = deg4 ? 2 : this.randInt(1, 2); const s = deg4 ? this.randChoice([1, -1]) : 1;
+      const f = deg4 ? (x) => s * (x ** 4 - 8 * x * x) + q : (x) => x ** 3 - 3 * a * a * x + q;
+      const X = deg4 ? [-2, 0, 2] : [-a, a]; const Y = X.map(f);
+      const bas = Math.min(...Y); const haut = Math.max(...Y); const ecart = this.randInt(1, 5);
+      const z = Math.random();
+      // degré 4 : aucune solution, quatre, trois (hauteur de l'extremum en 0) ou deux ; degré 3 : une, deux ou trois
+      const m = deg4
+        ? (z < 0.3 ? (s > 0 ? bas - ecart : haut + ecart) : z < 0.6 ? this.randInt(bas + 1, haut - 1) : z < 0.85 ? q : z < 0.92 ? Y[0] : (s > 0 ? haut + ecart : bas - ecart))
+        : (z < 0.17 ? haut + ecart : z < 0.34 ? bas - ecart : z < 0.5 ? haut : z < 0.66 ? bas : this.randInt(bas + 1, haut - 1));
+      const expr = deg4 ? this.poly([[s, 'x^4'], [-8 * s, 'x^2'], [q, '']]) : this.poly([[1, 'x^3'], [-3 * a * a, 'x'], [q, '']]);
+      const L0 = deg4 ? s * Infinity : -Infinity; const L1 = s * Infinity;
+      const val = [L0, ...Y, L1]; const bt = ['-\\infty', ...X.map(String), '+\\infty'];
+      const tx = (v) => (v === Infinity ? '+\\infty' : v === -Infinity ? '-\\infty' : String(v));
+      const I = (i) => `$${i ? '[' : ']'}${bt[i]} ; ${bt[i + 1]}${i === X.length ? '[' : ']'}$`;
+      const arcs = val.slice(1).map((v, i) => ({ i, up: v > val[i], ok: m > Math.min(v, val[i]) && m < Math.max(v, val[i]) }));
+      const pics = X.filter((x, i) => Y[i] === m); const oui = arcs.filter((r) => r.ok);
+      const n = oui.length + pics.length;
+      const et = (l) => (l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} et ${l[l.length - 1]}`);
       return this.makeMcq(T, 3, 'Nombre de solutions d\'une équation',
         'Combiner tableau de variations et corollaire du TVI',
-        `Soit $f(x) = ${expr}$. On sait que $f$ est croissante sur $]-\\infty ; ${-a}]$, décroissante sur $[${-a} ; ${a}]$, croissante sur $[${a} ; +\\infty[$, avec $f(${-a}) = ${max}$ et $f(${a}) = ${min}$. Combien de solutions réelles l'équation $f(x) = ${m}$ admet-elle ?`,
+        `Soit $f(x) = ${expr}$. On sait que $f$ est ${arcs.map((r) => `strictement ${r.up ? 'croissante' : 'décroissante'} sur ${I(r.i)}`).join(', ')}, avec ${et(X.map((x, i) => `$f(${x}) = ${Y[i]}$`))}. Combien de solutions réelles l'équation $f(x) = ${m}$ admet-elle ?`,
         `$${n}$`,
-        ['$0$', '$1$', '$2$', '$3$'].filter((x) => x !== `$${n}$`),
+        (deg4 ? ['$0$', '$1$', '$2$', '$3$', '$4$'] : ['$0$', '$1$', '$2$', '$3$']).filter((x) => x !== `$${n}$`),
         'Sur chaque intervalle de monotonie, compare $' + m + '$ aux valeurs extrêmes de $f$.',
-        '$\\lim\\limits_{x \\to -\\infty} f(x) = -\\infty$ et $\\lim\\limits_{x \\to +\\infty} f(x) = +\\infty$.',
-        n === 3 ? `Comme $${min} < ${m} < ${max}$, le corollaire du TVI donne une solution sur chacun des trois intervalles de monotonie : $3$ solutions.`
-          : n === 2 ? (m === max
-            ? `$${m}$ est le maximum local $f(${-a})$. Sur $]-\\infty ; ${a}]$, $f(x) \\le ${max}$ avec égalité seulement en $x = ${-a}$ : une solution. Sur $[${a} ; +\\infty[$, $f$ est continue et strictement croissante de $${min}$ à $+\\infty$ et $${min} < ${m}$ : une solution par le corollaire du TVI. Au total, $2$ solutions.`
-            : `$${m}$ est le minimum local $f(${a})$. Sur $[${-a} ; +\\infty[$, $f(x) \\ge ${min}$ avec égalité seulement en $x = ${a}$ : une solution. Sur $]-\\infty ; ${-a}]$, $f$ est continue et strictement croissante de $-\\infty$ à $${max}$ et $${m} < ${max}$ : une solution par le corollaire du TVI. Au total, $2$ solutions.`)
-            : (m > max
-              ? `Sur $]-\\infty ; ${a}]$, $f(x) \\le ${max} < ${m}$ : aucune solution. Sur $[${a} ; +\\infty[$, $f$ est continue et strictement croissante de $${min}$ à $+\\infty$ : le corollaire du TVI donne une unique solution. Au total, $1$ solution.`
-              : `Sur $[${-a} ; +\\infty[$, $f(x) \\ge ${min} > ${m}$ : aucune solution. Sur $]-\\infty ; ${-a}]$, $f$ est continue et strictement croissante de $-\\infty$ à $${max}$ : le corollaire du TVI donne une unique solution. Au total, $1$ solution.`)
+        `$\\lim\\limits_{x \\to -\\infty} f(x) = ${tx(L0)}$ et $\\lim\\limits_{x \\to +\\infty} f(x) = ${tx(L1)}$.`,
+        `$f$ est continue, strictement monotone sur chacun des ${arcs.length === 3 ? 'trois' : 'quatre'} intervalles, et $\\lim\\limits_{x \\to -\\infty} f(x) = ${tx(L0)}$, $\\lim\\limits_{x \\to +\\infty} f(x) = ${tx(L1)}$. ${oui.length ? `Le nombre $${m}$ est strictement compris entre les valeurs (ou limites) aux bornes sur ${et(oui.map((r) => I(r.i)))} : le corollaire du TVI y donne ${oui.length === 1 ? 'une solution' : 'une solution chaque fois'}. ` : `Sur aucun intervalle, $${m}$ n'est strictement compris entre les valeurs (ou limites) aux bornes. `}${pics.length ? `De plus, $f(x) = ${m}$ pour ${et(pics.map((x) => `$x = ${x}$`))} : ${pics.length === 1 ? 'cet extremum ne compte que pour une solution' : 'chacun de ces extremums compte pour une solution'}. ` : ''}Au total, $${n}$ solution${n > 1 ? 's' : ''}.`
       );
     }
     // tier 4
@@ -8487,6 +8731,33 @@ window.MathsLyceeGenerators = {
       ), this._xeq(m, p), this._XDROITE, null, 'equationDroite');
     }
     if (f === 1) {
+      if (Math.random() < 0.75) {
+        // x², x⁴, 1/x et e^{-x} : [f, ensemble, abscisse, f'(a), f(a), tangente, tangentes fausses]
+        const g = this.randChoice(['carre', 'carre', 'quatre', 'inverse', 'exp']);
+        let F; let D = '\\mathbb{R}'; let c; let d; let v; let tg; let faux;
+        const aff = (m, p) => this.poly([[m, 'x'], [p, '']]);
+        if (g === 'carre' || g === 'quatre') {
+          const k = g === 'carre' ? 2 : 4; F = `x^${k}`; c = this.randNonZero(k === 2 ? -6 : -2, k === 2 ? 6 : 2);
+          d = k * c ** (k - 1); v = c ** k; tg = aff(d, v - c * d); faux = [aff(d, v + c * d), aff(d, v)];
+        } else if (g === 'inverse') {
+          F = '\\frac{1}{x}'; D = ']0 ; +\\infty['; c = this.randInt(1, 6);
+          d = this.frac(-1, c * c); v = this.frac(1, c); tg = aff(d, this.frac(2, c)); faux = [aff(this.frac(1, c * c), 0), aff(d, this.frac(3, c))];
+        } else {
+          F = 'e^{-x}'; c = this.randInt(-3, 3); const P = c === -1 ? 'e' : c === 0 ? '1' : `e^{${-c}}`;
+          const T0 = (s) => (c === 0 ? this.poly([[-1, 'x'], [s, '']]) : s === 0 ? `-${P}\\,x` : `${P}(${this.poly([[-1, 'x'], [s, '']])})`);
+          d = `-${P}`; v = P; tg = T0(c + 1); faux = [T0(c + 2), T0(c + 3)];
+        }
+        const pour = D === '\\mathbb{R}' ? 'tout réel $x$' : 'tout $x > 0$';
+        return this.makeMcq(T, 4, 'Convexité et position par rapport à une tangente',
+          'Utiliser la convexité pour établir une inégalité',
+          `La fonction $f$ définie sur $${D}$ par $f(x) = ${F}$ est convexe sur $${D}$. Quelle inégalité, valable pour ${pour}, obtient-on avec la tangente à sa courbe au point d'abscisse $${c}$ ?`,
+          `$${F} \\ge ${tg}$`,
+          [`$${F} \\le ${tg}$`, `$${F} \\ge ${faux[0]}$`, `$${F} \\${Math.random() < 0.5 ? 'g' : 'l'}e ${faux[1]}$`],
+          'La courbe d\'une fonction convexe est au-dessus de toutes ses tangentes.',
+          `Calcule $f'(x)$, puis l'équation de la tangente : $y = f'(${c})(x ${this.formatSign(-c)}) + f(${c})$.`.replace('(x + 0)', 'x'),
+          `$f(${c}) = ${v}$ et $f'(${c}) = ${d}$ : la tangente au point d'abscisse $${c}$ a pour équation $y = ${tg}$. $f$ est convexe, donc sa courbe est au-dessus de cette tangente : $${F} \\ge ${tg}$ pour ${pour}.`
+        );
+      }
       const a = this.randInt(-2, 3);
       const E = a === 1 ? 'e' : `e^{${a}}`;
       const tan = (s) => (a === 0 ? this.poly([[1, 'x'], [s, '']]) : s === 0 ? `${E}\\,x` : `${E}(${this.poly([[1, 'x'], [s, '']])})`);
@@ -8504,16 +8775,28 @@ window.MathsLyceeGenerators = {
       );
     }
     if (f === 2) {
-      const a = this.randInt(2, 6);
-      const tg = `\\frac{x}{${a}} + \\ln(${a}) - 1`;
+      // [coefficient de ln, abscisse, pente, ordonnée du point, tangente, droite fausse avec ≤, droite fausse avec ≥]
+      const [k, a, d, v, tg, f1, f2] = (() => {
+        const r = Math.random();
+        if (r < 0.4) { const n = this.randInt(2, 10); return [1, n, `\\frac{1}{${n}}`, `\\ln(${n})`, `\\frac{x}{${n}} + \\ln(${n}) - 1`, this.randChoice([`\\frac{x}{${n}} - \\ln(${n}) - 1`, `${n}x + \\ln(${n}) - ${n * n}`]), `\\frac{x}{${n}} - 1`]; }
+        if (r < 0.65) {
+          const n = this.randInt(2, 5);
+          return this.randChoice([
+            [1, 1, '1', '0', 'x - 1', '1 - x', 'x + 1'], [1, 'e', '\\frac{1}{e}', '1', '\\frac{x}{e}', '\\frac{x}{e} - 1', '\\frac{x}{e} + 1'], [1, 'e^2', '\\frac{1}{e^2}', '2', '\\frac{x}{e^2} + 1', '\\frac{x}{e^2} - 1', '\\frac{x}{e^2} + 2'],
+            [1, '\\frac{1}{e}', 'e', '-1', 'ex - 2', '\\frac{x}{e} - 2', 'ex - 1'], [1, `\\frac{1}{${n}}`, String(n), `-\\ln(${n})`, `${n}x - \\ln(${n}) - 1`, `\\frac{x}{${n}} - \\ln(${n}) - 1`, `${n}x + \\ln(${n}) - 1`]]);
+        }
+        const n = this.randInt(2, 6); const c = this.randInt(2, 5); const m = this.coefStr(this.frac(c, n), 'x');
+        return [c, n, this.frac(c, n), `${c}\\ln(${n})`, `${m} + ${c}\\ln(${n}) - ${c}`, `${m} - ${c}\\ln(${n}) - ${c}`, `${m} + \\ln(${n}) - 1`];
+      })();
+      const F = this.coefStr(k, '\\ln(x)');
       return this.makeMcq(T, 4, 'Concavité du logarithme et tangente',
         'Utiliser la concavité pour établir une inégalité',
-        `(Exercice utilisant la fonction $\\ln$ du chapitre TA5, de dérivée $x \\mapsto \\frac{1}{x}$.) La fonction $\\ln$ est concave sur $]0 ; +\\infty[$. Quelle inégalité, valable pour tout $x > 0$, obtient-on avec sa tangente au point d'abscisse $${a}$ ?`,
-        `$\\ln(x) \\le ${tg}$`,
-        [`$\\ln(x) \\ge ${tg}$`, `$\\ln(x) \\le \\frac{x}{${a}} - \\ln(${a}) - 1$`, `$\\ln(x) \\le ${a}x + \\ln(${a}) - ${a * a}$`, `$\\ln(x) \\ge \\frac{x}{${a}} - 1$`],
+        `(Exercice utilisant la fonction $\\ln$ du chapitre TA5, de dérivée $x \\mapsto \\frac{1}{x}$.) La fonction ${k === 1 ? '$\\ln$' : `$f$ définie par $f(x) = ${F}$`} est concave sur $]0 ; +\\infty[$. Quelle inégalité, valable pour tout $x > 0$, obtient-on avec la tangente à sa courbe au point d'abscisse $${a}$ ?`,
+        `$${F} \\le ${tg}$`,
+        [`$${F} \\ge ${tg}$`, `$${F} \\le ${f1}$`, `$${F} \\ge ${f2}$`],
         'La courbe d\'une fonction concave est en dessous de ses tangentes.',
-        `$\\ln'(${a}) = \\frac{1}{${a}}$ : la tangente est $y = \\frac{1}{${a}}(x - ${a}) + \\ln(${a})$.`,
-        `Tangente en $${a}$ : $y = \\frac{1}{${a}}(x - ${a}) + \\ln(${a}) = ${tg}$. Par concavité, $\\ln(x) \\le ${tg}$ pour tout $x > 0$.`
+        `Au point d'abscisse $${a}$, le nombre dérivé vaut $${d}$ et l'ordonnée vaut $${v}$. Écris l'équation de la tangente.`,
+        `Au point d'abscisse $${a}$, l'ordonnée est $${v}$ et la tangente a pour coefficient directeur $${d}$ : son équation réduite est $y = ${tg}$. Par concavité, la courbe est en dessous : $${F} \\le ${tg}$ pour tout $x > 0$.`
       );
     }
     const k = this.randInt(1, 4);
@@ -8645,6 +8928,20 @@ window.MathsLyceeGenerators = {
           `$f'(x) = ${a} \\times \\ln(x) + (${lin}) \\times \\frac{1}{x} = ${ans}$.`
         ), [a, a, b], 'On écrit $f\'(x) = \\alpha\\ln(x) + \\beta + \\frac{\\gamma}{x}$ : saisir (α ; β ; γ).');
       }
+      if (Math.random() < 0.85) {
+        const p = this.randNonZero(-6, 6); let c = this.randNonZero(-9, 9); if (c === p) c = -c;
+        const u = this.poly([[p, '\\ln(x)'], [c, '']]); const nm = this.poly([[p - c, ''], [-p, '\\ln(x)']]);
+        const F = (n) => `$f'(x) = \\frac{${n}}{x^2}$`; const px = this.coefStr(p, '\\ln(x)'); const du = `${p < 0 ? '-' : ''}\\frac{${Math.abs(p)}}{x}`;
+        return this._Tx(this.makeMcq(T, 3, 'Dérivée d\'un quotient avec $\\ln$',
+          'Appliquer $\\left(\\frac{u}{v}\\right)\' = \\frac{u\'v - uv\'}{v^2}$',
+          `Soit $f(x) = \\frac{${u}}{x}$ sur $]0 ; +\\infty[$. Déterminer $f'(x)$.`,
+          F(nm),
+          [F(this.poly([[p + c, ''], [-p, '\\ln(x)']])), F(this.poly([[p + c, ''], [p, '\\ln(x)']])), F(this.poly([[p, '\\ln(x)'], [c - p, '']]))],
+          'Quotient : $\\left(\\frac{u}{v}\\right)\' = \\frac{u\'v - uv\'}{v^2}$.',
+          `$u(x) = ${u}$, $u'(x) = ${du}$, $v(x) = x$ et $v'(x) = 1$.`,
+          `$u'(x)v(x) = ${du} \\times x = ${p}$ et $u(x)v'(x) = ${u}$. Donc $f'(x) = \\frac{${p} - (${px} ${this.formatSign(c)})}{x^2} = \\frac{${nm}}{x^2}$.`
+        ), [p - c, -p], 'On écrit $f\'(x) = \\frac{\\alpha + \\beta\\ln(x)}{x^2}$ : saisir (α ; β).');
+      }
       const a = this.randInt(1, 6);
       const num = this.poly([[a, ''], [-a, '\\ln(x)']]);
       return this._Tx(this.makeMcq(T, 3, 'Dérivée d\'un quotient avec $\\ln$',
@@ -8660,18 +8957,40 @@ window.MathsLyceeGenerators = {
     // tier 4
     const f = this.randInt(1, 3);
     if (f === 1) {
-      const Q = this.randChoice([['0{,}8', 0.8], ['0{,}9', 0.9], ['0{,}95', 0.95], ['0{,}85', 0.85], ['0{,}7', 0.7], ['0{,}6', 0.6]]);
-      const S = this.randChoice([['0{,}01', 0.01], ['0{,}05', 0.05], ['0{,}001', 0.001], ['0{,}1', 0.1]]);
-      let n = 0; while (Q[1] ** n >= S[1]) n++;
+      let Q; let S; let lim;
+      do { // le quotient des logarithmes ne s'arrondit pas à un entier
+        const q0 = this.randChoice([0.5, 0.6, 0.7, 0.75, 0.8, 0.85, 0.9, 0.92, 0.95, 0.98]); const s0 = this.randChoice([0.1, 0.05, 0.02, 0.01, 0.005, 0.001]);
+        Q = [this.dec(q0, 3), q0]; S = [this.dec(s0, 3), s0]; lim = Math.log(s0) / Math.log(q0);
+      } while (Math.abs(lim - Math.round(lim)) < 0.02);
+      const n = Math.ceil(lim); const pc = this.dec(Q[1] * 100, 1);
+      const cadre = this.randChoice(['', '', ...(Q[1] < 0.88 ? [`Une vitre teintée laisse passer $${pc}\\,\\%$ de la lumière. On superpose $n$ vitres identiques : la proportion de lumière transmise est $(${Q[0]})^n$. `, `À chaque rebond, une balle remonte à $${pc}\\,\\%$ de la hauteur précédente. Après $n$ rebonds, la hauteur a été multipliée par $(${Q[0]})^n$. `] : [`Un composant fonctionne avec la probabilité $${Q[0]}$. La probabilité que $n$ composants indépendants fonctionnent tous est $(${Q[0]})^n$. `])]);
       return this.makeMcq(T, 4, 'Seuil et logarithme',
         'Résoudre une inéquation $q^n < s$ avec le logarithme',
-        `Déterminer le plus petit entier naturel $n$ tel que $(${Q[0]})^n < ${S[0]}$.`,
+        `${cadre}Déterminer le plus petit entier naturel $n$ tel que $(${Q[0]})^n < ${S[0]}$.`,
         `$n = ${n}$`,
         [`$n = ${n - 1}$`, `$n = ${n + 1}$`, `$n = ${n + 2}$`, `$n = ${Math.max(1, Math.round(n / 2))}$`],
         'Applique $\\ln$, strictement croissante, aux deux membres.',
         `Attention : $\\ln(${Q[0]}) < 0$, le sens de l'inégalité change quand on divise.`,
         `$(${Q[0]})^n < ${S[0]} \\iff n\\ln(${Q[0]}) < \\ln(${S[0]}) \\iff n > \\frac{\\ln(${S[0]})}{\\ln(${Q[0]})} \\approx ${this.dec(Math.log(S[1]) / Math.log(Q[1]), 2)}$. Le plus petit entier est $n = ${n}$.`
       );
+    }
+    if (f === 2 && Math.random() < 0.8) {
+      let t; let q; let C; let but; let x;
+      do { // le quotient des logarithmes ne s'arrondit pas à un entier
+        t = this.randChoice([1.5, 1.8, 2, 2.2, 2.4, 2.5, 3, 3.5, 4]); q = 1 + t / 100;
+        C = this.randInt(5, 40) * 200; but = Math.ceil(C * this.randInt(115, 180) / 50000) * 500; x = Math.log(but / C) / Math.log(q);
+      } while (Math.abs(x - Math.round(x)) < 0.03);
+      const n = Math.ceil(x);
+      const N = (v) => String(v).replace(/(\d)(?=(\d{3})+$)/g, '$1\\,'); const eg = Math.abs(but / C * 1e4 - Math.round(but / C * 1e4)) < 1e-6 ? '=' : '\\approx'; const qf = this.frac(but, C);
+      return this._Tx(this.makeMcq(T, 4, 'Placement à intérêts composés',
+        'Déterminer un seuil avec le logarithme',
+        `${this.randChoice(['Léa', 'Karim', 'Inès', 'Hugo'])} place $${N(C)}$ € à intérêts composés, au taux annuel de $${this.dec(t)}\\,\\%$, et ne retire rien. Au bout de combien d'années (nombre entier minimal) la somme disponible atteindra-t-elle au moins $${N(but)}$ € ?`,
+        `$${n}$ ans`,
+        [`$${n - 1}$ ans`, `$${n + 1}$ ans`, `$${Math.ceil(100 * (but / C - 1) / t - 1e-9)}$ ans`, `$${n + 3}$ ans`].filter((x) => x !== `$${n}$ ans`),
+        `Au bout de $n$ années, la somme en euros est $${N(C)} \\times ${this.dec(q, 3)}^n$.`,
+        'Isole la puissance, puis applique $\\ln$ aux deux membres.',
+        `On cherche le plus petit entier $n$ tel que $${N(C)} \\times ${this.dec(q, 3)}^n \\ge ${N(but)}$, c'est-à-dire $${this.dec(q, 3)}^n \\ge ${qf}$${/frac/.test(qf) ? `, avec $${qf} ${eg} ${this.dec(but / C, 4)}$` : ''}. Comme $\\ln$ est strictement croissante et $\\ln(${this.dec(q, 3)}) > 0$, cela équivaut à $n \\ge \\frac{\\ln\\left(${qf}\\right)}{\\ln(${this.dec(q, 3)})}$. Ce quotient vaut environ $${this.dec(Math.log(but / C) / Math.log(q), 2)}$. Il faut donc $${n}$ ans.`
+      ), n, 'Saisir un nombre entier d\'années.');
     }
     if (f === 2) {
       const t = this.randChoice([2, 3, 4, 5, 6, 8]); const k = t === 2 ? 3 : this.randChoice([2, 3]);
@@ -8694,12 +9013,12 @@ window.MathsLyceeGenerators = {
     else if (g === 2) { const m = Math.random() < 0.5; const ax = this.coefStr(a, 'x'); const bl = this.coefStr(b, '\\ln(x)'); const bq = this.coefStr(b, '\\frac{\\ln(x)}{x}'); expr = m ? `${bl} - ${ax}` : `${ax} - ${bl}`; to = '+\\infty'; ans = m ? '$-\\infty$' : '$+\\infty$'; sol = `On factorise : $x\\left(${m ? `${bq} - ${a}` : `${a} - ${bq}`}\\right)$ ; comme $\\frac{\\ln(x)}{x} \\to 0$, la parenthèse tend vers $${m ? -a : a}$, donc la limite est ${ans}.`; }
     else if (g === 3) { expr = `\\left(${b} - ${this.coefStr(a, this.pow('x', p))}\\ln(x)\\right)`; to = '0^{+}'; ans = `$${b}$`; sol = `Par croissances comparées, $\\lim\\limits_{x \\to 0^{+}} ${this.pow('x', p)}\\ln(x) = 0$. Il reste $${b}$.`; }
     else { expr = `x\\ln\\left(1 + \\frac{${a}}{x}\\right)`; to = '+\\infty'; ans = `$${a}$`; sol = `Avec $h = \\frac{${a}}{x} \\to 0$ : $x\\ln(1 + h) = ${a} \\times \\frac{\\ln(1 + h)}{h} \\to ${a} \\times 1 = ${a}$.`; }
-    return this._TA_lim(this.makeMcq(T, 4, 'Croissances comparées',
+    return this._TA_lim(this._xa(g !== 2 && Math.random() < 0.35 ? 'keep' : null, T, 4, 'Croissances comparées',
       'Lever une indétermination avec les croissances comparées',
       `Déterminer $\\ell = \\lim_{x \\to ${to}} ${g === 2 ? '(' + expr + ')' : expr}$.`,
       ans,
       ['$0$', '$+\\infty$', '$-\\infty$', '$1$', `$${a + 1}$`].filter((x) => x !== ans),
-      'Les puissances de $x$ l\'emportent sur le logarithme.',
+      g === 4 ? 'Quand $x$ tend vers $+\\infty$, vers quoi tend le logarithme écrit ici ? Et l\'autre facteur ?' : 'Les puissances de $x$ l\'emportent sur le logarithme.',
       g === 4 ? 'Pense à $\\lim_{h \\to 0} \\frac{\\ln(1 + h)}{h} = 1$.' : g === 2 ? 'C\'est une forme indéterminée : factorise par $x$.' : 'Cherche la limite de chaque terme : l\'un d\'eux relève des croissances comparées.',
       sol
     ), '\\ell');
@@ -8902,18 +9221,20 @@ window.MathsLyceeGenerators = {
     if (tier === 2) {
       const f = this.randInt(1, 3);
       if (f === 1) {
-        const k = this.randNonZero(-4, 4);
-        const ek = k === 1 ? 'e' : `e^{${k}}`;
-        const ans = k === 1 ? 'e - 1' : k === -1 ? '1 - e^{-1}' : k > 0 ? `\\frac{${ek} - 1}{${k}}` : `\\frac{1 - ${ek}}{${-k}}`;
+        const k = this.randNonZero(-6, 6), c = this.randChoice([1, 1, 2, 3, 4, 5, 6]);
+        const ek = k === 1 ? 'e' : `e^{${k}}`, ex = this.coefStr(c, `e^{${this.coefStr(k, 'x')}}`), K = Math.abs(k), g = this.gcd(c, K), D = K / g, dif = k > 0 ? `${ek} - 1` : `1 - ${ek}`;
+        // n/d fois une somme (parenthèses utiles seulement) ou une exponentielle
+        const fois = (n, d, t, somme = true) => (d > 1 ? `\\frac{${n === 1 ? t : somme ? `${n}(${t})` : `${n}${t}`}}{${d}}` : n === 1 ? t : somme ? `${n}(${t})` : `${n}${t}`);
+        const ans = fois(c / g, D, dif);
         return this._Tx(this.makeMcq(T, 2, 'Intégrale d\'une exponentielle',
           'Utiliser une primitive de $e^{kx}$',
-          `Calculer $I = \\int_{0}^{1} e^{${this.coefStr(k, 'x')}} \\, dx$.`,
+          `Calculer $I = \\int_{0}^{1} ${ex} \\, dx$.`,
           `$I = ${ans}$`,
-          [`$I = ${ek} - 1$`.replace('$I = e - 1$', '$I = e + 1$'), `$I = ${Math.abs(k) === 1 ? ek : `\\frac{${ek}}{${Math.abs(k)}}`}$`, `$I = ${k === 1 ? '1 - e' : k > 0 ? `${k}(${ek} - 1)` : k === -1 ? '2(1 - e^{-1})' : `${-k}(1 - ${ek})`}$`, `$I = ${ek} + 1$`, `$I = 1 - ${ek}$`.replace('$I = 1 - e$', '$I = 2 - e$')],
+          [...(D > 1 || g > 1 ? [`$I = ${fois(c, 1, dif)}$`] : []), `$I = ${fois(c / g, D, ek, false)}$`, ...(K > 1 ? [`$I = ${fois(c * K, 1, dif)}$`] : []), `$I = ${fois(c / g, D, `${ek} + 1`)}$`, `$I = ${fois(c / g, D, k > 0 ? `1 - ${ek}` : `${ek} - 1`)}$`],
           `Une primitive de $e^{kx}$ est $\\frac{1}{k}e^{kx}$.`,
-          `$I = \\left[${this.poly([[this.frac(1, k), `e^{${this.coefStr(k, 'x')}}`]])}\\right]_{0}^{1}$.`,
-          `$I = ${k === 1 ? '' : (k === -1 ? '-' : this.frac(1, k)) + '('}${ek} - e^{0}${k === 1 ? '' : ')'} = ${ans}$.`
-        ), [this._Tq(1, k), this._Tq(-1, k)], `On écrit $I = \\alpha ${ek} + \\beta$ avec $\\alpha$, $\\beta$ rationnels : saisir (α ; β).`);
+          `$I = \\left[${this.poly([[this.frac(c, k), `e^{${this.coefStr(k, 'x')}}`]])}\\right]_{0}^{1}$.`,
+          `$I = ${c === k ? '' : (c === -k ? '-' : this.frac(c, k)) + '('}${ek} - e^{0}${c === k ? '' : ')'} = ${ans}$.`
+        ), [this._Tq(c, k), this._Tq(-c, k)], `On écrit $I = \\alpha ${ek} + \\beta$ avec $\\alpha$, $\\beta$ rationnels : saisir (α ; β).`);
       }
       if (f === 2) {
         const a = this.randInt(2, 9); const c = this.randInt(1, 5);
@@ -8957,16 +9278,17 @@ window.MathsLyceeGenerators = {
           `$\\mathcal{A} = \\int_{${r1}}^{${r2}} (${this.poly([[-1, 'x^2'], [r1 + r2, 'x'], [-r1 * r2, '']])})\\,dx = ${A}$.`
         );
       }
-      const s = this.randInt(1, 4); const c = this.randInt(1, 3);
-      const A = this.frac(4 * c * s ** 3, 3);
+      const a = this.randChoice([-4, -3, -2, -2, -1, -1, 1]), b = this.randInt(Math.max(1, a + 1), Math.min(4, a + 5)), haut = Math.random() < 0.35, c = (haut ? 1 : -1) * this.randInt(1, 3);
+      const d = haut ? this.randInt(1, 6) : -c * Math.max(a * a, b * b) + this.randChoice([0, 0, 1, 2, 3]);
+      const F3 = (x) => c * x ** 3 + 3 * d * x, f = this.poly([[c, 'x^2'], [d, '']]), P = this.poly([[this.frac(c, 3), 'x^3'], [d, 'x']]), n = F3(b) - F3(a), A = this.frac(n, 3), V = (x) => `$\\mathcal{A} = ${this.frac(x, 3)}$`;
       return this.makeMcq(T, 3, 'Aire sous une parabole',
         'Calculer une aire avec une intégrale',
-        `Calculer l'aire $\\mathcal{A}$ (en unités d'aire) du domaine compris entre l'axe des abscisses et la courbe de $f(x) = ${this.poly([[-c, 'x^2'], [c * s * s, '']])}$ pour $x \\in [${-s} ; ${s}]$.`,
+        `Calculer l'aire $\\mathcal{A}$ (en unités d'aire) du domaine compris entre l'axe des abscisses et la courbe de $f(x) = ${f}$ pour $x \\in [${a} ; ${b}]$.`,
         `$\\mathcal{A} = ${A}$`,
-        [`$\\mathcal{A} = ${this.frac(2 * c * s ** 3, 3)}$`, `$\\mathcal{A} = ${2 * c * s ** 3}$`, `$\\mathcal{A} = ${this.frac(8 * c * s ** 3, 3)}$`, `$\\mathcal{A} = ${this.frac(4 * c * s ** 3, 3) === '0' ? 1 : c * s ** 3}$`],
+        [V(F3(b)), V(3 * (c * (b ** 3 - a ** 3) + d * (b - a))), V(F3(b) + F3(a)), V(3 * d * (b - a)), V(2 * n)].filter((t) => !/= (-|0\$)/.test(t)),
         '$f \\ge 0$ sur l\'intervalle : l\'aire est l\'intégrale de $f$.',
-        `Une primitive de $f$ est $${this.poly([[this.frac(-c, 3), 'x^3'], [c * s * s, 'x']])}$.`,
-        `$\\mathcal{A} = \\int_{${-s}}^{${s}} (${this.poly([[-c, 'x^2'], [c * s * s, '']])})\\,dx = \\left[${this.poly([[this.frac(-c, 3), 'x^3'], [c * s * s, 'x']])}\\right]_{${-s}}^{${s}} = ${A}$.`
+        `Une primitive de $f$ est $F : x \\mapsto ${P}$.`,
+        `$\\mathcal{A} = \\int_{${a}}^{${b}} (${f})\\,dx = \\left[${P}\\right]_{${a}}^{${b}} = F(${b}) - F(${a}) = ${this.frac(F3(b), 3)} - ${F3(a) < 0 ? `\\left(${this.frac(F3(a), 3)}\\right)` : this.frac(F3(a), 3)} = ${A}$.`
       );
     }
     // tier 4 : intégration par parties ; propriétés de l'intégrale
@@ -9199,26 +9521,28 @@ window.MathsLyceeGenerators = {
       if (fam === 1) {
         const a = this.randNonZero(-6, 6);
         const e = ex(this.coefStr(a, 'x^2'));
+        const m = Math.abs(a) > 3 ? this.randChoice([1, -1]) : this.randChoice([1, 1, -1, 2, -2, 3, 4]), B = 2 * a * m;
         return this._Tx(this.makeMcq(T, 3, 'Dérivée seconde de $e^{ax^2}$', 'Dériver deux fois une composée',
-          `Soit $f(x) = ${e}$ sur $\\mathbb{R}$. Déterminer $f''(x)$.`,
-          F2(`(${this.poly([[4 * a * a, 'x^2'], [2 * a, '']])})${e}`),
-          [F2(`${this.coefStr(2 * a, 'x')}${e}`), F2(`(${this.poly([[4 * a * a, 'x^2'], [2 * a, 'x']])})${e}`), F2(`(${this.poly([[2 * a * a, 'x^2'], [2 * a, '']])})${e}`), F2(`${4 * a * a}x^2${e}`), F2(`(${this.poly([[4 * a * a, 'x^2'], [-2 * a, '']])})${e}`)],
+          `Soit $f(x) = ${this.coefStr(m, e)}$ sur $\\mathbb{R}$. Déterminer $f''(x)$.`,
+          F2(`(${this.poly([[2 * a * B, 'x^2'], [B, '']])})${e}`),
+          [F2(`${this.coefStr(B, 'x')}${e}`), F2(`(${this.poly([[2 * a * B, 'x^2'], [B, 'x']])})${e}`), F2(`(${this.poly([[a * B, 'x^2'], [B, '']])})${e}`), F2(`${this.coefStr(2 * a * B, 'x^2')}${e}`), F2(`(${this.poly([[2 * a * B, 'x^2'], [-B, '']])})${e}`)],
           'Calcule $f\'(x)$ avec $(e^u)\' = u\'e^u$, puis dérive le produit obtenu.',
-          `$f'(x) = ${this.coefStr(2 * a, 'x')}${e}$.`,
-          `$f'(x) = ${this.coefStr(2 * a, 'x')}${e}$. Avec $(uv)' = u'v + uv'$ : $f''(x) = ${K(2 * a, e)} + (${this.coefStr(2 * a, 'x')})^2${e} = (${this.poly([[4 * a * a, 'x^2'], [2 * a, '']])})${e}$.`),
-          [4 * a * a, 0, 2 * a], `On écrit $f''(x) = (\\alpha x^2 + \\beta x + \\gamma)${e}$ : saisir (α ; β ; γ).`);
+          `$f'(x) = ${this.coefStr(B, 'x')}${e}$.`,
+          `$f'(x) = ${this.coefStr(B, 'x')}${e}$. Avec $(uv)' = u'v + uv'$ : $f''(x) = ${K(B, e)} + ${B < 0 ? `(${this.coefStr(B, 'x')})` : this.coefStr(B, 'x')} \\times ${a < 0 ? `(${this.coefStr(2 * a, 'x')})` : this.coefStr(2 * a, 'x')}${e} = (${this.poly([[2 * a * B, 'x^2'], [B, '']])})${e}$.`),
+          [2 * a * B, 0, B], `On écrit $f''(x) = (\\alpha x^2 + \\beta x + \\gamma)${e}$ : saisir (α ; β ; γ).`);
       }
       if (fam === 2) {
+        const m = this.randChoice([1, 1, -1, 2, -2, 3, 4, 5]);
         const k = this.randNonZero(-7, 7);
         const e = ex(this.coefStr(k, 'x'));
         return this._Tx(this.makeMcq(T, 3, 'Dérivée seconde de $xe^{kx}$', 'Dériver deux fois un produit avec une composée',
-          `Soit $f(x) = x${e}$ sur $\\mathbb{R}$. Déterminer $f''(x)$.`,
-          F2(`(${this.poly([[k * k, 'x'], [2 * k, '']])})${e}`),
-          [F2(`(${this.poly([[k, 'x'], [1, '']])})${e}`), F2(`(${this.poly([[k * k, 'x'], [k, '']])})${e}`), F2(`${this.coefStr(k * k, 'x')}${e}`), F2(`(${this.poly([[k * k, 'x'], [2, '']])})${e}`), F2(`(${this.poly([[k, 'x'], [2 * k, '']])})${e}`)],
-          'Dérive le produit $x \\times e^{kx}$ en utilisant $(e^{kx})\' = ke^{kx}$.',
-          `$f'(x) = (${this.poly([[k, 'x'], [1, '']])})${e}$.`,
-          `$f'(x) = ${e} ${k > 0 ? '+' : '-'} ${this.coefStr(Math.abs(k), 'x')}${e} = (${this.poly([[k, 'x'], [1, '']])})${e}$, puis $f''(x) = ${K(k, e)} ${k > 0 ? '+' : '-'} ${K(Math.abs(k), `(${this.poly([[k, 'x'], [1, '']])})`)}${e} = (${this.poly([[k * k, 'x'], [2 * k, '']])})${e}$.`),
-          [k * k, 2 * k], `On écrit $f''(x) = (\\alpha x + \\beta)${e}$ : saisir (α ; β).`);
+          `Soit $f(x) = ${this.coefStr(m, 'x')}${e}$ sur $\\mathbb{R}$. Déterminer $f''(x)$.`,
+          F2(`(${this.poly([[m * k * k, 'x'], [2 * m * k, '']])})${e}`),
+          [F2(`(${this.poly([[m * k, 'x'], [m, '']])})${e}`), F2(`(${this.poly([[m * k * k, 'x'], [m * k, '']])})${e}`), F2(`${this.coefStr(m * k * k, 'x')}${e}`), F2(`(${this.poly([[m * k * k, 'x'], [2 * m, '']])})${e}`), F2(`(${this.poly([[m * k, 'x'], [2 * m * k, '']])})${e}`)],
+          `Dérive le produit $${m === 1 ? 'x' : m === -1 ? '(-x)' : `${m}x`} \\times e^{kx}$ en utilisant $(e^{kx})' = ke^{kx}$.`,
+          `$f'(x) = (${this.poly([[m * k, 'x'], [m, '']])})${e}$.`,
+          `$f'(x) = ${K(m, e)} ${m * k > 0 ? '+' : '-'} ${this.coefStr(Math.abs(m * k), 'x')}${e} = (${this.poly([[m * k, 'x'], [m, '']])})${e}$, puis $f''(x) = ${K(m * k, e)} ${k > 0 ? '+' : '-'} ${K(Math.abs(k), `(${this.poly([[m * k, 'x'], [m, '']])})`)}${e} = (${this.poly([[m * k * k, 'x'], [2 * m * k, '']])})${e}$.`),
+          [m * k * k, 2 * m * k], `On écrit $f''(x) = (\\alpha x + \\beta)${e}$ : saisir (α ; β).`);
       }
       const a = this.randInt(1, 4); const b = this.randNonZero(-6, 6);
       const u = L(a, b); const sq = `\\sqrt{${u}}`;
@@ -9443,17 +9767,30 @@ window.MathsLyceeGenerators = {
       }
       const isSin = Math.random() < 0.5;
       const fn = isSin ? sin : cos;
-      const [vt, v] = this.randChoice(this._TA9_vals());
+      // L'équation se ramène à X = t√r / 2, où X = cos(x) ou sin(x) ; une fois sur dix environ, ce nombre n'est pas entre -1 et 1
+      const X = `\\${isSin ? 'sin' : 'cos'}(x)`;
+      const rac = (n, r) => (r === 1 ? String(n) : `${n === 1 ? '' : n === -1 ? '-' : n}\\sqrt{${r}}`);
+      const [t, r] = this.randChoice(Math.random() < 0.1 ? [[3, 1], [-3, 1], [4, 1], [-4, 1], [2, 2], [-2, 3]] : [[0, 1], [1, 1], [-1, 1], [1, 2], [-1, 2], [1, 3], [-1, 3], [2, 1], [-2, 1]]);
+      const v = t * Math.sqrt(r) / 2; const vt = t % 2 ? `${t < 0 ? '-' : ''}\\frac{${rac(Math.abs(t), r)}}{2}` : rac(t / 2, r);
+      const a = this.randChoice(t % 2 ? [2, 4, 6, -2, -4] : [2, 3, 4, 5, -2, -3]); const b = a * t / 2;
+      const signe = (n) => (n < 0 ? '-' : '+'); const abs = (n) => rac(Math.abs(n), r); const c = this.randChoice([1, 2, 3].filter((k) => k !== -a)); const d = this.randNonZero(-5, 5);
+      const forme = this.randInt(0, 4); const simple = `${K(a, X)} = ${rac(b, r)}`;
+      const eq = forme === 0 ? `${X} = ${vt}` : forme === 1 || b === 0 && forme === 2 ? simple
+        : forme === 2 ? `${K(a, X)} ${signe(-b)} ${abs(b)} = 0`
+          : forme === 3 ? (r === 1 ? `${K(a, X)} ${signe(d)} ${Math.abs(d)} = ${b + d}` : `${rac(-b, r)} ${signe(a)} ${Math.abs(a)}${X} = 0`)
+            : `${K(a + c, X)}${b === 0 ? '' : ` ${signe(-b)} ${abs(b)}`} = ${K(c, X)}`;
+      const isole = eq === `${X} = ${vt}` ? '' : `${eq === simple ? 'L\'équation' : `En regroupant les termes, l'équation s'écrit $${simple}$. Elle`} équivaut à $${X} = ${vt}$.\n\n`;
       const I = this._TA9_ivs()[0];
       const sol = this._TA9_solve(fn, v, I);
-      const wrongs = [this._TA9_set(this._TA9_solve(fn, -v, I)), this._TA9_set(this._TA9_solve(isSin ? cos : sin, v, I)), this._TA9_set(sol.slice(0, 1)),
+      // sans solution : l'élève prend la valeur possible la plus proche, une valeur remarquable, ou l'autre axe
+      const bord = Math.sign(v); const wrongs = !sol.length ? [[fn, bord], [fn, bord * Math.sqrt(this.randChoice([1, 2, 3])) / 2], [isSin ? cos : sin, bord]].map(([h, u]) => `$${this._TA9_set(this._TA9_solve(h, u, I))}$`) : [...(isole && Math.abs(b) * Math.sqrt(r) > 1 && Math.random() < 0.5 ? [this._TA9_set([])] : []), this._TA9_set(this._TA9_solve(fn, -v, I)), this._TA9_set(this._TA9_solve(isSin ? cos : sin, v, I)), this._TA9_set(sol.slice(0, 1)),
         this._TA9_set(sol.map((k) => -k).sort((x, y) => x - y)), this._TA9_set(this._TA9_solve(fn, v, { lo: -12, hi: 12, lc: false, rc: true }))].map((s) => `$${s}$`);
       return this._Tx(this.makeMcq(T, 2, `Équation $\\${isSin ? 'sin' : 'cos'}(x) = a$ sur $[0 ; 2\\pi[$`, 'Résoudre une équation trigonométrique sur un intervalle',
-        `Résoudre dans l'intervalle $I = ${I.tex}$ l'équation $\\${isSin ? 'sin' : 'cos'}(x) = ${vt}$.`,
+        `Résoudre dans l'intervalle $I = ${I.tex}$ l'équation $${eq}$.`,
         `$${this._TA9_set(sol)}$`, wrongs,
-        `Repère sur le cercle trigonométrique les points ${isSin ? 'd\'ordonnée' : 'd\'abscisse'} $${vt}$.`,
-        isSin ? 'Si $\\alpha$ est solution, $\\pi - \\alpha$ l\'est aussi (à $2\\pi$ près).' : 'Si $\\alpha$ est solution, $-\\alpha$ l\'est aussi (à $2\\pi$ près).',
-        sol.length ? `Les solutions dans $I$ sont les réels de $I$ associés aux points du cercle ${isSin ? 'd\'ordonnée' : 'd\'abscisse'} $${vt}$ : $${this._TA9_set(sol)}$.` : `Aucun réel de $I$ ne convient : $S = \\emptyset$.`),
+        isole ? `Isole d'abord $${X}$ : quel nombre doit-il valoir ?` : `Sur le cercle trigonométrique, $${X}$ est l'${isSin ? 'ordonnée' : 'abscisse'} du point associé à $x$.`,
+        isole ? `On obtient $${X} = ${vt}$. Le cercle trigonométrique a-t-il des points ${isSin ? 'd\'ordonnée' : 'd\'abscisse'} $${vt}$ ? Lesquels ?` : !sol.length ? `Quelles sont la plus petite et la plus grande valeur possibles d'un ${isSin ? 'sinus' : 'cosinus'} ?` : isSin ? 'Si $\\alpha$ est solution, $\\pi - \\alpha$ l\'est aussi (à $2\\pi$ près).' : 'Si $\\alpha$ est solution, $-\\alpha$ l\'est aussi (à $2\\pi$ près).',
+        sol.length ? `${isole}Les solutions dans $I$ sont les réels de $I$ associés aux points du cercle ${isSin ? 'd\'ordonnée' : 'd\'abscisse'} $${vt}$ : $${this._TA9_set(sol)}$.${sol.length === 2 ? ` Ces deux points sont symétriques par rapport à l'axe des ${isSin ? 'ordonnées' : 'abscisses'}.` : ''}` : `${isole}Un ${isSin ? 'sinus' : 'cosinus'} est toujours compris entre $-1$ et $1$ : aucun réel ne convient, donc $S = \\emptyset$.`),
         ...this._TA9_exact(sol));
     }
     if (tier === 3) {
@@ -11016,7 +11353,7 @@ window.MathsLyceeGenerators = {
     const xq = this._lyX('TX3', tier, [1, 2, 1, 2][tier - 1]); if (xq) return xq;
     if (tier === 1) {
       const n = this.randInt(3, 13);
-      const a = this.randChoice([this.randInt(15, 250), this.randInt(15, 250), -this.randInt(5, 80)]);
+      let a; do { a = this.randChoice([this.randInt(15, 250), this.randInt(15, 250), -this.randInt(5, 80)]); } while (a < 0 && a % n && (2 * a) % n === 0);
       const r = ((a % n) + n) % n;
       const qq = (a - r) / n;
       return this.makeMcq('TX3', 1, 'Reste et congruence modulo $n$',
@@ -11032,7 +11369,7 @@ window.MathsLyceeGenerators = {
     if (tier === 2) {
       const n = this.randInt(4, 12);
       let a; let b; let c;
-      do { a = this.randInt(20, 400); b = this.randInt(20, 400); c = this.randInt(1, 60); } while (a % n === 0 || b % n === 0 || c % n === 0);
+      do { a = this.randInt(20, 400); b = this.randInt(20, 400); c = this.randInt(1, 60); } while (a % n === 0 || b % n === 0 || c % n === 0 || (a * b - a - b) % n === 0 || (a * b * c - a * b - c) % n === 0);
       const ra = a % n; const rb = b % n; const rc = c % n;
       if (this.randInt(0, 1) === 0) {
         const r = (ra * rb + rc) % n;
@@ -11046,9 +11383,10 @@ window.MathsLyceeGenerators = {
           `$${a} \\times ${b} + ${c} \\equiv ${ra} \\times ${rb} + ${rc} = ${ra * rb + rc} \\equiv ${r} \\pmod{${n}}$. Le reste est $${r}$.`
         );
       }
-      const k = this.randInt(2, 4);
+      let k = this.randInt(2, 4);
       let aa = a;
-      while (aa % n <= 1 || aa % n === n - 1) aa++;
+      const naif = (y) => [y, y * k, y + k].some((z) => (z - y ** k) % n === 0);
+      for (let t = 0; t < 400 && (aa % n <= 1 || aa % n === n - 1 || naif(aa % n)); t++) { aa = this.randInt(20, 400); k = this.randInt(2, 4); }
       const rA = aa % n;
       const r = this._TGSX_modpow(aa, k, n);
       return this.makeMcq('TX3', 2, 'Puissance et congruence',
@@ -11064,12 +11402,13 @@ window.MathsLyceeGenerators = {
     if (tier === 3) {
       const n = this.randChoice([5, 7, 9, 11, 13]);
       let a;
-      do { a = this.randInt(2, 30); } while (this.gcd(a, n) !== 1 || a % n === 1);
+      do { a = this.randInt(2, 30); } while (this.gcd(a, n) !== 1 || a % n === 1 || (n === 9 && a % 3 === 1));
       const ra = a % n;
       let d = 1; while (this._TGSX_modpow(ra, d, n) !== 1) d++;
-      const N = this.randInt(40, 2030);
+      let N; do { N = this.randInt(40, 2030); } while ((d > 2 && N % d === 1) || [this._TGSX_modpow(ra, N % n, n), (ra * N) % n].includes(this._TGSX_modpow(ra, N % d, n)));
       const rest = N % d;
       const r = this._TGSX_modpow(ra, rest, n);
+      if (ra === n - 1) return this.gen_TX3(3); // base congrue à -1 : la réponse serait le reste de la base, ou toujours 1
       return this.makeMcq('TX3', 3, 'Reste d\'une grande puissance',
         "Chercher une puissance congrue à 1 puis utiliser la division euclidienne de l'exposant",
         `Déterminer le reste de la division euclidienne de $${a}^{${N}}$ par $${n}$.`,
@@ -11125,7 +11464,7 @@ window.MathsLyceeGenerators = {
     if (tier === 1) {
       const g = this.randChoice([2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 14, 15, 17, 18, 21, 24]);
       let x; let y;
-      do { x = this.randInt(2, 25); y = this.randInt(2, 25); } while (x === y || this.gcd(x, y) !== 1);
+      do { x = this.randInt(2, 25); y = this.randInt(2, 25); } while (Math.abs(x - y) < 2 || this.gcd(x, y) !== 1);
       const a = g * x; const b = g * y;
       const steps = []; let p = Math.max(a, b); let q = Math.min(a, b);
       while (q) { steps.push(this._TGSX_eucl(p, q, Math.floor(p / q), p % q)); [p, q] = [q, p % q]; }
@@ -11180,7 +11519,7 @@ window.MathsLyceeGenerators = {
         e = ps.map(() => this.randInt(0, 3));
         e[3] = Math.min(e[3], 1); e[4] = Math.min(e[4], 1);
         N = ps.reduce((acc, p, i) => acc * p ** e[i], 1);
-      } while (N < 30 || N > 5000 || e.filter((x) => x > 0).length < 2);
+      } while (N < 30 || N > 5000 || e.filter((x) => x > 0).length < 2 || Math.max(...e) < 2);
       const dec = (ee) => ps.map((p, i) => (ee[i] === 0 ? null : (ee[i] === 1 ? `${p}` : `${p}^{${ee[i]}}`))).filter(Boolean).join(' \\times ');
       if (this.randInt(0, 1) === 0) {
         const wrong = (f) => { const ee = [...e]; f(ee); return `$${N} = ${dec(ee)}$`; };
@@ -11225,7 +11564,7 @@ window.MathsLyceeGenerators = {
       ), [b, -a], `Les solutions s'écrivent $x = ${x0} + pk$, $y = ${y0} + qk$ ($k \\in \\mathbb{Z}$) avec $p > 0$ : saisir (p ; q).`.replace(/\+ -/g, '- '));
     }
     const primes = [3, 5, 7, 11, 13, 17];
-    const [p, q] = this.pickDistinct(primes, 2);
+    let p; let q; do { [p, q] = this.pickDistinct(primes, 2); } while ([8, 12, 20, 24].includes((p - 1) * (q - 1)));
     const n = p * q; const phi = (p - 1) * (q - 1);
     const es = [3, 5, 7, 11, 13, 17, 19, 23].filter((e) => e < phi && this.gcd(e, phi) === 1);
     let e; let d;
@@ -11343,7 +11682,7 @@ window.MathsLyceeGenerators = {
         `On donne $A = ${M(A)}$ et $B = ${M(B)}$. Calculer $AB$.`,
         `$AB = ${pAB}$`, cands,
         "Le coefficient $(AB)_{i,j}$ est le produit de la ligne $i$ de $A$ par la colonne $j$ de $B$.",
-        "Attention : en général $AB \\neq BA$.",
+        "Le coefficient en haut à gauche utilise la première ligne de $A$ et la première colonne de $B$ : multiplie deux à deux, puis additionne.",
         `$(AB)_{1,1} = ${this._TGSX_sp([[A[0][0], B[0][0]], [A[0][1], B[1][0]]]) === '0' ? '0' : `${this._TGSX_sp([[A[0][0], B[0][0]], [A[0][1], B[1][0]]])} = ${AB[0][0]}`}$${this._TGSX_sp([[A[0][0], B[0][0]], [A[0][1], B[1][0]]]) === '0' ? ' (chacun des deux produits contient un facteur nul)' : ''}, et de même pour les autres coefficients : $AB = ${pAB}$.`
       ), [AB[0][0], AB[0][1], AB[1][0], AB[1][1]], MI);
     }
@@ -11352,11 +11691,12 @@ window.MathsLyceeGenerators = {
       if (r2 < 0.3) {
         // chemins de longueur 2 dans un graphe orienté (matrice d'adjacence)
         let G;
-        do { G = [0, 1, 2].map(() => [0, 1, 2].map(() => (Math.random() < 0.5 ? 1 : 0))); } while (G.flat().reduce((s, x) => s + x, 0) < 4);
-        const G2 = G.map((r) => [0, 1, 2].map((j) => r.reduce((s, x, k) => s + x * G[k][j], 0)));
-        let i; let j;
-        do { i = this.randInt(0, 2); j = this.randInt(0, 2); } while (G2[i][j] === 0 && Math.random() < 0.8);
-        const n = G2[i][j];
+        const but = this.randInt(0, 3), i = this.randInt(0, 2), j = this.randInt(0, 2);
+        let n;
+        do {
+          G = [0, 1, 2].map(() => [0, 1, 2].map(() => (Math.random() < 0.6 ? 1 : 0)));
+          n = [0, 1, 2].reduce((s, k) => s + G[i][k] * G[k][j], 0);
+        } while (n !== but || G.flat().reduce((s, x) => s + x, 0) < 4);
         const M3 = (X) => `\\begin{pmatrix} ${X.map((r) => r.join(' & ')).join(' \\\\ ')} \\end{pmatrix}`;
         const via = [0, 1, 2].filter((k) => G[i][k] && G[k][j]).map((k) => `$${i + 1} \\to ${k + 1} \\to ${j + 1}$`);
         return this.makeMcq('TX5', 2, 'Chemins de longueur 2 dans un graphe',
@@ -11402,10 +11742,11 @@ window.MathsLyceeGenerators = {
     // chaînes de Markov à deux états
     let a; let b;
     do { a = this.randInt(1, 9); b = this.randInt(1, 9); } while (a === b);
+    if (a + b === 10) return this.gen_TX5(tier);
     const P = [[this.dec((10 - a) / 10), this.dec(a / 10)], [this.dec(b / 10), this.dec((10 - b) / 10)]];
     const ctx = `Une chaîne de Markov à deux états $A$ et $B$ a pour matrice de transition $P = ${M(P)}$ (l'état $A$ correspond à la première ligne).`;
     if (tier === 3) {
-      const x = this.randInt(0, 10); // pi0 = (x/10 ; 1 - x/10), en centièmes
+      const x = this.randInt(1, 9); // pi0 = (x/10 ; 1 - x/10), en centièmes
       const p1 = (x * (10 - a) + (10 - x) * b); // en centièmes
       const D = (c) => this.dec(c / 100);
       const R = (u) => `$\\pi_1 = (${D(u)} ; ${D(100 - u)})$`;
@@ -11462,7 +11803,7 @@ window.MathsLyceeGenerators = {
     const C = (n, k) => this._TS3_C(n, k);
     const N = (v) => this._TS3_n(v);
     const pw = (n, k) => n ** k;
-    const sg = (i, t) => (i > 1 ? t : { as: 'as', rois: 'roi', 'cœurs': 'cœur', piques: 'pique', 'boules rouges': 'boule rouge' }[t]);
+    const sg = (i, t) => (i > 1 ? t : { as: 'as', rois: 'roi', figures: 'figure', 'cœurs': 'cœur', piques: 'pique', 'boules rouges': 'boule rouge' }[t]);
     if (tier === 1) {
       const fam = this.randInt(0, 3);
       if (fam === 0) {
@@ -11486,7 +11827,10 @@ window.MathsLyceeGenerators = {
         const ctx = this.randChoice([
           `De combien de façons peut-on ranger ${n} livres distincts côte à côte sur une étagère ?`,
           `${n} élèves passent un oral l'un après l'autre. Combien d'ordres de passage sont possibles ?`,
-          `${n} personnes s'assoient sur ${n} chaises alignées. Combien de placements sont possibles ?`
+          `${n} personnes s'assoient sur ${n} chaises alignées. Combien de placements sont possibles ?`,
+          `${n} coureurs franchissent la ligne d'arrivée l'un après l'autre, sans ex æquo. Combien d'ordres d'arrivée sont possibles ?`,
+          `${n} morceaux différents sont au programme d'un concert, chacun étant joué une seule fois. Combien d'ordres de passage sont possibles ?`,
+          `On accroche ${n} tableaux différents en ligne sur un mur. Combien de dispositions sont possibles ?`
         ]);
         return this._TS3_mcq(1, 'Permutations', 'Dénombrer les permutations : $n!$',
           `${ctx} On note $N$ ce nombre.`,
@@ -11527,7 +11871,7 @@ window.MathsLyceeGenerators = {
     if (tier === 2) {
       const fam = this.randInt(0, 3);
       if (fam === 0) {
-        const word = this.randChoice(['MATHS', 'CHIEN', 'PIANO', 'FLEUR', 'NOMBRE', 'POMME', 'LYCEE', 'BANANE', 'ANANAS', 'CALCUL', 'PAPILLON', 'ELEVE', 'RADAR', 'COLLEGE', 'ALGEBRE', 'TOMATE', 'CERISE', 'VECTEUR']);
+        const word = this.randChoice(['CUBE', 'AIRE', 'TETE', 'COCO', 'SENS', 'RARE', 'MATHS', 'CHIEN', 'PIANO', 'FLEUR', 'CARRE', 'POMME', 'LYCEE', 'ANANAS', 'ERREUR', 'RADAR', 'KAYAK', 'TENTE', 'CACAO', 'ELEVE', 'NONNE', 'NOMBRE', 'JARDIN', 'VOLUME', 'TOMATE', 'CERISE', 'SOLEIL', 'TENNIS', 'BANANE', 'CALCUL', 'CERCLE', 'SUCCES', 'FENETRE', 'ELEMENT', 'ASSASSIN', 'TARTARE', 'COCOTTE', 'COLLEGE', 'MEMOIRE', 'NAVETTE', 'ALGEBRE', 'VECTEUR', 'TABLEAU', 'DIVISION', 'THEOREME', 'PAPILLON', 'PARABOLE', 'FRACTION']);
         const cnt = {};
         for (const ch of word) cnt[ch] = (cnt[ch] || 0) + 1;
         const reps = Object.entries(cnt).filter(([, m]) => m > 1);
@@ -11579,7 +11923,7 @@ window.MathsLyceeGenerators = {
       const what = mode === 0 ? 'parties de $E$ (y compris l\'ensemble vide et $E$ lui-même)' : mode === 1 ? 'parties non vides de $E$' : `parties de $E$ à ${k} éléments`;
       return this._TS3_mcq(2, 'Parties d\'un ensemble', 'Dénombrer les parties d\'un ensemble fini',
         `Un ensemble $E$ possède ${n} éléments. Déterminer le nombre $N$ de ${what}.`,
-        val, [pw(2, n), pw(2, n) - 1, pw(n, 2), C(n, k), 2 * n, fa(n)],
+        val, [pw(2, n), pw(2, n) - 1, ...(mode === 2 ? [A(n, k), n * k] : [pw(2, n - 1)]), pw(n, 2), 2 * n, fa(n)],
         'Pour former une partie, chaque élément est soit pris, soit laissé.',
         mode === 2 ? 'Une partie à $k$ éléments est une combinaison.' : `Il y a $2^{${n}}$ parties au total.`,
         mode === 0 ? `Chaque élément est pris ou non : $N = 2^{${n}} = ${N(val)}$.` : mode === 1 ? `Il y a $2^{${n}} = ${N(val + 1)}$ parties, dont une seule est vide : $N = ${N(val)}$.` : `$N = \\binom{${n}}{${k}} = ${N(val)}$.`);
@@ -11613,7 +11957,7 @@ window.MathsLyceeGenerators = {
           sol);
       }
       if (fam === 1) {
-        const deck = this.randChoice([[32, 4, 'as'], [52, 4, 'rois'], [32, 8, 'cœurs'], [52, 13, 'piques']]);
+        const deck = this.randChoice([[32, 4, 'as'], [52, 4, 'rois'], [32, 8, 'cœurs'], [52, 13, 'piques'], [32, 12, 'figures'], [52, 12, 'figures']]);
         const [D, a, type] = deck;
         const k = this.randInt(3, 5);
         const i = this.randInt(1, Math.min(3, k - 1));
@@ -11626,25 +11970,36 @@ window.MathsLyceeGenerators = {
           `$N = \\binom{${a}}{${i}} \\times \\binom{${D - a}}{${k - i}} = ${N(C(a, i))} \\times ${N(C(D - a, k - i))} = ${N(val)}$.`);
       }
       if (fam === 2) {
-        const l = this.randInt(1, 3); const c = this.randInt(1, 4);
-        const distinct = Math.random() < 0.5;
-        const val = (distinct ? A(26, l) : pw(26, l)) * pw(10, c);
+        // lettres distinctes ou non, chiffres distincts ou non
+        const l = this.randInt(1, 3), c = this.randInt(1, 4), dl = l > 1 && Math.random() < 0.5, dc = c > 1 && Math.random() < 0.5;
+        const [u, u2] = dl ? [A(26, l), pw(26, l)] : [pw(26, l), A(26, l)], [w, w2] = dc ? [A(10, c), pw(10, c)] : [pw(10, c), A(10, c)], val = u * w;
+        const tex = (b, n, d) => (n < 2 ? String(b) : d ? Array.from({ length: n }, (_, i) => b - i).join(' \\times ') : `${b}^{${n}}`);
+        const regle = dl && dc ? 'Les lettres sont deux à deux distinctes, les chiffres aussi. ' : dl ? `Les lettres sont deux à deux distinctes${c > 1 ? ', les chiffres peuvent se répéter' : ''}. ` : dc ? `Les chiffres sont deux à deux distincts${l > 1 ? ', les lettres peuvent se répéter' : ''}. ` : l + c > 2 ? 'Les répétitions sont autorisées. ' : '';
+        const [sujet, quoi] = this.randChoice([['Un identifiant', 'd\'identifiants'], ['Un code d\'accès', 'de codes'], ['Un mot de passe', 'de mots de passe']]);
         return this._TS3_mcq(3, 'Codes mixtes', 'Appliquer le principe multiplicatif à des codes',
-          `Un identifiant est formé de ${l} lettre${l > 1 ? 's' : ''} (choisie${l > 1 ? 's' : ''} dans l'alphabet de 26 lettres) suivie${l > 1 ? 's' : ''} de ${c} chiffre${c > 1 ? 's' : ''} (de 0 à 9). ${distinct && l > 1 ? 'Les lettres sont deux à deux distinctes, les chiffres peuvent se répéter.' : 'Les répétitions sont autorisées.'} Déterminer le nombre $N$ d'identifiants possibles.`,
-          val, [pw(26, l) * pw(10, c), A(26, l) * pw(10, c), A(26, l) * A(10, c), pw(26, l) + pw(10, c), pw(36, l + c), C(26, l) * pw(10, c)],
+          `${sujet} est formé de ${l} lettre${l > 1 ? 's' : ''} (choisie${l > 1 ? 's' : ''} dans l'alphabet de 26 lettres) suivie${l > 1 ? 's' : ''} de ${c} chiffre${c > 1 ? 's' : ''} (de 0 à 9). ${regle}Déterminer le nombre $N$ ${quoi} possibles.`,
+          val, [u2 * w, u * w2, u2 * w2, u + w, u * (dc ? A(9, c) : pw(9, c)), C(26, l) * w, pw(36, l + c)],
           'Les choix des lettres et des chiffres sont successifs : on multiplie.',
-          distinct && l > 1 ? 'Pour les lettres distinctes : $26 \\times 25 \\times \\dots$' : 'Chaque position offre 26 (lettre) ou 10 (chiffre) possibilités.',
-          `$N = ${distinct && l > 1 ? Array.from({ length: l }, (_, i) => 26 - i).join(' \\times ') : (l > 1 ? `26^{${l}}` : '26')} \\times ${c > 1 ? `10^{${c}}` : '10'} = ${N(val)}$.`);
+          dl || dc ? `Quand ${dl && dc ? 'les lettres ou les chiffres' : dl ? 'les lettres' : 'les chiffres'} sont distincts, il reste une possibilité de moins à chaque choix.`.replace(/(les lettres) sont distincts/, '$1 sont distinctes') : 'Chaque position offre 26 (lettre) ou 10 (chiffre) possibilités.',
+          `$N = ${tex(26, l, dl)} \\times ${tex(10, c, dc)} = ${N(val)}$.`);
       }
-      const k = this.randInt(2, 6);
-      const ev = Math.random() < 0.5;
-      const val = ev ? 9 * A(9, k - 1) : 9 * pw(10, k - 1);
+      const ev = this.randInt(0, 6), k = this.randInt(ev > 3 ? 3 : 2, ev > 1 ? 5 : 6), c = this.randInt(1, 9), t = 9 * pw(10, k - 1), e = (b, n) => (n > 1 ? `${b}^{${n}}` : String(b));
+      // [condition, nombre, erreurs, indice, calcul]
+      const [cond, val, faux, h2, calc] = [
+        ['(sans autre contrainte)', t, [9 * A(9, k - 1), A(10, k), pw(10, k), pw(9, k)], 'Le premier chiffre : 9 choix ; chacun des autres : 10 choix.', `9 \\times ${e(10, k - 1)}`],
+        ['dont les chiffres sont deux à deux distincts', 9 * A(9, k - 1), [t, pw(10, k), A(9, k), pw(9, k), A(10, k)], 'Le premier chiffre : 9 choix ; ensuite il reste 9, puis 8, … chiffres disponibles.', `9 \\times ${Array.from({ length: k - 1 }, (_, i) => 9 - i).join(' \\times ')}`],
+        [`qui ne contiennent pas le chiffre ${c}`, 8 * pw(9, k - 1), [pw(9, k), t, t - pw(9, k - 1), pw(8, k)], `Deux chiffres sont interdits à la première place, et un seul ensuite.`, `8 \\times ${e(9, k - 1)}`],
+        [`qui contiennent au moins une fois le chiffre ${c}`, t - 8 * pw(9, k - 1), [8 * pw(9, k - 1), pw(10, k) - pw(9, k), k * pw(10, k - 1), t], `Compte plutôt les entiers à ${k} chiffres qui ne contiennent jamais le chiffre ${c}.`, `9 \\times ${e(10, k - 1)} - 8 \\times ${e(9, k - 1)} = ${N(t)} - ${N(8 * pw(9, k - 1))}`],
+        ['dont tous les chiffres sont pairs', 4 * pw(5, k - 1), [pw(5, k), t / 2, pw(4, k), 5 * pw(10, k - 1)], 'Parmi les chiffres pairs, 0, 2, 4, 6 et 8, lesquels peuvent être en première place ?', `4 \\times ${e(5, k - 1)}`],
+        ['qui sont pairs', t / 2, [4 * pw(5, k - 1), 5 * pw(10, k - 1), t, 5 * pw(9, k - 1)], 'La parité ne dépend que du dernier chiffre. Combien de choix à la première place, à la dernière, et entre les deux ?', `9 \\times ${e(10, k - 2)} \\times 5`],
+        ['qui sont des multiples de 5', t / 5, [t / 10, 2 * pw(10, k - 1), t, t / 2], 'Un multiple de 5 se termine par 0 ou par 5. Combien de choix à la première place, à la dernière, et entre les deux ?', `9 \\times ${e(10, k - 2)} \\times 2`]
+      ][ev];
       return this._TS3_mcq(3, 'Nombres entiers et chiffres', 'Dénombrer avec une contrainte sur la première position',
-        `On considère les entiers naturels qui s'écrivent avec exactement ${k} chiffres (le premier chiffre n'est donc pas 0). Déterminer le nombre $N$ de ces entiers ${ev ? 'dont les chiffres sont deux à deux distincts' : '(sans autre contrainte)'}.`,
-        val, [9 * A(9, k - 1), 9 * pw(10, k - 1), A(10, k), pw(10, k), 9 * pw(9, k - 1)],
+        `On considère les entiers naturels qui s'écrivent avec exactement ${k} chiffres (le premier chiffre n'est donc pas 0). Déterminer le nombre $N$ de ces entiers ${cond}.`,
+        val, faux,
         'Traite d\'abord le premier chiffre, qui ne peut pas être 0.',
-        ev ? 'Le premier chiffre : 9 choix ; ensuite il reste 9, puis 8, … chiffres disponibles.' : 'Le premier chiffre : 9 choix ; chacun des autres : 10 choix.',
-        ev ? `$N = 9 \\times ${Array.from({ length: k - 1 }, (_, i) => 9 - i).join(' \\times ')} = ${N(val)}$.` : `$N = 9 \\times ${k - 1 > 1 ? `10^{${k - 1}}` : '10'} = ${N(val)}$.`);
+        h2,
+        `$N = ${calc} = ${N(val)}$.`);
     }
     // tier 4
     const fam = this.randInt(0, 4);
@@ -11685,24 +12040,36 @@ window.MathsLyceeGenerators = {
         diag ? `$N = \\binom{${n}}{2} - ${n} = ${C(n, 2)} - ${n} = ${val}$.` : `$N = \\binom{${n}}{2} = \\frac{${n} \\times ${n - 1}}{2} = ${val}$.`);
     }
     if (fam === 3) {
-      const n = this.randChoice([6, 8, 10]);
-      const k = this.randInt(2, 4);
-      const fav = A(n, k); const tot = pw(n, k);
+      const obj = this.randInt(0, 2), n = this.randChoice([[4, 6, 6, 8, 10, 12], [5, 6, 8, 10, 12], [5, 7, 8, 9, 10]][obj]);
+      const k = this.randInt(2, n < 6 ? 3 : 4), contr = Math.random() < 0.5;
+      const dis = A(n, k); const tot = pw(n, k), fav = contr ? tot - dis : dis, P = Array.from({ length: k }, (_, i) => n - i).join(' \\times ');
       const Fr = (x, y) => `$${this.frac(x, y)}$`;
       return this.makeMcq('TS3', 4, 'Probabilité et listes', 'Comparer arrangements et $k$-uplets',
-        `On lance ${k} fois un dé équilibré à ${n} faces numérotées de 1 à ${n} et on note la liste des résultats. Quelle est la probabilité que les ${k} résultats soient deux à deux distincts ?`,
+        `${[`On lance ${k} fois un dé équilibré à ${n} faces numérotées de 1 à ${n}`, `On fait tourner ${k} fois une roue partagée en ${n} secteurs égaux, numérotés de 1 à ${n},`, `On tire ${k} fois une boule, en la remettant à chaque fois, dans une urne de ${n} boules numérotées de 1 à ${n}`][obj]} et on note la liste des résultats. Quelle est la probabilité ${!contr ? k === 2 ? 'que les deux résultats soient distincts' : `que les ${k} résultats soient deux à deux distincts` : k === 2 ? 'que les deux résultats soient identiques' : `qu'au moins deux des ${k} résultats soient identiques`} ?`,
         Fr(fav, tot),
-        [Fr(C(n, k), tot), Fr(fav, tot * 2), Fr(tot - fav, tot), Fr(1, fa(k)), Fr(n - k, n)],
+        [Fr(C(n, k), tot), Fr(tot - fav, tot), ...(contr && k > 2 ? [Fr(n, tot)] : []), Fr(fav, tot * 2), Fr(1, fa(k)), Fr(n - k, n)],
         `Il y a $${n}^{${k}}$ listes équiprobables.`,
-        `Les listes sans répétition sont des arrangements : $${Array.from({ length: k }, (_, i) => n - i).join(' \\times ')}$.`,
-        `$P = \\frac{${Array.from({ length: k }, (_, i) => n - i).join(' \\times ')}}{${n}^{${k}}} = \\frac{${fav}}{${tot}}${this.gcd(fav, tot) > 1 ? ` = ${this.frac(fav, tot)}` : ''}$.`);
+        contr ? `L'événement contraire est « les résultats sont deux à deux distincts ». Il correspond à $${P}$ listes.` : `Les listes sans répétition sont des arrangements : $${P}$.`,
+        contr ? `Le contraire est « les résultats sont deux à deux distincts », de probabilité $\\frac{${P}}{${n}^{${k}}}$.\n\nDonc $P = 1 - \\frac{${P}}{${n}^{${k}}} = \\frac{${tot} - ${dis}}{${tot}} = \\frac{${fav}}{${tot}}${this.gcd(fav, tot) > 1 ? ` = ${this.frac(fav, tot)}` : ''}$.`
+          : `$P = \\frac{${P}}{${n}^{${k}}} = \\frac{${fav}}{${tot}}${this.gcd(fav, tot) > 1 ? ` = ${this.frac(fav, tot)}` : ''}$.`);
     }
-    const n = this.randInt(4, 14);
+    const forme = this.randInt(0, 5), n = this.randInt(4, forme < 2 ? 14 : 10);
     const val = pw(2, n) - 1 - n;
+    if (forme === 1) {
+      return this._TS3_mcq(4, 'Parties d\'au moins deux éléments', 'Utiliser $\\sum \\binom{n}{k} = 2^n$',
+        `Un ensemble $E$ possède exactement $${N(val)}$ parties comportant au moins deux éléments. Déterminer le nombre $N$ d'éléments de $E$.`,
+        n, [n + 1, n - 1, n + 2, n - 2],
+        'Si $E$ a $n$ éléments, exprime en fonction de $n$ le nombre de parties qui ont au moins deux éléments.',
+        `Il y a $2^n - 1 - n$ parties d'au moins deux éléments. Cherche une puissance de $2$ un peu plus grande que $${N(val)}$.`,
+        `Un ensemble à $n$ éléments a $2^n$ parties, dont $1$ à 0 élément et $n$ à 1 élément. Il en reste $2^n - 1 - n$ : ce nombre augmente avec $n$.\n\nOr $2^{${n}} - 1 - ${n} = ${N(pw(2, n))} - ${n + 1} = ${N(val)}$, donc $N = ${n}$.`);
+    }
     return this._TS3_mcq(4, 'Parties d\'au moins deux éléments', 'Utiliser $\\sum \\binom{n}{k} = 2^n$',
-      `Un ensemble $E$ possède ${n} éléments. Déterminer le nombre $N$ de parties de $E$ comportant au moins deux éléments.`,
+      ['', '', `Un glacier propose ${n} parfums de sorbet. Une coupe « découverte » mélange au moins deux parfums, tous différents. Déterminer le nombre $N$ de coupes possibles, sans tenir compte de l'ordre des parfums.`,
+        `Un club compte ${n} bénévoles. Pour tenir le stand, il faut former une équipe d'au moins deux personnes. Déterminer le nombre $N$ d'équipes possibles.`,
+        `Une table de mixage possède ${n} pistes, que l'on active ou non. Déterminer le nombre $N$ de réglages où au moins deux pistes sont actives.`,
+        `Un atelier dispose de ${n} pigments. Une teinte est définie par les pigments mélangés, à parts égales, et il en faut au moins deux. Déterminer le nombre $N$ de mélanges possibles.`][forme] || `Un ensemble $E$ possède ${n} éléments. Déterminer le nombre $N$ de parties de $E$ comportant au moins deux éléments.`,
       val, [pw(2, n), pw(2, n) - 1, pw(2, n) - n, C(n, 2), pw(2, n) - 2],
-      'Compte toutes les parties, puis retire celles qui ont 0 ou 1 élément.',
+      `${forme ? 'Un choix, sans ordre, est une partie d\'un ensemble. ' : ''}Compte toutes les parties, puis retire celles qui ont 0 ou 1 élément.`,
       `Il y a $2^{${n}}$ parties, dont $\\binom{${n}}{0} = 1$ à 0 élément et $\\binom{${n}}{1} = ${n}$ à 1 élément.`,
       `$N = 2^{${n}} - 1 - ${n} = ${N(pw(2, n))} - ${n + 1} = ${N(val)}$.`);
   },
@@ -13707,17 +14074,35 @@ window.MathsLyceeGenerators = {
     if (tier === 2) {
       const F = this._1A2_func(['quad', 'quad', 'inv', 'cube', 'sqrt']);
       if (F.kind === 'sqrt' || F.s === undefined) {
-        const k = this.randInt(1, 6);
-        const x0 = k * k;
-        return this.makeMcq('1A2', 2, 'Nombre dérivé de la fonction racine carrée',
-          "Utiliser le nombre dérivé de la fonction racine carrée (résultat admis)",
-          `Soit $f(x) = \\sqrt{x}$. On admet que, pour tout réel $a > 0$, $f'(a) = \\frac{1}{2\\sqrt{a}}$. Calculer $f'(${x0})$.`,
-          `$f'(${x0}) = ${this.frac(1, 2 * k)}$`,
-          [`$f'(${x0}) = ${this.frac(1, k)}$`, `$f'(${x0}) = ${2 * k}$`, `$f'(${x0}) = ${this.frac(1, 2 * x0)}$`, `$f'(${x0}) = ${k}$`],
-          "Remplace $a$ par la valeur demandée dans $f'(a) = \\frac{1}{2\\sqrt{a}}$.",
-          `$\\sqrt{${x0}} = ${k}$.`,
-          `$f'(${x0}) = \\frac{1}{2\\sqrt{${x0}}} = \\frac{1}{2 \\times ${k}} = ${this.frac(1, 2 * k)}$.`
-        );
+        // un nombre dérivé, une pente de tangente, l'antécédent d'une pente donnée, ou l'ordonnée à l'origine d'une tangente ; carrés d'entiers ou de fractions
+        const forme = this.randChoice(['calcul', 'calcul', 'pente', 'pente', 'inverse', 'ordonnee']);
+        const frac = (forme === 'calcul' || forme === 'pente') && Math.random() < 0.4;
+        const [n, d] = frac ? this.randChoice([[4, 5], [1, 3], [2, 3], [3, 2], [1, 4], [5, 2], [3, 4], [2, 5], [4, 3], [1, 5], [1, 10]]) : [this.randInt(2, 12), 1];
+        const x0 = this.frac(n * n, d * d), rac = this.frac(n, d), v = this.frac(d, 2 * n), arg = frac ? `\\left(${x0}\\right)` : `(${x0})`;
+        const F = 'Soit $f(x) = \\sqrt{x}$. On admet que, pour tout réel $a > 0$, $f\'(a) = \\frac{1}{2\\sqrt{a}}$.';
+        const calc = `f'${arg} = \\frac{1}{2\\sqrt{${x0}}} = ${n === 1 && d === 1 ? '' : `\\frac{1}{2 \\times ${rac}} = `}${v}`;
+        const nom = { calcul: `f'${arg} = `, pente: 'm = ', ordonnee: 'p = ', inverse: '' }[forme];
+        const T = (p, q) => this.frac(p, q).replace(/\\frac\{(\d+)\}\{(\d+)\}/, '$1/$2');
+        const [st, bon, faux, h1, h2, sol, F2] = {
+          calcul: () => [`${F} Calculer $f'${arg}$.`, v, [this.frac(d, n), this.frac(2 * n, d), this.frac(d * d, 2 * n * n), rac, x0], 'Remplace $a$ par la valeur demandée dans $f\'(a) = \\frac{1}{2\\sqrt{a}}$.',
+            `Quel nombre positif a pour carré $${x0}$ ? Double-le, puis prends l'inverse.`, `$${calc}$.`],
+          pente: () => [`${F} Quel est le coefficient directeur $m$ de la tangente à la courbe de $f$ au point d'abscisse $${x0}$ ?`, v, [this.frac(d, n), this.frac(2 * n, d), this.frac(d * d, 2 * n * n), rac, x0],
+            'Quel lien y a-t-il entre le coefficient directeur d\'une tangente et le nombre dérivé ?', `Calcule $f'${arg}$ : quel nombre positif a pour carré $${x0}$ ?`, `Le coefficient directeur de la tangente au point d'abscisse $a$ est $f'(a)$. Ici, $${calc}$.`],
+          inverse: () => [`${F} Pour quel réel $a > 0$ a-t-on $f'(a) = ${v}$ ?`, x0, [rac, String(2 * n), String(4 * n * n), String(2 * n * n)],
+            `Deux fractions de numérateur $1$ sont égales quand leurs dénominateurs sont égaux.`, `Résous $2\\sqrt{a} = ${2 * n}$ : trouve d'abord $\\sqrt{a}$.`, `$\\frac{1}{2\\sqrt{a}} = ${v}$ équivaut à $2\\sqrt{a} = ${2 * n}$, donc à $\\sqrt{a} = ${n}$. Ainsi $a = ${n}^2 = ${n * n}$.`,
+            [[T(n, 1), 'C\'est la valeur de $\\sqrt{a}$. On demande $a$.'], [T(2 * n, 1), 'C\'est la valeur de $2\\sqrt{a}$. Il reste deux étapes pour trouver $a$.'], [T(4 * n * n, 1), 'As-tu élevé au carré avant de diviser par $2$ ? Isole d\'abord $\\sqrt{a}$.'], [T(2 * n * n, 1), 'Contrôle : calcule la racine carrée de ta réponse, puis son double. Retrouves-tu le dénominateur ?']]],
+          ordonnee: () => [`${F} Quelle est l'ordonnée à l'origine $p$ de la tangente à la courbe de $f$ au point d'abscisse $${x0}$ ?`, this.frac(n, 2), [v, rac, this.frac(3 * n, 2), this.frac(-n, 2)],
+            'La tangente a pour équation $y = f\'(a)(x - a) + f(a)$. Quelle valeur de $x$ donne l\'ordonnée à l\'origine ?', `Calcule $f(${x0})$ et $f'(${x0})$, puis remplace $x$ par $0$.`,
+            `$f(${x0}) = ${n}$ et $f'(${x0}) = ${v}$. La tangente a pour équation $y = ${v}(x - ${x0}) + ${n}$. Pour $x = 0$ : $y = ${v} \\times (-${x0}) + ${n} = ${this.frac(-n, 2)} + ${n} = ${this.frac(n, 2)}$.`,
+            [[T(1, 2 * n), 'C\'est le coefficient directeur de la tangente. L\'ordonnée à l\'origine est l\'ordonnée de son point d\'abscisse $0$.'], [T(n, 1), 'C\'est l\'ordonnée du point de contact. La tangente coupe l\'axe des ordonnées ailleurs.'], [T(3 * n, 2), 'Vérifie le signe : dans $x - a$, on remplace $x$ par $0$.'], [T(-n, 2), 'As-tu oublié d\'ajouter $f(a)$ dans l\'équation de la tangente ?']]]
+        }[forme]();
+        const q = this.makeMcq('1A2', 2, 'Nombre dérivé de la fonction racine carrée',
+          "Utiliser le nombre dérivé de la fonction racine carrée (résultat admis)", st,
+          `$${nom}${bon}$`, faux.map((w) => `$${nom}${w}$`), h1, h2, sol);
+        const dits = F2 || [[T(d, n), 'Il manque le facteur $2$ : le dénominateur est $2\\sqrt{a}$.'], [T(2 * n, d), 'Tu as calculé $2\\sqrt{a}$. Dans la formule, ce nombre est au dénominateur.'], [T(d * d, 2 * n * n), 'As-tu oublié la racine carrée ? Le dénominateur est $2\\sqrt{a}$, et non $2a$.'], [T(n, d), 'C\'est $\\sqrt{a}$, donc $f(a)$. On demande le nombre dérivé, donné par la formule de l\'énoncé.'], [T(n * n, d * d), 'C\'est la valeur de $a$. Il faut la remplacer dans la formule de l\'énoncé.']];
+        const juste = forme === 'inverse' ? T(n * n, 1) : forme === 'ordonnee' ? T(n, 2) : T(d, 2 * n);
+        q.fautes = dits.filter(([a], i, l) => a !== juste && l.findIndex((f) => f[0] === a) === i).map(([a, m]) => ({ a: [a, ...faux.filter((w) => w.replace(/^(-?)\\frac\{(\d+)\}\{(\d+)\}$/, '$1$2/$3') === a).map((w) => `$${nom}${w}$`)], m }));
+        return q;
       }
       let x0 = this.randInt(-3, 3);
       if (F.kind === 'inv' && x0 === 0) x0 = this.randChoice([1, 2, -1, -2, 3]);
@@ -14353,6 +14738,38 @@ window.MathsLyceeGenerators = {
         );
       }
       if (fam === 1) {
+        if (Math.random() < 0.75) {
+          const SV = ['Strictement croissante', 'Strictement décroissante', 'Constante', 'Ni croissante ni décroissante'];
+          const cas = this.randChoice([0, 0, 0, 1, 1, 1, 2, 2, 3, 3, 3, 3]);
+          let u0 = this.randInt(-5, 6); let rec; let pourquoi; let aide = 'Calcule $u_{n+1} - u_n$ : le terme $u_n$ s\'élimine. Étudie ensuite le signe de l\'expression obtenue.';
+          const signe = cas === 1 ? '-' : '+';
+          if (cas < 2) {
+            const c = this.randInt(1, 9); const m = this.randInt(1, 6);
+            if (Math.random() < 0.5) { rec = `u_n ${signe} ${this.coefStr(m, 'n')} ${signe} ${c}`; pourquoi = `$u_{n+1} - u_n = ${cas ? '-' : ''}${this.coefStr(m, 'n')} ${signe} ${c}$. Comme $n \\geqslant 0$, cette différence est strictement ${cas ? 'négative' : 'positive'}`; }
+            else { rec = `u_n ${signe} (n - ${m})^2 ${signe} ${c}`; pourquoi = `$u_{n+1} - u_n = ${cas ? '-' : ''}(n - ${m})^2 ${signe} ${c}$. Or $(n - ${m})^2 \\geqslant 0$, donc cette différence est ${cas ? `inférieure ou égale à $-${c}$ : elle est strictement négative` : `supérieure ou égale à $${c}$ : elle est strictement positive`}`; }
+            pourquoi = `Pour tout $n \\in \\mathbb{N}$, ${pourquoi}. La suite est donc ${SV[cas].toLowerCase()}.`;
+          } else if (cas === 2) {
+            const m = this.randInt(2, 6); u0 = this.randNonZero(-5, 6);
+            rec = `${m}u_n ${u0 > 0 ? '-' : '+'} ${Math.abs((m - 1) * u0)}`; aide = 'Calcule $u_1$, puis $u_2$. Que devient le calcul pour les termes suivants ?';
+            pourquoi = `$u_1 = ${m} \\times ${u0 < 0 ? `(${u0})` : u0} ${u0 > 0 ? '-' : '+'} ${Math.abs((m - 1) * u0)} = ${u0}$ : on retrouve $u_0$. Si un terme est égal à $${u0}$, le même calcul montre que le suivant l'est aussi. Tous les termes sont donc égaux à $${u0}$ : la suite est constante.`;
+          } else if (Math.random() < 0.65) {
+            const m = this.randInt(1, 5); const c = m * this.randInt(1, 5) + this.randInt(0, m - 1); const haut = Math.random() < 0.5; const s = Math.floor(c / m) + 1;
+            rec = haut ? `u_n + ${this.coefStr(m, 'n')} - ${c}` : `u_n - ${this.coefStr(m, 'n')} + ${c}`;
+            const D = (n) => (haut ? m * n - c : c - m * n);
+            pourquoi = `$u_{n+1} - u_n = ${haut ? `${this.coefStr(m, 'n')} - ${c}` : `-${this.coefStr(m, 'n')} + ${c}`}$. Cette différence change de signe : elle vaut $${D(0)}$ pour $n = 0$ et $${D(s)}$ pour $n = ${s}$.\n\nDonc ${haut ? `$u_1 < u_0$ et $u_{${s + 1}} > u_{${s}}$` : `$u_1 > u_0$ et $u_{${s + 1}} < u_{${s}}$`} : la suite n'est ni croissante ni décroissante.`;
+          } else {
+            let c; do { u0 = this.randInt(-5, 6); c = this.randInt(1, 9); } while (!u0 || u0 === c || 2 * u0 === c);
+            rec = `${c} - u_n`; const v = c - u0; aide = 'Calcule $u_1$, $u_2$ et $u_3$, puis compare-les.';
+            pourquoi = `$u_1 = ${c} - ${u0 < 0 ? `(${u0})` : u0} = ${v}$ et $u_2 = ${c} - ${v < 0 ? `(${v})` : v} = ${u0}$. Donc $u_1 ${v > u0 ? '>' : '<'} u_0$ et $u_2 ${v > u0 ? '<' : '>'} u_1$ : la suite n'est ni croissante ni décroissante.`;
+          }
+          return this._Tx(this.makeMcq('1A5', 3, 'Sens de variation d\'une suite récurrente',
+            "Étudier le signe de $u_{n+1} - u_n$",
+            `Soit $(u_n)$ définie par $u_0 = ${u0}$ et $u_{n+1} = ${rec}$ pour tout $n \\in \\mathbb{N}$. Quel est le sens de variation de $(u_n)$ ?`,
+            SV[cas], SV.filter((x) => x !== SV[cas]),
+            'Compare deux termes consécutifs, pour tout entier naturel $n$ et pas seulement pour les premiers.',
+            aide, pourquoi
+          ), SV[cas].toLowerCase(), 'Saisir « strictement croissante », « strictement décroissante », « constante » ou « ni croissante ni décroissante ».', [['croissante'], ['décroissante'], ['la suite est constante'], ['non monotone', 'ni croissante, ni décroissante']][cas]);
+        }
         const sgn = this.randChoice([1, -1]);
         const k = this.randInt(1, 5);
         const c = this.randInt(1, 6);
@@ -14368,7 +14785,43 @@ window.MathsLyceeGenerators = {
           "Calcule $u_{n+1} - u_n$ et étudie son signe.",
           `$u_{n+1} - u_n = ${sgn > 0 ? add : '-' + add}$.`,
           `Pour tout $n \\in \\mathbb{N}$, $u_{n+1} - u_n = ${sgn > 0 ? add : '-' + add}$, qui est strictement ${sgn > 0 ? 'positif' : 'négatif'}. La suite est donc ${ans.toLowerCase()}, quelle que soit la valeur de $u_0$.`
-        ), ans.toLowerCase(), 'Saisir le sens de variation en toutes lettres, par exemple « strictement décroissante ».', [sgn > 0 ? 'croissante' : 'décroissante']);
+        ), ans.toLowerCase(), 'Saisir « strictement croissante », « strictement décroissante », « constante » ou « ni croissante ni décroissante ».', [sgn > 0 ? 'croissante' : 'décroissante']);
+      }
+      if (Math.random() < 0.8) {
+        const SV = ['Strictement croissante', 'Strictement décroissante', 'Constante', 'Ni croissante ni décroissante'];
+        const cas = this.randChoice([0, 0, 0, 1, 1, 1, 2, 2, 3, 3, 3]); const c = this.randInt(2, 9);
+        let ex; let quo; let pourquoi;
+        const [a, k] = this.randChoice([[2, 2], [2, 3], [2, 4], [2, 5], [3, 1], [3, 2], [3, 4], [4, 1], [4, 3], [5, 1], [5, 2]]);
+        const [x, y] = this.randChoice([[2, 3], [3, 4], [2, 5], [3, 5], [4, 7], [5, 6]]);
+        const deux = Math.random() < 0.65;
+        const pos = `$${a}(n + ${k}) - (n + ${k + 1}) = ${this.coefStr(a - 1, 'n')} + ${a * k - k - 1}$, qui est strictement positif`;
+        if (cas === 0) {
+          if (!deux) { ex = `\\frac{${c} \\times ${y}^n}{${x}^n}`; quo = `\\frac{${y}}{${x}}`; pourquoi = `$${y} > ${x}$`; }
+          else if (Math.random() < 0.5) { ex = `\\frac{${a}^n}{n + ${k}}`; quo = `\\frac{${a}(n + ${k})}{n + ${k + 1}}`; pourquoi = `le numérateur moins le dénominateur vaut ${pos}`; }
+          else { ex = `(n + ${k}) \\times ${a}^n`; quo = `\\frac{${a}(n + ${k + 1})}{n + ${k}}`; pourquoi = `$n + ${k + 1} > n + ${k}$ et $${a} > 1$`; }
+        } else if (cas === 1) {
+          if (deux) { ex = `\\frac{n + ${k}}{${a}^n}`; quo = `\\frac{n + ${k + 1}}{${a}(n + ${k})}`; pourquoi = `le dénominateur moins le numérateur vaut ${pos}`; } else { ex = `\\frac{${c} \\times ${x}^n}{${y}^n}`; quo = `\\frac{${x}}{${y}}`; pourquoi = `$${x} < ${y}$`; }
+        } else if (cas === 2) {
+          if (Math.random() < 0.5) { const b = this.randInt(2, 5); ex = `\\frac{${c} \\times ${b}^{2n}}{${b * b}^n}`; quo = `\\frac{${b}^2}{${b * b}}`; }
+          else { const [u, v] = this.randChoice([[2, 0.5], [4, 0.25], [5, 0.2], [1.25, 0.8], [2.5, 0.4]]); ex = `${c} \\times ${this.dec(u)}^n \\times ${this.dec(v)}^n`; quo = `${this.dec(u)} \\times ${this.dec(v)}`; }
+        }
+        if (cas < 3) {
+          pourquoi = `Pour tout $n \\in \\mathbb{N}$, $u_n > 0$ et $\\frac{u_{n+1}}{u_n} = ${quo}${cas === 2 ? ' = 1' : ''}$.\n\n${cas === 2 ? `Donc $u_{n+1} = u_n$ pour tout $n$ : la suite est constante. Tous ses termes sont égaux à $u_0 = ${c}$.` : `Ce quotient est strictement ${cas ? 'inférieur' : 'supérieur'} à $1$, car ${pourquoi}. Donc $u_{n+1} ${cas ? '<' : '>'} u_n$ : la suite est ${SV[cas].toLowerCase()}.`}`;
+        } else {
+          const [q, h] = this.randChoice([[0.9, 1], [0.9, 2], [0.9, 3], [0.9, 4], [0.9, 5], [0.9, 6], [0.8, 1], [0.8, 2], [0.75, 1], [0.95, 3], [0.95, 5], [0.95, 8]]), M = 60, U = (n) => (n + h) * q ** n;
+          let n = 0; while (n < M && U(n + 1) >= U(n) * (1 - 1e-12)) n++;
+          const r = (m) => `\\frac{u_{${m + 1}}}{u_{${m}}} = \\frac{${this.dec(q)} \\times ${m + h + 1}}{${m + h}}`;
+          ex = `(n + ${h}) \\times ${this.dec(q)}^n`;
+          pourquoi = `Pour tout $n \\in \\mathbb{N}$, $u_n > 0$ et $\\frac{u_{n+1}}{u_n} = \\frac{${this.dec(q)}(n + ${h + 1})}{n + ${h}}$. Ce quotient n'est pas toujours du même côté de $1$.\n\n• Pour $n = 0$ : $${r(0)} = \\frac{${this.dec(Math.round(q * (h + 1) * 1e6) / 1e6)}}{${h}} > 1$, donc $u_1 > u_0$.\n\n• Pour $n = ${n}$ : $${r(n)} = \\frac{${this.dec(Math.round(q * (n + h + 1) * 1e6) / 1e6)}}{${n + h}} < 1$, donc $u_{${n + 1}} < u_{${n}}$.\n\nLa suite n'est ni croissante ni décroissante.`;
+        }
+        return this._Tx(this.makeMcq('1A5', 3, 'Sens de variation par le quotient',
+          "Comparer $\\frac{u_{n+1}}{u_n}$ à 1 pour une suite à termes strictement positifs",
+          `Soit $u_n = ${ex}$ pour tout $n \\in \\mathbb{N}$. Quel est le sens de variation de $(u_n)$ ?`,
+          SV[cas], SV.filter((z) => z !== SV[cas]),
+          'Les termes sont strictement positifs : écris $\\frac{u_{n+1}}{u_n}$, simplifie, puis compare à $1$.',
+          'Pour simplifier, utilise $a^{n+1} = a^n \\times a$. Le quotient obtenu dépend-il de $n$ ? Si oui, essaie aussi de grandes valeurs de $n$.',
+          pourquoi
+        ), SV[cas].toLowerCase(), 'Saisir « strictement croissante », « strictement décroissante », « constante » ou « ni croissante ni décroissante ».', [['croissante'], ['décroissante'], ['la suite est constante'], ['non monotone', 'ni croissante, ni décroissante']][cas]);
       }
       const c = this.randInt(1, 9);
       const q = this.randChoice([2, 3, 5, 0.5, 0.8, 0.9, 1.5, 0.25]);
@@ -14381,7 +14834,7 @@ window.MathsLyceeGenerators = {
         "Les termes sont strictement positifs : compare $\\frac{u_{n+1}}{u_n}$ à 1.",
         `$\\frac{u_{n+1}}{u_n} = ${this.dec(q)}$.`,
         `Pour tout $n$, $u_n > 0$ et $\\frac{u_{n+1}}{u_n} = ${this.dec(q)} ${q > 1 ? '>' : '<'} 1$, donc $u_{n+1} ${q > 1 ? '>' : '<'} u_n$ : la suite est ${ans.toLowerCase()}.`
-      ), ans.toLowerCase(), 'Saisir le sens de variation en toutes lettres, par exemple « strictement décroissante ».', [q > 1 ? 'croissante' : 'décroissante']);
+      ), ans.toLowerCase(), 'Saisir « strictement croissante », « strictement décroissante », « constante » ou « ni croissante ni décroissante ».', [q > 1 ? 'croissante' : 'décroissante']);
     }
     // tier 4 (« suite majorée / minorée » : hors programme 2026, retirée)
     const fam = this.randInt(0, 1);
@@ -16129,20 +16582,26 @@ window.MathsLyceeGenerators = {
   },
 
   _xTA1quo(tier) {
-    const k = this.randChoice([2, 3]); const c = this.randInt(1, 6);
-    const coefs = k === 2 ? [this.frac(c, 2), this.frac(c, 2)] : [this.frac(c, 6), this.frac(c, 2), this.frac(c, 3)];
-    const ans = k === 2 ? `(${this._Tq(c, 2)};${this._Tq(c, 2)})` : `(${this._Tq(c, 6)};${this._Tq(c, 2)};${this._Tq(c, 3)})`;
-    const form = k === 2 ? 'an^2 + bn' : 'an^3 + bn^2 + cn';
-    const pol = k === 2 ? this.poly([[coefs[0], 'n^2'], [coefs[1], 'n']]) : this.poly([[coefs[0], 'n^3'], [coefs[1], 'n^2'], [coefs[2], 'n']]);
-    const prodF = k === 2 ? '\\frac{n(n+1)}{2}' : '\\frac{n(n+1)(n+2)}{6}';
+    const z = Math.random() < 0.4; // suite définie à partir du rang 0
+    const k = z ? 2 : this.randChoice([2, 3]); const c = this.randInt(2, 12);
+    const co = z ? [[c, 2], [3 * c, 2], [c, 1]] : k === 2 ? [[c, 2], [c, 2]] : [[c, 6], [c, 2], [c, 3]];
+    const ans = `(${co.map(([n, d]) => this._Tq(n, d)).join(';')})`;
+    const form = z ? 'an^2 + bn + c' : k === 2 ? 'an^2 + bn' : 'an^3 + bn^2 + cn';
+    const mono = z ? ['n^2', 'n', ''] : k === 2 ? ['n^2', 'n'] : ['n^3', 'n^2', 'n'];
+    const pol = this.poly(co.map(([n, d], i) => [this.frac(n, d), mono[i]]));
+    const rap = z ? '\\frac{n + 3}{n + 1}' : `\\frac{n + ${k}}{n}`;
+    const prodF = z ? '\\frac{(n+1)(n+2)}{2}' : k === 2 ? '\\frac{n(n+1)}{2}' : '\\frac{n(n+1)(n+2)}{6}';
+    const suiv = z ? '\\frac{(n+2)(n+3)}{2}' : k === 2 ? '\\frac{(n+1)(n+2)}{2}' : '\\frac{(n+1)(n+2)(n+3)}{6}';
+    const chaine = z ? '\\frac{3 \\times 4 \\times \\cdots \\times (n+2)}{1 \\times 2 \\times \\cdots \\times n}' : k === 2 ? '\\frac{3 \\times 4 \\times \\cdots \\times (n+1)}{1 \\times 2 \\times \\cdots \\times (n-1)}' : '\\frac{4 \\times 5 \\times \\cdots \\times (n+2)}{1 \\times 2 \\times \\cdots \\times (n-1)}';
+    const n0 = z ? 0 : 1; const cf = `${c} \\times `;
     return this.makeExact('TA1', tier, 'Formule explicite d\'une suite définie par un quotient',
       'Conjecturer puis démontrer par récurrence une formule explicite',
-      `Soit $(u_n)$ la suite définie par $u_1 = ${c}$ et, pour tout entier $n \\ge 1$, $u_{n+1} = \\frac{n + ${k}}{n}\\,u_n$. On peut démontrer par récurrence que $u_n = ${form}$ pour tout $n \\ge 1$. Déterminer ${k === 2 ? '$a$ et $b$' : '$a$, $b$ et $c$'}.`,
+      `Soit $(u_n)$ la suite définie par $u_${n0} = ${c}$ et, pour tout entier $n \\ge ${n0}$, $u_{n+1} = ${rap}\\,u_n$. On peut démontrer par récurrence que $u_n = ${form}$ pour tout $n \\ge ${n0}$. Déterminer ${co.length === 2 ? '$a$ et $b$' : '$a$, $b$ et $c$'}.`,
       ans,
       'Calcule les premiers termes en les laissant sous forme de produits pour deviner la formule, puis vérifie qu\'elle passe du rang $n$ au rang $n + 1$.',
-      `$u_2 = ${1 + k} \\times ${c} = ${(1 + k) * c}$.`,
-      `Les quotients se simplifient en chaîne : $u_n = ${c} \\times ${k === 2 ? '\\frac{3 \\times 4 \\times \\cdots \\times (n+1)}{1 \\times 2 \\times \\cdots \\times (n-1)}' : '\\frac{4 \\times 5 \\times \\cdots \\times (n+2)}{1 \\times 2 \\times \\cdots \\times (n-1)}'} = ${c} \\times ${prodF}$. Hérédité : $\\frac{n + ${k}}{n} \\times ${c} \\times ${prodF} = ${c} \\times ${k === 2 ? '\\frac{(n+1)(n+2)}{2}' : '\\frac{(n+1)(n+2)(n+3)}{6}'}$, et l'initialisation $u_1 = ${c}$ est vraie. En développant, $u_n = ${pol}$.`,
-      { instruction: k === 2 ? 'Saisir la réponse sous la forme (a;b), par exemple (3/2;3/2).' : 'Saisir la réponse sous la forme (a;b;c), par exemple (1/6;1/2;1/3).' });
+      z ? `$u_1 = 3 \\times ${c} = ${3 * c}$ et $u_2 = 2 \\times ${3 * c} = ${6 * c}$.` : `$u_2 = ${1 + k} \\times ${c} = ${(1 + k) * c}$.`,
+      `Les quotients se simplifient en chaîne : $u_n = ${cf}${chaine} = ${cf}${prodF}$. Hérédité : $${rap} \\times ${cf}${prodF} = ${cf}${suiv}$, et l'initialisation $u_${n0} = ${c}$ est vraie. En développant, $u_n = ${pol}$.`,
+      { instruction: co.length === 2 ? 'Saisir la réponse sous la forme (a;b), par exemple (5/7;-4).' : 'Saisir la réponse sous la forme (a;b;c), par exemple (5/7;-4;2/9).' });
   },
 
   // ---- TA2 ----
@@ -16598,7 +17057,7 @@ window.MathsLyceeGenerators = {
   },
 
   _xTX1poly(tier) {
-    const p = this.randInt(-4, 4); const q = this.randInt(1, 5);
+    const p = this.randChoice([-4, -3, -2, -1, 1, 2, 3, 4]); const q = this.randInt(1, 5);
     const z0 = this._TGSX_cplx(p, q); const z0b = this._TGSX_cplx(p, -q);
     return this.makeExact('TX1', tier, 'Polynôme à coefficients réels de racine complexe donnée',
       'Utiliser les racines conjuguées d\'un trinôme à coefficients réels',
@@ -16629,6 +17088,7 @@ window.MathsLyceeGenerators = {
     const a = this.randInt(1, 9); const b = this.randInt(1, 9);
     const T = [[10 - a, a], [b, 10 - b]];
     const S = ['A', 'B'];
+    if (a + b === 10) return this._xTX5traj(tier);
     const path = [this.randInt(0, 1)];
     for (let i = 0; i < 3; i++) path.push(this.randInt(0, 1));
     const ps = [0, 1, 2].map((i) => T[path[i]][path[i + 1]]);

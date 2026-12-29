@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/atelier.js, js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFiguresTale.js, js/erreursLycee.js, js/schemas.js, js/methodes.js, js/complementairesGenerators.js, js/complementsLycee.js, js/familles/TA1.js, js/familles/TA2.js, js/familles/TA3.js, js/familles/TA4.js, js/familles/TA5.js, js/familles/TA6.js, js/familles/TA7.js, js/familles/TA8.js, js/familles/TA9.js, js/familles/TG1.js, js/familles/TG2.js, js/familles/TS1.js, js/familles/TS2.js, js/familles/TS3.js, js/familles/TS4.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/atelier.js, js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFiguresTale.js, js/erreursLycee.js, js/schemas.js, js/methodes.js, js/complementairesGenerators.js, js/complementsLycee.js, js/familles/TA1.js, js/familles/TA2.js, js/familles/TA3.js, js/familles/TA4.js, js/familles/TA5.js, js/familles/TA6.js, js/familles/TA7.js, js/familles/TA8.js, js/familles/TA9.js, js/familles/TG1.js, js/familles/TG2.js, js/familles/TS1.js, js/familles/TS2.js, js/familles/TS3.js, js/familles/TS4.js, js/familles/TX1.js, js/familles/TX2.js, js/familles/TX3.js, js/familles/TX4.js, js/familles/TX5.js, js/familles/TC1.js, js/familles/TC2.js : ne pas modifier.
 window.MathsLyceeGenerators = Object.assign(window.MathsLyceeGenerators || {}, {
 gen_TA1(tier) {
 const xq = this._lyX('TA1', tier, 2); if (xq) return xq;
@@ -69,12 +69,38 @@ ds.map((d) => `$u_n = ${d}$`),
 `Initialisation : $${cf(A, b, '0', L)} = ${u0} = u_0$. Hérédité : si $u_k = ${cf(A, b, 'k', L)}$, alors $${hk}$. Par récurrence, $u_n = ${ans}$ pour tout $n$.`
 ), [A, b, L], 'La formule s\'écrit $u_n = \\alpha \\times \\beta^{n} + \\gamma$ : saisir (α ; β ; γ).');
 }
-const a = this.randInt(2, 9);
+const forme = Math.random();
+if (forme < 0.35) {
+const t = this.randChoice([2, 4, 5, 10, 15, 20, 25, 30, 40, 50, 60, 80]);
+const td = this.dec(t / 100); const Bd = this.dec(1 + t / 100); const p = this.dec(t * (100 + t) / 10000);
+const res = this.poly([[p, 'k'], [Bd, '']]);
+return this._Tx(this.makeMcq(T, 2, "Hérédité de l'inégalité de Bernoulli",
+"Rédiger l'étape d'hérédité d'une inégalité",
+`On démontre par récurrence que, pour tout $n \\in \\mathbb{N}$, $${Bd}^{n} \\ge 1 + ${td}n$. Pour l'hérédité, on suppose $${Bd}^{k} \\ge 1 + ${td}k$ pour un entier $k$ fixé, puis on multiplie les deux membres par $${Bd} > 0$. Quelle minoration de $${Bd}^{k+1}$ obtient-on en développant le membre de droite ?`,
+`$${Bd}^{k+1} \\ge ${res}$`,
+[this.poly([[td, 'k'], [Bd, '']]), this.poly([[p, 'k'], [1, '']]), this.poly([[Bd, 'k'], [td, '']]), this.poly([[p, 'k'], [td, '']])].map((d) => `$${Bd}^{k+1} \\ge ${d}$`),
+'Multiplier une inégalité par un réel strictement positif conserve son sens.',
+`Développe $${Bd}(1 + ${td}k)$.`,
+`$${Bd}^{k+1} = ${Bd} \\times ${Bd}^{k} \\ge ${Bd}(1 + ${td}k) = ${res}$. Comme $${p}k \\ge ${td}k$ et $${Bd} = 1 + ${td}$, ce minorant est supérieur ou égal à $1 + ${td}(k+1)$ : la propriété est vraie au rang $k+1$.`
+), [this.decText(t * (100 + t) / 10000), this.decText(1 + t / 100)], 'Le minorant obtenu s\'écrit $\\alpha k + \\beta$ : saisir (α ; β).');
+}
+const a = this.randInt(2, 12);
 const B = a + 1;
+if (forme < 0.65 && a > 2) {
+return this._Tx(this.makeMcq(T, 2, "Hérédité de l'inégalité de Bernoulli",
+"Rédiger l'étape d'hérédité d'une inégalité",
+`On démontre par récurrence que, pour tout $n \\in \\mathbb{N}$, $${B}^{n} \\ge 1 + ${a}n$. Dans l'hérédité, on a déjà obtenu $${B}^{k+1} \\ge ${B}(1 + ${a}k)$. Pour conclure, on compare ce minorant à celui que l'on veut. Que vaut la différence $${B}(1 + ${a}k) - (1 + ${a}(k+1))$ ?`,
+`$${a * a}k$`,
+[`$${a * B}k$`, `$${a * a}k + ${a}$`, `$${a * a}k + ${2 * a}$`, `$${a * B}k + ${B}$`],
+'Développe les deux expressions séparément avant de les soustraire.',
+`$${B}(1 + ${a}k) = ${a * B}k + ${B}$. Développe de même $1 + ${a}(k+1)$.`,
+`$${B}(1 + ${a}k) = ${a * B}k + ${B}$ et $1 + ${a}(k+1) = ${a}k + ${B}$. La différence vaut $${a * B}k - ${a}k = ${a * a}k$. Elle est positive ou nulle, donc $${B}^{k+1} \\ge 1 + ${a}(k+1)$ : la propriété est vraie au rang $k+1$.`
+), a * a, 'Cette différence s\'écrit $\\alpha k$ : saisir α.');
+}
 const ans = this.poly([[a * B, 'k'], [B, '']]);
 return this._Tx(this.makeMcq(T, 2, "Hérédité de l'inégalité de Bernoulli",
 "Rédiger l'étape d'hérédité d'une inégalité",
-`On démontre par récurrence que, pour tout $n \\in \\mathbb{N}$, $${B}^{n} \\ge 1 + ${a}n$. Pour l'hérédité, on suppose $${B}^{k} \\ge 1 + ${a}k$ pour un entier $k$ fixé, puis on multiplie les deux membres par $${B} > 0$. Quelle minoration de $${B}^{k+1}$ obtient-on ?`,
+`On démontre par récurrence que, pour tout $n \\in \\mathbb{N}$, $${B}^{n} \\ge 1 + ${a}n$. Pour l'hérédité, on suppose $${B}^{k} \\ge 1 + ${a}k$ pour un entier $k$ fixé, puis on multiplie les deux membres par $${B} > 0$. Quelle minoration de $${B}^{k+1}$ obtient-on en développant le membre de droite ?`,
 `$${B}^{k+1} \\ge ${ans}$`,
 [this.poly([[a, 'k'], [B, '']]), this.poly([[a * B, 'k'], [1, '']]), this.poly([[B, 'k'], [a, '']]), this.poly([[a * B, 'k'], [a, '']])].map((d) => `$${B}^{k+1} \\ge ${d}$`),
 'Multiplier une inégalité par un réel strictement positif conserve son sens.',
@@ -209,20 +235,26 @@ this._Tq(Ln, Ld),
 { instruction: this._XQ });
 },
 _xTA1quo(tier) {
-const k = this.randChoice([2, 3]); const c = this.randInt(1, 6);
-const coefs = k === 2 ? [this.frac(c, 2), this.frac(c, 2)] : [this.frac(c, 6), this.frac(c, 2), this.frac(c, 3)];
-const ans = k === 2 ? `(${this._Tq(c, 2)};${this._Tq(c, 2)})` : `(${this._Tq(c, 6)};${this._Tq(c, 2)};${this._Tq(c, 3)})`;
-const form = k === 2 ? 'an^2 + bn' : 'an^3 + bn^2 + cn';
-const pol = k === 2 ? this.poly([[coefs[0], 'n^2'], [coefs[1], 'n']]) : this.poly([[coefs[0], 'n^3'], [coefs[1], 'n^2'], [coefs[2], 'n']]);
-const prodF = k === 2 ? '\\frac{n(n+1)}{2}' : '\\frac{n(n+1)(n+2)}{6}';
+const z = Math.random() < 0.4;
+const k = z ? 2 : this.randChoice([2, 3]); const c = this.randInt(2, 12);
+const co = z ? [[c, 2], [3 * c, 2], [c, 1]] : k === 2 ? [[c, 2], [c, 2]] : [[c, 6], [c, 2], [c, 3]];
+const ans = `(${co.map(([n, d]) => this._Tq(n, d)).join(';')})`;
+const form = z ? 'an^2 + bn + c' : k === 2 ? 'an^2 + bn' : 'an^3 + bn^2 + cn';
+const mono = z ? ['n^2', 'n', ''] : k === 2 ? ['n^2', 'n'] : ['n^3', 'n^2', 'n'];
+const pol = this.poly(co.map(([n, d], i) => [this.frac(n, d), mono[i]]));
+const rap = z ? '\\frac{n + 3}{n + 1}' : `\\frac{n + ${k}}{n}`;
+const prodF = z ? '\\frac{(n+1)(n+2)}{2}' : k === 2 ? '\\frac{n(n+1)}{2}' : '\\frac{n(n+1)(n+2)}{6}';
+const suiv = z ? '\\frac{(n+2)(n+3)}{2}' : k === 2 ? '\\frac{(n+1)(n+2)}{2}' : '\\frac{(n+1)(n+2)(n+3)}{6}';
+const chaine = z ? '\\frac{3 \\times 4 \\times \\cdots \\times (n+2)}{1 \\times 2 \\times \\cdots \\times n}' : k === 2 ? '\\frac{3 \\times 4 \\times \\cdots \\times (n+1)}{1 \\times 2 \\times \\cdots \\times (n-1)}' : '\\frac{4 \\times 5 \\times \\cdots \\times (n+2)}{1 \\times 2 \\times \\cdots \\times (n-1)}';
+const n0 = z ? 0 : 1; const cf = `${c} \\times `;
 return this.makeExact('TA1', tier, 'Formule explicite d\'une suite définie par un quotient',
 'Conjecturer puis démontrer par récurrence une formule explicite',
-`Soit $(u_n)$ la suite définie par $u_1 = ${c}$ et, pour tout entier $n \\ge 1$, $u_{n+1} = \\frac{n + ${k}}{n}\\,u_n$. On peut démontrer par récurrence que $u_n = ${form}$ pour tout $n \\ge 1$. Déterminer ${k === 2 ? '$a$ et $b$' : '$a$, $b$ et $c$'}.`,
+`Soit $(u_n)$ la suite définie par $u_${n0} = ${c}$ et, pour tout entier $n \\ge ${n0}$, $u_{n+1} = ${rap}\\,u_n$. On peut démontrer par récurrence que $u_n = ${form}$ pour tout $n \\ge ${n0}$. Déterminer ${co.length === 2 ? '$a$ et $b$' : '$a$, $b$ et $c$'}.`,
 ans,
 'Calcule les premiers termes en les laissant sous forme de produits pour deviner la formule, puis vérifie qu\'elle passe du rang $n$ au rang $n + 1$.',
-`$u_2 = ${1 + k} \\times ${c} = ${(1 + k) * c}$.`,
-`Les quotients se simplifient en chaîne : $u_n = ${c} \\times ${k === 2 ? '\\frac{3 \\times 4 \\times \\cdots \\times (n+1)}{1 \\times 2 \\times \\cdots \\times (n-1)}' : '\\frac{4 \\times 5 \\times \\cdots \\times (n+2)}{1 \\times 2 \\times \\cdots \\times (n-1)}'} = ${c} \\times ${prodF}$. Hérédité : $\\frac{n + ${k}}{n} \\times ${c} \\times ${prodF} = ${c} \\times ${k === 2 ? '\\frac{(n+1)(n+2)}{2}' : '\\frac{(n+1)(n+2)(n+3)}{6}'}$, et l'initialisation $u_1 = ${c}$ est vraie. En développant, $u_n = ${pol}$.`,
-{ instruction: k === 2 ? 'Saisir la réponse sous la forme (a;b), par exemple (3/2;3/2).' : 'Saisir la réponse sous la forme (a;b;c), par exemple (1/6;1/2;1/3).' });
+z ? `$u_1 = 3 \\times ${c} = ${3 * c}$ et $u_2 = 2 \\times ${3 * c} = ${6 * c}$.` : `$u_2 = ${1 + k} \\times ${c} = ${(1 + k) * c}$.`,
+`Les quotients se simplifient en chaîne : $u_n = ${cf}${chaine} = ${cf}${prodF}$. Hérédité : $${rap} \\times ${cf}${prodF} = ${cf}${suiv}$, et l'initialisation $u_${n0} = ${c}$ est vraie. En développant, $u_n = ${pol}$.`,
+{ instruction: co.length === 2 ? 'Saisir la réponse sous la forme (a;b), par exemple (5/7;-4).' : 'Saisir la réponse sous la forme (a;b;c), par exemple (5/7;-4;2/9).' });
 }
 });
 window.MathsLyceeGenerators = window.MathsLyceeGenerators || {};
@@ -333,7 +365,7 @@ const test = 'Teste la formule choisie aux rangs $0$, $1$ **et** $2$ : donne-t-e
 'Premiers termes d\'une suite définie par récurrence': 'Refais le calcul rang par rang, à partir de $u_0$ : à chaque étape, on multiplie, puis on ajoute la constante.',
 'Contrôle numérique d\'une formule de somme': 'Contrôle ton calcul : chaque terme de la somme contient un multiple de $k$ et une constante. Combien y a-t-il de termes ?',
 'Conjecturer puis démontrer une formule explicite': test, 'Formule explicite d\'une suite à accroissements affines': test, 'Formule explicite d\'une suite homographique': test,
-'Hérédité de l\'inégalité de Bernoulli': 'Développe le second membre : le nombre par lequel on multiplie porte sur les deux termes de la parenthèse.'
+'Hérédité de l\'inégalité de Bernoulli': /Que vaut la différence/.test(q.statement) ? 'Développe les deux expressions séparément. Le signe de la soustraction porte ensuite sur tous les termes de la seconde.' : 'Développe le second membre : le nombre par lequel on multiplie porte sur les deux termes de la parenthèse.'
 }[q.title];
 if (r) return [{ a: /./, m: r }];
 }
@@ -380,11 +412,12 @@ return [
 { a: `(${B};${A + B})`, m: 'As-tu développé tout le terme ajouté ? Il contient un nombre, mais aussi un multiple de $n$.' }];
 }
 case 'Hérédité de l\'inégalité de Bernoulli': {
-const [a] = m(/1 \+ (\d+)n/).map(Number), b = a + 1;
+const a = +m(/1 \+ ([\d{},]+)n/)[0].replace('{,}', '.'), e = (v) => String(+v.toFixed(6)).replace('.', ','), b = e(a + 1), bt = b.replace(',', '{,}');
+if (/Que vaut la différence/.test(q.statement)) return [{ a: String(a * (a + 1)), m: 'C\'est le coefficient de $k$ dans le premier produit développé. Développe aussi la seconde expression, puis soustrais.' }, { a: [String(a), b, String(2 * a)], m: 'Développe les deux expressions séparément, puis compare leurs termes en $k$.' }];
 return [
-{ a: `(${a};${b})`, m: `C'est l'inégalité que l'on veut au rang $k + 1$, et non celle que donne la multiplication : $${b}$ multiplie les deux termes de la parenthèse.` },
-{ a: `(${a * b};1)`, m: `$${b}$ multiplie toute la parenthèse, donc aussi le nombre $1$.` },
-{ a: `(${a};1)`, m: `C'est le second membre de départ. Il faut multiplier les **deux** membres par $${b}$.` }];
+{ a: `(${e(a)};${b})`, m: `C'est l'inégalité que l'on veut au rang $k + 1$, et non celle que donne la multiplication : $${bt}$ multiplie les deux termes de la parenthèse.` },
+{ a: `(${e(a * (a + 1))};1)`, m: `$${bt}$ multiplie toute la parenthèse, donc aussi le nombre $1$.` },
+{ a: `(${e(a)};1)`, m: `C'est le second membre de départ. Il faut multiplier les **deux** membres par $${bt}$.` }];
 }
 case 'Récurrence et divisibilité': {
 if (q.options) return [{ a: /4\(4\^n \+ 2\)$/, m: 'Développe ce produit : le nombre ajouté à la puissance n\'est pas le bon. Il faut corriger la différence.' }, { a: /./, m: /k\+1/.test(q.options[0]) ? 'Teste cette égalité avec $k = 1$. L\'hypothèse donne alors $m$ : les deux membres ont-ils la même valeur ?' : 'Teste cette égalité avec $n = 1$ : ses deux membres ont-ils la même valeur ?' }];
@@ -425,7 +458,8 @@ return [
 { a: `(${b + d};${d})`, m: 'Calcule $u_1$ : son dénominateur est $\\alpha + \\beta$. De combien a-t-il augmenté depuis $u_0$ ?' }];
 }
 case 'Formule explicite d\'une suite définie par un quotient': {
-const [c] = m(/u_1 = (\d+)/).map(Number), d = /n\^3/.test(q.statement) ? [6, 2, 3] : [2, 2];
+const [c] = m(/u_[01] = (\d+)/).map(Number), d = /n\^3/.test(q.statement) ? [6, 2, 3] : [2, 2];
+if (/u_0 = /.test(q.statement)) return [{ a: `(${x(1, 2)};${x(3, 2)};1)`, m: 'Contrôle ta formule au rang $0$ : donne-t-elle bien $u_0$ ?' }, { a: `(${c};${c};${c})`, m: 'Contrôle ta formule au rang $2$, après avoir calculé $u_1$ puis $u_2$ avec la relation de l\'énoncé.' }];
 return [{ a: `(${d.map((k) => x(1, k)).join(';')})`, m: 'Contrôle au rang $1$ : la somme des coefficients doit être égale à $u_1$.' },
 { a: `(${d.map(() => c).join(';')})`, m: 'Contrôle ta formule au rang $1$ : la somme des coefficients doit être égale à $u_1$.' }];
 }
@@ -595,7 +629,7 @@ indice: 'L\'hypothèse porte sur combien de rangs ?', indice2: 'On fixe un seul 
 });
 },
 () => {
-const [p, d, nom] = pick([[1, 0, 'col'], [2, -1, 'car'], [2, -1, 'pyr'], [2, 0, 'rec'], [1, 1, 'col'], [1, 2, 'col'], [2, 0, 'col'], [2, 1, 'pyr'], [3, -1, 'lig'], [3, -2, 'lig'], [2, 1, 'rec']]);
+const [nom, p, d0, d1] = pick([['col', 1, 0, 3], ['col', 2, -1, 3], ['col', 3, -2, 3], ['col', 4, -3, 0], ['lig', 1, 0, 3], ['lig', 2, -1, 2], ['lig', 3, -2, 0], ['lig', 4, -3, -2], ['pyr', 1, 0, 3], ['pyr', 2, -1, 1], ['pyr', 3, -2, -1], ['rec', 2, -1, 2]]), d = rnd(d0, d1);
 const l = (n) => p * n + d, U = nom === 'lig' ? 15 : 17; let s = '', x0 = 0;
 const c = (x, y, neuf) => rect(x, y, U, U, { fond: neuf ? C.orange : C.bleu, f: neuf ? 0.75 : 0.25, c: C.encre, w: 1.2 });
 const bas = nom === 'col' ? l(3) * U : 3 * U;

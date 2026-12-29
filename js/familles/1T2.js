@@ -85,6 +85,7 @@
 
   Object.assign(G, {
     fautes_1T2(q) {
+      if (q.fautes && /^Somme des premiers entiers|^Doublements|^Fonction et boucle/.test(q.title)) return []; // messages écrits par le générateur
       const P = code(q.statement), t = P.join('\n'), N = entiers(t), L = entiers((t.match(/\[([\d,\s]*)\]/) || [])[1] || ''), n = L.length, r = Number(String(q.answer).replace(/[$\s]/g, '').replace(/\{,\}|,/, '.')), k = Number((t.match(/print\(L\[(\d+)\]\)/) || [])[1]);
       const E = (...l) => prevues(q.answer, l), D = (doute, ...l) => prevues(q.answer, [...l, q.options && [/./, doute]], doute); // D : `doute` sert aussi aux choix imprévus
       switch (q.title) {

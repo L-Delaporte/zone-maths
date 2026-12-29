@@ -281,9 +281,10 @@ const INK = 'var(--text-main, #0f172a)', SOFT = 'var(--text-muted, #64748b)', BL
 const R2 = (v) => Math.round(v * 100) / 100;
 const L = (x1, y1, x2, y2, o = {}) => `<line x1="${R2(x1)}" y1="${R2(y1)}" x2="${R2(x2)}" y2="${R2(y2)}" stroke="${o.c || INK}" stroke-width="${o.w || 2}"${o.d ? ` stroke-dasharray="${o.d}"` : ''}/>`;
 const aire = (pts, c = BLUE) => `<polygon points="${pts.map((p) => p.map(R2).join(',')).join(' ')}" fill="${c}" fill-opacity="0.16" stroke="none"/>`;
+const autresLignes = (fausse) => [1, 2, 3, 4, 5, 6].filter((i) => i !== fausse).map((i) => ({ a: String(i), m: 'Reprends les lignes dans l\'ordre, depuis le début. Pour chacune, cherche la règle ou le théorème qui la justifie, puis vérifie toutes ses hypothèses.' }));
 const erreur = (sujet, competence, banque, indice, indice2) => {
-const e = pick(banque)();
-return G._errorQuestion({ sujet, competence, intro: e.i, lignes: e.l, fausse: e.k, pourquoi: e.p, correction: e.c, indice: e.h || indice, indice2: e.h2 || indice2 });
+const e = pick(banque)(), j = rnd(0, Math.max(0, Math.min(e.k - 1, e.l.length - 2)));
+return Object.assign(G._errorQuestion({ sujet, competence, intro: j ? `${e.i}\n\n**Déjà vérifié, sans erreur.** ${e.l.slice(0, j).join(' ')}` : e.i, lignes: e.l.slice(j), fausse: e.k - j, pourquoi: e.p, correction: e.c, indice: e.h || indice, indice2: e.h2 || indice2 }), { fautes: autresLignes(e.k - j) });
 };
 const reperer = (o, oui, non) => {
 const j = rnd(1, 3);
@@ -477,14 +478,17 @@ solution: r`**Dérivation.** On a $\frac{\partial}{\partial x}t^x = t^x\ln(t)$ :
 });
 };
 const parErreur = () => erreur('intégrale à paramètre', 'Contrôler les hypothèses de domination et de dérivation', [
+() => { const k = rnd(1, 8); return { i: r`Un étudiant étudie $I_n = \int_0^1 \frac{t^n}{t + ${k}}\, dt$ quand $n \to +\infty$.`, k: 4, l: [
+r`Pour chaque $t \in [0 ; 1[$, $\frac{t^n}{t + ${k}} \to 0$ quand $n \to +\infty$.`, r`Pour tous $n$ et $t \in [0 ; 1]$, on a $0 \le \frac{t^n}{t + ${k}} \le ${ff(1, k)}$, et cette constante est intégrable sur $[0 ; 1]$.`, r`D'après le théorème de convergence dominée, $I_n \to 0$.`, r`Comme $I_n \to 0$, on a aussi $nI_n \to 0$.`, r`Donc $I_n$ est négligeable devant $\frac{1}{n}$.`],
+p: r`$nI_n$ est un produit de la forme « $\infty \times 0$ » : sa limite ne se déduit pas de celle de $I_n$.`, c: r`En intégrant par parties, $I_n = \frac{1}{n + 1}\left(${ff(1, k + 1)} + \int_0^1 \frac{t^{n+1}}{(t + ${k})^2}\, dt\right)$, et la dernière intégrale tend vers $0$. Donc $nI_n \to ${ff(1, k + 1)}$.` }; },
 () => { const a = rnd(1, 6); return { i: r`Un étudiant cherche la limite de $I_n = \int_0^{+\infty} f_n(t)\, dt$, avec $f_n(t) = \frac{${a}}{n}e^{-t/n}$.`, k: 3, l: [
-r`Pour chaque $t \ge 0$, $f_n(t) \to 0$ quand $n \to +\infty$.`, r`Pour $n \ge 1$ et $t \ge 0$, on a $0 \le f_n(t) \le ${a}$.`, r`La constante $${a}$ ne dépend pas de $n$ : le théorème de convergence dominée donne $I_n \to 0$.`],
+r`Pour chaque $t \ge 0$, $f_n(t) \to 0$ quand $n \to +\infty$.`, r`Pour $n \ge 1$ et $t \ge 0$, on a $0 \le f_n(t) \le ${a}$.`, r`La constante $${a}$ ne dépend pas de $n$ : le théorème de convergence dominée donne $I_n \to 0$.`, r`En particulier, $I_n \le \frac{1}{10}$ à partir d'un certain rang.`],
 p: r`La fonction dominante doit être **intégrable** sur $[0 ; +\infty[$. Une constante non nulle ne l'est pas.`, c: r`On calcule directement : $I_n = \left[-${co(a)}e^{-t/n}\right]_0^{+\infty} = ${a}$ pour tout $n$. La limite est $${a}$, pas $0$.` }; },
 () => { const k = rnd(1, 5); return { i: r`Un étudiant étudie la continuité de $F(x) = \int_0^{+\infty} \frac{e^{-xt}}{t + ${k}}\, dt$ sur $]0 ; +\infty[$.`, k: 3, l: [
-r`Pour chaque $t \ge 0$, la fonction $x \mapsto \frac{e^{-xt}}{t + ${k}}$ est continue.`, r`Pour $x > 0$ et $t \ge 0$, on a $\left|\frac{e^{-xt}}{t + ${k}}\right| \le ${k === 1 ? '' : r`\frac{1}{${k}}`}e^{-xt}$.`, r`La fonction $\varphi(t) = ${k === 1 ? '' : r`\frac{1}{${k}}`}e^{-xt}$ est intégrable : l'hypothèse de domination est vérifiée, donc $F$ est continue.`],
+r`Pour chaque $t \ge 0$, la fonction $x \mapsto \frac{e^{-xt}}{t + ${k}}$ est continue.`, r`Pour $x > 0$ et $t \ge 0$, on a $\left|\frac{e^{-xt}}{t + ${k}}\right| \le ${k === 1 ? '' : r`\frac{1}{${k}}`}e^{-xt}$.`, r`La fonction $\varphi(t) = ${k === 1 ? '' : r`\frac{1}{${k}}`}e^{-xt}$ est intégrable : l'hypothèse de domination est vérifiée, donc $F$ est continue.`, r`En particulier, $F(x) \to F(1)$ quand $x \to 1$.`],
 p: r`Cette fonction $\varphi$ **dépend de $x$** : ce n'est pas une domination. La conclusion est juste, mais pas l'argument.`, c: r`Soit $a > 0$. Pour $x \ge a$, $\frac{e^{-xt}}{t + ${k}} \le ${k === 1 ? '' : r`\frac{1}{${k}}`}e^{-at}$, intégrable et indépendante de $x$. Donc $F$ est continue sur $[a ; +\infty[$ pour tout $a > 0$, donc sur $]0 ; +\infty[$.` }; },
-() => { const k = rnd(2, 6); return { i: r`Un étudiant dérive $F(x) = \int_0^1 e^{-${k}xt^2}\, dt$ sur $\mathbb{R}$.`, k: 1, l: [
-r`La dérivée partielle de la fonction à intégrer est $-${2 * k}xt\,e^{-${k}xt^2}$.`, r`Elle est continue sur $\mathbb{R} \times [0 ; 1]$, donc on peut dériver sous l'intégrale.`, r`Donc $F'(x) = -${2 * k}x\int_0^1 t\,e^{-${k}xt^2}\, dt$.`],
+() => { const k = rnd(2, 6); return { i: r`Un étudiant dérive $F(x) = \int_0^1 e^{-${k}xt^2}\, dt$ sur $\mathbb{R}$.`, k: 2, l: [
+r`La fonction $(x, t) \mapsto e^{-${k}xt^2}$ est de classe $\mathcal{C}^1$ sur $\mathbb{R} \times [0 ; 1]$.`, r`La dérivée partielle par rapport à $x$ de la fonction à intégrer est $-${2 * k}xt\,e^{-${k}xt^2}$.`, r`Elle est continue sur $\mathbb{R} \times [0 ; 1]$, donc on peut dériver sous l'intégrale.`, r`Donc $F'(x) = -${2 * k}x\int_0^1 t\,e^{-${k}xt^2}\, dt$.`],
 p: r`Il a dérivé par rapport à $t$. Le paramètre est $x$ : la dérivée partielle est $-${k}t^2e^{-${k}xt^2}$.`, c: r`$F'(x) = -${k}\int_0^1 t^2e^{-${k}xt^2}\, dt$. L'argument de continuité sur un segment est correct.` }; },
 () => { const k = rnd(4, 7); return { i: r`Un étudiant calcule $\Gamma(${k})$.`, k: 3, l: [
 r`Pour tout $x > 0$, $\Gamma(x + 1) = x\,\Gamma(x)$.`, r`On a $\Gamma(1) = \int_0^{+\infty} e^{-t}\, dt = 1$.`, r`Par récurrence, $\Gamma(n) = n!$ pour tout entier $n \ge 1$.`, r`Donc $\Gamma(${k}) = ${G.factorial ? G.factorial(k) : [24, 120, 720, 5040][k - 4]}$.`],

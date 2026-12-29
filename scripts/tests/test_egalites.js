@@ -34,7 +34,7 @@ function controle(niveaux) {
   const win = createSandbox();
   win.console = { log() {}, info() {}, warn() {}, error() {} };
   const files = [...page.matchAll(/<script[^>]+src="(js\/data\/chapters[^"?]*)/g)].map((m) => m[1])
-    .concat('js/geometryFigures.js', 'js/scratchRenderer.js', 'js/storage.js', 'js/adaptiveEngine.js', 'js/generatorsCore.js', ...new Set(niveaux.flatMap((l) => bundles[l]).map((u) => u.split('?')[0])));
+    .concat('js/geometryFigures.js', 'js/scratchRenderer.js', 'js/storage.js', 'js/adaptiveEngine.js', 'js/generatorsCore.js', ...new Set(['js/atelier.js'].concat(niveaux.flatMap((l) => bundles[l])).map((u) => u.split('?')[0])));
   for (const f of files) vm.runInContext(read(f), win, { filename: f });
   const G = win.MathsGenerators, trouve = new Map();
   let lus = 0;

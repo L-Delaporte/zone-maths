@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/agregGenAlgebre.js, js/agregGenGroupes.js, js/agregGenArithmetique.js, js/agregGenGeometrie.js, js/agregGenSeries.js, js/agregGenEspaces.js, js/agregGenAnalyse.js, js/agregGenProbas.js, js/agregGenNumerique.js, js/agregGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/agregGenAlgebre.js, js/agregGenGroupes.js, js/agregGenArithmetique.js, js/agregGenGeometrie.js, js/agregGenSeries.js, js/agregGenEspaces.js, js/agregGenAnalyse.js, js/agregGenProbas.js, js/agregGenNumerique.js, js/agregGenOraux.js, js/agregGenerators.js : ne pas modifier.
 (function () {
 if (typeof window === 'undefined' || !window.MathsGenerators || !window.MathsGenUtils) return;
 const U = window.MathsGenUtils;
@@ -97,19 +97,22 @@ r`$d$ est l'inverse de $${e}$ modulo $\varphi(n) = ${f}$ : utilisez l'algorithme
 r`$${p * q} = ${p} \times ${q}$ et $\varphi(n) = ${p - 1} \times ${q - 1} = ${f}$. Couples (reste ; coefficient de $${e}$) : $${euclidTex(E).replace(/\), \(/g, ')$, $(')}$. Donc $d = ${E.inverse}$ ; contrôle : $${e} \times ${E.inverse} = ${e * E.inverse} \equiv 1 \pmod{${f}}$. La facilité de cette attaque vient seulement de la petite taille de $n$.`, E.inverse);
 },
 distance() {
-const m = pick([3, 4]);
-let P;
-do { P = [0, 1, 2].map(() => Array.from({ length: m }, () => R(0, 1))); } while (P.some((l) => sum(l) === 0));
-const G = P.map((l, i) => [0, 1, 2].map((j) => (i === j ? 1 : 0)).concat(l));
-const words = [];
+const vise = pick([1, 2, 2, 2, 3, 3, 3, 4, 4, 4]), m = vise === 4 ? pick([4, 5, 5]) : pick([3, 4, 4]);
+let G, words, w, d;
+do {
+const P = [0, 1, 2].map(() => Array.from({ length: m }, () => R(0, 1)));
+G = P.map((l, i) => [0, 1, 2].map((j) => (i === j ? 1 : 0)).concat(l));
+words = [];
 for (let k = 1; k < 8; k++) words.push(G[0].map((_, j) => ((k & 1) * G[0][j] + (k >> 1 & 1) * G[1][j] + (k >> 2 & 1) * G[2][j]) % 2));
-const w = words.map(sum), d = Math.min(...w), best = words[w.indexOf(d)];
+w = words.map(sum); d = Math.min(...w);
+} while (d !== vise);
+const best = words[w.indexOf(d)];
 return ask(id, t, 'Distance minimale d\'un petit code', 'Étudier un code correcteur linéaire',
 r`Quelle est la distance minimale du code linéaire binaire de matrice génératrice $G = ${mat(G)}$ (mots $mG$, avec $m \in \mathbb{F}_2^3$) ?`,
 $(d), [1, 2, 3, 4, 5].filter((x) => x !== d).map((x) => $(x)),
 r`Pour un code linéaire, la distance minimale est le plus petit poids d'un mot non nul.`,
 r`Il n'y a que $2^3 - 1 = 7$ mots non nuls : les lignes, leurs sommes deux à deux et la somme des trois.`,
-r`Les sept mots non nuls sont ${words.map((x) => `$${x.join('')}$`).join(', ')}, de poids $${w.join(', ')}$. Le minimum est $${d}$, atteint par $${best.join('')}$. Ce code ${Math.floor((d - 1) / 2) === 0 ? 'ne corrige donc aucune erreur' : 'corrige donc une erreur'}.`, d);
+r`Les sept mots non nuls sont ${words.map((x) => `$${x.join('')}$`).join(', ')}, de poids $${w.join(', ')}$. Le minimum est $${d}$, atteint par $${best.join('')}$. ${['Une seule erreur peut donc transformer un mot du code en un autre : ce code ne détecte même pas toutes les erreurs simples.', 'Ce code détecte donc une erreur, mais n\'en corrige aucune.', 'Ce code corrige donc une erreur.', 'Ce code permet donc de corriger une erreur, ou bien d\'en détecter jusqu\'à trois sans les corriger.'][d - 1]}`, d);
 },
 fourier() {
 const [p, w] = pick([[5, 2], [13, 5], [13, 8], [17, 4], [17, 13]]);
@@ -177,14 +180,24 @@ r`Une racine commune existe dans une extension de $\mathbb{F}_p$ si et seulement
 r`Le déterminant de Sylvester donne $\operatorname{Res}(A, B) = ${res}$. $A$ et $B$ sont unitaires, donc le résultant des réductions est la réduction du résultant : il est nul si et seulement si $p$ divise $${n}$, dont le plus grand facteur premier est $${p}$. Modulo $${p}$, $A$ et $B$ sont distincts : leur PGCD est de degré $1$, donc la racine commune est bien dans $\mathbb{F}_{${p}}$.`, p);
 },
 menteurs() {
-const [p, q] = U.pickDistinct([3, 5, 7, 11, 13, 17, 19, 23, 29, 31], 2).sort((x, y) => x - y);
-const n = p * q, g1 = U.gcd(n - 1, p - 1), g2 = U.gcd(n - 1, q - 1);
+const par = {}, PR = [3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43];
+const range = (l, n, g) => { const c = g.reduce((x, y) => x * y, 1); (par[c] = par[c] || []).push({ l, n, g, c }); };
+PR.forEach((p, i) => {
+if (p > 3 && p < 38) range([p, p], p * p, [p - 1]);
+PR.slice(i + 1).forEach((q, j) => {
+if (p * q < 1500) range([p, q], p * q, [p, q].map((x) => U.gcd(p * q - 1, x - 1)));
+PR.slice(i + j + 2).forEach((s) => { const n = p * q * s; if (n < 1500) range([p, q, s], n, [p, q, s].map((x) => U.gcd(n - 1, x - 1))); });
+});
+});
+const { l, n, g, c } = pick(pick(Object.values(par).flatMap((x) => Array(Math.min(x.length, 5)).fill(x))));
+const carre = l[0] === l[1], ph = carre ? n - l[0] : l.reduce((x, y) => x * (y - 1), 1);
 return ask(id, t, 'Compter les menteurs du test de Fermat', 'Tester la primalité',
 r`Soit $n = ${n}$. Combien d'entiers $a \in \{1, \dots, ${n - 1}\}$ vérifient $a^{${n - 1}} \equiv 1 \pmod{${n}}$, bien que $n$ soit composé ?`,
-$(g1 * g2), [$(2 * g1 * g2), $(g1 * g2 + 1), $((p - 1) * (q - 1)), $(U.gcd(n - 1, (p - 1) * (q - 1)) + 2), $(g1 + g2 + 1)],
-r`$${n} = ${p} \times ${q}$ : utilisez le théorème chinois.`,
+$(c), [$(ph), $(2 * c), $(c + 1), $(sum(g) + 1), $(U.gcd(n - 1, ph) + 2)],
+carre ? r`$${n} = ${l[0]}^2$ : quelle est la structure du groupe $(\mathbb{Z}/${n}\mathbb{Z})^\times$ ?` : r`$${n} = ${l.join(r` \times `)}$ : utilisez le théorème chinois.`,
 r`Dans un groupe cyclique d'ordre $m$, l'équation $x^k = 1$ a $\operatorname{pgcd}(k, m)$ solutions.`,
-r`$(\mathbb{Z}/${n}\mathbb{Z})^\times \cong \mathbb{F}_{${p}}^\times \times \mathbb{F}_{${q}}^\times$, produit de groupes cycliques d'ordres $${p - 1}$ et $${q - 1}$. On compte $\operatorname{pgcd}(${n - 1}, ${p - 1}) = ${g1}$ solutions dans le premier et $\operatorname{pgcd}(${n - 1}, ${q - 1}) = ${g2}$ dans le second, soit $${g1 * g2}$ au total. Un tel $a$ est nécessairement inversible modulo $n$.`, g1 * g2);
+carre ? r`$${l[0]}$ est premier impair, donc $(\mathbb{Z}/${l[0]}^2\mathbb{Z})^\times$ est cyclique d'ordre $${l[0]} \times ${l[0] - 1} = ${ph}$. L'équation $a^{${n - 1}} = 1$ y a $\operatorname{pgcd}(${n - 1}, ${ph}) = ${c}$ solutions. Un tel $a$ est nécessairement inversible modulo $n$ : il y a $${c}$ menteurs.`
+: r`$(\mathbb{Z}/${n}\mathbb{Z})^\times \cong ${l.map((x) => r`\mathbb{F}_{${x}}^\times`).join(r` \times `)}$, produit de groupes cycliques d'ordres ${l.slice(0, -1).map((x) => `$${x - 1}$`).join(', ')} et $${l[l.length - 1] - 1}$. Les nombres de solutions dans ces groupes sont ${l.map((x, i) => r`$\operatorname{pgcd}(${n - 1}, ${x - 1}) = ${g[i]}$`).join(', ')}, soit $${g.join(r` \times `)} = ${c}$ au total. Un tel $a$ est nécessairement inversible modulo $n$.${c === ph ? r` Tous les éléments inversibles sont donc des menteurs : $${n}$ est un nombre de Carmichael.` : ''}`, c);
 },
 ordre() {
 const [q, dec] = pick([[9, '3^2'], [16, '2^4'], [25, '5^2'], [27, '3^3'], [32, '2^5'], [49, '7^2'], [64, '2^6'], [81, '3^4'], [121, '11^2'], [125, '5^3']]);
@@ -231,7 +244,8 @@ const EXTERNE = new Set([
 'Valeur d\'un polynôme cyclotomique', 'Nombre de facteurs irréductibles sur les rationnels', 'Nombre premier du critère d\'Eisenstein', 'Calcul d\'un résultant',
 'Composantes connexes d\'une partie de la droite', 'Convolution de deux fonctions en escalier', 'Exposants de convergence dans Lᵖ',
 'Localiser un spectre avec les disques', 'Conditionnement pour la norme infinie', 'Dernier pivot d\'une factorisation LU',
-'Facteur de convergence de la puissance inverse', 'Gauss-Seidel pour une matrice tridiagonale'
+'Facteur de convergence de la puissance inverse', 'Gauss-Seidel pour une matrice tridiagonale',
+'Degré d\'une extension de corps', 'Exposant d\'un groupe quotient'
 ]);
 const SKIPPED = {};
 const VOUS_SURS = {

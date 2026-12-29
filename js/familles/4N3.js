@@ -27,7 +27,7 @@
   const SUP = { '-': '⁻', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
   const haut = (n) => '10' + S(n).replace(/./g, (c) => SUP[c]);
   const NOM = { '-9': 'nano', '-6': 'micro', '-3': 'milli', 3: 'kilo', 6: 'méga', 9: 'giga', 12: 'téra' };
-  const LETTRES = { 3: 'mille', 6: 'million', 9: 'milliard', '-3': 'millième', '-6': 'millionième', '-9': 'milliardième' };
+  const LETTRES = { 3: 'mille', 6: 'million', 9: 'milliard', '-1': 'dixième', '-2': 'centième', '-3': 'millième', '-6': 'millionième', '-9': 'milliardième' };
   /** Exposants écrits en chiffres dans un texte, dans l'ordre */
   const expos = (t) => [...t.matchAll(/\^\{?(-?\d+)\}?/g)].map((m) => +m[1]);
 
@@ -36,6 +36,7 @@
 
   Object.assign(G, {
     fautes_4N3(q, o) {
+      if (q.fautes && /^Nombre de zéros|^Reconnaître une écriture|^Préfixes : retrouver|^Écriture décimale d'une|^Puissance d'un nombre négatif|^Regrouper des|retrouver un exposant/.test(q.title)) return []; // messages écrits par le générateur
       const s = q.statement, E = expos(s), [a, b, c] = E, rep = Number(S(q.answer).replace(',', '.')), N = o.nombres(s);
       const SIGNE = 'La taille de l\'exposant est bonne, mais pas son signe. Un nombre plus petit que $1$ a un exposant négatif, un nombre plus grand que $10$ a un exposant positif.';
       const COEF = 'Le nombre placé devant a-t-il un seul chiffre avant la virgule ?';
@@ -99,7 +100,7 @@
           return [{ a: S(2 * a), m: 'Tu as ajouté les exposants, mais les facteurs ne sont pas tous égaux. Forme des paires $2 \\times 5$ et compte les paires.' },
             { a: S(a * a), m: 'Tu as multiplié les exposants. Forme des paires $2 \\times 5$ et compte les paires.' }];
         case 'Préfixes : convertir avec une puissance de 10': case 'Préfixes : retrouver la puissance de 10':
-          return [{ a: S(-rep), m: 'La taille de l\'exposant est bonne, mais pas son signe. Ce préfixe rend-il l\'unité plus grande ou plus petite ?' },
+          return [{ a: S(-rep), m: 'Ce préfixe rend-il l\'unité plus grande ou plus petite ?' },
             { a: [3, 6, 9].map((x) => S(Math.sign(rep) * x)).filter((x) => x !== S(rep)), m: 'C\'est l\'exposant d\'un autre préfixe. Récite-les dans l\'ordre, de trois en trois, à partir de l\'unité.' }];
         case 'Corriger l\'erreur : produit de puissances':
           return uniq([{ a: S(E[E.length - 1]), m: 'C\'est le résultat du travail proposé, qui contient une erreur. Refais toi-même le calcul, ligne par ligne.' },
@@ -209,18 +210,22 @@
               ['La Terre compte environ', 8, 9, 'd\'habitants'], ['La France compte environ', 69, 6, 'd\'habitants'], ['Un cerveau humain contient environ', 86, 9, 'de neurones'],
               ['La distance de la Terre au Soleil est d\'environ', 150, 6, 'de kilomètres'], ['Le cœur bat environ', 100, 3, 'fois par jour'], ['La lumière parcourt environ', 300, 3, 'kilomètres par seconde'],
               ['La Lune se trouve à environ', 384, 3, 'kilomètres de la Terre'], ['Un cheveu a une épaisseur d\'environ', 70, -6, 'de mètre'], ['Un globule rouge a un diamètre d\'environ', 7, -6, 'de mètre'],
-              ['Une fourmi mesure environ', 5, -3, 'de mètre'], ['Un grain de riz mesure environ', 6, -3, 'de mètre'], ['Un brin d\'ADN a une largeur d\'environ', 2, -9, 'de mètre'], ['Un virus de la grippe mesure environ', 100, -9, 'de mètre'], ['Notre galaxie compte environ', 200, 9, 'd\'étoiles']]);
+              ['Une fourmi mesure environ', 5, -3, 'de mètre'], ['Un grain de riz mesure environ', 6, -3, 'de mètre'], ['Un brin d\'ADN a une largeur d\'environ', 2, -9, 'de mètre'], ['Un virus de la grippe mesure environ', 100, -9, 'de mètre'], ['Notre galaxie compte environ', 200, 9, 'd\'étoiles'],
+              ['L\'Univers a environ', 14, 9, 'd\'années'], ['Les dinosaures ont disparu il y a environ', 66, 6, 'd\'années'], ['La température au centre du Soleil est d\'environ', 15, 6, 'de degrés'], ['Le sommet de l\'Everest est à environ', 9, 3, 'mètres d\'altitude'],
+              ['Un sprinteur réagit au signal du départ en environ', 2, -1, 'de seconde'], ['Un clignement d\'œil dure environ', 3, -1, 'de seconde'], ['Une carte bancaire a une épaisseur d\'environ', 8, -1, 'de millimètre'],
+              ['Une balle de tennis de table a un diamètre de', 4, -2, 'de mètre'], ['À l\'arrivée d\'une course, deux nageurs sont séparés par', 7, -2, 'de seconde'], ['Une souris, sans sa queue, mesure environ', 8, -2, 'de mètre'],
+              ['Une pièce de $1$ euro a un diamètre d\'environ', 23, -3, 'de mètre'], ['Une bactérie mesure environ', 2, -6, 'de mètre'], ['Un acarien mesure environ', 300, -6, 'de mètre'], ['Une feuille d\'or a une épaisseur d\'environ', 100, -9, 'de mètre']]);
             const mot = LETTRES[e] + (e === 3 ? '' : 's');
             return exo({
               title: 'Des mots aux puissances de 10', skill: 'Traduire million, milliard, millième… par une puissance de 10',
               statement: `${t} $${v}$ **${mot}** ${u}.\n\nOn écrit ce nombre sous la forme $${v} \\times 10^n$. Combien vaut l'entier $n$ ?`, answer: S(e),
               hint1: e > 0 ? 'Écris le mot en chiffres, puis compte les zéros.' : 'Écris ce nombre comme une fraction dont le numérateur est $1$, puis compte les zéros du dénominateur.',
-              hint2: { 3: 'Mille s\'écrit $1\\,000$.', 6: 'Un million, c\'est mille fois mille : $1\\,000\\,000$.', 9: 'Un milliard, c\'est mille millions : $1\\,000\\,000\\,000$.', '-3': 'Un millième, c\'est $\\dfrac{1}{1\\,000}$.', '-6': 'Un millionième, c\'est $\\dfrac{1}{1\\,000\\,000}$.', '-9': 'Un milliardième, c\'est $\\dfrac{1}{1\\,000\\,000\\,000}$.' }[e],
+              hint2: { 3: 'Mille s\'écrit $1\\,000$.', 6: 'Un million, c\'est mille fois mille : $1\\,000\\,000$.', 9: 'Un milliard, c\'est mille millions : $1\\,000\\,000\\,000$.', '-1': 'Un dixième, c\'est $\\dfrac{1}{10}$.', '-2': 'Un centième, c\'est $\\dfrac{1}{100}$.', '-3': 'Un millième, c\'est $\\dfrac{1}{1\\,000}$.', '-6': 'Un millionième, c\'est $\\dfrac{1}{1\\,000\\,000}$.', '-9': 'Un milliardième, c\'est $\\dfrac{1}{1\\,000\\,000\\,000}$.' }[e],
               solution: e > 0 ? `${e === 3 ? 'Mille' : `Un ${LETTRES[e]}`} s'écrit $${tex(1, e)}$, avec $${e}$ zéros : c'est $10^{${e}}$.\n\nCe nombre s'écrit donc $${v} \\times 10^{${e}}$, et $n = ${e}$.`
-                : `Un ${LETTRES[e]}, c'est :\n$$\\frac{1}{${tex(1, -e)}} = \\frac{1}{10^{${-e}}} = 10^{${e}}$$\nCe nombre s'écrit donc $${v} \\times 10^{${e}}$, et $n = ${e}$.`,
-              fautes: [{ a: S(-e), m: e < 0 ? 'La terminaison « -ième » change tout : on divise. L\'exposant n\'a pas le bon signe.' : 'Un exposant négatif donne un nombre plus petit que $1$. Ici, le nombre est très grand.' },
-                { a: [3, 6, 9].filter((x) => x !== Math.abs(e)).map((x) => S(Math.sign(e) * x)), m: 'Tu as confondu deux mots proches. Écris le mot de l\'énoncé en chiffres : mille, million et milliard ont chacun trois zéros de plus que le précédent.' },
-                { a: S(e + Math.sign(e)), m: 'On compte les zéros, et non tous les chiffres.' }]
+                : `Un ${LETTRES[e]}, c'est :\n$$\\frac{1}{${tex(1, -e)}} = ${e === -1 ? '' : `\\frac{1}{10^{${-e}}} = `}10^{${e}}$$\nCe nombre s'écrit donc $${v} \\times 10^{${e}}$, et $n = ${e}$.`,
+              fautes: [{ a: S(-e), m: e < 0 ? 'Le mot se termine par « -ième » : écris-le comme une fraction de numérateur $1$, puis pense à un inverse.' : 'Un exposant négatif donne un nombre plus petit que $1$. Ici, le nombre est très grand.' },
+                { a: (e < 0 ? [1, 2, 3, 6, 9] : [3, 6, 9]).filter((x) => x !== Math.abs(e)).map((x) => S(Math.sign(e) * x)), m: e > -3 && e < 0 ? 'Tu as confondu deux mots proches. En combien de parts égales partage-t-on l\'unité ?' : 'Tu as confondu deux mots proches. Écris le mot de l\'énoncé en chiffres : mille, million et milliard ont chacun trois zéros de plus que le précédent.' },
+                ...(e < 0 && e > -3 ? [] : [{ a: S(e + Math.sign(e)), m: 'On compte les zéros, et non tous les chiffres.' }])]
             });
           }
         ],

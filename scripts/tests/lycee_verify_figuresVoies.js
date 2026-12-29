@@ -252,9 +252,10 @@ module.exports = (V) => {
     'Taux de variation entre deux valeurs': (q) => { const m = mat(q.statement, /\$f\((-?\d+)\) = (-?\d+)\$ et \$f\((-?\d+)\) = (-?\d+)\$/).slice(1).map(Number); return cmp(q, (m[3] - m[1]) / (m[2] - m[0])); },
     'Image par une fonction du second degré': (q) => { const m = mat(q.statement, /f\(x\) = (.*?)\$\. Calculer \$f\((-?\d+)\)\$/); return cmp(q, exprF(m[1])(+m[2])); },
     'Allure d\'une parabole': (q) => {
-      const f = exprF(mat(q.statement, /f\(x\) = (.*?)\$\. Que peut-on/)[1]);
-      const a = coefs(f)[2];
-      const want = a > 0 ? /tournée vers le haut : \$f\$ admet un minimum/ : /tournée vers le bas : \$f\$ admet un maximum/;
+      const js = mat(q.statement, /f\(x\) = (.*?)\$\. Que peut-on/)[1].replace(/\s+/g, '').replace(/(\d|x|\))(?=[x(])/g, '$1*').replace(/\^2/g, '**2').replace(/^-/, '0-');
+      if (!/^[\dx()*+-]+$/.test(js)) return 'expression illisible ' + js;
+      const a = coefs(new Function('x', `return ${js};`))[2];
+      const want = Math.abs(a) < 1e-9 ? /une droite : \$f\$ est une fonction affine/ : a > 0 ? /tournée vers le haut : \$f\$ admet un minimum/ : /tournée vers le bas : \$f\$ admet un maximum/;
       return want.test(q.answer) || `a = ${a}, réponse ${q.answer}`;
     },
     'Taux de variation d\'un trinôme': (q) => { const m = mat(q.statement, /f\(x\) = (.*?)\$\. Calculer le taux de variation de \$f\$ entre \$(-?\d+)\$ et \$(-?\d+)\$/); const f = exprF(m[1]); return cmp(q, (f(+m[3]) - f(+m[2])) / (m[3] - m[2])); },

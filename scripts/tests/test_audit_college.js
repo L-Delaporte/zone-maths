@@ -76,7 +76,7 @@ for (const q of exercises) {
 const ANSWERS = {
   'G0-5': [['4√3', true], ['4sqrt(3)', true], ['√48', false], ['6,93', false]],
   'Org2-4': [['34/3', true], ['11,33', true], ['11.33', true], ['11,3', false]],
-  '5D2-4': [['50', true], ['50%', true], ['50 %', true], ['25', false]],
+  '5D2-4': [['65', true], ['65%', true], ['65 %', true], ['50', false]],
   '4D2-1': [['0,65', true], ['65%', true], ['65 %', true], ['13/20', true], ['0,35', false], ['65', false], ['0,65%', false], ['0,65 %', false]],
   '4D2-2': [['0,9', true], ['0,9 %', false]],
   '5D2-2': [['0,5', true], ['0,5 %', false]],

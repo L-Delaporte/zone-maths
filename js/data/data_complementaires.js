@@ -1751,7 +1751,7 @@ $0{,}2 \times \bigl(\frac{0 + 0{,}08}{2} + \frac{0{,}08 + 0{,}21}{2} + \frac{0{,
 
 **3.** $G_{2000} = 1 - 2 \times 0{,}36 = 0{,}28$.
 
-**4.** L'aire vaut $0{,}2 \times \left(\frac{0 + 0{,}07}{2} + \frac{0{,}07 + 0{,}19}{2} + \frac{0{,}19 + 0{,}36}{2} + \frac{0{,}36 + 0{,}58}{2} + \frac{0{,}58 + 1}{2}\right) = 0{,}2 \times 1{,}7 = 0{,}34$, donc $G_{2020} = 1 - 2 \times 0{,}34 = 0{,}32$.
+**4.** Les moyennes des deux hauteurs de chaque trapèze sont $0{,}035$ ; $0{,}13$ ; $0{,}275$ ; $0{,}47$ ; $0{,}79$. Leur somme est $1{,}7$. L'aire vaut $0{,}2 \times 1{,}7 = 0{,}34$, donc $G_{2020} = 1 - 2 \times 0{,}34 = 0{,}32$.
 
 L'indice est passé de $0{,}28$ à $0{,}32$ : les inégalités de revenus ont augmenté.
 

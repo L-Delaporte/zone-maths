@@ -68,13 +68,15 @@
 
   Object.assign(G, {
     fautes_5G2(q, o) {
+      if (q.fautes && q._v && q._v.f) return []; // les erreurs sont déjà décrites par l'exercice
       const N = o.nombres(q.statement), v = Number(String(q.answer).replace(',', '.')), d = (x) => o.decimal(x), F = (l) => tri(q.answer, l);
       const moitie = [
         { a: d(2 * v), m: 'C\'est la longueur du segment $[AA\']$ en entier. Où se trouve $O$ sur ce segment ?' },
         { a: d(4 * v), m: 'Tu as multiplié par $2$. Or $[OA\']$ n\'est qu\'une partie du segment $[AA\']$ : il est plus court.' },
         { a: d(v / 2), m: 'C\'est le quart de $[AA\']$. Le point $O$ partage ce segment en deux parties égales, pas en quatre.' }];
       switch (q.title) {
-        case 'Symétrique et milieu (longueur totale)': case 'Distance entre le point et son image':
+        case 'Distance entre le point et son image': return []; // messages écrits avec la question
+        case 'Symétrique et milieu (longueur totale)':
           return F([
             { a: d(v / 2), m: 'C\'est la distance de $A$ au centre. Pour arriver en $A\'$, on continue de l\'autre côté de $O$, sur la même longueur.' },
             { a: d(v / 4), m: 'Tu as divisé par $2$. Or $O$ est entre $A$ et $A\'$ : le segment $[AA\']$ est plus long que $[OA]$.' }

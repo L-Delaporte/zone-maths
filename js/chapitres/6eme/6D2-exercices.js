@@ -57,7 +57,8 @@ const LBL = { c: 'Certain', i: 'Impossible', p: 'Possible (ni certain, ni imposs
 if (t === 1) {
 const sub = this.randChoice(['vocabDe', 'vocabUrne', 'between', 'de']);
 if (sub === 'vocabDe' && Math.random() < 0.5) {
-const n = this.randChoice([6, 6, 8, 10, 12]);
+const n = this.randChoice([4, 6, 6, 8, 10, 12, 20]);
+const [support, numeros] = this.randChoice([[`On lance un dé équilibré à ${n} faces numérotées de 1 à ${n}.`, 'faces du dé'], [`On lance un dé équilibré à ${n} faces numérotées de 1 à ${n}.`, 'faces du dé'], [`On tire au hasard une carte parmi ${n} cartes numérotées de 1 à ${n}.`, 'cartes'], [`On fait tourner une roue partagée en ${n} secteurs de même taille, numérotés de 1 à ${n}.`, 'secteurs de la roue'], [`Un sac contient ${n} jetons numérotés de 1 à ${n}. On en tire un au hasard.`, 'jetons']]);
 const cat = this.randChoice(['i', 'c', 'p']);
 const catOf = ev => ev.fav.length === 0 ? 'i' : ev.fav.length === n ? 'c' : 'p';
 let good = null;
@@ -73,12 +74,12 @@ if (good && bads.length === 3) {
 const nomCat = { i: 'impossible', c: 'certain', p: 'possible sans être certain' }[cat];
 const why = ev => {
 const k = ev.fav.length;
-return k === 0 ? 'aucune face ne convient' : k === n ? 'toutes les faces conviennent' : k === 1 ? `seule la face ${ev.fav[0]} convient` : `seules les faces ${ev.fav.join(', ')} conviennent`;
+return k === 0 ? 'aucun numéro ne convient' : k === n ? 'tous les numéros conviennent' : k === 1 ? `seul le numéro ${ev.fav[0]} convient` : `seuls les numéros ${ev.fav.slice(0, -1).join(', ')} et ${ev.fav[ev.fav.length - 1]} conviennent`;
 };
 const q = base("Vocabulaire du hasard (choisir l'événement)", {
-statement: `On lance un dé équilibré à ${n} faces numérotées de 1 à ${n}.\n**Parmi les événements suivants, lequel est ${nomCat} ?**`,
+statement: `${support}\n**Parmi les événements suivants, lequel est ${nomCat} ?**`,
 hint1: "Un événement certain se réalise toujours ; un événement impossible ne se réalise jamais ; un événement possible se réalise parfois.",
-hint2: `Pour chaque événement, liste les faces du dé (de 1 à ${n}) qui le réalisent.`,
+hint2: `Pour chaque événement, liste les ${numeros} (de 1 à ${n}) qui le réalisent.`,
 solution: [good, ...bads].map(ev => `• « ${ev.txt} » : ${why(ev)}, l'événement est **${{ i: 'impossible', c: 'certain', p: 'possible' }[catOf(ev)]}**.`).join('\n') +
 `\n**Conclusion :** l'événement ${nomCat} est « ${good.txt} ».`,
 _v: { k: '6D2.vocabChoix', n, cat, txt: good.txt }
@@ -698,8 +699,8 @@ switch (t) {
 case 'Vocabulaire du hasard (dé)': case 'Vocabulaire du hasard (urne)': return vocab();
 case 'Vocabulaire du hasard': return [{ a: 'Certain', m: CATEGORIE.C }, { a: 'Une chance sur deux', m: MOITIE }, { a: /^Peu/, m: 'Même un événement peu probable a au moins une issue favorable. En trouves-tu une sur ce dé ?' }];
 case 'Vocabulaire du hasard (choisir l\'événement)': {
-const n = +s.match(/à (\d+) faces/)[1];
-return choix.map((c) => { const F = faces(c, n), non = suite(n).map((i) => i + 1).find((f) => !F.includes(f)); return { a: c, m: !F.length ? 'Aucune face du dé ne convient : cet événement ne se réalise **jamais**. Relis ce qu\'on cherche.' : F.length === n ? 'Toutes les faces du dé conviennent : cet événement se réalise **toujours**. Relis ce qu\'on cherche.' : `La face $${F[0]}$ convient, mais pas la face $${non}$ : cet événement se réalise **parfois**. Relis ce qu'on cherche.` }; });
+const n = +s.match(/de 1 à (\d+)/)[1];
+return choix.map((c) => { const F = faces(c, n), non = suite(n).map((i) => i + 1).find((f) => !F.includes(f)); return { a: c, m: !F.length ? 'Aucun numéro ne convient : cet événement ne se réalise **jamais**. Relis ce qu\'on cherche.' : F.length === n ? 'Tous les numéros conviennent : cet événement se réalise **toujours**. Relis ce qu\'on cherche.' : `Le numéro $${F[0]}$ convient, mais pas le $${non}$ : cet événement se réalise **parfois**. Relis ce qu'on cherche.` }; });
 }
 case 'De la fraction aux chances': {
 const [[a, b]] = o.fractions(s);

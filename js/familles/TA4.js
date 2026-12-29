@@ -105,7 +105,7 @@
       case 'Convexité et position par rapport à une tangente': case 'Concavité du logarithme et tangente': {
         const E = /^Conv/.test(q.title), sens = E ? /\\le/ : /\\ge/;
         return parChoix((t) => (sens.test(t) ? (E ? 'Trace une courbe convexe et une de ses tangentes : laquelle est au-dessus de l\'autre ?' : 'Trace une courbe concave et une de ses tangentes : laquelle est au-dessus de l\'autre ?')
-          : `Contrôle la droite : elle passe par le point de la courbe d'abscisse donnée, et son coefficient directeur est $${E ? '\\exp\'' : '\\ln\''}$ en ce nombre.`));
+          : 'Contrôle la droite choisie : la tangente passe par le point de la courbe d\'abscisse donnée, et son coefficient directeur est la valeur de la dérivée en ce nombre.'));
       }
       case 'Position de la courbe par rapport à une tangente':
         return [{ a: /uniquement/, m: 'L\'exponentielle est convexe sur $\\mathbb{R}$ entier. Teste aussi un nombre négatif, par exemple $x = -1$.' }, { a: /./, m: 'Une courbe convexe est-elle au-dessus ou au-dessous de ses tangentes ? Contrôle avec $x = 1$.' }];

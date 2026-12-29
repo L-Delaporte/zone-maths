@@ -184,11 +184,13 @@
         return [{ a: F(c + g * b, a), m: 'Pour défaire la dernière opération du programme, il faut faire l\'opération contraire. Tu as refait la même.' }, { a: String(c - g * b), m: `C'est le résultat juste après la multiplication. Il reste à défaire « multiplier par $${a}$ ».` },
           { a: String(a * c + g * b), m: `Tu as appliqué le programme à $${c}$. Or $${c}$ est le résultat final, pas le nombre de départ.` }, { a: F(c - g * a * b, a), m: 'On remonte le programme en partant de la fin : on défait d\'abord la dernière opération, puis la multiplication.' }];
       }
-      case 'Tester si un nombre est solution d\'une équation': return [{ a: q.answer === 'oui' ? 'non' : 'oui', m: `Remplace $x$ par $${n[0]}$ dans chaque membre, avec des parenthèses si le nombre est négatif. Trouves-tu deux fois le même résultat ?` }];
+      case 'Tester si un nombre est solution d\'une équation': return q.fautes ? [] : [{ a: q.answer === 'oui' ? 'non' : 'oui', m: `Remplace $x$ par $${n[0]}$ dans chaque membre, avec des parenthèses si le nombre est négatif. Trouves-tu deux fois le même résultat ?` }];
       case 'Nombre de solutions de $x^2 = a$': {
-        const a = +s.match(/= (-?\d+)\$/)[1];
+        if (q.fautes) return []; // messages écrits par le générateur
+        const a = { 2: 1, 1: 0, 0: -1 }[q.answer], SIGNE = 'Isole $x^2$ s\'il le faut, puis regarde le nombre obtenu en face. Un carré peut-il être égal à ce nombre ?';
+        if (/x\^2 [+-]/.test(q.statement)) return ['0', '1', '2'].filter((u) => u !== q.answer).map((u) => ({ a: u, m: 'Isole d\'abord $x^2$, en faisant la même opération dans les deux membres. Combien de nombres ont pour carré le résultat obtenu ?' }));
         return a > 0 ? [{ a: '1', m: 'Pense aussi aux nombres négatifs : que peut-on dire des carrés de deux nombres opposés ?' }, { a: '0', m: 'Un nombre positif est toujours le carré de quelque chose, même si ce n\'est pas le carré d\'un entier.' }]
-          : a ? ['1', '2'].map((u) => ({ a: u, m: 'Regarde le signe du second membre. Le carré d\'un nombre peut-il avoir ce signe ?' })) : [{ a: '2', m: 'D\'habitude, on trouve un nombre et son opposé. Mais quel est l\'opposé de zéro ?' }, { a: '0', m: 'Cherche un nombre qui, multiplié par lui-même, donne zéro.' }];
+          : a ? ['1', '2'].map((u) => ({ a: u, m: SIGNE })) : [{ a: '2', m: 'D\'habitude, on trouve un nombre et son opposé. Mais quel est l\'opposé de zéro ?' }, { a: '0', m: 'Cherche un nombre qui, multiplié par lui-même, donne zéro.' }];
       }
       case 'Équation avec opposé $-x = a$': return [{ a: String(n[n.length - 1]), m: 'Ce nombre est la valeur de $-x$, l\'opposé de $x$. On demande celle de $x$.' }];
       case 'Équation avec quotient $\\frac{x}{a} + b = c$': {
@@ -249,6 +251,7 @@
   Object.assign(G, {
     // jamais la bonne réponse ; si deux erreurs donnent le même nombre, on se tait
     fautes_N4(q, o) {
+      if (q.fautes && /deux figures de même aire/.test(q.title)) return []; // messages écrits par le générateur
       const v = (f) => [].concat(f.a).map((a) => (/^[-\d/]+$/.test(a) ? valeur(a) : String(a))), l = anciennes(q, o).filter((f) => f && f.a && !v(f).includes(v({ a: q.answer })[0]));
       return l.filter((f) => !l.some((g) => g.m !== f.m && v(g).some((a) => v(f).includes(a))));
     },

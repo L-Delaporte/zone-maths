@@ -41,9 +41,11 @@
     domain: 'Analyse et Fonctions',
     intro: r`Un jet d'eau sort du sol, monte, puis retombe. À $x$ mètres de la buse, l'eau est à la hauteur $h(x) = -0{,}5x^2 + 3x$, en mètres. Où retombe-t-elle ? Jusqu'où monte-t-elle ?
 
-La même hauteur s'écrit aussi $-0{,}5x(x - 6)$, et $-0{,}5(x - 3)^2 + 4{,}5$. La deuxième écriture montre que l'eau retombe à $6$ m. La troisième montre qu'elle monte à $4{,}5$ m.
+La même hauteur s'écrit aussi :
+• $-0{,}5x(x - 6)$, qui montre que l'eau retombe à $6$ m ;
+• $-0{,}5(x - 3)^2 + 4{,}5$, qui montre qu'elle monte à $4{,}5$ m.
 
-**La question du chapitre :** comment passer d'une écriture à l'autre, et laquelle choisir pour répondre sans effort ?`,
+**La question du chapitre :** comment passer d'une écriture à l'autre, et laquelle choisir ?`,
     prerequis: [
       { id: '2N2', pour: 'développer, factoriser, identités remarquables' },
       { id: '2N4', pour: 'équation produit nul, tableau de signes d\'un produit' },
@@ -51,28 +53,27 @@ La même hauteur s'écrit aussi $-0{,}5x(x - 6)$, et $-0{,}5(x - 3)^2 + 4{,}5$. 
       { id: '2A3', pour: 'la fonction carré et sa courbe' }
     ],
     objectives: [
-      'Lire les racines et le signe d\'un trinôme donné sous forme factorisée.',
+      'Lire racines et signe sur une forme factorisée.',
       'Retrouver un trinôme à partir de ses racines, ou de son extremum, et d\'un point.',
-      'Factoriser sans discriminant : facteur commun, identité remarquable, somme et produit, racine évidente.',
-      'Compléter un carré pour obtenir une forme canonique, et en déduire l\'extremum.',
-      'Calculer le discriminant et résoudre une équation du second degré.',
+      'Factoriser sans discriminant.',
+      'Trouver une forme canonique et l\'extremum.',
+      'Résoudre une équation avec le discriminant.',
       'Donner le signe d\'un trinôme et résoudre une inéquation.',
-      'Choisir la forme adaptée à la question posée.',
-      'Employer contraposée, réciproque, condition nécessaire ou suffisante, négation.',
-      'Raisonner par contraposée, par disjonction des cas, par l\'absurde.'
+      'Choisir la forme adaptée à la question.',
+      'Employer réciproque, contraposée, négation, condition nécessaire ou suffisante.',
+      'Raisonner par contraposée, par cas, par l\'absurde.'
     ],
     keyPoints: [
       {
         title: '1. Un trinôme, trois écritures',
         content: r`:::definition Fonction polynôme du second degré
-C'est une fonction qui s'écrit $f(x) = ax^2 + bx + c$, avec $a \neq 0$. L'expression $ax^2 + bx + c$ s'appelle un **trinôme**. Une **racine** de $f$ est une solution de l'équation $f(x) = 0$.
+C'est une fonction qui s'écrit $f(x) = ax^2 + bx + c$, avec $a \neq 0$. L'expression $ax^2 + bx + c$ est un **trinôme**. Une **racine** de $f$ est une solution de $f(x) = 0$.
 :::
 
 Sa courbe est une **parabole**. Voici celle de $f(x) = x^2 - 2x - 3$.
 
 ` + PARABOLE + r`
 
-Chaque écriture de $f(x)$ montre une partie de la figure.
 
 | Forme | Écriture | Ce qu'on lit |
 |---|---|---|
@@ -81,12 +82,12 @@ Chaque écriture de $f(x)$ montre une partie de la figure.
 | canonique | $(x - 1)^2 - 4$ | minimum $-4$, atteint en $1$ |
 
 :::propriete Allure de la parabole
-• Si $a > 0$, elle est tournée vers le haut. Si $a < 0$, elle est tournée vers le bas.
-• Elle coupe l'axe des ordonnées à la hauteur $c$, car $f(0) = c$.
+• Si $a > 0$, elle est tournée vers le haut ; si $a < 0$, vers le bas.
+• Elle coupe l'axe des ordonnées à la hauteur $c$.
 :::
 
 :::remarque Pour aller plus loin : sommet et axe de symétrie
-Le point le plus bas (ou le plus haut) s'appelle le **sommet** $S$. La droite verticale qui passe par $S$ est l'**axe de symétrie** : deux points de même hauteur sont à la même distance de cet axe.
+Le point le plus bas (ou le plus haut) est le **sommet** $S$. La verticale passant par $S$ est l'**axe de symétrie** : deux points de même hauteur en sont à la même distance.
 :::
 
 :::question Les trois écritures donnent-elles la même fonction ?
@@ -100,7 +101,7 @@ Si $f(x) = a(x - x_1)(x - x_2)$, les racines de $f$ sont $x_1$ et $x_2$ : un pro
 :::
 
 :::exemple Signe de $f(x) = -2(x + 1)(x - 3)$
-On étudie chaque facteur, puis on multiplie les signes.
+Une ligne par facteur, puis on multiplie les signes.
 
 | $x$ | $-\infty$ | | $-1$ | | $3$ | | $+\infty$ |
 |---|---|---|---|---|---|---|---|
@@ -110,10 +111,10 @@ On étudie chaque facteur, puis on multiplie les signes.
 | $f(x)$ | | $-$ | $0$ | $+$ | $0$ | $-$ | |
 :::
 
-À l'extérieur des racines, les deux parenthèses ont le même signe : $f(x)$ a le signe de $a$. Entre les racines, elles sont de signes contraires : $f(x)$ a le signe de $-a$.
+**À retenir :** $f(x)$ a le signe de $a$ à l'extérieur des racines, et le signe contraire entre elles.
 
 :::propriete Trinômes de racines données
-Les fonctions polynômes du second degré qui s'annulent en deux réels distincts $x_1$ et $x_2$ sont exactement les fonctions $x \mapsto a(x - x_1)(x - x_2)$, avec $a \neq 0$. Un point de plus sur la courbe donne $a$.
+Les fonctions polynômes du second degré qui s'annulent en deux réels distincts $x_1$ et $x_2$ sont les fonctions $x \mapsto a(x - x_1)(x - x_2)$, avec $a \neq 0$. Un autre point de la courbe donne $a$.
 :::
 
 :::question Quelles sont les racines de $(x - 4)(3x + 2)$ ?
@@ -140,7 +141,7 @@ $$x_1 + x_2 = -\frac{b}{a} \qquad x_1x_2 = \frac{c}{a}$$
 :::
 
 :::exemple Racines entières trouvées de tête
-Pour $x^2 - 9x + 14$, on cherche deux nombres de somme $9$ et de produit $14$ : ce sont $2$ et $7$. Donc $x^2 - 9x + 14 = (x - 2)(x - 7)$.
+Pour $x^2 - 9x + 14$ : deux nombres de somme $9$ et de produit $14$ sont $2$ et $7$. Donc $x^2 - 9x + 14 = (x - 2)(x - 7)$.
 :::
 
 :::exemple Racine évidente
@@ -148,9 +149,12 @@ On essaie $1$, $-1$, $2$, $-2$. Pour $3x^2 + 4x - 7$, on a $3 + 4 - 7 = 0$ : $1$
 $$3x^2 + 4x - 7 = 3(x - 1)\left(x + \frac{7}{3}\right)$$
 :::
 
-:::remarque Pour aller plus loin
-• Deux nombres de somme $s$ et de produit $p$ sont les racines de $x^2 - sx + p$. On retrouve ainsi les côtés d'un rectangle dont on connaît le périmètre et l'aire.
-• Un polynôme de degré $3$ qui s'annule en $1$ se factorise par $x - 1$. Par exemple, $x^3 - 7x + 6 = (x - 1)(x^2 + x - 6)$, et on termine avec le second degré. De même, $x^3 - 1 = (x - 1)(x^2 + x + 1)$, et $x^n - 1$ se factorise par $x - 1$.
+:::question Comment trouver deux nombres de somme $s$ et de produit $p$ ?
+**Pour aller plus loin.** Ce sont les racines de $x^2 - sx + p$. On retrouve ainsi les côtés d'un rectangle dont on connaît le périmètre et l'aire.
+:::
+
+:::question Et avec un polynôme de degré $3$ ?
+**Pour aller plus loin.** S'il s'annule en $1$, il se factorise par $x - 1$. Par exemple, $x^3 - 7x + 6 = (x - 1)(x^2 + x - 6)$, et on termine avec le second degré. De même, $x^3 - 1 = (x - 1)(x^2 + x + 1)$, et $x^n - 1$ se factorise par $x - 1$.
 :::`
       },
       {
@@ -161,7 +165,7 @@ $x^2 + 6x$ est presque un carré. Que manque-t-il ?
 
 ` + CARRE + r`
 
-Il manque le coin d'aire $9$ pour former le carré de côté $x + 3$. Donc $x^2 + 6x = (x + 3)^2 - 9$. De même, pour tout réel $k$ :
+Il manque le coin d'aire $9$. Donc $x^2 + 6x = (x + 3)^2 - 9$. De même, pour tout réel $k$ :
 $$x^2 + 2kx = (x + k)^2 - k^2$$
 
 :::exemple Compléter le carré
@@ -173,20 +177,19 @@ Le $-4$ est dans le crochet : il est multiplié par $2$.
 Tout trinôme s'écrit $f(x) = a(x - \alpha)^2 + \beta$, avec $\alpha = -\dfrac{b}{2a}$ et $\beta = f(\alpha)$. **Pour aller plus loin** : le sommet est $S(\alpha ; \beta)$, l'axe a pour équation $x = \alpha$.
 :::
 
-Un carré est positif ou nul. Si $a > 0$, $f(x)$ est donc toujours supérieur ou égal à $\beta$ : c'est un **minimum**. Si $a < 0$, c'est un **maximum**.
+Un carré est positif ou nul. Donc $\beta$ est le **minimum** de $f$ si $a > 0$, son **maximum** si $a < 0$.
 
 | $x$ | $-\infty$ | | $\alpha$ | | $+\infty$ |
 |---|---|---|---|---|---|
 | $f(x)$ si $a > 0$ | | ↘ | $\beta$ | ↗ | |
 | $f(x)$ si $a < 0$ | | ↗ | $\beta$ | ↘ | |
 
-La dérivée donnera le même tableau (chapitre 1A3).
 
 :::question Quel est le minimum de $f(x) = 3(x + 5)^2 - 2$ ?
 $-2$, atteint en $-5$. On écrit $x + 5 = x - (-5)$, donc $\alpha = -5$. Le carré s'annule pour $x = -5$, pas pour $x = 5$.
 :::
 
-:::remarque Une parabole qui se déplace
+:::question Comment déplacer une parabole ?
 La courbe de $x \mapsto f(x - m)$ s'obtient en décalant celle de $f$ de $m$ unités horizontalement, vers la droite si $m > 0$. La parabole d'équation $y = a(x - \alpha)^2 + \beta$ est donc celle de $y = ax^2$, déplacée pour que son sommet soit en $S(\alpha ; \beta)$.
 :::`
       },
@@ -200,8 +203,8 @@ Le **discriminant** du trinôme $ax^2 + bx + c$ est le nombre $\Delta = b^2 - 4a
 • Si $\Delta > 0$, il y a **deux racines** :
 $$x_1 = \frac{-b - \sqrt{\Delta}}{2a} \qquad x_2 = \frac{-b + \sqrt{\Delta}}{2a}$$
 et le trinôme est égal à $a(x - x_1)(x - x_2)$.
-• Si $\Delta = 0$, il y a **une seule racine**, dite double : $x_0 = -\dfrac{b}{2a}$. Le trinôme est égal à $a(x - x_0)^2$.
-• Si $\Delta < 0$, il n'y a **aucune racine réelle**, et pas de forme factorisée dans $\mathbb{R}$.
+• Si $\Delta = 0$, il y a **une racine**, dite double : $x_0 = -\dfrac{b}{2a}$. Le trinôme est égal à $a(x - x_0)^2$.
+• Si $\Delta < 0$, il n'y a **aucune racine réelle**, et pas de forme factorisée.
 :::
 
 :::exemple Résoudre $2x^2 + 3x - 9 = 0$
@@ -223,13 +226,15 @@ $$a\left(x + \frac{b - \sqrt{\Delta}}{2a}\right)\left(x + \frac{b + \sqrt{\Delta
 Ce produit est nul pour $x = x_2$ et pour $x = x_1$. C'est aussi la forme factorisée.
 :::
 
-En Python, une fonction peut compter les racines :` + py('def nb_racines(a, b, c):', '    delta = b**2 - 4*a*c', '    if delta > 0:', '        return 2', '    elif delta == 0:', '        return 1', '    else:', '        return 0') + r`:::question Si $a$ et $c$ sont de signes contraires, combien y a-t-il de racines ?
+:::question Comment compter les racines avec un programme Python ?` + py('def nb_racines(a, b, c):', '    delta = b**2 - 4*a*c', '    if delta > 0:', '        return 2', '    elif delta == 0:', '        return 1', '    else:', '        return 0') + r`:::
+
+:::question Si $a$ et $c$ sont de signes contraires, combien y a-t-il de racines ?
 Toujours deux. Le produit $ac$ est négatif, donc $-4ac > 0$ et $\Delta = b^2 - 4ac > 0$.
 :::`
       },
       {
         title: '6. Signe d\'un trinôme et inéquations',
-        content: r`Le signe de $f(x)$ se voit sur la parabole : positif au-dessus de l'axe des abscisses, négatif en dessous. Il n'y a que six positions possibles.
+        content: r`$f(x)$ est positif quand la parabole est au-dessus de l'axe des abscisses, négatif quand elle est en dessous. Il y a six cas.
 
 ` + SIX + r`
 
@@ -239,16 +244,15 @@ Toujours deux. Le produit $ac$ est négatif, donc $-4ac > 0$ et $\Delta = b^2 - 
 • Si $\Delta < 0$ : du signe de $a$ pour tout réel $x$.
 :::
 
-:::exemple $\Delta < 0$ : un signe toujours le même
-Pour $f(x) = -x^2 + 2x - 5$, $\Delta = 4 - 20 = -16 < 0$. Comme $a = -1$, $f(x) < 0$ pour tout réel $x$. L'inéquation $f(x) \leqslant 0$ a pour solutions tous les réels, et $f(x) > 0$ n'a aucune solution.
-:::
 
 :::question Si $\Delta$ est négatif, le trinôme est-il négatif ?
-Pas toujours : c'est $a$ qui décide. $x^2 + 4$ a un discriminant négatif ($-16$), et il est toujours positif.
+Pas toujours : c'est $a$ qui décide.
+• $x^2 + 4$ : $\Delta = -16$ et $a = 1$. Il est toujours positif.
+• $-x^2 + 2x - 5$ : $\Delta = 4 - 20 = -16$ et $a = -1$. Il est toujours négatif. L'inéquation $-x^2 + 2x - 5 > 0$ n'a donc aucune solution.
 :::
 
 :::exemple Comparer une parabole et une droite
-Pour savoir quand $x^2 - 1 \leqslant 2x + 7$, on ramène tout d'un côté : $x^2 - 2x - 8 \leqslant 0$. Les racines sont $-2$ et $4$, et $a > 0$. Les solutions sont les réels de $[-2 ; 4]$. La parabole est sous la droite entre les abscisses de leurs deux points communs.
+Pour savoir quand la parabole $y = x^2 - 1$ est sous la droite $y = 2x + 7$, on résout $x^2 - 1 \leqslant 2x + 7$, soit $x^2 - 2x - 8 \leqslant 0$. Les racines sont $-2$ et $4$, et $a > 0$ : $S = [-2 ; 4]$.
 :::`
       },
       {
@@ -261,10 +265,10 @@ Pour savoir quand $x^2 - 1 \leqslant 2x + 7$, on ramène tout d'un côté : $x^2
 
 :::exemple Une fonction, quatre questions
 Soit $f(x) = x^2 - 6x + 8 = (x - 2)(x - 4) = (x - 3)^2 - 1$.
-• $f(x) = 8$ : avec la forme développée, $x^2 - 6x = 0$, soit $x(x - 6) = 0$. Solutions : $0$ et $6$.
-• $f(x) = 3$ : avec la forme canonique, $(x - 3)^2 = 4$, donc $x - 3 = -2$ ou $x - 3 = 2$. Solutions : $1$ et $5$.
-• $f(x) < 0$ : avec la forme factorisée, $S = ]2 ; 4[$.
-• Plus petite valeur : avec la forme canonique, $-1$, atteinte en $3$.
+• $f(x) = 8$, forme développée : $x^2 - 6x = 0$, soit $x(x - 6) = 0$. Solutions : $0$ et $6$.
+• $f(x) = 3$, forme canonique : $(x - 3)^2 = 4$, donc $x - 3 = -2$ ou $x - 3 = 2$. Solutions : $1$ et $5$.
+• $f(x) < 0$, forme factorisée : $S = ]2 ; 4[$.
+• Minimum, forme canonique : $-1$, atteint en $3$.
 :::
 
 :::methode De tête, pour l'épreuve sans calculatrice
@@ -280,35 +284,38 @@ En $\alpha = -\dfrac{b}{2a}$, la moitié de la somme des racines : $\dfrac{-3 + 
       {
         title: '8. Logique : dire exactement ce qui est vrai',
         content: r`:::definition Identité, équation, paramètre
-• $x^2 - 6x + 8 = (x - 3)^2 - 1$ est une **identité** : elle est vraie pour tout réel $x$.
-• $x^2 - 6x + 8 = 0$ est une **équation** : $x$ est l'**inconnue**, on cherche les valeurs qui conviennent.
+• $x^2 - 6x + 8 = (x - 3)^2 - 1$ est une **identité** : vraie pour tout réel $x$.
+• $x^2 - 6x + 8 = 0$ est une **équation** : on cherche les valeurs de l'**inconnue** $x$ qui conviennent.
 • Dans $ax^2 + bx + c$, $x$ est la **variable** ; $a$, $b$ et $c$ sont des **paramètres**.
 :::
 
 :::definition Réciproque et contraposée
-À partir de l'implication « si $A$, alors $B$ », on forme :
+À partir de « si $A$, alors $B$ », on forme :
 • la **réciproque** « si $B$, alors $A$ », qui peut être fausse ;
-• la **contraposée** « si non $B$, alors non $A$ », toujours **équivalente** à l'implication.
+• la **contraposée** « si non $B$, alors non $A$ », toujours **équivalente** à la phrase de départ.
 :::
 
 :::exemple
 « Si $x > 5$, alors $x^2 > 25$ » est vraie.
-• Contraposée, vraie aussi : « si $x^2 \leqslant 25$, alors $x \leqslant 5$ ».
-• Réciproque, fausse : « si $x^2 > 25$, alors $x > 5$ ». Contre-exemple : $x = -6$.
+• Contraposée, vraie : « si $x^2 \leqslant 25$, alors $x \leqslant 5$ ».
+• Réciproque, fausse : « si $x^2 > 25$, alors $x > 5$ ». Contre-exemple : $-6$.
 :::
 
 :::definition Condition suffisante, condition nécessaire
 Quand « si $A$, alors $B$ » est vraie, $A$ est une condition **suffisante** pour $B$ ($A$ suffit), et $B$ est une condition **nécessaire** pour $A$ ($A$ est impossible sans $B$).
 :::
 
-:::exemple
-« $c < 0$ » est suffisante pour que $x^2 + bx + c$ ait deux racines (partie 5). Elle n'est pas nécessaire : $x^2 - 6x + 8$ en a deux aussi. « $\Delta > 0$ » est nécessaire **et** suffisante.
+:::exemple Pour que $x^2 + bx + c$ ait deux racines
+« $c < 0$ » est suffisante (partie 5), mais pas nécessaire : $x^2 - 6x + 8$ a deux racines aussi. « $\Delta > 0$ » est nécessaire **et** suffisante.
 :::
 
 :::propriete Nier une proposition
-• Le contraire de « **pour tout** réel $x$, $P(x)$ » est « **il existe** un réel $x$ tel que non $P(x)$ ».
-• Le contraire de « **il existe** un réel $x$ tel que $P(x)$ » est « **pour tout** réel $x$, non $P(x)$ ».
-Le contraire de « $> 0$ » est « $\leqslant 0$ ».
+
+| Proposition | Contraire |
+|---|---|
+| **pour tout** réel $x$, $P(x)$ | **il existe** un réel $x$ tel que non $P(x)$ |
+| **il existe** un réel $x$ tel que $P(x)$ | **pour tout** réel $x$, non $P(x)$ |
+| $f(x) > 0$ | $f(x) \leqslant 0$ |
 :::
 
 :::question Que cache la phrase « si $x > 5$, alors $x^2 > 25$ » ?
@@ -318,20 +325,25 @@ Un « **pour tout** réel $x$ », sous-entendu. Un seul contre-exemple rendrait 
       {
         title: '9. Trois façons de raisonner',
         content: r`:::exemple Par contraposée
-Montrons : si $x^2 + bx + 9$ a une racine réelle, alors $b \leqslant -6$ ou $b \geqslant 6$. On démontre la contraposée : si $-6 < b < 6$, alors $b^2 < 36$. Donc $\Delta = b^2 - 36 < 0$, et le trinôme n'a pas de racine réelle.
+**À démontrer :** si $x^2 + bx + 9$ a une racine réelle, alors $b \leqslant -6$ ou $b \geqslant 6$.
+**Contraposée :** si $-6 < b < 6$, alors $b^2 < 36$. Donc $\Delta = b^2 - 36 < 0$, et le trinôme n'a pas de racine réelle.
+:::
 
-Cette propriété montre, sans calcul, que $x^2 + 2x + 9$ n'a pas de racine. Pour $x^2 + 7x + 9$, elle ne permet pas de conclure : il faudrait la réciproque.
+:::question Que dit cette propriété de $x^2 + 2x + 9$ ? Et de $x^2 + 7x + 9$ ?
+Le premier n'a pas de racine : on applique la contraposée avec $b = 2$. Pour le second, elle ne permet pas de conclure : il faudrait la réciproque.
 :::
 
 :::exemple Par disjonction des cas
-Résolvons $x^2 - 3|x| - 4 = 0$.
+**À résoudre :** $x^2 - 3|x| - 4 = 0$.
 • Cas $x \geqslant 0$ : $x^2 - 3x - 4 = 0$, de racines $-1$ et $4$. Seule $4$ convient.
 • Cas $x < 0$ : $x^2 + 3x - 4 = 0$, de racines $-4$ et $1$. Seule $-4$ convient.
-Les deux cas couvrent tous les réels : $S = \{-4 ; 4\}$.
+Tous les réels sont étudiés : $S = \{-4 ; 4\}$.
 :::
 
 :::exemple Par l'absurde
-Montrons qu'il n'existe pas deux réels de somme $4$ et de produit $7$. Supposons qu'il en existe : $x$ et $4 - x$. Alors $x(4 - x) = 7$, soit $x^2 - 4x + 7 = 0$. Or $\Delta = 16 - 28 = -12 < 0$ : ce trinôme n'a pas de racine réelle. C'est une contradiction, donc ces réels n'existent pas.
+On suppose le contraire de ce qu'on veut prouver, et on arrive à une contradiction.
+**À démontrer :** il n'existe pas deux réels de somme $4$ et de produit $7$.
+**Supposons** qu'il en existe : $x$ et $4 - x$. Alors $x(4 - x) = 7$, soit $x^2 - 4x + 7 = 0$. Or $\Delta = 16 - 28 = -12 < 0$ : aucune racine réelle. C'est une contradiction.
 :::
 
 :::demonstration $\sqrt{2}$ est irrationnel
@@ -354,8 +366,7 @@ Non : c'est la réciproque, une autre phrase. On peut démontrer l'implication e
           r`**Mettre $a$ en facteur dans les termes en $x$.** $P(x) = 3(x^2 + 4x) + 9$.`,
           r`**Compléter le carré.** La moitié de $4$ est $2$, donc $x^2 + 4x = (x + 2)^2 - 4$.`,
           r`**Remplacer et réduire.** $P(x) = 3(x + 2)^2 - 12 + 9 = 3(x + 2)^2 - 3$.`,
-          r`**Contrôler.** $\alpha = -\dfrac{12}{2 \times 3} = -2$ et $P(-2) = 12 - 24 + 9 = -3$.`,
-          r`**Conclure.** $a = 3 > 0$ : le minimum est $-3$, atteint en $-2$.`
+          r`**Conclure et contrôler.** $a = 3 > 0$ : le minimum est $-3$, atteint en $-2$. On vérifie : $P(-2) = 12 - 24 + 9 = -3$.`
         ]
       },
       {
@@ -363,10 +374,10 @@ Non : c'est la réciproque, une autre phrase. On peut démontrer l'implication e
         example: r`Résoudre $3x^2 = 5x + 2$.`,
         steps: [
           r`**Tout ramener à gauche.** $3x^2 - 5x - 2 = 0$.`,
-          r`**Chercher un raccourci.** Pas de facteur commun ni d'identité. Une racine évidente ? $2$ convient : $12 - 10 - 2 = 0$. On peut finir par le produit, ou par $\Delta$.`,
+          r`**Chercher un raccourci.** $2$ est racine évidente : $12 - 10 - 2 = 0$. On peut finir par le produit, ou par $\Delta$.`,
           r`**Calculer le discriminant.** $\Delta = (-5)^2 - 4 \times 3 \times (-2) = 25 + 24 = 49 > 0$.`,
           r`**Appliquer les formules.** $\dfrac{5 - 7}{6} = -\dfrac{1}{3}$ et $\dfrac{5 + 7}{6} = 2$.`,
-          r`**Contrôler.** Produit : $-\dfrac{1}{3} \times 2 = -\dfrac{2}{3} = \dfrac{c}{a}$. Donc $S = \left\{-\dfrac{1}{3} ; 2\right\}$.`
+          r`**Contrôler.** Le produit $-\dfrac{2}{3}$ est bien $\dfrac{c}{a}$. Donc $S = \left\{-\dfrac{1}{3} ; 2\right\}$.`
         ]
       },
       {
@@ -389,7 +400,7 @@ Non : c'est la réciproque, une autre phrase. On peut démontrer l'implication e
         steps: [
           r`**Choisir la forme.** Racines connues : forme factorisée $a(x + 2)(x - 4)$. Extremum connu : forme canonique $a(x - 2)^2 - 3$.`,
           r`**Utiliser le point restant.** Première : $a \times 2 \times (-4) = 16$, donc $a = -2$. Seconde : $a \times 2^2 - 3 = 5$, donc $a = 2$.`,
-          r`**Conclure et contrôler.** $-2(x + 2)(x - 4)$ et $2(x - 2)^2 - 3$. Le signe de $a$ correspond au sens de chaque parabole.`
+          r`**Conclure et contrôler.** $-2(x + 2)(x - 4)$ et $2(x - 2)^2 - 3$. Le signe de $a$ donne bien le sens de chaque parabole.`
         ]
       },
       {
@@ -407,9 +418,8 @@ Non : c'est la réciproque, une autre phrase. On peut démontrer l'implication e
         example: r`Pour quelles valeurs de $m$ a-t-on $x^2 + mx + 25 > 0$ pour tout réel $x$ ?`,
         steps: [
           r`**Traduire avec $\Delta$ et $a$.** $a = 1 > 0$ : le trinôme est toujours strictement positif si et seulement si $\Delta < 0$.`,
-          r`**Calculer $\Delta$ en fonction de $m$.** $\Delta = m^2 - 100$.`,
-          r`**Résoudre en $m$.** $m^2 < 100$ équivaut à $-10 < m < 10$.`,
-          r`**Conclure.** Il faut et il suffit que $m \in ]-10 ; 10[$. Pour $m = -10$ ou $m = 10$, il y a une racine double.`
+          r`**Résoudre en $m$.** $\Delta = m^2 - 100$, et $m^2 < 100$ équivaut à $-10 < m < 10$.`,
+          r`**Conclure.** $m \in ]-10 ; 10[$. Pour $m = -10$ ou $m = 10$, il y a une racine double.`
         ]
       },
       {
@@ -426,12 +436,10 @@ Non : c'est la réciproque, une autre phrase. On peut démontrer l'implication e
     traps: [
       r`$(-5)^2 = 25$, et non $-25$. Dans $\Delta$, $b^2$ n'est jamais négatif.`,
       r`$-4 \times 3 \times (-2) = +24$ : si $a$ et $c$ sont de signes contraires, on ajoute.`,
-      r`$\Delta < 0$ ne veut pas dire « négatif » : le trinôme a alors toujours le signe de $a$.`,
       r`Dans $2(x + 3)^2 - 1$, $\alpha = -3$, et non $3$.`,
-      r`La somme des racines est $-\dfrac{b}{a}$, avec un signe moins. Le produit est $\dfrac{c}{a}$, sans signe moins.`,
+      r`La somme des racines est $-\dfrac{b}{a}$, avec un signe moins ; le produit est $\dfrac{c}{a}$, sans signe moins.`,
       r`Ne pas oublier $a$ dans la forme factorisée : $2x^2 - 2 = 2(x - 1)(x + 1)$.`,
-      r`Pour $x^2 > 4x$, on ne divise pas par $x$, de signe inconnu. On écrit $x(x - 4) > 0$.`,
-      r`$x^2 = 7$ a **deux** solutions : ne pas oublier $-\sqrt{7}$.`
+      r`Pour $x^2 > 4x$, on ne divise pas par $x$, de signe inconnu. On écrit $x(x - 4) > 0$.`
     ],
     recap: [
       r`**Développée** $ax^2 + bx + c$ : image de $0$. **Factorisée** $a(x - x_1)(x - x_2)$ : racines et signe. **Canonique** $a(x - \alpha)^2 + \beta$ : extremum $\beta$, atteint en $\alpha$.`,
@@ -439,8 +447,8 @@ Non : c'est la réciproque, une autre phrase. On peut démontrer l'implication e
       r`$\Delta = b^2 - 4ac$ : deux racines si $\Delta > 0$, une si $\Delta = 0$, aucune si $\Delta < 0$.`,
       r`Racines : $\dfrac{-b - \sqrt{\Delta}}{2a}$ et $\dfrac{-b + \sqrt{\Delta}}{2a}$. Somme $-\dfrac{b}{a}$, produit $\dfrac{c}{a}$.`,
       r`**Signe** : celui de $a$, sauf entre les racines quand il y en a deux.`,
-      r`**Contraposée** de « si $A$, alors $B$ » : « si non $B$, alors non $A$ ». Elles sont équivalentes.`,
-      r`Le contraire de « la propriété est vraie pour tout $x$ » est « il existe un $x$ pour lequel elle est fausse ».`
+      r`**Contraposée** de « si $A$, alors $B$ » : « si non $B$, alors non $A$ », équivalente.`,
+      r`Contraire de « vrai pour tout $x$ » : « faux pour au moins un $x$ ».`
     ],
     flashcards: avant.flashcards // cartes d'origine, dans le même ordre : la progression des élèves est enregistrée par rang
   };

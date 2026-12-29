@@ -245,6 +245,7 @@ const co = (k) => (k === 1 ? '' : k === -1 ? '-' : `${k}`);
 const sim = (n, d = 1) => G.simplifyFraction(n, d);
 const plus = (a, b) => sim(a[0] * b[1] + b[0] * a[1], a[1] * b[1]);
 const fois = (a, b) => sim(a[0] * b[0], a[1] * b[1]);
+const moins = (a, b) => plus(a, [-b[0], b[1]]);
 const divi = (a, b) => sim(a[0] * b[1], a[1] * b[0]);
 const val = (a) => a[0] / a[1];
 const ff = (n, d = 1) => G.formatFraction(n, d);
@@ -302,9 +303,10 @@ for (let x = xmin; x <= xmax; x++) if (x) body += T(X(x), Y(0) + 13, x, { s: 11,
 for (let y = ymin; y <= ymax; y++) if (y) body += T(X(0) - 6, Y(y) + 4, y, { s: 11, w: 500, a: 'end' });
 return { X, Y, w: gx + 14 + (xmax - xmin) * u, h: gy * 2 + (ymax - ymin) * uy, body };
 };
+const autresLignes = (fausse) => [1, 2, 3, 4, 5, 6].filter((i) => i !== fausse).map((i) => ({ a: String(i), m: 'Reprends les lignes dans l\'ordre, depuis le début. Pour chacune, cherche la règle ou le théorème qui la justifie, puis vérifie toutes ses hypothèses.' }));
 const erreur = (sujet, competence, banque, indice, indice2) => {
-const e = pick(banque)();
-return G._errorQuestion({ sujet, competence, intro: e.i, lignes: e.l, fausse: e.k, pourquoi: e.p, correction: e.c, indice: e.h || indice, indice2: e.h2 || indice2 });
+const e = pick(banque)(), j = rnd(0, Math.max(0, Math.min(e.k - 1, e.l.length - 2)));
+return Object.assign(G._errorQuestion({ sujet, competence, intro: j ? `${e.i}\n\n**Déjà vérifié, sans erreur.** ${e.l.slice(0, j).join(' ')}` : e.i, lignes: e.l.slice(j), fausse: e.k - j, pourquoi: e.p, correction: e.c, indice: e.h || indice, indice2: e.h2 || indice2 }), { fautes: autresLignes(e.k - j) });
 };
 const reperer = (o, oui, non) => {
 const j = rnd(1, 3);
@@ -508,6 +510,15 @@ Donc $c = ${fq(c)}$.`
 });
 };
 const mulErreur = () => erreur('intégrale double', 'Contrôler le domaine, l\'élément d\'aire et l\'ordre d\'intégration', [
+() => { const R = rnd(2, 6); return { i: r`Un étudiant calcule le volume $V$ compris entre le plan $z = 0$ et la surface $z = ${R * R} - x^2 - y^2$.`, k: 4, l: [
+r`La surface est au-dessus du plan sur le disque $D$ de centre $(0, 0)$ et de rayon $${R}$.`, r`Donc $V = \iint_D (${R * R} - x^2 - y^2)\, dx\, dy$.`, r`En polaires, $V = 2\pi\int_0^{${R}} (${R * R} - r^2)\,r\, dr$.`, r`Or $\int_0^{${R}} (${R * R} - r^2)\,r\, dr = ${R * R} \times ${ff(R * R, 2)} - ${ff(R ** 3, 3)}$.`, r`On obtient $V = ${pis(sim(3 * R ** 4 - 2 * R ** 3, 3))}$.`],
+p: r`Le second terme à intégrer est $r^2 \times r = r^3$, dont une primitive est $\frac{r^4}{4}$ et non $\frac{r^3}{3}$.`, c: r`$\int_0^{${R}} (${R * R}r - r^3)\, dr = ${ff(R ** 4, 2)} - ${ff(R ** 4, 4)} = ${ff(R ** 4, 4)}$, donc $V = ${pis(sim(R ** 4, 2))}$.` }; },
+() => { const R = rnd(1, 6); return { i: r`Un étudiant calcule $I = \iint_D x\, dx\, dy$, où $D$ est le demi-disque $x^2 + y^2 \le ${R * R}$, $x \ge 0$.`, k: 3, l: [
+r`On passe en polaires : $x = r\cos(\theta)$, $y = r\sin(\theta)$ et $dx\, dy = r\, dr\, d\theta$, avec $0 \le r \le ${R}$.`, r`Pour $r > 0$, la condition $x \ge 0$ s'écrit $\cos(\theta) \ge 0$.`, r`Le demi-disque est donc décrit par $0 \le \theta \le \pi$.`, r`On trouve $I = \int_0^{${R}} r^2\, dr \times \int_0^{\pi} \cos(\theta)\, d\theta = 0$.`],
+p: r`$\cos(\theta) \ge 0$ correspond à $-\frac{\pi}{2} \le \theta \le \frac{\pi}{2}$. L'intervalle $[0 ; \pi]$ décrit le demi-disque $y \ge 0$.`, c: r`$I = \int_0^{${R}} r^2\, dr \times \int_{-\pi/2}^{\pi/2} \cos(\theta)\, d\theta = ${ff(R ** 3, 3)} \times 2 = ${ff(2 * R ** 3, 3)}$, qui est bien strictement positif.` }; },
+() => { const a = rnd(2, 6); return { i: r`Un étudiant calcule $I = \iint_T y\, dx\, dy$, où $T$ est le triangle $x \ge 0$, $y \ge 0$, $x + y \le ${a}$.`, k: 4, l: [
+r`Sur $T$, $x$ varie de $0$ à $${a}$.`, r`Pour $x$ fixé, $y$ varie de $0$ à $${a} - x$.`, r`Donc $I = \int_0^{${a}} \left(\int_0^{${a} - x} y\, dy\right) dx = \int_0^{${a}} \frac{(${a} - x)^2}{2}\, dx$.`, r`Une primitive de $\frac{(${a} - x)^2}{2}$ est $\frac{(${a} - x)^3}{6}$.`, r`On obtient $I = 0 - ${ff(a ** 3, 6)} = -${ff(a ** 3, 6)}$.`],
+p: r`En dérivant $\frac{(${a} - x)^3}{6}$, on trouve $-\frac{(${a} - x)^2}{2}$ : il manque le signe moins de la fonction intérieure.`, c: r`Une primitive est $-\frac{(${a} - x)^3}{6}$, donc $I = ${ff(a ** 3, 6)}$. Le signe négatif était impossible, car $y \ge 0$ sur $T$.` }; },
 () => { const R = rnd(2, 5); return { i: r`Un étudiant calcule $I = \iint_D (x^2 + y^2)\, dx\, dy$, où $D$ est le disque de centre $(0, 0)$ et de rayon $${R}$.`, k: 2, l: [
 r`En polaires, $D$ correspond à $0 \le r \le ${R}$ et $0 \le \theta \le 2\pi$.`, r`On remplace $x^2 + y^2$ par $r^2$ et $dx\, dy$ par $dr\, d\theta$.`, r`Donc $I = 2\pi\int_0^{${R}} r^2\, dr = ${pis(sim(2 * R ** 3, 3))}$.`],
 p: r`L'élément d'aire est $dx\, dy = r\, dr\, d\theta$ : il manque le jacobien $r$.`, c: r`$I = 2\pi\int_0^{${R}} r^3\, dr = ${pis(sim(R ** 4, 2))}$.` }; },
@@ -515,13 +526,13 @@ p: r`L'élément d'aire est $dx\, dy = r\, dr\, d\theta$ : il manque le jacobien
 r`Le domaine est $0 \le y \le x \le ${a}$.`, r`On échange les deux intégrales : $I = \int_0^x \left(\int_0^{${a}} f(x, y)\, dx\right) dy$.`, r`On calcule d'abord l'intégrale en $x$, puis celle en $y$.`],
 p: r`Les bornes de l'intégrale extérieure doivent être des **constantes** : $x$ n'a plus de sens à l'extérieur. Il faut redécrire le domaine.`, c: r`Pour $y$ fixé entre $0$ et $${a}$, $x$ varie de $y$ à $${a}$ : $I = \int_0^{${a}} \left(\int_y^{${a}} f(x, y)\, dx\right) dy$.` }; },
 () => { const R = rnd(1, 4); return { i: r`Un étudiant calcule $I = \iint_D y\, dx\, dy$, où $D$ est le demi-disque $x^2 + y^2 \le ${R * R}$, $y \ge 0$.`, k: 3, l: [
-r`La fonction $f(x, y) = y$ vérifie $f(x, -y) = -f(x, y)$.`, r`Le disque de rayon $${R}$ est symétrique par rapport à l'axe des abscisses.`, r`Donc, par symétrie, $I = 0$.`],
+r`La fonction $f(x, y) = y$ vérifie $f(x, -y) = -f(x, y)$.`, r`Le disque de rayon $${R}$ est symétrique par rapport à l'axe des abscisses.`, r`Donc, par symétrie, $I = 0$.`, r`La valeur moyenne de $y$ sur $D$ est donc $0$.`],
 p: r`Il faut que le domaine d'intégration $D$ soit lui-même symétrique. Or le **demi**-disque ne l'est pas par rapport à l'axe des abscisses. D'ailleurs, $y \ge 0$ sur $D$ : $I$ est strictement positive.`, c: r`$I = \int_0^{\pi} \sin(\theta)\, d\theta \times \int_0^{${R}} r^2\, dr = 2 \times ${ff(R ** 3, 3)} = ${ff(2 * R ** 3, 3)}$.` }; },
 () => { const a = 2 * rnd(1, 3); return { i: r`Un étudiant calcule $I = \iint_T xy\, dx\, dy$, où $T$ est le triangle $0 \le y \le x \le ${a}$.`, k: 2, l: [
 r`La fonction est le produit d'une fonction de $x$ et d'une fonction de $y$.`, r`Donc $I = \left(\int_0^{${a}} x\, dx\right) \times \left(\int_0^{${a}} y\, dy\right)$.`, r`On trouve $I = ${a * a / 2} \times ${a * a / 2} = ${a ** 4 / 4}$.`],
 p: r`On ne peut séparer que si le **domaine** est un rectangle. Ce produit est l'intégrale sur le carré $[0 ; ${a}]^2$.`, c: r`$I = \int_0^{${a}} x\left(\int_0^x y\, dy\right) dx = \int_0^{${a}} \frac{x^3}{2}\, dx = ${a ** 4 / 8}$.` }; },
-() => { const a = rnd(1, 5), b = rnd(1, 5); return { i: r`Un étudiant calcule l'aire de $D = \{(x, y) : |x + y| \le ${a},\ |x - y| \le ${b}\}$.`, k: 2, l: [
-r`On pose $u = x + y$ et $v = x - y$. Le jacobien de $(x, y) \mapsto (u, v)$ vaut $-2$.`, r`On en déduit $dx\, dy = 2\, du\, dv$.`, r`L'aire vaut donc $2 \times ${2 * a} \times ${2 * b} = ${8 * a * b}$.`],
+() => { const a = rnd(1, 5), b = rnd(1, 5); return { i: r`Un étudiant calcule l'aire de $D = \{(x, y) : |x + y| \le ${a},\ |x - y| \le ${b}\}$.`, k: 3, l: [
+r`On pose $u = x + y$ et $v = x - y$ : le domaine devient $|u| \le ${a}$, $|v| \le ${b}$.`, r`Le jacobien de $(x, y) \mapsto (u, v)$ vaut $-2$.`, r`On en déduit $dx\, dy = 2\, du\, dv$.`, r`L'aire vaut donc $2 \times ${2 * a} \times ${2 * b} = ${8 * a * b}$.`],
 p: r`C'est l'inverse : $du\, dv = |-2|\, dx\, dy$, donc $dx\, dy = \frac{1}{2}\, du\, dv$.`, c: r`L'aire vaut $\frac{1}{2} \times ${2 * a} \times ${2 * b} = ${2 * a * b}$. On peut le contrôler : $D$ est un rectangle de côtés $${a === 1 ? '' : a}\sqrt{2}$ et $${b === 1 ? '' : b}\sqrt{2}$.` }; }
 ], 'Fais un dessin du domaine. Vérifie ensuite l\'élément d\'aire, les bornes et les symétries.', 'Estime le signe et l\'ordre de grandeur du résultat : une fonction positive ne peut pas avoir une intégrale nulle.');
 const mulManque = () => manque([

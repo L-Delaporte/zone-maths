@@ -264,18 +264,24 @@ N(k), [N(0), N(pow ? b : n), N(k > 1 ? 1 : 4 + n)],
 `La boucle multiplie \`p\` par $${f.join(' \\times ')} = ${p / k}$. ${k > 1 ? `Le résultat doit être $${k}$ fois plus grand : on part de $${k}$.` : 'Il faut partir de $1$, qui ne change pas un produit.'} On obtient $${k} \\times ${p / k} = ${p}$. Avec $0$, le produit resterait nul.`
 );
 }
-const n = kind === 0 ? this.randInt(5, 12) : this.randInt(3, 7);
-const ans = kind === 0 ? 's = s + i' : 's = s + i ** 2';
-const wr = kind === 0 ? ['s = i', 's + i', 's = s * i'] : ['s = s + 2 * i', 's = i ** 2', 's + i ** 2'];
-let s = 0;
-for (let i = 1; i <= n; i++) s += kind === 0 ? i : i * i;
+const n = this.randInt(4, 8), k = this.randInt(3, 9), a = this.randInt(5, 20), r = this.randInt(2, 5);
+const [quoi, terme, val, faux, aide, zero] = this.randChoice([
+[`la somme des entiers de 1 à ${n + 4}`, 'i', (i) => i, 's = s * i', 'La valeur actuelle de `s` doit être conservée : elle apparaît à droite du signe `=`.'],
+[`la somme des carrés des entiers de 1 à ${n}`, 'i ** 2', (i) => i * i, 's = s + 2 * i', 'Le terme à ajouter est le carré de `i` : en Python, la puissance s\'écrit `**`.'],
+[`la somme des cubes des entiers de 1 à ${n}`, 'i ** 3', (i) => i ** 3, 's = s + 3 * i', 'Le terme à ajouter est le cube de `i` : en Python, la puissance s\'écrit `**`.'],
+[`la somme des nombres pairs de 2 à ${2 * n}`, '2 * i', (i) => 2 * i, 's = s + i ** 2', 'Quand `i` vaut $1$, puis $2$, puis $3$, quel nombre faut-il ajouter ?'],
+[`la somme des nombres impairs de 1 à ${2 * n - 1}`, '2 * i - 1', (i) => 2 * i - 1, 's = s + 2 * i + 1', 'Quand `i` vaut $1$, puis $2$, puis $3$, quel nombre faut-il ajouter ?'],
+[`la somme des multiples de ${k}, de ${k} à ${k * n}`, `${k} * i`, (i) => k * i, `s = s + ${k}`, 'Quand `i` vaut $1$, puis $2$, puis $3$, quel nombre faut-il ajouter ?'],
+[`la somme économisée en ${n} semaines : ${a} € la première semaine, puis chaque semaine ${r} € de plus que la précédente`, `${a} + ${r} * i`, (i) => a + r * i, `s = s + ${a + r} * i`, 'Au premier tour, `i` vaut $0$ : combien économise-t-on la première semaine ? Et la suivante ?', true]
+]);
+const tours = terme === 'i' ? n + 4 : n, T = Array.from({ length: tours }, (_, i) => val(zero ? i : i + 1)), s = T.reduce((x, y) => x + y, 0), ans = `s = s + ${terme}`;
 return this._2S4_w(2, 'Écrire l\'accumulateur', 'Écrire l\'instruction d\'une boucle d\'accumulation',
-this._2S4_st(`calculer la somme ${kind === 0 ? `des entiers de 1 à ${n}` : `des carrés des entiers de 1 à ${n}`}`, N(s), 'Quelle instruction faut-il écrire à la place de `___` ?',
-['s = 0', `for i in range(1, ${n + 1}):`, '    ___', 'print(s)']),
-C(ans), wr.map(C),
+this._2S4_st(`calculer ${quoi}`, N(s), 'Quelle instruction faut-il écrire à la place de `___` ?',
+['s = 0', zero ? `for i in range(${tours}):` : `for i in range(1, ${tours + 1}):`, '    ___', 'print(s)']),
+C(ans), [`s = ${terme}`, `s + ${terme}`, faux].map(C),
 'À chaque tour, on ajoute un nouveau terme à ce qui a déjà été accumulé dans `s`.',
-kind === 0 ? 'La valeur actuelle de `s` doit être conservée : elle apparaît à droite du signe `=`.' : 'Le terme à ajouter est le carré de `i` : en Python, la puissance s\'écrit `**`.',
-`L'accumulateur doit garder l'ancienne valeur de \`s\` et lui ajouter le nouveau terme : ${C(ans)}. On obtient $s = ${Array.from({ length: n }, (_, i) => (kind === 0 ? i + 1 : (i + 1) * (i + 1))).join(' + ')} = ${s}$ : le programme affiche ${N(s)}.`
+aide,
+`L'accumulateur doit garder l'ancienne valeur de \`s\` et lui ajouter le nouveau terme : ${C(ans)}. On obtient $s = ${T.join(' + ')} = ${s}$ : le programme affiche ${N(s)}.`
 );
 },
 _x2S4err2() {
@@ -417,28 +423,53 @@ const FOR_OK = 'Une boucle bornée `for`, car on connaît à l\'avance le nombre
 const WHILE_OK = 'Une boucle non bornée `while`, car on ne connaît pas à l\'avance le nombre de répétitions';
 const FOR_KO = 'Une boucle bornée `for`, car on ne connaît pas à l\'avance le nombre de répétitions';
 const WHILE_KO = 'Une boucle non bornée `while`, car on connaît à l\'avance le nombre de répétitions';
-const [txt, isFor] = this.randChoice([
-['afficher la table de multiplication de $7$, de $7 \\times 1$ à $7 \\times 10$', true],
-['calculer la somme des $50$ premiers entiers', true],
-['simuler $100$ lancers d\'un dé', true],
-['calculer l\'évolution d\'un capital sur $12$ mois', true],
-['afficher les carrés des entiers de $1$ à $20$', true],
-['compter les multiples de $7$ parmi les entiers de $1$ à $1\\,000$', true],
-['déterminer au bout de combien d\'années un capital dépasse $2\\,000$ euros', false],
-['lancer un dé jusqu\'à obtenir un $6$', false],
-['trouver le plus petit entier $n$ tel que $2^n$ dépasse $1\\,000$', false],
-['diviser un entier par $2$ jusqu\'à obtenir $0$', false],
-['retirer de l\'eau d\'une cuve, par seaux de $15$ L, jusqu\'à ce qu\'elle soit vide', false],
-['redemander un mot de passe tant qu\'il est faux', false]
-]);
+const SANS = 'Aucune boucle : un calcul ou un test, fait une seule fois, suffit';
+const cas = this.randInt(0, 2), r = (a, b, p = 1) => p * this.randInt(a, b);
+const txt = this.randChoice([[
+`afficher la table de multiplication de $${r(3, 12)}$, jusqu'à $10$ fois ce nombre`,
+`calculer la somme des inverses des entiers de $1$ à $${r(3, 20, 10)}$`,
+`simuler $${r(2, 20, 50)}$ lancers d'un dé et compter les « 6 »`,
+`afficher la valeur d'un capital à la fin de chaque mois, pendant $${r(6, 24)}$ mois`,
+`afficher les carrés des entiers de $1$ à $${r(3, 10, 5)}$`,
+`afficher tous les multiples de $${r(6, 13)}$ compris entre $1$ et $500$`,
+`demander les notes des $${r(24, 35)}$ élèves d'une classe, puis calculer leur moyenne`,
+`dessiner un polygone régulier à $${r(5, 12)}$ côtés, côté après côté`,
+`afficher les températures relevées chaque jour pendant $${r(10, 50)}$ jours, avec une ligne par jour`,
+`afficher la population prévue d'une ville, année par année, pendant $${r(5, 20)}$ ans`
+], [
+`déterminer au bout de combien d'années un capital dépasse $${r(2, 9)}\\,000$ euros`,
+`lancer un dé jusqu'à obtenir un $${r(1, 6)}$`,
+`trouver le plus petit entier $n$ tel que $2^n$ dépasse $${r(1, 9)}\\,000$`,
+'remplacer un entier donné par son quotient dans la division euclidienne par $2$, et recommencer jusqu\'à obtenir $0$',
+`retirer de l'eau d'une cuve, par seaux de $${r(8, 15)}$ L, jusqu'à ce qu'elle soit vide`,
+'redemander un mot de passe tant qu\'il est faux',
+`ajouter les entiers $1$, $2$, $3$, etc. jusqu'à ce que la somme dépasse $${r(5, 20, 50)}$`,
+`tirer des nombres au hasard entre $1$ et $${r(2, 10, 10)}$ jusqu'à retomber sur le premier nombre tiré`,
+'faire deviner un nombre secret tant que le joueur ne l\'a pas trouvé',
+`chercher en quelle année une population, qui baisse de $${r(1, 5)}\\,\\%$ par an, passera sous la moitié de sa valeur`
+], [
+`dire si un entier donné est un multiple de $${r(3, 13)}$`,
+'calculer l\'aire d\'un disque dont on donne le rayon',
+'afficher le plus grand de deux nombres donnés',
+`afficher le prix à payer, avec une remise de $${r(1, 6, 5)}\\,\\%$ si l'achat dépasse $${r(4, 15, 10)}$ €`,
+`convertir $${r(90, 400)}$ minutes en heures et minutes`,
+'calculer la longueur de l\'hypoténuse d\'un triangle rectangle dont on donne les deux autres côtés',
+`choisir le tarif d'une entrée : réduit avant $${r(12, 18)}$ ans, plein ensuite`,
+`calculer l'image de $${r(2, 30)}$ par une fonction affine`,
+'calculer les coordonnées du milieu d\'un segment dont on donne les extrémités',
+`calculer le nouveau prix d'un article après une hausse de $${r(2, 25)}\\,\\%$`
+]][cas]);
+const bon = [FOR_OK, WHILE_OK, SANS][cas];
 return this._2S4_w(3, 'Choisir sa boucle', 'Choisir entre une boucle bornée et une boucle non bornée',
-`On veut écrire un programme pour ${txt}. Quelle boucle est la plus adaptée ?`,
-isFor ? FOR_OK : WHILE_OK, isFor ? [WHILE_OK, FOR_KO, WHILE_KO] : [FOR_OK, FOR_KO, WHILE_KO],
-'Demande-toi si le nombre de tours est connu avant de lancer le programme.',
+`On veut écrire un programme pour ${txt}. Que faut-il choisir ?`,
+bon, [...[FOR_OK, WHILE_OK, SANS].filter((x) => x !== bon), this.randChoice([FOR_KO, WHILE_KO])],
+'Le programme doit-il refaire plusieurs fois la même chose ? Si oui, sait-on combien de fois avant de le lancer ?',
 'Une répétition jusqu\'à ce qu\'une condition soit réalisée n\'a pas un nombre de tours fixé d\'avance.',
-isFor
-? 'Le nombre de répétitions est connu dès le départ : on choisit une boucle bornée `for`.'
-: 'On répète tant qu\'une condition est vraie, sans savoir à l\'avance combien de fois : on choisit une boucle non bornée `while`.'
+[
+'Le nombre de répétitions est connu dès le départ : on choisit une boucle bornée `for`.',
+'On répète tant qu\'une condition est vraie, sans savoir à l\'avance combien de fois : on choisit une boucle non bornée `while`.',
+'Rien n\'est à répéter : le programme fait son calcul, ou son test avec `if`, une seule fois. Une boucle serait inutile.'
+][cas]
 );
 },
 _x2S4err3() {
@@ -1312,7 +1343,7 @@ return /^Trouver/.test(q.title) ? [1, 2, 3].filter((i) => i !== r).map((i) => ({
 : E([d + s + n, `Tu as ajouté $1$, $2$, … jusqu'à $${n}$. \`range(${n})\` commence à $0$ et s'arrête avant $${n}$.`], [s, 'Tu as oublié la valeur de départ de `s`.'], [k[k.length - 1], 'C\'est le résultat écrit dans le travail, où il y a une erreur.'], [d + s - n + 1, `Compte les tours : \`range(${n})\` donne $${n}$ valeurs.`]);
 }
 case 'Écrire l\'accumulateur':
-return M([/^`s \+/, 'Ce calcul est fait, puis oublié : son résultat n\'est rangé dans aucune variable.'], [/^`s = i/, 'À chaque tour, `s` perdrait ce qui a déjà été additionné.'], [/s \* i/, 'En partant de $0$, un produit reste nul. On demande une somme.'], [/2 \* i/, 'Cette ligne ajoute le double de `i`. Le carré s\'écrit avec `**`.']);
+return M([/^`s \+/, 'Ce calcul est fait, puis oublié : son résultat n\'est rangé dans aucune variable.'], [/^`s = (?!s )/, 'À chaque tour, `s` perdrait ce qui a déjà été additionné.'], [/s \* i/, 'En partant de $0$, un produit reste nul. On demande une somme.'], [/./, 'Calcule ce que cette ligne ajoute aux deux premiers tours : sont-ce les deux premiers termes de la somme demandée ?']);
 case 'Compléter un range': case 'Nombre de tours d\'une boucle': case 'Choisir le pas d\'un range': {
 if (/pas/.test(q.title)) { const M0 = N(P[1])[1]; return E([2 * r, 'Avec ce pas, un multiple sur deux serait oublié.'], [1, 'Avec ce pas, tous les entiers seraient additionnés.'], [0, 'Un pas nul est impossible : `i` n\'avancerait jamais.'], [M0, 'C\'est la borne à ne pas atteindre. On cherche l\'écart entre deux valeurs de `i`.']); }
 if (/tours/.test(q.title)) return E([r - 1, 'La variable s\'arrête à ce nombre, mais elle commence à $0$. Compte les valeurs.'], [r + 1, 'Compte les valeurs données par ce `range`, en partant de $0$.'], [2 * r, 'Le nombre de tours est le nombre de multiplications à faire.'], [N(q.statement.split('afficher')[1])[0], 'C\'est le nombre affiché à la fin. On cherche le nombre de tours.']);
@@ -1343,7 +1374,8 @@ const D = String(N(t)[0]).split('').map(Number);
 return E([D.length, 'C\'est le nombre de chiffres. `s` additionne les chiffres eux-mêmes.'], [r - D[0], 'La boucle continue tant que `x` est positif : le dernier chiffre lu compte aussi.'], [D[D.length - 1], 'C\'est le chiffre ajouté au premier tour. La boucle continue.'], [r + 1, 'Refais l\'addition des chiffres, en notant chaque valeur de `s`.'], [r - D[D.length - 1], 'Au premier tour, `x % 10` donne le chiffre des unités : il compte aussi.']);
 }
 case 'Choisir sa boucle':
-return M([/`for`.*ne connaît pas/, 'Une boucle `for` exige de connaître le nombre de tours : cette raison ne va pas avec ce choix.'], [/`while`, car on connaît/, 'Quand le nombre de tours est connu, une autre boucle est plus simple.'], [/`for`/, 'Peux-tu dire, avant de lancer le programme, combien de tours il fera ?'], [/`while`/, 'Relis l\'énoncé : le nombre de répétitions n\'y est-il pas donné ?']);
+if (/^Aucune/.test(bon)) return M([/./, 'Relis la tâche : quelle instruction le programme devrait-il exécuter plusieurs fois ?']);
+return M([/^Aucune/, 'Imagine le programme écrit sans boucle : quelle ligne faudrait-il recopier ?'], [/`for`.*ne connaît pas/, 'Une boucle `for` exige de connaître le nombre de tours : cette raison ne va pas avec ce choix.'], [/`while`, car on connaît/, 'Quand le nombre de tours est connu, une autre boucle est plus simple.'], [/`for`/, 'Peux-tu dire, avant de lancer le programme, combien de tours il fera ?'], [/`while`/, 'Relis l\'énoncé : le nombre de répétitions n\'y est-il pas donné ?']);
 case 'Compléter un test en cascade':
 return M([/==/, 'Ce test n\'accepte qu\'un seul âge. Il doit accepter toute une tranche.'], [/age > /, 'Le sens est inversé : quels âges doivent payer ce tarif ?'], [/age >= /, 'Le sens est inversé : quels âges doivent payer ce tarif ?'], [/age <=? /, 'Teste l\'âge limite : paie-t-il ce tarif d\'après l\'énoncé ?']);
 case 'Écrire un test dans une fonction':

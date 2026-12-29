@@ -1860,18 +1860,30 @@
     },
 
     erreur_Algo() {
-      // Trois travaux possibles : la ligne fausse est la 1re (total des rotations), la 2e ou la 3e (angle entre deux côtés)
-      const [n, nomPoly] = pick([[3, 'triangle équilatéral'], [5, 'pentagone régulier'], [6, 'hexagone régulier'], [8, 'octogone régulier'], [10, 'décagone régulier']]);
-      const i = 180 - 360 / n, S = 180 * (n - 2), fausse = rnd(1, 3);
-      const angle = [{ t: `Les angles de ce polygone mesurent $${i}^\\circ$.`, c: `180-360/${n} = ${i}` }, { t: `À chaque sommet, le lutin doit donc tourner de $${i}^\\circ$.`, c: `${i} = 360/${n}` }];
+      // La ligne fausse est la 1re (total des rotations), la 2e ou la 3e. Un travail de trois lignes peut avoir son erreur à n'importe laquelle.
+      const fausse = rnd(1, 3), cas = fausse === 1 ? 'somme' : pick(fausse === 2 ? ['angle', 'demi', 'virages'] : ['angle', 'retour']), trois = rnd(0, fausse === 1 ? 5 : 1) > 0; // autant de travaux de deux lignes faux à la 1re qu'à la 2e
+      const n = pick({ demi: [3, 5, 6, 9, 10, 12], virages: [5, 6, 9, 10] }[cas] || [3, 5, 6, 8, 9, 10, 12]), pas = pick([30, 40, 50, 60].filter((c) => c * n <= 540));
+      const nomPoly = { 3: 'triangle équilatéral', 5: 'pentagone régulier', 6: 'hexagone régulier', 8: 'octogone régulier', 10: 'décagone régulier' }[n] || `polygone régulier à $${n}$ côtés`;
+      const i = 180 - 360 / n, S = 180 * (n - 2), a = 360 / n, tourne = (x, calcul = '') => ({ t: `À chaque sommet, le lutin doit donc tourner de $${calcul}${x}^\\circ$.`, c: `${x} = 360/${n}` });
+      const fois = { t: `Le lutin tourne $${n}$ fois, toujours du même angle.`, c: `${n} = ${n}` }, tour = { t: 'Quand le tracé se referme, le lutin a fait un tour complet, soit $360^\\circ$.', c: '360 = 360' }, angles = { t: `Les angles de ce polygone mesurent $${i}^\\circ$.`, c: `180-360/${n} = ${i}` };
+      const partage = `Le lutin tourne $${n}$ fois du même angle, et $360 \\div ${n} = ${a}$. À chaque sommet, il tourne de $${a}^\\circ$.`;
+      const [lignes, pourquoi, correction] = {
+        somme: [[{ t: `En tout, le lutin tourne de la somme des angles du polygone, soit $${S}^\\circ$.`, c: `${S} = 360` }, tourne(i, `${S} \\div ${n} = `), ...(trois ? [{ t: `Dans la boucle, il faut écrire « tourner de $${i}$ degrés ».`, c: `${i} = 360/${n}` }] : [])],
+          'Quand le tracé se referme, le lutin a fait un seul tour complet : il a tourné de $360^\\circ$ en tout, quel que soit le polygone.', partage],
+        angle: [[...(fausse === 3 ? [fois] : []), angles, tourne(i), ...(fausse === 2 && trois ? [{ t: `En tout, il tourne de $${n} \\times ${i} = ${S}^\\circ$.`, c: `${S} = 360` }] : [])],
+          'Le lutin tourne de l\'angle **extérieur** : celui dont il dévie par rapport à sa ligne droite.', `Il tourne de $180 - ${i} = ${a}^\\circ$. On vérifie : après un tour complet, $${n} \\times ${a} = 360^\\circ$.`],
+        demi: [[fois, { t: 'Quand le tracé se referme, le lutin a fait un demi-tour, soit $180^\\circ$.', c: '180 = 360' }, tourne(180 / n, `180 \\div ${n} = `)],
+          'Quand le tracé se referme, le lutin regarde de nouveau dans la direction de départ : il a fait un tour complet, soit $360^\\circ$.', partage],
+        virages: [[tour, { t: `Le lutin tourne $${n - 1}$ fois, car il ne tourne pas au point de départ.`, c: `${n - 1} = ${n}` }, tourne(360 / (n - 1), `360 \\div ${n - 1} = `)],
+          `Le bloc « tourner » est dans la boucle : il est exécuté à chaque passage, donc $${n}$ fois.`, partage],
+        retour: [[tour, { t: `On partage ce total entre les $${n}$ sommets, en calculant $360 \\div ${n}$.`, c: `360/${n} = ${a}` }, tourne(i, `180 - 360 \\div ${n} = `)],
+          `Le quotient $360 \\div ${n} = ${a}$ est déjà l'angle dont le lutin tourne. En le soustrayant de $180$, on trouve l'angle entre deux côtés du polygone.`, partage]
+      }[cas];
       return {
-        type: 'relations', sujet: 'tracer un polygone', intro: `${nom()} écrit un script Scratch pour tracer un ${nomPoly} : répéter $${n}$ fois « avancer de $50$ » et « tourner de … degrés ».`, fausse,
-        lignes: fausse === 1 ? [{ t: `En tout, le lutin tourne de la somme des angles du polygone, soit $${S}^\\circ$.`, c: `${S} = 360` }, { t: `À chaque sommet, il doit donc tourner de $${S} \\div ${n} = ${i}^\\circ$.`, c: `${i} = 360/${n}` }]
-          : fausse === 2 ? angle : [{ t: `Le lutin tourne $${n}$ fois, toujours du même angle.`, c: `${n} = ${n}` }, ...angle],
-        pourquoi: fausse === 1 ? 'Quand le tracé se referme, le lutin a fait un seul tour complet : il a tourné de $360^\\circ$ en tout, quel que soit le polygone.' : 'Le lutin tourne de l\'angle **extérieur** : celui dont il dévie par rapport à sa ligne droite.',
-        correction: fausse === 1 ? `Le lutin tourne $${n}$ fois du même angle, et $360 \\div ${n} = ${360 / n}$. À chaque sommet, il tourne de $${360 / n}^\\circ$.` : `Il tourne de $180 - ${i} = ${360 / n}^\\circ$. On vérifie : après un tour complet, $${n} \\times ${360 / n} = 360^\\circ$.`,
-        demande: 'De combien de degrés le lutin doit-il tourner à chaque sommet ?', reponse: 360 / n, cible: `360/${n}`,
-        indice: 'Mets-toi à la place du lutin et marche le long du polygone.', indice2: 'Au bout d\'un tour complet, le lutin a tourné de $360^\\circ$ en tout.'
+        type: 'relations', sujet: 'tracer un polygone', intro: `${nom()} écrit un script Scratch pour tracer un ${nomPoly} : répéter $${n}$ fois « avancer de $${pas}$ » et « tourner de … degrés ».`, fausse,
+        lignes, pourquoi, correction,
+        demande: 'De combien de degrés le lutin doit-il tourner à chaque sommet ?', reponse: a, cible: `360/${n}`,
+        indice: 'Mets-toi à la place du lutin et marche le long du polygone.', indice2: 'Refais le trajet côté après côté : combien de fois tourne-t-il, et de combien de degrés en tout ?'
       };
     },
 

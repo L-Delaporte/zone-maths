@@ -214,6 +214,38 @@ return this._xa([this.polyPlain([2 * a, a + b], 'n'), 'Écrire $u_{n+1} - u_n$ s
 );
 }
 if (fam === 1) {
+if (Math.random() < 0.75) {
+const SV = ['Strictement croissante', 'Strictement décroissante', 'Constante', 'Ni croissante ni décroissante'];
+const cas = this.randChoice([0, 0, 0, 1, 1, 1, 2, 2, 3, 3, 3, 3]);
+let u0 = this.randInt(-5, 6); let rec; let pourquoi; let aide = 'Calcule $u_{n+1} - u_n$ : le terme $u_n$ s\'élimine. Étudie ensuite le signe de l\'expression obtenue.';
+const signe = cas === 1 ? '-' : '+';
+if (cas < 2) {
+const c = this.randInt(1, 9); const m = this.randInt(1, 6);
+if (Math.random() < 0.5) { rec = `u_n ${signe} ${this.coefStr(m, 'n')} ${signe} ${c}`; pourquoi = `$u_{n+1} - u_n = ${cas ? '-' : ''}${this.coefStr(m, 'n')} ${signe} ${c}$. Comme $n \\geqslant 0$, cette différence est strictement ${cas ? 'négative' : 'positive'}`; }
+else { rec = `u_n ${signe} (n - ${m})^2 ${signe} ${c}`; pourquoi = `$u_{n+1} - u_n = ${cas ? '-' : ''}(n - ${m})^2 ${signe} ${c}$. Or $(n - ${m})^2 \\geqslant 0$, donc cette différence est ${cas ? `inférieure ou égale à $-${c}$ : elle est strictement négative` : `supérieure ou égale à $${c}$ : elle est strictement positive`}`; }
+pourquoi = `Pour tout $n \\in \\mathbb{N}$, ${pourquoi}. La suite est donc ${SV[cas].toLowerCase()}.`;
+} else if (cas === 2) {
+const m = this.randInt(2, 6); u0 = this.randNonZero(-5, 6);
+rec = `${m}u_n ${u0 > 0 ? '-' : '+'} ${Math.abs((m - 1) * u0)}`; aide = 'Calcule $u_1$, puis $u_2$. Que devient le calcul pour les termes suivants ?';
+pourquoi = `$u_1 = ${m} \\times ${u0 < 0 ? `(${u0})` : u0} ${u0 > 0 ? '-' : '+'} ${Math.abs((m - 1) * u0)} = ${u0}$ : on retrouve $u_0$. Si un terme est égal à $${u0}$, le même calcul montre que le suivant l'est aussi. Tous les termes sont donc égaux à $${u0}$ : la suite est constante.`;
+} else if (Math.random() < 0.65) {
+const m = this.randInt(1, 5); const c = m * this.randInt(1, 5) + this.randInt(0, m - 1); const haut = Math.random() < 0.5; const s = Math.floor(c / m) + 1;
+rec = haut ? `u_n + ${this.coefStr(m, 'n')} - ${c}` : `u_n - ${this.coefStr(m, 'n')} + ${c}`;
+const D = (n) => (haut ? m * n - c : c - m * n);
+pourquoi = `$u_{n+1} - u_n = ${haut ? `${this.coefStr(m, 'n')} - ${c}` : `-${this.coefStr(m, 'n')} + ${c}`}$. Cette différence change de signe : elle vaut $${D(0)}$ pour $n = 0$ et $${D(s)}$ pour $n = ${s}$.\n\nDonc ${haut ? `$u_1 < u_0$ et $u_{${s + 1}} > u_{${s}}$` : `$u_1 > u_0$ et $u_{${s + 1}} < u_{${s}}$`} : la suite n'est ni croissante ni décroissante.`;
+} else {
+let c; do { u0 = this.randInt(-5, 6); c = this.randInt(1, 9); } while (!u0 || u0 === c || 2 * u0 === c);
+rec = `${c} - u_n`; const v = c - u0; aide = 'Calcule $u_1$, $u_2$ et $u_3$, puis compare-les.';
+pourquoi = `$u_1 = ${c} - ${u0 < 0 ? `(${u0})` : u0} = ${v}$ et $u_2 = ${c} - ${v < 0 ? `(${v})` : v} = ${u0}$. Donc $u_1 ${v > u0 ? '>' : '<'} u_0$ et $u_2 ${v > u0 ? '<' : '>'} u_1$ : la suite n'est ni croissante ni décroissante.`;
+}
+return this._Tx(this.makeMcq('1A5', 3, 'Sens de variation d\'une suite récurrente',
+"Étudier le signe de $u_{n+1} - u_n$",
+`Soit $(u_n)$ définie par $u_0 = ${u0}$ et $u_{n+1} = ${rec}$ pour tout $n \\in \\mathbb{N}$. Quel est le sens de variation de $(u_n)$ ?`,
+SV[cas], SV.filter((x) => x !== SV[cas]),
+'Compare deux termes consécutifs, pour tout entier naturel $n$ et pas seulement pour les premiers.',
+aide, pourquoi
+), SV[cas].toLowerCase(), 'Saisir « strictement croissante », « strictement décroissante », « constante » ou « ni croissante ni décroissante ».', [['croissante'], ['décroissante'], ['la suite est constante'], ['non monotone', 'ni croissante, ni décroissante']][cas]);
+}
 const sgn = this.randChoice([1, -1]);
 const k = this.randInt(1, 5);
 const c = this.randInt(1, 6);
@@ -229,7 +261,43 @@ ans,
 "Calcule $u_{n+1} - u_n$ et étudie son signe.",
 `$u_{n+1} - u_n = ${sgn > 0 ? add : '-' + add}$.`,
 `Pour tout $n \\in \\mathbb{N}$, $u_{n+1} - u_n = ${sgn > 0 ? add : '-' + add}$, qui est strictement ${sgn > 0 ? 'positif' : 'négatif'}. La suite est donc ${ans.toLowerCase()}, quelle que soit la valeur de $u_0$.`
-), ans.toLowerCase(), 'Saisir le sens de variation en toutes lettres, par exemple « strictement décroissante ».', [sgn > 0 ? 'croissante' : 'décroissante']);
+), ans.toLowerCase(), 'Saisir « strictement croissante », « strictement décroissante », « constante » ou « ni croissante ni décroissante ».', [sgn > 0 ? 'croissante' : 'décroissante']);
+}
+if (Math.random() < 0.8) {
+const SV = ['Strictement croissante', 'Strictement décroissante', 'Constante', 'Ni croissante ni décroissante'];
+const cas = this.randChoice([0, 0, 0, 1, 1, 1, 2, 2, 3, 3, 3]); const c = this.randInt(2, 9);
+let ex; let quo; let pourquoi;
+const [a, k] = this.randChoice([[2, 2], [2, 3], [2, 4], [2, 5], [3, 1], [3, 2], [3, 4], [4, 1], [4, 3], [5, 1], [5, 2]]);
+const [x, y] = this.randChoice([[2, 3], [3, 4], [2, 5], [3, 5], [4, 7], [5, 6]]);
+const deux = Math.random() < 0.65;
+const pos = `$${a}(n + ${k}) - (n + ${k + 1}) = ${this.coefStr(a - 1, 'n')} + ${a * k - k - 1}$, qui est strictement positif`;
+if (cas === 0) {
+if (!deux) { ex = `\\frac{${c} \\times ${y}^n}{${x}^n}`; quo = `\\frac{${y}}{${x}}`; pourquoi = `$${y} > ${x}$`; }
+else if (Math.random() < 0.5) { ex = `\\frac{${a}^n}{n + ${k}}`; quo = `\\frac{${a}(n + ${k})}{n + ${k + 1}}`; pourquoi = `le numérateur moins le dénominateur vaut ${pos}`; }
+else { ex = `(n + ${k}) \\times ${a}^n`; quo = `\\frac{${a}(n + ${k + 1})}{n + ${k}}`; pourquoi = `$n + ${k + 1} > n + ${k}$ et $${a} > 1$`; }
+} else if (cas === 1) {
+if (deux) { ex = `\\frac{n + ${k}}{${a}^n}`; quo = `\\frac{n + ${k + 1}}{${a}(n + ${k})}`; pourquoi = `le dénominateur moins le numérateur vaut ${pos}`; } else { ex = `\\frac{${c} \\times ${x}^n}{${y}^n}`; quo = `\\frac{${x}}{${y}}`; pourquoi = `$${x} < ${y}$`; }
+} else if (cas === 2) {
+if (Math.random() < 0.5) { const b = this.randInt(2, 5); ex = `\\frac{${c} \\times ${b}^{2n}}{${b * b}^n}`; quo = `\\frac{${b}^2}{${b * b}}`; }
+else { const [u, v] = this.randChoice([[2, 0.5], [4, 0.25], [5, 0.2], [1.25, 0.8], [2.5, 0.4]]); ex = `${c} \\times ${this.dec(u)}^n \\times ${this.dec(v)}^n`; quo = `${this.dec(u)} \\times ${this.dec(v)}`; }
+}
+if (cas < 3) {
+pourquoi = `Pour tout $n \\in \\mathbb{N}$, $u_n > 0$ et $\\frac{u_{n+1}}{u_n} = ${quo}${cas === 2 ? ' = 1' : ''}$.\n\n${cas === 2 ? `Donc $u_{n+1} = u_n$ pour tout $n$ : la suite est constante. Tous ses termes sont égaux à $u_0 = ${c}$.` : `Ce quotient est strictement ${cas ? 'inférieur' : 'supérieur'} à $1$, car ${pourquoi}. Donc $u_{n+1} ${cas ? '<' : '>'} u_n$ : la suite est ${SV[cas].toLowerCase()}.`}`;
+} else {
+const [q, h] = this.randChoice([[0.9, 1], [0.9, 2], [0.9, 3], [0.9, 4], [0.9, 5], [0.9, 6], [0.8, 1], [0.8, 2], [0.75, 1], [0.95, 3], [0.95, 5], [0.95, 8]]), M = 60, U = (n) => (n + h) * q ** n;
+let n = 0; while (n < M && U(n + 1) >= U(n) * (1 - 1e-12)) n++;
+const r = (m) => `\\frac{u_{${m + 1}}}{u_{${m}}} = \\frac{${this.dec(q)} \\times ${m + h + 1}}{${m + h}}`;
+ex = `(n + ${h}) \\times ${this.dec(q)}^n`;
+pourquoi = `Pour tout $n \\in \\mathbb{N}$, $u_n > 0$ et $\\frac{u_{n+1}}{u_n} = \\frac{${this.dec(q)}(n + ${h + 1})}{n + ${h}}$. Ce quotient n'est pas toujours du même côté de $1$.\n\n• Pour $n = 0$ : $${r(0)} = \\frac{${this.dec(Math.round(q * (h + 1) * 1e6) / 1e6)}}{${h}} > 1$, donc $u_1 > u_0$.\n\n• Pour $n = ${n}$ : $${r(n)} = \\frac{${this.dec(Math.round(q * (n + h + 1) * 1e6) / 1e6)}}{${n + h}} < 1$, donc $u_{${n + 1}} < u_{${n}}$.\n\nLa suite n'est ni croissante ni décroissante.`;
+}
+return this._Tx(this.makeMcq('1A5', 3, 'Sens de variation par le quotient',
+"Comparer $\\frac{u_{n+1}}{u_n}$ à 1 pour une suite à termes strictement positifs",
+`Soit $u_n = ${ex}$ pour tout $n \\in \\mathbb{N}$. Quel est le sens de variation de $(u_n)$ ?`,
+SV[cas], SV.filter((z) => z !== SV[cas]),
+'Les termes sont strictement positifs : écris $\\frac{u_{n+1}}{u_n}$, simplifie, puis compare à $1$.',
+'Pour simplifier, utilise $a^{n+1} = a^n \\times a$. Le quotient obtenu dépend-il de $n$ ? Si oui, essaie aussi de grandes valeurs de $n$.',
+pourquoi
+), SV[cas].toLowerCase(), 'Saisir « strictement croissante », « strictement décroissante », « constante » ou « ni croissante ni décroissante ».', [['croissante'], ['décroissante'], ['la suite est constante'], ['non monotone', 'ni croissante, ni décroissante']][cas]);
 }
 const c = this.randInt(1, 9);
 const q = this.randChoice([2, 3, 5, 0.5, 0.8, 0.9, 1.5, 0.25]);
@@ -242,7 +310,7 @@ ans,
 "Les termes sont strictement positifs : compare $\\frac{u_{n+1}}{u_n}$ à 1.",
 `$\\frac{u_{n+1}}{u_n} = ${this.dec(q)}$.`,
 `Pour tout $n$, $u_n > 0$ et $\\frac{u_{n+1}}{u_n} = ${this.dec(q)} ${q > 1 ? '>' : '<'} 1$, donc $u_{n+1} ${q > 1 ? '>' : '<'} u_n$ : la suite est ${ans.toLowerCase()}.`
-), ans.toLowerCase(), 'Saisir le sens de variation en toutes lettres, par exemple « strictement décroissante ».', [q > 1 ? 'croissante' : 'décroissante']);
+), ans.toLowerCase(), 'Saisir « strictement croissante », « strictement décroissante », « constante » ou « ni croissante ni décroissante ».', [q > 1 ? 'croissante' : 'décroissante']);
 }
 const fam = this.randInt(0, 1);
 if (fam === 0) {
@@ -418,20 +486,39 @@ complement_1A5(tier) {
 const pts = (liste) => liste.map(([x, y]) => dot(x, y, 4)).join('');
 const traits = (liste) => liste.map(([a, b, c, d]) => L(a, b, c, d, { w: 2.6 })).join('') + liste.map(([a, b, c, d]) => dot(a, b, 2.2, RED) + dot(c, d, 2.2, RED)).join('');
 const E = 15;
+const grille = (f) => (n, x, y) => pts(f(n).map(([i, j]) => [x + E * i, y - E * j]));
 const lineaires = () => {
-const b = rnd(3, 6);
+const b = rnd(3, 6), seuls = (e) => (e ? `, avec ${e === 1 ? 'un point isolé' : 'deux points isolés'} à côté` : '');
 return [
+...suite(2, () => rnd(5, 7)).map((m) => ({ u: 'points', q: [0, 3, m], quoi: `une base de ${m} points et trois colonnes de même hauteur`, w: () => E * (m - 1), dessin: grille((n) => suite(m, (i) => [i, 0]).concat(suite(n, (j) => [0, 2, 4].map((i) => [i, j + 1])).flat())) })),
 { u: 'allumettes', q: [0, 3, 1], quoi: 'des carrés accolés en ligne', w: (n) => 26 * n, dessin: (n, x, y) => traits(suite(n + 1, (i) => [x + 26 * i, y, x + 26 * i, y - 26]).concat(suite(n, (i) => [x + 26 * i, y, x + 26 * i + 26, y]), suite(n, (i) => [x + 26 * i, y - 26, x + 26 * i + 26, y - 26]))) },
 { u: 'allumettes', q: [0, 2, 1], quoi: 'des triangles accolés en ligne', w: (n) => 15 * (n + 1), dessin: (n, x, y) => { const S = suite(n + 2, (i) => [x + 15 * i, i % 2 ? y - 26 : y]); return traits(suite(n + 1, (i) => [...S[i], ...S[i + 1]]).concat(suite(n, (i) => [...S[i], ...S[i + 2]]))); } },
 { u: 'allumettes', q: [0, 5, 1], quoi: 'des hexagones accolés en ligne', w: (n) => 26 * n, dessin: (n, x, y) => traits(suite(n, (i) => { const g = x + 26 * i, d = g + 26, m = g + 13; return [[g, y - 7.5, g, y - 22.5], [g, y - 7.5, m, y], [m, y, d, y - 7.5], [g, y - 22.5, m, y - 30], [m, y - 30, d, y - 22.5]]; }).flat().concat([[x + 26 * n, y - 7.5, x + 26 * n, y - 22.5]])) },
 { u: 'points', q: [0, b, 1], quoi: `une étoile à ${b} branches autour d'un point central`, w: (n) => 2 * 13 * n, dessin: (n, x, y) => pts([[x + 13 * n, y - 13 * n]].concat(suite(b, (k) => suite(n, (i) => { const t = 2 * Math.PI * k / b; return [x + 13 * n + 13 * (i + 1) * Math.sin(t), y - 13 * n - 13 * (i + 1) * Math.cos(t)]; })).flat())) },
-{ u: 'points', q: [0, 4, 0], quoi: 'le contour d\'un carré', w: (n) => E * n, dessin: (n, x, y) => pts(suite(n + 1, (i) => suite(n + 1, (j) => [i, j])).flat().filter(([i, j]) => i % n === 0 || j % n === 0).map(([i, j]) => [x + E * i, y - E * j])) }
+{ u: 'points', q: [0, 4, 0], quoi: 'le contour d\'un carré', w: (n) => E * n, dessin: (n, x, y) => pts(suite(n + 1, (i) => suite(n + 1, (j) => [i, j])).flat().filter(([i, j]) => i % n === 0 || j % n === 0).map(([i, j]) => [x + E * i, y - E * j])) },
+...suite(4, () => { const p = rnd(2, 4), c = rnd(1, 3), e = rnd(0, 2); return { u: 'points', q: [0, p, p * c + e], quoi: `${['deux', 'trois', 'quatre'][p - 2]} rangées de points de même longueur${seuls(e)}`, w: (n) => E * (n + c - 1) + (e ? 24 : 0), dessin: grille((n) => suite(p, (j) => suite(n + c, (i) => [i, j])).flat().concat(suite(e, (j) => [n + c - 1 + 1.6, j]))) }; }),
+{ u: 'points', q: [0, 2, 1], quoi: 'deux branches de même longueur, à angle droit', w: (n) => E * n, dessin: grille((n) => suite(n + 1, (i) => [i, 0]).concat(suite(n, (j) => [0, j + 1]))) },
+...[rnd(3, 5)].map((m) => ({ u: 'points', q: [0, 2, m], quoi: `une base de ${m} points et deux colonnes de même hauteur`, w: () => E * (m - 1), dessin: grille((n) => suite(m, (i) => [i, 0]).concat(suite(n, (j) => [[0, j + 1], [m - 1, j + 1]]).flat())) })),
+{ u: 'points', q: [0, 3, 0], quoi: 'le contour d\'un triangle', w: (n) => E * n, dessin: grille((n) => suite(n + 1, (i) => [i, 0]).concat(suite(n, (j) => [0, j + 1]), suite(n - 1, (i) => [i + 1, n - 1 - i]))) },
+{ u: 'points', q: [0, 2, 6], quoi: 'le contour d\'un rectangle de trois points de haut', w: (n) => E * (n + 1), dessin: grille((n) => suite(n + 2, (i) => [[i, 0], [i, 2]]).flat().concat([[0, 1], [n + 1, 1]])) },
+{ u: 'points', q: [0, 4, 4], quoi: 'le contour d\'un carré', w: (n) => E * (n + 1), dessin: grille((n) => suite(n + 2, (i) => suite(n + 2, (j) => [i, j])).flat().filter(([i, j]) => i % (n + 1) === 0 || j % (n + 1) === 0)) },
+{ u: 'allumettes', q: [0, 5, 1], quoi: 'des maisons accolées en ligne, chacune formée d\'un carré et d\'un toit', w: (n) => 26 * n, dessin: (n, x, y) => traits(suite(n + 1, (i) => [x + 26 * i, y, x + 26 * i, y - 26]).concat(suite(n, (i) => { const g = x + 26 * i; return [[g, y, g + 26, y], [g, y - 26, g + 26, y - 26], [g, y - 26, g + 13, y - 46], [g + 13, y - 46, g + 26, y - 26]]; }).flat())) },
+{ u: 'allumettes', q: [0, 5, 2], quoi: 'deux lignes de carrés, l\'une sur l\'autre', w: (n) => 24 * n, dessin: (n, x, y) => traits(suite(n + 1, (i) => [0, 1].map((j) => [x + 24 * i, y - 24 * j, x + 24 * i, y - 24 * j - 24])).flat().concat(suite(n, (i) => [0, 1, 2].map((j) => [x + 24 * i, y - 24 * j, x + 24 * i + 24, y - 24 * j])).flat())) }
 ];
 };
 const quadratiques = [
 { u: 'points', q: [0.5, 0.5, 0], quoi: 'un triangle, avec une rangée de plus à chaque étape', w: (n) => E * (n - 1), dessin: (n, x, y) => pts(suite(n, (i) => suite(i + 1, (j) => [x + E * j, y - E * (n - 1 - i)])).flat()), pas: 'On ajoute une rangée, qui compte un point de plus que la précédente : l\'étape $n + 1$ a une rangée de $n + 1$ points de plus.', d: [1, 1] },
-{ u: 'points', q: [1, 1, 0], quoi: 'un rectangle qui compte une colonne de plus que de lignes', w: (n) => E * n, dessin: (n, x, y) => pts(suite(n, (i) => suite(n + 1, (j) => [x + E * j, y - E * i])).flat()), lignes: 'L\'étape $n$ est un rectangle de $n$ lignes et $n + 1$ colonnes', produit: 'n(n + 1)', pas: 'Pour passer à l\'étape $n + 1$, on ajoute une colonne de $n$ points, puis une ligne de $n + 2$ points.', d: [2, 2] },
-{ u: 'points', q: [1, 2, 0], quoi: 'un rectangle qui compte deux colonnes de plus que de lignes', w: (n) => E * (n + 1), dessin: (n, x, y) => pts(suite(n, (i) => suite(n + 2, (j) => [x + E * j, y - E * i])).flat()), lignes: 'L\'étape $n$ est un rectangle de $n$ lignes et $n + 2$ colonnes', produit: 'n(n + 2)', pas: 'Pour passer à l\'étape $n + 1$, on ajoute une colonne de $n$ points, puis une ligne de $n + 3$ points.', d: [2, 3] }
+...suite(9, () => {
+const [a, k, b] = pick([[0, 1, 1], [0, 1, 2], [0, 1, 3], [1, 1, 1], [1, 1, 2], [1, 1, 3], [2, 1, 1], [2, 1, 2], [2, 1, 3], [0, 1, 4], [1, 1, 4], [0, 2, 0], [0, 2, 1], [1, 2, 0], [1, 2, 1], [2, 2, 0], [2, 2, 1]]), e = b > 2 || (k === 2 && b) ? 0 : rnd(0, 2), plus = (c, t) => (t ? `${c} + ${t}` : c), kn = k === 1 ? 'n' : '2n';
+const li = plus('n', a), co = plus(kn, b), carre = k === 1 && a === b, forme = carre ? 'un carré' : 'un rectangle', nom = `${forme} de points${e ? `, avec ${e === 1 ? 'un point isolé' : 'deux points isolés'} à côté` : ''}`;
+return {
+u: 'points', a, k, b, e, q: [k, b + a * k, a * b + e], d: [2 * k, k + b + a * k], quoi: `${nom} ; ${[1, 2, 3].map((n) => `${n + a} ${n + a > 1 ? 'lignes' : 'ligne'} et ${k * n + b} colonnes à l'étape ${n}`).join(', ')}`,
+w: (n) => E * (k * n + b - 1) + (e ? 24 : 0), dessin: grille((n) => suite(n + a, (j) => suite(k * n + b, (i) => [i, j])).flat().concat(suite(e, (j) => [k * n + b - 1 + 1.6, j]))),
+lignes: `L'étape $n$ est formée ${carre ? 'd\'un carré' : 'd\'un rectangle'} de $${li}$ lignes et $${co}$ colonnes${e ? `, et de $${e}$ ${e > 1 ? 'points isolés' : 'point isolé'}` : ''}`,
+produit: `${carre ? `(${li})^2` : `${a ? `(${li})` : 'n'}${b ? `(${co})` : ` \\times ${co}`}`}${e ? ` + ${e}` : ''}`,
+pas: `Pour passer de l'étape $n$ à l'étape $n + 1$, on ajoute ${k === 1 ? 'une colonne' : 'deux colonnes'} de $${li}$ points, puis une ligne de $${plus(kn, k + b)}$ points.`
+};
+})
 ];
 const de = (m) => (m.u === 'points' ? 'de points' : 'd\'allumettes'), combien = (m, n) => `${U(m, n)} ${U(m, n) > 1 ? m.u : 'point'}`;
 const U = (m, n) => m.q[0] * n * n + m.q[1] * n + m.q[2];
@@ -464,11 +551,19 @@ const m = pick(quadratiques), k = rnd(4, 12), a = U(m, k + 1) - U(m, k);
 return exo({
 title: 'Suite issue d\'un motif : relation de récurrence', skill: 'Établir une relation de récurrence à partir d\'un motif', statement: `${pose(m)}\n\nCombien de points faut-il ajouter pour passer de l'étape $${k}$ à l'étape $${k + 1}$ ?`, answer: String(a),
 hint1: 'Le nombre de points ajoutés change à chaque étape. Regarde où se placent les nouveaux points.', hint2: 'Compte les ajouts entre les étapes dessinées, puis exprime-les en fonction du numéro de l\'étape.',
-solution: `${m.pas} On ajoute donc $${expr(m.d)}$ points.\n\nPour $n = ${k}$, on ajoute $${m.d[0] === 1 ? `${k} + ${m.d[1]}` : `2 \\times ${k} + ${m.d[1]}`} = ${a}$ points.`
+solution: `${m.pas} On ajoute donc $${expr(m.d)}$ points.\n\nPour $n = ${k}$, on ajoute $${m.d[0] === 1 ? k : `${m.d[0]} \\times ${k}`} + ${m.d[1]} = ${a}$ points.`
 });
 };
 const recurrence = () => {
 const m = pick(quadratiques);
+if (Math.random() < 0.5) {
+const [x, y] = m.d;
+return exo({
+title: 'Suite issue d\'un motif : relation de récurrence', skill: 'Établir une relation de récurrence à partir d\'un motif', answerType: 'developpement', statement: `${pose(m)}\n\nPour tout entier $n \\geqslant 2$, on a $u_n = u_{n-1} + g(n)$. Exprimer $g(n)$ en fonction de $n$.\n\n*Écrire une expression développée et réduite.*`, answer: expr([x, y - x]),
+hint1: 'Le nombre $g(n)$ est ce qu\'on ajoute pour obtenir l\'étape $n$ à partir de l\'étape précédente. Regarde où se placent les nouveaux points.', hint2: 'Exprime en fonction de $n$ le nombre de points ajoutés pour arriver à l\'étape $n$, puis contrôle avec $n = 2$.',
+solution: `${m.pas} On ajoute donc $${expr(m.d)}$ points.\n\nIci, on passe de l'étape $n - 1$ à l'étape $n$ : on remplace $n$ par $n - 1$, et $${x === 1 ? '' : x}(n - 1) + ${y} = ${expr([x, y - x])}$. Donc $u_n = u_{n-1} + ${expr([x, y - x])}$.\n\nContrôle avec la figure. ${debut(m)} De l'étape $1$ à l'étape $2$, on ajoute $${U(m, 2)} - ${U(m, 1)} = ${x + y}$ points, ce qui correspond à $n = 2$.`
+});
+}
 return exo({
 title: 'Suite issue d\'un motif : relation de récurrence', skill: 'Établir une relation de récurrence à partir d\'un motif', answerType: 'developpement', statement: `${pose(m)}\n\nPour tout entier $n \\geqslant 1$, on a $u_{n+1} = u_n + f(n)$. Exprimer $f(n)$ en fonction de $n$.\n\n*Écrire une expression développée et réduite.*`, answer: expr(m.d),
 hint1: 'Le nombre de points ajoutés change à chaque étape. Regarde où se placent les nouveaux points.', hint2: 'Exprime en fonction de $n$ le nombre de points ajoutés pour passer de l\'étape $n$ à l\'étape $n + 1$, puis contrôle avec $n = 1$.',
@@ -479,8 +574,8 @@ const explicite = () => {
 const quad = tier === 4, m = quad ? pick(quadratiques.slice(1)) : pick(lineaires()), r = m.q[1], reste = m.q[2];
 return exo({
 title: 'Suite issue d\'un motif : formule explicite', skill: 'Trouver une formule explicite à partir d\'un motif', answerType: 'developpement', statement: `${pose(m)}\n\nExprimer $u_n$ en fonction de $n$.\n\n*Écrire une expression développée et réduite.*`, answer: expr(m.q),
-hint1: quad ? 'Compte les lignes et les colonnes de points à l\'étape $n$.' : `Combien ${de(m)} ajoute-t-on à chaque étape ? Ce nombre est le coefficient de $n$.`, hint2: 'Contrôle la formule avec les trois étapes dessinées.',
-solution: quad ? `${m.lignes} : $u_n = ${m.produit} = ${expr(m.q)}$.\n\nContrôle : pour $n = 3$, on obtient $3 \\times ${3 + m.q[1]} = ${U(m, 3)}$, ce qui correspond à l'étape $3$.`
+hint1: quad ? `Combien l'étape $n$ a-t-elle de lignes ? Et de colonnes ?${m.e ? ' Compte à part ce qui est isolé.' : ''}` : `Combien ${de(m)} ajoute-t-on à chaque étape ? Ce nombre est le coefficient de $n$.`, hint2: 'Contrôle la formule avec les trois étapes dessinées.',
+solution: quad ? `${m.lignes} : $u_n = ${m.produit} = ${expr(m.q)}$.\n\nContrôle : pour $n = 3$, on obtient $${3 + m.a} \\times ${3 * m.k + m.b}${m.e ? ` + ${m.e}` : ''} = ${U(m, 3)}$, ce qui correspond à l'étape $3$.`
 : `${debut(m)} À chaque étape, on ajoute $${r}$ ${m.u}.\n\nDe l'étape $1$ à l'étape $n$, on fait $n - 1$ ajouts : $u_n = ${U(m, 1)} + ${r}(n - 1) = ${expr(m.q)}$.\n\nContrôle : pour $n = 3$, on obtient $${r} \\times 3${reste ? ` + ${reste}` : ''} = ${U(m, 3)}$.`
 });
 };
@@ -495,6 +590,8 @@ solution: `${debut(m)} À chaque étape, on ajoute $${r}$ ${m.u}, donc $u_n = ${
 const PAIRES = [
 ['Dans une réunion, chaque personne serre une fois la main de chacune des autres.', 'poignées de main', 'personnes', 'personne', 'serre la main de'],
 ['Dans un tournoi, chaque équipe rencontre une fois chacune des autres.', 'matchs', 'équipes', 'équipe', 'rencontre'],
+['Sur un archipel, une ligne de ferry relie directement chaque île à chacune des autres.', 'lignes', 'îles', 'île', 'est reliée à'],
+['Dans un réseau, un câble relie directement chaque machine à chacune des autres.', 'câbles', 'machines', 'machine', 'est reliée à'],
 ['Dans un tournoi d\'échecs, chaque joueur affronte une fois chacun des autres.', 'parties', 'joueurs', 'joueur', 'affronte']
 ];
 const paires = () => {
@@ -506,7 +603,7 @@ hint1: `Imagine ${masculin ? 'un nouveau' : 'une nouvelle'} ${un} qui arrive dan
 solution: `${pas}\n\nIci, $n = ${k}$ : il y a $${k}$ ${quoi} de plus.`
 });
 if (tier === 4) return exo({
-title: 'Suite issue d\'un dénombrement', skill: 'Utiliser une formule explicite obtenue par un dénombrement', statement: `${cadre} On note $p_n$ le nombre de ${quoi} pour $n$ ${qui}. On compte en tout $${p}$ ${quoi}.\n\nCombien y a-t-il d${/^[ée]/.test(qui) ? '\'' : 'e '}${qui} ?`, answer: String(k),
+title: 'Suite issue d\'un dénombrement', skill: 'Utiliser une formule explicite obtenue par un dénombrement', statement: `${cadre} On note $p_n$ le nombre de ${quoi} pour $n$ ${qui}. On compte en tout $${p}$ ${quoi}.\n\nCombien y a-t-il d${/^[éeî]/.test(qui) ? '\'' : 'e '}${qui} ?`, answer: String(k),
 hint1: `Avec combien d'autres ${qui} chaque ${un} est-${masculin ? 'il' : 'elle'} en relation ? Chaque paire est comptée une seule fois.`, hint2: 'Exprime $p_n$ en fonction de $n$, puis résous une équation du second degré, ou procède par essais.',
 solution: `Chaque ${un} est en relation avec $n - 1$ autres, et chaque paire est comptée deux fois : $p_n = \\dfrac{n(n - 1)}{2}$.\n\nOn cherche $n$ tel que $n(n - 1) = 2 \\times ${p} = ${2 * p}$. Or $${k} \\times ${k - 1} = ${2 * p}$, et $n^2 - n - ${2 * p} = 0$ a une seule solution positive.\n\nIl y a donc $${k}$ ${qui}.`
 });
@@ -619,19 +716,20 @@ return listes(q, [[t[N - 1], `C'est $u_${N - 1}$. Applique encore une fois la re
 }
 case 'Suite issue d\'un dénombrement': {
 const [a] = affiche(q, /de plus avec \$(\d+)\$/), [n0] = affiche(q, /Calculer \$p_\{?(\d+)/), [t0] = affiche(q, /en tout \$(\d+)\$/);
-if (a) return listes(q, [[+a, 'C\'est l\'effectif total du nouveau groupe. Le nouveau venu n\'est pas en relation avec lui-même.'], [a * (a - 1) / 2, 'C\'est le total pour le nouveau groupe. On demande seulement ce qui s\'ajoute.'], [1, 'Une personne ou une équipe s\'ajoute, mais elle est en relation avec toutes les autres.']]);
-if (n0) { const n = +n0; return listes(q, [[n * (n - 1), 'Tu as compté chaque paire deux fois : « A avec B » et « B avec A » sont la même rencontre.'], [n * n, 'Personne n\'est en relation avec soi-même, et chaque paire ne compte qu\'une fois.'], [n * (n + 1) / 2, 'Le premier du groupe n\'apporte aucune relation nouvelle. Vérifie ta formule avec un groupe de deux.'], [n - 1, 'C\'est le nombre de relations d\'un seul participant. On demande le total.']]); }
-return listes(q, [[+t0, 'C\'est le total, donné dans l\'énoncé. On demande l\'effectif du groupe.'], [2 * t0, 'Tu as doublé le total : c\'est un début. Ce nombre est un produit de deux entiers qui se suivent.'], [t0 / 2, 'Chaque relation concerne deux participants, mais chacun en a plusieurs. Essaie avec un petit groupe.']]);
+if (a) return listes(q, [[+a, 'C\'est l\'effectif total du nouveau groupe. Le nouvel élément n\'est pas en relation avec lui-même.'], [a * (a - 1) / 2, 'C\'est le total pour le nouveau groupe. On demande seulement ce qui s\'ajoute.'], [1, 'Le groupe ne gagne qu\'un élément, mais celui-ci est en relation avec tous les autres.']]);
+if (n0) { const n = +n0; return listes(q, [[n * (n - 1), 'Tu as compté chaque paire deux fois : « A avec B » et « B avec A » forment la même paire.'], [n * n, 'Aucun élément du groupe n\'est en relation avec lui-même, et chaque paire ne compte qu\'une fois.'], [n * (n + 1) / 2, 'Le premier du groupe n\'apporte aucune relation nouvelle. Vérifie ta formule avec un groupe de deux.'], [n - 1, 'C\'est le nombre de relations d\'un seul élément du groupe. On demande le total.']]); }
+return listes(q, [[+t0, 'C\'est le total, donné dans l\'énoncé. On demande l\'effectif du groupe.'], [2 * t0, 'Tu as doublé le total : c\'est un début. Ce nombre est un produit de deux entiers qui se suivent.'], [t0 / 2, 'Chaque relation concerne deux éléments du groupe, mais chacun en a plusieurs. Essaie avec un petit groupe.']]);
 }
 case 'Suite issue d\'un motif : relation de récurrence': {
 const M = motif(q), [k] = affiche(q, /passer de l'étape \$(\d+)\$/);
-if (/f\(n\)/.test(s)) return [{ a: repPoly([M.s, M.r - M.s - M.s], 'n'), m: 'Contrôle avec $n = 1$ : ta formule doit donner l\'ajout entre les étapes $1$ et $2$.' }, { a: repPoly([M.s, M.r], 'n'), m: 'Contrôle avec $n = 1$ : ta formule doit donner l\'ajout entre les étapes $1$ et $2$.' }, { a: repPoly(M.s === 1 ? ['1/2', '1/2', 0] : [1, M.r - 3, 0], 'n'), m: 'C\'est le nombre total de points de l\'étape $n$. On demande seulement les points ajoutés.' }, { a: String(M.r), m: 'C\'est l\'ajout entre les étapes $1$ et $2$. Il change ensuite : la réponse dépend de $n$.' }];
+if (/g\(n\)/.test(s)) return [{ a: repPoly([M.s, M.r - M.s], 'n'), m: 'C\'est ce qu\'on ajoute **après** l\'étape $n$. Ici, $g(n)$ sert à arriver à l\'étape $n$ : contrôle avec $n = 2$.' }, { a: String(M.r), m: 'C\'est l\'ajout entre les étapes $1$ et $2$. Il change ensuite : la réponse dépend de $n$.' }, { a: repPoly([M.s, M.r], 'n'), m: 'Contrôle avec $n = 2$ : ta formule doit donner l\'ajout entre les étapes $1$ et $2$.' }];
+if (/f\(n\)/.test(s)) return [{ a: repPoly([M.s, M.r - M.s - M.s], 'n'), m: 'Contrôle avec $n = 1$ : ta formule doit donner l\'ajout entre les étapes $1$ et $2$.' }, { a: repPoly([M.s, M.r], 'n'), m: 'Contrôle avec $n = 1$ : ta formule doit donner l\'ajout entre les étapes $1$ et $2$.' }, { a: repPoly(M.s === 1 ? ['1/2', '1/2', 0] : [M.s / 2, M.r - 3 * M.s / 2, M.a - M.r + M.s], 'n'), m: 'C\'est le nombre total de points de l\'étape $n$. On demande seulement les points ajoutés.' }, { a: String(M.r), m: 'C\'est l\'ajout entre les étapes $1$ et $2$. Il change ensuite : la réponse dépend de $n$.' }];
 if (k) return listes(q, [[M.U(+k + 1), 'C\'est le nombre total de points de la nouvelle étape. On demande seulement ce qu\'on ajoute.'], [M.r, 'C\'est l\'ajout entre les étapes $1$ et $2$. Regarde s\'il reste le même ensuite.'], [M.r + M.s * (k - 2), 'As-tu décalé d\'une étape ? Écris les ajouts dans l\'ordre, avec les deux numéros d\'étape.']]);
-return listes(q, [[M.a, 'C\'est le nombre d\'objets de l\'étape $1$. On cherche ce qu\'on ajoute pour passer à l\'étape suivante.'], [M.U(2), 'C\'est le nombre d\'objets de l\'étape $2$. On cherche ce qu\'on ajoute d\'une étape à la suivante.'], [2, 'Regarde la différence entre deux étapes voisines, pas leur rapport.']]);
+return listes(q, [[M.a, 'C\'est le nombre d\'objets de l\'étape $1$. On cherche ce qu\'on ajoute pour passer à l\'étape suivante.'], [M.U(2), 'C\'est le nombre d\'objets de l\'étape $2$. On cherche ce qu\'on ajoute d\'une étape à la suivante.'], [M.r === 2 ? NaN : 2, 'Regarde la différence entre deux étapes voisines, pas leur rapport.']]);
 }
 case 'Suite issue d\'un motif : formule explicite': {
 const M = motif(q);
-return M.s ? [{ a: 'n^2', m: 'Compte les lignes et les colonnes sur l\'étape $2$ : le rectangle n\'est pas un carré.' }, { a: repPoly([2, M.r - 2], 'n'), m: 'C\'est une formule qui augmente toujours du même nombre. Contrôle-la avec l\'étape $3$.' }, { a: repPoly([M.s, M.r - M.s], 'n'), m: 'C\'est le nombre de points ajoutés pour passer à l\'étape suivante, pas le nombre total.' }]
+return M.s ? [{ a: 'n^2', m: 'Contrôle avec l\'étape $2$ : combien y a-t-il de lignes, combien de colonnes, et y a-t-il des points à part ?' }, { a: repPoly([M.r, M.a - M.r], 'n'), m: 'C\'est une formule qui augmente toujours du même nombre. Contrôle-la avec l\'étape $3$.' }, { a: repPoly([M.s, M.r - M.s], 'n'), m: 'C\'est le nombre de points ajoutés pour passer à l\'étape suivante, pas le nombre total.' }]
 : [{ a: repPoly([M.r, M.a], 'n'), m: 'Contrôle avec $n = 1$ : ta formule ajoute déjà une fois, alors qu\'on est à l\'étape de départ.' }, { a: [repPoly([1, M.r], 'n'), `u_n+${M.r}`], m: 'Tu as traduit « on ajoute à chaque étape ». C\'est la récurrence : ici, on veut le total d\'après le numéro $n$.' }, { a: repPoly([M.a, 0], 'n'), m: 'Tu as multiplié l\'étape $1$ par $n$. Contrôle cette formule avec l\'étape $2$.' }];
 }
 case 'Suite issue d\'un motif : plus grande étape': {
@@ -649,11 +747,10 @@ const k = -lire(affiche(q, /Soit \$u_n = (.*?)\$ pour/)[0])[1], n0 = Number(q.an
 return listes(q, [[k / 2, 'C\'est là que la fonction change de sens, pour un réel $x$. Pour la suite, résous $u_{n+1} - u_n \\geqslant 0$ avec $n$ entier.'], [(k - 1) / 2, 'Ta résolution est bien partie, mais un rang est un entier. Quel est le plus petit qui convient ?'], [n0 - 1, 'Contrôle ce rang : calcule les termes de part et d\'autre. La suite augmente-t-elle déjà ?'], [k - 1, 'Il manque une division : la différence contient $2n$, pas $n$.'], [n0 + 1, 'La suite augmente bien à ce rang. Existe-t-il un rang plus petit qui convient ?']]);
 }
 case 'Sens de variation d\'une suite récurrente': case 'Sens de variation par le quotient': {
-const autre = sens(q.answer) ? 'croissante' : 'décroissante', quo = /quotient/.test(q.title);
-return [{ a: [`Strictement ${autre}`, `strictement ${autre}`, autre], m: quo ? 'Les termes sont strictement positifs : le quotient de deux termes qui se suivent est-il plus grand ou plus petit que $1$ ?' : 'Écris $u_{n+1} - u_n$ et cherche son signe. S\'il est positif, le terme suivant est plus grand.' },
-{ a: ['Constante', 'constante'], m: 'Une suite est constante si tous ses termes sont égaux. Compare $u_0$ et $u_1$.' },
-{ a: ['Ni croissante ni décroissante', 'ni croissante ni décroissante'], m: quo ? 'Le quotient de deux termes qui se suivent est toujours le même nombre : compare-le à $1$.' : 'Le signe de $u_{n+1} - u_n$ change-t-il quand $n$ varie ? Étudie-le pour $n \\geqslant 0$.' },
-{ a: 'Cela dépend de la valeur de $u_0$', m: 'Calcule $u_{n+1} - u_n$ : $u_n$ s\'élimine. Cette différence contient-elle encore $u_0$ ?' }];
+const quo = /quotient/.test(q.title), V = ['strictement croissante', 'strictement décroissante', 'constante', 'ni croissante ni décroissante'], juste = String(q.options ? q.options[q.correctIndex] : q.answer).toLowerCase(), n = V.indexOf(juste);
+const deux = quo ? 'Écris le quotient $\\dfrac{u_{n+1}}{u_n}$ : est-il plus grand que $1$, plus petit que $1$ ou égal à $1$ ? Vérifie pour de petits et de grands rangs.' : 'Étudie le signe de $u_{n+1} - u_n$ pour **tous** les rangs $n$, et pas seulement pour les premiers.';
+const M = [deux, deux, 'Une suite est constante si tous ses termes sont égaux. Compare $u_0$ et $u_1$.', quo ? 'Pour ce choix, il faut un rang où la suite augmente et un rang où elle diminue. Le quotient passe-t-il vraiment d\'un côté à l\'autre de $1$ ?' : 'Pour ce choix, il faut un rang où la suite augmente et un rang où elle diminue. En trouves-tu un de chaque sorte ?'];
+return V.map((v, i) => i !== n && { a: [v, v[0].toUpperCase() + v.slice(1), ...(i < 2 ? [v.replace('strictement ', '')] : [])], m: M[i] }).filter(Boolean).concat(!(q.options || []).includes('Cela dépend de la valeur de $u_0$') ? [] : { a: 'Cela dépend de la valeur de $u_0$', m: 'Calcule $u_{n+1} - u_n$ : $u_n$ s\'élimine. Cette différence contient-elle encore $u_0$ ?' });
 }
 case 'Sens de variation lu sur un nuage de points': {
 const P = [...legende(q).matchAll(/\((\d+) ; (-?[\d,]+)\)/g)].map((m) => Number(m[2].replace(',', '.'))), monte = P[1] > P[0];

@@ -268,6 +268,14 @@ let r = Math.random() * tot;
 for (const [fn, wt] of list) { r -= wt; if (r < 0) return fn(); }
 return list[list.length - 1][0]();
 },
+_h3b_fautes(juste, liste) {
+const val = (x) => { const [n, d] = String(x).replace(',', '.').split('/'); return d ? n / d : +n; }, vus = [val(juste)];
+return liste.filter(([x]) => {
+const v = val(x);
+if (!(v >= 0) || !Number.isFinite(v) || Math.abs(v * 1e4 - Math.round(v * 1e4)) > 1e-6 && typeof x === 'number' || vus.some((y) => Math.abs(y - v) < 1e-6)) return false;
+vus.push(v); return true;
+}).map(([x, m]) => ({ a: typeof x === 'number' ? this.formatDecimal(x, { text: true }) : x, m }));
+},
 _h3b_num(x, d = 2) {
 return String(+(+x).toFixed(d));
 },
@@ -364,6 +372,14 @@ return (x, y) => ({ x: ox + sc * (x - x0), y: h - (oy + sc * (y - y0)) });
 _h3b_names3() {
 const groups = ['ABC', 'DEF', 'EFG', 'IJK', 'KLM', 'MNP', 'RST', 'UVW', 'PQR', 'HIJ'];
 return this.shuffle(this.randChoice(groups).split(''));
+},
+_h3b_triples(maxC = 60, half = true) {
+const prim = [[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25], [20, 21, 29], [9, 40, 41], [12, 35, 37]];
+const out = [];
+for (const p of prim) for (const k of (half ? [0.5, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10] : [1, 2, 3, 4, 5, 6, 8, 10])) {
+if (p[2] * k <= maxC) out.push(p.map(v => +(v * k).toFixed(2)));
+}
+return out;
 },
 _h3a_run(chap, tier, mastery, table) {
 const t = this.resolveTier(tier);
@@ -607,4 +623,4 @@ for (const [re, h] of (MAP[chap] || [])) if (re.test(title)) { q.hint1 = h; brea
 return q;
 }
 });
-(window.MathsCommuns = window.MathsCommuns || {})["3eme"] = "bcb9d3";
+(window.MathsCommuns = window.MathsCommuns || {})["3eme"] = "4f615e";

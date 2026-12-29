@@ -49,9 +49,10 @@ vp(l1, l2),
 );
 }
 if (tier === 3) {
-let a, b, c;
-do { a = this.randInt(-4, 4); b = this.randInt(-3, 3); c = this.randInt(-4, 4); } while ((a === 0 && b === 0 && c === 0) || (a === 0 && c === 0));
-const d = a * c - b * b;
+let a, b, c, d;
+const vise = this.randInt(0, 4);
+do { a = this.randInt(-9, 9); b = this.randInt(-6, 6); c = this.randInt(-9, 9); d = a * c - b * b; }
+while ((a === 0 && c === 0) || (vise === 4 ? d >= 0 : (vise < 2 ? d <= 0 : d !== 0) || (a + c > 0) !== (vise % 2 === 0)));
 let sig;
 if (d > 0) sig = a > 0 ? [2, 0] : [0, 2];
 else if (d < 0) sig = [1, 1];
@@ -59,14 +60,19 @@ else sig = a + c > 0 ? [1, 0] : [0, 1];
 const f = (s) => `$(s, t) = (${s[0]}, ${s[1]})$`;
 const all = [[2, 0], [0, 2], [1, 1], [1, 0], [0, 1]];
 const qf = this.poly([[a, 'x^2'], [2 * b, 'xy'], [c, 'y^2']]);
-return this.makeMcq('L2-SYM', 3, "Signature d'une forme quadratique",
+return Object.assign(this.makeMcq('L2-SYM', 3, "Signature d'une forme quadratique",
 'Déterminer la signature à l\'aide de la matrice symétrique associée',
 `Déterminer la signature $(s, t)$ de la forme quadratique $q(x, y) = ${qf}$ sur $\\mathbb{R}^2$ ($s$ : nombre de valeurs propres strictement positives de sa matrice, $t$ : nombre de valeurs propres strictement négatives).`,
 f(sig), all.filter((s) => s[0] !== sig[0] || s[1] !== sig[1]).map(f),
 `La matrice de $q$ est $S = ${this._L2_pm([[a, b], [b, c]])}$${b !== 0 ? ' (le coefficient de $xy$ se partage en deux)' : ''} ; la signature compte ses valeurs propres $> 0$ et $< 0$.`,
 'Le signe de $\\det(S)$ (produit des valeurs propres) et celui de la trace (leur somme) suffisent.',
 `$\\det(S) = ${d}$ et $\\mathrm{Tr}(S) = ${a + c}$. ${d > 0 ? `Les deux valeurs propres sont de même signe, celui de la trace (${a + c > 0 ? 'positif' : 'négatif'})` : d < 0 ? 'Les valeurs propres sont de signes opposés' : `Une valeur propre est nulle, l'autre vaut $${a + c}$`} : la signature est $(${sig[0]}, ${sig[1]})$.`
-);
+), {
+fautes: all.filter((s) => s[0] !== sig[0] || s[1] !== sig[1]).map((s) => ({
+a: f(s), m: s[0] + s[1] === 1 ? 'Cette signature suppose qu\'une valeur propre est nulle, donc que le déterminant de la matrice de $q$ est nul. Calcule ce déterminant.'
+: 'Cette signature suppose que les deux valeurs propres sont non nulles. Calcule le déterminant (leur produit), puis la trace (leur somme) de la matrice de $q$.'
+}))
+});
 }
 const target = this.randChoice(['pos', 'neg', 'ind']);
 let S, d1, d2, d3, kind;

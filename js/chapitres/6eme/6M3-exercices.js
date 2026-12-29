@@ -60,16 +60,17 @@ solution: `Une couche : $${a} \\times ${b} = ${a * b}$ cubes. Avec ${c} couches 
 _v: { k: '6M3.count', a, b, c }
 });
 }
-const c = this.randChoice([3, 4, 5, 7, 8, 9, 10, 12, 20]);
-return mk({
-title: 'Un grand cube de petits cubes',
-statement: `Un grand cube plein est construit avec des petits cubes de $1\\text{ cm}^3$ : il y a ${c} petits cubes sur chaque arête.\n**Quel est le volume du grand cube, en cm³ ?**`,
-type: 'exact', answer: String(c * c * c),
-hint1: 'Compte les petits cubes d\'une couche, puis le nombre de couches.',
-hint2: `Une couche est un carré de ${c} rangées de ${c} petits cubes.`,
-solution: `Une couche : $${c} \\times ${c} = ${c * c}$ petits cubes. Il y a ${c} couches :\n$$${c * c} \\times ${c} = ${T(c * c * c)}\\text{ petits cubes, soit } ${T(c * c * c)}\\text{ cm}^3$$`,
-_v: { k: '6M3.cube', c }
-});
+const X = (x) => this._6tex(x), fin = (title, v, statement, hint1, hint2, solution, F) => this._6mQ('6M3', 1, { title, type: 'exact', statement, answer: this._6ans(v), placeholder: v === 30 ? 'Ex : 40' : 'Ex : 30', hint1, hint2, solution, fautes: F.filter(([x], i) => Number.isInteger(Math.round(x * 1e6) / 1e2) && Math.abs(x - v) > 1e-9 && F.findIndex(([y]) => Math.abs(y - x) < 1e-9) === i).map(([x, m]) => ({ a: this._6ans(x), m })), _v: { k: '6M3.lu', f: 1 } }, 'Calculer');
+const f = this.randInt(0, 5), c = f < 2 ? this.randChoice([3, 4, 5, 7, 8, 9, 10, 11, 12, 20]) : this.randInt(3, 10, [6]), T = 'Un grand cube de petits cubes', u = '$1\\text{ cm}^3$', k = c * c, V = k * c;
+const F = [[k, 'C\'est le nombre de petits cubes d\'une seule couche. Combien y a-t-il de couches ?'], [3 * c, 'Tu as additionné. Des couches identiques se comptent avec une multiplication.'], [6 * k, 'Tu as compté les carrés visibles sur les six faces. Il faut aussi les petits cubes de l\'intérieur.']];
+const sol = `Une couche : $${c} \\times ${c} = ${k}$ petits cubes. Il y a $${c}$ couches :\n$$${k} \\times ${c} = ${X(V)}$$`;
+if (f === 4) return fin(T, V - k, `On construit un grand cube avec des petits cubes de ${u}. Le grand cube terminé doit avoir $${c}$ petits cubes sur chaque arête. Pour l'instant, il manque toute la couche du haut.\n**Quel est le volume du solide déjà construit, en cm³ ?**`,
+'Compte les petits cubes d\'une couche. Combien de couches sont déjà posées ?', `Une couche est un carré de $${c}$ rangées de $${c}$ petits cubes. Le cube terminé a $${c}$ couches, et il en manque une.`, `Une couche : $${c} \\times ${c} = ${k}$ petits cubes. Il y a $${c} - 1 = ${c - 1}$ couches déjà posées :\n$$${k} \\times ${c - 1} = ${X(V - k)}$$\nLe volume est de $${X(V - k)}\\text{ cm}^3$.`,
+[[V, 'C\'est le volume du cube terminé. Il manque encore une couche.'], F[0], [V - 1, 'Il manque toute une couche, pas un seul petit cube.'], [V - c, 'Tu as retiré une rangée. Il manque toute une couche.']]);
+if (f === 5) return fin(T, V, `Une boîte cubique a une arête intérieure de $${c}\\text{ cm}$.\n**Combien de petits cubes de ${u} faut-il pour la remplir entièrement ?**`,
+'Compte les petits cubes d\'une couche, puis le nombre de couches.', `Au fond de la boîte, on pose $${c}$ rangées de $${c}$ petits cubes.`, `${sol}\nIl faut **$${X(V)}$ petits cubes**.`, F);
+return fin(T, V, f < 2 ? `Un grand cube plein est construit avec des petits cubes de ${u} : il y a $${c}$ petits cubes sur chaque arête.\n**Quel est le volume du grand cube, en cm³ ?**` : `On empile $${c}$ couches identiques. Chaque couche est un carré de $${c}$ rangées de $${c}$ petits cubes de ${u}.\n**Quel est le volume du solide obtenu, en cm³ ?**`,
+'Compte les petits cubes d\'une couche, puis le nombre de couches.', `Une couche est un carré de $${c}$ rangées de $${c}$ petits cubes.`, `${sol}\nLe volume est de $${X(V)}\\text{ cm}^3$.`, F);
 }
 if (t === 2) {
 const st = this.randChoice(['pave', 'conv', 'height']);
@@ -366,17 +367,25 @@ _v: { k: '6M3.couche', n, c }
 });
 G._6X_origWeight('6M3', 2, 3);
 G._6X_add('6M3', 2, function () {
-const a = this.randChoice([4, 5, 7, 8, 9, 10, 11, 12, 20]);
-const V = a * a * a;
-return this._6mQ('6M3', 2, {
-title: "Retrouver l'arête d'un grand cube",
-statement: `Un grand cube plein est formé de $${this._6tex(V)}$ petits cubes de $1\\text{ cm}^3$.\n**Combien de petits cubes y a-t-il sur une arête ?**`,
-type: 'exact', answer: String(a), placeholder: 'Ex : 4',
-hint1: 'Essaie des nombres entiers : $2 \\times 2 \\times 2$, $3 \\times 3 \\times 3$… jusqu\'à retrouver le nombre de petits cubes.',
-hint2: 'Si une arête compte $n$ petits cubes, il y a $n$ couches de $n \\times n$ petits cubes.',
-solution: `On cherche le nombre $n$ de petits cubes sur une arête, tel que $n \\times n \\times n = ${this._6tex(V)}$.\nOr $${a} \\times ${a} \\times ${a} = ${a * a} \\times ${a} = ${this._6tex(V)}$.\nIl y a **${a} petits cubes** sur chaque arête.`,
-_v: { k: '6M3.arete', V }
-}, 'Raisonner');
+const X = (x) => this._6tex(x), fin = (title, v, statement, hint1, hint2, solution, F) => this._6mQ('6M3', 2, { title, type: 'exact', statement, answer: this._6ans(v), placeholder: v === 30 ? 'Ex : 40' : 'Ex : 30', hint1, hint2, solution, fautes: F.filter(([x], i) => Number.isInteger(Math.round(x * 1e6) / 1e2) && Math.abs(x - v) > 1e-9 && F.findIndex(([y]) => Math.abs(y - x) < 1e-9) === i).map(([x, m]) => ({ a: this._6ans(x), m })), _v: { k: '6M3.lu', f: 1 } }, 'Raisonner');
+const f = this.randInt(0, 9), T = 'Retrouver l\'arête d\'un grand cube', P = (a) => `${a} \\times ${a} \\times ${a}`;
+const H1 = 'Essaie des nombres entiers l\'un après l\'autre. Écris chaque essai trois fois dans une multiplication, puis compare le résultat au nombre de petits cubes.';
+if (f < 4) {
+const a = this.randChoice([3, 4, 5, 7, 8, 9, 10, 11, 12, 20]), V = a * a * a;
+return fin(T, a, `Un grand cube plein est formé de $${X(V)}$ petits cubes de $1\\text{ cm}^3$.\n**Combien de petits cubes y a-t-il sur une arête ?**`, H1, 'Si une arête compte $n$ petits cubes, il y a $n$ couches de $n \\times n$ petits cubes.',
+`On cherche un nombre écrit trois fois comme facteur : $${P(a)} = ${a * a} \\times ${a} = ${X(V)}$.\nIl y a **$${a}$ petits cubes** sur chaque arête.`,
+[[V / 3, 'Tu as divisé par $3$. On cherche un nombre qui, multiplié par lui-même puis encore par lui-même, donne le total.'], [a * a, 'C\'est le nombre de petits cubes d\'une couche. On demande combien il y en a sur une arête.'], [V / 6, 'Diviser par le nombre de faces ne marche pas : essaie plutôt des nombres entiers.'], [V / 12, 'Diviser par le nombre d\'arêtes ne marche pas : essaie plutôt des nombres entiers.']]);
+}
+if (f < 7) {
+const u = this.randChoice([2, 3, 4, 5]), a = this.randInt(3, 6, [u]), V = a * a * a;
+return fin(T, a * u, `On assemble $${X(V)}$ cubes identiques, de $${u}\\text{ cm}$ d'arête, pour former un grand cube plein.\n**Combien mesure l'arête du grand cube, en cm ?**`, 'Cherche d\'abord combien de cubes il y a le long d\'une arête du grand cube.', `Essaie des nombres entiers jusqu'à obtenir $${X(V)}$ cubes. Chaque cube mesure ensuite $${u}\\text{ cm}$.`,
+`$${P(a)} = ${X(V)}$ : il y a $${a}$ cubes le long de chaque arête.\nChaque cube mesure $${u}\\text{ cm}$ : l'arête du grand cube mesure $${a} \\times ${u} = ${a * u}\\text{ cm}$.`,
+[[a, 'C\'est le nombre de cubes sur une arête. On demande une longueur en centimètres.'], [a + u, 'Tu as additionné. Le long d\'une arête, chaque cube ajoute sa propre longueur.'], [a * a, 'C\'est le nombre de cubes d\'une couche. Cherche combien il y en a sur une seule arête.'], [V / 3, 'Tu as divisé par $3$. On cherche un nombre écrit trois fois dans une multiplication.']]);
+}
+const a = this.randInt(2, 5), n = this.randInt(a * a * a + 1, (a + 1) * (a + 1) * (a + 1) - 1, [a * a * a + a]);
+return fin(T, a, `On a $${n}$ petits cubes identiques. On construit le plus grand cube plein possible, et il reste des petits cubes.\n**Combien de petits cubes y a-t-il sur une arête du cube construit ?**`, H1, `Pour chaque essai, demande-toi si $${n}$ petits cubes suffisent.`,
+`$${P(a)} = ${a * a * a}$ : on a assez de petits cubes.\n$${P(a + 1)} = ${(a + 1) * (a + 1) * (a + 1)}$ : on n'en a pas assez.\nLe cube construit a **$${a}$ petits cubes** sur chaque arête.`,
+[[a + 1, 'Calcule combien de petits cubes il faut pour ce cube : en a-t-on assez ?'], [a * a, 'C\'est le nombre de petits cubes d\'une couche. On demande combien il y en a sur une arête.'], [n - a * a * a, 'C\'est le nombre de petits cubes qui restent. On demande l\'arête du cube construit.'], [a * a * a, 'C\'est le nombre de petits cubes utilisés. On demande l\'arête du cube construit.']]);
 });
 G._6X_add('6M3', 2, function () {
 const L = this.randChoice([10, 20, 25, 30, 40, 50]), l = this.randChoice([5, 8, 10, 12, 15, 20]), h = this.randChoice([4, 5, 6, 10, 12, 15]);
@@ -496,17 +505,14 @@ G._6X_add('6M3', 3, function () {
 const n = this.randInt(3, 6), e = this.randInt(2, Math.min(n, 5));
 const h = [];
 for (let i = 0; i < n; i++) { h.push([]); for (let j = 0; j < n; j++) h[i].push(Math.min(e, n - Math.max(i, j))); }
-const cs = []; let tot = 0;
-for (let k = 0; k < e; k++) { cs.push((n - k) * (n - k)); tot += (n - k) * (n - k); }
-return this._6mQ('6M3', 3, {
-title: 'Un empilement de couches carrées',
-statement: `Cet empilement est formé de cubes de $1\\text{ cm}$ d'arête. La couche du bas est un carré de ${n} cubes de côté et chaque couche posée au-dessus a un côté plus court d'un cube. Il y a ${e} couches.\n${this._6E_iso(h)}\n**Quel est son volume, en cm³ ?**`,
-type: 'exact', answer: String(tot), placeholder: 'Ex : 30',
-hint1: 'Calcule le nombre de cubes de chaque couche, en partant du bas, puis additionne.',
-hint2: `La couche du bas contient ${n} × ${n} cubes ; la suivante est un carré de ${n - 1} cubes de côté.`,
-solution: `Couche par couche, en partant du bas : $${cs.join(' + ')} = ${tot}$ cubes.\nLe volume est **$${tot}\\text{ cm}^3$**.`,
-_v: { k: '6M3.pyramide', n, e }
-}, 'Raisonner');
+const cs = Array.from({ length: e }, (_, k) => (n - k) * (n - k));
+const tot = cs.reduce((x, y) => x + y, 0), plein = n * n * e, aj = plein !== 2 * tot && Math.random() < 0.5;
+const X = (x) => this._6tex(x), fin = (title, v, statement, hint1, hint2, solution, F) => this._6mQ('6M3', 3, { title, type: 'exact', statement, answer: this._6ans(v), placeholder: v === 30 ? 'Ex : 40' : 'Ex : 30', hint1, hint2, solution, fautes: F.filter(([x], i) => Number.isInteger(Math.round(x * 1e6) / 1e2) && Math.abs(x - v) > 1e-9 && F.findIndex(([y]) => Math.abs(y - x) < 1e-9) === i).map(([x, m]) => ({ a: this._6ans(x), m })), _v: { k: '6M3.lu', f: 1 } }, 'Raisonner');
+const s = cs.map((_, k) => n - k), F = [[n * n, 'C\'est le nombre de cubes de la couche du bas. Compte aussi les couches posées dessus.'], [s.reduce((x, y) => x + y, 0), 'Tu as additionné les côtés des carrés. Pour compter les cubes d\'une couche carrée, on multiplie le côté par lui-même.'], [4 * s.reduce((x, y) => x + y, 0), 'Tu as calculé le tour des carrés. Pour compter les cubes d\'une couche carrée, on multiplie le côté par lui-même.']];
+return fin('Un empilement de couches carrées', aj ? plein - tot : tot, `Cet empilement est formé de cubes de $1\\text{ cm}$ d'arête. La couche du bas est un carré de $${n}$ cubes de côté et chaque couche posée au-dessus a un côté plus court d'un cube. Il y a $${e}$ couches.\n${this._6E_iso(h)}\n${aj ? `On veut le compléter pour obtenir un pavé droit plein, avec $${e}$ couches identiques à celle du bas.\n**Combien de cubes faut-il ajouter ?**` : '**Quel est son volume, en cm³ ?**'}`,
+aj ? 'Compte les cubes du pavé terminé, puis ceux qui sont déjà posés.' : 'Calcule le nombre de cubes de chaque couche, en partant du bas, puis additionne.', `La couche du bas contient $${n} \\times ${n}$ cubes ; la suivante est un carré de $${n - 1}$ cubes de côté.`,
+`Couche par couche, en partant du bas : $${cs.join(' + ')} = ${tot}$ cubes.\n${aj ? `Le pavé terminé a $${e}$ couches de $${n * n}$ cubes, soit $${n * n} \\times ${e} = ${plein}$ cubes.\nIl faut ajouter $${plein} - ${tot} = ${plein - tot}$ cubes.` : `Le volume est de $${tot}\\text{ cm}^3$.`}`,
+aj ? [[plein, 'C\'est le nombre de cubes du pavé terminé. Certains sont déjà posés.'], [tot, 'C\'est le nombre de cubes déjà posés. On demande ceux qu\'il faut ajouter.'], [n * n - s[e - 1] * s[e - 1], 'Tu as complété seulement la couche du haut. Regarde aussi les autres couches.']] : [[plein, 'Tu as compté des couches toutes identiques. Ici, chaque couche est plus petite que celle du dessous.'], ...F]);
 });
 G._6X_add('6M3', 3, function () {
 let a, b, c, r;
@@ -557,61 +563,46 @@ _v: { k: '6M3.agrandir', a, kf: k, ask }
 }, 'Raisonner');
 });
 G._6X_add('6M3', 4, function () {
-const ask = this.randChoice(['deux', 'une', 'aucune']), n = this.randChoice(ask === 'aucune' ? [4, 5, 6, 7] : [3, 5, 6, 7, 8]), k = n - 2;
-const pc = x => `${x} petit${x > 1 ? 's' : ''} cube${x > 1 ? 's' : ''}`;
-const d = {
-deux: {
-q: 'ont exactement deux faces peintes', fin: 'avec exactement deux faces peintes', ans: 12 * k,
-h2: `Ces petits cubes sont sur les arêtes du grand cube, sans les sommets : sur une arête de ${n} petits cubes, on retire ceux des deux extrémités.`,
-sol: `Ils sont sur les arêtes, sans les sommets. Sur une arête, il y en a $${n} - 2 = ${k}$. Le grand cube a $12$ arêtes : $$12 \\times ${k} = ${12 * k}$$`
-},
-une: {
-q: 'ont exactement une face peinte', fin: 'avec exactement une face peinte', ans: 6 * k * k,
-h2: 'Ces petits cubes sont sur les faces du grand cube, sans toucher aucune arête : sur chaque face, on retire le contour.',
-sol: `Ils sont sur les faces, sans toucher aucune arête. Sur chaque face, il reste un carré dont le côté compte $${n} - 2 = ${k}$ petit${k > 1 ? 's' : ''} cube${k > 1 ? 's' : ''}, soit $${k} \\times ${k} = ${k * k}$ par face. Le grand cube a $6$ faces : $$6 \\times ${k * k} = ${6 * k * k}$$`
-},
-aucune: {
-q: 'n\'ont aucune face peinte', fin: 'sans aucune face peinte', ans: k * k * k,
-h2: 'Ces petits cubes sont à l\'intérieur : ils forment un cube plus petit, plus court de deux petits cubes sur chaque arête.',
-sol: `Ils forment un cube intérieur dont l'arête compte $${n} - 2 = ${k}$ petit${k > 1 ? 's' : ''} cube${k > 1 ? 's' : ''} : $$${k} \\times ${k} \\times ${k} = ${k * k * k}$$`
-}
-}[ask];
-return this._6mQ('6M3', 4, {
-title: 'Un grand cube peint',
-statement: `Un grand cube plein est formé de petits cubes de $1\\text{ cm}^3$, avec ${n} petits cubes sur chaque arête. On peint toutes les faces extérieures du grand cube.\n**Combien de petits cubes ${d.q} ?**`,
-type: 'exact', answer: String(d.ans), placeholder: 'Ex : 24',
-hint1: 'Repère où se trouvent ces petits cubes : aux sommets, sur les arêtes, sur les faces ou à l\'intérieur du grand cube.',
-hint2: d.h2,
-solution: `${d.sol}\nIl y a **${pc(d.ans)}** ${d.fin}.`,
-_v: { k: '6M3.peint', n, ask }
-}, 'Raisonner');
+const X = (x) => this._6tex(x), fin = (title, v, statement, hint1, hint2, solution, F) => this._6mQ('6M3', 4, { title, type: 'exact', statement, answer: this._6ans(v), placeholder: v === 30 ? 'Ex : 40' : 'Ex : 30', hint1, hint2, solution, fautes: F.filter(([x], i) => Number.isInteger(Math.round(x * 1e6) / 1e2) && Math.abs(x - v) > 1e-9 && F.findIndex(([y]) => Math.abs(y - x) < 1e-9) === i).map(([x, m]) => ({ a: this._6ans(x), m })), _v: { k: '6M3.lu', f: 1 } }, 'Raisonner');
+const cas = this.randInt(0, 6), n = this.randInt(cas === 2 ? 4 : 3, 8, [[4], [4], [8], [], [], [6], [3]][cas]), k = n - 2, tout = cas < 4, T = 'Un grand cube peint';
+const v = [12 * k, 6 * k * k, k * k * k, n * n * n - k * k * k, n * k * k, 4 * k * n, 4 * n][cas];
+const q = ['ont exactement deux faces peintes', 'ont exactement une face peinte', 'n\'ont aucune face peinte', 'ont au moins une face peinte', 'n\'ont aucune face peinte', 'ont exactement une face peinte', 'ont exactement deux faces peintes'][cas];
+const h1 = tout ? 'Repère où se trouvent ces petits cubes : aux sommets, sur les arêtes, sur les faces ou à l\'intérieur du grand cube.' : 'Toutes les couches horizontales se ressemblent. Étudie une seule couche, vue de dessus.';
+const h2 = [`Ces petits cubes sont sur les arêtes, sans les sommets : sur une arête de $${n}$ petits cubes, on retire ceux des deux extrémités.`, 'Ces petits cubes sont sur les faces du grand cube, sans toucher aucune arête : sur chaque face, on retire le contour.', 'Ces petits cubes sont à l\'intérieur : ils forment un cube plus petit, plus court de deux petits cubes sur chaque arête.',
+'Compte tous les petits cubes, puis ceux qui n\'ont aucune face peinte. Ils sont cachés à l\'intérieur.', `Dans une couche de $${n}$ rangées de $${n}$ petits cubes, retire le contour.`, 'Dans une couche, ces petits cubes sont sur les côtés du carré, sans les coins.', 'Dans une couche, ces petits cubes sont à des endroits bien précis du carré. Lesquels touchent deux côtés à la fois ?'][cas];
+const sol = [`Ils sont sur les arêtes, sans les sommets. Sur une arête, il y en a $${n} - 2 = ${k}$. Le grand cube a $12$ arêtes : $12 \\times ${k} = ${v}$.`, `Sur chaque face, sans le contour, il reste un carré de $${n} - 2 = ${k}$ de côté : $${k} \\times ${k} = ${k * k}$. Le grand cube a $6$ faces : $6 \\times ${k * k} = ${v}$.`,
+`Ils forment un cube intérieur. Son arête compte $${n} - 2 = ${k}$ petits cubes : $${k} \\times ${k} \\times ${k} = ${v}$.`, `En tout, il y a $${n} \\times ${n} \\times ${n} = ${X(n * n * n)}$ petits cubes. À l'intérieur, sans peinture, il y en a $${k} \\times ${k} \\times ${k} = ${k * k * k}$.\nLes autres ont au moins une face peinte : $${X(n * n * n)} - ${k * k * k} = ${X(v)}$.`,
+`Dans une couche, sans le contour, il reste un carré de $${n} - 2 = ${k}$ de côté, soit $${k} \\times ${k} = ${k * k}$. Il y a $${n}$ couches : $${k * k} \\times ${n} = ${v}$.`, `Dans une couche, sans les coins, il y en a $${n} - 2 = ${k}$ sur chacun des $4$ côtés, soit $4 \\times ${k} = ${4 * k}$. Il y a $${n}$ couches : $${4 * k} \\times ${n} = ${v}$.`, `Dans une couche, ce sont les $4$ coins. Il y a $${n}$ couches : $4 \\times ${n} = ${v}$.`][cas];
+const total = [n * n * n, 'C\'est le nombre total de petits cubes. Relis la condition demandée.'], bords = [(n - 1) * (n - 1) * (n - 1), 'Dans chaque direction, il faut retirer un petit cube à chaque bout, donc aux deux bouts.'];
+const F = [[[12 * n, 'Tu as compté tous les cubes des arêtes. Ceux des sommets ont trois faces peintes, et chacun est sur trois arêtes.'], [12 * (n - 1), 'Une arête a deux extrémités : ce sont deux sommets, et leurs cubes ont trois faces peintes.'], [k, 'C\'est ce qu\'on trouve sur une seule arête. Combien d\'arêtes un cube a-t-il ?'], [8, 'C\'est le nombre de sommets. Les petits cubes des sommets ont trois faces peintes.'], [6 * k * k, 'Ces petits cubes ont une seule face peinte : ils sont au milieu des faces.']],
+[[6 * n * n, 'Tu as compté toute la face. Les petits cubes du bord ont deux ou trois faces peintes.'], [k * k, 'C\'est ce qu\'on trouve sur une seule face du grand cube. Combien de faces a-t-il ?'], [12 * k, 'Ces petits cubes sont sur les arêtes : ils ont deux faces peintes.'], [6 * (n - 1) * (n - 1), 'Sur une face, il faut retirer les petits cubes des deux côtés, à gauche et à droite, en haut et en bas.']],
+[total, bords, [6 * k * k, 'Ces petits cubes sont au milieu des faces : ils ont une face peinte.'], [k * k, 'C\'est une seule couche du cube intérieur. Combien en a-t-il ?']],
+[[6 * n * n, 'Tu as compté les carrés peints. Un petit cube du bord a plusieurs faces peintes, mais il ne compte qu\'une fois.'], [k * k * k, 'Ce sont les petits cubes sans peinture. On demande tous les autres.'], total, [6 * k * k, 'Ces petits cubes ont exactement une face peinte. Certains en ont deux ou trois.']],
+[[k * k * k, 'Le dessus et le dessous ne sont pas peints : les couches du haut et du bas comptent aussi.'], [k * k, 'C\'est ce qu\'on trouve dans une seule couche. Combien y a-t-il de couches ?'], total],
+[[4 * n * n, 'Tu as compté toutes les faces entières. Les petits cubes des coins ont deux faces peintes.'], [4 * k * k, 'Le dessus et le dessous ne sont pas peints : les couches du haut et du bas comptent aussi.'], [6 * k * k, 'Seules quatre faces du grand cube sont peintes. Relis l\'énoncé.'], [4 * k, 'C\'est ce qu\'on trouve dans une seule couche. Combien y a-t-il de couches ?']],
+[[12 * k, 'Seules quatre faces du grand cube sont peintes. Sur quelles arêtes deux faces peintes se touchent-elles ?'], [4 * k, 'Le dessus et le dessous ne sont pas peints : les couches du haut et du bas comptent aussi.'], [4 * k * n, 'Ces petits cubes ont une seule face peinte. Lesquels en ont deux ?'], [8 * n, 'Chaque arête verticale appartient à deux faces : tu as compté ses petits cubes deux fois.'], [4, 'C\'est ce qu\'on trouve dans une seule couche. Combien y a-t-il de couches ?']]][cas];
+return fin(T, v, `Un grand cube plein est formé de petits cubes de $1\\text{ cm}^3$, avec $${n}$ petits cubes sur chaque arête. ${tout ? 'On peint toutes les faces extérieures du grand cube.' : 'Il est posé sur une table. On peint seulement ses quatre faces verticales, ni le dessus ni le dessous.'}\n**Combien de petits cubes ${q} ?**`, h1, h2, `${sol}\nLe nombre cherché est **$${X(v)}$**.`, F);
 });
 G._6X_add('6M3', 4, function () {
-const n = this.randChoice([3, 5, 7, 9]), t = this.randInt(1, 3);
-const N = n * n * n, R = t * n - (t - 1), ans = N - R;
-const txt = t === 1 ? 'un tunnel qui passe' : t === 2 ? 'deux tunnels perpendiculaires qui passent' : 'trois tunnels perpendiculaires deux à deux qui passent';
-return this._6mQ('6M3', 4, {
-title: 'Percer un grand cube',
-statement: `Un grand cube plein est formé de petits cubes de $1\\text{ cm}^3$, avec ${n} petits cubes sur chaque arête. On perce ${txt} par le petit cube central : un tunnel retire une file droite de petits cubes, d'une face du grand cube à la face opposée.\n**Combien de petits cubes reste-t-il ?**`,
-type: 'exact', answer: String(ans), placeholder: 'Ex : 120',
-hint1: t === 1 ? 'Calcule le nombre de petits cubes du grand cube, puis retire ceux de la file.' : 'Calcule le nombre de petits cubes du grand cube, puis ceux qui sont retirés : les tunnels ont en commun le petit cube central, qu\'il ne faut compter qu\'une fois.',
-hint2: `Une file d'une face à la face opposée contient ${n} petits cubes.`,
-solution: `**Étape 1 :** grand cube : $${n} \\times ${n} \\times ${n} = ${this._6tex(N)}$ petits cubes.\n**Étape 2 :** petits cubes retirés : ` + (t === 1 ? `$${n}$.` : `$${Array(t).fill(n).join(' + ')} - ${t - 1} = ${R}$ (le petit cube central n'est compté qu'une fois).`) + `\n**Étape 3 :** $${this._6tex(N)} - ${R} = ${this._6tex(ans)}$. Il reste **${this._6tex(ans)} petits cubes**.`,
-_v: { k: '6M3.tunnel', n, t }
-}, 'Raisonner');
+const X = (x) => this._6tex(x), fin = (title, v, statement, hint1, hint2, solution, F) => this._6mQ('6M3', 4, { title, type: 'exact', statement, answer: this._6ans(v), placeholder: v === 30 ? 'Ex : 40' : 'Ex : 30', hint1, hint2, solution, fautes: F.filter(([x], i) => Number.isInteger(Math.round(x * 1e6) / 1e2) && Math.abs(x - v) > 1e-9 && F.findIndex(([y]) => Math.abs(y - x) < 1e-9) === i).map(([x, m]) => ({ a: this._6ans(x), m })), _v: { k: '6M3.lu', f: 1 } }, 'Raisonner');
+const cas = this.randInt(0, 3), n = cas > 1 ? this.randChoice([3, 5, 7, 9, 11]) : this.randInt(cas ? 4 : 3, 12), t = cas === 3 ? 3 : cas ? 2 : 1, croix = cas > 1;
+const V = n * n * n, R = t * n - (croix ? t - 1 : 0), ans = V - R;
+const txt = ['un tunnel', 'deux tunnels qui ne se rencontrent pas', 'deux tunnels perpendiculaires qui passent par le petit cube central', 'trois tunnels perpendiculaires deux à deux qui passent par le petit cube central'][cas];
+return fin('Percer un grand cube', ans, `Un grand cube plein est formé de petits cubes de $1\\text{ cm}^3$, avec $${n}$ petits cubes sur chaque arête. On perce ${txt}. Chaque tunnel retire une file droite de petits cubes, d'une face du grand cube à la face opposée.\n**Combien de petits cubes reste-t-il ?**`,
+croix ? 'Calcule le nombre de petits cubes du grand cube, puis ceux qui sont retirés. Un petit cube ne peut être retiré qu\'une seule fois.' : 'Calcule le nombre de petits cubes du grand cube, puis ceux qui sont retirés.', `Une file, d'une face à la face opposée, contient $${n}$ petits cubes.${croix ? ' Les tunnels ont un petit cube en commun, au centre.' : ''}`,
+`**Étape 1 :** grand cube : $${n} \\times ${n} \\times ${n} = ${X(V)}$ petits cubes.\n**Étape 2 :** petits cubes retirés : ${t === 1 ? `$${n}$.` : croix ? `$${Array(t).fill(n).join(' + ')} - ${t - 1} = ${R}$ (le petit cube central n'est compté qu'une fois).` : `$${n} + ${n} = ${R}$.`}\n**Étape 3 :** $${X(V)} - ${R} = ${X(ans)}$. Il reste **$${X(ans)}$ petits cubes**.`,
+[[V, 'C\'est le nombre de petits cubes avant de percer. Relis la question.'], [R, 'C\'est le nombre de petits cubes retirés. On demande ce qui reste.'], [croix ? V - t * n : NaN, 'Les tunnels se croisent au centre : tu as retiré plusieurs fois le petit cube central.'], [t > 1 ? V - n : NaN, 'Tu as compté les petits cubes d\'un seul tunnel. Relis l\'énoncé.'], [V - t, 'Un tunnel ne retire pas un seul petit cube : il traverse le grand cube d\'une face à l\'autre.']]);
 });
 G._6X_add('6M3', 4, function () {
-const m = this.randInt(5, 14), T = m * (m + 1) / 2;
-const liste = Array.from({ length: m }, (_, i) => i + 1).join(' + ');
-return this._6mQ('6M3', 4, {
-title: 'Retrouver le nombre de marches',
-statement: `On construit un escalier avec des cubes de $1\\text{ cm}^3$, en posant côte à côte une colonne de $1$ cube, une colonne de $2$ cubes, une colonne de $3$ cubes, et ainsi de suite. On a utilisé ${T} cubes en tout.\n**Combien de colonnes cet escalier a-t-il ?**`,
-type: 'exact', answer: String(m), placeholder: 'Ex : 6',
-hint1: 'Ajoute les colonnes l\'une après l\'autre : $1 + 2 + 3 + \\dots$ jusqu\'à atteindre le total.',
-hint2: `Note la somme obtenue après chaque nouvelle colonne et arrête-toi quand elle atteint ${T}.`,
-solution: `$$${liste} = ${T}$$\nL'escalier a **${m} colonnes**.`,
-_v: { k: '6M3.escalierInv', T }
-}, 'Raisonner');
+const X = (x) => this._6tex(x), fin = (title, v, statement, hint1, hint2, solution, F) => this._6mQ('6M3', 4, { title, type: 'exact', statement, answer: this._6ans(v), placeholder: v === 30 ? 'Ex : 40' : 'Ex : 30', hint1, hint2, solution, fautes: F.filter(([x], i) => Number.isInteger(Math.round(x * 1e6) / 1e2) && Math.abs(x - v) > 1e-9 && F.findIndex(([y]) => Math.abs(y - x) < 1e-9) === i).map(([x, m]) => ({ a: this._6ans(x), m })), _v: { k: '6M3.lu', f: 1 } }, 'Raisonner');
+const f = this.randInt(0, 2), m = f === 1 ? this.randInt(4, 9) : this.randInt(5, 14), S = m * (m + 1) / 2, p = this.randInt(2, 5), r = this.randInt(1, m - 1), n = f === 1 ? S * p : f === 2 ? S + r : S;
+const liste = Array.from({ length: m }, (_, i) => i + 1).join(' + '), T = 'Retrouver le nombre de marches', H1 = 'Ajoute les colonnes l\'une après l\'autre : $1 + 2 + 3$, et ainsi de suite.', debut = 'On construit un escalier avec des cubes de $1\\text{ cm}^3$, en posant côte à côte une colonne de $1$ cube, une colonne de $2$ cubes, une colonne de $3$ cubes, et ainsi de suite.';
+const F = [[n, 'C\'est le nombre de cubes. On demande le nombre de colonnes.'], [n / 2, 'Diviser par $2$ ne suffit pas : les colonnes n\'ont pas toutes la même hauteur. Additionne-les une à une.'], [m + 1, 'Compte les cubes d\'un escalier qui a ce nombre de colonnes : en a-t-on assez ?']];
+if (f === 0) return fin(T, m, `${debut} On a utilisé $${n}$ cubes en tout.\n**Combien de colonnes cet escalier a-t-il ?**`, H1, `Note la somme obtenue après chaque nouvelle colonne et arrête-toi quand elle atteint $${n}$.`, `$$${liste} = ${S}$$\nL'escalier a **$${m}$ colonnes**.`, F);
+if (f === 1) return fin(T, m, `On construit un escalier large de $${p}$ cubes, avec des cubes de $1\\text{ cm}^3$. Il est formé de $${p}$ tranches identiques. Chaque tranche a une colonne de $1$ cube, une colonne de $2$ cubes, une colonne de $3$ cubes, et ainsi de suite. On a utilisé $${n}$ cubes en tout.\n**Combien de marches cet escalier a-t-il, une par colonne ?**`, 'Cherche d\'abord combien de cubes contient une seule tranche.', `Partage les $${n}$ cubes en $${p}$ tranches égales. Ajoute ensuite les colonnes d'une tranche, une par une.`,
+`Une tranche contient $${n} \\div ${p} = ${S}$ cubes.\n$$${liste} = ${S}$$\nL'escalier a **$${m}$ marches**.`, [[n, 'C\'est le nombre de cubes. On demande le nombre de marches.'], [S, 'C\'est le nombre de cubes d\'une seule tranche. Combien a-t-elle de colonnes ?'], [m * p, 'Toutes les tranches ont les mêmes marches : ne les compte qu\'une fois.'], [m + 1, 'Compte les cubes d\'une tranche qui a ce nombre de colonnes : en a-t-on assez ?']]);
+return fin(T, m, `${debut} On a $${n}$ cubes et on construit le plus long escalier possible.\n**Combien de colonnes cet escalier a-t-il ?**`, H1, `Note la somme obtenue après chaque nouvelle colonne. Une colonne incomplète ne compte pas : ne dépasse pas $${n}$.`,
+`$$${liste} = ${S}$$\nIl reste $${n} - ${S} = ${r}$ ${r > 1 ? 'cubes' : 'cube'}. La colonne suivante demande $${m + 1}$ cubes : on ne peut pas la terminer.\nL'escalier a **$${m}$ colonnes**.`, [...F, [r, 'C\'est le nombre de cubes en trop. On demande le nombre de colonnes.']]);
 });
 G._6X_add('6M3', 4, function () {
 const [L, l, a] = this.randChoice([[25, 20, 10], [20, 20, 10], [40, 20, 10], [50, 40, 10], [50, 20, 15], [30, 25, 15], [50, 40, 20], [50, 50, 20], [40, 40, 20], [80, 50, 20], [80, 40, 20], [50, 32, 20], [60, 60, 30], [90, 50, 30], [100, 50, 20]]);
@@ -699,7 +690,8 @@ const FACES = 'Tu as compté les petits carrés de toutes les faces. Un même cu
 const VUS = 'Tu as compté seulement les cubes que l\'on peut voir. Il y en a d\'autres, cachés derrière ou dessous.';
 const PILES = 'C\'est le nombre de piles. Certaines piles ont plusieurs cubes : regarde leur hauteur.';
 const vus = (a, b, c) => a * b * c - (a - 1) * (b - 1) * (c - 1);
-const OBJETS = [['d\'une gomme', 10], ['d\'une balle de ping-pong', 30], ['d\'un œuf de poule', 60], ['d\'un citron', 100], ['d\'une balle de tennis', 150], ['d\'une orange', 250], ['d\'un gros dictionnaire', 2000], ['d\'un ballon de football', 5000], ['d\'une boîte à chaussures', 9000], ['d\'un cartable', 20000], ['d\'une petite valise', 40000], ['d\'un four à micro-ondes', 50000]];
+const OBJETS = [['d\'une gomme', 10], ['d\'une balle de ping-pong', 30], ['d\'un œuf de poule', 60], ['d\'un citron', 100], ['d\'une balle de tennis', 150], ['d\'une orange', 250], ['d\'un gros dictionnaire', 2000], ['d\'un ballon de football', 5000], ['d\'une boîte à chaussures', 9000], ['d\'un cartable', 20000], ['d\'une petite valise', 40000], ['d\'un four à micro-ondes', 50000],
+['d\'un kiwi', 70], ['d\'un téléphone portable', 80], ['d\'une pomme', 200], ['d\'une canette de boisson', 330], ['d\'un roman de poche', 400], ['d\'une trousse d\'écolier', 800], ['d\'un melon', 1500], ['d\'un ballon de handball', 3000], ['d\'une grosse pastèque', 8000], ['d\'un seau de ménage', 10000], ['d\'une caisse de déménagement', 60000]];
 const image = (x) => (x < 4 ? 'plus petit qu\'un dé à jouer' : x < 1000 ? `à peu près ${Math.round(x / 4)} ${pl(Math.round(x / 4), 'dé')} à jouer` : `à peu près ${Math.round(x / 1000)} ${pl(Math.round(x / 1000), 'brique')} de lait`);
 const paves = (n) => { const l = []; for (let a = 1; a * a * a <= n; a++) for (let b = a; a * b * b <= n; b++) if (n % (a * b) === 0) l.push([a, b, n / (a * b)]); return l; };
 const ordonnes = (n) => { let k = 0; for (let a = 1; a <= n; a++) for (let b = 1; a * b <= n; b++) if (n % (a * b) === 0) k++; return k; };
@@ -711,6 +703,7 @@ const MOTIFS = [
 ];
 window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
 fautes_6M3(q, o) {
+if (q.fautes && q._v && q._v.f) return [];
 const s = q.statement.replace(/<svg[\s\S]*?<\/svg>/g, ' ').replace(/<[^>]*>/g, ' '), titre = q.title.replace(/^Défi : /, '').replace(/’/g, '\'');
 const n = (re) => { const m = s.match(re); return m ? m.slice(1).map((x) => +x.replace(/\\,/g, '').replace('{,}', '.')) : []; };
 const cm = [...s.matchAll(/(\d+(?:\{,\}\d+)?)\\text\{ (?:cm|m|dm)\}(?!\^)/g)].map((m) => +m[1].replace('{,}', '.'));

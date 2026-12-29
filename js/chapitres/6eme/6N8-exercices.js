@@ -261,6 +261,7 @@ return s.fams[Math.floor(Math.random() * s.fams.length)].call(this, mastery);
 'use strict';
 if (typeof window === 'undefined' || !window.MathsGenerators || !window.MathsGenerators._6X_add) return;
 const G = window.MathsGenerators;
+const F = (n, d) => `\\frac{${n}}{${d}}`;
 const PRENOMS = ['Léa', 'Hugo', 'Inès', 'Noah', 'Jade', 'Adam', 'Chloé', 'Rayan', 'Lina', 'Tom', 'Zoé', 'Malo', 'Sacha', 'Nina'];
 const mk = (id, t, o) => {
 const q = Object.assign({ chapterId: id, tier: t, skill: 'Calculer' }, o);
@@ -272,7 +273,13 @@ const MOTIFS = {
 L: { nom: 'en forme de L', cells: n => { const a = []; for (let y = 0; y <= n; y++) a.push([0, y]); for (let x = 1; x <= n; x++) a.push([x, n]); return a; } },
 croix: { nom: 'en forme de croix', cells: n => { const a = [[0, 0]]; for (let i = 1; i <= n; i++) a.push([i, 0], [-i, 0], [0, i], [0, -i]); return a; } },
 T: { nom: 'en forme de T', cells: n => { const a = []; for (let x = -n; x <= n; x++) a.push([x, 0]); for (let y = 1; y <= n; y++) a.push([0, y]); return a; } },
-double: { nom: 'en double rangée', cells: n => { const a = []; for (let x = 0; x <= n; x++) a.push([x, 0], [x, 1]); return a; } }
+double: { nom: 'en double rangée', cells: n => { const a = []; for (let x = 0; x <= n; x++) a.push([x, 0], [x, 1]); return a; } },
+triple: { nom: 'en triple rangée', cells: n => { const a = []; for (let x = 0; x <= n; x++) a.push([x, 0], [x, 1], [x, 2]); return a; } },
+U: { nom: 'en forme de U', cells: n => { const a = [[1, n]]; for (let y = 0; y <= n; y++) a.push([0, y], [2, y]); return a; } },
+H: { nom: 'en forme de H', cells: n => { const a = [[1, n]]; for (let y = 0; y <= 2 * n; y++) a.push([0, y], [2, y]); return a; } },
+cadre: { nom: 'en forme de cadre', cells: n => { const a = [[0, 1], [n + 1, 1]]; for (let x = 0; x <= n + 1; x++) a.push([x, 0], [x, 2]); return a; } },
+F: { nom: 'en forme de F', cells: n => { const a = []; for (let y = 0; y < 5; y++) a.push([0, y]); for (let x = 1; x <= n; x++) a.push([x, 0], [x, 2]); return a; } },
+E: { nom: 'en forme de E', cells: n => { const a = []; for (let y = 0; y < 5; y++) a.push([0, y]); for (let x = 1; x <= n; x++) a.push([x, 0], [x, 2], [x, 4]); return a; } }
 };
 const motifSvg = (g, shape) => {
 const s = 11, steps = [1, 2, 3].map(n => MOTIFS[shape].cells(n));
@@ -330,7 +337,8 @@ _v: { k: '6N8.seq', terms }
 });
 G._6X_add('6N8', 1, function () {
 const shape = this.randChoice(Object.keys(MOTIFS));
-const n = this.randInt(4, 6), ans = motifCount(shape, n);
+let n; do { n = this.randInt(4, 8); } while (motifCount(shape, 1) * (n - 1) === n * (motifCount(shape, 2) - motifCount(shape, 1)));
+const ans = motifCount(shape, n);
 const { c1, d } = motifInfo(shape);
 const steps = [1, 2, 3].map(k => motifCount(shape, k));
 return mk('6N8', 1, {
@@ -339,7 +347,7 @@ statement: `Voici les trois premières étapes d'un motif ${MOTIFS[shape].nom} :
 type: 'exact', answer: String(ans),
 hint1: 'Compte les carreaux des étapes 1, 2 et 3 : que remarques-tu d\'une étape à la suivante ?',
 hint2: 'Dans un motif régulier, on ajoute toujours le même nombre de carreaux pour passer d\'une étape à la suivante.',
-solution: `On compte $${steps.join('$, $')}$ carreaux : on ajoute $${d}$ carreaux à chaque étape.\nOn continue : ${[4, 5, 6].slice(0, n - 3).map((k) => `étape $${k}$ : $${motifCount(shape, k - 1)} + ${d} = ${motifCount(shape, k)}$`).join(' ; ')}.\nL'étape $${n}$ compte $${ans}$ carreaux (on peut aussi calculer $${c1} + ${n - 1} \\times ${d} = ${ans}$).`,
+solution: `On compte $${steps.join('$, $')}$ carreaux : on ajoute $${d}$ carreaux à chaque étape.\nOn continue : ${[4, 5, 6, 7, 8].slice(0, n - 3).map((k) => `étape $${k}$ : $${motifCount(shape, k - 1)} + ${d} = ${motifCount(shape, k)}$`).join(' ; ')}.\nL'étape $${n}$ compte $${ans}$ carreaux (on peut aussi calculer $${c1} + ${n - 1} \\times ${d} = ${ans}$).`,
 skill: 'Chercher',
 _v: { k: '6N8.motif', shape, n }
 });
@@ -517,12 +525,13 @@ hint1: 'Écris les premières valeurs : A1, A2, A3…', hint2: `Combien de fois 
 solution: `De A1 à A${n}, on ajoute $${n - 1}$ fois $${r}$ : $${u} + ${n - 1} \\times ${r} = ${u} + ${(n - 1) * r} = ${u + (n - 1) * r}$.`
 });
 }
-const k = pick([2, 3]), d = rnd(1, 6), t = [d, d * k, d * k * k, d * k ** 3];
+const k = pick([2, 2, 3, 3, 4, 5, 10]), div = k < 10 && Math.random() < 0.45, d = rnd(1, k > 3 ? 6 : 9), S = [0, 1, 2, 3, 4].map((i) => d * k ** (div ? 4 - i : i)), t = S.slice(0, 4), mil = (x) => String(x).replace(/\B(?=(\d{3})+$)/g, '\\,');
 return exo({
 title: 'Retrouver la règle d\'une suite au tableur', skill: 'Trouver une régularité',
-statement: `Dans un tableur, une formule a été recopiée vers le bas à partir de **A2**. On lit : A1 : $${t[0]}$ ; A2 : $${t[1]}$ ; A3 : $${t[2]}$ ; A4 : $${t[3]}$. Quel nombre s'affiche dans **A5** ?`, answer: String(d * k ** 4),
-hint1: 'Compare chaque nombre au précédent : ajoute-t-on toujours la même quantité ?', hint2: 'Cherche par quel nombre on multiplie à chaque étape.',
-solution: `$${t[1]} \\div ${t[0]} = ${k}$, $${t[2]} \\div ${t[1]} = ${k}$ et $${t[3]} \\div ${t[2]} = ${k}$ : chaque cellule est égale à $${k}$ fois celle du dessus.\n\nDans A5 : $${t[3]} \\times ${k} = ${d * k ** 4}$.`
+statement: `Dans un tableur, une formule a été recopiée vers le bas à partir de **A2**. On lit : A1 : $${t[0]}$ ; A2 : $${t[1]}$ ; A3 : $${t[2]}$ ; A4 : $${t[3]}$. Quel nombre s'affiche dans **A5** ?`, answer: String(S[4]),
+hint1: `Compare chaque nombre au précédent : ${div ? 'enlève-t-on' : 'ajoute-t-on'} toujours la même quantité ?`, hint2: `Cherche par quel nombre on ${div ? 'divise' : 'multiplie'} à chaque étape.`,
+solution: div ? `$${mil(t[0])} \\div ${mil(t[1])} = ${k}$, $${mil(t[1])} \\div ${mil(t[2])} = ${k}$ et $${mil(t[2])} \\div ${mil(t[3])} = ${k}$ : on divise par $${k}$ à chaque étape.\n\nDans A5 : $${mil(t[3])} \\div ${k} = ${S[4]}$.`
+: `$${mil(t[1])} \\div ${mil(t[0])} = ${k}$, $${mil(t[2])} \\div ${mil(t[1])} = ${k}$ et $${mil(t[3])} \\div ${mil(t[2])} = ${k}$ : chaque cellule est égale à $${k}$ fois celle du dessus.\n\nDans A5 : $${mil(t[3])} \\times ${k} = ${mil(S[4])}$.`
 });
 }
 });
@@ -605,7 +614,7 @@ const w = (c + (t.p ? 1 : 0)) * u; s += T(x + Math.max(w, 48) / 2, bas + 19, `é
 return fig(`Trois étapes d'un motif. Carreaux bleus : ${[1, 2, 3].map((n) => `${t.r(n)[0]} ${pl(t.r(n)[0], 'ligne')} de ${t.r(n)[1]} à l'étape ${n}`).join(', ')}. ${t.p ? `Carreaux orange : ${t.p} à chaque étape.` : 'Aucun autre carreau.'}`, s);
 };
 const totaux = (m, t, c) => (m === 0 ? [3 * t, t + 2 * c] : m === 1 ? [2 * t + c, t + c] : [t + 2 * c, t + c]);
-const ANCIENS = { 'en forme de L': [3, 2], 'en forme de croix': [5, 4], 'en forme de T': [4, 3], 'en double rangée': [4, 2] };
+const ANCIENS = { 'en forme de L': [3, 2], 'en forme de croix': [5, 4], 'en forme de T': [4, 3], 'en double rangée': [4, 2], 'en triple rangée': [6, 3], 'en forme de U': [5, 2], 'en forme de H': [7, 4], 'en forme de cadre': [8, 2], 'en forme de F': [7, 2], 'en forme de E': [8, 3] };
 const AJOUTS = 'Tu as compté un ajout pour l\'étape $1$. Elle est déjà construite : on commence à ajouter en passant à l\'étape $2$.';
 const PROPORTION = 'Tu as multiplié l\'étape $1$ par le numéro de l\'étape. Essaie ce calcul pour l\'étape $2$ : trouves-tu le bon nombre ?';
 const JUSTE = 'Refais le calcul de cette ligne, et relis l\'énoncé. Quelle est la première ligne qui ne suit pas de ce qui précède ?';
@@ -658,8 +667,9 @@ return garde([{ a: d(u + k), m: 'C\'est le contenu de A2. Continue à descendre.
 { a: d(n * k), m: `Tu as multiplié $${k}$ par le numéro de la cellule. La suite ne commence pas à $0$ : que contient A1 ?` }]);
 }
 case 'Retrouver la règle d\'une suite au tableur': {
-const t = [1, 2, 3, 4].map((i) => +s.match(new RegExp(`A${i} : \\$(\\d+)\\$`))[1]);
-return [{ a: d(2 * t[3] - t[2]), m: 'Tu as ajouté le dernier écart. Regarde les écarts entre deux nombres consécutifs : sont-ils tous égaux ?' }, { a: d(t[3] + t[1] - t[0]), m: 'Tu as ajouté le premier écart. Les écarts ne sont pas tous égaux : cherche une autre opération.' }];
+const t = [1, 2, 3, 4].map((i) => +s.match(new RegExp(`A${i} : \\$(\\d+)\\$`))[1]), k = t[0] / t[1], vus = [t[3] / k];
+if (k > 1) return [[t[3] - k, `Tu as soustrait $${k}$. Essaie ce calcul à partir de A1 : trouves-tu le contenu de A2 ?`], [k, 'C\'est le nombre par lequel on divise. Il reste à faire la division.'], [t[2], 'Ce nombre est déjà écrit en A3. On descend dans le tableau : quel nombre vient après A4 ?'], [t[3], 'C\'est le contenu de A4. Applique la règle encore une fois.']].filter(([x]) => x > 0 && !vus.includes(x) && vus.push(x)).map(([x, m]) => ({ a: d(x), m }));
+return [{ a: d(2 * t[3] - t[2]), m: 'Tu as ajouté le dernier écart. Regarde les écarts entre deux nombres consécutifs : sont-ils tous égaux ?' }, { a: d(t[3] + t[1] - t[0]), m: 'Tu as ajouté le premier écart. Les écarts ne sont pas tous égaux : cherche une autre opération.' }].filter((f) => f.a && !/^(?:0|-.*)$/.test(f.a));
 }
 case 'Compléter une suite de nombres': {
 const t = o.nombres(s.match(/\$\$([\s\S]*?)\$\$/)[1]), n = t.length, k = t[1] - t[0];

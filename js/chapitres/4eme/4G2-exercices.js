@@ -120,6 +120,29 @@ s += `<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="3" fill="#0f172a"/><text x="${X(p
 }
 return s + '</svg>';
 },
+_h4_cfg4G2() {
+const CERC = '**Propriété** : si un triangle est rectangle, alors le centre de son cercle circonscrit est le milieu de l\'hypoténuse ; l\'hypoténuse est un diamètre et le rayon en est la moitié.';
+const MED = '**Propriété** : dans un triangle rectangle, la médiane issue du sommet de l\'angle droit mesure la moitié de l\'hypoténuse. **Réciproque** : si, dans un triangle, la médiane issue d\'un sommet mesure la moitié du côté opposé, alors le triangle est rectangle en ce sommet.';
+const MIL = '**Théorème de la droite des milieux** : dans un triangle, le segment qui joint les milieux de deux côtés est parallèle au troisième côté et mesure la moitié de sa longueur.';
+const INSC = '**Propriété** : si un triangle est inscrit dans un cercle et a pour côté un diamètre de ce cercle, alors il est rectangle et le diamètre est son hypoténuse.';
+return {
+bw: [3, 3, 2, 2],
+h2: CERC,
+patch: [
+[/Rayon du cercle circonscrit/, { h1: 'Quel segment du triangle rectangle est un diamètre du cercle circonscrit ? Le rayon s\'en déduit.', h2: CERC }],
+[/hypoténuse via le cercle/, { h1: 'L\'hypoténuse est un diamètre du cercle circonscrit : compare un diamètre et un rayon.', h2: CERC }],
+[/Position du centre/, { h1: 'Le centre d\'un cercle est le milieu de chacun de ses diamètres. Quel côté du triangle rectangle est un diamètre ?', h2: 'Propriété : l\'hypoténuse d\'un triangle rectangle est un diamètre de son cercle circonscrit.' }],
+[/Médiane issue de l'angle droit/, { h1: 'La médiane cherchée relie le sommet de l\'angle droit au milieu de l\'hypoténuse : ce milieu est aussi le centre du cercle circonscrit.', h2: MED }],
+[/Réciproque de la médiane/, { h1: 'Compare la longueur de la médiane avec celle du côté opposé au sommet d\'où elle part.', h2: MED }],
+[/Distance du centre/, { h1: 'Le point $O$ est le centre du cercle circonscrit : il est à la même distance des trois sommets.', h2: CERC }],
+[/Théorème de la droite des milieux/, { h1: '$[IJ]$ relie les milieux de deux côtés : il est associé au troisième côté du triangle.', h2: MIL }],
+[/troisième côté via les milieux/, { h1: 'On connaît le segment qui joint deux milieux ; le troisième côté est dans le rapport inverse.', h2: MIL }],
+[/Périmètre et droite des milieux/, { h1: 'Applique le théorème de la droite des milieux à chacun des trois côtés du petit triangle, puis additionne.', h2: MIL }],
+[/demi-cercle/, { h1: 'Repère le côté qui est un diamètre du cercle : l\'angle droit est au sommet qui n\'appartient pas à ce côté.', h2: INSC }],
+[/Angles d'un triangle inscrit/, { h1: 'Commence par démontrer que le triangle est rectangle, puis utilise la somme des angles d\'un triangle.', h2: `${INSC} Dans un triangle rectangle, les deux angles aigus sont complémentaires (leur somme vaut $90^\\circ$).` }]
+]
+};
+},
 _h4_base4G2(tier = 1, mastery = 0) {
 const t = this.resolveTier(tier);
 if (t === 1) {
@@ -218,57 +241,69 @@ solution: `La moitié de $${E}$ est $${bc} \\div 2 = ${m}$ cm.\n` + (oui
 : `La médiane $[${D}M]$ mesure $${am}$ cm. Si le triangle était rectangle en $${D}$, elle mesurerait la moitié de l'hypoténuse $[${E}]$, soit $${m}$ cm. Le triangle $ABC$ n'est donc pas rectangle en $${D}$.`)
 };
 } else {
-const r = this.randInt(4, 12);
-return {
-chapterId: '4G2',
-tier: 2,
+const tri = this.randChoice(['ABC', 'DEF', 'KLM', 'RST', 'EFG', 'MNP']), S = this.randChoice([...tri]), [P, R] = [...tri].filter((x) => x !== S), forme = this.randInt(0, 2), fd = (x) => this.formatDecimal(x);
+const hyp = this.randInt(7, 30), cote = this.randInt(Math.ceil(hyp / 3), hyp - 2, [hyp / 2]), r = hyp / 2, ans = forme === 0 ? r : forme === 1 ? hyp : hyp + cote;
+return this._h4_Q('4G2', 2, {
 title: "Distance du centre du cercle aux sommets (4ème)",
-statement: `Dans un triangle $ABC$ rectangle en $A$, l'hypoténuse mesure $BC = ${r * 2}\\text{ cm}$ et $O$ est le milieu de $[BC]$.\n**Quelle est la distance $OA$ en cm ?**`,
-type: "exact",
-answer: String(r),
-hint1: "$O$ est le centre du cercle circonscrit, donc $OA = OB = OC = R$.",
-solution: `$$OA = \\frac{BC}{2} = \\frac{${r * 2}}{2} = ${r}\\text{ cm}$$`
-};
+statement: `Le triangle $${tri}$ est rectangle en $${S}$ et $O$ est le milieu de $[${P}${R}]$. ${forme === 0 ? `L'hypoténuse mesure $${hyp}$ cm.\n**Quelle est la longueur $O${S}$, en cm ?**` : forme === 1 ? `La longueur $O${S}$ est égale à $${fd(r)}$ cm.\n**Quelle est la longueur $${P}${R}$, en cm ?**` : `On donne $O${S} = ${fd(r)}$ cm et $${P}${S} = ${cote}$ cm.\n**Quel est le périmètre du triangle $O${P}${S}$, en cm ?**`}`,
+answer: String(ans),
+hint1: 'Où se trouve le centre du cercle qui passe par les trois sommets d\'un triangle rectangle ?',
+hint2: `$O$ est le centre de ce cercle : $O${S}$, $O${P}$ et $O${R}$ sont trois rayons.`,
+solution: `Le triangle $${tri}$ est rectangle en $${S}$ : le milieu $O$ de l'hypoténuse $[${P}${R}]$ est le centre du cercle circonscrit, donc $O${S} = O${P} = O${R}$.\n${forme === 0 ? `$$O${S} = \\frac{${P}${R}}{2} = \\frac{${hyp}}{2} = ${fd(r)}$$\n**Conclusion :** $O${S} = ${fd(r)}$ cm.` : forme === 1 ? `L'hypoténuse est un diamètre : $${P}${R} = 2 \\times ${fd(r)} = ${hyp}$ cm.` : `En particulier, $O${P} = O${S} = ${fd(r)}$ cm.\n**Périmètre.** $${fd(r)} + ${fd(r)} + ${cote} = ${ans}$ cm.`}`,
+fautes: (forme === 0 ? [{ a: hyp, m: 'C\'est la longueur de l\'hypoténuse, donc d\'un diamètre. Le segment cherché part du centre du cercle.' }, { a: 2 * hyp, m: 'Tu as doublé l\'hypoténuse. Le segment cherché est un rayon du cercle, plus court que le diamètre.' }]
+: forme === 1 ? [{ a: r, m: 'C\'est la longueur d\'un rayon. L\'hypoténuse traverse tout le cercle, en passant par son centre.' }, { a: r / 2, m: 'Tu as divisé par deux. L\'hypoténuse est plus longue que le rayon : elle traverse tout le cercle.' }]
+: [{ a: r + cote, m: `As-tu compté un seul rayon ? Dans le triangle $O${P}${S}$, deux côtés sont des rayons du cercle.` }, { a: 2 * hyp + cote, m: `Relis les côtés du triangle $O${P}${S}$ : deux d'entre eux partent du centre du cercle.` }, { a: r, m: 'C\'est la longueur d\'un seul côté. On demande le périmètre du triangle.' }]),
+_v: { k: '4G2.centre' }
+});
 }
 } else if (t === 3) {
 const vtype = this.randChoice(['midsegment_direct', 'midsegment_reciprocal', 'midsegment_perim']);
 if (vtype === 'midsegment_direct') {
-const bc = this.randInt(6, 18) * 2;
-return {
-chapterId: '4G2',
-tier: 3,
+const [A, B, C] = this.shuffle([...this.randChoice(['ABC', 'DEF', 'KLM', 'RST', 'EFG', 'MNP'])]), forme = this.randInt(0, 2), fd = (x) => this.formatDecimal(x); let ab, ac, bc;
+do { ab = this.randInt(5, 18); ac = this.randInt(5, 18, [ab]); bc = this.randInt(5, 24, [ab, ac]); } while (bc >= ab + ac || ab >= bc + ac || ac >= ab + bc);
+const ans = bc / 2, m = forme === 2 ? this.randInt(120, 230) : 0, rep = forme === 2 ? m / 2 : ans;
+return this._h4_Q('4G2', 3, {
 title: "Théorème de la droite des milieux (4ème)",
-statement: `Dans un triangle $ABC$, $I$ et $J$ sont les milieux respectifs de $[AB]$ et $[AC]$. Sachant que $BC = ${bc}\\text{ cm}$, calculer la longueur $IJ$ en cm :`,
-type: "exact",
-answer: String(bc / 2),
-hint1: "D'après le théorème de la droite des milieux, la longueur du segment joignant les milieux de deux côtés est égale à la moitié de la longueur du troisième côté.",
-solution: `$$IJ = \\frac{BC}{2} = \\frac{${bc}}{2} = ${bc / 2}\\text{ cm}$$`
-};
+statement: forme === 2 ? `Vu de côté, le portique d'une balançoire a deux montants de même longueur, qui se rejoignent en haut. Au sol, leurs pieds sont écartés de $${m}$ cm. Une barre horizontale relie les milieux des deux montants.\n**Quelle est la longueur de cette barre, en cm ?**`
+: `Dans un triangle $${[A, B, C].sort().join('')}$, $I$ est le milieu de $[${A}${B}]$ et $J$ est le milieu de $[${A}${C}]$. ${forme === 1 ? `On donne $${A}${B} = ${ab}$ cm, $${A}${C} = ${ac}$ cm et $${B}${C} = ${bc}$ cm.` : `On sait que $${B}${C} = ${bc}$ cm.`}\n**Calculer la longueur $IJ$, en cm.**`,
+answer: String(rep),
+hint1: forme === 2 ? 'Les deux montants et le sol forment un triangle. Que joint la barre ?' : 'Le segment $[IJ]$ joint les milieux de deux côtés. Lequel des trois côtés du triangle ne contient ni $I$ ni $J$ ?',
+hint2: 'D\'après le théorème de la droite des milieux, le segment qui joint les milieux de deux côtés mesure la moitié du troisième côté.',
+solution: forme === 2 ? `Les montants et le sol forment un triangle. La barre joint les milieux de deux côtés : elle mesure la moitié du troisième côté.\n$$${m} \\div 2 = ${fd(rep)}$$\n**Conclusion :** la barre mesure $${fd(rep)}$ cm.` : `$I$ est le milieu de $[${A}${B}]$ et $J$ celui de $[${A}${C}]$. D'après le théorème de la droite des milieux, $IJ$ est la moitié du troisième côté, $[${B}${C}]$ :\n$$IJ = \\frac{${B}${C}}{2} = \\frac{${bc}}{2} = ${fd(ans)}$$\n**Conclusion :** $IJ = ${fd(ans)}$ cm.`,
+fautes: (forme === 2 ? [{ a: 2 * m, m: 'Tu as doublé l\'écartement. La barre est à mi-hauteur : est-elle plus longue ou plus courte que l\'écartement au sol ?' }, { a: m, m: 'C\'est l\'écartement au sol. À mi-hauteur, les montants sont plus rapprochés.' }]
+: [...(forme ? [{ a: ab / 2, m: `Tu as pris la moitié de $${A}${B}$. Le segment $[IJ]$ est parallèle à un autre côté : lequel ?` }, { a: ac / 2, m: `Tu as pris la moitié de $${A}${C}$. Le segment $[IJ]$ est parallèle à un autre côté : lequel ?` }] : []), { a: 2 * bc, m: 'Tu as doublé. Le segment des milieux est-il plus long ou plus court que le côté qui lui est parallèle ?' }, { a: bc, m: 'C\'est la longueur du côté parallèle à $[IJ]$. Le segment des milieux est plus court.' }]).filter((x, i, l) => x.a !== rep && l.findIndex((y) => y.a === x.a) === i),
+_v: { k: '4G2.milieux', f: 'demi' }
+});
 } else if (vtype === 'midsegment_reciprocal') {
-const ij = this.randInt(4, 15);
-const bc = ij * 2;
-return {
-chapterId: '4G2',
-tier: 3,
+const [A, B, C] = this.shuffle([...this.randChoice(['ABC', 'DEF', 'KLM', 'RST', 'EFG', 'MNP'])]), forme = this.randInt(0, 2), fd = (x) => this.formatDecimal(x), lieu = this.randChoice(['un étang', 'une mare', 'un bosquet']);
+const ij = forme === 0 ? this.randInt(7, 31) / 2 : forme === 1 ? this.randInt(12, 45) : this.randInt(28, 55), v = 2 * ij, u = forme === 1 ? 'm' : 'cm';
+return this._h4_Q('4G2', 3, {
 title: "Calcul du troisième côté via les milieux (4ème)",
-statement: `Dans un triangle $ABC$, $I$ est le milieu de $[AB]$ et $J$ est le milieu de $[AC]$. On sait que $IJ = ${ij}\\text{ cm}$.\n**Quelle est la longueur de la base $BC$ en cm ?**`,
-type: "exact",
-answer: String(bc),
-hint1: "D'après le théorème de la droite des milieux : $BC = 2 \\times IJ$.",
-solution: `$$BC = 2 \\times IJ = 2 \\times ${ij} = ${bc}\\text{ cm}$$`
-};
+statement: forme === 0 ? `Dans un triangle $${[A, B, C].sort().join('')}$, $I$ est le milieu de $[${A}${B}]$ et $J$ est le milieu de $[${A}${C}]$. On sait que $IJ = ${fd(ij)}$ cm.\n**Quelle est la longueur $${B}${C}$, en cm ?**`
+: forme === 1 ? `Les points $${B}$ et $${C}$ sont de part et d'autre d${lieu.replace(/^u/, '\'u')} : on ne peut pas mesurer $${B}${C}$. On choisit un point $${A}$ sur la terre ferme et on place les milieux $I$ de $[${A}${B}]$ et $J$ de $[${A}${C}]$. On mesure $IJ = ${ij}$ m.\n**Quelle est la distance $${B}${C}$, en mètres ?**`
+: `Vu de côté, un escabeau ouvert forme un triangle avec le sol. Une barre horizontale relie les milieux des deux montants ; elle mesure $${ij}$ cm.\n**Quel est l'écartement des pieds de l'escabeau, en cm ?**`,
+answer: String(v),
+hint1: 'On connaît le segment qui joint deux milieux. Fais un schéma : est-il plus court ou plus long que le troisième côté ?',
+hint2: 'D\'après le théorème de la droite des milieux, le segment qui joint les milieux de deux côtés mesure la moitié du troisième côté.',
+solution: `Le segment connu joint les milieux de deux côtés du triangle. D'après le théorème de la droite des milieux, il mesure la moitié du troisième côté, qui est donc deux fois plus long :\n$$2 \\times ${fd(ij)} = ${v}$$\n**Conclusion :** ${forme === 2 ? 'les pieds sont écartés de' : `$${B}${C}$ est égal à`} $${v}$ ${u}.`,
+fautes: [{ a: ij + 2, m: `Tu as ajouté $2$. « Deux fois plus long » se calcule avec une multiplication.` }, { a: ij / 2, m: 'Tu as divisé par deux. Le troisième côté est plus long que le segment qui joint les milieux.' }, { a: ij, m: 'C\'est la longueur du segment des milieux. Le troisième côté lui est parallèle, mais il est plus long.' }],
+_v: { k: '4G2.milieux', f: 'double' }
+});
 } else {
-const pGrand = this.randInt(12, 25) * 2;
-return {
-chapterId: '4G2',
-tier: 3,
+const nom = this.randChoice(['ABC', 'DEF', 'KLM', 'RST', 'EFG', 'MNP']), forme = this.randInt(0, 2), fd = (x) => this.formatDecimal(x); let a, b, c;
+do { a = this.randInt(6, 20); b = this.randInt(6, 20); c = this.randInt(6, 20); } while (a >= b + c || b >= a + c || c >= a + b);
+const P = a + b + c, ans = forme === 1 ? P : P / 2, [x, y, z] = nom;
+return this._h4_Q('4G2', 3, {
 title: "Périmètre et droite des milieux (4ème)",
-statement: `Un triangle $ABC$ a un périmètre de $${pGrand}\\text{ cm}$. On relie les milieux de ses trois côtés pour former un petit triangle.\n**Quel est le périmètre de ce petit triangle en cm ?**`,
-type: "exact",
-answer: String(pGrand / 2),
-hint1: "Chaque côté du petit triangle mesure la moitié du côté correspondant du grand triangle.",
-solution: `$$P_{\\text{petit}} = \\frac{P_{\\text{grand}}}{2} = \\frac{${pGrand}}{2} = ${pGrand / 2}\\text{ cm}$$`
-};
+statement: `${forme === 0 ? `Un triangle $${nom}$ a un périmètre de $${P}$ cm.` : forme === 1 ? `On considère un triangle $${nom}$.` : `Un triangle $${nom}$ a pour côtés $${x}${y} = ${a}$ cm, $${y}${z} = ${b}$ cm et $${x}${z} = ${c}$ cm.`} On joint les milieux de ses trois côtés : on obtient un petit triangle${forme === 1 ? `, dont le périmètre est $${fd(P / 2)}$ cm.\n**Quel est le périmètre du triangle $${nom}$, en cm ?**` : '.\n**Quel est le périmètre de ce petit triangle, en cm ?**'}`,
+answer: String(ans),
+hint1: 'Compare chaque côté du petit triangle avec le côté du grand triangle qui lui est parallèle.',
+hint2: 'D\'après le théorème de la droite des milieux, chaque côté du petit triangle mesure la moitié d\'un côté du grand.',
+solution: `Chaque côté du petit triangle joint deux milieux : il mesure la moitié d'un côté de $${nom}$. Le périmètre du petit triangle est donc la moitié de celui du grand.\n${forme === 1 ? `Le grand périmètre est deux fois plus long : $2 \\times ${fd(P / 2)} = ${P}$ cm.` : `${forme === 2 ? `**Grand triangle.** $${a} + ${b} + ${c} = ${P}$ cm.\n` : ''}**Petit triangle.** $${P} \\div 2 = ${fd(P / 2)}$ cm.`}`,
+fautes: forme === 1 ? [{ a: P / 4, m: 'Tu as divisé par deux. Le grand triangle contient le petit : son périmètre est plus grand.' }, { a: P / 2, m: 'C\'est le périmètre du petit triangle. Compare un côté du petit triangle avec le côté du grand qui lui est parallèle.' }, { a: 2 * P, m: 'Tu as multiplié par quatre : c\'est la règle des aires. Un périmètre est une longueur.' }]
+: [{ a: P, m: 'C\'est le périmètre du grand triangle. Compare un côté du petit triangle avec le côté du grand qui lui est parallèle.' }, { a: 2 * P, m: 'Tu as doublé. Le petit triangle est à l\'intérieur du grand : son périmètre est plus petit.' }, { a: P / 4, m: 'C\'est l\'aire qui est divisée par quatre. Chaque côté du petit triangle mesure la moitié d\'un côté du grand.' }],
+_v: { k: '4G2.milieux', f: 'perim' }
+});
 }
 } else {
 const vtype = this.randChoice(['semicircle_right', 'complementary_angles']);
@@ -472,6 +507,35 @@ _v: { k: '4G2.egCote', val }
 });
 },
 () => {
+if (Math.random() < 0.8) {
+const noms = this.randChoice(['ABCIJ', 'EFGMN', 'RSTUV', 'KLMPQ', 'DEFIJ', 'ABCMN']).split(''), [i, j, k] = this.shuffle([0, 1, 2]);
+const V = [A, B, C].map((p, z) => ({ ...p, n: noms[z] })), S = V[i], U = V[j], W = V[k], sg = (p, q) => [p.n, q.n].sort().join('');
+const cas = this.randChoice([0, 1, 2]), demi = this.randInt(4, 9), y = this.randInt(4, 9, [demi]), long = cas === 1 ? 2 * y + this.randChoice([-2, -1, 1, 2]) : 2 * y;
+const flou = Math.random() < 0.5, dit = cas === 0 && Math.random() < 0.4, ditI = !dit && Math.random() < 0.4;
+const I = mid(S, U, noms[3]), p = cas === 1 ? y / long : cas === 0 ? 0.5 : this.randChoice([0.35, 0.4, 0.62]), J = { n: noms[4], x: S.x + (W.x - S.x) * p, y: S.y + (W.y - S.y) * p };
+const nI = noms[3], nJ = noms[4], d = sg(I, J), t3 = sg(U, W), sI = `${S.n}${nI}`, sJ = `${S.n}${nJ}`, su = sg(S, U), sw = sg(S, W);
+const texI = ditI ? `$${nI}$ est le point de $[${su}]$ tel que $${sI} = ${demi}$ cm, et $${su} = ${2 * demi}$ cm` : `$${nI}$ est le milieu de $[${su}]$`;
+const texJ = dit ? `$${nJ}$ est le milieu de $[${sw}]$` : cas < 2 ? `$${nJ}$ est le point de $[${sw}]$ tel que $${sJ} = ${y}$ cm, et $${sw} = ${long}$ cm` : flou ? `$${nJ}$ est un point de $[${sw}]$` : `$${nJ}$ est le point de $[${sw}]$ tel que $${sJ} = ${y}$ cm`;
+const PAR = 'Elles sont parallèles', SEC = 'Elles sont sécantes', RIEN = 'On ne peut rien affirmer', PERP = 'Elles sont perpendiculaires', bon = [PAR, SEC, RIEN][cas];
+const mI = ditI ? `$${sI} = ${demi}$ cm est la moitié de $${su} = ${2 * demi}$ cm : $${nI}$ est le milieu de $[${su}]$.` : `$${nI}$ est le milieu de $[${su}]$.`;
+const M = {
+[PAR]: cas === 1 ? `Compare $${sJ}$ avec la moitié de $${sw}$ : que peux-tu dire de la place de $${nJ}$ ?` : `Le théorème de la droite des milieux demande deux milieux. Que sait-on vraiment de $${nJ}$ ?`,
+[SEC]: cas === 0 ? 'Cherche où est chaque point sur son côté, puis relis le théorème de la droite des milieux.' : `La figure n'est pas à l'échelle. Avec les seules données de l'énoncé, connaît-on la place de $${nJ}$ ?`,
+[RIEN]: `L'énoncé permet de placer $${nI}$ et $${nJ}$ sur leurs côtés. Compare leur place avec celle des milieux.`,
+[PERP]: 'Rien ne parle ici d\'angle droit : ni l\'énoncé, ni la propriété sur les milieux.'
+};
+return this._h4_mcq('4G2', t, {
+title: 'Droite des milieux et parallélisme',
+statement: `${this._h4_svgTri(V, [I, J], [[I, J]])}Dans le triangle $${noms.slice(0, 3).join('')}$, ${texI} ; ${texJ}. La figure n'est pas à l'échelle.\n**Que peut-on affirmer des droites $(${d})$ et $(${t3})$ ?**`,
+hint1: `Que sait-on exactement du point $${nI}$ ? Et du point $${nJ}$ ? Relis l'énoncé, sans te fier à la figure.`,
+hint2: `**Théorème de la droite des milieux** : dans un triangle, la droite qui passe par les milieux de deux côtés est parallèle au troisième. Et si une parallèle à un côté passe par le milieu d'un deuxième côté, elle coupe le troisième en son milieu.`,
+solution: cas === 0 ? `${mI}\n${dit ? `$${nJ}$ est le milieu de $[${sw}]$.` : `$${sJ} = ${y}$ cm est la moitié de $${sw} = ${long}$ cm : $${nJ}$ est le milieu de $[${sw}]$.`}\nLa droite $(${d})$ passe par les milieux de deux côtés du triangle.\n**Conclusion :** d'après le théorème de la droite des milieux, $(${d}) \\parallel (${t3})$.`
+: cas === 1 ? `${mI}\nLa moitié de $${sw}$ est $${fd(long / 2)}$ cm, et $${sJ} = ${y}$ cm : $${nJ}$ n'est pas le milieu de $[${sw}]$.\nSi $(${d})$ était parallèle à $(${t3})$, elle passerait par le milieu de $[${su}]$, donc elle couperait $[${sw}]$ en son milieu. Ce n'est pas le cas.\n**Conclusion :** les droites $(${d})$ et $(${t3})$ ne sont pas parallèles : elles sont sécantes.`
+: `${mI}\n${flou ? `$${nJ}$ peut être n'importe où sur $[${sw}]$.` : `On connaît $${sJ}$, mais pas $${sw}$ : on ne sait pas si $${nJ}$ est le milieu de $[${sw}]$.`}\nSi $${nJ}$ est le milieu, les droites sont parallèles ; sinon, elles sont sécantes.\n**Conclusion :** on ne peut rien affirmer.`,
+fautes: Object.keys(M).filter((a) => a !== bon).map((a) => ({ a, m: M[a] })),
+_v: { k: '4G2.parLu' }
+}, bon, [PAR, SEC, RIEN, PERP].filter((a) => a !== bon));
+}
 const PAR = 'Elles sont parallèles', RIEN = 'On ne peut rien affirmer', cas = this.randChoice([0, 1, 2, 2]), k = this.randChoice([0.35, 0.4, 0.62]);
 const I = mid(A, B, 'I'), J = cas === 0 ? mid(A, C, 'J') : cas === 1 ? mid(B, C, 'J') : { n: 'J', x: A.x + (C.x - A.x) * k, y: A.y + (C.y - A.y) * k };
 const cote = cas === 1 ? 'BC' : 'AC', autre = cas === 1 ? 'AC' : 'BC';
@@ -593,15 +657,19 @@ _v: { k: '4G2.perimAIJ', ab, ac, bc }
 });
 },
 () => {
-const [a, b, c] = this.randChoice([[6, 8, 10], [5, 12, 13], [9, 12, 15], [8, 15, 17], [12, 16, 20], [7, 24, 25], [3, 4, 5], [20, 21, 29]]);
+const [u, v, c] = this.randChoice([[6, 8, 10], [5, 12, 13], [9, 12, 15], [8, 15, 17], [12, 16, 20], [7, 24, 25], [3, 4, 5], [20, 21, 29], [15, 20, 25], [10, 24, 26], [18, 24, 30], [16, 30, 34], [9, 40, 41], [21, 28, 35], [12, 35, 37]]), [a, b] = this.shuffle([u, v]);
+const tri = this.randChoice(['EFG', 'ABC', 'KLM', 'RST', 'MNP']), S = this.randChoice([...tri]), [P, R] = [...tri].filter((x) => x !== S), forme = this.randInt(0, 2), h = `${P}${R}`, sa = `${S}${P}`, sb = `${S}${R}`, ans = forme === 2 ? b : c / 2;
 return Q({
 title: 'Rayon du cercle circonscrit après Pythagore',
-statement: `Le triangle $EFG$ est rectangle en $E$, avec $EF = ${a}$ cm et $EG = ${b}$ cm.\n**Calculer le rayon (en cm) du cercle circonscrit au triangle $EFG$.**`,
-answer: String(c / 2),
-hint1: 'Le rayon dépend de l\'hypoténuse, qui n\'est pas donnée : calcule-la d\'abord.',
-hint2: `${CERC} Théorème de Pythagore : $FG^2 = EF^2 + EG^2$.`,
-solution: `**Étape 1 (Pythagore).** $EFG$ est rectangle en $E$ : $FG^2 = ${a}^2 + ${b}^2 = ${a * a} + ${b * b} = ${c * c}$, donc $FG = ${c}$ cm.\n**Étape 2 (cercle circonscrit).** L'hypoténuse $[FG]$ est un diamètre du cercle circonscrit, donc $R = \\frac{FG}{2} = \\frac{${c}}{2} = ${fd(c / 2)}$.\n**Conclusion :** le rayon est $${fd(c / 2)}$ cm.`,
-_v: { k: '4G2.rayonPyth', a, b }
+statement: forme === 2 ? `Le triangle $${tri}$ est rectangle en $${S}$, avec $${sa} = ${a}$ cm. Son cercle circonscrit a un rayon de $${fd(c / 2)}$ cm.\n**Calculer la longueur $${sb}$ (en cm).**` : `Le triangle $${tri}$ est rectangle en $${S}$, avec $${sa} = ${a}$ cm et $${sb} = ${b}$ cm.\n**Calculer ${forme ? `la distance (en cm) du point $${S}$ au milieu de $[${h}]$` : `le rayon (en cm) du cercle circonscrit au triangle $${tri}$`}.**`,
+answer: String(ans),
+hint1: forme === 2 ? 'Le rayon donne la longueur d\'un côté du triangle rectangle : lequel ?' : forme ? 'Que représente le milieu de l\'hypoténuse pour le cercle circonscrit ? Calcule ensuite l\'hypoténuse.' : 'Le rayon dépend de l\'hypoténuse, qui n\'est pas donnée : calcule-la d\'abord.',
+hint2: `${CERC} Théorème de Pythagore : $${h}^2 = ${sa}^2 + ${sb}^2$.`,
+solution: forme === 2 ? `**Étape 1 (cercle circonscrit).** L'hypoténuse $[${h}]$ est un diamètre : $${h} = 2 \\times ${fd(c / 2)} = ${c}$ cm.\n**Étape 2 (Pythagore).** $${sb}^2 = ${c}^2 - ${a}^2 = ${c * c} - ${a * a} = ${b * b}$.\n**Conclusion :** $${sb} = \\sqrt{${b * b}} = ${b}$ cm.`
+: `**Étape 1 (Pythagore).** $${tri}$ est rectangle en $${S}$ : $${h}^2 = ${a}^2 + ${b}^2 = ${a * a} + ${b * b} = ${c * c}$, donc $${h} = ${c}$ cm.\n**Étape 2 (cercle circonscrit).** L'hypoténuse $[${h}]$ est un diamètre du cercle circonscrit : son milieu est le centre du cercle, et le rayon est $${c} \\div 2 = ${fd(c / 2)}$ cm.\n**Conclusion :** ${forme ? `$${S}$ est sur le cercle, donc la distance cherchée est un rayon : $${fd(c / 2)}$ cm.` : `le rayon est $${fd(c / 2)}$ cm.`}`,
+fautes: (forme === 2 ? [{ a: c, m: 'C\'est la longueur de l\'hypoténuse. Elle sert maintenant à calculer le côté demandé.' }, { a: c - a, m: 'Tu as soustrait les longueurs. Dans le théorème de Pythagore, ce sont les carrés des longueurs qu\'on soustrait.' }, { a: c / 2, m: 'C\'est le rayon donné dans l\'énoncé. Quel côté du triangle est un diamètre du cercle ?' }]
+: [{ a: c, m: 'C\'est la longueur de l\'hypoténuse, donc d\'un diamètre du cercle. On demande une longueur qui part du centre.' }, { a: (a + b) / 2, m: 'Tu as additionné les côtés de l\'angle droit. L\'hypoténuse se calcule avec les carrés, grâce au théorème de Pythagore.' }, { a: c * c / 2, m: 'Tu as pris la moitié du carré de l\'hypoténuse. Il manque une racine carrée, avant de prendre la moitié.' }]).filter((x, i, l) => x.a !== ans && l.findIndex((y) => y.a === x.a) === i),
+_v: { k: '4G2.rayonPyth' }
 });
 },
 () => {
@@ -1050,6 +1118,7 @@ const cos = (a) => Math.cos(a * RAD);
 const LETTRES = [['R', 'S', 'T', 'U', 'V'], ['E', 'F', 'G', 'K', 'L'], ['O', 'P', 'Q', 'I', 'J'], ['H', 'K', 'L', 'M', 'N']];
 window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
 fautes_4G2(q, o) {
+if (q.fautes && /droite des milieux et parallélisme|distance du centre|troisième côté via|périmètre et droite|après Pythagore|: théorème de la droite/i.test(q.title)) return [];
 const enonce = q.statement.replace(/<svg[\s\S]*?<\/svg>/g, ' ').replace(/<[^>]*>/g, ' ').replace(/non exigible en 4e/g, '');
 const N = o.nombres(enonce), [a, b, c] = N, d = (x, n = 4) => o.decimal(x, n), t = q.title.replace(/^(Défi, p|P)our aller plus loin : /, '').replace(/^Défi : /, '');
 const juste = Number(String(q.answer).replace(',', '.'));
@@ -1433,4 +1502,4 @@ fautes: [{ a: rep(l), m: 'C\'est la longueur de toute l\'échelle. Le chat est a
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["4G2"] = "49b511";
+(window.MathsChapitres = window.MathsChapitres || {})["4G2"] = "1b84b3";

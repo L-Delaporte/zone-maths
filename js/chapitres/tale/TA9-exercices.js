@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/atelier.js, js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFiguresTale.js, js/erreursLycee.js, js/schemas.js, js/methodes.js, js/complementairesGenerators.js, js/complementsLycee.js, js/familles/TA1.js, js/familles/TA2.js, js/familles/TA3.js, js/familles/TA4.js, js/familles/TA5.js, js/familles/TA6.js, js/familles/TA7.js, js/familles/TA8.js, js/familles/TA9.js, js/familles/TG1.js, js/familles/TG2.js, js/familles/TS1.js, js/familles/TS2.js, js/familles/TS3.js, js/familles/TS4.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/atelier.js, js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFiguresTale.js, js/erreursLycee.js, js/schemas.js, js/methodes.js, js/complementairesGenerators.js, js/complementsLycee.js, js/familles/TA1.js, js/familles/TA2.js, js/familles/TA3.js, js/familles/TA4.js, js/familles/TA5.js, js/familles/TA6.js, js/familles/TA7.js, js/familles/TA8.js, js/familles/TA9.js, js/familles/TG1.js, js/familles/TG2.js, js/familles/TS1.js, js/familles/TS2.js, js/familles/TS3.js, js/familles/TS4.js, js/familles/TX1.js, js/familles/TX2.js, js/familles/TX3.js, js/familles/TX4.js, js/familles/TX5.js, js/familles/TC1.js, js/familles/TC2.js : ne pas modifier.
 window.MathsLyceeGenerators = Object.assign(window.MathsLyceeGenerators || {}, {
 _xpi(k) {
 const m = String(k).match(/^(-?)(\d+)(?:\/(\d+))?$/);
@@ -139,17 +139,28 @@ isSin ? [0, a, a, b] : [-a, -b, 0, a], 'On écrit $f\'(x) = (\\alpha x + \\beta)
 }
 const isSin = Math.random() < 0.5;
 const fn = isSin ? sin : cos;
-const [vt, v] = this.randChoice(this._TA9_vals());
+const X = `\\${isSin ? 'sin' : 'cos'}(x)`;
+const rac = (n, r) => (r === 1 ? String(n) : `${n === 1 ? '' : n === -1 ? '-' : n}\\sqrt{${r}}`);
+const [t, r] = this.randChoice(Math.random() < 0.1 ? [[3, 1], [-3, 1], [4, 1], [-4, 1], [2, 2], [-2, 3]] : [[0, 1], [1, 1], [-1, 1], [1, 2], [-1, 2], [1, 3], [-1, 3], [2, 1], [-2, 1]]);
+const v = t * Math.sqrt(r) / 2; const vt = t % 2 ? `${t < 0 ? '-' : ''}\\frac{${rac(Math.abs(t), r)}}{2}` : rac(t / 2, r);
+const a = this.randChoice(t % 2 ? [2, 4, 6, -2, -4] : [2, 3, 4, 5, -2, -3]); const b = a * t / 2;
+const signe = (n) => (n < 0 ? '-' : '+'); const abs = (n) => rac(Math.abs(n), r); const c = this.randChoice([1, 2, 3].filter((k) => k !== -a)); const d = this.randNonZero(-5, 5);
+const forme = this.randInt(0, 4); const simple = `${K(a, X)} = ${rac(b, r)}`;
+const eq = forme === 0 ? `${X} = ${vt}` : forme === 1 || b === 0 && forme === 2 ? simple
+: forme === 2 ? `${K(a, X)} ${signe(-b)} ${abs(b)} = 0`
+: forme === 3 ? (r === 1 ? `${K(a, X)} ${signe(d)} ${Math.abs(d)} = ${b + d}` : `${rac(-b, r)} ${signe(a)} ${Math.abs(a)}${X} = 0`)
+: `${K(a + c, X)}${b === 0 ? '' : ` ${signe(-b)} ${abs(b)}`} = ${K(c, X)}`;
+const isole = eq === `${X} = ${vt}` ? '' : `${eq === simple ? 'L\'équation' : `En regroupant les termes, l'équation s'écrit $${simple}$. Elle`} équivaut à $${X} = ${vt}$.\n\n`;
 const I = this._TA9_ivs()[0];
 const sol = this._TA9_solve(fn, v, I);
-const wrongs = [this._TA9_set(this._TA9_solve(fn, -v, I)), this._TA9_set(this._TA9_solve(isSin ? cos : sin, v, I)), this._TA9_set(sol.slice(0, 1)),
+const bord = Math.sign(v); const wrongs = !sol.length ? [[fn, bord], [fn, bord * Math.sqrt(this.randChoice([1, 2, 3])) / 2], [isSin ? cos : sin, bord]].map(([h, u]) => `$${this._TA9_set(this._TA9_solve(h, u, I))}$`) : [...(isole && Math.abs(b) * Math.sqrt(r) > 1 && Math.random() < 0.5 ? [this._TA9_set([])] : []), this._TA9_set(this._TA9_solve(fn, -v, I)), this._TA9_set(this._TA9_solve(isSin ? cos : sin, v, I)), this._TA9_set(sol.slice(0, 1)),
 this._TA9_set(sol.map((k) => -k).sort((x, y) => x - y)), this._TA9_set(this._TA9_solve(fn, v, { lo: -12, hi: 12, lc: false, rc: true }))].map((s) => `$${s}$`);
 return this._Tx(this.makeMcq(T, 2, `Équation $\\${isSin ? 'sin' : 'cos'}(x) = a$ sur $[0 ; 2\\pi[$`, 'Résoudre une équation trigonométrique sur un intervalle',
-`Résoudre dans l'intervalle $I = ${I.tex}$ l'équation $\\${isSin ? 'sin' : 'cos'}(x) = ${vt}$.`,
+`Résoudre dans l'intervalle $I = ${I.tex}$ l'équation $${eq}$.`,
 `$${this._TA9_set(sol)}$`, wrongs,
-`Repère sur le cercle trigonométrique les points ${isSin ? 'd\'ordonnée' : 'd\'abscisse'} $${vt}$.`,
-isSin ? 'Si $\\alpha$ est solution, $\\pi - \\alpha$ l\'est aussi (à $2\\pi$ près).' : 'Si $\\alpha$ est solution, $-\\alpha$ l\'est aussi (à $2\\pi$ près).',
-sol.length ? `Les solutions dans $I$ sont les réels de $I$ associés aux points du cercle ${isSin ? 'd\'ordonnée' : 'd\'abscisse'} $${vt}$ : $${this._TA9_set(sol)}$.` : `Aucun réel de $I$ ne convient : $S = \\emptyset$.`),
+isole ? `Isole d'abord $${X}$ : quel nombre doit-il valoir ?` : `Sur le cercle trigonométrique, $${X}$ est l'${isSin ? 'ordonnée' : 'abscisse'} du point associé à $x$.`,
+isole ? `On obtient $${X} = ${vt}$. Le cercle trigonométrique a-t-il des points ${isSin ? 'd\'ordonnée' : 'd\'abscisse'} $${vt}$ ? Lesquels ?` : !sol.length ? `Quelles sont la plus petite et la plus grande valeur possibles d'un ${isSin ? 'sinus' : 'cosinus'} ?` : isSin ? 'Si $\\alpha$ est solution, $\\pi - \\alpha$ l\'est aussi (à $2\\pi$ près).' : 'Si $\\alpha$ est solution, $-\\alpha$ l\'est aussi (à $2\\pi$ près).',
+sol.length ? `${isole}Les solutions dans $I$ sont les réels de $I$ associés aux points du cercle ${isSin ? 'd\'ordonnée' : 'd\'abscisse'} $${vt}$ : $${this._TA9_set(sol)}$.${sol.length === 2 ? ` Ces deux points sont symétriques par rapport à l'axe des ${isSin ? 'ordonnées' : 'abscisses'}.` : ''}` : `${isole}Un ${isSin ? 'sinus' : 'cosinus'} est toujours compris entre $-1$ et $1$ : aucun réel ne convient, donc $S = \\emptyset$.`),
 ...this._TA9_exact(sol));
 }
 if (tier === 3) {
@@ -480,6 +491,7 @@ if (typeof window === 'undefined' || !window.MathsGenerators) return;
 const G = window.MathsGenerators;
 const rnd = (a, b, not = []) => G.randInt(a, b, not);
 const pick = (list) => G.randChoice(list);
+const pm = (n) => (n < 0 ? `- ${-n}` : `+ ${n}`);
 const par = (n) => (n < 0 ? `(${n})` : String(n));
 const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
 const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
@@ -495,6 +507,20 @@ pourquoi: un ? `La dérivée de la constante $${b}$ est $0$, donc $u'(x) = ${a}$
 correction: `$f'(x) = ${sg}${m} \\times ${a} \\times ${g}(${I}) = ${K}${g}(${I})$.`,
 demande: `On écrit $f'(x) = k${g}(${I})$. Combien vaut $k$ ?`, reponse: K, cible: `${sg}${m}*${a}`,
 indice: 'Refais chaque ligne : la dérivée de $u$, puis la formule, puis le produit.', indice2: c ? '$(\\cos u)\' = -u\'\\sin u$.' : '$(\\sin u)\' = u\'\\cos u$.'
+};
+}
+if (Math.random() < 0.6) {
+const L = pick([1, 1, 2, 2, 2, 3, 3, 4, 4, 4]), h = Math.random() < 0.5, p = rnd(2, 5), q = rnd(2, 5, [p]), m = rnd(2, 6), n = rnd(2, 6), A = m * p, B = n * q, sc = `\\sin(${p}x)`, cs = `\\cos(${q}x)`;
+const u = L === 1 ? (h ? A : -m) : -A, w = L === 2 ? (h ? -B : n) : B, f = L === 3 ? (h ? `${u}${sc} - ${B}${cs}` : `${B - A}\\sin(${p}x)\\cos(${q}x)`) : `${u}${sc} ${pm(w)}${cs}`;
+if (B === A || (L === 3 && !h && Math.abs(B - A) === 1)) return this.erreur_TA9();
+const fin0 = L === 4 ? (h ? `${-A} + ${B} = ${B - A}` : `${-A} + 0 = ${-A}`) : L === 3 ? (h ? `0 - ${B} = ${-B}` : `${B - A} \\times 0 \\times 1 = 0`) : `0 ${pm(w)} = ${w}`;
+return {
+type: 'relations', sujet: 'dériver sinus et cosinus', intro: `Soit $f(x) = ${m}\\cos(${p}x) + ${n}\\sin(${q}x)$. ${nom()} calcule $f'(x)$, puis $f'(0)$. On pose $u(x) = ${m}\\cos(${p}x)$ et $v(x) = ${n}\\sin(${q}x)$.`, fausse: L, v: { xs: XS, radians: true, "u'": (x) => -A * Math.sin(p * x), "v'": (x) => B * Math.cos(q * x), "f'": (x) => B * Math.cos(q * x) - A * Math.sin(p * x) },
+lignes: [`$u'(x) = ${u}${sc}$`, `$v'(x) = ${w}${cs}$`, `$f'(x) = ${f}$`, `$f'(0) = ${fin0}$`],
+pourquoi: L === 1 ? (h ? 'La dérivée du cosinus est **l\'opposé** du sinus.' : `Il manque le facteur $${p}$, dérivée de $${p}x$.`) : L === 2 ? (h ? 'La dérivée du sinus est le cosinus, sans signe moins.' : `Il manque le facteur $${q}$, dérivée de $${q}x$.`) : L === 3 ? (h ? 'La dérivée d\'une somme est la **somme** des dérivées.' : 'On ne réunit pas un sinus et un cosinus en un seul terme : la dérivée est une somme de deux termes.') : h ? '$\\sin(0) = 0$ : le premier terme est nul.' : '$\\sin(0) = 0$ et $\\cos(0) = 1$ : les deux valeurs sont échangées.',
+correction: `$f'(x) = ${-A}${sc} + ${B}${cs}$, donc $f'(0) = ${-A} \\times 0 + ${B} \\times 1 = ${B}$.`,
+demande: L === 4 ? 'Combien vaut $f\'(0)$ ?' : `On écrit $f'(x) = \\alpha${sc} + \\beta${cs}$. Combien vaut $${L === 1 ? '\\alpha' : '\\beta'}$ ?`, reponse: L === 1 ? -A : B, cible: L === 1 ? `-${m}*${p}` : `${n}*${q}`,
+indice: 'Dérive toi-même chacun des deux termes, puis compare avec chaque ligne.', indice2: '$(\\cos u)\' = -u\'\\sin u$ et $(\\sin u)\' = u\'\\cos u$. Contrôle aussi la somme, puis les valeurs en $0$.'
 };
 }
 const a = rnd(2, 6), m = rnd(2, 6), s = Math.random() < 0.5;
@@ -557,11 +583,18 @@ const valeurs = (ks) => (ks.length === 1 ? [rep(ks[0], 12), piR(ks[0], 12)] : [`
 const lireSet = (s) => { const m = s.match(/\\\{(.*?)\\right/); return m ? m[1].split(' ; ').map((t) => { const v = t.match(/^(-?)(?:\\d?frac\{(\d*)\\pi\}\{(\d+)\}|(\d*)\\pi|0)$/); return v && /pi/.test(t) ? (v[1] ? -12 : 12) * (v[2] || v[4] || 1) / (v[3] || 1) : 0; }) : []; };
 const M_AXE = { cos: 'Le cosinus se lit sur l\'axe horizontal du cercle : c\'est une abscisse. Tu as cherché les points d\'après leur ordonnée.', sin: 'Le sinus se lit sur l\'axe vertical du cercle : c\'est une ordonnée. Tu as cherché les points d\'après leur abscisse.' };
 function equation(q) {
-const [, tex, fn, v] = q.statement.match(/(?:I = |dans \$)([^$]*)\$ (?:l'équation|de l'équation) \$\\(cos|sin)\(x\) = ([^$]*)\$/) || [];
-const I = IV.find((i) => i.tex === tex), w = (VAL.find((x) => x[0] === v) || [])[1]; if (!I || w === undefined) return [];
+const [, tex, eq, fn] = q.statement.match(/(?:I = |dans \$)([^$]*)\$ (?:l'équation|de l'équation) \$([^$]*\\(cos|sin)\(x\)[^$]*)\$/) || [];
+const I = IV.find((i) => i.tex === tex); if (!I) return [];
+const membre = (m) => {
+let a = 0, b = 0; const d = /frac/.test(m) ? 2 : 1;
+for (const [u, s, n, z, x] of m.replace(/\\frac\{(.*?)\}\{2\}/, '$1').replace(/\s/g, '').matchAll(/([+-]?)(\d*)(?:\\sqrt\{(\d)\})?(\\(?:cos|sin)\(x\))?/g)) if (u) { const c = (s === '-' ? -1 : 1) * (n || 1) * Math.sqrt(z || 1); if (x) a += c; else b += c / d; }
+return [a, b];
+};
+const [[a1, b1], [a2, b2]] = eq.split('=').map(membre), A = a1 - a2, B = b2 - b1, w = B / A, hors = abs(w) > 1.001;
 const f = Math[fn], g = Math[fn === 'cos' ? 'sin' : 'cos'], sol = (h, u, J = I) => resout(h, u, J), bon = sol(f, w), dedans = I.dans, ok = (h, u, k) => abs(h(k * PI / 12) - u) < 1e-9;
 const dire = (l) => {
-if (!l.length) return `La valeur cherchée est entre $-1$ et $1$ : des points du cercle conviennent. As-tu cherché, en ajoutant ou en retirant $2\\pi$, ceux qui tombent dans $I$ ?`;
+if (hors) return `Calcule d'abord la valeur que doit prendre $\\${fn}(x)$. Remplace ensuite $x$ par ta réponse dans l'équation : l'égalité est-elle vraie ?`;
+if (!l.length) return abs(B) > 1.001 && abs(B - w) > 1e-9 ? `Un nombre multiplie $\\${fn}(x)$ dans l'équation. As-tu divisé les deux membres par ce nombre avant de chercher les points du cercle ?` : `La valeur cherchée est entre $-1$ et $1$ : des points du cercle conviennent. As-tu cherché, en ajoutant ou en retirant $2\\pi$, ceux qui tombent dans $I$ ?`;
 if (l.some((k) => !dedans(k))) return `Relis l'intervalle, puis replace chacune de tes valeurs : est-elle bien entre les deux bornes ? Ajouter ou retirer $2\\pi$ donne le même point du cercle.`;
 if (l.every((k) => ok(f, w, k))) return 'Le cercle a souvent deux points qui conviennent, et un intervalle peut contenir plusieurs tours. As-tu parcouru tout l\'intervalle, d\'une borne à l\'autre ?';
 if (w && l.every((k) => ok(f, -w, k))) return `Ces réels donnent la valeur opposée. Regarde le signe du nombre : ${fn === 'cos' ? 'à droite ou à gauche de l\'axe vertical ?' : 'au-dessus ou au-dessous de l\'axe horizontal ?'}`;
@@ -570,8 +603,10 @@ return fn === 'cos' ? 'Calcule le cosinus de chacune de tes valeurs. Deux points
 };
 if (q.options) return q.options.filter((_, i) => i !== q.correctIndex).map((c) => ({ a: c, m: dire(lireSet(c)) }));
 const a = bon[0] || 0, S = [sol(g, w), sol(f, -w), bon.slice(0, 1), bon.slice(1), sol(f, w, IV[0]), sol(f, w, IV[1]), [-a, a].sort((x, y) => x - y), [a, 12 - a].sort((x, y) => x - y)];
-const vus = new Set([String(bon)]);
-return S.filter((l) => l.length && !vus.has(String(l)) && vus.add(String(l))).map((l) => ({ a: valeurs(l), m: dire(l) })).concat(bon.length ? [{ a: 'aucune', m: dire([]) }] : []);
+if (hors) return [{ a: [[0], [12], [6], [18], [0, 12], [6, 18], ...[0.5, Math.SQRT1_2, R3 / 2].flatMap((u) => [sol(f, u), sol(f, -u)])].flatMap(valeurs), m: dire([]) }];
+const vus = new Set([String(bon)]), brut = abs(B - w) < 1e-9 ? [] : sol(f, B), nonDiv = brut.length ? [{ a: valeurs(brut), m: `Un nombre multiplie $\\${fn}(x)$ dans l'équation. As-tu divisé les deux membres par ce nombre avant de chercher les points du cercle ?` }] : [];
+if (nonDiv.length) vus.add(String(brut));
+return nonDiv.concat(S.filter((l) => l.length && l[0] !== l[1] && !vus.has(String(l)) && vus.add(String(l))).map((l) => ({ a: valeurs(l), m: dire(l) }))).concat(bon.length ? [{ a: 'aucune', m: dire([]) }] : []);
 }
 function inequation(q) {
 const s = q.statement, der = /f'\(x\)/.test(s), I = IV.find((i) => i.tex === (s.match(/I = ([^$]*)\$/) || s.match(/dans \$([^$]*)\$ de l'inéquation/) || [])[1]);
@@ -682,6 +717,12 @@ return faux((c) => { const x = lit(c); return x[1] !== b[1] ? `Calcule la valeur
 if (/dériver sinus et cosinus$/.test(t)) {
 const m = s.match(/f\(x\) = (\d+)\\(cos|sin)\((\d+)x(?: \+ (\d+))?/); if (!m) return [];
 const k = +m[1], a = +m[3];
+const som = s.match(/f\(x\) = (\d+)\\cos\((\d+)x\) \+ (\d+)\\sin\((\d+)x\)/);
+if (som) {
+const [m1, p, n, z] = som.slice(1).map(Number), al = /vaut \$\\alpha\$/.test(s), c = al ? m1 : n, d = al ? p : z;
+if (/^Trouver/.test(t)) return [{ a: ['1', '2', '3', '4'], m: 'Refais toi-même les deux dérivées, puis leur somme, puis le calcul en $0$. Compare ensuite avec chaque ligne.' }];
+return [{ a: String(al ? c * d : -c * d), m: 'Refais le signe : la dérivée de $\\cos$ est $-\\sin$, celle de $\\sin$ est $\\cos$.' }, { a: [String(c), String(-c)], m: 'Il faut aussi multiplier par la dérivée de l\'intérieur de la parenthèse.' }, { a: [String(c + d), String(-c - d)], m: 'Le coefficient et la dérivée de l\'intérieur se multiplient. Tu les as additionnés.' }, { a: String(al ? n * z : -m1 * p), m: 'C\'est le coefficient qui vient de l\'autre terme de la somme. Relis ce que la question demande.' }, { a: String(n * z - m1 * p), m: 'As-tu réuni les deux termes en un seul ? Regarde ce que valent le sinus et le cosinus en $0$.' }];
+}
 if (/^Trouver/.test(t)) return [{ a: ['1', '2', '3'], m: 'Refais chaque ligne à partir de la précédente : la dérivée de $u$, puis le signe, puis le facteur, puis le produit.' }];
 return [{ a: String(m[2] === 'cos' ? k * a : -k * a), m: 'Refais le signe : la dérivée de $\\cos$ est $-\\sin$, celle de $\\sin$ est $\\cos$.' }, { a: [String(-k), String(k)], m: 'Il faut aussi multiplier par $u\'(x)$, la dérivée de l\'intérieur.' }, { a: [String(k + a), String(-k - a)], m: 'Le coefficient et $u\'(x)$ se multiplient. Tu les as additionnés.' }].concat(m[4] ? [{ a: String((m[2] === 'cos' ? -k : k) * (a + +m[4])), m: 'La dérivée d\'une constante est $0$ : refais le calcul de $u\'(x)$ avant de multiplier.' }] : []);
 }

@@ -448,9 +448,10 @@ for (let x = xmin; x <= xmax; x++) if (x) body += T(X(x), Y(0) + 13, x, { s: 11,
 for (let y = ymin; y <= ymax; y++) if (y) body += T(X(0) - 6, Y(y) + 4, y, { s: 11, w: 500, a: 'end' });
 return { X, Y, w: gx + 14 + (xmax - xmin) * u, h: gy * 2 + (ymax - ymin) * uy, body };
 };
+const autresLignes = (fausse) => [1, 2, 3, 4, 5, 6].filter((i) => i !== fausse).map((i) => ({ a: String(i), m: 'Reprends les lignes dans l\'ordre, depuis le début. Pour chacune, cherche la règle ou le théorème qui la justifie, puis vérifie toutes ses hypothèses.' }));
 const erreur = (sujet, competence, banque, indice, indice2) => {
-const e = pick(banque)();
-return G._errorQuestion({ sujet, competence, intro: e.i, lignes: e.l, fausse: e.k, pourquoi: e.p, correction: e.c, indice: e.h || indice, indice2: e.h2 || indice2 });
+const e = pick(banque)(), j = rnd(0, Math.max(0, Math.min(e.k - 1, e.l.length - 2)));
+return Object.assign(G._errorQuestion({ sujet, competence, intro: j ? `${e.i}\n\n**Déjà vérifié, sans erreur.** ${e.l.slice(0, j).join(' ')}` : e.i, lignes: e.l.slice(j), fausse: e.k - j, pourquoi: e.p, correction: e.c, indice: e.h || indice, indice2: e.h2 || indice2 }), { fautes: autresLignes(e.k - j) });
 };
 const eq2 = (a, b, l = 1) => lin([l, a, b], ["y''", "y'", 'y']);
 const expo = (m, v = 't') => (m === 0 ? '1' : `e^{${co(m)}${v}}`);
@@ -702,6 +703,12 @@ Ainsi $\theta(${n * tau}) = ${a} + ${Tn - a} = ${Tn}$. C'est l'**écart** qui es
 });
 };
 const edoErreur = () => erreur('équation différentielle', 'Contrôler une résolution étape par étape', [
+() => { const a = rnd(2, 6), k = rnd(2, 6), c = rnd(1, 5); return { i: r`Un étudiant résout $y' + ${a}y = ${k}e^{-${a}t}$ avec $y(0) = ${c}$.`, k: 3, l: [
+r`L'équation homogène a pour solutions $t \mapsto Ce^{-${a}t}$, avec $C$ constante.`, r`On fait varier la constante : on cherche $y(t) = C(t)e^{-${a}t}$, avec $C$ dérivable.`, r`En remplaçant dans l'équation, il reste $C(t)e^{-${a}t} = ${k}e^{-${a}t}$, donc $C(t) = ${k}$.`, r`On obtient $y(t) = ${k}e^{-${a}t}$.`],
+p: r`Quand on remplace, les termes en $C(t)$ se détruisent et il reste $C'(t)$ : c'est la **dérivée** $C'(t)$ qui vaut $${k}$.`, c: r`$C'(t)e^{-${a}t} = ${k}e^{-${a}t}$ donne $C(t) = ${k}t + K$, et $y(0) = K = ${c}$. Donc $y(t) = (${k}t + ${c})e^{-${a}t}$.` }; },
+() => { const w = rnd(2, 9); return { i: r`Un étudiant cherche les solutions de $y'' + ${w * w}y = 0$ telles que $y(0) = 0$ et $y\left(\frac{\pi}{${w}}\right) = 0$.`, k: 4, l: [
+r`Les solutions de l'équation sont $y(t) = A\cos(${w}t) + B\sin(${w}t)$.`, r`La condition $y(0) = 0$ donne $A = 0$.`, r`Donc $y\left(\frac{\pi}{${w}}\right) = B\sin(\pi)$.`, r`La condition $y\left(\frac{\pi}{${w}}\right) = 0$ donne donc $B = 0$.`, r`La seule solution du problème est la fonction nulle.`],
+p: r`$\sin(\pi) = 0$ : la seconde condition s'écrit $0 = 0$ et ne donne rien sur $B$.`, c: r`Toutes les fonctions $t \mapsto B\sin(${w}t)$ conviennent. L'unicité est assurée pour des conditions $y(t_0)$ et $y'(t_0)$ au **même** point, pas pour des conditions en deux points.` }; },
 () => { const a = rnd(2, 4), j = rnd(1, 4), c = rnd(5, 9); return { i: r`Un étudiant résout $y' + ${a}y = ${a * j}$ avec $y(0) = ${c}$.`, k: 2, l: [
 r`L'équation homogène a pour solutions $y(t) = Ce^{-${a}t}$.`, r`La condition $y(0) = ${c}$ donne $C = ${c}$.`, r`La fonction constante $${j}$ est une solution particulière.`, r`Donc $y(t) = ${c}e^{-${a}t} + ${j}$.`],
 p: r`La condition initiale porte sur la solution **complète**, pas sur la solution homogène. On l'utilise en dernier.`, c: r`$y(t) = Ce^{-${a}t} + ${j}$ et $y(0) = C + ${j} = ${c}$, donc $C = ${c - j}$ : $y(t) = ${co(c - j)}e^{-${a}t} + ${j}$.` }; },
@@ -712,10 +719,10 @@ p: r`$${m}$ est racine de l'équation caractéristique : $\mu e^{${m}t}$ est une
 r`L'équation caractéristique est $r^2 + ${w * w} = 0$.`, r`Ses solutions sont $${w}$ et $-${w}$.`, r`Donc $y(t) = Ae^{${w}t} + Be^{-${w}t}$.`],
 p: r`$${w}^2 + ${w * w} = ${2 * w * w} \neq 0$ : l'équation $r^2 = -${w * w}$ n'a pas de solution réelle.`, c: r`Les racines sont $${w}i$ et $-${w}i$, donc $y(t) = A\cos(${w}t) + B\sin(${w}t)$.` }; },
 () => { const c = rnd(2, 6); return { i: r`Un étudiant résout $y' = y^2$ avec $y(0) = ${c}$ et cherche $y(1)$.`, k: 4, l: [
-r`Tant que $y$ ne s'annule pas, $\frac{y'}{y^2} = 1$, donc $-\frac{1}{y(t)} = t + K$.`, r`La condition initiale donne $K = -${ff(1, c)}$.`, r`Donc $y(t) = \frac{${c}}{1 - ${c}t}$ près de $0$.`, r`On remplace $t$ par $1$ : $y(1) = -${ff(c, c - 1)}$.`],
+r`Tant que $y$ ne s'annule pas, $\frac{y'}{y^2} = 1$, donc $-\frac{1}{y(t)} = t + K$.`, r`La condition initiale donne $K = -${ff(1, c)}$.`, r`Donc $y(t) = \frac{${c}}{1 - ${c}t}$ près de $0$.`, r`On remplace $t$ par $1$ : $y(1) = -${ff(c, c - 1)}$.`, r`La solution, positive en $0$, est donc négative en $1$.`],
 p: r`La formule n'est valable que sur l'intervalle contenant $0$ où elle a un sens : $]-\infty ; ${ff(1, c)}[$. Or $1$ n'y est pas.`, c: r`La solution tend vers $+\infty$ quand $t \to ${ff(1, c)}$ : la solution maximale est définie sur $]-\infty ; ${ff(1, c)}[$, et $y(1)$ n'existe pas.` }; },
-() => { const a = rnd(2, 5); return { i: r`Un étudiant résout $t\,y' - ${a}y = 0$ sur $\mathbb{R}$.`, k: 2, l: [
-r`Sur $]0 ; +\infty[$, les solutions sont $y(t) = Ct^${a}$, avec $C$ constante.`, r`L'équation est linéaire d'ordre $1$, donc l'espace des solutions sur $\mathbb{R}$ est de dimension $1$.`, r`Les solutions sur $\mathbb{R}$ sont donc les fonctions $t \mapsto Ct^${a}$.`],
+() => { const a = rnd(2, 5); return { i: r`Un étudiant résout $t\,y' - ${a}y = 0$ sur $\mathbb{R}$.`, k: 3, l: [
+r`Sur $]0 ; +\infty[$, l'équation s'écrit $y' = \frac{${a}}{t}\,y$.`, r`Sur cet intervalle, les solutions sont $y(t) = Ct^${a}$, avec $C$ constante.`, r`L'équation est linéaire d'ordre $1$, donc l'espace des solutions sur $\mathbb{R}$ est de dimension $1$.`, r`Les solutions sur $\mathbb{R}$ sont donc les fonctions $t \mapsto Ct^${a}$.`],
 p: r`Le théorème demande une équation $y' + a(t)y = b(t)$ avec $a$ **continue**. Ici, $a(t) = -\frac{${a}}{t}$ n'est pas définie en $0$.`, c: r`On peut prendre deux constantes différentes à gauche et à droite de $0$ : comme $${a} \ge 2$, le raccord est dérivable en $0$. L'espace des solutions sur $\mathbb{R}$ est de dimension $2$.` }; }
 ], 'Remplace chaque fonction proposée dans l\'équation : c\'est le contrôle le plus rapide.', 'Relis les hypothèses : équation sous forme résolue, coefficient continu sur un intervalle, racine déjà utilisée dans la solution homogène.');
 const edoManque = () => manque([

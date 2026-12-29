@@ -69,21 +69,24 @@
           return garde([v(F(n), 'Tu as compté comme si toutes les lettres étaient différentes. Échange deux lettres identiques : le mot change-t-il ?'),
             v(n ** n, 'Cette puissance permet d\'utiliser plusieurs fois la même lettre du mot. Ici, chaque lettre sert une seule fois.'),
             r.length > 1 && v(F(n) / F(r[0]), 'Tu as tenu compte d\'une seule lettre répétée. Relis bien le mot.'),
-            r.length > 1 && v(F(n) / r.map(F).reduce((x, y) => x + y, 0), 'Tu as additionné les deux factorielles. Ces échanges se combinent : on multiplie les nombres de façons.'),
+            r.length > 1 && v(F(n) / r.map(F).reduce((x, y) => x + y, 0), 'Tu as additionné les factorielles. Ces échanges se combinent : on multiplie les nombres de façons.'),
             r.length === 1 && v(F(n) / r[0], 'Tu as divisé par le nombre de lettres identiques, et non par le nombre de façons de les échanger entre elles.'),
-            new Set(mot).size === n - 1 ? null : v(F(n - 1), 'Il manque un facteur : compte de nouveau les lettres du mot.'), v(F(new Set(mot).size), 'Tu as oublié les lettres répétées : elles occupent aussi une place dans le mot.')]);
+            new Set(mot).size === n - 1 ? null : v(F(n - 1), 'Il manque un facteur : compte de nouveau les lettres du mot.'), v(F(new Set(mot).size), 'Tu as oublié les lettres répétées : elles occupent aussi une place dans le mot.'),
+            v(2 * F(n) / r.map(F).reduce((x, y) => x * y, 1), 'Reprends les deux étapes : la factorielle du nombre de lettres, puis la division par le nombre d\'échanges qui ne changent pas le mot, s\'il y en a.')]);
         }
         case 'Relation de Pascal': case 'Triangle de Pascal': {
-          const x = [...s.matchAll(/\\binom\{(\d+)\}\{(\d+)\}/g)].map((m) => B(+m[1], +m[2]));
+          const x = [...s.matchAll(/\\binom\{(\d+)\}\{(\d+)\}/g)].map((m) => B(+m[1], +m[2])), [, n, k] = (/N = \\binom\{(\d+)\}\{(\d+)\}/.exec(s) || []).map(Number);
           return garde([v(x[0] * x[1], 'Tu as multiplié les deux coefficients. Dans le triangle de Pascal, on additionne.'), v(Math.abs(x[1] - x[0]), 'Tu as soustrait les deux coefficients. Dans le triangle de Pascal, on additionne.'),
             v(2 * x[1], 'Tu as doublé le second coefficient. La relation utilise les deux nombres donnés.'), v(2 * x[0], 'Tu as doublé le premier coefficient. La relation utilise les deux nombres donnés.'),
-            v(x[0] + x[1] + 1, 'Pose de nouveau l\'opération, puis contrôle le chiffre des unités.')]);
+            v(x[0] + x[1] + 1, 'Pose de nouveau l\'opération, puis contrôle le chiffre des unités.'),
+            k ? v(B(n, k - 1), 'C\'est un autre coefficient de la même ligne du triangle. Relis le nombre du bas dans le coefficient demandé.') : null]);
         }
         case 'Parties d\'un ensemble': {
           const [n, k] = N;
           return garde([k ? v(A(n, k), M.arr) : null, k ? v(n * k, M.prod) : null, v(2 ** n, k ? 'Tu as compté toutes les parties. On demande seulement celles d\'une taille donnée.' : 'Tu as compté toutes les parties. Relis la question : l\'une d\'elles est-elle exclue ?'),
-            v(2 ** n - 1, k ? 'Tu as compté des parties de toutes les tailles. Relis la question.' : 'Tu as retiré une partie. Relis la question : laquelle faudrait-il exclure ?'),
-            v(n * n, 'Vérifie les rôles : pour chaque élément, il y a $2$ possibilités, pris ou non.'), v(2 * n, 'Tu as multiplié par $2$ une seule fois. Il y a un choix à faire pour chaque élément.'),
+            v(2 ** n - 1, k ? 'Tu as compté des parties de toutes les tailles. Relis la question.' : 'Tu as retiré une partie du total. Relis la question : quelles parties faut-il compter ?'),
+            ...(k ? [v(n * n, 'Ce carré compte des couples d\'éléments, où l\'ordre et les répétitions comptent. Une partie n\'a ni l\'un ni l\'autre.'), v(2 * n, 'Ce nombre ne tient pas compte de la taille demandée. Combien d\'éléments faut-il choisir, sans ordre ?')]
+            : [v(2 ** (n - 1), 'Refais le compte choix par choix : combien d\'éléments faut-il examiner, et combien de possibilités pour chacun ?'), v(n * n, 'Vérifie les rôles : pour chaque élément, il y a $2$ possibilités, pris ou non.'), v(2 * n, 'Tu as multiplié par $2$ une seule fois. Il y a un choix à faire pour chaque élément.')]),
             v(F(n), 'La factorielle compte des rangements. Une partie n\'a pas d\'ordre.')]);
         }
         case 'Trouver l\'erreur : l\'ordre compte-t-il ?':
@@ -110,20 +113,30 @@
             v(B(D - a, k - i), 'Tu as choisi les autres cartes. Il manque le choix de celles qui sont imposées.'), v(A(a, i) * A(D - a, k - i), 'Tu as compté des listes ordonnées. Dans une main, l\'ordre ne compte pas.'), v(B(a, i) * B(D - a, k), 'Compte de nouveau les cartes qui restent à tirer après les cartes imposées.')]);
         }
         case 'Codes mixtes': {
-          const l = N[0], c = o.nombres((s.match(/suivies? de [^.]*/) || [''])[0])[0], dis = /deux à deux distinctes/.test(s);
-          return garde([v(26 ** l + 10 ** c, 'Tu as additionné. Le code contient des lettres, puis des chiffres : ces choix se suivent.'), c > 1 ? v(A(26, l) * A(10, c), 'Tu as interdit de répéter un chiffre. Relis l\'énoncé.') : null,
-            dis ? v(26 ** l * 10 ** c, 'Tu as permis de répéter une lettre. Relis l\'énoncé.') : v(A(26, l) * 10 ** c, 'Tu as interdit de répéter une lettre. Relis l\'énoncé.'),
-            v(B(26, l) * 10 ** c, 'Tu as compté des groupes de lettres. Dans un code, l\'ordre des lettres compte.'), v(36 ** (l + c), 'Tu as permis une lettre ou un chiffre à chaque place. Or les places des lettres sont fixées.'),
-            v(26 ** l * 9 ** c, 'De $0$ à $9$, compte les chiffres : n\'oublie pas le zéro.'), v(26 * l * 10 * c, 'Tu as multiplié par le nombre de places. Il faut un facteur pour chaque place.')]);
+          const l = N[0], c = o.nombres((s.match(/suivies? de [^.]*/) || [''])[0])[0], dl = /lettres sont deux à deux distinctes/.test(s), dc = /deux à deux distincts|les chiffres aussi/.test(s);
+          const [u, u2] = dl ? [A(26, l), 26 ** l] : [26 ** l, A(26, l)], [w, w2] = dc ? [A(10, c), 10 ** c] : [10 ** c, A(10, c)], mal = (d, x) => (d ? `Tu as permis de répéter ${x}. Relis l'énoncé.` : `Tu as interdit de répéter ${x}. Relis l'énoncé.`);
+          return garde([v(u + w, 'Tu as additionné. Le code contient des lettres, puis des chiffres : ces choix se suivent.'), l > 1 && v(u2 * w, mal(dl, 'une lettre')), c > 1 && v(u * w2, mal(dc, 'un chiffre')),
+            l > 1 && c > 1 && v(u2 * w2, 'Deux règles à relire dans l\'énoncé : celle des lettres et celle des chiffres. Les répétitions sont-elles permises ?'),
+            l > 1 && v(B(26, l) * w, 'Tu as compté des groupes de lettres. Dans un code, l\'ordre des lettres compte.'), v(36 ** (l + c), 'Tu as permis une lettre ou un chiffre à chaque place. Or les places des lettres sont fixées.'),
+            v(u * (dc ? A(9, c) : 9 ** c), 'De $0$ à $9$, compte les chiffres : n\'oublie pas le zéro.'), v(26 * l * 10 * c, 'Tu as multiplié par le nombre de places. Il faut un facteur pour chaque place.')]);
         }
         case 'Nombres entiers et chiffres': {
-          const k = N[0], dis = /distincts/.test(s);
+          const k = N[0], dis = /distincts/.test(s), t = 9 * 10 ** (k - 1), cas = /ne contiennent pas/.test(s) ? 0 : /au moins une fois/.test(s) ? 1 : /tous les chiffres sont pairs/.test(s) ? 2 : /qui sont pairs/.test(s) ? 3 : /multiples de 5/.test(s) ? 4 : -1;
+          if (cas >= 0) {
+            const ZERO = 'Un nombre ne commence pas par $0$ : la première place a moins de choix que les autres.', TOUS = 'Ce sont tous les entiers qui ont ce nombre de chiffres. Tiens compte de la condition de l\'énoncé.';
+            return garde([
+              [v(9 ** k, ZERO), v(t, TOUS), v(t - 9 ** (k - 1), 'As-tu retiré seulement les entiers qui commencent par ce chiffre ? Il est interdit à toutes les places.'), v(8 ** k, 'Le zéro est interdit en première place seulement. Ensuite, il est de nouveau disponible.')],
+              [v(8 * 9 ** (k - 1), 'Ce sont les entiers qui ne contiennent jamais ce chiffre. On demande le contraire.'), v(10 ** k - 9 ** k, ZERO), v(k * 10 ** (k - 1), 'Un entier où ce chiffre figure deux fois est compté deux fois. Le premier chiffre pose aussi problème.'), v(t, TOUS)],
+              [v(5 ** k, ZERO), v(t / 2, 'As-tu compté tous les nombres pairs ? Ici, **chaque** chiffre doit être pair.'), v(4 ** k, 'Le zéro est interdit en première place seulement. Ensuite, il est de nouveau disponible.'), v(5 * 10 ** (k - 1), 'As-tu imposé la parité à un seul chiffre ? Ici, **chaque** chiffre doit être pair.')],
+              [v(4 * 5 ** (k - 1), 'As-tu imposé à tous les chiffres d\'être pairs ? Seul le dernier compte pour la parité.'), v(5 * 10 ** (k - 1), ZERO), v(t, TOUS), v(5 * 9 ** (k - 1), 'Entre le premier et le dernier chiffre, tous les chiffres sont permis, le zéro aussi.')],
+              [v(t / 10, 'Quels sont les derniers chiffres possibles pour un multiple de $5$ ? Il y en a plus d\'un.'), v(2 * 10 ** (k - 1), ZERO), v(t, TOUS), v(t / 2, 'Ce serait le nombre d\'entiers pairs. Quels derniers chiffres donnent un multiple de $5$ ?')]][cas]);
+          }
           return garde([v(dis ? A(10, k) : 10 ** k, 'Tu as permis au premier chiffre d\'être $0$. Le nombre aurait alors un chiffre de moins.'), dis ? v(9 * 10 ** (k - 1), 'Tu as permis de répéter un chiffre. Relis l\'énoncé.') : v(9 * A(9, k - 1), 'Tu as interdit de répéter un chiffre. Relis l\'énoncé.'),
-            v(9 ** k, 'Le zéro est interdit en première place seulement. Ensuite, il est de nouveau disponible.'), dis ? v(A(9, k), 'Le zéro est interdit en première place seulement. Ensuite, il est de nouveau disponible.') : null, dis ? v(10 ** k, 'Tu as compté tous les codes, sans aucune des deux conditions de l\'énoncé.') : v(A(10, k), 'Tu as interdit les répétitions et permis un zéro au début. Relis l\'énoncé.')]);
+            v(9 ** k, 'Le zéro est interdit en première place seulement. Ensuite, il est de nouveau disponible.'), dis ? v(A(9, k), 'Le zéro est interdit en première place seulement. Ensuite, il est de nouveau disponible.') : null, dis ? v(10 ** k, 'Tu as compté tous les codes, sans aucune des deux conditions de l\'énoncé.') : v(A(10, k), 'Tu as interdit les répétitions et permis un zéro au début. Relis l\'énoncé.')]).filter((f) => f.a.replace(/\D/g, '') !== String(dis ? 9 * A(9, k - 1) : t));
         }
         case 'Probabilité par dénombrement': case 'Probabilité d\'une main': {
           const [D, a, k, i] = /deux as/.test(s) ? [32, 4, 2, 2] : N, t = B(D, k), f = B(a, i) * B(D - a, k - i);
-          return garde([k > i ? p(B(a, i), t, 'Tu as choisi les cartes ou les boules imposées. Il faut aussi choisir les autres.') : null, p(f, A(D, k), 'Tu comptes des groupes en haut et des listes ordonnées en bas. Garde le même modèle.'),
+          return garde([/deux as/.test(s) ? p(12, 62, 'Compte de nouveau les mains possibles : de combien de façons peut-on choisir $2$ cartes parmi $32$, sans ordre ?') : null, k > i ? p(B(a, i), t, 'Tu as choisi les cartes ou les boules imposées. Il faut aussi choisir les autres.') : null, p(f, A(D, k), 'Tu comptes des groupes en haut et des listes ordonnées en bas. Garde le même modèle.'),
             p(a, D, 'C\'est la probabilité pour un seul tirage. Ici, on en tire plusieurs en même temps.'), p(t - f, t, 'C\'est la probabilité de l\'événement contraire.'), p(B(D - a, k), t, 'C\'est la probabilité de n\'obtenir aucun élément du type cherché.'),
             p(i, k, 'Tu as comparé le nombre voulu au nombre tiré. Compte les tirages possibles, puis ceux qui conviennent.'), p(a ** i * (D - a) ** (k - i) * B(k, i), D ** k, 'Ce calcul correspond à des tirages avec remise. Ici, tout est tiré en même temps.')]);
         }
@@ -141,14 +154,15 @@
             di ? v(n * (n - 3), 'Chaque diagonale a deux extrémités : tu l\'as comptée à partir de chacune.') : null, v(n * (n + 1) / 2, 'Vérifie le nombre de partenaires possibles pour chacun : on ne se choisit pas soi-même.'), v(n - 1, 'C\'est le nombre de liaisons d\'un seul point ou d\'une seule personne.')]);
         }
         case 'Probabilité et listes': {
-          const k = N[0], n = N[1], t = n ** k;
-          return garde([p(B(n, k), t, 'En haut, tu comptes des groupes ; en bas, des listes ordonnées. Garde le même modèle.'), p(t - A(n, k), t, 'C\'est la probabilité du contraire : au moins deux résultats identiques.'), p(1, F(k), 'La factorielle compte des rangements. Compte plutôt les listes possibles, puis celles qui conviennent.'),
-            p(n - k, n, 'Construis les listes lancer par lancer : combien de résultats restent permis à chaque fois ?'), p(k, n, 'Tu as comparé le nombre de lancers au nombre de faces. Il faut compter des listes.'), k === 2 ? null : p(A(n, k), 2 * t, 'Compte de nouveau toutes les listes possibles : à chaque lancer, combien de résultats ?')]);
+          const k = N[0], n = N[1], t = n ** k, id = /identiques/.test(s), bon = o.fraction(id ? t - A(n, k) : A(n, k), t);
+          return garde([p(B(n, k), t, 'En haut, tu comptes des groupes ; en bas, des listes ordonnées. Garde le même modèle.'), id ? p(A(n, k), t, 'C\'est la probabilité du contraire : des résultats deux à deux distincts.') : p(t - A(n, k), t, 'C\'est la probabilité du contraire : au moins deux résultats identiques.'), id && k > 2 ? p(n, t, 'C\'est la probabilité que tous les résultats soient égaux. « Au moins deux » en demande moins.') : null, p(1, F(k), 'La factorielle compte des rangements. Compte plutôt les listes possibles, puis celles qui conviennent.'),
+            p(n - k, n, 'Construis les listes résultat après résultat : combien de résultats restent permis à chaque fois ?'), p(k, n, 'Tu as comparé le nombre de tirages au nombre de résultats possibles. Il faut compter des listes.'), p(id ? t - A(n, k) : A(n, k), 2 * t, 'Compte de nouveau toutes les listes possibles : à chaque fois, combien de résultats ?')]).filter((f) => f.a !== bon);
         }
         case 'Parties d\'au moins deux éléments': {
           const [n] = N;
+          if (/possède exactement/.test(s)) { const r = [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14].find((i) => 2 ** i - 1 - i === n); return garde([r - 2, r - 1, r + 1, r + 2].map((i) => v(i, `Contrôle : avec $${i}$ éléments, il y a $2^{${i}} - 1 - ${i} = ${String(2 ** i - 1 - i).replace(/\B(?=(\d{3})+$)/g, '\\,')}$ parties d'au moins deux éléments.`))); }
           return garde([v(2 ** n, 'Tu as compté toutes les parties. Lesquelles ont moins de deux éléments ?'), v(2 ** n - 1, 'Tu as retiré la partie vide. D\'autres parties sont aussi trop petites.'), v(2 ** n - n, 'Tu as retiré les parties à un élément. Il existe une partie encore plus petite.'),
-            v(B(n, 2), 'Ce sont les parties qui ont exactement deux éléments. « Au moins » permet d\'en avoir plus.'), v(2 ** n - 2, 'Combien de parties ont un seul élément ? Il y en a une pour chaque élément de $E$.'), v(2 ** n - 1 - n - B(n, 2), 'Tu as aussi retiré les parties à deux éléments. « Au moins deux » les garde.')]);
+            v(B(n, 2), 'Ce sont les parties qui ont exactement deux éléments. « Au moins » permet d\'en avoir plus.'), v(2 ** n - 2, 'Combien de parties ont un seul élément ? Pense à toutes celles qui ne contiennent qu\'un élément.'), v(2 ** n - 1 - n - B(n, 2), 'Tu as aussi retiré les parties à deux éléments. « Au moins deux » les garde.')]);
         }
         default: return [];
       }

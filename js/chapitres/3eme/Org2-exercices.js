@@ -1204,4 +1204,4 @@ return (f ? f(q.statement, q) : []).map(([a, m]) => ({ a: [].concat(a).map(ecrit
 familles_Org2() { return { 1: [indicateur, etendue, quelCalcul], 2: [medianeBarres, affichage, controler], 3: [comparer, journal, formules], 4: [trompeur, changement, limite] }; }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["Org2"] = "bcb9d3";
+(window.MathsChapitres = window.MathsChapitres || {})["Org2"] = "4f615e";

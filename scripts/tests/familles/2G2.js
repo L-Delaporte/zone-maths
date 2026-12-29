@@ -77,8 +77,9 @@ module.exports = {
   },
   // Carré unité : intersection de la droite (EC) avec l'axe des ordonnées
   'Aligner trois points dans un parallélogramme': (q, o) => {
-    const m = texte(q).match(/\{AE\} = (-?)(?:\\dfrac\{(\d+)\}\{(\d+)\}|(\d*))\\overrightarrow\{AB\}/), n = (m[1] ? -1 : 1) * (m[2] ? +m[2] : +(m[4] || 1)), d = +(m[3] || 1);
-    const k = 1 - 1 / (1 - n / d); // ordonnée en x = 0 de la droite qui passe par (1 ; 1) et (n/d ; 0)
+    const m = texte(q).match(/\{AE\} = (-?)(?:\\dfrac\{(\d+)\}\{(\d+)\}|(\d*))\\overrightarrow\{A([BD])\}/), n = (m[1] ? -1 : 1) * (m[2] ? +m[2] : +(m[4] || 1)), d = +(m[3] || 1);
+    if (!texte(q).includes(`\\overrightarrow{AF} = k\\overrightarrow{A${m[5] === 'B' ? 'D' : 'B'}}`)) return null;
+    const k = 1 - 1 / (1 - n / d); // ordonnée en x = 0 de la droite qui passe par (1 ; 1) et (n/d ; 0) ; E sur (AD) : les deux axes échangés
     for (let b = 1; b < 60; b++) { const a = Math.round(k * b); if (Math.abs(a / b - k) < 1e-9) return b === 1 ? String(a) : `${a}/${b}`; }
     return null;
   }

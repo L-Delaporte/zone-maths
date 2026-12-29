@@ -3,6 +3,15 @@ window.MathsGenerators.registerCollege({
 generate5G5(tier = 1, mastery = 0) {
 return this._h5_run('5G5', tier, mastery);
 },
+_h5_spec5G5({ m }) {
+return [
+[/Caractérisation des quadrilatères/, () => `Relève la seule information donnée en plus de « parallélogramme », associe-la à la famille qu'elle caractérise et ne conclus pas au-delà de ce qui est donné.`],
+[/Diagonales d'un losange/, () => `Regarde le triangle $AOB$ : les diagonales du losange portent deux de ses côtés. Que sait-on de l'angle en $O$ ?`],
+[/Côtés opposés d'un parallélogramme/, () => { const a = m(/on donne \$([A-Z]+) =/)[1], b = m(/côté opposé \$([A-Z]+)\$/)[1]; return a && b ? `Ici, $[${a}]$ et $[${b}]$ se font face dans le parallélogramme : repère la longueur donnée et applique la propriété.` : null; }],
+[/Angles opposés d'un parallélogramme/, () => "Ici, les sommets $A$ et $C$ se font face dans le parallélogramme $ABCD$ : repère la mesure donnée et applique la propriété."],
+[/Nature d'un parallélogramme/, () => { const d = m(/tel que : ([^\n]+?)\.(?:\n|$)/)[1]; return d ? `Ici, tu sais que : ${d}. Décide d'abord si cela donne un angle droit ou des diagonales de même longueur, puis si cela donne deux côtés consécutifs égaux ou des diagonales perpendiculaires.` : null; }]
+];
+},
 _h5_old5G5(tier = 1, mastery = 0) {
 const t = this.resolveTier(tier);
 if (t === 1) {
@@ -852,4 +861,4 @@ fautes: [{ a: donne, m: 'Tu as redonné l\'angle de l\'énoncé. Sers-t\'en pour
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["5G5"] = "5e7d5b";
+(window.MathsChapitres = window.MathsChapitres || {})["5G5"] = "0fbc98";

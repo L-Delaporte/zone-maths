@@ -69,6 +69,7 @@
 
   Object.assign(G, {
     fautes_G2bis(q, o) {
+      if (q.fautes && /^Problème en deux étapes/.test(q.title)) return []; // messages écrits par le générateur
       const S = q.statement.replace(/<svg[\s\S]*?<\/svg>|<[^>]*>/g, ' '), n = o.nombres(S), juste = Number(String(q.answer).replace(',', '.')), bon = q.options && q.options[q.correctIndex];
       /** Réponse fausse chiffrée, arrondie à d décimales ; retirée quand elle tombe sur la bonne */
       const f = (x, m, d = 1) => (x > 0 && Number.isFinite(x) && Math.abs(x - juste) > 1.01 * Math.pow(10, -d) ? [{ a: o.decimal(x, d), m }] : []);
@@ -104,9 +105,15 @@
           return [/^Non/.test(bon) ? { a: /^Oui/, m: calcul } : { a: /^Non/, m: calcul },
             { a: /^Oui/, m: `L'angle droit est en face du plus grand côté. Ici, c'est $[${grand}]$ : quel sommet est en face ?` }];
         }
-        case 'Ces droites sont-elles parallèles ?':
-          return [{ a: /^On ne peut pas/, m: 'Aucun angle n\'est nécessaire. Avec quatre longueurs prises sur les deux sécantes, on compare deux quotients.' },
-            { a: /^Oui|^Non/, m: `Calcule les produits en croix, $${n[0]} \\times ${n[3]}$ et $${n[2]} \\times ${n[1]}$. Les droites sont parallèles seulement s'ils sont égaux.` }];
+        case 'Ces droites sont-elles parallèles ?': {
+          const L = Object.fromEntries([...S.matchAll(/\$([A-Z]{2}) = (\d+)/g)].map((m) => [m[1], +m[2]])), AB = L.AB || L.AM + L.MB, C = L.BC || L.AC || L.AN + L.NC, N = L.MN || L.AN;
+          const calcul = `Calcule les produits en croix, $${L.AM} \\times ${C}$ et $${N} \\times ${AB}$.`;
+          return [
+            { a: /^On ne peut pas/, m: L.MN ? 'Imagine que les droites sont parallèles : que dirait alors le théorème de Thalès de ces quatre longueurs ?' : `${L.MB ? 'Avec ces longueurs, on retrouve $AB$ et $AC$. ' : ''}Quatre longueurs prises sur les deux sécantes permettent de comparer deux quotients.` },
+            { a: /^Oui/, m: L.MN && /^On ne/.test(bon) ? 'Relis la réciproque du théorème de Thalès. Sur quelles droites faut-il connaître des longueurs pour s\'en servir ?' : `${calcul} Si ces droites étaient parallèles, que devrait-on trouver ?` },
+            { a: /^Non/, m: `${calcul} Que faudrait-il trouver pour affirmer que ces droites ne sont pas parallèles ?` }
+          ];
+        }
         case 'Calculer une longueur': {
           if (/échelle/.test(S)) return [...f(4 * Math.sin(72 * RD), 'C\'est la hauteur atteinte sur le mur. On demande la distance entre le mur et le pied de l\'échelle.', 2), ...f(4 * Math.tan(72 * RD), 'Tu as utilisé la tangente. Ici, le côté connu est l\'hypoténuse : quel rapport le relie au côté adjacent ?', 2), ...f(Math.abs(4 * Math.cos(72)), RADIANS, 2)];
           if (/parall/.test(S)) {

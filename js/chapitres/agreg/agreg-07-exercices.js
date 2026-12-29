@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/agregGenAlgebre.js, js/agregGenGroupes.js, js/agregGenArithmetique.js, js/agregGenGeometrie.js, js/agregGenSeries.js, js/agregGenEspaces.js, js/agregGenAnalyse.js, js/agregGenProbas.js, js/agregGenNumerique.js, js/agregGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/agregGenAlgebre.js, js/agregGenGroupes.js, js/agregGenArithmetique.js, js/agregGenGeometrie.js, js/agregGenSeries.js, js/agregGenEspaces.js, js/agregGenAnalyse.js, js/agregGenProbas.js, js/agregGenNumerique.js, js/agregGenOraux.js, js/agregGenerators.js : ne pas modifier.
 (function () {
 if (typeof window === 'undefined' || !window.MathsGenerators || !window.MathsGenUtils) return;
 const U = window.MathsGenUtils;
@@ -35,7 +35,7 @@ const DEDICATED = {
 'agreg-07'(t, id) {
 const SF = [2, 3, 5, 6, 7, 10, 11, 13, 14, 15, 21, 22];
 const legendre = (a, p) => (mod(a, p) === 0 ? 0 : Array.from({ length: p - 1 }, (_, i) => ((i + 1) * (i + 1)) % p).includes(mod(a, p)) ? 1 : -1);
-const leg = (a, p) => r`\left(\frac{${a}}{${p}}\right)`;
+const leg = (a, p) => r`\left({\frac{${a}}{${p}}}\right)`;
 const fam = {
 sousCorps() {
 const p = pick([2, 3, 5, 7]), n = R(4, 60), D = divisors(n), v = D.length;
@@ -67,23 +67,30 @@ r`Un groupe cyclique d'ordre $N$ a $\varphi(N)$ générateurs.`,
 r`$\mathbb{F}_{${q}}^\times$ est cyclique d'ordre $${q - 1} = ${texFactors(factorize(q - 1))}$. Il a donc $\varphi(${q - 1}) = ${v}$ générateurs.`, v);
 },
 multiquadratique() {
-let L;
+let L, span, gens;
 const sf = (n) => factorize(n).reduce((x, [p, v]) => (v % 2 ? x * p : x), 1);
+const k = t === 1 ? pick([1, 2, 3]) : pick([1, 2, 2, 3, 3, 4, 4]);
 do {
-L = U.pickDistinct(SF, t === 1 ? R(2, 3) : R(3, 4));
-if (Math.random() < 0.6) L[L.length - 1] = sf(L[0] * L[1]) * pick([1, 1, 4, 9]);
-} while (new Set(L).size < L.length || L.some((x) => x > 200 || Number.isInteger(Math.sqrt(x))));
-const span = [1];
-const gens = [];
+const n = t === 1 ? (k === 3 ? pick([3, 3, 4]) : R(Math.max(2, k), 3)) : Math.max(k, R(3, 4));
+const base = U.pickDistinct(SF, k);
+L = base.slice();
+while (L.length < n) {
+const s = base.filter(() => Math.random() < 0.6);
+L.push(sf((s.length ? s : [base[0]]).reduce((x, y) => x * y, 1)) * pick(k === 1 ? [4, 9, 16, 25] : [1, 1, 4, 9]));
+}
+if (k === 1 && Math.random() < 0.6) L[0] = base[0] * pick([4, 9, 16]);
+L = L.map((x) => [x, Math.random()]).sort((x, y) => x[1] - y[1]).map((x) => x[0]);
+span = [1]; gens = [];
 L.forEach((x) => { const s = sf(x); if (!span.includes(s)) { gens.push(x); span.slice().forEach((y) => span.push(sf(y * s))); } });
+} while (gens.length !== k || new Set(L).size < L.length || L.some((x) => x > 200 || Number.isInteger(Math.sqrt(x))));
 const v = span.length;
 const dep = L.filter((x) => !gens.includes(x));
 return ask(id, t, 'Degré d\'une extension multiquadratique', 'Calculer le degré d\'une extension',
 r`Quel est le degré sur $\mathbb{Q}$ du corps $\mathbb{Q}(${L.map((x) => r`\sqrt{${x}}`).join(', ')})$ ?`,
-`$${v}$`, [`$${v * 2}$`, `$${v / 2}$`, `$${L.length}$`, `$${2 * L.length}$`, '$6$'],
+`$${v}$`, [2, 4, 8, 16].filter((x) => x !== v).map((x) => `$${x}$`),
 r`Y a-t-il, à un carré près, une relation multiplicative entre les nombres sous les radicaux ?`,
 r`On adjoint les racines une par une : chacune multiplie le degré par $1$ ou par $2$, selon que le nombre est ou non un carré dans le corps précédent.`,
-r`Le degré est $2^k$, où $k$ est le nombre de générateurs indépendants modulo les carrés de $\mathbb{Q}$. ${dep.length ? r`Ici, ${dep.map((x) => r`$\sqrt{${x}}$`).join(' et ')} ${dep.length > 1 ? 'sont des produits' : 'est un produit'} de racines déjà adjointes et ${dep.length > 1 ? 'de rationnels' : 'd\'un rationnel'} : il reste $${gens.map((x) => r`\sqrt{${x}}`).join(', ')}$.` : r`Aucun produit de plusieurs de ces nombres n'est un carré de $\mathbb{Q}$ : ils sont tous indépendants.`} Le degré est $2^{${gens.length}} = ${v}$.`, v);
+r`Le degré est $2^k$, où $k$ est le nombre de générateurs indépendants modulo les carrés de $\mathbb{Q}$. ${dep.length ? r`Ici, ${dep.map((x) => r`$\sqrt{${x}}$`).join(' et ')} ${dep.length > 1 ? 'sont des produits' : 'est un produit'} de racines déjà adjointes et ${dep.length > 1 ? 'de rationnels' : 'd\'un rationnel'} : il reste $${gens.map((x) => r`\sqrt{${x}}`).join(', ')}$.` : r`Aucun produit de plusieurs de ces nombres n'est un carré de $\mathbb{Q}$ : ils sont tous indépendants.`} Le degré est $2^{${gens.length}} = ${v}$.`, null);
 },
 inverseRupture() {
 const p = pick([5, 7, 11, 13]);
@@ -113,9 +120,22 @@ r`$\alpha^2 = ${a + b} + 2\sqrt{${a * b}}$, donc $(\alpha^2 - ${a + b})^2 = ${4 
 },
 legendreSymbole() {
 const p = pick([29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97, 101, 103, 107, 109, 113, 127, 131, 137, 139, 149, 151]);
-let a;
-do a = R(5, p - 1); while (Number.isInteger(Math.sqrt(a)));
-const fac = factorize(a).filter(([, e]) => e % 2);
+const vise = pick([1, 1, 1, -1, -1, -1, 0, 0]);
+let a, b;
+do {
+b = vise ? R(5, p - 1) : 0;
+a = vise ? b + p * pick([0, 0, R(1, 6), R(1, 6), R(1, 6)]) : p * R(2, 9);
+} while (vise && (Number.isInteger(Math.sqrt(b)) || legendre(b, p) !== vise));
+const red = a >= p ? r`$${a} = ${Math.floor(a / p)} \times ${p}${b ? ` + ${b}` : ''}$` : '';
+if (!vise) {
+return ask(id, t, 'Symbole de Legendre', 'Utiliser la réciprocité quadratique',
+r`Calculez le symbole de Legendre $${leg(a, p)}$, où $${p}$ est premier. Il vaut $0$ si $${p}$ divise $${a}$ ; sinon, il vaut $1$ si $${a}$ est un carré modulo $${p}$, et $-1$ dans le cas contraire.`,
+'$0$', ['$1$', '$-1$'],
+r`Le symbole ne dépend que de la classe de $${a}$ modulo $${p}$ : commencez par réduire.`,
+r`Effectuez la division euclidienne de $${a}$ par $${p}$.`,
+r`${red} : $${p}$ divise $${a}$, donc $${leg(a, p)} = 0$.`, null);
+}
+const fac = factorize(b).filter(([, e]) => e % 2);
 const v = fac.reduce((x, [l]) => x * legendre(l, p), 1);
 const why = ([l]) => {
 if (l === 2) return r`$${leg(2, p)} = ${legendre(2, p)}$, car $${p} \equiv ${p % 8} \pmod 8$`;
@@ -123,11 +143,11 @@ const neg = l % 4 === 3 && p % 4 === 3;
 return r`$${leg(l, p)} = ${neg ? '-' : ''}${leg(p, l)} = ${neg ? '-' : ''}${leg(p % l, l)} = ${legendre(l, p)}$, car $${p % l}$ ${legendre(p, l) === 1 ? 'est' : 'n\'est pas'} un carré modulo $${l}$`;
 };
 return ask(id, t, 'Symbole de Legendre', 'Utiliser la réciprocité quadratique',
-r`Calculez le symbole de Legendre $${leg(a, p)}$, qui vaut $1$ si $${a}$ est un carré modulo le nombre premier $${p}$ et $-1$ sinon.`,
+r`Calculez le symbole de Legendre $${leg(a, p)}$, où $${p}$ est premier. Il vaut $0$ si $${p}$ divise $${a}$ ; sinon, il vaut $1$ si $${a}$ est un carré modulo $${p}$, et $-1$ dans le cas contraire.`,
 `$${v}$`, [`$${-v}$`, '$0$'],
-r`Commencez par savoir si $${a}$ est premier ; sinon, utilisez la multiplicativité du symbole.`,
-r`Appliquez la loi de réciprocité quadratique à chaque facteur premier impair d'exposant impair. Le signe change seulement si les deux nombres premiers sont congrus à $3$ modulo $4$.`,
-r`${factorize(a).length === 1 && factorize(a)[0][1] === 1 ? r`$${a}$ est premier.` : r`$${a} = ${texFactors(factorize(a))}$${factorize(a).some(([, e]) => e % 2 === 0) ? ' ; un facteur d\'exposant pair ne compte pas' : ''}.`} ${fac.map(why).join(' ; ')}. ${fac.length > 1 ? 'Le produit donne' : 'Donc'} $${leg(a, p)} = ${v}$.`, v);
+red ? r`Le symbole ne dépend que de la classe de $${a}$ modulo $${p}$ : commencez par réduire.` : r`Commencez par savoir si $${a}$ est premier ; sinon, utilisez la multiplicativité du symbole.`,
+r`${red ? r`Le reste de $${a}$ modulo $${p}$ est $${b}$. ` : ''}${fac.some(([l]) => l === 2) ? r`Pour le facteur $2$, regardez $${p}$ modulo $8$. ` : ''}${fac.some(([l]) => l !== 2) ? r`Appliquez la loi de réciprocité quadratique à chaque facteur premier impair d'exposant impair${red ? r` de $${b}$` : ''}. Le signe change seulement si les deux nombres premiers sont congrus à $3$ modulo $4$.` : ''}`,
+r`${red ? r`${red}, donc $${leg(a, p)} = ${leg(b, p)}$. ` : ''}${factorize(b).length === 1 && factorize(b)[0][1] === 1 ? r`$${b}$ est premier.` : r`$${b} = ${texFactors(factorize(b))}$${factorize(b).some(([, e]) => e % 2 === 0) ? ' ; un facteur d\'exposant pair ne compte pas' : ''}.`} ${fac.map(why).join(' ; ')}. ${fac.length > 1 ? 'Le produit donne' : 'Donc'} $${leg(a, p)} = ${v}$.`, null);
 },
 irreductibles() {
 let q, n;
@@ -188,7 +208,8 @@ const EXTERNE = new Set([
 'Valeur d\'un polynôme cyclotomique', 'Nombre de facteurs irréductibles sur les rationnels', 'Nombre premier du critère d\'Eisenstein', 'Calcul d\'un résultant',
 'Composantes connexes d\'une partie de la droite', 'Convolution de deux fonctions en escalier', 'Exposants de convergence dans Lᵖ',
 'Localiser un spectre avec les disques', 'Conditionnement pour la norme infinie', 'Dernier pivot d\'une factorisation LU',
-'Facteur de convergence de la puissance inverse', 'Gauss-Seidel pour une matrice tridiagonale'
+'Facteur de convergence de la puissance inverse', 'Gauss-Seidel pour une matrice tridiagonale',
+'Degré d\'une extension de corps', 'Exposant d\'un groupe quotient'
 ]);
 const SKIPPED = {};
 const VOUS_SURS = {

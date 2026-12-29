@@ -49,6 +49,7 @@
 
   Object.assign(G, {
     fautes_5P1(q, o) {
+      if (q.fautes && q._v && q._v.f) return []; // les erreurs sont déjà décrites par l'exercice
       const S = q.statement.replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>]*>/g, ''), N = o.nombres(S), d = (x) => o.decimal(net(x), 4), rep0 = Number(String(q.answer).replace(',', '.'));
       switch (q.title) {
         case 'Calculer une valeur dans un tableau de proportionnalité': {

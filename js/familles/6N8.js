@@ -76,7 +76,7 @@
   const totaux = (m, t, c) => (m === 0 ? [3 * t, t + 2 * c] : m === 1 ? [2 * t + c, t + c] : [t + 2 * c, t + c]);
 
   /** Départ et ajout des anciens motifs dessinés, reconnus à leur nom */
-  const ANCIENS = { 'en forme de L': [3, 2], 'en forme de croix': [5, 4], 'en forme de T': [4, 3], 'en double rangée': [4, 2] };
+  const ANCIENS = { 'en forme de L': [3, 2], 'en forme de croix': [5, 4], 'en forme de T': [4, 3], 'en double rangée': [4, 2], 'en triple rangée': [6, 3], 'en forme de U': [5, 2], 'en forme de H': [7, 4], 'en forme de cadre': [8, 2], 'en forme de F': [7, 2], 'en forme de E': [8, 3] };
   const COPIE = 'Ce nombre est déjà écrit dans l\'énoncé. Quel calcul faut-il faire avec ?';
   const AJOUTS = 'Tu as compté un ajout pour l\'étape $1$. Elle est déjà construite : on commence à ajouter en passant à l\'étape $2$.';
   const PROPORTION = 'Tu as multiplié l\'étape $1$ par le numéro de l\'étape. Essaie ce calcul pour l\'étape $2$ : trouves-tu le bon nombre ?';
@@ -131,8 +131,9 @@
             { a: d(n * k), m: `Tu as multiplié $${k}$ par le numéro de la cellule. La suite ne commence pas à $0$ : que contient A1 ?` }]);
         }
         case 'Retrouver la règle d\'une suite au tableur': {
-          const t = [1, 2, 3, 4].map((i) => +s.match(new RegExp(`A${i} : \\$(\\d+)\\$`))[1]);
-          return [{ a: d(2 * t[3] - t[2]), m: 'Tu as ajouté le dernier écart. Regarde les écarts entre deux nombres consécutifs : sont-ils tous égaux ?' }, { a: d(t[3] + t[1] - t[0]), m: 'Tu as ajouté le premier écart. Les écarts ne sont pas tous égaux : cherche une autre opération.' }];
+          const t = [1, 2, 3, 4].map((i) => +s.match(new RegExp(`A${i} : \\$(\\d+)\\$`))[1]), k = t[0] / t[1], vus = [t[3] / k];
+          if (k > 1) return [[t[3] - k, `Tu as soustrait $${k}$. Essaie ce calcul à partir de A1 : trouves-tu le contenu de A2 ?`], [k, 'C\'est le nombre par lequel on divise. Il reste à faire la division.'], [t[2], 'Ce nombre est déjà écrit en A3. On descend dans le tableau : quel nombre vient après A4 ?'], [t[3], 'C\'est le contenu de A4. Applique la règle encore une fois.']].filter(([x]) => x > 0 && !vus.includes(x) && vus.push(x)).map(([x, m]) => ({ a: d(x), m }));
+          return [{ a: d(2 * t[3] - t[2]), m: 'Tu as ajouté le dernier écart. Regarde les écarts entre deux nombres consécutifs : sont-ils tous égaux ?' }, { a: d(t[3] + t[1] - t[0]), m: 'Tu as ajouté le premier écart. Les écarts ne sont pas tous égaux : cherche une autre opération.' }].filter((f) => f.a && !/^(?:0|-.*)$/.test(f.a));
         }
         case 'Compléter une suite de nombres': {
           const t = o.nombres(s.match(/\$\$([\s\S]*?)\$\$/)[1]), n = t.length, k = t[1] - t[0];

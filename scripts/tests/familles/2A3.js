@@ -25,7 +25,8 @@ module.exports = {
     return v < 0;
   }),
   'Lire la courbe de la racine carrée ou du cube': (q, o) => {
-    const P = [...o.grab(q.statement, /aria-label="([^"]*)"/)[1].replace(/−/g, '-').matchAll(/\((-?\d+) ; (-?\d+)\)/g)].map((m) => [+m[1], +m[2]]), m = o.grab(q.statement, /Lire l'(image|antécédent) de \$(-?\d+)\$/), i = m[1] === 'image' ? 0 : 1;
+    const P = [...o.grab(q.statement, /aria-label="([^"]*)"/)[1].replace(/−/g, '-').matchAll(/\((-?\d+) ; (-?\d+)\)/g)].map((m) => [+m[1], +m[2]]), m = o.grab(q.statement, /[Ll]'(image|antécédent) de \$(-?\d+)\$/), i = m[1] === 'image' ? 0 : 1;
+    if (/entiers consécutifs/.test(q.statement)) { const S = P.sort((a, b) => a[i] - b[i]), k = S.findIndex((p, j) => p[i] < +m[2] && S[j + 1] && S[j + 1][i] > +m[2]); return S[k + 1][1 - i] - S[k][1 - i] === 1 ? S[k][1 - i] : null; }
     return P.find((p) => p[i] === +m[2])[1 - i];
   },
   // changements de signe de f(x) − k sur une grille fine, points communs exacts compris

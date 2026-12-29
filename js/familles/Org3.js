@@ -439,7 +439,7 @@
       case 'Lire l\'ordonnée à l\'origine sur un graphique': { const [[c, d]] = traits(s); return [F(-d / c, AXE), F(c, 'C\'est le coefficient directeur : de combien on monte quand on avance de $1$. Regarde plutôt où la droite coupe l\'axe vertical.')]; }
       case 'Ordonnée à l\'origine d\'une droite affine': case 'Ordonnée à l\'origine': return [
         F(a, 'C\'est le nombre qui multiplie $x$ : le coefficient directeur. L\'ordonnée à l\'origine est l\'image de $0$.'), F(-b / a, AXE)];
-      case 'Un point appartient-il à une droite ?': return [{ a: q.answer === 'oui' ? 'non' : 'oui', m: 'Remplace $x$ par l\'abscisse du point dans $f(x)$, puis compare le résultat avec l\'ordonnée du point.' }];
+      case 'Un point appartient-il à une droite ?': return q.fautes ? [] : [{ a: q.answer === 'oui' ? 'non' : 'oui', m: 'Remplace $x$ par l\'abscisse du point dans $f(x)$, puis compare le résultat avec l\'ordonnée du point.' }];
       // palier 2
       case 'Antécédent par une fonction affine': case 'Antécédent par une fonction linéaire': return [
         F(a * der + b, 'Tu as calculé une image. Ici, le nombre donné est le résultat $f(x)$ : c\'est $x$ que l\'on cherche.'),
@@ -481,7 +481,7 @@
         F(n[1] - n[0], 'C\'est l\'écart entre les deux valeurs. Un taux compare cet écart à la valeur de départ.'),
         F(100 * (n[1] - n[0]) / n[1], 'Tu as comparé l\'écart à la valeur d\'arrivée. Un taux d\'évolution se calcule sur la valeur de départ.'),
         F(100 * n[1] / n[0], 'C\'est ce que représente toute la valeur d\'arrivée. Le taux d\'évolution ne compte que la hausse ou la baisse.')];
-      case 'Sens de variation d\'une fonction affine': return choix((t) => (/savoir/.test(t) ? 'Le signe du nombre qui multiplie $x$ suffit : pas besoin de tracer la droite.' : /Constante/.test(t) ? 'La fonction serait constante si $x$ était multiplié par $0$. Ce n\'est pas le cas ici.'
+      case 'Sens de variation d\'une fonction affine': return q.fautes ? [] : /^Constante/.test(bon) ? choix((t) => (/savoir/.test(t) ? 'Calcule quelques images, par exemple $f(0)$ et $f(1)$ : elles suffisent pour imaginer la droite.' : 'Le nombre écrit ne multiplie pas $x$. Calcule $f(0)$ et $f(1)$ : que remarques-tu ?')) : choix((t) => (/savoir/.test(t) ? 'Le signe du nombre qui multiplie $x$ suffit : pas besoin de tracer la droite.' : /Constante/.test(t) ? 'La fonction serait constante si $x$ était multiplié par $0$. Ce n\'est pas le cas ici.'
         : 'Tu as peut-être regardé le signe du mauvais nombre. Seul compte celui qui multiplie $x$ : est-il positif ou négatif ?'));
       // palier 3
       case 'Associer une droite à son expression': {

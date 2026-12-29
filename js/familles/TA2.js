@@ -26,11 +26,12 @@
     const [e = ''] = m(/u_n = (.*?)\$/);
     switch (q.title) {
       case 'Limite par opérations sur les limites': {
-        const [K, A] = m(/\\frac\{(-?\d+)\}\{(-?\d+) [+-] \\frac/).map(Number), [A2, C2] = m(/u_n = \\frac\{(-?\d+) [+-] .*?\}\{(\d*)(?:n|\\sqrt)/).map(un);
+        const [K, A] = m(/\\frac\{(-?\d+)\}\{(-?\d+) [+-] \\frac/).map(Number), [E0, A2, C2] = m(/u_n = (?:(-?\d+) \+ )?\\frac\{(-?\d+) [+-] .*?\}\{(\d*)(?:n(?:\^\d)?|\\sqrt\{n\}) \+ \d+\}\$/).map((t) => (t === undefined ? 0 : un(t)));
         return [
           [/indéterminée/, 'Compare avec la liste des formes indéterminées : $\\infty - \\infty$, $0 \\times \\infty$, $\\frac{\\infty}{\\infty}$ et $\\frac{0}{0}$. Cherche d\'abord la limite de chaque morceau.'],
           [/infty/, infini ? 'Le sens dépend des signes. Cherche la limite de chaque terme ou de chaque facteur, avec son signe, puis applique la règle.' : 'Quelle partie du quotient tend vers l\'infini : le numérateur, le dénominateur, aucune des deux ? Relis le tableau des quotients.'],
           ...(K ? [[String(K), 'Tu as gardé le numérateur seul. Vers quel nombre le dénominateur tend-il ?'], [x(A, K), 'Le quotient est renversé : le nombre constant est au numérateur.']] : []),
+          ...(E0 ? [['0', 'C\'est la limite du quotient seul. Que fait-on ensuite du nombre écrit devant ?'], [String(E0 + A2), 'Tu as pris la limite du numérateur à la place de celle du quotient. Que devient le dénominateur ?'], [x(E0 * C2 + A2, C2), 'Tu as divisé les coefficients comme si $n$ était présent en haut et en bas. Vers quoi tend le dénominateur ?']] : []),
           ...(A2 ? [[String(A2), 'C\'est la limite du numérateur seul. Que devient le dénominateur ?'], [x(A2, C2), 'Tu as divisé les coefficients comme si $n$ était présent en haut et en bas. Vers quoi tend le dénominateur ?']] : []),
           [/=/, `Ce nombre n'est la limite que d'une partie de l'expression. ${TEST}`]];
       }
@@ -44,6 +45,7 @@
         return q.options ? [[/infty/, 'Le numérateur et le dénominateur tendent tous les deux vers l\'infini : forme indéterminée. Factorise en haut et en bas par $n$.'], [/= 0$/, zero], ...l.map(([v, t]) => [choix(v), t])] : [...l, [b ? '0' : 'aucune', zero]];
       }
       case 'Limite d\'une suite polynomiale':
+        if (/\)\(/.test(e)) return [[/infty/, infini ? 'Développe le produit et réduis : quel est le signe du coefficient de $n$ ?' : 'Développe le produit et réduis : les termes en $n^2$ restent-ils ? Et les termes en $n$ ?'], [/=/, infini ? 'Développe le produit et réduis : l\'expression obtenue dépend-elle encore de $n$ ?' : 'Développe de nouveau le produit : une fois les termes en $n$ et en $n^2$ disparus, quel nombre reste-t-il ? Contrôle avec $n = 0$.']];
         return [[/infty/, 'Factorise par la plus grande puissance de $n$ : le signe de son coefficient donne le sens. Les autres termes finissent par ne plus compter.'], [/= 0$/, 'Les termes ne se compensent pas : calcule $u_{100}$, puis $u_{1000}$. S\'approchent-ils de zéro ?'], [/=/, 'Ce nombre est un coefficient de l\'expression. Calcule $u_{100}$, puis $u_{1000}$ : les termes restent-ils près de lui ?']];
       case 'Limite d\'une suite géométrique': {
         const [k = '', q0, l = '0'] = m(/u_n = (-?\d*)(?: \\times )?\\left\((.*?)\\right\)\^\{n\}(?: ([+-] \d+))?\$/), K = un(k), c = +l.replace(' ', '');
@@ -68,8 +70,10 @@
           [String(A - B), `Il reste à diviser par le coefficient de $n$.`]];
       }
       case 'Théorème de comparaison':
+        if (q.options && /ne peut pas/.test(q.options[q.correctIndex])) return [[/infty/, 'Cherche la limite de l\'autre suite, puis regarde le sens de l\'inégalité. Une suite constante peut-elle aussi vérifier cette inégalité ?'], [/=/, 'D\'où vient ce nombre ? Cherche la limite de la suite qui sert à comparer, puis regarde le sens de l\'inégalité.']];
         return [[/ne peut pas/, 'Regarde dans quel sens va l\'inégalité, puis quelle est la limite de l\'autre suite : un théorème s\'applique.'], [/infty/, 'Calcule quelques valeurs de la suite qui sert à comparer. Vers quel infini va-t-elle ?'], [/=/, 'Ce nombre ne tient pas compte de $n$. Quelle est la limite de la suite qui sert à comparer ?']];
       case 'Forme indéterminée « $\\infty - \\infty$ »':
+        if (/\{n \+ \d+\}/.test(e)) return [[/infty/, 'Réduis au même dénominateur : reste-t-il un terme en $n^2$ au numérateur ?'], [/= 0$/, 'Deux infinis de signes contraires ne s\'annulent pas forcément. Calcule $u_{100}$.'], [/=/, 'Réduit au même dénominateur, le terme écrit sans fraction donne aussi un terme en $n$. Contrôle avec $u_{100}$.']];
         return [[/indéterminée/, '« Indéterminée » veut dire qu\'il faut transformer l\'écriture, pas que la limite n\'existe pas. Factorise par la plus grande puissance de $n$.'], [/infty/, 'Le terme de plus haut degré finit par l\'emporter. Quel est le signe de son coefficient ?'], [/= 0$/, 'Deux infinis de signes contraires ne s\'annulent pas forcément. Calcule $u_{100}$.'], [/=/, 'On n\'additionne pas des coefficients de puissances différentes. Calcule $u_{100}$ pour te faire une idée.']];
       case 'Quotient de suites géométriques': {
         const [p, r, c] = m(/\\frac\{(?:(\d) \\times )?\d\^\{n\} \+ \d\^\{n\}\}\{(?:(\d) \\times )?\d\^\{n\} \+ (\d)\}/).map((t) => +(t || 1));
@@ -141,15 +145,16 @@
   };
 
   const raison = () => {
-    const V = [pick([1.2, 1.25, 1.3]), pick([0.6, 0.7, 0.8]), pick([-0.6, -0.7, -0.8]), pick([-1.2, -1.25, -1.15])], i = rnd(0, 3), q = V[i], P = range(9).map((n) => [n, Math.pow(q, n)]), v = P.map((p) => p[1]);
+    // une raison par comportement ; la raison -1 vient moins souvent
+    const V = [pick([1.1, 1.15, 1.2, 1.25, 1.3, 1.35]), pick([0.4, 0.5, 0.6, 0.7, 0.75, 0.8, 0.9]), pick([-0.4, -0.5, -0.6, -0.7, -0.75, -0.8, -0.9]), pick([-1.1, -1.15, -1.2, -1.25, -1.3]), -1], i = rnd(1, 9) > 8 ? 4 : rnd(0, 3), q = V[i], P = range(9).map((n) => [n, Math.pow(q, n)]), v = P.map((p) => p[1]);
     const bas = Math.min(0, ...v) - (i > 1 ? 0.3 : 0), haut = Math.max(1, ...v) + 0.2, grand = Math.abs(q) > 1;
-    const m = (w) => (w * q < 0 ? (w < 0 ? 'Une raison négative donne des signes alternés. Est-ce ce qu\'on voit ?' : 'Avec une raison positive, tous les termes seraient positifs. Regarde de quel côté de l\'axe sont les points.') : Math.abs(w) > 1 ? 'Avec cette raison, les points s\'éloigneraient de plus en plus de l\'axe horizontal.' : 'Avec cette raison, les points se rapprocheraient de plus en plus de l\'axe horizontal.');
+    const m = (w) => (w === -1 ? (q > 0 ? 'Une raison négative donne des signes alternés. Est-ce ce qu\'on voit ?' : 'Avec cette raison, tous les points seraient à la distance $1$ de l\'axe horizontal.') : w * q < 0 ? (w < 0 ? 'Une raison négative donne des signes alternés. Est-ce ce qu\'on voit ?' : 'Avec une raison positive, tous les termes seraient positifs. Regarde de quel côté de l\'axe sont les points.') : Math.abs(w) > 1 ? 'Avec cette raison, les points s\'éloigneraient de plus en plus de l\'axe horizontal.' : 'Avec cette raison, les points se rapprocheraient de plus en plus de l\'axe horizontal.');
     return qcm({
       title: 'Reconnaître la raison d\'une suite géométrique sur un nuage de points', skill: 'Relier la raison et le comportement d\'une suite géométrique',
       statement: `Voici les termes de la suite $u_n = q^n$, de $n = 0$ à $n = 8$.\n\n${nuage(`Nuage de points, n de 0 à 8. Hauteurs des points, dans l'ordre, arrondies au centième : ${v.map((t) => txt(Math.round(t * 100) / 100)).join(' ; ')}.`, P, bas, haut, 180, [[1, '1', { c: C.gris, w: 1, d: '4 4' }]])}\n\nQuelle est la valeur de $q$ ?`,
-      bon: `$q = ${nb(q)}$`, faux: V.filter((w) => w !== q).map((w) => [`$q = ${nb(w)}$`, m(w)]),
+      bon: `$q = ${nb(q)}$`, faux: melange(V.filter((w) => w !== q)).slice(0, 3).map((w) => [`$q = ${nb(w)}$`, m(w)]),
       hint1: 'Regarde d\'abord le signe des termes, puis s\'ils s\'éloignent ou se rapprochent de l\'axe.', hint2: 'Une raison négative fait alterner les signes. Une raison comprise entre $-1$ et $1$ rapproche les termes de $0$.',
-      solution: `${q < 0 ? 'Les signes alternent : la raison est négative.' : 'Tous les termes sont positifs, et le deuxième aussi : la raison est positive.'} ${grand ? 'Les points s\'éloignent de l\'axe : la raison est supérieure à $1$ ou inférieure à $-1$.' : 'Les points se rapprochent de l\'axe : la raison est comprise entre $-1$ et $1$.'}\n\nDonc $q = ${nb(q)}$. ${grand ? (q > 0 ? 'La suite tend vers $+\\infty$.' : 'La suite n\'a pas de limite.') : 'La suite tend vers $0$.'}`
+      solution: q === -1 ? 'Les signes alternent : la raison est négative. Tous les points sont à la distance $1$ de l\'axe : ils ne s\'éloignent pas et ne se rapprochent pas.\n\nDonc $q = -1$ : les termes valent tour à tour $1$ et $-1$, et la suite n\'a pas de limite.' : `${q < 0 ? 'Les signes alternent : la raison est négative.' : 'Tous les termes sont positifs, et le deuxième aussi : la raison est positive.'} ${grand ? 'Les points s\'éloignent de l\'axe : la raison est supérieure à $1$ ou inférieure à $-1$.' : 'Les points se rapprochent de l\'axe : la raison est comprise entre $-1$ et $1$.'}\n\nDonc $q = ${nb(q)}$. ${grand ? (q > 0 ? 'La suite tend vers $+\\infty$.' : 'La suite n\'a pas de limite.') : 'La suite tend vers $0$.'}`
     });
   };
 
@@ -261,25 +266,55 @@
   });
 
   const contreExemple = () => {
-    const a = rnd(2, 9), q = rnd(2, 5), Z = { a: `u_n = ${a} - \\dfrac{1}{n}`, b: 'u_n = (-1)^n', c: `u_n = (-${q})^n`, d: 'u_n = \\dfrac{2 + (-1)^n}{n}', e: `u_n = \\dfrac{${a}}{n}`, f: `u_n = -${q}n`, g: 'u_n = n + 2(-1)^n', h: `u_n = ${q}n^2` };
-    // affirmation, contre-exemples, suites qui vérifient l'hypothèse, raison
-    const [A, X, H, p] = pick([
-      ['Toute suite croissante tend vers $+\\infty$', 'a', 'ah', `elle est croissante, mais elle converge vers $${a}$`],
-      ['Toute suite bornée converge', 'b', 'abde', 'elle reste entre $-1$ et $1$, mais elle n\'a pas de limite'],
-      ['Toute suite non majorée tend vers $+\\infty$', 'c', 'cgh', 'ses termes de rang pair dépassent n\'importe quel réel, mais ses termes de rang impair sont négatifs : elle n\'a pas de limite'],
-      ['Toute suite à termes positifs qui tend vers $0$ est décroissante', 'd', 'de', 'elle est encadrée par $\\frac{1}{n}$ et $\\frac{3}{n}$, donc elle tend vers $0$ ; mais $u_1 = 1$ et $u_2 = 1{,}5$'],
-      ['Si une suite convergente a tous ses termes strictement positifs, alors sa limite est strictement positive', 'de', 'ade', 'ses termes sont strictement positifs, mais sa limite est $0$'],
-      ['Si la suite $(u_n^2)$ converge, alors la suite $(u_n)$ converge', 'b', 'abde', '$u_n^2 = 1$ pour tout $n$, donc $(u_n^2)$ converge ; mais $(u_n)$ n\'a pas de limite'],
-      ['Toute suite majorée a une limite finie', 'bf', 'abdef', 0],
-      ['Toute suite qui tend vers $+\\infty$ est croissante', 'g', 'gh', '$n - 2 \\leqslant u_n$, donc elle tend vers $+\\infty$ ; mais $u_2 = 4$ et $u_3 = 1$']
-    ]);
-    const j = pick([...X]), faux = 'abcdefgh'.split('').filter((k) => !X.includes(k)), H1 = faux.filter((k) => H.includes(k)), autres = melange([...tire(H1, Math.min(2, H1.length)), ...tire(faux.filter((k) => !H.includes(k)), 3)].slice(0, 3));
+    const a = rnd(2, 9), q = rnd(2, 5), M = a + rnd(1, 6);
+    // suite, puis ce qu'il faut en savoir
+    const S = {
+      a: [`u_n = ${a} - \\dfrac{1}{n}`, `elle est croissante, tous ses termes sont strictement compris entre $0$ et $${a}$, et sa limite est $${a}$`],
+      b: ['u_n = (-1)^n', 'ses termes valent tour à tour $-1$ et $1$ : elle est bornée, son carré est constant, elle n\'est ni croissante ni décroissante, et elle n\'a pas de limite'],
+      c: [`u_n = (-${q})^n`, 'ses termes de rang pair dépassent n\'importe quel réel, mais ses termes de rang impair sont négatifs : elle n\'est ni majorée ni minorée, et elle n\'a pas de limite'],
+      d: ['u_n = \\dfrac{2 + (-1)^n}{n}', 'elle est encadrée par $\\frac{1}{n}$ et $\\frac{3}{n}$, donc ses termes sont strictement positifs et sa limite est $0$ ; mais $u_1 = 1$, $u_2 = 1{,}5$ et $u_3 = \\frac{1}{3}$ : elle n\'est ni croissante ni décroissante'],
+      e: [`u_n = \\dfrac{${a}}{n}`, 'elle est décroissante, ses termes sont strictement positifs, et sa limite est $0$'],
+      f: [`u_n = -${q}n`, 'elle est décroissante et majorée par $0$, mais elle tend vers $-\\infty$ : elle n\'est pas minorée'],
+      g: ['u_n = n + 2(-1)^n', '$n - 2 \\leqslant u_n$, donc elle est minorée par $-1$ et tend vers $+\\infty$ ; mais $u_1 = -1$, $u_2 = 4$ et $u_3 = 1$ : elle n\'est ni croissante ni décroissante'],
+      h: [`u_n = ${q}n^2`, 'elle est croissante, ses termes sont strictement positifs, et elle tend vers $+\\infty$ : elle n\'est pas majorée'],
+      i: [`u_n = -\\dfrac{${a}}{n}`, 'elle est croissante, ses termes sont strictement négatifs, et sa limite est $0$'],
+      j: [`u_n = ${a} + \\dfrac{(-1)^n}{n}`, `ses termes sont strictement positifs et sa limite est $${a}$ ; mais $u_1 = ${a - 1}$, $u_2 = ${nb(a + 0.5)}$ et $u_3 < u_2$ : elle n'est ni croissante ni décroissante`],
+      k: [`u_n = ${a} + (-1)^n`, `ses termes valent tour à tour $${a - 1}$ et $${a + 1}$ : elle est bornée, à termes strictement positifs, ni croissante ni décroissante, et elle n'a pas de limite`],
+      l: [`u_n = ${a} + \\dfrac{1}{n}`, `elle est décroissante, tous ses termes sont supérieurs à $${a}$, et sa limite est $${a}$`]
+    };
+    const Z = Object.fromEntries(Object.entries(S).map(([k, v]) => [k, v[0]]));
+    // affirmation, contre-exemples, suites qui vérifient l'hypothèse
+    const AFF = [
+      ['Toute suite croissante tend vers $+\\infty$', 'ai', 'ahi'],
+      ['Toute suite bornée converge', 'bk', 'abdeijkl'],
+      ['Toute suite non majorée tend vers $+\\infty$', 'c', 'cgh'],
+      ['Toute suite à termes positifs qui tend vers $0$ est décroissante', 'd', 'de'],
+      ['Si une suite convergente a tous ses termes strictement positifs, alors sa limite est strictement positive', 'de', 'adejl'],
+      ['Si la suite $(u_n^2)$ converge, alors la suite $(u_n)$ converge', 'b', 'abdeijl'],
+      ['Toute suite majorée a une limite finie', 'bfk', 'abdefijkl'],
+      ['Toute suite qui tend vers $+\\infty$ est croissante', 'g', 'gh'],
+      ['Toute suite décroissante tend vers $-\\infty$', 'el', 'efl'],
+      ['Toute suite convergente est croissante ou décroissante', 'dj', 'adeijl'],
+      ['Toute suite décroissante à termes positifs tend vers $0$', 'l', 'el'],
+      [`Toute suite croissante majorée par $${M}$ converge vers $${M}$`, 'ai', 'ai'],
+      ['Toute suite qui n\'a aucune limite, ni finie ni infinie, est non bornée', 'bk', 'bck'],
+      ['Toute suite non bornée tend vers $+\\infty$ ou vers $-\\infty$', 'c', 'cfgh'],
+      [`Si une suite convergente a tous ses termes strictement inférieurs à $${a}$, alors sa limite est strictement inférieure à $${a}$`, 'a', 'adi'],
+      ['Toute suite qui n\'est pas croissante est décroissante', 'bcdgjk', 'bcdefgjkl'],
+      ['Toute suite minorée converge', 'bghk', 'abdeghijkl'],
+      ['Toute suite qui tend vers $0$ a tous ses termes positifs', 'i', 'dei'],
+      ['Toute suite décroissante est minorée', 'f', 'efl'],
+      ['Toute suite croissante est majorée', 'h', 'ahi'],
+      ['Toute suite à termes strictement positifs a une limite finie', 'hk', 'adehjkl']
+    ];
+    // la suite d'abord : chacune est la réponse aussi souvent que les autres
+    const j = pick(Object.keys(Z)), [A, X, H] = pick(AFF.filter((t) => t[1].includes(j))), faux = Object.keys(Z).filter((k) => !X.includes(k)), H1 = faux.filter((k) => H.includes(k)), autres = melange([...tire(H1, Math.min(2, H1.length)), ...tire(faux.filter((k) => !H.includes(k)), 3)].slice(0, 3));
     return qcm({
       title: 'Choisir un contre-exemple', skill: 'Montrer qu\'une affirmation est fausse',
       statement: `L'affirmation suivante est **fausse** :\n\n« ${A}. »\n\nQuelle suite, définie pour $n \\geqslant 1$, le prouve ?`,
       bon: `$${Z[j]}$`, faux: autres.map((k) => [`$${Z[k]}$`, H.includes(k) ? 'Cette suite vérifie l\'hypothèse, mais aussi la conclusion : elle est d\'accord avec l\'affirmation. Elle ne prouve donc pas que l\'affirmation est fausse.' : 'Cette suite ne vérifie pas l\'hypothèse de l\'affirmation : elle n\'est pas concernée, donc elle ne prouve rien.']),
       hint1: 'Un contre-exemple vérifie l\'hypothèse, mais pas la conclusion.', hint2: 'Calcule les quatre premiers termes de chaque suite, puis teste d\'abord l\'hypothèse.',
-      solution: `Il faut une suite qui vérifie l'hypothèse sans vérifier la conclusion.\n\nLa suite $${Z[j]}$ convient : ${p || (j === 'b' ? 'elle est majorée par $1$, mais elle n\'a pas de limite' : 'elle est majorée par $0$, mais elle tend vers $-\\infty$')}.`
+      solution: `Il faut une suite qui vérifie l'hypothèse sans vérifier la conclusion.\n\nLa suite $${Z[j]}$ convient : ${S[j][1]}.`
     });
   };
 

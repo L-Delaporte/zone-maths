@@ -61,10 +61,11 @@ const versFraction = (x, tol = 1e-6, max = 400) => { for (let q = 1; q <= max; q
 const reconnu = (q, cas) => { const hit = cas.filter(([re]) => re.test(q.statement)); if (hit.length !== 1) throw new Error(`énoncé reconnu ${hit.length} fois`); return hit[0][1]; };
 /** Première ligne fausse d'un raisonnement : cas = [[expression reconnaissant l'énoncé, (énoncé) => vérité de chaque ligne], …] */
 const premiereFausse = (q, cas) => {
-  const v = reconnu(q, cas)(q.statement), n = (q.statement.match(/\*\*Ligne \d+\*\*/g) || []).length, k = v.findIndex((x) => !x);
-  if (v.length !== n) throw new Error(`${n} lignes, ${v.length} vérités`);
+  const v = reconnu(q, cas)(q.statement), n = (q.statement.match(/\*\*Ligne \d+\*\*/g) || []).length, k = v.findIndex((x) => !x), j = v.length - n; // j : premières lignes données comme déjà vérifiées
+  if (j < 0 || (j > 0) !== /\*\*Déjà vérifié, sans erreur\.\*\*/.test(q.statement)) throw new Error(`${n} lignes, ${v.length} vérités`);
   if (k < 0) throw new Error('aucune ligne fausse');
-  return k + 1;
+  if (k < j) throw new Error('une ligne donnée comme vérifiée est fausse');
+  return k - j + 1;
 };
 /** QCM : [[expression reconnaissant l'énoncé, expression de la seule bonne option], …] */
 const choix = (q, cas) => { const re = reconnu(q, cas); return q.options.map((o) => re.test(o)); };
@@ -113,9 +114,11 @@ Object.assign(V, {
   },
   'L1-REL | Trouver l\'erreur : nombres réels': (q) => premiereFausse(q, [
     [/imitant la preuve/, (s) => { const n = +grab(s, /n = (\d+)/)[1]; let ok = true; for (let p = 1; p <= 60; p++) if ((p * p) % n === 0 && p % n) ok = false; return [true, ok, true]; }],
-    [/Soit \$A = /, (s) => { const a = +grab(s, /\\\{(\d) - /)[1]; return [true, true, Array.from({ length: 1e4 }, (_, i) => a - 1 / (i + 1)).every((x) => x < a - 1e-3)]; }],
-    [/en fonction de \$m/, (s) => { const b = +grab(s, /\\lfloor (\d)x/)[1]; let ok = true; for (let x = -3; x < 3; x += 0.07) if (Math.floor(b * x) !== b * Math.floor(x)) ok = false; return [true, true, ok]; }],
-    [/On veut majorer \$\|x - y\|/, (s) => { const m = grab(s, /\|x\| \\le (\d)\$ et \$\|y\| \\ge (\d)/); const T = [[0, 100], [1, 50], [-1, 3 + +m[2]]]; return [T.every(([x, y]) => Math.abs(x - y) <= Math.abs(x) + Math.abs(y)), T.every(([x, y]) => Math.abs(x - y) <= +m[1] + Math.abs(y)), T.every(([x, y]) => Math.abs(x - y) <= +m[1] + +m[2])]; }],
+    [/Soit \$A = /, (s) => { const a = +grab(s, /\\\{(\d) - /)[1]; return [true, true, Array.from({ length: 1e4 }, (_, i) => a - 1 / (i + 1)).every((x) => x < a - 1e-3), false]; }],
+    [/Soit \$B = /, (s) => { const n = +grab(s, /x\^2 \\le (\d+)/)[1], k = +grab(s, /\$x > (\d+)\$/)[1]; let rat = false; for (let d = 1; d <= 500; d++) if (Number.isInteger(Math.sqrt(n * d * d))) rat = true; return [true, k * k > n, true, rat, rat]; }],
+    [/On veut résoudre dans \$\\mathbb\{R\}\$ l'inéquation/, (s) => { const c = +grab(s, /x\^2 < (\d+)/)[1], a = +grab(s, /\\sqrt\{x\^2\} < (\d+)/)[1], X = [...Array(401).keys()].map((i) => i / 10 - 20); return [X.every((x) => (x * x < c) === (Math.abs(x) < a)), X.every((x) => (x * x < c) === (x < a)), false]; }],
+    [/en fonction de \$m/, (s) => { const b = +grab(s, /\\lfloor (\d)x/)[1]; let ok = true; for (let x = -3; x < 3; x += 0.07) if (Math.floor(b * x) !== b * Math.floor(x)) ok = false; return [true, true, ok, ok]; }],
+    [/On veut majorer \$\|x - y\|/, (s) => { const m = grab(s, /\|x\| \\le (\d)\$ et \$\|y\| \\ge (\d)/); const T = [[0, 100], [1, 50], [-1, 3 + +m[2]]]; return [T.every(([x, y]) => Math.abs(x - y) <= Math.abs(x) + Math.abs(y)), T.every(([x, y]) => Math.abs(x - y) <= +m[1] + Math.abs(y)), T.every(([x, y]) => Math.abs(x - y) <= +m[1] + +m[2]), false]; }],
     [/D'après la propriété d'Archimède/, (s) => { const a = +grab(s, /dfrac\{(\d)\}\{n\}/)[1], x = 0.37, n = Math.floor(a / x) + 1; return [true, n * x > a, x < a / n, true]; }]
   ]),
   'L1-REL | Ordonner une preuve : propriété d\'Archimède': (q) => ordre(q, [/^Par l'absurde/, /^L'ensemble/, /^Comme \$s\$/, /^On en déduit/, /^Un élément/]),
@@ -303,12 +306,14 @@ Object.assign(V, {
   'L1-CNT | Choisir le théorème d\'analyse adapté': (q) => choix(q, [[/au moins\*\*/, /valeurs intermédiaires/], [/exactement une/, /bijection/], [/\|\\sin\(|\|\\arctan/, /Inégalité|inégalité/], [/strictement positive/, /bornes atteintes/], [/points distincts/, /Rolle/], [/\\ge ex|\\ln x \\le/, /convexe/]]),
   'L1-CNT | Quelle hypothèse n\'est pas vérifiée ?': (q) => choix(q, [[/dfrac\{1\}\{x - /, /continue sur/], [/\|x - /, /est dérivable sur/], [/f\(x\) = x\$ si/, /continue sur/], [/x\^3/, /^\$f\(0\) = f/], [/bornes atteintes/, /segment/], [/f' = 0\$ sur un intervalle/, /définie sur un intervalle/]]),
   'L1-CNT | Trouver l\'erreur : théorèmes d\'analyse': (q) => premiereFausse(q, [
-    [/On veut calculer \$\\arcsin/, (s) => { const m = grab(s, /x = \\dfrac\{(\d+)\\pi\}\{(\d+)\}/), x = m[1] * Math.PI / m[2]; return [x > Math.PI / 2 && x < Math.PI, true, proche(Math.asin(Math.sin(x)), x, 1e-9)]; }],
-    [/On étudie les zéros/, (s) => { const m = grab(s, /x\^3 - (\d+)x\$ sur \$\[-(\d+)/), f = (x) => x ** 3 - m[1] * x, b = +m[2], v = +grab(s, /f\(\d\) = (\d+) >/)[1]; let z = 0; for (let x = -b; x <= b; x++) if (f(x) === 0) z++; return [true, f(b) === v && f(-b) === -v, z === 1]; }],
-    [/On cherche les extremums/, (s) => { const a = +grab(s, /\(x - (\d)\)\^3/)[1], f = (x) => (x - a) ** 3, d = (x) => (f(x + 1e-4) - f(x - 1e-4)) / 2e-4; return [proche(d(a + 2), 12), Math.abs(d(a)) < 1e-6 && Math.abs(d(a + 0.1)) > 1e-3, (f(a - 0.1) - f(a)) * (f(a + 0.1) - f(a)) > 0]; }],
-    [/x \+ \d\}\$ quand/, (s) => { const m = grab(s, /x\^2 \+ (\d)\}\{x \+ (\d)\}/); return [true, true, Math.abs(m[1] / m[2]) < 1e-9]; }],
+    [/On veut calculer \$\\arcsin/, (s) => { const m = grab(s, /x = \\dfrac\{(\d+)\\pi\}\{(\d+)\}/), x = m[1] * Math.PI / m[2]; return [x > Math.PI / 2 && x < Math.PI, true, proche(Math.asin(Math.sin(x)), x, 1e-9), false]; }],
+    [/On étudie les variations de/, (s) => { const m = grab(s, /E = \[-(\d) ; (\d)\]/), f = (x) => 1 / x, X = [-m[1], -m[1] / 2, m[2] / 2, +m[2]]; return [true, true, X.every((x) => f(x + 1e-4) < f(x)), X.every((x, i) => !i || f(x) < f(X[i - 1])), f(-m[1]) > f(+m[2])]; }],
+    [/on cherche \$\(f\^\{-1\}\)'/, (s) => { const b = +grab(s, /x\^3 \+ (\d)x/)[1], f = (x) => x ** 3 + b * x, inv = (y) => { let u = -50, w = 50; for (let i = 0; i < 100; i++) { const m = (u + w) / 2; if (f(m) < y) u = m; else w = m; } return u; }, y = +grab(s, /'\((\d+)\)\$\./)[1], D = (inv(y + 1e-4) - inv(y - 1e-4)) / 2e-4, annonce = 1 / +grab(s, /\\dfrac\{1\}\{(\d+)\}/)[1]; return [b > 0 && proche(f(1), y), proche(D, 1 / (3 * y * y + b)), proche(D, annonce)]; }],
+    [/On étudie les zéros/, (s) => { const m = grab(s, /x\^3 - (\d+)x\$ sur \$\[-(\d+)/), f = (x) => x ** 3 - m[1] * x, b = +m[2], v = +grab(s, /f\(\d\) = (\d+) >/)[1]; let z = 0; for (let x = -b; x <= b; x++) if (f(x) === 0) z++; return [true, f(b) === v && f(-b) === -v, z === 1, z === 1]; }],
+    [/On cherche les extremums/, (s) => { const a = +grab(s, /\(x - (\d)\)\^3/)[1], f = (x) => (x - a) ** 3, d = (x) => (f(x + 1e-4) - f(x - 1e-4)) / 2e-4; return [proche(d(a + 2), 12), Math.abs(d(a)) < 1e-6 && Math.abs(d(a + 0.1)) > 1e-3, (f(a - 0.1) - f(a)) * (f(a + 0.1) - f(a)) > 0, false]; }],
+    [/x \+ \d\}\$ quand/, (s) => { const m = grab(s, /x\^2 \+ (\d)\}\{x \+ (\d)\}/); return [true, true, Math.abs(m[1] / m[2]) < 1e-9, Math.abs(m[1] / m[2]) < 1e-9]; }],
     [/h\(x\) = \\arctan/, () => { const h = (x) => Math.atan(x) + Math.atan(1 / x); return [proche(h(0.3), h(7), 1e-9) && proche(h(-0.3), h(-7), 1e-9), proche(h(1), Math.PI / 2, 1e-9), proche(h(-1), h(1), 1e-9), proche(h(-3), Math.PI / 2, 1e-9)]; }],
-    [/On étudie \$f\(x\) = \d+x\^2/, (s) => { const a = +grab(s, /= (\d)x/)[1]; return [true, true, a * ((1e4 + 1e-4) ** 2 - 1e8) < 0.1]; }]
+    [/On étudie \$f\(x\) = \d+x\^2/, (s) => { const a = +grab(s, /= (\d)x/)[1]; return [true, true, a * ((1e4 + 1e-4) ** 2 - 1e8) < 0.1, false]; }]
   ]),
   'L1-CNT | Ordonner une preuve : existence d\'un point fixe': (q) => ordre(q, [/^On pose \$g/, /^On calcule ses valeurs/, /^Comme \$f\$ est à valeurs/, /^D'après ces signes/, /^Cela signifie/]),
   'L1-CNT | Ordonner une preuve : encadrement de ln(1 + x)': (q) => ordre(q, [/^On pose \$f\(t\)/, /^Le théorème des accroissements/, /^Comme \$f\(0\) = 0/, /^Or \$0 < c/, /^On multiplie/]),
@@ -394,8 +399,10 @@ Object.assign(V, {
     return `(${versFraction(c[k], 1e-5, 60)} ; ${2 - k})`;
   },
   'L1-TAY | Trouver l\'erreur : développements limités': (q) => premiereFausse(q, [
-    [/dfrac\{e\^\{\d+x\} - 1\}\{x\}/, (s) => { const a = +grab(s, /e\^\{(\d)x\}/)[1], c = taylor((x) => Math.exp(a * x)), P = (re) => taylor(fn(grab(s, re)[1])); const g = P(/g\(x\) = (\d \+ .*?x) \+ o/), G1 = taylor((x) => (Math.exp(a * x) - 1) / x); const l = P(/\*\*Ligne 1\*\* : \$.*? = (.*?) \+ o/); return [[0, 1, 2].every((k) => proche(l[k], c[k], 1e-6)), true, [0, 1, 2].every((k) => proche(g[k], G1[k], 1e-6))]; }],
-    [/e\^\{\\cos\(/, (s) => { const a = +grab(s, /\\cos\((\d)x/)[1], c = taylor((x) => Math.exp(Math.cos(a * x))), g = taylor(fn(grab(s, /g\(x\) = (2 - .*?) \+ o/)[1])), l = taylor(fn(grab(s, /Ligne 1\*\* : \$\\cos\(\dx\) = (.*?) \+ o/)[1])); return [proche(l[2], -a * a / 2, 1e-6), true, proche(g[0], c[0], 1e-6)]; }],
+    [/dfrac\{e\^\{\d+x\} - 1\}\{x\}/, (s) => { const a = +grab(s, /e\^\{(\d)x\}/)[1], c = taylor((x) => Math.exp(a * x)), P = (re) => taylor(fn(grab(s, re)[1])); const g = P(/g\(x\) = (\d \+ .*?x) \+ o/), G1 = taylor((x) => (Math.exp(a * x) - 1) / x); const l = P(/\$e\^\{\dx\} = (.*?) \+ o/); return [[0, 1, 2].every((k) => proche(l[k], c[k], 1e-6)), true, [0, 1, 2].every((k) => proche(g[k], G1[k], 1e-6)), Math.abs(G1[2]) < 1e-6]; }],
+    [/On étudie la position de la courbe/, (s) => { const a = +grab(s, /\{1 - (\d)x\}/)[1], f = (x) => 1 / (1 - a * x), c = taylor(f), T = (x) => 1 + a * x, ok = [-2, -1, -0.1, 0.05, 1, 2, 5].every((x) => f(x) >= T(x)); return [proche(c[1], a, 1e-6) && proche(c[2], a * a, 1e-6), +grab(s, /y = 1 \+ (\d)x/)[1] === a, true, ok, ok]; }],
+    [/\\dfrac\{e\^\{\d+x\}\}\{1 - x\}/, (s) => { const a = +grab(s, /e\^\{(\d)x\}/)[1], c = taylor((x) => Math.exp(a * x) / (1 - x)), g = taylor(fn(grab(s, /\$g\(x\) = (1 \+ .*?) \+ o/)[1])); return [true, [0, 1, 2].every((k) => proche(g[k], c[k], 1e-6)), proche(c[1], a, 1e-6)]; }],
+    [/e\^\{\\cos\(/, (s) => { const a = +grab(s, /\\cos\((\d)x/)[1], c = taylor((x) => Math.exp(Math.cos(a * x))), g = taylor(fn(grab(s, /g\(x\) = (2 - .*?) \+ o/)[1])), l = taylor(fn(grab(s, /\$\\cos\(\dx\) = (.*?) \+ o/)[1])); return [proche(l[2], -a * a / 2, 1e-6), true, proche(g[0], c[0], 1e-6), proche(c[0], 2, 1e-6)]; }],
     [/\\ln\(1 \+ \d+x \+ x\^2\)/, (s) => { const a = +grab(s, /1 \+ (\d)x/)[1], c = taylor((x) => (a * x + x * x) ** 2); return [true, true, Math.abs(c[2]) < 1e-6, false]; }],
     [/\\sin\(\d+x\) - \\ln/, (s) => { const a = +grab(s, /\\sin\((\d)x/)[1], c = taylor((x) => Math.sin(a * x) - Math.log(1 + a * x)); return [true, true, c.slice(0, 5).every((k) => Math.abs(k) < 1e-6), Math.abs(c[2]) < 1e-6]; }],
     [/On majore l'erreur/, (s) => { const a = +grab(s, /\\sin\((\d)x/)[1], c = taylor((x) => Math.sin(a * x)); return [Math.abs(c[2]) < 1e-6 && proche(c[1], a, 1e-6), Math.abs(c[3]) * 6 <= 1 + 1e-6, Math.abs(Math.sin(a / 10) - a / 10) <= 0.001 / 6]; }]
@@ -452,10 +459,13 @@ Object.assign(V, {
   'L1-INT | Trouver l\'erreur : calcul d\'une intégrale': (q) => premiereFausse(q, [
     [/\\dfrac\{dx\}\{x\^2\}/, () => { const g = (x) => -1 / x; return [proche((g(2.001) - g(1.999)) / 0.002, 0.25), false, false]; }], // la fonction n'est pas définie en 0, qui est dans l'intervalle
     [/en posant \$t = x\^2/, (s) => { const m = grab(s, /\\int_0\^(\{[^}]*\}) \\dfrac\{x\}\{x\^2 \+ (\d)\}/), a = tex(m[1]), b = +m[2]; return [true, true, proche(simpson((x) => x / (x * x + b), 0, a), simpson((t) => 1 / (2 * t), 1e-3, a), 1e-3)]; }],
-    [/\\sqrt\{1 - \\sin\^2t\}/, () => [true, [0.5, 1, 2, 3].every((t) => proche(Math.sqrt(Math.cos(t) ** 2), Math.cos(t))), false]],
-    [/par parties/, (s) => { const m = grab(s, /u\(x\) = (.*?)\$\./), u = fn(m[1]), a = +grab(s, /e\^\{(\d)x\}/)[1]; return [true, proche((u(0.5 + 1e-5) - u(0.5 - 1e-5)) / 2e-5, Math.exp(a / 2)), true]; }],
-    [/nx\^\{n-1\}/, (s) => { const a = +grab(s, /(\d)nx/)[1]; return [a * 5000 * 0.99 ** 4999 < 1e-6, Math.abs(simpson((x) => a * 50 * x ** 49, 0, 1)) < 0.1]; }],
-    [/une primitive de/, (s) => { const a = Math.sqrt(+grab(s, /x\^2 \+ (\d+)/)[1]), d = (Math.atan(1.0001 / a) - Math.atan(0.9999 / a)) / 2e-4; return [true, proche(d, 1 / (1 + 1 / (a * a))), false]; }]
+    [/On dérive \$F/, (s) => { const a = +grab(s, /\\cos\((\d)t\)/)[1], F = (x) => simpson((t) => Math.cos(a * t), 0, x * x), d = (x) => (F(x + 1e-4) - F(x - 1e-4)) / 2e-4; return [true, true, true, [0.3, 1, 1.4].every((x) => proche(d(x), Math.cos(a * x * x))), proche(d(0), 1)]; }],
+    [/On cherche l'aire/, (s) => { const a = +(grab(s, /x\^2 - (\d?)x\$/)[1] || 1), f = (x) => x * x - a * x, v = tex(grab(s, /\\mathcal\{A\} = (.*?)\$/)[1]), I = simpson(f, 0, 2 * a), A = simpson((x) => Math.abs(f(x)), 0, 2 * a), P = fn(grab(s, /\$G\(x\) = (.*?)\$/)[1]); return [[1, 2, 3].every((x) => proche(P(x) - P(0), simpson(f, 0, x))), proche(I, v), proche(A, v), false]; }],
+    [/en posant \$u = \\sin x/, () => [true, true, true, [0.5, 1, 2, 3].every((x) => proche(Math.cos(x), Math.sqrt(1 - Math.sin(x) ** 2))), false]],
+    [/\\sqrt\{1 - \\sin\^2t\}/, () => [true, true, [0.5, 1, 2, 3].every((t) => proche(Math.sqrt(Math.cos(t) ** 2), Math.cos(t))), false]],
+    [/par parties/, (s) => { const m = grab(s, /u\(x\) = (.*?)\$\./), u = fn(m[1]), a = +grab(s, /e\^\{(\d)x\}/)[1]; return [true, true, proche((u(0.5 + 1e-5) - u(0.5 - 1e-5)) / 2e-5, Math.exp(a / 2)), true]; }],
+    [/nx\^\{n-1\}/, (s) => { const a = +grab(s, /(\d)nx/)[1]; return [a * 5000 * 0.99 ** 4999 < 1e-6, Math.abs(simpson((x) => a * 50 * x ** 49, 0, 1)) < 0.1, false]; }],
+    [/On cherche une primitive de/, (s) => { const a = Math.sqrt(+grab(s, /x\^2 \+ (\d+)/)[1]), d = (Math.atan(1.0001 / a) - Math.atan(0.9999 / a)) / 2e-4; return [true, proche(d, 1 / (1 + 1 / (a * a))), false]; }]
   ]),
   'L1-INT | Nombre de rectangles pour une précision donnée': (q) => {
     const f = fn(grab(q.statement, /f\(x\) = (.*?)\$/)[1]), I = grab(q.statement, /sur \$\[(\d) ; (\d)\]/), p = +grab(q.statement, /10\^\{-(\d)\}/)[1], a = +I[1], b = +I[2]; let K = 0;
@@ -535,10 +545,14 @@ Object.assign(V, {
     [/que \$f\$ est surjective\./, () => { // contre-exemple cherché parmi toutes les applications {0} → {0, 1} → {0, 1}
       let ok = true; for (const f0 of [0, 1]) for (const g of [[0, 0], [1, 1]]) for (const y of [0, 1]) if (g[f0] === g[y] && f0 !== y) ok = false; return [true, true, ok, true]; }],
     [/que \$\\sqrt\{\d\} \+ \\sqrt\{\d\}\$ est irrationnel/, (s) => { const m = grab(s, /\\sqrt\{(\d)\} \+ \\sqrt\{(\d)\}/), ir = (n) => !Number.isInteger(Math.sqrt(n)); return [ir(+m[1]) && ir(+m[2]), Math.SQRT2 + -Math.SQRT2 !== 0, true]; }],
-    [/\\varepsilon = \\dfrac\{\|\\ell - \\ell'\|\}\{2\}/, () => { const l = 1, p = 4, e = Math.abs(l - p) / 2, u = (l + p) / 2; return [e > 0, true, Math.abs(l - p) <= Math.abs(l - u) + Math.abs(u - p), !(Math.abs(l - p) <= Math.abs(l - p))]; }],
-    [/quelconque de réels non nuls/, () => { let ok = true; for (let n = 100; n < 200; n++) if (Math.abs(1 / n) > 0.5 / n ** 2) ok = false; return [true, true, ok]; }],
-    [/On veut démontrer que cette suite converge/, (s) => { const a = +grab(s, /u_n = (\d)/)[1], u = (n) => a * (-1) ** n, l = a; return [[...Array(20).keys()].every((n) => u(n) <= a), u(0) > l - 0.1, [...Array(20).keys()].every((n) => u(n) >= u(0)), false]; }],
-    [/On étudie son maximum/, (s) => { const m = grab(s, /f\(x\) = (\d)x\$ sur \$\[0 ; (\d)\]/), f = (x) => m[1] * x, b = +m[2]; return [true, f(b) >= f(b / 2), Math.abs((f(b) - f(b - 1e-6)) / 1e-6) < 1e-3]; }],
+    [/\\varepsilon = \\dfrac\{\|\\ell - \\ell'\|\}\{2\}/, () => { const l = 1, p = 4, e = Math.abs(l - p) / 2, u = (l + p) / 2; return [e > 0, true, Math.abs(l - p) <= Math.abs(l - u) + Math.abs(u - p), !(Math.abs(l - p) <= Math.abs(l - p)), true]; }],
+    [/divise \$\d+\^n \+ 1\$ pour tout/, (s) => { const p = +grab(s, /que \$(\d)\$ divise/)[1], P = (n) => ((p + 1) ** n + 1) % p === 0; return [true, [0, 1, 2, 3].every((n) => (p + 1) ** (n + 1) + 1 === (p + 1) * ((p + 1) ** n + 1) - p), true, [0, 1, 2, 3, 4].every(P), P(5)]; }],
+    [/P\(n\) = n\^2/, (s) => { const p = +grab(s, /n \+ (\d+)\$/)[1], pr = (m) => { for (let d = 2; d * d <= m; d++) if (m % d === 0) return false; return m > 1; }, T = [...s.matchAll(/P\((\d)\) = (\d+)/g)]; return [pr(p), T.length === 4 && T.every((m) => +m[2] === m[1] * m[1] + +m[1] + p && pr(+m[2])), [...Array(60).keys()].every((n) => pr(n * n + n + p)), pr((p - 1) * p + p)]; }],
+    [/On étudie sa limite/, (s) => { const m = grab(s, /u_n = (\d) \+ \\dfrac\{(\d)\}/), u = (n) => +m[1] + m[2] / (n + 1), N = [...Array(50).keys()]; return [N.every((n) => u(n + 1) < u(n)), N.every((n) => u(n) > 0), u(1e9) < 1e-3, u(1e9) < 0.1]; }],
+    [/\\sqrt\{n\}\$\. On veut démontrer/, (s) => { const a = +(grab(s, /u_n = (\d?)\\sqrt/)[1] || 1), u = (n) => a * Math.sqrt(n); return [proche(u(8) - u(7), a / (Math.sqrt(8) + Math.sqrt(7))), u(1e10 + 1) - u(1e10) < 1e-3, true, u(4e10) - u(1e10) < 1, false]; }],
+    [/quelconque de réels non nuls/, () => { let ok = true; for (let n = 100; n < 200; n++) if (Math.abs(1 / n) > 0.5 / n ** 2) ok = false; return [true, true, ok, ok]; }],
+    [/\(-1\)\^n\$\. On veut démontrer que cette suite converge/, (s) => { const a = +grab(s, /u_n = (\d)/)[1], u = (n) => a * (-1) ** n, l = a; return [[...Array(20).keys()].every((n) => u(n) <= a), u(0) > l - 0.1, [...Array(20).keys()].every((n) => u(n) >= u(0)), false]; }],
+    [/On étudie son maximum/, (s) => { const m = grab(s, /f\(x\) = (\d)x\$ sur \$\[0 ; (\d)\]/), f = (x) => m[1] * x, b = +m[2]; return [true, f(b) >= f(b / 2), Math.abs((f(b) - f(b - 1e-6)) / 1e-6) < 1e-3, false]; }],
     [/g' \\neq 0/, () => { const c = 0.5, d = Math.sqrt(1 / 3); return [proche(2 * c, 1), proche(3 * c * c, 1) && proche(c, d), true]; }],
     [/On étudie son noyau/, (s) => { const k = +grab(s, /= \((\d)y, 0\)/)[1], M = [[0, k], [0, 0]], rg = rang(M), carre = produit(M, M); return [2 - rg === 1, rg === 1, rang(carre) === rg, false]; }], // Ker et Im en somme directe si et seulement si rg(u²) = rg(u)
     [/en extraire une suite convergente/, () => { const phi = [5, 5, 5]; return [true, true, phi.every((x, i) => !i || x > phi[i - 1]), true]; }],

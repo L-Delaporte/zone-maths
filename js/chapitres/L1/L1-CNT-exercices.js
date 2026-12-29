@@ -376,12 +376,17 @@ const juger = (o, banque) => {
 const v = G.shuffle(banque.filter((x) => x[1])), f = G.shuffle(banque.filter((x) => !x[1])), k = rnd(1, 3);
 return G._multiQuestion(Object.assign({ propositions: v.slice(0, k).concat(f.slice(0, 4 - k)).map(([t, w, p]) => ({ t, v: w, p })) }, o));
 };
-const fautive = (o) => exo({
+const amorcer = (o) => {
+const j = rnd(0, Math.max(0, Math.min(o.fausse - 1, o.lignes.length - 2)));
+return j ? Object.assign({}, o, { intro: `${o.intro}\n\n**Déjà vérifié, sans erreur.** ${o.lignes.slice(0, j).join(' ')}`, lignes: o.lignes.slice(j), fausse: o.fausse - j }) : o;
+};
+const autresLignes = (fausse) => [1, 2, 3, 4, 5, 6].filter((i) => i !== fausse).map((i) => ({ a: String(i), m: 'Reprends les lignes dans l\'ordre, depuis le début. Pour chacune, cherche la règle ou le théorème qui la justifie, puis vérifie toutes ses hypothèses.' }));
+const fautive = (o) => (o.amorce ? fautive(Object.assign(amorcer(o), { amorce: false })) : exo({
 title: o.titre, skill: o.competence || 'Repérer l\'étape fausse d\'un raisonnement',
 statement: `${o.intro}\n\n${o.lignes.map((l, i) => `**Ligne ${i + 1}** : ${l}`).join('\n\n')}\n\nCe raisonnement contient une erreur. **Quelle est la première ligne fausse ?**\n\n*Écrire seulement son numéro.*`,
-answer: String(o.fausse), acceptedAnswers: [`ligne ${o.fausse}`], placeholder: 'Numéro de la ligne', hint1: o.indice, hint2: o.indice2,
+answer: String(o.fausse), acceptedAnswers: [`ligne ${o.fausse}`], fautes: autresLignes(o.fausse), placeholder: 'Numéro de la ligne', hint1: o.indice, hint2: o.indice2,
 solution: `La première ligne fausse est la **ligne ${o.fausse}**. ${o.pourquoi}\n\n**Raisonnement corrigé.** ${o.correction}`
-});
+}));
 const BLEU = 'var(--fig-bleu, #2563eb)', ROUGE = 'var(--fig-rouge, #dc2626)', VERT = 'var(--fig-vert, #047857)', GRIS = 'var(--text-muted, #64748b)', NOIR = 'var(--text-main, #0f172a)';
 const repere = (o) => {
 const [x0, x1] = o.x, [y0, y1] = o.y, W = Math.round((x1 - x0) * o.ux + 50), H = Math.round((y1 - y0) * o.uy + 36);
@@ -625,21 +630,29 @@ hint1: 'Écris l\'énoncé complet du théorème, puis teste chaque hypothèse s
 };
 const erreurCNT = () => {
 const a = rnd(2, 6), b = rnd(1, 9, [a]);
-return fautive(Object.assign({ titre: 'Trouver l\'erreur : théorèmes d\'analyse', competence: 'Repérer un théorème mal appliqué' }, pick([
+return fautive(Object.assign({ titre: 'Trouver l\'erreur : théorèmes d\'analyse', competence: 'Repérer un théorème mal appliqué', amorce: true }, pick([
 () => ({
-intro: r`On veut calculer $\arcsin\left(\sin\dfrac{${b + 10}\pi}{${b + 10 + a}}\right)$. On note $x = \dfrac{${b + 10}\pi}{${b + 10 + a}}$.`, lignes: [r`$\dfrac{\pi}{2} < x < \pi$.`, r`$\sin x \in [-1 ; 1]$, donc $\arcsin(\sin x)$ existe.`, r`$\arcsin$ est la réciproque de $\sin$, donc $\arcsin(\sin x) = x$.`], fausse: 3,
+intro: r`On étudie les variations de $f(x) = \dfrac{1}{x}$ sur $E = [-${a} ; ${b}]$ privé de $0$.`, lignes: [r`$f(-${a}) = -${fr(1, a)}$ et $f(${b}) = ${fr(1, b)}$.`, r`$f$ est dérivable sur $E$ et $f'(x) = -\dfrac{1}{x^2}$.`, r`Donc $f'(x) < 0$ pour tout $x \in E$.`, r`La dérivée est strictement négative, donc $f$ est strictement décroissante sur $E$.`, r`Comme $-${a} < ${b}$, on en déduit $f(-${a}) > f(${b})$.`], fausse: 4,
+indice: r`Compare les deux valeurs calculées au début avec la conclusion.`, indice2: r`Le lien entre le signe de $f'$ et le sens de variation vient du théorème des accroissements finis. Sur quel type d'ensemble s'applique-t-il ?`, pourquoi: r`$E$ n'est pas un intervalle : il est coupé en $0$. Le signe de la dérivée ne donne les variations que sur un **intervalle**.`, correction: r`$f$ est strictement décroissante sur $[-${a} ; 0[$ et sur $]0 ; ${b}]$, mais pas sur leur réunion : $f(-${a}) < 0 < f(${b})$.`
+}),
+() => ({
+intro: r`Soit $f(x) = x^3 + ${b}x$ sur $\mathbb{R}$. On a $f(1) = ${1 + b}$, et on cherche $(f^{-1})'(${1 + b})$.`, lignes: [r`$f'(x) = 3x^2 + ${b} > 0$ et $f$ est continue, de limites $\pm\infty$ en $\pm\infty$ : c'est une bijection de $\mathbb{R}$ sur $\mathbb{R}$.`, r`$f'$ ne s'annule pas, donc $f^{-1}$ est dérivable et $(f^{-1})'(${1 + b}) = \dfrac{1}{f'(${1 + b})}$.`, r`Donc $(f^{-1})'(${1 + b}) = \dfrac{1}{${3 * (1 + b) ** 2 + b}}$.`], fausse: 2,
+indice: r`Dérive l'égalité $f^{-1}(f(x)) = x$.`, indice2: r`En quel point faut-il calculer $f'$ : en $${1 + b}$, ou en son antécédent ?`, pourquoi: r`La formule est $(f^{-1})'(y) = \dfrac{1}{f'\left(f^{-1}(y)\right)}$ : on calcule $f'$ en l'**antécédent** de $${1 + b}$, qui est $1$.`, correction: r`$f^{-1}(${1 + b}) = 1$ et $f'(1) = ${3 + b}$. Donc $(f^{-1})'(${1 + b}) = \dfrac{1}{${3 + b}}$.`
+}),
+() => ({
+intro: r`On veut calculer $\arcsin\left(\sin\dfrac{${b + 10}\pi}{${b + 10 + a}}\right)$. On note $x = \dfrac{${b + 10}\pi}{${b + 10 + a}}$.`, lignes: [r`$\dfrac{\pi}{2} < x < \pi$.`, r`$\sin x \in [-1 ; 1]$, donc $\arcsin(\sin x)$ existe.`, r`$\arcsin$ est la réciproque de $\sin$, donc $\arcsin(\sin x) = x$.`, r`Le résultat est donc $\dfrac{${b + 10}\pi}{${b + 10 + a}}$.`], fausse: 3,
 indice: r`Dans quel intervalle se trouvent toujours les valeurs de $\arcsin$ ?`, indice2: r`$\arcsin$ est la réciproque de $\sin$ **restreinte** à $\left[-\frac{\pi}{2} ; \frac{\pi}{2}\right]$.`, pourquoi: r`$\arcsin(\sin x) = x$ seulement si $x \in \left[-\frac{\pi}{2} ; \frac{\pi}{2}\right]$, ce qui n'est pas le cas ici.`, correction: r`$\sin x = \sin(\pi - x)$ et $\pi - x = \dfrac{${a}\pi}{${b + 10 + a}}$ est dans le bon intervalle. Le résultat est $\dfrac{${a}\pi}{${b + 10 + a}}$.`
 }),
 () => ({
-intro: r`On étudie les zéros de $f(x) = x^3 - ${a * a}x$ sur $[-${a + 1} ; ${a + 1}]$.`, lignes: [r`$f$ est continue sur $[-${a + 1} ; ${a + 1}]$.`, r`$f(-${a + 1}) = -${(a + 1) ** 3 - a * a * (a + 1)} < 0$ et $f(${a + 1}) = ${(a + 1) ** 3 - a * a * (a + 1)} > 0$.`, r`D'après le théorème des valeurs intermédiaires, $f$ s'annule donc exactement une fois.`], fausse: 3,
+intro: r`On étudie les zéros de $f(x) = x^3 - ${a * a}x$ sur $[-${a + 1} ; ${a + 1}]$.`, lignes: [r`$f$ est continue sur $[-${a + 1} ; ${a + 1}]$.`, r`$f(-${a + 1}) = -${(a + 1) ** 3 - a * a * (a + 1)} < 0$ et $f(${a + 1}) = ${(a + 1) ** 3 - a * a * (a + 1)} > 0$.`, r`D'après le théorème des valeurs intermédiaires, $f$ s'annule donc exactement une fois.`, r`La courbe de $f$ coupe donc l'axe des abscisses en un seul point.`], fausse: 3,
 indice: r`Factorise $f(x)$.`, indice2: 'Que dit exactement la conclusion du TVI ?', pourquoi: r`Le TVI donne **au moins** un zéro, pas l'unicité. Il faudrait que $f$ soit strictement monotone.`, correction: r`$f(x) = x(x - ${a})(x + ${a})$ s'annule trois fois : en $-${a}$, $0$ et $${a}$.`
 }),
 () => ({
-intro: r`On cherche les extremums de $f(x) = (x - ${a})^3 + ${b}$ sur $\mathbb{R}$.`, lignes: [r`$f$ est dérivable et $f'(x) = 3(x - ${a})^2$.`, r`$f'(x) = 0$ si et seulement si $x = ${a}$.`, r`Donc $f$ a un extremum local en $${a}$.`], fausse: 3,
+intro: r`On cherche les extremums de $f(x) = (x - ${a})^3 + ${b}$ sur $\mathbb{R}$.`, lignes: [r`$f$ est dérivable et $f'(x) = 3(x - ${a})^2$.`, r`$f'(x) = 0$ si et seulement si $x = ${a}$.`, r`Donc $f$ a un extremum local en $${a}$.`, r`La valeur de cet extremum est $f(${a}) = ${b}$.`], fausse: 3,
 indice: r`Quel est le signe de $f'$ de chaque côté de $${a}$ ?`, indice2: r`« $f'(c) = 0$ » est une condition nécessaire pour un extremum. Est-elle suffisante ?`, pourquoi: r`$f'$ s'annule en $${a}$ **sans changer de signe** : il n'y a pas d'extremum.`, correction: r`$f' \ge 0$ et ne s'annule qu'en un point : $f$ est strictement croissante sur $\mathbb{R}$ et n'a aucun extremum.`
 }),
 () => ({
-intro: r`On cherche la limite de $\dfrac{x^2 + ${a}}{x + ${b}}$ quand $x \to 0$.`, lignes: [r`Le quotient des dérivées est $\dfrac{2x}{1}$.`, r`$\dfrac{2x}{1} \to 0$ quand $x \to 0$.`, r`D'après la règle de L'Hôpital, la limite cherchée est $0$.`], fausse: 3,
+intro: r`On cherche la limite de $\dfrac{x^2 + ${a}}{x + ${b}}$ quand $x \to 0$.`, lignes: [r`Le quotient des dérivées est $\dfrac{2x}{1}$.`, r`$\dfrac{2x}{1} \to 0$ quand $x \to 0$.`, r`D'après la règle de L'Hôpital, la limite cherchée est $0$.`, r`Près de $0$, ce quotient est donc aussi petit qu'on veut.`], fausse: 3,
 indice: r`Calcule directement la valeur du quotient en $0$.`, indice2: r`La règle de L'Hôpital demande une forme $\dfrac{0}{0}$.`, pourquoi: r`En $0$, le numérateur vaut $${a}$ et le dénominateur $${b}$ : ce n'est pas une forme $\dfrac{0}{0}$, la règle ne s'applique pas.`, correction: r`Le quotient est continu en $0$ : sa limite est $${fr(a, b)}$.`
 }),
 () => ({
@@ -647,7 +660,7 @@ intro: r`On pose $h(x) = \arctan x + \arctan\dfrac{1}{x}$ pour $x \neq 0$.`, lig
 indice: r`Quel est le signe de $h(-${a})$ ?`, indice2: r`Une dérivée nulle donne une fonction constante sur un **intervalle**.`, pourquoi: r`$\mathbb{R}^*$ n'est pas un intervalle : $h$ est constante sur $]-\infty ; 0[$ et sur $]0 ; +\infty[$, mais pas avec la même valeur.`, correction: r`$h$ est impaire, donc $h(x) = -\dfrac{\pi}{2}$ pour $x < 0$ : $h(-${a}) = -\dfrac{\pi}{2}$.`
 }),
 () => ({
-intro: r`On étudie $f(x) = ${a}x^2$ sur $\mathbb{R}$.`, lignes: [r`$f$ est continue sur $\mathbb{R}$.`, r`D'après le théorème de Heine, $f$ est uniformément continue sur chaque segment $[-n ; n]$.`, r`Tout réel appartient à l'un de ces segments, donc $f$ est uniformément continue sur $\mathbb{R}$.`], fausse: 3,
+intro: r`On étudie $f(x) = ${a}x^2$ sur $\mathbb{R}$.`, lignes: [r`$f$ est continue sur $\mathbb{R}$.`, r`D'après le théorème de Heine, $f$ est uniformément continue sur chaque segment $[-n ; n]$.`, r`Tout réel appartient à l'un de ces segments, donc $f$ est uniformément continue sur $\mathbb{R}$.`, r`Il existe donc un même $\delta > 0$ qui convient pour $\varepsilon = 1$ en tout point de $\mathbb{R}$.`], fausse: 3,
 indice: r`Compare $f\left(n + \dfrac{1}{n}\right)$ et $f(n)$.`, indice2: r`Le nombre $\delta$ fourni par le théorème de Heine dépend du segment.`, pourquoi: r`Sur $[-n ; n]$, le $\delta$ associé à $\varepsilon$ devient de plus en plus petit quand $n$ augmente : aucun $\delta$ ne convient partout.`, correction: r`$f\left(n + \dfrac{1}{n}\right) - f(n) = ${2 * a} + \dfrac{${a}}{n^2} \ge ${2 * a}$, alors que $\dfrac{1}{n} \to 0$ : $f$ n'est pas uniformément continue sur $\mathbb{R}$.`
 })
 ])()));

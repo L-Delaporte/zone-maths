@@ -47,17 +47,17 @@
   window.MATHS_COURSES['TA3'] = {
     title: 'TA3 : Limites de fonctions, continuité et TVI',
     domain: 'Analyse et Fonctions',
-    intro: r`À 8 h, il fait $4$ °C. À 14 h, il fait $15$ °C. La température varie sans saut : il a donc fait $10$ °C à un certain moment. Le prix d'un colis, lui, passe de $5$ € à $8$ € dès qu'on dépasse $1$ kg : il ne vaut jamais $6$ €.
+    intro: r`À 8 h, il fait $4$ °C. À 14 h, il fait $15$ °C. La température varie sans saut : à un moment, il a donc fait $10$ °C. Le prix d'un colis, lui, saute de $5$ € à $8$ € au-delà de $1$ kg : jamais $6$ €.
 
-**La question du chapitre :** comment décrire une fonction au bord de son ensemble de définition, et comment être sûr qu'une équation a une solution quand on ne sait pas la résoudre ?`,
+**La question du chapitre :** que fait une fonction au bord de son ensemble de définition, et comment être sûr qu'une équation a une solution sans savoir la résoudre ?`,
     prerequis: [
       { id: 'TA2', pour: 'limites de suites, opérations, formes indéterminées' },
       { id: '1A3', pour: 'dérivée et tableau de variations' },
       { id: '1A4', pour: 'fonction exponentielle' }
     ],
     objectives: [
-      'Traduire une limite avec des intervalles ou par une asymptote.',
-      'Calculer une limite et lever une forme indéterminée.',
+      'Traduire une limite par des intervalles ou une asymptote.',
+      'Calculer une limite, lever une forme indéterminée.',
       'Reconnaître une fonction continue.',
       'Démontrer qu\'une équation $f(x) = k$ a une solution, et une seule.',
       'Encadrer une solution par dichotomie.',
@@ -71,12 +71,13 @@ $f(x)$ est aussi proche de la limite qu'on le veut, **pourvu que $x$ soit assez 
 :::
 
 :::definition Limite en $+\infty$
-« Pour $x$ assez grand » signifie : pour tous les $x$ d'un intervalle $]A ; +\infty[$.
 • $\lim\limits_{x \to +\infty} f(x) = \ell$ : tout intervalle ouvert contenant $\ell$ contient toutes les valeurs $f(x)$ pour $x$ assez grand.
-• $\lim\limits_{x \to +\infty} f(x) = +\infty$ : tout intervalle $]M ; +\infty[$ contient toutes les valeurs $f(x)$ pour $x$ assez grand.
+• $\lim\limits_{x \to +\infty} f(x) = +\infty$ : de même avec tout intervalle $]M ; +\infty[$.
+
+« Pour $x$ assez grand » signifie : pour tous les $x$ d'un intervalle $]A ; +\infty[$.
 :::
 
-Pour une limite $-\infty$, on prend les intervalles $]-\infty ; M[$. En $-\infty$, on prend les $x$ d'un intervalle $]-\infty ; A[$.
+Limite égale à $-\infty$ : on prend les intervalles $]-\infty ; M[$. Limite en $-\infty$ : on prend les $x$ d'un intervalle $]-\infty ; A[$.
 
 :::definition Asymptote horizontale
 Si $f(x) \to \ell$ en $+\infty$ (ou en $-\infty$), la droite d'équation $y = \ell$ est **asymptote horizontale** à la courbe en $+\infty$ (ou en $-\infty$).
@@ -84,14 +85,14 @@ Si $f(x) \to \ell$ en $+\infty$ (ou en $-\infty$), la droite d'équation $y = \e
 
 :::exemple
 Soit $f(x) = 1 + \dfrac{4}{x}$ sur $]0 ; +\infty[$. L'écart entre $f(x)$ et $1$ est $\dfrac{4}{x}$.
-Pour l'intervalle $]0{,}5 ; 1{,}5[$, il faut $\dfrac{4}{x} < 0{,}5$, soit $x > 8$.
+Pour que $f(x)$ soit dans $]0{,}5 ; 1{,}5[$, il faut $\dfrac{4}{x} < 0{,}5$, soit $x > 8$.
 :::
 
 ` + BANDE + r`
 
-Après $8$, la courbe reste dans la bande. Pour un écart $r > 0$ quelconque, c'est vrai dès que $x > \dfrac{4}{r}$. Donc $f(x) \to 1$, et la droite $y = 1$ est asymptote.
+Après $8$, la courbe reste dans la bande. Pour une bande plus étroite, il faut aller plus loin, mais c'est toujours possible. Donc $f(x) \to 1$, et la droite $y = 1$ est asymptote.
 
-Une limite, si elle existe, est **unique**. Mais elle peut ne pas exister : $\sin(x)$ oscille sans fin entre $-1$ et $1$.
+Une limite, si elle existe, est **unique**. Mais $\sin(x)$, qui oscille sans fin, n'en a pas.
 
 :::question Une courbe peut-elle couper son asymptote horizontale ?
 Oui. $\dfrac{\sin(x)}{x}$ tend vers $0$ en $+\infty$ et s'annule pourtant une infinité de fois.
@@ -99,12 +100,12 @@ Oui. $\dfrac{\sin(x)}{x}$ tend vers $0$ en $+\infty$ et s'annule pourtant une in
       },
       {
         title: '2. Limite en un réel et asymptote verticale',
-        content: r`Ici, $a$ est dans l'ensemble de définition de $f$, ou au bord.
-
-:::definition Limite en $a$
-« Pour $x$ assez proche de $a$ » signifie : pour tous les $x$ de l'ensemble de définition situés dans un intervalle $]a - r ; a + r[$, avec $r > 0$.
+        content: r`:::definition Limite en $a$
+Le réel $a$ est dans l'ensemble de définition de $f$, ou au bord.
 • $\lim\limits_{x \to a} f(x) = +\infty$ : tout intervalle $]M ; +\infty[$ contient toutes les valeurs $f(x)$ pour $x$ assez proche de $a$.
 • De même pour $-\infty$ et pour un réel $\ell$.
+
+« Pour $x$ assez proche de $a$ » signifie : pour tous les $x$ de l'ensemble de définition situés dans un intervalle $]a - r ; a + r[$, avec $r > 0$.
 :::
 
 **À droite de $a$** ($x \to a^+$), on ne regarde que les $x > a$. **À gauche** ($x \to a^-$), que les $x < a$.
@@ -114,7 +115,7 @@ Si $f(x)$ tend vers $+\infty$ ou $-\infty$ en $a$, à gauche ou à droite, la dr
 :::
 
 :::exemple
-$f(x) = \dfrac{2x}{x - 1}$, pour $x \neq 1$. En $1$, le numérateur tend vers $2$ et le dénominateur vers $0$.
+$f(x) = \dfrac{2x}{x - 1}$. En $1$, le numérateur tend vers $2$, le dénominateur vers $0$.
 • Si $x > 1$, le dénominateur est positif : $f(x) \to +\infty$ en $1^+$.
 • Si $x < 1$, il est négatif : $f(x) \to -\infty$ en $1^-$.
 :::
@@ -123,12 +124,12 @@ $f(x) = \dfrac{2x}{x - 1}$, pour $x \neq 1$. En $1$, le numérateur tend vers $2
 
 Deux asymptotes : $x = 1$, verticale, et $y = 2$, horizontale.
 
-:::exemple Avec la définition
-$\dfrac{1}{(x - 1)^2} > 100$ dès que $0{,}9 < x < 1{,}1$, avec $x \neq 1$. De même pour tout $M > 0$ : la limite en $1$ est $+\infty$.
+:::question Pour quels $x$ a-t-on $\dfrac{1}{(x - 1)^2} > 100$ ?
+Pour $0{,}9 < x < 1{,}1$, avec $x \neq 1$. On fait de même pour tout $M > 0$ : la limite en $1$ est $+\infty$.
 :::`
       },
       {
-        title: '3. Calculer une limite',
+        title: '3. Limites usuelles et opérations',
         content: r`:::propriete Limites à connaître
 Pour tout entier $n \ge 1$ :
 
@@ -142,7 +143,7 @@ Pour tout entier $n \ge 1$ :
 De plus, $\dfrac{1}{x}$ tend vers $+\infty$ en $0^+$ et vers $-\infty$ en $0^-$.
 :::
 
-Les **opérations** (admises) suivent les règles des suites (TA2). Formes indéterminées : $\infty - \infty$, $0 \times \infty$, $\dfrac{\infty}{\infty}$ et $\dfrac{0}{0}$.
+Les **opérations** (admises) suivent les règles des suites (TA2).
 
 :::propriete Composition
 Si $u(x) \to b$ quand $x \to a$, et si $g(X) \to c$ quand $X \to b$, alors $g(u(x)) \to c$ quand $x \to a$.
@@ -150,25 +151,40 @@ Si $u(x) \to b$ quand $x \to a$, et si $g(X) \to c$ quand $X \to b$, alors $g(u(
 
 :::exemple
 En $+\infty$, $\dfrac{1 - 6x}{2x + 5} \to -3$, donc $e^{\frac{1 - 6x}{2x + 5}} \to e^{-3}$.
-:::
+:::`
+      },
+      {
+        title: '4. Lever une forme indéterminée',
+        content: r`Quatre formes ne permettent pas de conclure : $\infty - \infty$, $0 \times \infty$, $\dfrac{\infty}{\infty}$ et $\dfrac{0}{0}$. On transforme alors l'écriture.
 
-:::methode Lever une forme indéterminée
-• **Polynômes, quotients de polynômes à l'infini** : factoriser par la plus grande puissance de $x$. Seuls comptent les termes de plus haut degré.
-$$\frac{6x^2 - x}{3x^2 + 1} = \frac{6 - \frac{1}{x}}{3 + \frac{1}{x^2}} \to 2$$
+:::methode
+• **Polynômes et quotients, à l'infini** : factoriser par la plus grande puissance de $x$. Seuls comptent les termes de plus haut degré.
 • **Quotient avec $e^x$, en $+\infty$** : factoriser par $e^x$.
-$$\frac{2e^x - 7}{4e^x + 1} = \frac{2 - 7e^{-x}}{4 + e^{-x}} \to \frac{1}{2}$$
-• **$\dfrac{0}{0}$ en un réel $a$** : factoriser par $x - a$. Pour $x \neq 3$ :
-$$\frac{x^2 - x - 6}{x - 3} = \frac{(x - 3)(x + 2)}{x - 3} = x + 2$$
-La limite en $3$ est donc $5$.
+• **$\dfrac{0}{0}$ en un réel $a$** : factoriser par $x - a$, puis simplifier.
 • **Différence avec une racine** : multiplier et diviser par la quantité conjuguée (TA2).
 :::
 
-:::remarque Pour aller plus loin : asymptote oblique
+:::exemple En $+\infty$
+$$\frac{6x^2 - x}{3x^2 + 1} = \frac{6 - \frac{1}{x}}{3 + \frac{1}{x^2}} \to 2$$
+:::
+
+:::question Quelle est la limite de $\dfrac{2e^x - 7}{4e^x + 1}$ en $+\infty$ ?
+On factorise par $e^x$ :
+$$\frac{2 - 7e^{-x}}{4 + e^{-x}} \to \frac{1}{2}$$
+:::
+
+:::exemple Limite de $\dfrac{x^2 - x - 6}{x - 3}$ en $3$
+C'est $\dfrac{0}{0}$. Pour $x \neq 3$ :
+$$\frac{(x - 3)(x + 2)}{x - 3} = x + 2$$
+La limite en $3$ est donc $5$.
+:::
+
+:::question Pour aller plus loin : qu'est-ce qu'une asymptote oblique ?
 Si $f(x) - (mx + p) \to 0$ en $+\infty$, avec $m \neq 0$, la droite $y = mx + p$ est asymptote **oblique**.
 :::`
       },
       {
-        title: '4. Comparer, encadrer, croissances comparées',
+        title: '5. Comparer et encadrer',
         content: r`:::theoreme Comparaison et gendarmes
 En $+\infty$, en $-\infty$ ou en un réel :
 • si $f(x) \ge g(x)$ et $g(x) \to +\infty$, alors $f(x) \to +\infty$ ;
@@ -184,15 +200,21 @@ Pour $x > 0$, $5 - \dfrac{1}{x} \le 5 + \dfrac{\sin(x)}{x} \le 5 + \dfrac{1}{x}$
 1. Soit $g(x) = e^x - x$. Sa dérivée $e^x - 1$ est négative sur $]-\infty ; 0]$, positive sur $[0 ; +\infty[$. Le minimum de $g$ est $g(0) = 1$, donc $e^x > x$ pour tout réel $x$.
 2. Par comparaison, $e^x \to +\infty$ en $+\infty$.
 3. En $-\infty$, $e^x = \dfrac{1}{e^{-x}}$. Comme $-x \to +\infty$, on a $e^{-x} \to +\infty$, donc $e^x \to 0$.
+:::`
+      },
+      {
+        title: '6. Croissances comparées',
+        content: r`:::idee
+En $+\infty$, $e^x$ et $x^n$ tendent tous les deux vers $+\infty$. L'exponentielle l'emporte.
 :::
 
-:::propriete Croissances comparées
+:::propriete
 Pour tout entier $n \ge 1$ :
 $$\lim_{x \to +\infty} \frac{e^x}{x^n} = +\infty \qquad \lim_{x \to -\infty} x^n e^x = 0$$
-L'exponentielle l'emporte sur les puissances de $x$. Donc, par inverse, $\dfrac{x^n}{e^x} = x^n e^{-x} \to 0$ en $+\infty$.
+Par inverse, $\dfrac{x^n}{e^x} = x^n e^{-x} \to 0$ en $+\infty$.
 :::
 
-:::demonstration Croissance comparée de $e^x$ et $x^n$
+:::demonstration
 1. On sait que $e^t > t$ pour tout réel $t$. Soit $x > 0$ : on prend $t = \dfrac{x}{n + 1}$.
 2. Les deux membres sont positifs. On les élève à la puissance $n + 1$ :
 $$e^x > \left(\frac{x}{n + 1}\right)^{n+1} = \frac{x^{n+1}}{(n + 1)^{n+1}}$$
@@ -202,7 +224,7 @@ $$e^x > \left(\frac{x}{n + 1}\right)^{n+1} = \frac{x^{n+1}}{(n + 1)^{n+1}}$$
 :::`
       },
       {
-        title: '5. Fonction continue',
+        title: '7. Fonction continue',
         content: r`:::idee
 La courbe d'une fonction continue se trace sans lever le crayon.
 :::
@@ -215,33 +237,36 @@ $f$ est **continue en $a$** si $\lim\limits_{x \to a} f(x) = f(a)$. Elle est con
 ` + SAUT + r`
 
 :::contre-exemple
-Cette fonction n'est pas continue en $2$ : à gauche, elle tend vers $2$ (rond vide), mais $f(2) = 4$ (rond plein).
+Pas de continuité en $2$ : à gauche, $f(x) \to 2$ (rond vide), mais $f(2) = 4$ (rond plein).
 :::
 
 :::propriete Fonctions usuelles
-Polynômes, racine carrée, exponentielle, valeur absolue, sinus et cosinus sont continus sur tout intervalle où ils sont définis. Leurs sommes, produits, quotients et composées aussi.
+Polynômes, racine carrée, exponentielle, valeur absolue, sinus, cosinus, et leurs sommes, produits, quotients et composées, sont continus sur tout intervalle où ils sont définis.
 :::
 
-:::exemple Raccorder deux morceaux
-$f(x) = e^x + k$ si $x \le 0$, et $f(x) = 4 - x$ si $x > 0$. En $0$, $f(0) = 1 + k$ et la limite à droite est $4$. La fonction $f$ est continue si $1 + k = 4$, soit $k = 3$.
+:::exemple Raccorder deux morceaux de courbe
+Soit $f(x) = e^x + k$ si $x \le 0$, et $f(x) = 4 - x$ si $x > 0$. Pour quel $k$ est-elle continue en $0$ ?
+$f(0) = 1 + k$, et la limite à droite est $4$. Donc $1 + k = 4$, soit $k = 3$.
 :::
 
 :::theoreme Dérivable, donc continue
 Toute fonction dérivable sur $I$ est continue sur $I$. La réciproque est fausse : $|x|$ est continue en $0$, mais pas dérivable en $0$.
 :::
 
-Un nombre dérivé est une limite : $\dfrac{f(x) - f(0)}{x} \to f'(0)$ quand $x \to 0$. Avec $f(x) = e^{4x}$, on obtient $\dfrac{e^{4x} - 1}{x} \to 4$.
+:::question Quelle est la limite de $\dfrac{e^{4x} - 1}{x}$ en $0$ ?
+C'est un nombre dérivé : $\dfrac{f(x) - f(0)}{x} \to f'(0)$, avec $f(x) = e^{4x}$. Comme $f'(x) = 4e^{4x}$, la limite est $4$.
+:::
 
 :::propriete Image d'une suite convergente
 Si $u_n \to \ell$ et si $f$ est continue en $\ell$, alors $f(u_n) \to f(\ell)$. Si de plus $u_{n+1} = f(u_n)$, alors $f(\ell) = \ell$ (TA2).
 :::
 
-:::remarque Pour aller plus loin : prolongement par continuité
+:::question Pour aller plus loin : comment prolonger une fonction par continuité ?
 Si $f$ n'est pas définie en $a$ mais y a une limite finie $\ell$, poser $f(a) = \ell$ donne une fonction continue en $a$.
 :::`
       },
       {
-        title: '6. Le théorème des valeurs intermédiaires (TVI)',
+        title: '8. Le théorème des valeurs intermédiaires (TVI)',
         content: r`:::theoreme Valeurs intermédiaires (admis)
 Soit $f$ une fonction **continue** sur $[a ; b]$. Pour tout réel $k$ compris entre $f(a)$ et $f(b)$, l'équation $f(x) = k$ a **au moins une** solution dans $[a ; b]$.
 :::
@@ -249,17 +274,19 @@ Soit $f$ une fonction **continue** sur $[a ; b]$. Pour tout réel $k$ compris en
 ` + TVI + r`
 
 :::exemple
-Ici $f(0) = 0$, $f(6) = 6$ et $3$ est entre les deux : l'équation $f(x) = 3$ a au moins une solution. La courbe en montre trois : $1$, $3$ et $5$. Le théorème ne dit pas **combien**.
+Ici $f(0) = 0$, $f(6) = 6$ et $3$ est entre les deux : l'équation $f(x) = 3$ a au moins une solution. La courbe en montre trois. Le théorème ne dit pas **combien**.
 :::
 
-Sans continuité, rien n'est garanti : sur la figure de la partie 5, $f(0) = 1$ et $f(4) = 5$, mais $f(x) = 3$ n'a aucune solution.
+:::question Et si $f$ n'est pas continue ?
+Rien n'est garanti. Sur la figure de la partie 7, $f(0) = 1$ et $f(4) = 5$, mais $f(x) = 3$ n'a aucune solution.
+:::
 
 :::question $f$ est continue, $f(0) = 2$ et $f(5) = 7$. L'équation $f(x) = 9$ a-t-elle une solution dans $[0 ; 5]$ ?
 On ne peut pas le savoir : $9$ n'est pas compris entre $2$ et $7$. La courbe peut dépasser $9$ puis redescendre, ou non.
 :::`
       },
       {
-        title: '7. Une seule solution : la stricte monotonie',
+        title: '9. Une seule solution : la stricte monotonie',
         content: r`:::corollaire Fonction strictement monotone
 Si $f$ est **continue** et **strictement monotone** sur $[a ; b]$, alors pour tout $k$ compris entre $f(a)$ et $f(b)$, l'équation $f(x) = k$ a **une unique** solution dans $[a ; b]$.
 :::
@@ -271,21 +298,21 @@ Le résultat reste vrai en remplaçant $f(a)$ ou $f(b)$ par la **limite** de $f$
 :::
 
 :::exemple
-$f(x) = e^x + 2x$ est continue et strictement croissante sur $\mathbb{R}$, car $f'(x) = e^x + 2 > 0$. Ses limites sont $-\infty$ et $+\infty$. Donc $f(x) = 10$ a une unique solution réelle.
+$f(x) = e^x + 2x$ est continue et strictement croissante sur $\mathbb{R}$, car $f'(x) = e^x + 2 > 0$. Ses limites sont $-\infty$ et $+\infty$ : $f(x) = 10$ a une unique solution.
 :::
 
 Si $f$ change de sens, on raisonne flèche par flèche sur son tableau de variations.`
       },
       {
-        title: '8. Encadrer une solution par dichotomie',
+        title: '10. Encadrer une solution par dichotomie',
         content: r`On sait qu'une solution $\alpha$ existe dans $[a ; b]$. On coupe l'intervalle en deux, on garde la moitié qui contient $\alpha$, et on recommence.
 
 :::propriete Nombre d'étapes
-À chaque étape, la longueur est divisée par $2$. Après $n$ étapes, elle vaut $\dfrac{b - a}{2^n}$.
+Après $n$ étapes, la longueur vaut $\dfrac{b - a}{2^n}$.
 :::
 
-:::exemple
-Pour une longueur de départ $1$ : $\dfrac{1}{2^6} \approx 0{,}016$ et $\dfrac{1}{2^7} \approx 0{,}008$. Il faut $7$ étapes pour passer sous $0{,}01$.
+:::question La longueur de départ est $1$. Combien d'étapes pour passer sous $0{,}01$ ?
+Sept : $\dfrac{1}{2^6} \approx 0{,}016$ et $\dfrac{1}{2^7} \approx 0{,}008$.
 :::`
       }
     ],
@@ -295,10 +322,10 @@ Pour une longueur de départ $1$ : $\dfrac{1}{2^6} \approx 0{,}016$ et $\dfrac{1
         example: r`Soit $f(x) = \dfrac{4x - 3}{x + 1}$, pour $x \neq -1$. Étudier ses limites en $-1$ et à l'infini.`,
         steps: [
           r`**Chercher la limite du numérateur en $-1$.** Il tend vers $-4 - 3 = -7$, négatif.`,
-          r`**Étudier le signe du dénominateur.** $x + 1$ tend vers $0$. Il est positif si $x > -1$, négatif si $x < -1$.`,
+          r`**Étudier le signe du dénominateur.** $x + 1$ tend vers $0$, positif si $x > -1$, négatif si $x < -1$.`,
           r`**Conclure de chaque côté.** Par quotient, $\lim\limits_{x \to -1^+} f(x) = -\infty$ et $\lim\limits_{x \to -1^-} f(x) = +\infty$.`,
           r`**Étudier l'infini.** Pour $x \neq 0$, $f(x) = \dfrac{4 - \frac{3}{x}}{1 + \frac{1}{x}} \to 4$ en $+\infty$ et en $-\infty$.`,
-          r`**Donner les asymptotes.** La droite $x = -1$ est asymptote verticale, la droite $y = 4$ est asymptote horizontale.`
+          r`**Donner les asymptotes.** $x = -1$ (verticale) et $y = 4$ (horizontale).`
         ]
       },
       {
@@ -331,7 +358,7 @@ Pour une longueur de départ $1$ : $\dfrac{1}{2^6} \approx 0{,}016$ et $\dfrac{1
 |---|---|---|---|---|---|
 | $f'(x)$ | $\Vert$ | $-$ | $0$ | $+$ | |
 | $f(x)$ | $\Vert +\infty$ | ↘ | $4$ | ↗ | $+\infty$ |`,
-          r`**Raisonner flèche par flèche.** Sur $]0 ; 2]$, $f$ est continue, strictement décroissante, de $+\infty$ à $4$. Comme $5 > 4$, il y a une unique solution. De même sur $[2 ; +\infty[$.`,
+          r`**Raisonner flèche par flèche.** Sur $]0 ; 2]$, $f$ est continue, strictement décroissante, de $+\infty$ à $4$. Comme $5 > 4$, il y a une seule solution. De même sur $[2 ; +\infty[$.`,
           r`**Additionner et conclure.** L'équation a exactement deux solutions. On vérifie : ce sont $1$ et $4$.`
         ]
       },
@@ -354,9 +381,7 @@ Pour une longueur de départ $1$ : $\dfrac{1}{2^6} \approx 0{,}016$ et $\dfrac{1
     ],
     traps: [
       r`Une limite n'est pas toujours atteinte : $1 + \dfrac{4}{x}$ tend vers $1$ sans jamais valoir $1$.`,
-      r`« $f(a)$ et $f(b)$ sont de signes contraires, donc $f$ s'annule » : il manque la **continuité**.`,
-      r`« $\infty - \infty = 0$ », « $\dfrac{\infty}{\infty} = 1$ » : ces formes sont **indéterminées**.`,
-      r`Si le dénominateur tend vers $0$, on étudie **séparément** la gauche et la droite.`,
+      r`« $f(a) < 0 < f(b)$, donc $f$ s'annule » : il manque la **continuité**.`,
       r`Une fonction qui tend vers $+\infty$ n'est pas toujours croissante. $x + 3\sin(x) \ge x - 3$ tend vers $+\infty$, mais oscille.`
     ],
     recap: [

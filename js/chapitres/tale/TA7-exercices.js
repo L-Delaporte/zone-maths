@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/atelier.js, js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFiguresTale.js, js/erreursLycee.js, js/schemas.js, js/methodes.js, js/complementairesGenerators.js, js/complementsLycee.js, js/familles/TA1.js, js/familles/TA2.js, js/familles/TA3.js, js/familles/TA4.js, js/familles/TA5.js, js/familles/TA6.js, js/familles/TA7.js, js/familles/TA8.js, js/familles/TA9.js, js/familles/TG1.js, js/familles/TG2.js, js/familles/TS1.js, js/familles/TS2.js, js/familles/TS3.js, js/familles/TS4.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/atelier.js, js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFiguresTale.js, js/erreursLycee.js, js/schemas.js, js/methodes.js, js/complementairesGenerators.js, js/complementsLycee.js, js/familles/TA1.js, js/familles/TA2.js, js/familles/TA3.js, js/familles/TA4.js, js/familles/TA5.js, js/familles/TA6.js, js/familles/TA7.js, js/familles/TA8.js, js/familles/TA9.js, js/familles/TG1.js, js/familles/TG2.js, js/familles/TS1.js, js/familles/TS2.js, js/familles/TS3.js, js/familles/TS4.js, js/familles/TX1.js, js/familles/TX2.js, js/familles/TX3.js, js/familles/TX4.js, js/familles/TX5.js, js/familles/TC1.js, js/familles/TC2.js : ne pas modifier.
 window.MathsLyceeGenerators = Object.assign(window.MathsLyceeGenerators || {}, {
 gen_TA7(tier) {
 const xq = this._lyX('TA7', tier, [2, 3, 2, 2][tier - 1]); if (xq) return xq;
@@ -48,18 +48,19 @@ return this.makeMcq(T, 1, 'Calcul d\'une intégrale par primitive',
 if (tier === 2) {
 const f = this.randInt(1, 3);
 if (f === 1) {
-const k = this.randNonZero(-4, 4);
-const ek = k === 1 ? 'e' : `e^{${k}}`;
-const ans = k === 1 ? 'e - 1' : k === -1 ? '1 - e^{-1}' : k > 0 ? `\\frac{${ek} - 1}{${k}}` : `\\frac{1 - ${ek}}{${-k}}`;
+const k = this.randNonZero(-6, 6), c = this.randChoice([1, 1, 2, 3, 4, 5, 6]);
+const ek = k === 1 ? 'e' : `e^{${k}}`, ex = this.coefStr(c, `e^{${this.coefStr(k, 'x')}}`), K = Math.abs(k), g = this.gcd(c, K), D = K / g, dif = k > 0 ? `${ek} - 1` : `1 - ${ek}`;
+const fois = (n, d, t, somme = true) => (d > 1 ? `\\frac{${n === 1 ? t : somme ? `${n}(${t})` : `${n}${t}`}}{${d}}` : n === 1 ? t : somme ? `${n}(${t})` : `${n}${t}`);
+const ans = fois(c / g, D, dif);
 return this._Tx(this.makeMcq(T, 2, 'Intégrale d\'une exponentielle',
 'Utiliser une primitive de $e^{kx}$',
-`Calculer $I = \\int_{0}^{1} e^{${this.coefStr(k, 'x')}} \\, dx$.`,
+`Calculer $I = \\int_{0}^{1} ${ex} \\, dx$.`,
 `$I = ${ans}$`,
-[`$I = ${ek} - 1$`.replace('$I = e - 1$', '$I = e + 1$'), `$I = ${Math.abs(k) === 1 ? ek : `\\frac{${ek}}{${Math.abs(k)}}`}$`, `$I = ${k === 1 ? '1 - e' : k > 0 ? `${k}(${ek} - 1)` : k === -1 ? '2(1 - e^{-1})' : `${-k}(1 - ${ek})`}$`, `$I = ${ek} + 1$`, `$I = 1 - ${ek}$`.replace('$I = 1 - e$', '$I = 2 - e$')],
+[...(D > 1 || g > 1 ? [`$I = ${fois(c, 1, dif)}$`] : []), `$I = ${fois(c / g, D, ek, false)}$`, ...(K > 1 ? [`$I = ${fois(c * K, 1, dif)}$`] : []), `$I = ${fois(c / g, D, `${ek} + 1`)}$`, `$I = ${fois(c / g, D, k > 0 ? `1 - ${ek}` : `${ek} - 1`)}$`],
 `Une primitive de $e^{kx}$ est $\\frac{1}{k}e^{kx}$.`,
-`$I = \\left[${this.poly([[this.frac(1, k), `e^{${this.coefStr(k, 'x')}}`]])}\\right]_{0}^{1}$.`,
-`$I = ${k === 1 ? '' : (k === -1 ? '-' : this.frac(1, k)) + '('}${ek} - e^{0}${k === 1 ? '' : ')'} = ${ans}$.`
-), [this._Tq(1, k), this._Tq(-1, k)], `On écrit $I = \\alpha ${ek} + \\beta$ avec $\\alpha$, $\\beta$ rationnels : saisir (α ; β).`);
+`$I = \\left[${this.poly([[this.frac(c, k), `e^{${this.coefStr(k, 'x')}}`]])}\\right]_{0}^{1}$.`,
+`$I = ${c === k ? '' : (c === -k ? '-' : this.frac(c, k)) + '('}${ek} - e^{0}${c === k ? '' : ')'} = ${ans}$.`
+), [this._Tq(c, k), this._Tq(-c, k)], `On écrit $I = \\alpha ${ek} + \\beta$ avec $\\alpha$, $\\beta$ rationnels : saisir (α ; β).`);
 }
 if (f === 2) {
 const a = this.randInt(2, 9); const c = this.randInt(1, 5);
@@ -103,16 +104,17 @@ return this.makeMcq(T, 3, 'Aire entre deux courbes',
 `$\\mathcal{A} = \\int_{${r1}}^{${r2}} (${this.poly([[-1, 'x^2'], [r1 + r2, 'x'], [-r1 * r2, '']])})\\,dx = ${A}$.`
 );
 }
-const s = this.randInt(1, 4); const c = this.randInt(1, 3);
-const A = this.frac(4 * c * s ** 3, 3);
+const a = this.randChoice([-4, -3, -2, -2, -1, -1, 1]), b = this.randInt(Math.max(1, a + 1), Math.min(4, a + 5)), haut = Math.random() < 0.35, c = (haut ? 1 : -1) * this.randInt(1, 3);
+const d = haut ? this.randInt(1, 6) : -c * Math.max(a * a, b * b) + this.randChoice([0, 0, 1, 2, 3]);
+const F3 = (x) => c * x ** 3 + 3 * d * x, f = this.poly([[c, 'x^2'], [d, '']]), P = this.poly([[this.frac(c, 3), 'x^3'], [d, 'x']]), n = F3(b) - F3(a), A = this.frac(n, 3), V = (x) => `$\\mathcal{A} = ${this.frac(x, 3)}$`;
 return this.makeMcq(T, 3, 'Aire sous une parabole',
 'Calculer une aire avec une intégrale',
-`Calculer l'aire $\\mathcal{A}$ (en unités d'aire) du domaine compris entre l'axe des abscisses et la courbe de $f(x) = ${this.poly([[-c, 'x^2'], [c * s * s, '']])}$ pour $x \\in [${-s} ; ${s}]$.`,
+`Calculer l'aire $\\mathcal{A}$ (en unités d'aire) du domaine compris entre l'axe des abscisses et la courbe de $f(x) = ${f}$ pour $x \\in [${a} ; ${b}]$.`,
 `$\\mathcal{A} = ${A}$`,
-[`$\\mathcal{A} = ${this.frac(2 * c * s ** 3, 3)}$`, `$\\mathcal{A} = ${2 * c * s ** 3}$`, `$\\mathcal{A} = ${this.frac(8 * c * s ** 3, 3)}$`, `$\\mathcal{A} = ${this.frac(4 * c * s ** 3, 3) === '0' ? 1 : c * s ** 3}$`],
+[V(F3(b)), V(3 * (c * (b ** 3 - a ** 3) + d * (b - a))), V(F3(b) + F3(a)), V(3 * d * (b - a)), V(2 * n)].filter((t) => !/= (-|0\$)/.test(t)),
 '$f \\ge 0$ sur l\'intervalle : l\'aire est l\'intégrale de $f$.',
-`Une primitive de $f$ est $${this.poly([[this.frac(-c, 3), 'x^3'], [c * s * s, 'x']])}$.`,
-`$\\mathcal{A} = \\int_{${-s}}^{${s}} (${this.poly([[-c, 'x^2'], [c * s * s, '']])})\\,dx = \\left[${this.poly([[this.frac(-c, 3), 'x^3'], [c * s * s, 'x']])}\\right]_{${-s}}^{${s}} = ${A}$.`
+`Une primitive de $f$ est $F : x \\mapsto ${P}$.`,
+`$\\mathcal{A} = \\int_{${a}}^{${b}} (${f})\\,dx = \\left[${P}\\right]_{${a}}^{${b}} = F(${b}) - F(${a}) = ${this.frac(F3(b), 3)} - ${F3(a) < 0 ? `\\left(${this.frac(F3(a), 3)}\\right)` : this.frac(F3(a), 3)} = ${A}$.`
 );
 }
 const f = this.randInt(0, 3);
@@ -721,10 +723,12 @@ return de('Une primitive de $\\frac{1}{x}$ est $\\ln(x)$, et $\\ln(1) = 0$.', [[
 [String(-c), 'La borne du haut vient en premier dans $F(b) - F(a)$.'], [String(c * a), 'Le nombre qui est dans le logarithme y reste : on demande seulement le facteur placé devant.']]);
 }
 case 'Intégrale d\'une exponentielle': {
-const k = un(m(/e\^\{(-?\d*)x\}/)[0]);
-return de(`Dérive ta primitive : retrouves-tu $${E(k)}$ ? N'oublie pas la borne $0$, où $e^0 = 1$.`, [
-[`(${k};${-k})`, 'Tu as multiplié par le coefficient de $x$ : c\'est ce que fait la dérivée. Pour une primitive, on divise.'], [['(1;-1)', ...(k < -1 ? ['(-1;1)'] : [])], `Dérive $${E(k)}$ : un facteur apparaît. Il faut le compenser dans la primitive.`],
-[[`(${x(1, k)};0)`, `(${x(1, Math.abs(k))};0)`, '(1;0)'], 'À la borne $0$, la primitive n\'est pas nulle, car $e^0 = 1$.'], [[`(${x(1, k)};${x(1, k)})`, '(1;1)'], 'On soustrait la valeur à la borne du bas : $F(1) - F(0)$.'], [[`(${x(-1, k)};${x(1, k)})`, ...(k > 0 ? ['(-1;1)'] : [])], 'Contrôle le signe : ta réponse est-elle positive, comme la fonction ?']]);
+const k = un(m(/e\^\{(-?\d*)x\}/)[0]), c = un(m(/\\int_\{0\}\^\{1\} (\d*)e\^/)[0]), P = Math.abs(k), f = `${c > 1 ? c : ''}${E(k)}`, bon = `(${x(c, k)};${x(-c, k)})`, vus = [bon];
+return de(`Dérive ta primitive : retrouves-tu $${f}$ ? N'oublie pas la borne $0$, où $e^0 = 1$.`, [
+[[`(${c * k};${-c * k})`], 'Tu as multiplié par le coefficient de $x$ : c\'est ce que fait la dérivée. Pour une primitive, on divise.'], [[`(${c};${-c})`, ...(k < -1 ? [`(${-c};${c})`] : [])], `Dérive $${E(k)}$ : un facteur apparaît. Il faut le compenser dans la primitive.`],
+...(c > 1 ? [[[`(${x(1, k)};${x(-1, k)})`], `As-tu oublié le nombre $${c}$ placé devant l'exponentielle ?`]] : []),
+[[`(${x(c, k)};0)`, `(${x(c, P)};0)`, `(${c};0)`], 'À la borne $0$, la primitive n\'est pas nulle, car $e^0 = 1$.'], [[`(${x(c, k)};${x(c, k)})`, `(${x(c, P)};${x(c, P)})`, `(${c};${c})`], 'On soustrait la valeur à la borne du bas : $F(1) - F(0)$.'], [[`(${x(-c, k)};${x(c, k)})`], 'Contrôle le signe : ta réponse est-elle positive, comme la fonction ?']]
+.map(([l, t]) => [l.filter((a) => !vus.includes(a) && vus.push(a)), t]).filter(([l]) => l.length));
 }
 case 'Trouver l\'erreur : calculer une intégrale':
 return [[['1', '2', '3', '4'].filter((v) => v !== String(q.answer)), 'Refais le calcul de cette ligne en partant de la ligne précédente et de l\'énoncé. On demande la **première** ligne fausse.']];
@@ -744,8 +748,11 @@ return de('On intègre $g(x) - f(x)$ entre les deux points d\'intersection. Cont
 [x(-(d ** 3), 6), 'Une aire est positive. Quelle courbe est au-dessus de l\'autre ?'], [x(Math.round(2 * g) * 3 + 2 * (b ** 3 - a ** 3), 6), 'Tu as ajouté les deux intégrales. L\'écart entre les courbes est une différence.']]);
 }
 case 'Aire sous une parabole': {
-const [c, S] = m(/f\(x\) = -(\d*)x\^2 \+ \d+\$ pour \$x \\in \[-\d+ ; (\d+)\]/).map(un);
-return de('Calcule $F(b) - F(a)$ avec des parenthèses : la borne $a$ est négative.', [[x(2 * c * S ** 3, 3), 'C\'est l\'aire de la moitié droite seulement. N\'oublie pas la borne négative.'], ['0', 'Avec des parenthèses, $F(b) - F(a)$ n\'est pas nul : ici, $F(-x) = -F(x)$.'], [x(8 * c * S ** 3, 3), 'Tu as pris l\'aire du rectangle, ou compté deux fois la même partie. Reprends $F(b) - F(a)$.'], [String(2 * c * S ** 3), 'Contrôle ta primitive de $x^2$ : la dérivée de $x^3$ est $3x^2$.']]);
+const [c, d, a, b] = m(/f\(x\) = (-?\d*)x\^2 \+ (\d+)\$ pour \$x \\in \[(-?\d+) ; (\d+)\]/).map(un), F = (t) => c * t ** 3 + 3 * d * t, vus = [x(F(b) - F(a), 3)];
+return de('Calcule $F(b) - F(a)$ avec des parenthèses autour de $F(a)$, puis contrôle ta primitive en la dérivant.', [
+[x(F(b), 3), 'C\'est la valeur de $F$ à la borne du haut. Que fait-on de la valeur à la borne du bas ?'], [x(F(b) + F(a), 3), 'On calcule une différence, $F(b) - F(a)$. Reprends les signes avec des parenthèses autour de $F(a)$.'],
+[String(c * (b ** 3 - a ** 3) + d * (b - a)), 'Contrôle ta primitive de $x^2$ : la dérivée de $x^3$ est $3x^2$.'], [String(d * (b - a)), 'As-tu tenu compte du terme en $x^2$ dans ta primitive ?'], [x(F(a) - F(b), 3), 'Une aire est positive. Quelle borne vient en premier dans le calcul ?'],
+[x(2 * (F(b) - F(a)), 3), 'As-tu compté deux fois la même partie ? L\'aire est $F(b) - F(a)$, une seule fois.'], [String(c * (b * b - a * a)), 'Tu as utilisé $f$ au lieu de sa primitive $F$.']].filter(([v]) => !vus.includes(v) && vus.push(v)));
 }
 case 'Intégrale d\'une fonction trigonométrique': {
 const f = /cos/.test(s) ? 'cos' : 'sin';
@@ -905,7 +912,7 @@ solution: `On a $v'(x) = ${e.dv}$ et $u(x) = ${e.u}$. $u$ et $v$ sont dérivable
 });
 },
 () => {
-const k = rnd(2, 5), n = rnd(2, 5), c = rnd(1, 9), a = rnd(1, 3), b = a + rnd(1, 4);
+const k = rnd(2, 5), n = rnd(2, 5), c = rnd(1, 9), a = rnd(1, 5), b = a + rnd(1, 5);
 const [bon, v, pourquoi] = pick([[`x${E(k)}`, 'x', 'exponentielle'], [`x${E(-k)}`, 'x', 'exponentielle'], [`(x + ${c})\\cos(x)`, `x + ${c}`, 'cosinus'], [`(x + ${c})\\sin(x)`, `x + ${c}`, 'sinus'], [`x^${n}\\ln(x)`, '\\ln(x)', 'ln'], [`${k}\\ln(x)`, '\\ln(x)', 'ln']]);
 const F = tire([
 [`xe^{${k}x^2}`, 'L\'exposant a pour dérivée un nombre fois $x$, et $x$ est en facteur : c\'est la forme $u\'e^u$, à un nombre près.'],

@@ -36,13 +36,20 @@
     const v = G.shuffle(banque.filter((x) => x[1])), f = G.shuffle(banque.filter((x) => !x[1])), k = rnd(1, 3);
     return G._multiQuestion(Object.assign({ propositions: v.slice(0, k).concat(f.slice(0, 4 - k)).map(([t, w, p]) => ({ t, v: w, p })) }, o));
   };
+  /** Raisonnement repris en cours de route : les premières lignes, justes, sont données comme vérifiées ; le rang de la ligne fausse varie ainsi d'un tirage à l'autre */
+  const amorcer = (o) => {
+    const j = rnd(0, Math.max(0, Math.min(o.fausse - 1, o.lignes.length - 2)));
+    return j ? Object.assign({}, o, { intro: `${o.intro}\n\n**Déjà vérifié, sans erreur.** ${o.lignes.slice(0, j).join(' ')}`, lignes: o.lignes.slice(j), fausse: o.fausse - j }) : o;
+  };
+  /** Même message pour toute autre ligne : il ne dit pas où est l'erreur, et les règles communes (« il reste à prendre la racine carrée ») se taisent */
+  const autresLignes = (fausse) => [1, 2, 3, 4, 5, 6].filter((i) => i !== fausse).map((i) => ({ a: String(i), m: 'Reprends les lignes dans l\'ordre, depuis le début. Pour chacune, cherche la règle ou le théorème qui la justifie, puis vérifie toutes ses hypothèses.' }));
   /** Travail en lignes numérotées, dont une est la première fausse */
-  const fautive = (o) => exo({
+  const fautive = (o) => (o.amorce ? fautive(Object.assign(amorcer(o), { amorce: false })) : exo({
     title: o.titre, skill: o.competence || 'Repérer l\'étape fausse d\'un raisonnement',
     statement: `${o.intro}\n\n${o.lignes.map((l, i) => `**Ligne ${i + 1}** : ${l}`).join('\n\n')}\n\nCe raisonnement contient une erreur. **Quelle est la première ligne fausse ?**\n\n*Écrire seulement son numéro.*`,
-    answer: String(o.fausse), acceptedAnswers: [`ligne ${o.fausse}`], placeholder: 'Numéro de la ligne', hint1: o.indice, hint2: o.indice2,
+    answer: String(o.fausse), acceptedAnswers: [`ligne ${o.fausse}`], fautes: autresLignes(o.fausse), placeholder: 'Numéro de la ligne', hint1: o.indice, hint2: o.indice2,
     solution: `La première ligne fausse est la **ligne ${o.fausse}**. ${o.pourquoi}\n\n**Raisonnement corrigé.** ${o.correction}`
-  });
+  }));
   const BLEU = 'var(--fig-bleu, #2563eb)', ROUGE = 'var(--fig-rouge, #dc2626)', VERT = 'var(--fig-vert, #047857)', GRIS = 'var(--text-muted, #64748b)', NOIR = 'var(--text-main, #0f172a)';
   /** Repère gradué : o = { x: [min, max], y: [min, max], ux, uy (pixels par unité), px?, py? (pas des graduations), titre, corps: (X, Y) => contenu } */
   const repere = (o) => {
@@ -225,21 +232,29 @@ On divise par $${a}$${G1 ? '' : ', ce qui change le sens des inégalités'}. L'e
 
   const erreurREL = () => {
     const a = rnd(2, 9), b = rnd(2, 5);
-    return fautive(Object.assign({ titre: 'Trouver l\'erreur : nombres réels', competence: 'Repérer un raisonnement faux sur les réels' }, pick([
+    return fautive(Object.assign({ titre: 'Trouver l\'erreur : nombres réels', competence: 'Repérer un raisonnement faux sur les réels', amorce: true }, pick([
+      () => (([n, k]) => ({
+        intro: r`Soit $B = \{x \in \mathbb{Q} \mid x^2 \le ${n}\}$.`, lignes: [r`$0 \in B$, donc $B$ n'est pas vide.`, r`Si $x > ${k}$, alors $x^2 > ${k * k} > ${n}$ : donc $${k}$ majore $B$.`, r`$B$ est une partie non vide et majorée de $\mathbb{R}$ : elle a une borne supérieure $s$ dans $\mathbb{R}$.`, r`Tous les éléments de $B$ sont rationnels, donc $s$ est un rationnel.`, r`On vérifie que $s^2 = ${n}$. Donc $\sqrt{${n}}$ est rationnel.`], fausse: 4,
+        indice: r`Quelle est la valeur de $s$ ?`, indice2: r`Une borne supérieure appartient-elle toujours à l'ensemble ?`, pourquoi: r`La borne supérieure de $B$ n'est pas forcément dans $B$, ni même dans $\mathbb{Q}$ : ici, $s = \sqrt{${n}}$ est irrationnel.`, correction: r`La propriété de la borne supérieure est vraie dans $\mathbb{R}$, pas dans $\mathbb{Q}$. $B$ est majorée, mais n'a pas de borne supérieure rationnelle.`
+      }))(pick([[2, 2], [3, 2], [5, 3], [6, 3], [7, 3], [8, 3], [10, 4], [11, 4], [13, 4], [15, 4]])),
       () => ({
-        intro: r`On veut démontrer que $\sqrt{${b === 4 ? 4 : b * b}}$ est irrationnel en imitant la preuve pour $\sqrt{2}$. On note $n = ${b * b}$ et on suppose $\sqrt{n} = \dfrac{p}{q}$, avec une fraction irréductible.`, lignes: [r`$p^2 = nq^2$, donc $n$ divise $p^2$.`, r`Puisque $n$ divise $p^2$, $n$ divise $p$.`, r`On écrit $p = nm$. Alors $nm^2 = q^2$, donc $n$ divise $q^2$, puis $q$ : la fraction n'est pas irréductible.`], fausse: 2,
+        intro: r`On veut résoudre dans $\mathbb{R}$ l'inéquation $x^2 < ${a * a}$.`, lignes: [r`La racine carrée est strictement croissante sur $[0 ; +\infty[$, donc $x^2 < ${a * a}$ équivaut à $\sqrt{x^2} < ${a}$.`, r`Or $\sqrt{x^2} = x$, donc l'inéquation équivaut à $x < ${a}$.`, r`L'ensemble des solutions est $]-\infty ; ${a}[$.`], fausse: 2,
+        indice: r`Teste l'ensemble trouvé avec $x = -${10 * a}$.`, indice2: r`Que vaut $\sqrt{(-3)^2}$ ?`, pourquoi: r`$\sqrt{x^2} = |x|$. L'égalité $\sqrt{x^2} = x$ est fausse dès que $x < 0$.`, correction: r`$x^2 < ${a * a} \iff |x| < ${a} \iff -${a} < x < ${a}$. L'ensemble des solutions est $]-${a} ; ${a}[$.`
+      }),
+      () => ({
+        intro: r`On veut démontrer que $\sqrt{${b * b}}$ est irrationnel en imitant la preuve pour $\sqrt{2}$. On note $n = ${b * b}$ et on suppose $\sqrt{n} = \dfrac{p}{q}$, avec une fraction irréductible.`, lignes: [r`$p^2 = nq^2$, donc $n$ divise $p^2$.`, r`Puisque $n$ divise $p^2$, $n$ divise $p$.`, r`On écrit $p = nm$. Alors $nm^2 = q^2$, donc $n$ divise $q^2$, puis $q$ : la fraction n'est pas irréductible.`], fausse: 2,
         indice: r`$\sqrt{${b * b}} = ${b}$ : la conclusion est fausse. Teste chaque ligne avec $p = ${b}$ et $q = 1$.`, indice2: r`« Si $n$ divise $p^2$, alors $n$ divise $p$ » est vrai pour $n$ premier. Et ici ?`, pourquoi: r`$${b * b}$ divise $${b}^2$, mais ne divise pas $${b}$. Ce lemme demande que $n$ soit premier (ou sans facteur carré).`, correction: r`$\sqrt{${b * b}} = ${b}$ est un entier. La preuve ne marche que si aucun carré plus grand que $1$ ne divise $n$.`
       }),
       () => ({
-        intro: r`Soit $A = \left\{${a} - \dfrac{1}{n} \mid n \in \mathbb{N}^*\right\}$.`, lignes: [r`Pour tout $n \in \mathbb{N}^*$, $${a} - \dfrac{1}{n} < ${a}$.`, r`Donc $${a}$ majore $A$.`, r`Comme l'inégalité est stricte, $\sup A < ${a}$.`], fausse: 3,
+        intro: r`Soit $A = \left\{${a} - \dfrac{1}{n} \mid n \in \mathbb{N}^*\right\}$.`, lignes: [r`Pour tout $n \in \mathbb{N}^*$, $${a} - \dfrac{1}{n} < ${a}$.`, r`Donc $${a}$ majore $A$.`, r`Comme l'inégalité est stricte, $\sup A < ${a}$.`, r`On peut donc trouver un majorant de $A$ strictement plus petit que $${a}$.`], fausse: 3,
         indice: r`Calcule quelques éléments de $A$, par exemple pour $n = 1000$.`, indice2: r`Un nombre plus petit que $${a}$ peut-il majorer $A$ ?`, pourquoi: r`Une inégalité stricte devient large quand on passe à la borne supérieure.`, correction: r`La suite $${a} - \dfrac{1}{n}$ est dans $A$ et tend vers $${a}$, qui majore $A$. Donc $\sup A = ${a}$, et $A$ n'a pas de maximum.`
       }),
       () => ({
-        intro: r`Soit $x$ un réel. On veut calculer $\lfloor ${b}x \rfloor$ en fonction de $m = \lfloor x \rfloor$.`, lignes: [r`Par définition, $m \le x < m + 1$.`, r`En multipliant par $${b} > 0$ : $${b}m \le ${b}x < ${b}m + ${b}$.`, r`$${b}m$ est un entier inférieur ou égal à $${b}x$, donc $\lfloor ${b}x \rfloor = ${b}m$.`], fausse: 3,
+        intro: r`Soit $x$ un réel. On veut calculer $\lfloor ${b}x \rfloor$ en fonction de $m = \lfloor x \rfloor$.`, lignes: [r`Par définition, $m \le x < m + 1$.`, r`En multipliant par $${b} > 0$ : $${b}m \le ${b}x < ${b}m + ${b}$.`, r`$${b}m$ est un entier inférieur ou égal à $${b}x$, donc $\lfloor ${b}x \rfloor = ${b}m$.`, r`En particulier, $\lfloor ${b}x \rfloor$ est toujours un multiple de $${b}$.`], fausse: 3,
         indice: r`Teste avec $x = 0{,}9$.`, indice2: r`Pour conclure, il faudrait aussi $${b}x < ${b}m + 1$.`, pourquoi: r`On a seulement $${b}x < ${b}m + ${b}$ : la partie entière peut valoir $${b}m$, …, jusqu'à $${b}m + ${b - 1}$.`, correction: r`On obtient seulement $${b}m \le \lfloor ${b}x \rfloor \le ${b}m + ${b - 1}$. Pour $x = 0{,}9$, $m = 0$ mais $\lfloor ${nb(0.9 * b)} \rfloor = ${Math.floor(0.9 * b)}$.`
       }),
       () => (({ a, b }) => ({
-        intro: r`On sait que $|x| \le ${a}$ et $|y| \ge ${b}$. On veut majorer $|x - y|$.`, lignes: [r`$|x - y| \le |x| + |y|$.`, r`$|x| \le ${a}$, donc $|x - y| \le ${a} + |y|$.`, r`$|y| \ge ${b}$, donc $|x - y| \le ${a + b}$.`], fausse: 3,
+        intro: r`On sait que $|x| \le ${a}$ et $|y| \ge ${b}$. On veut majorer $|x - y|$.`, lignes: [r`$|x - y| \le |x| + |y|$.`, r`$|x| \le ${a}$, donc $|x - y| \le ${a} + |y|$.`, r`$|y| \ge ${b}$, donc $|x - y| \le ${a + b}$.`, r`La distance entre $x$ et $y$ ne dépasse donc jamais $${a + b}$.`], fausse: 3,
         indice: r`Essaie avec $x = 0$ et une très grande valeur de $y$.`, indice2: r`Une minoration de $|y|$ permet-elle de majorer ${a} + |y| ?`.replace(`${a} + |y|`, `$${a} + |y|$`), pourquoi: r`$|y| \ge ${b}$ est une **minoration** : elle ne donne aucun majorant de $${a} + |y|$. Pour $x = 0$ et $y = ${100}$, $|x - y| = 100$.`, correction: r`Avec ces hypothèses, on ne peut pas majorer $|x - y|$. On peut seulement le minorer : $|x - y| \ge |y| - |x| \ge ${b} - ${a} = ${b - a}$.`
       }))({ a, b: a + b }),
       () => ({
@@ -1002,21 +1017,29 @@ $= ${par(q)} \times ${par(a ** n)} + ${n} \times ${par(p)} \times ${par(a ** (n 
 
   const erreurCNT = () => {
     const a = rnd(2, 6), b = rnd(1, 9, [a]);
-    return fautive(Object.assign({ titre: 'Trouver l\'erreur : théorèmes d\'analyse', competence: 'Repérer un théorème mal appliqué' }, pick([
+    return fautive(Object.assign({ titre: 'Trouver l\'erreur : théorèmes d\'analyse', competence: 'Repérer un théorème mal appliqué', amorce: true }, pick([
       () => ({
-        intro: r`On veut calculer $\arcsin\left(\sin\dfrac{${b + 10}\pi}{${b + 10 + a}}\right)$. On note $x = \dfrac{${b + 10}\pi}{${b + 10 + a}}$.`, lignes: [r`$\dfrac{\pi}{2} < x < \pi$.`, r`$\sin x \in [-1 ; 1]$, donc $\arcsin(\sin x)$ existe.`, r`$\arcsin$ est la réciproque de $\sin$, donc $\arcsin(\sin x) = x$.`], fausse: 3,
+        intro: r`On étudie les variations de $f(x) = \dfrac{1}{x}$ sur $E = [-${a} ; ${b}]$ privé de $0$.`, lignes: [r`$f(-${a}) = -${fr(1, a)}$ et $f(${b}) = ${fr(1, b)}$.`, r`$f$ est dérivable sur $E$ et $f'(x) = -\dfrac{1}{x^2}$.`, r`Donc $f'(x) < 0$ pour tout $x \in E$.`, r`La dérivée est strictement négative, donc $f$ est strictement décroissante sur $E$.`, r`Comme $-${a} < ${b}$, on en déduit $f(-${a}) > f(${b})$.`], fausse: 4,
+        indice: r`Compare les deux valeurs calculées au début avec la conclusion.`, indice2: r`Le lien entre le signe de $f'$ et le sens de variation vient du théorème des accroissements finis. Sur quel type d'ensemble s'applique-t-il ?`, pourquoi: r`$E$ n'est pas un intervalle : il est coupé en $0$. Le signe de la dérivée ne donne les variations que sur un **intervalle**.`, correction: r`$f$ est strictement décroissante sur $[-${a} ; 0[$ et sur $]0 ; ${b}]$, mais pas sur leur réunion : $f(-${a}) < 0 < f(${b})$.`
+      }),
+      () => ({
+        intro: r`Soit $f(x) = x^3 + ${b}x$ sur $\mathbb{R}$. On a $f(1) = ${1 + b}$, et on cherche $(f^{-1})'(${1 + b})$.`, lignes: [r`$f'(x) = 3x^2 + ${b} > 0$ et $f$ est continue, de limites $\pm\infty$ en $\pm\infty$ : c'est une bijection de $\mathbb{R}$ sur $\mathbb{R}$.`, r`$f'$ ne s'annule pas, donc $f^{-1}$ est dérivable et $(f^{-1})'(${1 + b}) = \dfrac{1}{f'(${1 + b})}$.`, r`Donc $(f^{-1})'(${1 + b}) = \dfrac{1}{${3 * (1 + b) ** 2 + b}}$.`], fausse: 2,
+        indice: r`Dérive l'égalité $f^{-1}(f(x)) = x$.`, indice2: r`En quel point faut-il calculer $f'$ : en $${1 + b}$, ou en son antécédent ?`, pourquoi: r`La formule est $(f^{-1})'(y) = \dfrac{1}{f'\left(f^{-1}(y)\right)}$ : on calcule $f'$ en l'**antécédent** de $${1 + b}$, qui est $1$.`, correction: r`$f^{-1}(${1 + b}) = 1$ et $f'(1) = ${3 + b}$. Donc $(f^{-1})'(${1 + b}) = \dfrac{1}{${3 + b}}$.`
+      }),
+      () => ({
+        intro: r`On veut calculer $\arcsin\left(\sin\dfrac{${b + 10}\pi}{${b + 10 + a}}\right)$. On note $x = \dfrac{${b + 10}\pi}{${b + 10 + a}}$.`, lignes: [r`$\dfrac{\pi}{2} < x < \pi$.`, r`$\sin x \in [-1 ; 1]$, donc $\arcsin(\sin x)$ existe.`, r`$\arcsin$ est la réciproque de $\sin$, donc $\arcsin(\sin x) = x$.`, r`Le résultat est donc $\dfrac{${b + 10}\pi}{${b + 10 + a}}$.`], fausse: 3,
         indice: r`Dans quel intervalle se trouvent toujours les valeurs de $\arcsin$ ?`, indice2: r`$\arcsin$ est la réciproque de $\sin$ **restreinte** à $\left[-\frac{\pi}{2} ; \frac{\pi}{2}\right]$.`, pourquoi: r`$\arcsin(\sin x) = x$ seulement si $x \in \left[-\frac{\pi}{2} ; \frac{\pi}{2}\right]$, ce qui n'est pas le cas ici.`, correction: r`$\sin x = \sin(\pi - x)$ et $\pi - x = \dfrac{${a}\pi}{${b + 10 + a}}$ est dans le bon intervalle. Le résultat est $\dfrac{${a}\pi}{${b + 10 + a}}$.`
       }),
       () => ({
-        intro: r`On étudie les zéros de $f(x) = x^3 - ${a * a}x$ sur $[-${a + 1} ; ${a + 1}]$.`, lignes: [r`$f$ est continue sur $[-${a + 1} ; ${a + 1}]$.`, r`$f(-${a + 1}) = -${(a + 1) ** 3 - a * a * (a + 1)} < 0$ et $f(${a + 1}) = ${(a + 1) ** 3 - a * a * (a + 1)} > 0$.`, r`D'après le théorème des valeurs intermédiaires, $f$ s'annule donc exactement une fois.`], fausse: 3,
+        intro: r`On étudie les zéros de $f(x) = x^3 - ${a * a}x$ sur $[-${a + 1} ; ${a + 1}]$.`, lignes: [r`$f$ est continue sur $[-${a + 1} ; ${a + 1}]$.`, r`$f(-${a + 1}) = -${(a + 1) ** 3 - a * a * (a + 1)} < 0$ et $f(${a + 1}) = ${(a + 1) ** 3 - a * a * (a + 1)} > 0$.`, r`D'après le théorème des valeurs intermédiaires, $f$ s'annule donc exactement une fois.`, r`La courbe de $f$ coupe donc l'axe des abscisses en un seul point.`], fausse: 3,
         indice: r`Factorise $f(x)$.`, indice2: 'Que dit exactement la conclusion du TVI ?', pourquoi: r`Le TVI donne **au moins** un zéro, pas l'unicité. Il faudrait que $f$ soit strictement monotone.`, correction: r`$f(x) = x(x - ${a})(x + ${a})$ s'annule trois fois : en $-${a}$, $0$ et $${a}$.`
       }),
       () => ({
-        intro: r`On cherche les extremums de $f(x) = (x - ${a})^3 + ${b}$ sur $\mathbb{R}$.`, lignes: [r`$f$ est dérivable et $f'(x) = 3(x - ${a})^2$.`, r`$f'(x) = 0$ si et seulement si $x = ${a}$.`, r`Donc $f$ a un extremum local en $${a}$.`], fausse: 3,
+        intro: r`On cherche les extremums de $f(x) = (x - ${a})^3 + ${b}$ sur $\mathbb{R}$.`, lignes: [r`$f$ est dérivable et $f'(x) = 3(x - ${a})^2$.`, r`$f'(x) = 0$ si et seulement si $x = ${a}$.`, r`Donc $f$ a un extremum local en $${a}$.`, r`La valeur de cet extremum est $f(${a}) = ${b}$.`], fausse: 3,
         indice: r`Quel est le signe de $f'$ de chaque côté de $${a}$ ?`, indice2: r`« $f'(c) = 0$ » est une condition nécessaire pour un extremum. Est-elle suffisante ?`, pourquoi: r`$f'$ s'annule en $${a}$ **sans changer de signe** : il n'y a pas d'extremum.`, correction: r`$f' \ge 0$ et ne s'annule qu'en un point : $f$ est strictement croissante sur $\mathbb{R}$ et n'a aucun extremum.`
       }),
       () => ({
-        intro: r`On cherche la limite de $\dfrac{x^2 + ${a}}{x + ${b}}$ quand $x \to 0$.`, lignes: [r`Le quotient des dérivées est $\dfrac{2x}{1}$.`, r`$\dfrac{2x}{1} \to 0$ quand $x \to 0$.`, r`D'après la règle de L'Hôpital, la limite cherchée est $0$.`], fausse: 3,
+        intro: r`On cherche la limite de $\dfrac{x^2 + ${a}}{x + ${b}}$ quand $x \to 0$.`, lignes: [r`Le quotient des dérivées est $\dfrac{2x}{1}$.`, r`$\dfrac{2x}{1} \to 0$ quand $x \to 0$.`, r`D'après la règle de L'Hôpital, la limite cherchée est $0$.`, r`Près de $0$, ce quotient est donc aussi petit qu'on veut.`], fausse: 3,
         indice: r`Calcule directement la valeur du quotient en $0$.`, indice2: r`La règle de L'Hôpital demande une forme $\dfrac{0}{0}$.`, pourquoi: r`En $0$, le numérateur vaut $${a}$ et le dénominateur $${b}$ : ce n'est pas une forme $\dfrac{0}{0}$, la règle ne s'applique pas.`, correction: r`Le quotient est continu en $0$ : sa limite est $${fr(a, b)}$.`
       }),
       () => ({
@@ -1024,7 +1047,7 @@ $= ${par(q)} \times ${par(a ** n)} + ${n} \times ${par(p)} \times ${par(a ** (n 
         indice: r`Quel est le signe de $h(-${a})$ ?`, indice2: r`Une dérivée nulle donne une fonction constante sur un **intervalle**.`, pourquoi: r`$\mathbb{R}^*$ n'est pas un intervalle : $h$ est constante sur $]-\infty ; 0[$ et sur $]0 ; +\infty[$, mais pas avec la même valeur.`, correction: r`$h$ est impaire, donc $h(x) = -\dfrac{\pi}{2}$ pour $x < 0$ : $h(-${a}) = -\dfrac{\pi}{2}$.`
       }),
       () => ({
-        intro: r`On étudie $f(x) = ${a}x^2$ sur $\mathbb{R}$.`, lignes: [r`$f$ est continue sur $\mathbb{R}$.`, r`D'après le théorème de Heine, $f$ est uniformément continue sur chaque segment $[-n ; n]$.`, r`Tout réel appartient à l'un de ces segments, donc $f$ est uniformément continue sur $\mathbb{R}$.`], fausse: 3,
+        intro: r`On étudie $f(x) = ${a}x^2$ sur $\mathbb{R}$.`, lignes: [r`$f$ est continue sur $\mathbb{R}$.`, r`D'après le théorème de Heine, $f$ est uniformément continue sur chaque segment $[-n ; n]$.`, r`Tout réel appartient à l'un de ces segments, donc $f$ est uniformément continue sur $\mathbb{R}$.`, r`Il existe donc un même $\delta > 0$ qui convient pour $\varepsilon = 1$ en tout point de $\mathbb{R}$.`], fausse: 3,
         indice: r`Compare $f\left(n + \dfrac{1}{n}\right)$ et $f(n)$.`, indice2: r`Le nombre $\delta$ fourni par le théorème de Heine dépend du segment.`, pourquoi: r`Sur $[-n ; n]$, le $\delta$ associé à $\varepsilon$ devient de plus en plus petit quand $n$ augmente : aucun $\delta$ ne convient partout.`, correction: r`$f\left(n + \dfrac{1}{n}\right) - f(n) = ${2 * a} + \dfrac{${a}}{n^2} \ge ${2 * a}$, alors que $\dfrac{1}{n} \to 0$ : $f$ n'est pas uniformément continue sur $\mathbb{R}$.`
       })
     ])()));
@@ -1421,13 +1444,21 @@ ${F ? r`On multiplie par $${F}$ : ` : ''}$C = ${fr(...C)}$ et $\alpha = ${m - k}
 
   const erreurTAY = () => {
     const a = rnd(2, 5);
-    return fautive(Object.assign({ titre: 'Trouver l\'erreur : développements limités', competence: 'Repérer un DL mal calculé' }, pick([
+    return fautive(Object.assign({ titre: 'Trouver l\'erreur : développements limités', competence: 'Repérer un DL mal calculé', amorce: true }, pick([
       () => ({
-        intro: r`On cherche un DL en $0$ de $g(x) = \dfrac{e^{${a}x} - 1}{x}$.`, lignes: [r`$e^{${a}x} = 1 + ${a}x + ${fr(a * a, 2)}x^2 + o(x^2)$.`, r`$e^{${a}x} - 1 = ${a}x + ${fr(a * a, 2)}x^2 + o(x^2)$.`, r`On divise par $x$ : $g(x) = ${a} + ${fr(a * a, 2)}x + o(x^2)$.`], fausse: 3,
+        intro: r`On étudie la position de la courbe de $f(x) = \dfrac{1}{1 - ${a}x}$ par rapport à sa tangente $T$ au point d'abscisse $0$.`, lignes: [r`$f(x) = 1 + ${a}x + ${a * a}x^2 + o(x^2)$ quand $x \to 0$.`, r`La tangente $T$ a pour équation $y = 1 + ${a}x$.`, r`L'écart entre la courbe et $T$ est $f(x) - (1 + ${a}x) = ${a * a}x^2 + o(x^2)$.`, r`Comme $${a * a}x^2 \ge 0$, cet écart est positif ou nul pour tout $x \neq ${fr(1, a)}$.`, r`La courbe est donc au-dessus de $T$ partout où $f$ est définie.`], fausse: 4,
+        indice: r`Calcule $f(1)$ et l'ordonnée du point de $T$ d'abscisse $1$.`, indice2: r`Que dit un développement limité loin de $0$ ?`, pourquoi: r`Un développement limité en $0$ ne renseigne que **près de $0$**. Pour $x = 1$, $f(1) = -${fr(1, a - 1)}$ alors que $T$ passe à l'ordonnée $${1 + a}$.`, correction: r`On sait seulement qu'il existe un intervalle ouvert contenant $0$ sur lequel la courbe est au-dessus de $T$.`
+      }),
+      () => ({
+        intro: r`On cherche le DL à l'ordre $2$ en $0$ de $g(x) = \dfrac{e^{${a}x}}{1 - x}$.`, lignes: [r`$e^{${a}x} = 1 + ${a}x + ${fr(a * a, 2)}x^2 + o(x^2)$ et $\dfrac{1}{1 - x} = 1 + x + x^2 + o(x^2)$.`, r`On fait le produit en multipliant entre eux les termes de même degré : $g(x) = 1 + ${a}x + ${fr(a * a, 2)}x^2 + o(x^2)$.`, r`En particulier, $g'(0) = ${a}$.`], fausse: 2,
+        indice: r`Pour multiplier deux polynômes, quels produits donnent un terme en $x$ ?`, indice2: r`$1 \times x$ et $${a}x \times 1$ donnent tous les deux un terme en $x$.`, pourquoi: r`Dans un produit, il faut **développer** : chaque terme du premier facteur multiplie chaque terme du second.`, correction: r`En gardant les termes de degré au plus $2$ : $g(x) = 1 + (1 + ${a})x + \left(1 + ${a} + ${fr(a * a, 2)}\right)x^2 + o(x^2) = 1 + ${a + 1}x + ${fr(a * a + 2 * a + 2, 2)}x^2 + o(x^2)$.`
+      }),
+      () => ({
+        intro: r`On cherche un DL en $0$ de $g(x) = \dfrac{e^{${a}x} - 1}{x}$.`, lignes: [r`$e^{${a}x} = 1 + ${a}x + ${fr(a * a, 2)}x^2 + o(x^2)$.`, r`$e^{${a}x} - 1 = ${a}x + ${fr(a * a, 2)}x^2 + o(x^2)$.`, r`On divise par $x$ : $g(x) = ${a} + ${fr(a * a, 2)}x + o(x^2)$.`, r`Le DL de $g$ à l'ordre $2$ n'a donc pas de terme en $x^2$.`], fausse: 3,
         indice: r`Que devient le reste quand on divise par $x$ ?`, indice2: r`$\dfrac{o(x^2)}{x} = o(x)$.`, pourquoi: r`En divisant par $x$, on perd un ordre : le reste est $o(x)$, et non $o(x^2)$.`, correction: r`$g(x) = ${a} + ${fr(a * a, 2)}x + o(x)$. Le terme en $x^2$ existe : il vaut $${fr(a ** 3, 6)}x^2$, et on ne l'obtient qu'en partant de l'ordre $3$.`
       }),
       () => ({
-        intro: r`On cherche le DL à l'ordre $2$ en $0$ de $g(x) = e^{\cos(${a}x)}$.`, lignes: [r`$\cos(${a}x) = 1 - ${fr(a * a, 2)}x^2 + o(x^2)$.`, r`$e^u = 1 + u + o(u)$ quand $u \to 0$.`, r`Avec $u = \cos(${a}x)$, on obtient $g(x) = 2 - ${fr(a * a, 2)}x^2 + o(x^2)$.`], fausse: 3,
+        intro: r`On cherche le DL à l'ordre $2$ en $0$ de $g(x) = e^{\cos(${a}x)}$.`, lignes: [r`$\cos(${a}x) = 1 - ${fr(a * a, 2)}x^2 + o(x^2)$.`, r`$e^u = 1 + u + o(u)$ quand $u \to 0$.`, r`Avec $u = \cos(${a}x)$, on obtient $g(x) = 2 - ${fr(a * a, 2)}x^2 + o(x^2)$.`, r`En particulier, $g(x) \to 2$ quand $x \to 0$.`], fausse: 3,
         indice: r`Calcule $g(0)$.`, indice2: r`Vers quoi tend $\cos(${a}x)$ quand $x \to 0$ ?`, pourquoi: r`$\cos(${a}x)$ tend vers $1$, pas vers $0$ : on ne peut pas utiliser le DL de $e^u$ en $0$. D'ailleurs $g(0) = e \neq 2$.`, correction: r`$g(x) = e \times e^{\cos(${a}x) - 1}$ avec $\cos(${a}x) - 1 \to 0$. Donc $g(x) = e - ${fr(a * a, 2)}e\,x^2 + o(x^2)$.`
       }),
       () => ({
@@ -1817,7 +1848,19 @@ On intègre terme à terme : $I = ${T.map(([c, ], j) => (j ? (c < 0 ? ' - ' : ' 
 
   const erreurINT = () => {
     const a = rnd(2, 6), b = rnd(1, 4);
-    return fautive(Object.assign({ titre: 'Trouver l\'erreur : calcul d\'une intégrale', competence: 'Repérer une étape fausse dans un calcul d\'intégrale' }, pick([
+    return fautive(Object.assign({ titre: 'Trouver l\'erreur : calcul d\'une intégrale', competence: 'Repérer une étape fausse dans un calcul d\'intégrale', amorce: true }, pick([
+      () => ({
+        intro: r`On dérive $F(x) = ${D}_0^{\,x^2} \cos(${a}t)\,dt$ sur $\mathbb{R}$.`, lignes: [r`$t \mapsto \cos(${a}t)$ est continue sur $\mathbb{R}$ : elle a une primitive $G$.`, r`Donc $F(x) = G(x^2) - G(0)$.`, r`Par définition de $G$, $G'(x) = \cos(${a}x)$.`, r`On en déduit $F'(x) = \cos(${a}x^2)$.`, r`En particulier, $F'(0) = 1$.`], fausse: 4,
+        indice: r`$F$ est une fonction composée : laquelle est à l'intérieur ?`, indice2: r`Quel est le signe de $F(x)$ près de $0$ ? $F$ est-elle paire ?`, pourquoi: r`$x \mapsto G(x^2)$ est une fonction composée : sa dérivée est $2x\,G'(x^2)$. Il manque le facteur $2x$.`, correction: r`$F'(x) = 2x\cos(${a}x^2)$. En particulier, $F'(0) = 0$, ce qui est normal pour une fonction paire.`
+      }),
+      () => ({
+        intro: r`On cherche l'aire $\mathcal{A}$ du domaine compris entre l'axe des abscisses et la courbe de $f(x) = x^2 - ${lin([[a, 'x']])}$, pour $0 \le x \le ${2 * a}$.`, lignes: [r`$G(x) = \dfrac{x^3}{3} - ${fr(a, 2) === '1' ? '' : fr(a, 2)}x^2$ est une primitive de $f$.`, r`Donc $${D}_0^{${2 * a}} f(x)\,dx = G(${2 * a}) - G(0) = ${fr(2 * a ** 3, 3)}$.`, r`$f$ est continue sur $[0 ; ${2 * a}]$, donc $\mathcal{A} = ${fr(2 * a ** 3, 3)}$.`, r`Cette aire est aussi celle d'un rectangle de base $${2 * a}$ et de hauteur $${fr(a * a, 3)}$.`], fausse: 3,
+        indice: r`Étudie le signe de $f$ sur $[0 ; ${2 * a}]$.`, indice2: r`Une intégrale compte négativement ce qui est sous l'axe. Une aire est-elle parfois négative ?`, pourquoi: r`$f(x) = x(x - ${a})$ est négative sur $[0 ; ${a}]$ : l'intégrale retranche cette partie au lieu de l'ajouter.`, correction: r`$\mathcal{A} = ${D}_0^{${2 * a}} |f(x)|\,dx = -${D}_0^${borne(a)} f + ${D}_{${a}}^{${2 * a}} f = ${fr(a ** 3, 6)} + ${fr(5 * a ** 3, 6)} = ${a ** 3}$.`
+      }),
+      () => ({
+        intro: r`On calcule $I = ${D}_0^{\pi} ${a}\sin^2x\,dx$ en posant $u = \sin x$.`, lignes: [r`Quand $x = 0$, $u = 0$ ; quand $x = \pi$, $u = 0$.`, r`$du = \cos x\,dx$.`, r`De plus, $\cos^2x = 1 - u^2$.`, r`Donc $\cos x = \sqrt{1 - u^2}$ sur $[0 ; \pi]$, et $dx = \dfrac{du}{\sqrt{1 - u^2}}$.`, r`On obtient $I = ${D}_0^{\,0} \dfrac{${a}u^2}{\sqrt{1 - u^2}}\,du = 0$.`], fausse: 4,
+        indice: r`$${a}\sin^2x$ est positive : $I$ peut-elle être nulle ?`, indice2: r`Quel est le signe de $\cos x$ quand $x \in \left]\frac{\pi}{2} ; \pi\right]$ ?`, pourquoi: r`$\sqrt{1 - u^2} = |\cos x|$, et $\cos x$ est négatif sur $\left]\frac{\pi}{2} ; \pi\right]$ : l'égalité n'est vraie que sur $\left[0 ; \frac{\pi}{2}\right]$.`, correction: r`On linéarise : $\sin^2x = \dfrac{1 - \cos(2x)}{2}$. Donc $I = ${fr(a, 2) === '1' ? '' : fr(a, 2)}\left[x - \dfrac{\sin(2x)}{2}\right]_0^{\pi} = ${a % 2 ? r`\dfrac{${a}\pi}{2}` : `${a === 2 ? '' : a / 2}\\pi`}$.`
+      }),
       () => ({
         intro: r`On calcule $I = ${D}_{-${b}}^${borne(a)} \dfrac{dx}{x^2}$.`, lignes: [r`Pour $x \neq 0$, la dérivée de $-\dfrac{1}{x}$ est $\dfrac{1}{x^2}$.`, r`Donc $I = \left[-\dfrac{1}{x}\right]_{-${b}}^{\,${a}}$.`, r`Donc $I = -${fr(1, a)} - ${fr(1, b)} = ${fr(-a - b, a * b)}$.`], fausse: 2,
         indice: r`Quel est le signe de la fonction intégrée ? Et celui du résultat ?`, indice2: r`Que se passe-t-il en $0$ ?`, pourquoi: r`$0 \in [-${b} ; ${a}]$ et la fonction n'y est ni définie, ni bornée au voisinage. La formule $G(b) - G(a)$ demande une fonction continue sur tout le segment.`, correction: r`Cette intégrale n'existe pas au sens du chapitre. Le résultat négatif trouvé pour une fonction positive était un signal d'alerte.`
@@ -1827,15 +1870,15 @@ On intègre terme à terme : $I = ${T.map(([c, ], j) => (j ? (c < 0 ? ' - ' : ' 
         indice: r`Quand $x = 0$, que vaut $t$ ?`, indice2: r`Dans un changement de variable, on change trois choses.`, pourquoi: r`Les bornes n'ont pas été changées : $x = 0$ donne $t = ${b}$ et $x = ${a}$ donne $t = ${a * a + b}$.`, correction: r`$I = ${D}_{${b}}^{${a * a + b}} \dfrac{dt}{2t} = \dfrac{1}{2}\ln\left(${fr(a * a + b, b)}\right)$.`
       }),
       () => ({
-        intro: r`On calcule $I = ${D}_0^{\pi} \sqrt{1 - \sin^2t}\,dt$.`, lignes: [r`$1 - \sin^2t = \cos^2t$.`, r`Pour tout $t \in [0 ; \pi]$, $\sqrt{\cos^2t} = \cos t$.`, r`Donc $I = \big[\sin t\big]_0^{\pi} = 0$.`], fausse: 2,
+        intro: r`On calcule $I = ${D}_0^{\pi} \sqrt{1 - \sin^2t}\,dt$.`, lignes: [r`La fonction $t \mapsto \sqrt{1 - \sin^2t}$ est continue sur $[0 ; \pi]$, donc $I$ existe.`, r`$1 - \sin^2t = \cos^2t$.`, r`Pour tout $t \in [0 ; \pi]$, $\sqrt{\cos^2t} = \cos t$.`, r`Donc $I = \big[\sin t\big]_0^{\pi} = 0$.`], fausse: 3,
         indice: r`Quel est le signe de $\cos t$ sur $[0 ; \pi]$ ?`, indice2: r`$\sqrt{y^2} = |y|$.`, pourquoi: r`$\sqrt{\cos^2t} = |\cos t|$, et $\cos t < 0$ sur $\left]\frac{\pi}{2} ; \pi\right]$.`, correction: r`$I = ${D}_0^{\pi/2} \cos t\,dt - ${D}_{\pi/2}^{\pi} \cos t\,dt = 1 + 1 = 2$.`
       }),
       () => ({
-        intro: r`On calcule $I = ${D}_0^{\,1} x\,e^{${a}x}\,dx$ par parties.`, lignes: [r`On choisit $v(x) = x$ et $u'(x) = e^{${a}x}$.`, r`Alors $v'(x) = 1$ et $u(x) = ${a}e^{${a}x}$.`, r`$I = \big[u(x)v(x)\big]_0^{\,1} - ${D}_0^{\,1} u(x)v'(x)\,dx$.`], fausse: 2,
+        intro: r`On calcule $I = ${D}_0^{\,1} x\,e^{${a}x}\,dx$ par parties.`, lignes: [r`On choisit $v(x) = x$ et $u'(x) = e^{${a}x}$.`, r`En dérivant $v$, on obtient $v'(x) = 1$.`, r`En primitivant $u'$, on obtient $u(x) = ${a}e^{${a}x}$.`, r`$I = \big[u(x)v(x)\big]_0^{\,1} - ${D}_0^{\,1} u(x)v'(x)\,dx$.`], fausse: 3,
         indice: r`Dérive la fonction $u$ proposée.`, indice2: r`Une primitive de $e^{ax}$ est $\dfrac{1}{a}e^{ax}$.`, pourquoi: r`On a dérivé $e^{${a}x}$ au lieu de le primitiver : la dérivée de $${a}e^{${a}x}$ est $${a * a}e^{${a}x}$.`, correction: r`$u(x) = \dfrac{1}{${a}}e^{${a}x}$. On trouve $I = \dfrac{e^{${a}}}{${a}} - \dfrac{e^{${a}} - 1}{${a * a}}$.`
       }),
       () => ({
-        intro: r`On étudie la limite de $I_n = ${D}_0^{\,1} ${a}nx^{n-1}\,dx$ quand $n \to +\infty$.`, lignes: [r`Pour tout $x \in [0 ; 1[$, $${a}nx^{n-1} \to 0$ quand $n \to +\infty$.`, r`Comme la fonction intégrée tend vers $0$ pour tout $x \in [0 ; 1[$, $I_n \to 0$.`], fausse: 2,
+        intro: r`On étudie la limite de $I_n = ${D}_0^{\,1} ${a}nx^{n-1}\,dx$ quand $n \to +\infty$.`, lignes: [r`Pour tout $x \in [0 ; 1[$, $${a}nx^{n-1} \to 0$ quand $n \to +\infty$.`, r`Comme la fonction intégrée tend vers $0$ pour tout $x \in [0 ; 1[$, $I_n \to 0$.`, r`En particulier, $I_n \le \dfrac{1}{10}$ à partir d'un certain rang.`], fausse: 2,
         indice: r`Calcule $I_n$ pour $n \ge 1$.`, indice2: r`La limite d'une intégrale est-elle toujours l'intégrale de la limite ?`, pourquoi: r`On ne peut pas échanger limite et intégrale sans justification. Ici les fonctions deviennent très grandes près de $1$.`, correction: r`$I_n = \big[${a}x^n\big]_0^{\,1} = ${a}$ pour tout $n \ge 1$ : la limite est $${a}$.`
       }),
       () => ({
@@ -2288,6 +2331,34 @@ Donc $${fr(...den) === '1' ? '' : fr(...den) === '-1' ? '-' : fr(...den)}c = ${f
   };
 
   const FAUX_PRF = {
+    heredite: () => {
+      const p = rnd(3, 9);
+      return {
+        intro: r`On veut démontrer que $${p}$ divise $${p + 1}^n + 1$ pour tout $n \in \mathbb{N}$.`, lignes: [r`Soit $n$ un entier naturel. On suppose que $${p}$ divise $${p + 1}^n + 1$ : il existe $k \in \mathbb{Z}$ tel que $${p + 1}^n + 1 = ${p}k$.`, r`On a $${p + 1}^{n+1} + 1 = ${p + 1}\left(${p + 1}^n + 1\right) - ${p}$.`, r`Donc $${p + 1}^{n+1} + 1 = ${p}(${p + 1}k - 1)$, qui est un multiple de $${p}$.`, r`La propriété passe du rang $n$ au rang $n + 1$ : elle est donc vraie pour tout $n \in \mathbb{N}$.`, r`En particulier, $${p}$ divise $${p + 1}^{10} + 1$.`], fausse: 4,
+        indice: r`Teste l'énoncé pour les premières valeurs de $n$.`, indice2: r`Une preuve par récurrence a deux parties. Laquelle manque ?`, pourquoi: r`Il n'y a pas d'**initialisation**. Pour $n = 0$, $${p + 1}^0 + 1 = 2$, qui n'est pas un multiple de $${p}$.`, correction: r`L'hérédité est juste, mais elle ne démarre jamais. L'énoncé est même faux pour tout $n$ : $${p + 1}^n + 1$ a pour reste $2$ dans la division par $${p}$.`
+      };
+    },
+    exemples: () => {
+      const p = pick([5, 11, 17, 41]), v = (n) => n * n + n + p;
+      return {
+        intro: r`On veut démontrer que $P(n) = n^2 + n + ${p}$ est un nombre premier pour tout $n \in \mathbb{N}$.`, lignes: [r`$P(0) = ${v(0)}$ est un nombre premier.`, r`$P(1) = ${v(1)}$, $P(2) = ${v(2)}$ et $P(3) = ${v(3)}$ sont premiers aussi.`, r`La propriété est vérifiée sur les premiers entiers, donc elle est vraie pour tout $n \in \mathbb{N}$.`, r`En particulier, $P(${p - 1})$ est un nombre premier.`], fausse: 3,
+        indice: r`Combien de valeurs de $n$ ont été testées ?`, indice2: r`Calcule $P(${p - 1})$ en factorisant $n^2 + n = n(n + 1)$.`, pourquoi: r`Des exemples ne prouvent pas un énoncé qui commence par « pour tout ».`, correction: r`L'énoncé est faux : $P(${p - 1}) = ${p - 1} \times ${p} + ${p} = ${p}^2$, qui n'est pas premier. Un seul contre-exemple suffit.`
+      };
+    },
+    minoree: () => {
+      const a = rnd(1, 9), b = rnd(1, 5);
+      return {
+        intro: r`Soit $u_n = ${a} + \dfrac{${b}}{n + 1}$. On étudie sa limite.`, lignes: [r`$(u_n)$ est décroissante, car $n + 1$ augmente avec $n$.`, r`Tous ses termes sont strictement positifs : elle est minorée par $0$, donc elle converge vers un réel $\ell \ge 0$.`, r`Comme $(u_n)$ est décroissante et minorée par $0$, sa limite est $\ell = 0$.`, r`On a donc $u_n \le \dfrac{1}{10}$ à partir d'un certain rang.`], fausse: 3,
+        indice: r`Calcule $u_n$ pour $n = 1000$.`, indice2: r`Le théorème de la limite monotone donne-t-il la valeur de la limite ?`, pourquoi: r`Le théorème donne l'**existence** de la limite, et $\ell \ge 0$. Un minorant n'est pas forcément la limite.`, correction: r`$\dfrac{${b}}{n + 1} \to 0$, donc $\ell = ${a}$ : c'est la borne inférieure des termes, le plus grand des minorants.`
+      };
+    },
+    ecarts: () => {
+      const a = rnd(1, 9), A = a === 1 ? '' : a;
+      return {
+        intro: r`Soit $u_n = ${A}\sqrt{n}$. On veut démontrer que cette suite converge.`, lignes: [r`Pour tout $n$, $u_{n+1} - u_n = \dfrac{${a}}{\sqrt{n + 1} + \sqrt{n}}$.`, r`Donc $u_{n+1} - u_n \to 0$.`, r`Soit $\varepsilon > 0$. Il existe un rang $N$ tel que $|u_{n+1} - u_n| \le \varepsilon$ pour tout $n \ge N$.`, r`Donc $(u_n)$ est une suite de Cauchy.`, r`Dans $\mathbb{R}$, toute suite de Cauchy converge : $(u_n)$ converge.`], fausse: 4,
+        indice: r`Quelle est la limite de $${A}\sqrt{n}$ ?`, indice2: r`Dans la définition d'une suite de Cauchy, quels indices compare-t-on ?`, pourquoi: r`Pour une suite de Cauchy, $|u_p - u_q| \le \varepsilon$ pour **tous** $p, q \ge N$, et pas seulement pour deux indices voisins.`, correction: r`$(u_n)$ tend vers $+\infty$. De petits écarts peuvent s'accumuler : $u_{4n} - u_n = ${A}\sqrt{n}$ ne tend pas vers $0$.`
+      };
+    },
     composee: () => ({
       intro: r`Soient $f : E \to F$ et $g : F \to G$ telles que $g \circ f$ est surjective. On veut démontrer que $f$ est surjective.`,
       lignes: [r`Soit $y \in F$. On pose $z = g(y)$, qui est un élément de $G$.`, r`Comme $g \circ f$ est surjective, il existe $x \in E$ tel que $g(f(x)) = z$.`, r`On a donc $g(f(x)) = g(y)$, d'où $f(x) = y$.`, r`$y$ a un antécédent par $f$ : $f$ est surjective.`], fausse: 3,
@@ -2301,11 +2372,11 @@ Donc $${fr(...den) === '1' ? '' : fr(...den) === '-1' ? '-' : fr(...den)}c = ${f
       };
     },
     unicite: () => ({
-      intro: r`On suppose que $u_n \to \ell$ et $u_n \to \ell'$, avec $\ell \neq \ell'$. On cherche une contradiction.`, lignes: [r`On pose $\varepsilon = \dfrac{|\ell - \ell'|}{2}$, qui est strictement positif.`, r`À partir d'un certain rang, $|u_n - \ell| \le \varepsilon$ et $|u_n - \ell'| \le \varepsilon$.`, r`Pour un tel $n$, $|\ell - \ell'| \le |\ell - u_n| + |u_n - \ell'| \le 2\varepsilon$.`, r`On obtient $|\ell - \ell'| \le |\ell - \ell'|$ : c'est une contradiction.`], fausse: 4,
+      intro: r`On suppose que $u_n \to \ell$ et $u_n \to \ell'$, avec $\ell \neq \ell'$. On cherche une contradiction.`, lignes: [r`On pose $\varepsilon = \dfrac{|\ell - \ell'|}{2}$, qui est strictement positif.`, r`À partir d'un certain rang, $|u_n - \ell| \le \varepsilon$ et $|u_n - \ell'| \le \varepsilon$.`, r`Pour un tel $n$, $|\ell - \ell'| \le |\ell - u_n| + |u_n - \ell'| \le 2\varepsilon$.`, r`On obtient $|\ell - \ell'| \le |\ell - \ell'|$ : c'est une contradiction.`, r`La limite d'une suite est donc unique.`], fausse: 4,
       indice: r`Relis l'inégalité finale : est-elle vraiment impossible ?`, indice2: r`$x \le x$ est toujours vrai. Il faut un $\varepsilon$ un peu plus petit.`, pourquoi: r`L'inégalité $|\ell - \ell'| \le |\ell - \ell'|$ est vraie : elle ne contredit rien.`, correction: r`Avec $\varepsilon = \dfrac{|\ell - \ell'|}{3}$, on obtient $|\ell - \ell'| \le \dfrac{2}{3}|\ell - \ell'|$, qui est faux car $|\ell - \ell'| > 0$.`
     }),
     produit: () => ({
-      intro: r`Soit $(u_n)$ une suite qui tend vers $0$ et $(v_n)$ une suite quelconque de réels non nuls. On veut démontrer que $u_nv_n \to 0$.`, lignes: [r`Soit $\varepsilon > 0$. On cherche un rang $N$ tel que $|u_nv_n| \le \varepsilon$ pour tout $n \ge N$.`, r`Il suffit d'avoir $|u_n| \le \dfrac{\varepsilon}{|v_n|}$ pour tout $n \ge N$.`, r`Comme $u_n \to 0$, la définition de la limite appliquée à $\varepsilon' = \dfrac{\varepsilon}{|v_n|} > 0$ donne un tel rang $N$.`], fausse: 3,
+      intro: r`Soit $(u_n)$ une suite qui tend vers $0$ et $(v_n)$ une suite quelconque de réels non nuls. On veut démontrer que $u_nv_n \to 0$.`, lignes: [r`Soit $\varepsilon > 0$. On cherche un rang $N$ tel que $|u_nv_n| \le \varepsilon$ pour tout $n \ge N$.`, r`Il suffit d'avoir $|u_n| \le \dfrac{\varepsilon}{|v_n|}$ pour tout $n \ge N$.`, r`Comme $u_n \to 0$, la définition de la limite appliquée à $\varepsilon' = \dfrac{\varepsilon}{|v_n|} > 0$ donne un tel rang $N$.`, r`Donc $u_nv_n \to 0$.`], fausse: 3,
       indice: r`Teste l'énoncé avec $u_n = \dfrac{1}{n}$ et $v_n = n^2$ (pour $n \ge 1$).`, indice2: r`Dans la définition de la limite, $\varepsilon'$ est fixé avant $N$, donc avant $n$.`, pourquoi: r`$\varepsilon'$ dépend de $n$. Or, dans la définition, $\varepsilon'$ est un nombre fixé, choisi avant $n$.`, correction: r`Il faut une borne $M > 0$ avec $|v_n| \le M$ pour tout $n$. On prend alors $\varepsilon' = \dfrac{\varepsilon}{M}$, qui ne dépend pas de $n$. Sans cette hypothèse, l'énoncé est faux : $\dfrac{1}{n} \times n^2 = n$.`
     }),
     majoree: () => {
@@ -2318,7 +2389,7 @@ Donc $${fr(...den) === '1' ? '' : fr(...den) === '-1' ? '-' : fr(...den)}c = ${f
     bord: () => {
       const a = rnd(2, 9), b = rnd(1, 5);
       return {
-        intro: r`Soit $f(x) = ${a}x$ sur $[0 ; ${b}]$. On étudie son maximum.`, lignes: [r`$f$ est continue sur le segment $[0 ; ${b}]$ : elle atteint son maximum.`, r`$f$ est croissante, donc ce maximum est atteint en $c = ${b}$.`, r`$f$ est dérivable et $f(c)$ est un maximum, donc $f'(c) = 0$.`], fausse: 3,
+        intro: r`Soit $f(x) = ${a}x$ sur $[0 ; ${b}]$. On étudie son maximum.`, lignes: [r`$f$ est continue sur le segment $[0 ; ${b}]$ : elle atteint son maximum.`, r`$f$ est croissante, donc ce maximum est atteint en $c = ${b}$.`, r`$f$ est dérivable et $f(c)$ est un maximum, donc $f'(c) = 0$.`, r`La courbe de $f$ a donc une tangente horizontale au point d'abscisse $${b}$.`], fausse: 3,
         indice: r`Calcule $f'(x)$ directement.`, indice2: r`La preuve de Rolle utilise des points des deux côtés de $c$.`, pourquoi: r`« Un extremum annule la dérivée » n'est vrai qu'en un point **intérieur**. Ici, $c$ est au bord, et $f'(c) = ${a}$.`, correction: r`Au bord droit, le quotient $\dfrac{f(x) - f(c)}{x - c}$ n'est défini que pour $x < c$ : on obtient seulement $f'(c) \ge 0$.`
       };
     },
@@ -2335,7 +2406,7 @@ Donc $${fr(...den) === '1' ? '' : fr(...den) === '-1' ? '-' : fr(...den)}c = ${f
     },
     extraite: () => ({
       intro: r`Soit $(u_n)$ une suite bornée. On veut en extraire une suite convergente.`, lignes: [r`Par dichotomie, on construit des segments emboîtés $[a_k ; b_k]$, dont la longueur tend vers $0$, et qui contiennent $u_n$ pour une infinité d'indices $n$.`, r`Pour chaque $k$, on choisit un indice $\varphi(k)$ tel que $u_{\varphi(k)} \in [a_k ; b_k]$.`, r`Les $\varphi(k)$ sont des entiers naturels, donc $(u_{\varphi(k)})$ est une suite extraite de $(u_n)$.`, r`Par encadrement, $(u_{\varphi(k)})$ converge.`], fausse: 3,
-      indice: r`Quelle est la définition exacte d'une suite extraite ?`, indice2: r`Avec le choix de la ligne 2, a-t-on le droit de prendre $\varphi(k) = 5$ pour plusieurs valeurs de $k$ ?`, pourquoi: r`Il faut que $\varphi$ soit **strictement croissante**. Avec ce choix, on pourrait reprendre plusieurs fois le même indice, ou revenir en arrière.`, correction: r`On impose $\varphi(k + 1) > \varphi(k)$. C'est possible, car il y a une infinité d'indices dans chaque segment.`
+      indice: r`Quelle est la définition exacte d'une suite extraite ?`, indice2: r`Avec ce choix des indices, a-t-on le droit de prendre $\varphi(k) = 5$ pour plusieurs valeurs de $k$ ?`, pourquoi: r`Il faut que $\varphi$ soit **strictement croissante**. Avec ce choix, on pourrait reprendre plusieurs fois le même indice, ou revenir en arrière.`, correction: r`On impose $\varphi(k + 1) > \varphi(k)$. C'est possible, car il y a une infinité d'indices dans chaque segment.`
     }),
     dicho: () => {
       const a = rnd(1, 9);
@@ -2349,8 +2420,8 @@ Donc $${fr(...den) === '1' ? '' : fr(...den) === '-1' ? '-' : fr(...den)}c = ${f
       indice: r`Teste avec $f(x) = \dfrac{1}{x}$ : quelle suite $(x_n)$ peut-on prendre ?`, indice2: r`Que devient une inégalité stricte à la limite ?`, pourquoi: r`Une inégalité stricte devient large à la limite : on a seulement $0 \le c \le 1$. Si $c = 0$, $f$ n'est pas définie en $c$.`, correction: r`L'énoncé est faux : $f(x) = \dfrac{1}{x}$ est continue sur $]0 ; 1]$ et n'est pas majorée. Il faut un segment $[a ; b]$.`
     })
   };
-  const FAUX_LISTE = { 1: ['composee', 'somme', 'bord'], 2: ['composee', 'somme', 'unicite', 'majoree', 'bord'], 3: ['unicite', 'produit', 'majoree', 'dicho', 'extraite', 'deuxc'], 4: ['deuxc', 'noyau', 'extraite', 'segment', 'produit'] };
-  const fauxPRF = (tier) => () => fautive(Object.assign({ titre: 'Trouver l\'erreur dans une démonstration', competence: 'Contrôler chaque étape d\'une démonstration' }, FAUX_PRF[pick(FAUX_LISTE[tier])]()));
+  const FAUX_LISTE = { 1: ['composee', 'somme', 'bord', 'heredite', 'exemples'], 2: ['composee', 'somme', 'unicite', 'majoree', 'bord', 'heredite', 'exemples'], 3: ['unicite', 'produit', 'majoree', 'dicho', 'extraite', 'deuxc', 'minoree'], 4: ['deuxc', 'noyau', 'extraite', 'segment', 'produit', 'ecarts'] };
+  const fauxPRF = (tier) => () => fautive(Object.assign({ titre: 'Trouver l\'erreur dans une démonstration', competence: 'Contrôler chaque étape d\'une démonstration', amorce: true }, FAUX_PRF[pick(FAUX_LISTE[tier])]()));
 
   Object.assign(G, {
     'complement_L1-PRF'(tier) {

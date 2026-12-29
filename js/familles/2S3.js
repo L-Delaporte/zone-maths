@@ -142,7 +142,12 @@
           return [
             { a: /toutes égales/, m: '« Proche » ne veut pas dire « égal » : même un grand échantillon s\'écarte un peu de $p$.' },
             { a: /aucune influence/, m: 'Imagine $20$ lancers, puis $2\\,000$. Dans quel cas une fréquence de Pile de $0{,}7$ te surprendrait-elle ?' },
-            { a: /plus proches de p$/, m: 'Sur quelques essais, un seul résultat de plus change beaucoup la fréquence : elle s\'écarte facilement de $p$.' }
+            { a: /plus proches de p$/, m: 'Sur quelques essais, un seul résultat de plus change beaucoup la fréquence : elle s\'écarte facilement de $p$.' },
+            { a: /^Aux uns/, m: 'Les deux séries n\'ont pas la même étendue. Sur combien d\'essais un seul succès de plus change-t-il beaucoup la fréquence ?' },
+            { a: /^Aux échantillons/, m: 'Compare l\'écart entre la plus petite et la plus grande fréquence de chaque série. Que devient cet écart quand la taille augmente ?' },
+            { a: /^Autant de chances/, m: 'À chaque essai, la probabilité est la même. Mais la fréquence, elle, fluctue-t-elle autant sur peu d\'essais que sur beaucoup ?' },
+            { a: /^On ne peut pas comparer/, m: 'La loi des grands nombres dit comment la fréquence se comporte quand le nombre d\'essais augmente : on peut prévoir sans expérience.' },
+            { a: /^Avec \d+/, m: 'Demande-toi où se placent presque toujours les fréquences quand il y a beaucoup d\'essais, puis compare avec celle de l\'énoncé.' }
           ];
         case 'Simuler une pièce en Python':
           return [

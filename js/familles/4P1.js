@@ -181,7 +181,7 @@
   }
 
   Object.assign(G, {
-    fautes_4P1(q, o) { return uniques(anciennes(q, o), q.answer); },
+    fautes_4P1(q, o) { return q.fautes && /recette de cuisine|convertir une vitesse/.test(q.title) ? [] : uniques(anciennes(q, o), q.answer); },
 
     familles_4P1() {
       return {

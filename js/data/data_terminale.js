@@ -180,100 +180,7 @@ window.MATHS_COURSES_TALE = {
       }
     ]
   },
-  "TX1": {
-    "title": "TX1 : Nombres complexes : forme algébrique et équations du second degré",
-    "domain": "Mathématiques Expertes",
-    "objectives": [
-      "Connaître l'ensemble $\\mathbb{C}$, l'unité imaginaire $i$ telle que $i^2 = -1$, la forme algébrique $z = a + ib$ ($a, b \\in \\mathbb{R}$).",
-      "Définir le conjugué $\\bar{z} = a - ib$ et utiliser $z\\bar{z} = a^2 + b^2$ pour calculer l'inverse et les quotients.",
-      "Associer à un complexe un point du plan (affixe), calculer un module et l'interpréter comme une distance.",
-      "Résoudre dans $\\mathbb{C}$ les équations du second degré à coefficients réels lorsque $\\Delta < 0$ ($z_{1,2} = \\frac{-b \\pm i\\sqrt{|\\Delta|}}{2a}$).",
-      "Utiliser les propriétés du conjugué et résoudre des équations faisant intervenir $z$ et $\\bar{z}$.",
-      "Factoriser un polynôme par $z - a$ lorsque $a$ est racine, et utiliser la formule du binôme de Newton.",
-      "Démontrer les propriétés du conjugué, la formule du binôme et la factorisation d'un polynôme par $z - a$."
-    ],
-    "keyPoints": [
-      {
-        "title": "1. Forme algébrique, conjugué, affixe et module",
-        "content": "Tout nombre complexe $z$ s'écrit de manière unique sous forme algébrique :\n$$z = a + ib \\quad (a = \\text{Re}(z), b = \\text{Im}(z) \\in \\mathbb{R})$$\n• Le **conjugué** de $z$ est $\\bar{z} = a - ib$.\n• Propriété clé : $z \\bar{z} = (a+ib)(a-ib) = a^2 + b^2 \\in \\mathbb{R}_+$.\n• Quotient : $\\frac{1}{a+ib} = \\frac{a - ib}{a^2 + b^2}$.\n• **Image et affixe** : le plan muni d'un repère orthonormé $(O ; \\vec{u}, \\vec{v})$ est appelé **plan complexe**. Au complexe $z = a + ib$, on associe le point $M(a ; b)$, appelé **image** de $z$ ; réciproquement, $z$ est l'**affixe** du point $M$, notée $z_M$. De même, un vecteur $\\vec{w}$ de coordonnées $(a ; b)$ a pour **affixe** $a + ib$ ; si $A$ et $B$ ont pour affixes $z_A$ et $z_B$, le vecteur $\\overrightarrow{AB}$ a pour affixe $z_B - z_A$. L'image de $\\bar{z}$ est le symétrique de $M$ par rapport à l'axe des abscisses (section 3).\n• **Module** : $|z| = \\sqrt{a^2 + b^2}$ ; c'est la distance $OM$, et $z\\bar{z} = |z|^2$.\n• **Distance** : si $A$ et $B$ ont pour affixes $z_A$ et $z_B$, alors $AB = |z_B - z_A|$. Ainsi, pour $A \\neq B$, l'ensemble des points $M$ d'affixe $z$ tels que $|z - z_A| = |z - z_B|$ est la médiatrice de $[AB]$, puisque $|z - z_A| = AM$ et $|z - z_B| = BM$. Le chapitre TX2 approfondit cette interprétation géométrique (argument, forme exponentielle)."
-      },
-      {
-        "title": "2. Équations du second degré dans $\\mathbb{C}$ à coefficients réels",
-        "content": "Soit l'équation $az^2 + bz + c = 0$ avec $a, b, c \\in \\mathbb{R}$ et $a \\neq 0$. Discriminant $\\Delta = b^2 - 4ac$ :\n• Si $\\Delta > 0$ : deux racines réelles distinctes.\n• Si $\\Delta = 0$ : une racine réelle double $z_0 = -\\frac{b}{2a}$.\n• Si $\\Delta < 0$ : deux racines complexes conjuguées distinctes :\n$$z_1 = \\frac{-b - i\\sqrt{-\\Delta}}{2a} \\quad \\text{et} \\quad z_2 = \\frac{-b + i\\sqrt{-\\Delta}}{2a} = \\bar{z}_1$$"
-      },
-      {
-        "title": "3. Propriétés du conjugué",
-        "content": "Pour tous complexes $z$ et $z'$ et tout entier $n \\ge 1$ :\n• $\\overline{z + z'} = \\bar{z} + \\bar{z'}$, $\\overline{zz'} = \\bar{z}\\,\\bar{z'}$, $\\overline{z^n} = \\bar{z}^n$ et, si $z' \\ne 0$, $\\overline{\\left(\\dfrac{z}{z'}\\right)} = \\dfrac{\\bar{z}}{\\bar{z'}}$.\n• $\\text{Re}(z) = \\dfrac{z + \\bar{z}}{2}$ et $\\text{Im}(z) = \\dfrac{z - \\bar{z}}{2i}$.\n• $z$ est **réel** $\\iff \\bar{z} = z$ ; $z$ est **imaginaire pur** $\\iff \\bar{z} = -z$.\n• Dans le plan muni d'un repère orthonormé, le point d'affixe $\\bar{z}$ est le symétrique du point d'affixe $z$ par rapport à l'axe des abscisses."
-      },
-      {
-        "title": "4. Polynômes et racines",
-        "content": "• Pour tous complexes $z$, $a$ et tout entier $n \\ge 1$ :\n$$z^n - a^n = (z - a)\\left(z^{n-1} + az^{n-2} + \\dots + a^{n-2}z + a^{n-1}\\right)$$\n• **Factorisation** : si $P$ est un polynôme de degré $n \\ge 1$ et si $P(a) = 0$, alors il existe un polynôme $Q$ de degré $n - 1$ tel que $P(z) = (z - a)Q(z)$.\n• Un polynôme de degré $n \\ge 1$ admet **au plus $n$ racines**.\n• Si $P$ est à coefficients **réels** et si $z_0$ est racine, alors $\\bar{z_0}$ est aussi racine."
-      },
-      {
-        "title": "5. Formule du binôme de Newton",
-        "content": "Pour tous complexes $a$, $b$ et tout entier naturel $n$ :\n$$(a + b)^n = \\sum_{k=0}^{n} \\binom{n}{k} a^k b^{n-k}$$\nLes coefficients se lisent dans le triangle de Pascal. Exemple : $(1 + i)^4 = 1 + 4i + 6i^2 + 4i^3 + i^4 = 1 + 4i - 6 - 4i + 1 = -4$.\nRappel utile : les puissances de $i$ sont périodiques de période $4$ : $i^0 = 1$, $i^1 = i$, $i^2 = -1$, $i^3 = -i$."
-      },
-      {
-        "title": "6. Démonstrations : conjugué d'un produit, d'un inverse, d'une puissance",
-        "content": "Soient $z = a + ib$ et $z' = a' + ib'$ deux complexes sous forme algébrique.\n• **Produit** : $zz' = (aa' - bb') + i(ab' + a'b)$, donc $\\overline{zz'} = (aa' - bb') - i(ab' + a'b)$. Par ailleurs, $\\bar{z}\\,\\bar{z'} = (a - ib)(a' - ib') = (aa' - bb') - i(ab' + a'b)$. Donc $\\overline{zz'} = \\bar{z}\\,\\bar{z'}$.\n• **Inverse** ($z \\ne 0$) : $z \\times \\dfrac{1}{z} = 1$, donc d'après le point précédent $\\bar{z} \\times \\overline{\\left(\\dfrac{1}{z}\\right)} = \\bar{1} = 1$, d'où $\\overline{\\left(\\dfrac{1}{z}\\right)} = \\dfrac{1}{\\bar{z}}$.\n• **Puissance** : par récurrence sur $n \\in \\mathbb{N}$. On a $\\overline{z^0} = 1 = \\bar{z}^0$. Si $\\overline{z^k} = \\bar{z}^k$, alors $\\overline{z^{k+1}} = \\overline{z^k \\times z} = \\overline{z^k} \\times \\bar{z} = \\bar{z}^k \\times \\bar{z} = \\bar{z}^{k+1}$."
-      },
-      {
-        "title": "7. Démonstration : formule du binôme (par récurrence)",
-        "content": "On note $P(n)$ : « pour tous complexes $a$ et $b$, $(a + b)^n = \\sum_{k=0}^{n} \\binom{n}{k} a^k b^{n-k}$ ».\n• **Initialisation** : $(a + b)^0 = 1$ et $\\binom{0}{0}a^0b^0 = 1$.\n• **Hérédité** : supposons $P(n)$ vraie. Alors\n$$(a + b)^{n+1} = (a + b)\\sum_{k=0}^{n} \\binom{n}{k} a^k b^{n-k} = \\sum_{k=0}^{n} \\binom{n}{k} a^{k+1} b^{n-k} + \\sum_{k=0}^{n} \\binom{n}{k} a^k b^{n+1-k}$$\nOn regroupe les termes en $a^j b^{n+1-j}$ : pour $1 \\le j \\le n$, le coefficient obtenu est $\\binom{n}{j-1} + \\binom{n}{j} = \\binom{n+1}{j}$ (relation de Pascal) ; les termes extrêmes $a^{n+1}$ et $b^{n+1}$ ont pour coefficient $1 = \\binom{n+1}{n+1} = \\binom{n+1}{0}$. Donc $(a + b)^{n+1} = \\sum_{j=0}^{n+1} \\binom{n+1}{j} a^j b^{n+1-j}$ : $P(n+1)$ est vraie.\n• **Conclusion** : la formule est vraie pour tout $n \\in \\mathbb{N}$."
-      },
-      {
-        "title": "8. Démonstrations : factorisation par $z - a$ et nombre de racines",
-        "content": "• **Factorisation de $z^n - a^n$** : en développant,\n$$(z - a)(z^{n-1} + az^{n-2} + \\dots + a^{n-1}) = (z^n + az^{n-1} + \\dots + a^{n-1}z) - (az^{n-1} + \\dots + a^{n-1}z + a^n) = z^n - a^n$$\ncar tous les termes intermédiaires se simplifient.\n• **Factorisation de $P$ si $P(a) = 0$** : soit $P(z) = c_nz^n + \\dots + c_1z + c_0$. Alors $P(z) = P(z) - P(a) = c_n(z^n - a^n) + \\dots + c_1(z - a)$. Chaque $z^k - a^k$ se factorise par $z - a$, donc $P(z) = (z - a)Q(z)$, où $Q$ est un polynôme de degré $n - 1$ (de coefficient dominant $c_n$).\n• **Au plus $n$ racines** : par récurrence sur le degré $n \\ge 1$. Un polynôme de degré $1$, $c_1z + c_0$ avec $c_1 \\ne 0$, a une seule racine. Supposons le résultat vrai au degré $n$ et soit $P$ de degré $n + 1$. Si $P$ n'a pas de racine, c'est terminé ; sinon, soit $a$ une racine : $P(z) = (z - a)Q(z)$ avec $Q$ de degré $n$. Si $P(b) = 0$, alors $(b - a)Q(b) = 0$, donc $b = a$ ou $Q(b) = 0$ (un produit de complexes est nul si et seulement si l'un des facteurs l'est). Comme $Q$ a au plus $n$ racines, $P$ en a au plus $n + 1$."
-      }
-    ],
-    "methods": [
-      {
-        "title": "Méthode : Écrire un quotient de complexes sous forme algébrique",
-        "example": "Mettre $Z = \\frac{2 + 3i}{1 - 2i}$ sous forme algébrique.",
-        "steps": [
-          "**Étape 1 (Multiplier par le conjugué)** : On multiplie numérateur et dénominateur par le conjugué du dénominateur $1 + 2i$.\n$$Z = \\frac{(2 + 3i)(1 + 2i)}{(1 - 2i)(1 + 2i)}$$",
-          "**Étape 2 (Développement)** : Dénominateur : $1^2 + (-2)^2 = 1 + 4 = 5$.\nNumérateur : $2(1) + 2(2i) + 3i(1) + 6i^2 = 2 + 4i + 3i - 6 = -4 + 7i$.",
-          "**Conclusion** : $Z = -\\frac{4}{5} + \\frac{7}{5}i$."
-        ]
-      },
-      {
-        "title": "Méthode : Factoriser un polynôme de degré 3 et le résoudre dans $\\mathbb{C}$",
-        "example": "Soit $P(z) = z^3 - 4z^2 + 9z - 10$. Vérifier que $2$ est racine, factoriser $P$ et résoudre $P(z) = 0$ dans $\\mathbb{C}$.",
-        "steps": [
-          "**Étape 1 (Racine évidente)** : $P(2) = 8 - 16 + 18 - 10 = 0$, donc $P(z) = (z - 2)(az^2 + bz + c)$.",
-          "**Étape 2 (Identification)** : en développant, $(z - 2)(az^2 + bz + c) = az^3 + (b - 2a)z^2 + (c - 2b)z - 2c$. Par identification : $a = 1$, $b - 2a = -4$ donc $b = -2$, et $-2c = -10$ donc $c = 5$ (contrôle : $c - 2b = 5 + 4 = 9$). Ainsi $P(z) = (z - 2)(z^2 - 2z + 5)$.",
-          "**Étape 3 (Second degré)** : pour $z^2 - 2z + 5$, $\\Delta = 4 - 20 = -16 < 0$, donc deux racines complexes conjuguées $z = \\dfrac{2 \\pm 4i}{2} = 1 \\pm 2i$.",
-          "**Conclusion** : $\\mathcal{S} = \\{2 ; 1 - 2i ; 1 + 2i\\}$."
-        ]
-      },
-      {
-        "title": "Méthode : Résoudre une équation avec $z$ et $\\bar{z}$",
-        "example": "Résoudre dans $\\mathbb{C}$ l'équation $2z + i\\bar{z} = 3$.",
-        "steps": [
-          "**Étape 1 (Forme algébrique)** : on pose $z = a + ib$ avec $a, b$ réels, donc $\\bar{z} = a - ib$.",
-          "**Étape 2 (Développement)** : $2(a + ib) + i(a - ib) = 2a + 2ib + ia + b = (2a + b) + i(a + 2b)$.",
-          "**Étape 3 (Identification)** : par unicité de la forme algébrique, $2a + b = 3$ et $a + 2b = 0$. La seconde donne $a = -2b$, puis $-4b + b = 3$, soit $b = -1$ et $a = 2$.",
-          "**Conclusion** : $z = 2 - i$. Vérification : $2(2 - i) + i(2 + i) = 4 - 2i + 2i - 1 = 3$."
-        ]
-      },
-      {
-        "title": "Méthode : Développer une puissance avec le binôme de Newton",
-        "example": "Calculer $\\left(1 + i\\sqrt{3}\\right)^3$ sous forme algébrique.",
-        "steps": [
-          "**Étape 1 (Formule)** : $(a + b)^3 = a^3 + 3a^2b + 3ab^2 + b^3$ (coefficients $1, 3, 3, 1$ du triangle de Pascal), avec $a = 1$ et $b = i\\sqrt{3}$.",
-          "**Étape 2 (Puissances de $b$)** : $b^2 = i^2 \\times 3 = -3$ et $b^3 = b^2 \\times b = -3i\\sqrt{3}$.",
-          "**Étape 3 (Somme)** : $\\left(1 + i\\sqrt{3}\\right)^3 = 1 + 3i\\sqrt{3} + 3 \\times (-3) - 3i\\sqrt{3} = 1 - 9 = -8$.",
-          "**Conclusion** : $\\left(1 + i\\sqrt{3}\\right)^3 = -8$. On le retrouvera avec la forme exponentielle (TX2) : $1 + i\\sqrt{3} = 2e^{i\\frac{\\pi}{3}}$ et $2^3 e^{i\\pi} = -8$."
-        ]
-      }
-    ],
-    "traps": [
-      "⚠️ La partie imaginaire $\\text{Im}(z)$ est un **nombre réel** : pour $z = 3 - 5i$, $\\text{Im}(z) = -5$ et non $-5i$ !",
-      "⚠️ Ne jamais laisser $i$ au dénominateur d'une réponse finale.",
-      "⚠️ Il n'y a pas d'ordre sur $\\mathbb{C}$ : écrire « $3i > 2i$ » ou « $z > 0$ » pour un complexe non réel n'a aucun sens.",
-      "⚠️ La notation $\\sqrt{\\ }$ est réservée aux réels positifs : ne jamais écrire $\\sqrt{-1}$ ou $\\sqrt{-16}$ ; écrire que $-16 = (4i)^2$.",
-      "⚠️ $(a + ib)^2 = a^2 - b^2 + 2iab$ (car $i^2 = -1$) et non $a^2 + b^2 + 2iab$."
-    ],
+  "TX1": { // cours : js/data/cours/TX1.js
     "flashcards": [
       {
         "q": "Que vaut $i^2$ ?",
@@ -449,100 +356,7 @@ window.MATHS_COURSES_TALE = {
       }
     ]
   },
-  "TX2": {
-    "title": "TX2 : Nombres complexes et géométrie : forme trigonométrique et exponentielle",
-    "domain": "Mathématiques Expertes",
-    "objectives": [
-      "Associer un point ou un vecteur du plan complexe à son affixe.",
-      "Calculer le module $|z|$ et un argument $\\arg(z)$ d'un nombre complexe non nul.",
-      "Passer de la forme algébrique à la forme trigonométrique et exponentielle $r e^{i\\theta}$.",
-      "Interpréter géométriquement les modules (distances) et arguments (angles orientés de vecteurs).",
-      "Utiliser les formules de Moivre et d'Euler.",
-      "Connaître les racines $n$-ièmes de l'unité et leur interprétation géométrique.",
-      "Démontrer $|z|^2 = z\\bar{z}$, le module d'un produit, une formule d'addition et la description de $\\mathbb{U}_n$."
-    ],
-    "keyPoints": [
-      {
-        "title": "1. Plan complexe, forme trigonométrique et exponentielle",
-        "content": "Le plan est muni d'un repère orthonormé direct $(O ; \\vec{u}, \\vec{v})$ : on l'appelle le **plan complexe**.\n• À tout complexe $z = a + ib$ ($a$ et $b$ réels), on associe le point $M(a ; b)$, appelé **image** de $z$ ; réciproquement, $z$ est l'**affixe** du point $M$, notée $z_M$.\n• Le vecteur $\\vec{w}(a ; b)$ a pour **affixe** $a + ib$. En particulier, $\\overrightarrow{AB}$ a pour affixe $z_B - z_A$, et l'affixe d'une somme de vecteurs est la somme de leurs affixes.\nPour $z = a + ib \\ne 0$ d'image $M$ :\n• Module : $|z| = \\sqrt{a^2 + b^2} = OM$.\n• Argument : toute mesure $\\theta$ de l'angle orienté $\\left(\\vec{u}, \\overrightarrow{OM}\\right)$, notée $\\arg(z)$ et définie modulo $2\\pi$ ; elle vérifie $\\cos\\theta = \\frac{a}{|z|}$ et $\\sin\\theta = \\frac{b}{|z|}$.\n• **Forme trigonométrique** : comme $a = r\\cos\\theta$ et $b = r\\sin\\theta$ avec $r = |z| > 0$, on a $z = r(\\cos\\theta + i\\sin\\theta)$.\n• **Exponentielle imaginaire** : pour tout réel $\\theta$, on pose $e^{i\\theta} = \\cos\\theta + i\\sin\\theta$. C'est le complexe de module $1$ et d'argument $\\theta$, dont l'image est le point du cercle trigonométrique associé à $\\theta$. Elle vérifie la relation fonctionnelle $e^{i\\theta} \\times e^{i\\theta'} = e^{i(\\theta + \\theta')}$ (démontrée à la section 7), analogue à celle de l'exponentielle réelle.\n• **Forme exponentielle** : $z = r e^{i\\theta}$ avec $r = |z| > 0$.\nExemple : $1 + i = \\sqrt{2}\\left(\\cos\\frac{\\pi}{4} + i\\sin\\frac{\\pi}{4}\\right) = \\sqrt{2}\\,e^{i\\frac{\\pi}{4}}$."
-      },
-      {
-        "title": "2. Interprétation géométrique",
-        "content": "Soient $A(z_A)$, $B(z_B)$, $C(z_C)$ et $D(z_D)$ dans le plan complexe :\n• Distance : $AB = |z_B - z_A|$.\n• Angle orienté (avec $A \\ne B$ et $C \\ne D$) : $(\\overrightarrow{AB} ; \\overrightarrow{CD}) = \\arg\\left(\\frac{z_D - z_C}{z_B - z_A}\\right) \\pmod{2\\pi}$.\n• Alignement (avec $A \\ne B$) : $A, B, C$ alignés $\\iff \\frac{z_C - z_A}{z_B - z_A} \\in \\mathbb{R}$.\n• Orthogonalité (avec $A \\ne B$ et $A \\ne C$) : $(AB) \\perp (AC) \\iff \\frac{z_C - z_A}{z_B - z_A}$ est un imaginaire pur.\n• Le module de $\\frac{z_C - z_A}{z_B - z_A}$ vaut $\\frac{AC}{AB}$ et un argument est une mesure de l'angle orienté $(\\overrightarrow{AB}, \\overrightarrow{AC})$."
-      },
-      {
-        "title": "3. Propriétés du module et de l'argument",
-        "content": "Pour tous complexes non nuls $z$, $z'$ et tout entier $n$ :\n• $|zz'| = |z| \\times |z'|$, $\\left|\\dfrac{z}{z'}\\right| = \\dfrac{|z|}{|z'|}$, $|z^n| = |z|^n$, $|\\bar{z}| = |z|$ et $z\\bar{z} = |z|^2$.\n• $\\arg(zz') = \\arg(z) + \\arg(z')$, $\\arg\\left(\\dfrac{z}{z'}\\right) = \\arg(z) - \\arg(z')$, $\\arg(z^n) = n\\arg(z)$, $\\arg(\\bar{z}) = -\\arg(z)$ (modulo $2\\pi$).\n• En notation exponentielle : $e^{i\\theta} \\times e^{i\\theta'} = e^{i(\\theta + \\theta')}$ et $\\left(e^{i\\theta}\\right)^n = e^{in\\theta}$.\n• **Inégalité triangulaire** : $|z + z'| \\le |z| + |z'|$."
-      },
-      {
-        "title": "4. Formules de Moivre et d'Euler",
-        "content": "• **Moivre** : pour tout réel $\\theta$ et tout entier $n$, $(\\cos\\theta + i\\sin\\theta)^n = \\cos(n\\theta) + i\\sin(n\\theta)$.\n• **Euler** : pour tout réel $\\theta$,\n$$\\cos\\theta = \\frac{e^{i\\theta} + e^{-i\\theta}}{2} \\qquad \\sin\\theta = \\frac{e^{i\\theta} - e^{-i\\theta}}{2i}$$\n• Application (formules de duplication) : en développant $(\\cos\\theta + i\\sin\\theta)^2$ et en identifiant avec $\\cos(2\\theta) + i\\sin(2\\theta)$, on obtient $\\cos(2\\theta) = \\cos^2\\theta - \\sin^2\\theta$ et $\\sin(2\\theta) = 2\\sin\\theta\\cos\\theta$."
-      },
-      {
-        "title": "5. Racines $n$-ièmes de l'unité",
-        "content": "Pour $n \\ge 2$, les solutions de $z^n = 1$ sont les $n$ nombres :\n$$\\omega_k = e^{\\frac{2ik\\pi}{n}}, \\quad k \\in \\{0, 1, \\dots, n - 1\\}$$\n• Leurs images sont les sommets d'un **polygone régulier** à $n$ côtés inscrit dans le cercle unité.\n• (Approfondissement) Leur somme est nulle : $1 + \\omega_1 + \\dots + \\omega_{n-1} = 0$, car c'est la somme des termes d'une suite géométrique de raison $\\omega_1 \\ne 1$ : elle vaut $\\frac{1 - \\omega_1^n}{1 - \\omega_1} = 0$.\n• Cas $n = 3$ : $1$, $j = e^{\\frac{2i\\pi}{3}} = -\\frac{1}{2} + i\\frac{\\sqrt{3}}{2}$ et $j^2 = \\bar{j}$, avec $1 + j + j^2 = 0$ (triangle équilatéral)."
-      },
-      {
-        "title": "6. Démonstrations : $|z|^2 = z\\bar{z}$, module d'un produit, d'une puissance ; ensemble $\\mathbb{U}$",
-        "content": "• Pour $z = a + ib$ : $z\\bar{z} = (a + ib)(a - ib) = a^2 - (ib)^2 = a^2 + b^2 = |z|^2$.\n• **Produit** : $|zz'|^2 = zz'\\,\\overline{zz'} = zz'\\,\\bar{z}\\,\\bar{z'} = (z\\bar{z})(z'\\bar{z'}) = |z|^2|z'|^2$ (conjugué d'un produit, TX1). Les modules étant positifs, $|zz'| = |z| \\times |z'|$.\n• **Puissance** : par récurrence, $|z^0| = 1 = |z|^0$ et, si $|z^k| = |z|^k$, alors $|z^{k+1}| = |z^k \\times z| = |z^k| \\times |z| = |z|^{k+1}$.\n• **Ensemble $\\mathbb{U}$** des complexes de module $1$ : si $|z| = |z'| = 1$, alors $|zz'| = 1$ et $\\left|\\frac{1}{z}\\right| = \\frac{1}{|z|} = 1$ : $\\mathbb{U}$ est stable par produit et par passage à l'inverse. Ses éléments s'écrivent $e^{i\\theta}$, $\\theta \\in \\mathbb{R}$ ; leurs images forment le cercle trigonométrique."
-      },
-      {
-        "title": "7. Démonstration : une formule d'addition (à partir du produit scalaire)",
-        "content": "Dans un repère orthonormé $(O ; \\vec{i}, \\vec{j})$, soient $\\vec{u}(\\cos a ; \\sin a)$ et $\\vec{v}(\\cos b ; \\sin b)$ : ce sont des vecteurs unitaires tels que $(\\vec{i}, \\vec{u}) = a$ et $(\\vec{i}, \\vec{v}) = b$, donc $(\\vec{v}, \\vec{u}) = a - b$ (modulo $2\\pi$).\n• Avec les coordonnées : $\\vec{u} \\cdot \\vec{v} = \\cos a \\cos b + \\sin a \\sin b$.\n• Avec la définition géométrique : $\\vec{u} \\cdot \\vec{v} = \\|\\vec{u}\\| \\times \\|\\vec{v}\\| \\times \\cos(a - b) = \\cos(a - b)$.\n• Donc $\\cos(a - b) = \\cos a \\cos b + \\sin a \\sin b$.\n**Conséquences** : en remplaçant $b$ par $-b$, $\\cos(a + b) = \\cos a \\cos b - \\sin a \\sin b$ ; avec $\\sin(x) = \\cos\\left(\\frac{\\pi}{2} - x\\right)$, $\\sin(a + b) = \\cos\\left(\\left(\\frac{\\pi}{2} - a\\right) - b\\right) = \\sin a \\cos b + \\cos a \\sin b$. En développant $(\\cos a + i\\sin a)(\\cos b + i\\sin b)$, ces formules donnent la relation $e^{ia} \\times e^{ib} = e^{i(a + b)}$."
-      },
-      {
-        "title": "8. Démonstration : ensemble $\\mathbb{U}_n$ des racines $n$-ièmes de l'unité",
-        "content": "Soit $n \\ge 2$. Le nombre $0$ n'est pas solution de $z^n = 1$ ; on écrit donc $z = re^{i\\theta}$ avec $r > 0$.\n• $z^n = 1 \\iff r^n e^{in\\theta} = 1 \\times e^{i0} \\iff r^n = 1$ et $n\\theta = 2k\\pi$ ($k \\in \\mathbb{Z}$) $\\iff r = 1$ et $\\theta = \\dfrac{2k\\pi}{n}$, $k \\in \\mathbb{Z}$ (car $r > 0$).\n• Les complexes $\\omega_k = e^{\\frac{2ik\\pi}{n}}$ ne dépendent que du reste de $k$ modulo $n$, car $\\omega_{k+n} = \\omega_k \\times e^{2i\\pi} = \\omega_k$. De plus, pour $0 \\le k < k' \\le n - 1$, on a $0 < \\frac{2(k' - k)\\pi}{n} < 2\\pi$, donc $\\omega_k \\ne \\omega_{k'}$.\n• Ainsi $\\mathbb{U}_n = \\left\\{e^{\\frac{2ik\\pi}{n}},\\ k \\in \\{0, 1, \\dots, n - 1\\}\\right\\}$ compte exactement $n$ éléments. Cas particuliers : $\\mathbb{U}_2 = \\{1 ; -1\\}$, $\\mathbb{U}_3 = \\{1 ; j ; j^2\\}$ et $\\mathbb{U}_4 = \\{1 ; i ; -1 ; -i\\}$ (sommets d'un carré)."
-      }
-    ],
-    "methods": [
-      {
-        "title": "Méthode : Écrire sous forme exponentielle",
-        "example": "Mettre $z = -1 + i\\sqrt{3}$ sous forme exponentielle.",
-        "steps": [
-          "**Étape 1 (Module)** : $|z| = \\sqrt{(-1)^2 + (\\sqrt{3})^2} = \\sqrt{1 + 3} = \\sqrt{4} = 2$.",
-          "**Étape 2 (Argument)** : $\\cos\\theta = -\\frac{1}{2}$ et $\\sin\\theta = \\frac{\\sqrt{3}}{2}$. Donc $\\theta = \\frac{2\\pi}{3} \\pmod{2\\pi}$.",
-          "**Conclusion** : $z = 2 e^{i\\frac{2\\pi}{3}}$."
-        ]
-      },
-      {
-        "title": "Méthode : Calculer une puissance grâce à la forme exponentielle",
-        "example": "Calculer $(1 + i)^{10}$.",
-        "steps": [
-          "**Étape 1 (Forme exponentielle)** : $|1 + i| = \\sqrt{2}$ et $\\cos\\theta = \\sin\\theta = \\dfrac{\\sqrt{2}}{2}$, donc $1 + i = \\sqrt{2}\\,e^{i\\frac{\\pi}{4}}$.",
-          "**Étape 2 (Puissance)** : $(1 + i)^{10} = \\left(\\sqrt{2}\\right)^{10} e^{i\\frac{10\\pi}{4}} = 32\\,e^{i\\frac{5\\pi}{2}}$.",
-          "**Étape 3 (Réduction de l'argument)** : $\\dfrac{5\\pi}{2} = \\dfrac{\\pi}{2} + 2\\pi$, donc $e^{i\\frac{5\\pi}{2}} = e^{i\\frac{\\pi}{2}} = i$.",
-          "**Conclusion** : $(1 + i)^{10} = 32i$. Contrôle : $(1 + i)^2 = 2i$, donc $(1 + i)^{10} = (2i)^5 = 32i^5 = 32i$."
-        ]
-      },
-      {
-        "title": "Méthode : Déterminer la nature d'un triangle avec les complexes",
-        "example": "Soient $A$, $B$, $C$ d'affixes $z_A = 1 + i$, $z_B = 3 + 2i$ et $z_C = 3i$. Déterminer la nature du triangle $ABC$.",
-        "steps": [
-          "**Étape 1 (Quotient)** : $\\dfrac{z_C - z_A}{z_B - z_A} = \\dfrac{-1 + 2i}{2 + i}$.",
-          "**Étape 2 (Forme algébrique)** : $\\dfrac{(-1 + 2i)(2 - i)}{(2 + i)(2 - i)} = \\dfrac{-2 + i + 4i - 2i^2}{5} = \\dfrac{-2 + 2 + 5i}{5} = i$.",
-          "**Étape 3 (Interprétation)** : $\\left|\\dfrac{z_C - z_A}{z_B - z_A}\\right| = |i| = 1$, donc $AC = AB$ ; et $\\left(\\overrightarrow{AB}, \\overrightarrow{AC}\\right) = \\arg(i) = \\dfrac{\\pi}{2} \\pmod{2\\pi}$.",
-          "**Conclusion** : le triangle $ABC$ est **isocèle rectangle en $A$**."
-        ]
-      },
-      {
-        "title": "Méthode : Linéariser une puissance de cosinus avec les formules d'Euler",
-        "example": "Exprimer $\\cos^3\\theta$ en fonction de $\\cos(3\\theta)$ et $\\cos\\theta$.",
-        "steps": [
-          "**Étape 1 (Euler)** : $\\cos^3\\theta = \\left(\\dfrac{e^{i\\theta} + e^{-i\\theta}}{2}\\right)^3 = \\dfrac{1}{8}\\left(e^{i\\theta} + e^{-i\\theta}\\right)^3$.",
-          "**Étape 2 (Binôme)** : $\\left(e^{i\\theta} + e^{-i\\theta}\\right)^3 = e^{3i\\theta} + 3e^{i\\theta} + 3e^{-i\\theta} + e^{-3i\\theta}$, car $e^{2i\\theta} \\times e^{-i\\theta} = e^{i\\theta}$ et $e^{i\\theta} \\times e^{-2i\\theta} = e^{-i\\theta}$.",
-          "**Étape 3 (Regroupement)** : $e^{3i\\theta} + e^{-3i\\theta} = 2\\cos(3\\theta)$ et $3\\left(e^{i\\theta} + e^{-i\\theta}\\right) = 6\\cos\\theta$.",
-          "**Conclusion** : $\\cos^3\\theta = \\dfrac{2\\cos(3\\theta) + 6\\cos\\theta}{8} = \\dfrac{\\cos(3\\theta) + 3\\cos\\theta}{4}$. Cette forme permet par exemple de trouver une primitive de $\\cos^3$."
-        ]
-      }
-    ],
-    "traps": [
-      "⚠️ Le nombre 0 n'a **pas d'argument** !",
-      "⚠️ Ne jamais oublier le signe : $-e^{i\\theta} = e^{i(\\theta + \\pi)}$ car le rayon $r$ doit impérativement être strictement positif.",
-      "⚠️ En général $|z + z'| \\ne |z| + |z'|$ et $\\arg(z + z') \\ne \\arg(z) + \\arg(z')$ : les règles sur le module et l'argument concernent les **produits** et **quotients**, pas les sommes.",
-      "⚠️ Pour trouver un argument, utiliser **à la fois** $\\cos\\theta$ et $\\sin\\theta$ : $1 + i$ et $-1 - i$ ont le même rapport $\\frac{b}{a} = 1$ mais des arguments différents ($\\frac{\\pi}{4}$ et $-\\frac{3\\pi}{4}$).",
-      "⚠️ $\\left|e^{i\\theta}\\right| = 1$ pour tout réel $\\theta$ : dans $r e^{i\\theta}$, c'est $r$ (et non $\\theta$) qui donne le module."
-    ],
+  "TX2": { // cours : js/data/cours/TX2.js
     "flashcards": [
       {
         "q": "Que signifie l'écriture $e^{i\\theta}$ et comment écrire la forme trigonométrique de $z \\ne 0$ ?",
@@ -574,94 +388,7 @@ window.MATHS_COURSES_TALE = {
       }
     ]
   },
-  "TX3": {
-    "title": "TX3 : Arithmétique dans Z et congruences",
-    "domain": "Mathématiques Expertes",
-    "objectives": [
-      "Maîtriser la division euclidienne dans $\\mathbb{Z}$ et la notion de divisibilité.",
-      "Manipuler la relation de congruence modulo $n$ et ses propriétés de compatibilité.",
-      "Étudier les restes de puissances successives par périodicité.",
-      "Démontrer une divisibilité pour tout entier $n$ à l'aide d'une table de congruences.",
-      "Résoudre des équations du type $ax \\equiv b \\pmod{n}$ et utiliser les critères de divisibilité."
-    ],
-    "keyPoints": [
-      {
-        "title": "1. Division euclidienne et congruences",
-        "content": "• **Division euclidienne** : Pour tout $a \\in \\mathbb{Z}$ et $b \\in \\mathbb{N}^*$, il existe un unique couple $(q, r) \\in \\mathbb{Z} \\times \\mathbb{N}$ tel que $a = bq + r$ avec $0 \\le r < b$.\n• **Congruence** : $a \\equiv b \\pmod{n} \\iff n \\mid (a - b) \\iff a$ et $b$ ont le même reste dans la division euclidienne par $n$."
-      },
-      {
-        "title": "2. Propriétés opératoires des congruences",
-        "content": "Si $a \\equiv b \\pmod{n}$ et $c \\equiv d \\pmod{n}$, alors :\n• $a + c \\equiv b + d \\pmod{n}$\n• $a \\times c \\equiv b \\times d \\pmod{n}$\n• $a^k \\equiv b^k \\pmod{n}$ pour tout entier $k \\ge 1$.\n**Démonstration** : $(a + c) - (b + d) = (a - b) + (c - d)$ et $ac - bd = a(c - d) + d(a - b)$ ; comme $n$ divise $a - b$ et $c - d$, il divise ces combinaisons. La règle des puissances s'en déduit par récurrence sur $k$ (on multiplie $a^k \\equiv b^k$ par $a \\equiv b$)."
-      },
-      {
-        "title": "3. Divisibilité dans $\\mathbb{Z}$",
-        "content": "• $a$ **divise** $b$ (noté $a \\mid b$) s'il existe $k \\in \\mathbb{Z}$ tel que $b = ka$. Par exemple, $-4 \\mid 12$ et tout entier divise $0$.\n• **Transitivité** : si $a \\mid b$ et $b \\mid c$, alors $a \\mid c$.\n• **Combinaisons linéaires** : si $a \\mid b$ et $a \\mid c$, alors $a \\mid bu + cv$ pour tous entiers $u$ et $v$.\nExemple : si $d$ divise $n + 3$ et $n + 1$, alors $d$ divise leur différence $2$, donc $d \\in \\{-2 ; -1 ; 1 ; 2\\}$."
-      },
-      {
-        "title": "4. Critères de divisibilité et congruences",
-        "content": "• Comme $10 \\equiv 1 \\pmod{9}$, on a $10^k \\equiv 1 \\pmod{9}$ pour tout $k$ : un entier est **congru à la somme de ses chiffres modulo 9** (et modulo 3). D'où les critères de divisibilité par 3 et par 9.\n• Comme $10 \\equiv -1 \\pmod{11}$, un entier est congru modulo 11 à la **somme alternée** de ses chiffres (en partant des unités). Exemple : $918\\,082 \\equiv 2 - 8 + 0 - 8 + 1 - 9 = -22 \\equiv 0 \\pmod{11}$.\n• En Python, le reste de $a$ par $n$ s'obtient avec $a \\% n$, et $\\text{pow}(a, k, n)$ calcule directement le reste de $a^k$ modulo $n$ : `pow(3, 2024, 7)` renvoie $2$."
-      },
-      {
-        "title": "5. Tables de congruences",
-        "content": "Pour étudier une expression en $n$ modulo $m$, on remarque que $n$ est congru à l'un des restes $0, 1, \\dots, m - 1$ : on dresse une **table** donnant la valeur de l'expression pour chaque reste.\n• Exemple modulo 4 : $n^2 \\equiv 0$ ou $1 \\pmod{4}$ (restes $0, 1, 0, 1$ pour $n \\equiv 0, 1, 2, 3$). Donc un carré n'est jamais congru à $2$ ou $3$ modulo $4$.\n• **Attention** : on ne peut pas « simplifier » une congruence : $2x \\equiv 2 \\pmod{4}$ est vérifiée par $x = 3$, et pourtant $3 \\not\\equiv 1 \\pmod{4}$."
-      },
-      {
-        "title": "6. Inverse de $a$ modulo $n$",
-        "content": "• **Définition** : soit $n \\ge 2$. Un entier $a'$ est **un inverse de $a$ modulo $n$** si $aa' \\equiv 1 \\pmod{n}$. Exemple : $3 \\times 5 = 15 \\equiv 1 \\pmod{7}$, donc $5$ est un inverse de $3$ modulo $7$ ; les entiers $5 + 7k$, $k \\in \\mathbb{Z}$, le sont aussi.\n• **Recherche** : on dresse la table des restes de $a \\times x$ modulo $n$ pour $x = 1, 2, \\dots, n - 1$ et on lit la valeur de $x$ qui donne $1$.\n• **Existence** : $a$ admet un inverse modulo $n$ si et seulement si $\\text{PGCD}(a, n) = 1$ (conséquence du théorème de Bézout, chapitre TX4). Par exemple, $2$ n'a pas d'inverse modulo $4$ : pour tout entier $x$, $2x - 1$ est impair, donc n'est jamais un multiple de $4$.\n• **Utilisation** : si $a'$ est un inverse de $a$ modulo $n$, alors $ax \\equiv b \\pmod{n} \\iff x \\equiv a'b \\pmod{n}$ (on multiplie par $a'$ dans un sens, par $a$ dans l'autre). C'est ce qui remplace la division, interdite dans les congruences. Exemple : $4 \\times 7 = 28 \\equiv 1 \\pmod{9}$, donc $7$ est un inverse de $4$ modulo $9$ et $4x \\equiv 3 \\pmod{9} \\iff x \\equiv 7 \\times 3 = 21 \\equiv 3 \\pmod{9}$ ; on vérifie $4 \\times 3 = 12 \\equiv 3 \\pmod{9}$."
-      },
-      {
-        "title": "7. Démonstration : existence et unicité de la division euclidienne",
-        "content": "Soient $a \\in \\mathbb{Z}$ et $b \\in \\mathbb{N}^*$.\n• **Existence** : soit $q$ le plus grand entier tel que $bq \\le a$ (c'est la partie entière de $\\frac{a}{b}$). Alors $bq \\le a < b(q + 1)$, et $r = a - bq$ vérifie $0 \\le r < b$.\n• **Unicité** : si $a = bq + r = bq' + r'$ avec $0 \\le r < b$ et $0 \\le r' < b$, alors $b(q - q') = r' - r$ avec $-b < r' - r < b$. Le seul multiple de $b$ strictement compris entre $-b$ et $b$ est $0$, donc $r = r'$, puis $q = q'$.\nExemple : pour $a = -17$ et $b = 5$, $5 \\times (-4) = -20 \\le -17 < -15$, donc $q = -4$ et $r = 3$ : $-17 = 5 \\times (-4) + 3$."
-      }
-    ],
-    "methods": [
-      {
-        "title": "Méthode : Trouver le reste d'une puissance modulo $n$",
-        "example": "Déterminer le reste de la division euclidienne de $3^{2024}$ par 7.",
-        "steps": [
-          "**Étape 1 (Cycle des puissances)** : $3^1 \\equiv 3$, $3^2 \\equiv 9 \\equiv 2$, $3^3 \\equiv 6 \\equiv -1$, $3^6 \\equiv (-1)^2 \\equiv 1 \\pmod{7}$. La période est 6.",
-          "**Étape 2 (Division euclidienne de l'exposant)** : $2024 = 6 \\times 337 + 2$.",
-          "**Étape 3 (Calcul)** : $3^{2024} = (3^6)^{337} \\times 3^2 \\equiv 1^{337} \\times 9 \\equiv 2 \\pmod{7}$.",
-          "**Conclusion** : Le reste de $3^{2024}$ par 7 est 2. (Lorsque le module est premier et ne divise pas la base, le petit théorème de Fermat, énoncé au chapitre TX4, donne directement une puissance congrue à 1 : ici $3^6 \\equiv 1 \\pmod{7}$.)"
-        ]
-      },
-      {
-        "title": "Méthode : Démontrer une divisibilité avec une table de congruences",
-        "example": "Démontrer que pour tout entier $n$, $n^3 - n$ est divisible par $3$.",
-        "steps": [
-          "**Étape 1 (Restes possibles)** : modulo 3, tout entier $n$ vérifie $n \\equiv 0$, $n \\equiv 1$ ou $n \\equiv 2$.",
-          "**Étape 2 (Table)** :\n• si $n \\equiv 0$ : $n^3 - n \\equiv 0 - 0 = 0$ ;\n• si $n \\equiv 1$ : $n^3 - n \\equiv 1 - 1 = 0$ ;\n• si $n \\equiv 2$ : $n^3 - n \\equiv 8 - 2 = 6 \\equiv 0 \\pmod{3}$.",
-          "**Conclusion** : dans tous les cas $n^3 - n \\equiv 0 \\pmod{3}$, donc $3 \\mid n^3 - n$. (On peut aussi remarquer que $n^3 - n = (n - 1)n(n + 1)$ est un produit de trois entiers consécutifs.)"
-        ]
-      },
-      {
-        "title": "Méthode : Résoudre une équation de congruence",
-        "example": "Résoudre dans $\\mathbb{Z}$ l'équation $5x \\equiv 3 \\pmod{7}$.",
-        "steps": [
-          "**Étape 1 (Table de $5x$ modulo 7)** : pour $x \\equiv 0, 1, 2, 3, 4, 5, 6$, on obtient $5x \\equiv 0, 5, 3, 1, 6, 4, 2 \\pmod{7}$ (par exemple $5 \\times 2 = 10 = 7 + 3$).",
-          "**Étape 2 (Lecture)** : la seule valeur donnant $3$ est $x \\equiv 2 \\pmod{7}$.",
-          "**Étape 3 (Vérification)** : $5 \\times 2 = 10 \\equiv 3 \\pmod{7}$.",
-          "**Conclusion** : les solutions sont les entiers $x = 2 + 7k$, $k \\in \\mathbb{Z}$."
-        ]
-      },
-      {
-        "title": "Méthode : Démontrer une divisibilité avec les congruences",
-        "example": "Démontrer que pour tout $n \\in \\mathbb{N}$, $3^{2n+1} + 2^{n+2}$ est divisible par $7$.",
-        "steps": [
-          "**Étape 1 (Réécriture)** : $3^{2n+1} = 3 \\times (3^2)^n = 3 \\times 9^n$ et $2^{n+2} = 4 \\times 2^n$.",
-          "**Étape 2 (Congruences)** : $9 \\equiv 2 \\pmod{7}$, donc $9^n \\equiv 2^n \\pmod{7}$ et $3 \\times 9^n \\equiv 3 \\times 2^n \\pmod{7}$.",
-          "**Étape 3 (Somme)** : $3^{2n+1} + 2^{n+2} \\equiv 3 \\times 2^n + 4 \\times 2^n = 7 \\times 2^n \\equiv 0 \\pmod{7}$.",
-          "**Conclusion** : $7$ divise $3^{2n+1} + 2^{n+2}$ pour tout $n$ (exemple : $n = 0$ donne $3 + 4 = 7$, $n = 1$ donne $27 + 8 = 35$)."
-        ]
-      }
-    ],
-    "traps": [
-      "⚠️ Dans la division euclidienne, le reste $r$ doit impérativement être **positif ou nul** ($0 \\le r < b$).",
-      "⚠️ $ab \\equiv 0 \\pmod{n}$ n'implique pas $a \\equiv 0$ ou $b \\equiv 0$ : $2 \\times 3 \\equiv 0 \\pmod{6}$ alors que ni $2$ ni $3$ n'est divisible par $6$.",
-      "⚠️ On peut élever une congruence à une puissance ($a \\equiv b \\Rightarrow a^k \\equiv b^k$), mais pas remplacer un **exposant** par un nombre congru : $1 \\equiv 4 \\pmod{3}$ et pourtant $2^1 = 2$ alors que $2^4 = 16 \\equiv 1 \\pmod{3}$.",
-      "⚠️ Pas de division dans les congruences : $2x \\equiv 2 \\pmod{4}$ n'entraîne pas $x \\equiv 1 \\pmod{4}$.",
-      "⚠️ Pour un entier négatif, attention au quotient : $-17 = 5 \\times (-3) - 2$ n'est **pas** la division euclidienne (reste négatif) ; la bonne écriture est $-17 = 5 \\times (-4) + 3$, de reste $3$."
-    ],
+  "TX3": { // cours : js/data/cours/TX3.js
     "flashcards": [
       {
         "q": "Que signifie la notation $a \\equiv b \\pmod{n}$ ?",
@@ -689,116 +416,7 @@ window.MATHS_COURSES_TALE = {
       }
     ]
   },
-  "TX4": {
-    "title": "TX4 : Théorèmes de Bézout et de Gauss, nombres premiers et chiffrement RSA",
-    "domain": "Mathématiques Expertes",
-    "objectives": [
-      "Énoncer et appliquer le théorème de Bézout ($au + bv = 1$) et l'algorithme d'Euclide étendu.",
-      "Résoudre dans $\\mathbb{Z}^2$ les équations diophantiennes $ax + by = c$.",
-      "Énoncer le théorème de Gauss et comprendre le principe du chiffrement asymétrique RSA.",
-      "Calculer un PGCD par l'algorithme d'Euclide (à la main et en Python).",
-      "Connaître les propriétés des nombres premiers : infinité, décomposition, test de primalité.",
-      "Démontrer le théorème de Bézout (écriture du PGCD), le théorème de Gauss et l'infinité des nombres premiers ; programmer Euclide étendu et le crible d'Ératosthène."
-    ],
-    "keyPoints": [
-      {
-        "title": "1. PGCD et algorithme d'Euclide",
-        "content": "• Le **PGCD** de deux entiers $a$ et $b$ non tous deux nuls est le plus grand diviseur commun à $a$ et $b$. $a$ et $b$ sont **premiers entre eux** si $\\text{PGCD}(a, b) = 1$.\n• **Propriété clé** : si $a = bq + r$, alors $\\text{PGCD}(a, b) = \\text{PGCD}(b, r)$. L'**algorithme d'Euclide** enchaîne les divisions euclidiennes ; le PGCD est le **dernier reste non nul**.\n• Les diviseurs communs à $a$ et $b$ sont exactement les diviseurs de leur PGCD, et il existe des entiers $u$, $v$ tels que $au + bv = \\text{PGCD}(a, b)$.\n```python\ndef pgcd(a, b):\n    while b != 0:\n        a, b = b, a % b\n    return a\n```"
-      },
-      {
-        "title": "2. Théorèmes de Bézout et de Gauss",
-        "content": "• **Théorème de Bézout** : Deux entiers $a$ et $b$ sont premiers entre eux si et seulement s'il existe $(u, v) \\in \\mathbb{Z}^2$ tel que $au + bv = 1$.\n• **Théorème de Gauss** : Soient $a, b, c \\in \\mathbb{Z}$. Si $a \\mid bc$ et si $\\text{PGCD}(a, b) = 1$, alors $a \\mid c$."
-      },
-      {
-        "title": "3. Conséquences du théorème de Gauss",
-        "content": "• Si $a \\mid n$, $b \\mid n$ et $\\text{PGCD}(a, b) = 1$, alors $ab \\mid n$. Exemple : un entier divisible par $4$ et par $9$ est divisible par $36$.\n• Si un nombre premier $p$ divise un produit $ab$, alors $p \\mid a$ ou $p \\mid b$.\n• **Solutions de $ax + by = c$** (avec $\\text{PGCD}(a, b) = 1$) : si $(x_0, y_0)$ est une solution particulière, toutes les solutions sont $x = x_0 - bk$, $y = y_0 + ak$, $k \\in \\mathbb{Z}$.\n• **Inverse modulo $n$** (défini au chapitre TX3 : $aa' \\equiv 1 \\pmod{n}$) : $a$ admet un inverse modulo $n$ si et seulement si $\\text{PGCD}(a, n) = 1$. En effet, si $\\text{PGCD}(a, n) = 1$, Bézout donne $au + nv = 1$, donc $au \\equiv 1 \\pmod{n}$ et $u$ est un inverse de $a$ ; réciproquement, si $aa' = 1 + kn$, alors $aa' + n(-k) = 1$ et Bézout donne $\\text{PGCD}(a, n) = 1$. Exemple : l'algorithme d'Euclide étendu ($40 = 7 \\times 5 + 5$, $7 = 5 \\times 1 + 2$, $5 = 2 \\times 2 + 1$) donne $7 \\times (-17) + 40 \\times 3 = 1$, donc $-17$, ou encore $23$ (car $-17 \\equiv 23 \\pmod{40}$), est un inverse de $7$ modulo $40$ : $7 \\times 23 = 161 = 4 \\times 40 + 1$."
-      },
-      {
-        "title": "4. Nombres premiers",
-        "content": "• Un entier $p \\ge 2$ est **premier** s'il admet exactement deux diviseurs positifs : $1$ et $p$. ($1$ n'est pas premier.)\n• **Test** : si $n \\ge 2$ n'est divisible par aucun nombre premier $p$ tel que $p^2 \\le n$, alors $n$ est premier.\n• **Il existe une infinité de nombres premiers** (démonstration rédigée ci-dessous).\n• **Décomposition (théorème admis)** : tout entier $n \\ge 2$ s'écrit de manière unique (à l'ordre près) comme produit de nombres premiers. Exemple : $360 = 2^3 \\times 3^2 \\times 5$.\n• **Pour aller plus loin** (le PPCM ne figure pas au programme d'expertes) : le **PPCM** de deux entiers strictement positifs $a$ et $b$ est leur plus petit multiple commun strictement positif ; les multiples communs à $a$ et $b$ sont exactement les multiples de leur PPCM. Avec les décompositions, le PGCD prend chaque facteur premier commun avec le plus petit exposant, le PPCM chaque facteur premier avec le plus grand exposant, et $\\text{PGCD}(a, b) \\times \\text{PPCM}(a, b) = ab$. Exemple : $24 = 2^3 \\times 3$ et $36 = 2^2 \\times 3^2$ ont pour PGCD $12$ et pour PPCM $72$, et $12 \\times 72 = 864 = 24 \\times 36$."
-      },
-      {
-        "title": "5. Petit théorème de Fermat et cryptographie RSA",
-        "content": "• **Petit théorème de Fermat** : Si $p$ est premier et si $p \\nmid a$, alors $a^{p-1} \\equiv 1 \\pmod{p}$. Conséquence : pour tout entier $a$, $a^p \\equiv a \\pmod{p}$.\n• **Chiffrement RSA** (problème d'approfondissement) : repose sur la difficulté algorithmique de factoriser un très grand entier $N = pq$ (produit de deux nombres premiers géants).\n• **RSA miniature** : $p = 5$, $q = 11$, $n = 55$, $(p - 1)(q - 1) = 40$ ; clé publique $e = 3$, clé privée $d = 27$, inverse de $e$ modulo $40$ car $3 \\times 27 = 81 \\equiv 1 \\pmod{40}$. Le message $m = 2$ est chiffré en $2^3 = 8$, et $8^{27} \\equiv 2 \\pmod{55}$ le déchiffre."
-      },
-      {
-        "title": "6. Démonstration : le PGCD s'écrit $au + bv$ (théorème de Bézout)",
-        "content": "Soient $a$ et $b$ deux entiers non tous deux nuls, et $E$ l'ensemble des entiers **strictement positifs** de la forme $au + bv$ avec $u, v \\in \\mathbb{Z}$.\n• $E$ est non vide (il contient $a^2 + b^2 = a \\times a + b \\times b > 0$) : il admet donc un plus petit élément $d = au_0 + bv_0$.\n• **$d$ divise $a$** : on écrit $a = dq + r$ avec $0 \\le r < d$. Alors $r = a - dq = a(1 - qu_0) + b(-qv_0)$ est de la forme $au + bv$. Si l'on avait $r > 0$, $r$ serait un élément de $E$ plus petit que $d$ : impossible. Donc $r = 0$ et $d \\mid a$. De même, $d \\mid b$.\n• **$d$ est le plus grand des diviseurs communs** : tout diviseur commun $c$ de $a$ et $b$ divise $au_0 + bv_0 = d$, donc $c \\le d$.\nAinsi $\\text{PGCD}(a, b) = au_0 + bv_0$.\n**Théorème de Bézout** : si $\\text{PGCD}(a, b) = 1$, on obtient $au + bv = 1$. Réciproquement, si $au + bv = 1$, tout diviseur commun positif de $a$ et $b$ divise $1$, donc $\\text{PGCD}(a, b) = 1$."
-      },
-      {
-        "title": "7. Démonstration : théorème de Gauss",
-        "content": "Hypothèses : $a \\mid bc$ et $\\text{PGCD}(a, b) = 1$.\n• D'après le théorème de Bézout, il existe des entiers $u$ et $v$ tels que $au + bv = 1$.\n• En multipliant par $c$ : $acu + bcv = c$.\n• $a$ divise $acu$, et $a$ divise $bcv$ car $a \\mid bc$. Donc $a$ divise la somme $acu + bcv$, c'est-à-dire $c$."
-      },
-      {
-        "title": "8. Démonstration : l'ensemble des nombres premiers est infini",
-        "content": "• **Lemme** : tout entier $N \\ge 2$ admet au moins un diviseur premier. En effet, le plus petit diviseur $p \\ge 2$ de $N$ est premier : s'il avait un diviseur $d$ avec $1 < d < p$, ce $d$ diviserait aussi $N$ et serait plus petit que $p$.\n• **Raisonnement par l'absurde** : supposons qu'il n'y ait qu'un nombre fini de nombres premiers $p_1, p_2, \\dots, p_k$, et posons $N = p_1 \\times p_2 \\times \\dots \\times p_k + 1 \\ge 3$.\n• D'après le lemme, $N$ admet un diviseur premier, qui est donc l'un des $p_i$. Ce $p_i$ divise $N$ et le produit $p_1 \\times \\dots \\times p_k$, donc il divise leur différence $1$ : c'est impossible car $p_i \\ge 2$.\n• **Conclusion** : il existe une infinité de nombres premiers."
-      },
-      {
-        "title": "9. Pour aller plus loin : une démonstration du petit théorème de Fermat",
-        "content": "Soit $p$ premier et $a$ un entier non divisible par $p$ (donc premier avec $p$).\n• Les $p - 1$ entiers $a, 2a, \\dots, (p-1)a$ ont des restes modulo $p$ non nuls (si $p \\mid ka$, Gauss donne $p \\mid k$, impossible pour $1 \\le k \\le p - 1$) et **deux à deux distincts** : si $ka \\equiv k'a \\pmod{p}$, alors $p \\mid (k - k')a$, donc $p \\mid k - k'$, d'où $k = k'$ puisque $|k - k'| < p$.\n• Leurs restes sont donc exactement $1, 2, \\dots, p - 1$, dans un certain ordre. En multipliant : $a \\times 2a \\times \\dots \\times (p-1)a \\equiv 1 \\times 2 \\times \\dots \\times (p-1) \\pmod{p}$, soit $(p-1)!\\,a^{p-1} \\equiv (p-1)! \\pmod{p}$.\n• $p$ divise donc $(p-1)!\\,(a^{p-1} - 1)$ et $p$ est premier avec $(p-1)!$ (aucun facteur n'est divisible par $p$) : d'après Gauss, $p \\mid a^{p-1} - 1$, c'est-à-dire $a^{p-1} \\equiv 1 \\pmod{p}$."
-      },
-      {
-        "title": "10. Algorithmes : couple de Bézout, crible d'Ératosthène, décomposition en facteurs premiers",
-        "content": "```python\ndef bezout(a, b):\n    # renvoie (d, u, v) avec d = PGCD(a, b) = a*u + b*v\n    u0, v0, u1, v1 = 1, 0, 0, 1\n    while b != 0:\n        q = a // b\n        a, b = b, a - q * b\n        u0, u1 = u1, u0 - q * u1\n        v0, v1 = v1, v0 - q * v1\n    return a, u0, v0\n\ndef crible(n):\n    est_premier = [True] * (n + 1)\n    est_premier[0] = False\n    est_premier[1] = False\n    for p in range(2, n + 1):\n        if p * p > n:\n            break\n        if est_premier[p]:\n            for m in range(p * p, n + 1, p):\n                est_premier[m] = False\n    return [k for k in range(n + 1) if est_premier[k]]\n\ndef decomposition(n):\n    facteurs = []\n    p = 2\n    while n > 1:\n        while n % p == 0:\n            facteurs.append(p)\n            n = n // p\n        p = p + 1\n    return facteurs\n```\n`bezout(37, 13)` renvoie `(1, 6, -17)`, `crible(30)` renvoie `[2, 3, 5, 7, 11, 13, 17, 19, 23, 29]` et `decomposition(360)` renvoie `[2, 2, 2, 3, 3, 5]`."
-      }
-    ],
-    "methods": [
-      {
-        "title": "Méthode : Trouver une solution particulière avec l'algorithme d'Euclide",
-        "example": "Trouver un couple d'entiers $(u, v)$ tel que $37u + 13v = 1$.",
-        "steps": [
-          "**Étape 1 (Euclide)** : $37 = 13 \\times 2 + 11$, puis $13 = 11 \\times 1 + 2$, puis $11 = 2 \\times 5 + 1$. Le PGCD est 1.",
-          "**Étape 2 (Remontée)** : $1 = 11 - 2 \\times 5 = 11 - (13 - 11 \\times 1) \\times 5 = 6 \\times 11 - 5 \\times 13$.",
-          "**Étape 3 (Substitution finale)** : $1 = 6(37 - 13 \\times 2) - 5 \\times 13 = 6 \\times 37 - 17 \\times 13$.",
-          "**Conclusion** : Le couple $(u ; v) = (6 ; -17)$ convient."
-        ]
-      },
-      {
-        "title": "Méthode : Résoudre une équation diophantienne $ax + by = c$",
-        "example": "Résoudre dans $\\mathbb{Z}^2$ l'équation $(E) : 37x + 13y = 1$, sachant que $(6 ; -17)$ est une solution particulière.",
-        "steps": [
-          "**Étape 1 (Soustraction)** : si $(x ; y)$ est solution, $37x + 13y = 37 \\times 6 + 13 \\times (-17)$, donc $37(x - 6) = -13(y + 17) = 13(-17 - y)$.",
-          "**Étape 2 (Gauss)** : $37$ divise $13(-17 - y)$ et $\\text{PGCD}(37, 13) = 1$, donc $37 \\mid -17 - y$ : il existe $k \\in \\mathbb{Z}$ tel que $-17 - y = 37k$, soit $y = -17 - 37k$. En reportant, $37(x - 6) = 13 \\times 37k$, d'où $x = 6 + 13k$.",
-          "**Étape 3 (Réciproque)** : $37(6 + 13k) + 13(-17 - 37k) = 222 + 481k - 221 - 481k = 1$ : ces couples sont bien solutions.",
-          "**Conclusion** : $\\mathcal{S} = \\{(6 + 13k ; -17 - 37k),\\ k \\in \\mathbb{Z}\\}$."
-        ]
-      },
-      {
-        "title": "Méthode : Tester si un entier est premier",
-        "example": "Les nombres $391$ et $397$ sont-ils premiers ?",
-        "steps": [
-          "**Étape 1 (Borne)** : $19^2 = 361$ et $20^2 = 400$ ; pour $n \\le 399$, il suffit de tester les nombres premiers $2, 3, 5, 7, 11, 13, 17, 19$.",
-          "**Étape 2 ($391$)** : $391$ est impair, la somme de ses chiffres $13$ n'est pas multiple de $3$, il ne finit ni par 0 ni par 5 ; $391 = 7 \\times 55 + 6$, $391 = 11 \\times 35 + 6$, $391 = 13 \\times 30 + 1$, puis $391 = 17 \\times 23$. Donc $391$ n'est **pas premier**.",
-          "**Étape 3 ($397$)** : $397$ est impair, somme des chiffres $19$, ne finit ni par 0 ni par 5 ; restes : $397 = 7 \\times 56 + 5$, $11 \\times 36 + 1$, $13 \\times 30 + 7$, $17 \\times 23 + 6$, $19 \\times 20 + 17$. Aucun reste nul.",
-          "**Conclusion** : $391 = 17 \\times 23$ n'est pas premier, $397$ est premier."
-        ]
-      },
-      {
-        "title": "Méthode : Démontrer que deux entiers sont premiers entre eux (Bézout)",
-        "example": "Démontrer que pour tout entier naturel $n$, $2n + 1$ et $3n + 2$ sont premiers entre eux.",
-        "steps": [
-          "**Étape 1 (Éliminer $n$)** : on combine les deux nombres pour faire disparaître $n$ : $3(2n + 1) - 2(3n + 2) = 6n + 3 - 6n - 4 = -1$.",
-          "**Étape 2 (Forme de Bézout)** : $(2n + 1) \\times (-3) + (3n + 2) \\times 2 = 1$, avec $u = -3$ et $v = 2$ entiers.",
-          "**Conclusion** : d'après le théorème de Bézout, $\\text{PGCD}(2n + 1, 3n + 2) = 1$ pour tout $n$. Exemple : pour $n = 4$, $9$ et $14$ sont bien premiers entre eux."
-        ]
-      },
-      {
-        "title": "Méthode : Utiliser le petit théorème de Fermat",
-        "example": "Démontrer que pour tout entier $n$, $n^7 - n$ est divisible par $7$.",
-        "steps": [
-          "**Étape 1 (Cas $7 \\mid n$)** : alors $n \\equiv 0$ et $n^7 \\equiv 0 \\pmod{7}$, donc $n^7 - n \\equiv 0 \\pmod{7}$.",
-          "**Étape 2 (Cas $7 \\nmid n$)** : $7$ est premier et ne divise pas $n$, donc d'après le petit théorème de Fermat $n^6 \\equiv 1 \\pmod{7}$ ; en multipliant par $n$, $n^7 \\equiv n \\pmod{7}$.",
-          "**Conclusion** : dans tous les cas, $7$ divise $n^7 - n$. Contrôle : $2^7 - 2 = 126 = 7 \\times 18$."
-        ]
-      }
-    ],
-    "traps": [
-      "⚠️ L'équation $ax + by = c$ n'admet de solutions dans $\\mathbb{Z}^2$ que si $\\text{PGCD}(a, b)$ divise $c$ !",
-      "⚠️ Le théorème de Gauss exige $\\text{PGCD}(a, b) = 1$ : $6$ divise $4 \\times 3 = 12$, mais $6$ ne divise ni $4$ ni $3$.",
-      "⚠️ Trouver $u$, $v$ tels que $au + bv = d$ ne prouve pas que $d = \\text{PGCD}(a, b)$ (sauf si $d = 1$) : $4 \\times 1 + 6 \\times 1 = 10$, mais $\\text{PGCD}(4, 6) = 2$.",
-      "⚠️ $1$ n'est pas un nombre premier (il n'a qu'un seul diviseur positif).",
-      "⚠️ Le petit théorème de Fermat exige que $p$ soit **premier** (et ne divise pas $a$) : pour $n = 9$, non premier, $2^{8} = 256 \\equiv 4 \\pmod{9}$ et non $1$."
-    ],
+  "TX4": { // cours : js/data/cours/TX4.js
     "flashcards": [
       {
         "q": "Énoncer le théorème de Gauss.",
@@ -830,111 +448,7 @@ window.MATHS_COURSES_TALE = {
       }
     ]
   },
-  "TX5": {
-    "title": "TX5 : Calcul matriciel, graphes et chaînes de Markov",
-    "domain": "Mathématiques Expertes",
-    "objectives": [
-      "Effectuer des additions, multiplications matricielles et inverser une matrice carrée d'ordre 2.",
-      "Représenter un système d'équations sous la forme matricielle $AX = B$.",
-      "Modéliser une situation d'évolution par un graphe probabiliste et déterminer sa distribution invariante.",
-      "Modéliser une situation par un graphe et compter des chemins avec les puissances de la matrice d'adjacence.",
-      "Étudier l'évolution d'une chaîne de Markov à l'aide de sa matrice de transition.",
-      "Démontrer l'interprétation des coefficients de $A^n$ (chemins) et de $P^n$ (transitions) ; représenter une transformation du plan par une matrice."
-    ],
-    "keyPoints": [
-      {
-        "title": "1. Matrices : définition et opérations",
-        "content": "• Une **matrice** de format $n \\times p$ est un tableau de réels à $n$ lignes et $p$ colonnes ; on note $a_{ij}$ le **coefficient** situé à la ligne $i$ et à la colonne $j$. Une matrice est **carrée** d'ordre $n$ si elle a $n$ lignes et $n$ colonnes ; une **matrice ligne** n'a qu'une ligne, une **matrice colonne** qu'une colonne.\n• **Addition** (matrices de même format) : on additionne les coefficients de même position, $A + B = (a_{ij} + b_{ij})$.\n• **Produit par un réel** : $kA = (k\\,a_{ij})$, chaque coefficient est multiplié par $k$.\n• **Produit de matrices** : le produit $A \\times B$ n'est possible que si le nombre de colonnes de $A$ égale le nombre de lignes de $B$. Si $A$ est de format $n \\times p$ et $B$ de format $p \\times q$, alors $AB$ est de format $n \\times q$ et son coefficient $(i, j)$ est le produit de la ligne $i$ de $A$ par la colonne $j$ de $B$ :\n$$c_{ij} = \\sum_{k=1}^{p} a_{ik}\\, b_{kj}$$\nExemple : $\\begin{pmatrix} 1 & 2 \\\\ 3 & 4 \\end{pmatrix}\\begin{pmatrix} 5 \\\\ 6 \\end{pmatrix} = \\begin{pmatrix} 1 \\times 5 + 2 \\times 6 \\\\ 3 \\times 5 + 4 \\times 6 \\end{pmatrix} = \\begin{pmatrix} 17 \\\\ 39 \\end{pmatrix}$.\n• **Règles de calcul** (quand les produits existent) : $(AB)C = A(BC)$, $A(B + C) = AB + AC$ et $(A + B)C = AC + BC$. En général, $AB \\neq BA$ (non-commutativité)."
-      },
-      {
-        "title": "2. Matrice identité, inverse et puissances",
-        "content": "• La **matrice identité** d'ordre $n$, notée $I_n$, est la matrice carrée d'ordre $n$ dont les coefficients diagonaux valent $1$ et les autres $0$ ; par exemple $I_2 = \\begin{pmatrix} 1 & 0 \\\\ 0 & 1 \\end{pmatrix}$. Pour toute matrice carrée $A$ d'ordre $n$, $AI_n = I_nA = A$.\n• Une matrice carrée $A$ d'ordre $n$ est **inversible** s'il existe une matrice carrée $B$ d'ordre $n$ telle que $AB = BA = I_n$. Cette matrice, unique, est l'**inverse** de $A$ ; on la note $A^{-1}$.\n• **Ordre 2** : pour $A = \\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}$, on pose $\\det(A) = ad - bc$ (déterminant de $A$). La matrice $A$ est inversible si et seulement si $\\det(A) \\neq 0$, et alors :\n$$A^{-1} = \\frac{1}{ad - bc} \\begin{pmatrix} d & -b \\\\ -c & a \\end{pmatrix}$$\n• **Puissances** d'une matrice carrée : $A^0 = I_n$ et, pour tout entier naturel $k$, $A^{k+1} = A^k \\times A$."
-      },
-      {
-        "title": "3. Graphes et matrice d'adjacence",
-        "content": "• Un **graphe** est formé de sommets reliés par des arêtes (orientées ou non). L'**ordre** est le nombre de sommets ; le **degré** d'un sommet est le nombre d'arêtes dont il est une extrémité (pour un graphe non orienté).\n• Une **chaîne** (ou chemin) de longueur $n$ est une suite de $n$ arêtes consécutives ; un graphe est **connexe** si deux sommets quelconques sont reliés par une chaîne ; il est **complet** si tous ses sommets sont adjacents deux à deux.\n• La **matrice d'adjacence** $A$ d'un graphe d'ordre $p$ est la matrice carrée dont le coefficient $a_{ij}$ est le nombre d'arêtes allant du sommet $i$ au sommet $j$.\n• **Théorème** : le coefficient $(i, j)$ de $A^n$ est le **nombre de chemins de longueur $n$** allant de $i$ à $j$."
-      },
-      {
-        "title": "4. Chaînes de Markov et distributions invariantes",
-        "content": "• Un **graphe probabiliste** est un graphe orienté dont chaque arête porte un poids égal à une probabilité, la somme des poids des arêtes issues d'un même sommet valant $1$. Les sommets sont les états, les poids sont les probabilités de transition d'un état à l'autre.\n• Une **chaîne de Markov** sur un ensemble fini d'états est une suite de variables aléatoires $(X_n)$ telle que la probabilité de passer de l'état $i$ à l'état $j$, $p_{ij} = P_{\\{X_n = i\\}}(X_{n+1} = j)$, ne dépend ni de $n$ ni des états antérieurs.\n• La **matrice de transition** $P = (p_{ij})$ est **stochastique** : coefficients positifs, somme de chaque ligne égale à $1$.\n• Si $\\pi_n$ est la matrice ligne de la loi de $X_n$ (et $\\pi_0$ la **distribution initiale**), alors $\\pi_{n+1} = \\pi_n P$ et $\\pi_n = \\pi_0 P^n$.\n• Une **distribution invariante** est une matrice ligne $\\pi$ à coefficients positifs et de somme $1$ telle que $\\pi P = \\pi$.\n• **Cas de deux états** : si $P = \\begin{pmatrix} 1 - a & a \\\\ b & 1 - b \\end{pmatrix}$ avec $0 < a + b < 2$, la suite $(\\pi_n)$ converge vers l'unique distribution invariante $\\pi = \\left(\\dfrac{b}{a + b} \\quad \\dfrac{a}{a + b}\\right)$, quelle que soit la loi initiale.\n• **Cas de trois états** : on pose $\\pi = (x \\quad y \\quad z)$ et l'on résout le système formé par les trois égalités de coordonnées de $\\pi P = \\pi$ et par $x + y + z = 1$ (voir la méthode ci-dessous)."
-      },
-      {
-        "title": "5. Suites de matrices",
-        "content": "• Si $U_{n+1} = AU_n$ (avec $U_n$ matrice colonne), alors $U_n = A^n U_0$ par récurrence.\n• Si $U_{n+1} = AU_n + B$ et si $C$ vérifie $C = AC + B$, alors $V_n = U_n - C$ vérifie $V_{n+1} = AV_n$, donc $U_n = A^n(U_0 - C) + C$.\n• Puissances d'une matrice **diagonale** : $\\begin{pmatrix} a & 0 \\\\ 0 & b \\end{pmatrix}^n = \\begin{pmatrix} a^n & 0 \\\\ 0 & b^n \\end{pmatrix}$. Si $A = QDQ^{-1}$ avec $D$ diagonale et $Q$ inversible (ces matrices sont données par l'énoncé), alors $A^n = QD^nQ^{-1}$."
-      },
-      {
-        "title": "6. Démonstration : nombre de chemins de longueur $n$",
-        "content": "On note $a_{ij}^{(n)}$ le coefficient $(i, j)$ de $A^n$ et on raisonne par récurrence sur $n \\ge 1$.\n• **Initialisation** : pour $n = 1$, $a_{ij}$ est le nombre d'arêtes, c'est-à-dire de chemins de longueur $1$, de $i$ à $j$.\n• **Hérédité** : supposons la propriété vraie au rang $n$. Un chemin de longueur $n + 1$ de $i$ à $j$ se décompose de façon unique en un chemin de longueur $n$ de $i$ à un sommet $k$, suivi d'une arête de $k$ à $j$. Pour $k$ fixé, il y en a $a_{ik}^{(n)} \\times a_{kj}$ (principe multiplicatif) ; en additionnant sur tous les sommets $k$ (cas disjoints), le nombre de chemins est\n$$\\sum_{k=1}^{p} a_{ik}^{(n)}\\, a_{kj}$$\nC'est exactement le coefficient $(i, j)$ du produit $A^n \\times A = A^{n+1}$.\n• **Conclusion** : pour tout $n \\ge 1$, le coefficient $(i, j)$ de $A^n$ est le nombre de chemins de longueur $n$ de $i$ à $j$."
-      },
-      {
-        "title": "7. Démonstration : distribution après $n$ transitions d'une chaîne de Markov",
-        "content": "• **Une transition** : d'après la formule des probabilités totales, pour chaque état $j$,\n$$P(X_{n+1} = j) = \\sum_{i} P(X_n = i) \\times p_{ij}$$\nce qui s'écrit matriciellement $\\pi_{n+1} = \\pi_n P$.\n• **Récurrence** : $\\pi_0 = \\pi_0 P^0$ et, si $\\pi_n = \\pi_0 P^n$, alors $\\pi_{n+1} = \\pi_n P = \\pi_0 P^{n+1}$. Donc $\\pi_n = \\pi_0 P^n$ pour tout $n \\in \\mathbb{N}$.\n• **Interprétation de $P^n$** : si l'on part de l'état $i$ (distribution initiale avec un $1$ en position $i$ et des $0$ ailleurs), $\\pi_n$ est la ligne $i$ de $P^n$. Le coefficient $(i, j)$ de $P^n$ est donc la probabilité de passer de l'état $i$ à l'état $j$ en $n$ transitions."
-      },
-      {
-        "title": "8. Matrices et transformations du plan",
-        "content": "Une transformation du plan qui s'écrit $\\begin{pmatrix} x' \\\\ y' \\end{pmatrix} = A\\begin{pmatrix} x \\\\ y \\end{pmatrix}$ est représentée par la matrice $A$. Exemples :\n• rotation de centre $O$ et d'angle $\\theta$ : $A = \\begin{pmatrix} \\cos\\theta & -\\sin\\theta \\\\ \\sin\\theta & \\cos\\theta \\end{pmatrix}$ ; pour $\\theta = \\frac{\\pi}{2}$, le point $(1 ; 0)$ a pour image $(0 ; 1)$ ;\n• homothétie de centre $O$ et de rapport $k$ : $A = \\begin{pmatrix} k & 0 \\\\ 0 & k \\end{pmatrix}$ ;\n• symétrie par rapport à l'axe des abscisses : $A = \\begin{pmatrix} 1 & 0 \\\\ 0 & -1 \\end{pmatrix}$.\nAppliquer la transformation de matrice $A$, puis celle de matrice $B$, revient à appliquer la transformation de matrice $BA$."
-      }
-    ],
-    "methods": [
-      {
-        "title": "Méthode : Résoudre un système linéaire par inversion matricielle",
-        "example": "Résoudre le système $\\begin{cases} 3x + 2y = 7 \\\\ 5x + 4y = 11 \\end{cases}$.",
-        "steps": [
-          "**Étape 1 (Forme matricielle)** : $AX = B$ avec $A = \\begin{pmatrix} 3 & 2 \\\\ 5 & 4 \\end{pmatrix}$, $X = \\begin{pmatrix} x \\\\ y \\end{pmatrix}$ et $B = \\begin{pmatrix} 7 \\\\ 11 \\end{pmatrix}$.",
-          "**Étape 2 (Inversion)** : $\\det(A) = 3(4) - 2(5) = 12 - 10 = 2 \\neq 0$. $A^{-1} = \\frac{1}{2} \\begin{pmatrix} 4 & -2 \\\\ -5 & 3 \\end{pmatrix}$.",
-          "**Étape 3 (Calcul de $X$)** : $X = A^{-1} B = \\frac{1}{2} \\begin{pmatrix} 4(7) - 2(11) \\\\ -5(7) + 3(11) \\end{pmatrix} = \\frac{1}{2} \\begin{pmatrix} 6 \\\\ -2 \\end{pmatrix} = \\begin{pmatrix} 3 \\\\ -1 \\end{pmatrix}$.",
-          "**Conclusion** : $x = 3$ et $y = -1$."
-        ]
-      },
-      {
-        "title": "Méthode : Compter des chemins dans un graphe",
-        "example": "Un graphe non orienté a pour sommets $A$, $B$, $C$, $D$ et pour arêtes $A$–$B$, $A$–$C$, $A$–$D$, $B$–$C$, $C$–$D$. Combien y a-t-il de chemins de longueur 3 de $B$ à $D$ ?",
-        "steps": [
-          "**Étape 1 (Matrice d'adjacence)** : dans l'ordre $A, B, C, D$ :\n$$M = \\begin{pmatrix} 0 & 1 & 1 & 1 \\\\ 1 & 0 & 1 & 0 \\\\ 1 & 1 & 0 & 1 \\\\ 1 & 0 & 1 & 0 \\end{pmatrix}$$",
-          "**Étape 2 (Puissances)** : à la calculatrice ou à la main,\n$$M^2 = \\begin{pmatrix} 3 & 1 & 2 & 1 \\\\ 1 & 2 & 1 & 2 \\\\ 2 & 1 & 3 & 1 \\\\ 1 & 2 & 1 & 2 \\end{pmatrix} \\qquad M^3 = \\begin{pmatrix} 4 & 5 & 5 & 5 \\\\ 5 & 2 & 5 & 2 \\\\ 5 & 5 & 4 & 5 \\\\ 5 & 2 & 5 & 2 \\end{pmatrix}$$",
-          "**Étape 3 (Lecture)** : le coefficient ligne $B$, colonne $D$ de $M^3$ vaut $2$. Ce sont les chemins $B$–$A$–$C$–$D$ et $B$–$C$–$A$–$D$.",
-          "**Conclusion** : il y a $2$ chemins de longueur 3 de $B$ à $D$. (Remarque : la diagonale de $M^2$ donne les degrés : $3, 2, 3, 2$.)"
-        ]
-      },
-      {
-        "title": "Méthode : Étudier une chaîne de Markov à deux états",
-        "example": "Chaque jour, un abonné utilise le service $A$ ou le service $B$. S'il utilise $A$, il garde $A$ le lendemain avec probabilité $0{,}9$ ; s'il utilise $B$, il passe à $A$ avec probabilité $0{,}3$. Le jour $0$, $\\pi_0 = (0{,}5 \\quad 0{,}5)$. Calculer $\\pi_2$ puis la distribution invariante.",
-        "steps": [
-          "**Étape 1 (Matrice de transition)** : $P = \\begin{pmatrix} 0{,}9 & 0{,}1 \\\\ 0{,}3 & 0{,}7 \\end{pmatrix}$ (chaque ligne a pour somme $1$).",
-          "**Étape 2 (Évolution)** : $\\pi_1 = \\pi_0 P = (0{,}45 + 0{,}15 \\quad 0{,}05 + 0{,}35) = (0{,}6 \\quad 0{,}4)$, puis $\\pi_2 = \\pi_1 P = (0{,}54 + 0{,}12 \\quad 0{,}06 + 0{,}28) = (0{,}66 \\quad 0{,}34)$.",
-          "**Étape 3 (Distribution invariante)** : on cherche $\\pi = (x \\quad y)$ avec $\\pi P = \\pi$ et $x + y = 1$. La première coordonnée donne $0{,}9x + 0{,}3y = x$, soit $0{,}3y = 0{,}1x$, donc $x = 3y$. Avec $x + y = 1$ : $y = 0{,}25$ et $x = 0{,}75$.",
-          "**Conclusion** : $\\pi_2 = (0{,}66 \\quad 0{,}34)$ et la distribution invariante est $\\pi = (0{,}75 \\quad 0{,}25)$ : à long terme, $75\\,\\%$ des jours se font avec le service $A$."
-        ]
-      },
-      {
-        "title": "Méthode : Déterminer une distribution invariante à trois états",
-        "example": "Chaque minute, un robot se déplace entre trois zones $A$, $B$ et $C$ selon la matrice de transition $P = \\begin{pmatrix} 0{,}6 & 0{,}4 & 0 \\\\ 0{,}2 & 0{,}6 & 0{,}2 \\\\ 0 & 0{,}2 & 0{,}8 \\end{pmatrix}$ (états rangés dans l'ordre $A$, $B$, $C$). Déterminer la distribution invariante $\\pi$.",
-        "steps": [
-          "**Étape 1 (Système)** : on pose $\\pi = (x \\quad y \\quad z)$. L'égalité $\\pi P = \\pi$ donne, coordonnée par coordonnée, $0{,}6x + 0{,}2y = x$, puis $0{,}4x + 0{,}6y + 0{,}2z = y$, puis $0{,}2y + 0{,}8z = z$. On y ajoute $x + y + z = 1$.",
-          "**Étape 2 (Réduction)** : la première équation donne $0{,}2y = 0{,}4x$, soit $y = 2x$. La troisième donne $0{,}2y = 0{,}2z$, soit $z = y = 2x$.",
-          "**Étape 3 (Normalisation)** : $x + y + z = 1$ devient $x + 2x + 2x = 1$, donc $x = 0{,}2$ et $y = z = 0{,}4$.",
-          "**Conclusion** : $\\pi = (0{,}2 \\quad 0{,}4 \\quad 0{,}4)$. Contrôle sur la deuxième équation : $0{,}4 \\times 0{,}2 + 0{,}6 \\times 0{,}4 + 0{,}2 \\times 0{,}4 = 0{,}08 + 0{,}24 + 0{,}08 = 0{,}4 = y$."
-        ]
-      },
-      {
-        "title": "Méthode : Calculer les puissances d'une matrice et en déduire une suite",
-        "example": "Soit $A = \\begin{pmatrix} 1 & 2 \\\\ 0 & 1 \\end{pmatrix}$. Conjecturer puis démontrer l'expression de $A^n$, et en déduire $U_n$ si $U_{n+1} = AU_n$ et $U_0 = \\begin{pmatrix} 1 \\\\ 3 \\end{pmatrix}$.",
-        "steps": [
-          "**Étape 1 (Conjecture)** : $A^2 = \\begin{pmatrix} 1 & 4 \\\\ 0 & 1 \\end{pmatrix}$ et $A^3 = \\begin{pmatrix} 1 & 6 \\\\ 0 & 1 \\end{pmatrix}$ : on conjecture $A^n = \\begin{pmatrix} 1 & 2n \\\\ 0 & 1 \\end{pmatrix}$.",
-          "**Étape 2 (Récurrence)** : c'est vrai pour $n = 0$ ($A^0 = I_2$). Si $A^k = \\begin{pmatrix} 1 & 2k \\\\ 0 & 1 \\end{pmatrix}$, alors $A^{k+1} = A^k A = \\begin{pmatrix} 1 & 2 + 2k \\\\ 0 & 1 \\end{pmatrix} = \\begin{pmatrix} 1 & 2(k+1) \\\\ 0 & 1 \\end{pmatrix}$.",
-          "**Étape 3 (Suite)** : $U_n = A^n U_0 = \\begin{pmatrix} 1 \\times 1 + 2n \\times 3 \\\\ 0 \\times 1 + 1 \\times 3 \\end{pmatrix} = \\begin{pmatrix} 1 + 6n \\\\ 3 \\end{pmatrix}$.",
-          "**Conclusion** : si $U_n = \\begin{pmatrix} u_n \\\\ v_n \\end{pmatrix}$, alors $u_n = 1 + 6n$ et $v_n = 3$. Contrôle : la relation $U_{n+1} = AU_n$ s'écrit $u_{n+1} = u_n + 2v_n = u_n + 6$."
-        ]
-      }
-    ],
-    "traps": [
-      "⚠️ La multiplication matricielle n'est **pas commutative** : $AB \\neq BA$ en général !",
-      "⚠️ Dans un graphe probabiliste, la somme des probabilités sur chaque ligne de la matrice de transition doit toujours être égale à 1.",
-      "⚠️ Avec la convention « matrices lignes » (utilisée ici), on écrit $\\pi_{n+1} = \\pi_n P$ et **pas** $P\\pi_n$ ; avec des matrices colonnes, il faut transposer. Ne pas mélanger les deux conventions.",
-      "⚠️ $(A + B)^2 = A^2 + AB + BA + B^2$, qui n'est égal à $A^2 + 2AB + B^2$ que si $AB = BA$.",
-      "⚠️ $AB = 0$ n'implique pas $A = 0$ ou $B = 0$ : $\\begin{pmatrix} 1 & 0 \\\\ 0 & 0 \\end{pmatrix}\\begin{pmatrix} 0 & 0 \\\\ 0 & 1 \\end{pmatrix} = \\begin{pmatrix} 0 & 0 \\\\ 0 & 0 \\end{pmatrix}$.",
-      "⚠️ Une matrice carrée n'est pas toujours inversible : $\\begin{pmatrix} 1 & 2 \\\\ 2 & 4 \\end{pmatrix}$ a un déterminant nul. On ne « divise » jamais par une matrice : on multiplie par son inverse, du bon côté."
-    ],
+  "TX5": { // cours : js/data/cours/TX5.js
     "flashcards": [
       {
         "q": "Quelle condition sur $\\det(A)$ assure l'inversibilité d'une matrice carrée d'ordre $2$ ?",
@@ -2327,7 +1841,7 @@ window.MATHS_EXERCISES_TALE = {
       ],
       "correctIndex": 0,
       "answer": "$25$",
-      "hint1": "$z \\bar{z} = a^2 + b^2$ avec $a=3$ et $b=-4$.",
+      "hint1": "Écris d'abord $\\bar{z}$, puis développe le produit. Que vaut $i^2$ ?",
       "hint2": "Calcule $3^2 + (-4)^2$.",
       "solution": "$z \\bar{z} = (3 - 4i)(3 + 4i) = 3^2 - (4i)^2 = 9 - (-16) = 25$."
     },
@@ -2365,7 +1879,7 @@ window.MATHS_EXERCISES_TALE = {
       ],
       "correctIndex": 0,
       "answer": "$S = \\{2 - 3i ; 2 + 3i\\}$",
-      "hint1": "$\\Delta = (-4)^2 - 4(1)(13) = 16 - 52 = -36 = (6i)^2$.",
+      "hint1": "Calcule d'abord le discriminant $\\Delta = b^2 - 4ac$. Quel est son signe ?",
       "hint2": "Lorsque $\\Delta < 0$, les racines sont $z = \\frac{-b \\pm i\\sqrt{-\\Delta}}{2a}$, ici avec $\\sqrt{-\\Delta} = 6$.",
       "solution": "$\\Delta = 16 - 52 = -36 < 0$. Deux racines complexes conjuguées : $z = \\frac{4 \\pm 6i}{2} = 2 \\pm 3i$."
     },
@@ -2668,7 +2182,7 @@ window.MATHS_EXERCISES_TALE = {
       "type": "mcq",
       "title": "Matrice de transition d'un graphe probabiliste",
       "skill": "Écrire la matrice de transition",
-      "statement": "Un système a 2 états $A$ et $B$. De $A$, on va en $A$ avec proba 0,7 et en $B$ avec 0,3. De $B$, on va en $A$ avec 0,4 et en $B$ avec 0,6. Quelle est la matrice de transition $M$ ?",
+      "statement": "Une chaîne de Markov a deux états, $A$ et $B$. Depuis $A$, on reste en $A$ avec la probabilité $0{,}7$ et on passe en $B$ avec la probabilité $0{,}3$. Depuis $B$, on passe en $A$ avec la probabilité $0{,}4$ et on reste en $B$ avec la probabilité $0{,}6$. Quelle est la matrice de transition $M$, les états étant rangés dans l'ordre $A$, $B$ ?",
       "options": [
         "$\\begin{pmatrix} 0{,}7 & 0{,}3 \\\\ 0{,}4 & 0{,}6 \\end{pmatrix}$",
         "$\\begin{pmatrix} 0{,}7 & 0{,}4 \\\\ 0{,}3 & 0{,}6 \\end{pmatrix}$",
@@ -2696,8 +2210,8 @@ window.MATHS_EXERCISES_TALE = {
       ],
       "correctIndex": 0,
       "answer": "$\\pi = \\left(\\frac{4}{7} \\quad \\frac{3}{7}\\right)$",
-      "hint1": "$0{,}7x + 0{,}4y = x \\iff 0{,}4y = 0{,}3x \\iff 3x = 4y$.",
-      "hint2": "Remplace $y$ par $1 - x$ dans $3x = 4y$ et résous en $x$.",
+      "hint1": "Écris la première coordonnée de $\\pi P$ : on multiplie la ligne $(x \\quad y)$ par la première colonne de $P$.",
+      "hint2": "On obtient $0{,}7x + 0{,}4y = x$. Remplace $y$ par $1 - x$, puis résous.",
       "solution": "$0{,}7x + 0{,}4y = x \\iff 0{,}4y = 0{,}3x \\iff y = \\frac{3}{4}x$. Avec $x + y = 1$, on obtient $x + \\frac{3}{4}x = 1 \\iff \\frac{7}{4}x = 1 \\iff x = \\frac{4}{7}$, d'où $y = \\frac{3}{7}$."
     },
     {
@@ -2708,16 +2222,16 @@ window.MATHS_EXERCISES_TALE = {
       "skill": "Calculer M^n à partir d'une écriture P D P^-1",
       "statement": "On admet que $M = P D P^{-1}$ avec $P = \\begin{pmatrix} 1 & 2 \\\\ 1 & -1 \\end{pmatrix}$, $D = \\begin{pmatrix} 1 & 0 \\\\ 0 & 0{,}5 \\end{pmatrix}$ et $P^{-1} = \\frac{1}{3}\\begin{pmatrix} 1 & 2 \\\\ 1 & -1 \\end{pmatrix}$. Pour tout entier naturel $n$, quelle est l'expression de $M^n$ ?",
       "options": [
-        "$M^n = \\frac{1}{3}\\begin{pmatrix} 1 + 2 \\times (0{,}5)^n & 2 - 2 \\times (0{,}5)^n \\\\ 1 - (0{,}5)^n & 2 + (0{,}5)^n \\end{pmatrix}$",
-        "$M^n = \\frac{1}{3}\\begin{pmatrix} 1 + 2 \\times (0{,}5)^n & 1 - (0{,}5)^n \\\\ 2 - 2 \\times (0{,}5)^n & 2 + (0{,}5)^n \\end{pmatrix}$",
-        "$M^n = \\begin{pmatrix} 1 + 2 \\times (0{,}5)^n & 2 - 2 \\times (0{,}5)^n \\\\ 1 - (0{,}5)^n & 2 + (0{,}5)^n \\end{pmatrix}$",
-        "$M^n = \\begin{pmatrix} 1 & 0 \\\\ 0 & (0{,}5)^n \\end{pmatrix}$"
+        "$\\frac{1}{3}\\begin{pmatrix} 1 + 2 {\\times} 0{,}5^n & 2 - 2 {\\times} 0{,}5^n \\\\ 1 - 0{,}5^n & 2 + 0{,}5^n \\end{pmatrix}$",
+        "$\\frac{1}{3}\\begin{pmatrix} 1 + 2 {\\times} 0{,}5^n & 1 - 0{,}5^n \\\\ 2 - 2 {\\times} 0{,}5^n & 2 + 0{,}5^n \\end{pmatrix}$",
+        "$\\begin{pmatrix} 1 + 2 {\\times} 0{,}5^n & 2 - 2 {\\times} 0{,}5^n \\\\ 1 - 0{,}5^n & 2 + 0{,}5^n \\end{pmatrix}$",
+        "$\\begin{pmatrix} 1 & 0 \\\\ 0 & 0{,}5^n \\end{pmatrix}$"
       ],
       "correctIndex": 0,
-      "answer": "$M^n = \\frac{1}{3}\\begin{pmatrix} 1 + 2 \\times (0{,}5)^n & 2 - 2 \\times (0{,}5)^n \\\\ 1 - (0{,}5)^n & 2 + (0{,}5)^n \\end{pmatrix}$",
+      "answer": "$\\frac{1}{3}\\begin{pmatrix} 1 + 2 {\\times} 0{,}5^n & 2 - 2 {\\times} 0{,}5^n \\\\ 1 - 0{,}5^n & 2 + 0{,}5^n \\end{pmatrix}$",
       "hint1": "On a $M^n = P D^n P^{-1}$, et $D^n$ s'obtient en élevant chaque coefficient diagonal à la puissance $n$.",
-      "hint2": "Calcule d'abord $P D^n = \\begin{pmatrix} 1 & 2 \\times (0{,}5)^n \\\\ 1 & -(0{,}5)^n \\end{pmatrix}$, puis multiplie à droite par $P^{-1}$.",
-      "solution": "Les produits $P^{-1}P$ intermédiaires valent $I_2$, donc $M^n = P D^n P^{-1}$ avec $D^n = \\begin{pmatrix} 1 & 0 \\\\ 0 & (0{,}5)^n \\end{pmatrix}$. On a $P D^n = \\begin{pmatrix} 1 & 2 \\times (0{,}5)^n \\\\ 1 & -(0{,}5)^n \\end{pmatrix}$, puis, en multipliant à droite par $P^{-1}$, $M^n = \\frac{1}{3}\\begin{pmatrix} 1 + 2 \\times (0{,}5)^n & 2 - 2 \\times (0{,}5)^n \\\\ 1 - (0{,}5)^n & 2 + (0{,}5)^n \\end{pmatrix}$. Contrôle pour $n = 0$ : on retrouve $\\frac{1}{3}\\begin{pmatrix} 3 & 0 \\\\ 0 & 3 \\end{pmatrix} = I_2$."
+      "hint2": "Calcule d'abord $P D^n = \\begin{pmatrix} 1 & 2 {\\times} 0{,}5^n \\\\ 1 & -0{,}5^n \\end{pmatrix}$, puis multiplie à droite par $P^{-1}$.",
+      "solution": "Les produits $P^{-1}P$ intermédiaires valent $I_2$, donc $M^n = P D^n P^{-1}$ avec $D^n = \\begin{pmatrix} 1 & 0 \\\\ 0 & 0{,}5^n \\end{pmatrix}$. On a $P D^n = \\begin{pmatrix} 1 & 2 {\\times} 0{,}5^n \\\\ 1 & -0{,}5^n \\end{pmatrix}$, puis on multiplie à droite par $\\begin{pmatrix} 1 & 2 \\\\ 1 & -1 \\end{pmatrix}$, ce qui donne $\\begin{pmatrix} 1 + 2 \\times 0{,}5^n & 2 - 2 \\times 0{,}5^n \\\\ 1 - 0{,}5^n & 2 + 0{,}5^n \\end{pmatrix}$. Il reste le facteur $\\frac{1}{3}$ de $P^{-1}$ : $M^n$ est le produit de cette matrice par $\\frac{1}{3}$. Contrôle pour $n = 0$ : on retrouve $\\frac{1}{3}\\begin{pmatrix} 3 & 0 \\\\ 0 & 3 \\end{pmatrix} = I_2$."
     }
   ],
   "TA8": [

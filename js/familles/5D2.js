@@ -84,10 +84,10 @@
         [(n - f) / n, `C'est la part des ${nom} qui **ne conviennent pas**. Relis l'événement demandé.`],
         [f / (n - f), RESTE],
         [1 / n, `C'est la probabilité d'obtenir une ${nom.slice(0, -1)} précise. Combien de ${nom} conviennent ici ?`],
-        ...(borne ? [[(f + 1) / n, 'Écris la liste des faces qui conviennent. « Strictement » : le nombre cité ne compte pas. « Ou égal » : il compte.'], [(f - 1) / n, 'Écris la liste des faces qui conviennent. « Ou égal » : le nombre cité compte aussi.']] : [[(f + 1) / n, `Écris la liste des ${nom} qui conviennent, sans en ajouter, puis recompte-la.`]]),
+        ...(borne ? [[(f + 1) / n, 'Écris la liste des faces qui conviennent. « Strictement » : le nombre cité ne compte pas. « Ou égal » : il compte.'], [(f - 1) / n, 'Écris la liste des faces qui conviennent. « Strictement » : le nombre cité ne compte pas. « Ou égal » : il compte.']] : [[(f + 1) / n, `Écris la liste des ${nom} qui conviennent, sans en ajouter, puis recompte-la.`]]),
         ...(de ? [] : [[f / (84 - n), `Ce résultat correspond à un jeu de $${84 - n}$ cartes. Combien de cartes y a-t-il dans celui-ci ?`], [1 / 4, 'C\'est la part d\'une seule des quatre couleurs : cœur, carreau, pique ou trèfle. Compte les cartes qui conviennent.'], [1 / 2, 'C\'est la part de la moitié du jeu, par exemple des cartes rouges. Compte les cartes qui conviennent.'], [1 / 13, `Compte les cartes qui conviennent parmi les $${n}$ cartes du jeu, puis simplifie la fraction.`]])
       ];
-      return mots.map((c) => ({ a: c, m: (M.find((l) => Math.abs(l[0] - val(c)) < 1e-9) || [])[1] })).filter((l) => l.m);
+      return mots.map((c) => ({ a: c, m: (M.find((l) => Math.abs(l[0] - val(c)) < 1e-9) || [])[1] || (de && 'Combien de faces conviennent ? Combien de faces le dé a-t-il en tout ? Écris la fraction avec ces deux nombres.') })).filter((l) => l.m);
     }
     switch (t) {
       case 'Placer un événement sur l\'échelle des probabilités': {
@@ -102,7 +102,7 @@
         return mots.map((c) => ({ a: c, m: /deux/.test(c) ? 'Écris la liste des numéros gagnants de chaque joueur. Les deux listes ont-elles vraiment la même longueur ?' : 'Écris la liste des numéros gagnants de chaque joueur, puis compte-les. Attention à « strictement supérieur ».' }));
       case 'Compter les issues d\'une expérience': {
         const mot = (s.match(/mot \*\*([A-Z]+)\*\*/) || [])[1];
-        return [mot && { a: String(new Set(mot).size), m: 'As-tu compté chaque lettre une seule fois ? Deux cartons qui portent la même lettre restent deux cartons.' }, { a: ['1', x(1, mot ? mot.length : N[0])], m: 'On ne demande pas une probabilité, mais le nombre de résultats possibles de l\'expérience.' }].filter(Boolean);
+        return [mot && { a: String(new Set(mot).size), m: 'As-tu compté chaque lettre une seule fois ? Deux cartons qui portent la même lettre restent deux cartons.' }, /ticket/.test(s) && { a: String(N[1] - N[0]), m: 'C\'est la différence des deux numéros du bout. Essaie avec les tickets de $1$ à $3$ : la différence donne-t-elle le nombre de tickets ?' }, /ticket/.test(s) && { a: String(N[1]), m: 'Les numéros ne commencent pas à $1$. Compte seulement les tickets de la boîte.' }, { a: ['1', x(1, +q.answer)], m: 'On ne demande pas une probabilité, mais le nombre de résultats possibles de l\'expérience.' }].filter(Boolean);
       }
       case 'Fréquence dans une expérience répétée': {
         const [n, e] = N;
@@ -139,18 +139,23 @@
         return [{ a: String(100 * g / n), m: 'C\'est le pourcentage de l\'autre couleur. Relis la couleur demandée.' }, { a: String(f), m: 'C\'est le nombre d\'objets qui conviennent. Pour un pourcentage, cherche combien il y en aurait sur $100$.' }, ...(n !== 10 ? [{ a: String(10 * f), m: 'Tu as multiplié par $10$. Par combien faut-il multiplier le nombre total d\'objets pour arriver à $100$ ?' }] : []), { a: [dec(f / n), x(f, n)], m: 'C\'est bien la probabilité, mais on la demande en pourcentage : écris-la sur $100$.' }];
       }
       case 'Probabilité : lettres d\'un mot': {
-        const w = s.match(/\*\*([A-Z]+)\*\*/)[1], v = [...w].filter((c) => 'AEIOUY'.includes(c)), n = w.length, k = v.length, d = new Set(w).size, e = new Set(v).size;
-        return [{ a: x(n - k, n), m: 'C\'est la probabilité d\'obtenir une consonne. Relis l\'événement demandé.' }, { a: x(k, n - k), m: RESTE }, ...(d < n ? [{ a: [x(e, d), x(e, n), x(k, d)], m: 'As-tu compté une lettre répétée une seule fois ? Chaque carton compte, même si deux cartons portent la même lettre.' }] : []), { a: String(k), m: NOMBRE }];
+        const w = s.match(/\*\*([A-Z]+)\*\*/)[1], l = (s.match(/la lettre ([A-Z]) \?/) || [])[1], v = [...w].filter((c) => (l ? c === l : 'AEIOUY'.includes(c) !== /obtenir une consonne/.test(s))), n = w.length, k = v.length, d = new Set(w).size, e = new Set(v).size;
+        return [{ a: x(n - k, n), m: AUTRES }, { a: x(k, n - k), m: RESTE }, ...(d < n ? [{ a: [x(e, d), x(e, n), x(k, d)], m: 'As-tu compté une lettre répétée une seule fois ? Chaque carton compte, même si deux cartons portent la même lettre.' }] : []), { a: String(k), m: NOMBRE }];
       }
       case 'Roue de loterie à 8 secteurs (5ème)': {
+        if (/ : /.test(s)) {
+          const c = s.match(/un secteur (\S+) \?/)[1], E = N.slice(1, /perdant/.test(c) ? 2 : 4), f = /perdant/.test(c) ? 8 - E[0] : E[{ rouge: 0, bleu: 1, vert: 2 }[c]];
+          return [...(E.length > 1 ? [{ a: '1/3', m: COULEURS }, { a: E.map((e) => x(e, 8)).filter((e) => e !== x(f, 8)), m: 'C\'est la probabilité d\'une autre couleur. Relis la couleur demandée.' }] : [{ a: '1/2', m: MOITIE }]), { a: x(8 - f, 8), m: AUTRES }, { a: String(f), m: NOMBRE }, { a: x(f, 8 - f), m: RESTE }, { a: '1/8', m: 'C\'est la probabilité d\'un seul secteur. Combien de secteurs conviennent ?' }];
+        }
         const f = N[1];
         return [{ a: '1/2', m: MOITIE }, { a: x(8 - f, 8), m: AUTRES }, { a: x(f, 8 - f), m: RESTE }, { a: '1/8', m: 'C\'est la probabilité d\'un seul secteur. Combien de secteurs sont gagnants ?' }];
       }
       case 'Tirage d\'un nombre premier de 1 à 5 (5ème)': {
-        const j = [1, 2, 3, 4, 5], bis = +(s.match(/second jeton numéro \$(\d)\$/) || [])[1], P = [2, 3, 5], non = /n'est pas premier/.test(s), imp = /impair/.test(s);
-        if (bis) j.push(bis);
+        const j = [1, 2, 3, 4, 5], bis = [...s.matchAll(/numéro \$(\d)\$/g)].map((m) => +m[1]), P = [2, 3, 5], non = /n'est pas premier/.test(s), imp = /impair/.test(s);
+        if (/deux autres/.test(s)) bis.push(bis[0]);
+        j.push(...bis);
         const n = j.length, c = (f) => j.filter(f).length, f = c((v) => P.includes(v) !== non && (!imp || v % 2 === 1));
-        return [...(imp ? [{ a: [x(c((v) => P.includes(v)), n), x(c((v) => v === 1 || v === 3 || v === 5), n)], m: 'Deux conditions à la fois : le numéro doit être premier **et** impair. Pense aussi que $1$ n\'est pas premier, car il n\'a qu\'un seul diviseur.' }] : []), { a: x(non ? c((v) => v === 4) : c((v) => (P.includes(v) || v === 1) && (!imp || v % 2 === 1)), n), m: 'As-tu compté le $1$ parmi les nombres premiers ? Il n\'a qu\'un seul diviseur, donc il n\'est pas premier.' }, { a: x(n - f, n), m: AUTRES }, ...(bis ? [{ a: [x(f, 5), x(f - 1, 5)], m: 'Combien y a-t-il de jetons en tout ? N\'oublie pas celui qu\'on a ajouté.' }] : []), { a: x(f, n - f), m: RESTE }];
+        return [...(imp ? [{ a: [x(c((v) => P.includes(v) !== non), n), x(c((v) => v % 2 === 1), n)], m: `Deux conditions à la fois : le numéro doit être impair **et** ${non ? 'ne pas être premier' : 'premier'}. Écris d'abord les diviseurs de chaque numéro.` }] : []), { a: x(c((v) => (P.includes(v) || v === 1) !== non && (!imp || v % 2 === 1)), n), m: 'As-tu compté le $1$ parmi les nombres premiers ? Il n\'a qu\'un seul diviseur, donc il n\'est pas premier.' }, { a: x(n - f, n), m: AUTRES }, { a: [x(f, 5), x([1, 2, 3, 4, 5].filter((v) => P.includes(v) !== non && (!imp || v % 2 === 1)).length, 5)], m: 'Combien y a-t-il de jetons en tout ? Relis ce qu\'on ajoute dans l\'urne.' }, { a: x(f, n - f), m: RESTE }];
       }
       case 'Nombre choisi entre deux bornes': {
         const [a, b] = N, m = +s.match(/multiple de \$(\d+)\$/)[1], n = b - a + 1, f = Math.floor(b / m) - Math.floor((a - 1) / m);
@@ -166,7 +171,7 @@
       }
       case 'Prévoir un effectif à partir d\'une probabilité': {
         const [a, b, n] = N, p = n * b / a;
-        return [...(b > 1 ? [{ a: dec(n / a), m: 'C\'est la part d\'un seul secteur. Combien de secteurs sont gagnants ?' }] : []), { a: dec(n - p), m: 'C\'est le nombre de tours perdus que l\'on peut prévoir. On demande les tours gagnés.' }, { a: x(b, a), m: 'C\'est la probabilité de gagner à chaque tour. On demande un nombre de gains : prends cette part du nombre de tours.' }, { a: dec(n * b), m: 'Il y aurait plus de gains que de tours, ou autant. Pense à partager le nombre de tours en parts égales.' }];
+        return [...(b > 1 ? [{ a: dec(n / a), m: `C'est la part d'un seul des $${a}$ cas possibles. Combien de cas conviennent ?` }] : []), { a: dec(n - p), m: 'C\'est le nombre de fois où l\'événement ne se produit pas. Relis ce que l\'on demande.' }, { a: x(b, a), m: 'C\'est la probabilité à chaque essai. On demande un nombre de fois : prends cette part du nombre total d\'essais.' }, { a: dec(n * b), m: 'L\'événement se produirait à chaque essai, ou même plus souvent. Pense à partager le nombre d\'essais en parts égales.' }];
       }
       case 'Défi : combien de boules ajouter ?': {
         const [r, b] = N, deux = /dfrac\{2\}\{3\}|frac\{2\}\{3\}/.test(s), f = deux ? 2 * b : b;
@@ -182,28 +187,41 @@
       }
       case 'Défi : événement « ou »': case 'Défi : événement « et »': {
         const n = N[0], [, a, b] = s.match(/multiple de \$(\d+)\$[\s\S]*multiple de \$(\d+)\$/).map(Number), A = Math.floor(n / a), B = Math.floor(n / b), I = suite(n).filter((i) => (i + 1) % a === 0 && (i + 1) % b === 0).length, ou = /« ou »/.test(t);
-        return uniques(ou ? [{ a: x(A + B, n), m: 'As-tu compté deux fois les numéros qui sont dans les deux listes ? Chaque carte compte une seule fois.' }, { a: x(I, n), m: 'Tu as gardé les numéros qui vérifient les deux conditions. Avec « **ou** », une seule suffit.' }, { a: x(A + B - 2 * I, n), m: 'Les numéros qui vérifient les deux conditions conviennent aussi : garde-les, une fois chacun.' }, { a: [x(A, n), x(B, n)], m: 'Tu n\'as compté qu\'une des deux listes de multiples. Avec « ou », les deux listes comptent.' }, { a: String(A + B - I), m: NOMBRE }]
-          : [{ a: x(A + B - I, n), m: 'Tu as gardé les numéros d\'une liste **ou** de l\'autre. Avec « **et** », il faut les deux conditions à la fois.' }, { a: x(A + B, n), m: 'Tu as ajouté les deux listes. Avec « **et** », on garde seulement les numéros qui sont dans les deux.' }, { a: [x(A, n), x(B, n)], m: 'Tu n\'as utilisé qu\'une des deux conditions. Le numéro doit être un multiple des deux nombres.' }, { a: String(I), m: NOMBRE }], x(ou ? A + B - I : I, n));
+        return uniques(ou ? [{ a: x(A + B, n), m: 'As-tu compté deux fois les numéros qui sont dans les deux listes ? Chaque numéro compte une seule fois.' }, { a: x(I, n), m: 'Tu as gardé les numéros qui vérifient les deux conditions. Avec « **ou** », une seule suffit.' }, { a: x(A + B - 2 * I, n), m: 'Les numéros qui vérifient les deux conditions conviennent aussi : garde-les, une fois chacun.' }, { a: [x(A, n), x(B, n)], m: 'Tu n\'as compté qu\'une des deux listes de multiples. Avec « ou », les deux listes comptent.' }, { a: String(A + B - I), m: NOMBRE }]
+          : [{ a: x(A + B - I, n), m: 'Tu as gardé les numéros d\'une liste **ou** de l\'autre. Avec « **et** », il faut les deux conditions à la fois.' }, { a: x(A + B, n), m: 'Tu as ajouté les deux listes. Avec « **et** », on garde seulement les numéros qui sont dans les deux.' }, { a: x(Math.floor(n / (a * b)), n), m: `As-tu cherché les multiples de $${a} \\times ${b}$ ? Des numéros plus petits peuvent aussi être dans les deux listes : écris-les.` }, { a: [x(A, n), x(B, n)], m: 'Tu n\'as utilisé qu\'une des deux conditions. Le numéro doit être un multiple des deux nombres.' }, { a: String(I), m: NOMBRE }], x(ou ? A + B - I : I, n));
       }
-      case 'Défi : Dé à 8 faces (5ème)': case 'Défi : Dé à 10 faces (5ème)': case 'Défi : Dé à 12 faces (5ème)': {
+      case 'Défi : Dé à 8 faces (5ème)': case 'Défi : Dé à 10 faces (5ème)': case 'Défi : Dé à 12 faces (5ème)': case 'Défi : Multiple sur un dodécaèdre (5ème)': {
+        const n = N[0], A = [...s.matchAll(/multiple de \$(\d+)\$/g)].map((m) => +m[1]), c = (h) => suite(n).filter((i) => h(i + 1)).length, r = String(q.answer);
+        const reste = (f) => [{ a: x(n - f, n), m: AUTRES }, { a: String(f), m: NOMBRE }, { a: x(f, n - f), m: RESTE }, { a: x(1, n), m: 'C\'est la probabilité d\'une seule face. Combien de faces conviennent ?' }];
+        const f = /\//.test(r) ? Math.round(n * r.split('/')[0] / r.split('/')[1]) : 0;
+        if (/numéro caché/.test(s)) {
+          const h = +r, inf = /inférieur au/.test(s), k = inf ? h - 1 : n - h;
+          return [{ a: String(k), m: 'C\'est le nombre de faces qui conviennent. De quel numéro ces faces sont-elles voisines ?' }, { a: String(inf ? h - 1 : h + 1), m: 'Ce numéro fait partie des faces qui conviennent. « Strictement » veut dire que le numéro caché n\'en fait pas partie.' }, { a: String(n - k), m: 'Tu as retiré les faces qui conviennent du total. Écris tous les numéros du dé dans l\'ordre et entoure ceux qui conviennent.' }];
+        }
+        if (/par son double/.test(s)) {
+          const S = +(s.match(/supérieur à \$(\d+)\$/) || [])[1], ok = (y) => (S ? y > S : y % 2 === (/impair/.test(s) ? 1 : 0));
+          return [{ a: x(c(ok), n), m: 'C\'est la probabilité avec le dé de départ. Certaines faces ont changé : écris leurs nouveaux nombres.' }, ...reste(f)];
+        }
+        if (/peint/.test(s)) return [{ a: x(Math.floor(n / A[0]), n), m: 'C\'est la probabilité d\'obtenir une face rouge. Relis la couleur demandée.' }, { a: x(n / 2, n), m: 'Des faces étaient déjà rouges avant la seconde étape. Elles ne changent plus de couleur : retire-les.' }, ...reste(f)];
+        if (/multiplie le nombre|au nombre obtenu/.test(s)) return [{ a: x(Math.floor(n / A[0]), n), m: 'Tu as compté les numéros du dé qui sont des multiples. C\'est le résultat du calcul qui doit en être un : fais-le pour chaque face.' }, ...reste(f)];
+        const [a, b] = A, u = c((v) => v % a === 0 || v % b === 0), d = c((v) => v % a === 0 && v % b === 0);
+        return [{ a: x(u, n), m: /ni un/.test(s) ? 'Ce sont les faces qui portent un multiple. Relis bien les deux « ni ».' : 'As-tu gardé les numéros qui sont dans les deux listes ? On veut un multiple d\'un seul des deux nombres.' }, ...(d ? [{ a: x(/ni un/.test(s) ? n - u - d : u + d, n), m: 'As-tu compté deux fois les numéros présents dans les deux listes ?' }] : []), { a: [x(Math.floor(n / a), n), x(Math.floor(n / b), n), x(n - Math.floor(n / a), n), x(n - Math.floor(n / b), n)], m: 'Tu n\'as utilisé qu\'une des deux listes de multiples. Écris aussi l\'autre.' }, ...reste(f)];
+      }
+      case 'Lancer un dé : deux conditions': {
         const n = N[0], u = +s.match(/supérieur à \$(\d+)\$/)[1], par = /pair/.test(s), ou = /pair ou/.test(s), P = (v) => !par || v % 2 === (/impair/.test(s) ? 1 : 0), c = (h) => suite(n).filter((i) => h(i + 1)).length;
         const p = c(P), g = n - u, deux = c((v) => P(v) && v > u), f = ou ? p + g - deux : deux;
         return [...(par ? [{ a: x(ou ? deux : p + g - deux, n), m: ou ? 'Tu as gardé les numéros qui vérifient les deux conditions. Avec « ou », une seule suffit.' : 'As-tu gardé aussi les numéros qui vérifient une seule des deux conditions ? Avec « et », il faut les deux à la fois.' }, ...(ou ? [{ a: x(p + g, n), m: 'As-tu compté deux fois les numéros qui vérifient les deux conditions ? Chaque face compte une seule fois.' }] : []), { a: [x(p, n), x(g, n)], m: 'As-tu utilisé une seule des deux conditions ? Écris les deux listes de numéros, puis relis le mot qui les relie : « et » ou « ou ».' }] : []),
           { a: x(c((v) => (ou ? P(v) || v >= u : P(v) && v >= u)), n), m: `As-tu compté le $${u}$ ? « Strictement supérieur » veut dire plus grand, pas égal.` }, { a: x(n - f, n), m: AUTRES }, { a: String(f), m: NOMBRE }, { a: x(f, n - f), m: RESTE }, { a: x(1, n), m: 'C\'est la probabilité d\'une seule face. Combien de faces conviennent ?' }];
       }
-      case 'Défi : Multiple sur un dodécaèdre (5ème)': {
-        const m = +s.match(/multiple de \$(\d+)\$/)[1], k = Math.floor(12 / m), f = /n'est pas/.test(s) ? 12 - k : k;
-        return [{ a: x(m, 12), m: `$${m}$ est le nombre dont on cherche les multiples. Écris-en la liste jusqu'à $12$, puis relis l'événement demandé.` }, { a: x(12 - f, 12), m: AUTRES }, { a: x(f, 12 - f), m: RESTE }, { a: String(f), m: NOMBRE }, { a: '1/12', m: 'C\'est la probabilité d\'une seule face. Combien de faces conviennent ?' }];
-      }
       case 'Probabilité d\'une issue avec un dé': return [{ a: '4/6', m: '$4$ est le numéro écrit sur la face, pas le nombre de faces qui conviennent.' }, { a: '1/4', m: '$4$ est le numéro de la face. En bas de la fraction, on compte toutes les faces du dé.' }, { a: '1/2', m: 'Est-ce une chance sur deux, « obtenir 4 ou pas » ? Compte plutôt les faces du dé.' }];
       case 'Tirage dans une urne': return [{ a: ['0,3', '0,2'], m: 'C\'est la probabilité d\'une autre couleur. Relis la couleur demandée.' }, { a: '1', m: 'Tu as divisé les verts par les autres jetons. Et $1$ voudrait dire qu\'on tire un vert à coup sûr !' }, { a: '5', m: NOMBRE }];
-      case 'Défi : Nombre pair sur un dé': return [{ a: '3', m: NOMBRE }, { a: ['0,5', '1/2'], m: 'C\'est bien la probabilité, mais on la demande en pourcentage : écris-la sur $100$.' }, { a: '30', m: 'Il y a $6$ faces, pas $10$. Quelle part du dé représentent les faces paires ?' }];
+      case 'Défi : Nombre pair sur un dé': return [{ a: '50', m: 'C\'est la probabilité avec le dé de départ. Quelles faces ont changé de parité ?' }, { a: '80', m: 'Tu as ajouté tous les multiples de $3$. Certains étaient déjà pairs, donc déjà comptés.' }, { a: '35', m: 'C\'est le pourcentage de nombres impairs. Relis l\'événement demandé.' }, { a: '13', m: NOMBRE }, { a: ['0,65', '13/20'], m: 'C\'est bien la probabilité, mais on la demande en pourcentage : écris-la sur $100$.' }, { a: '30', m: 'C\'est la part des multiples de $3$. On demande la part de **tous** les nombres pairs, après le remplacement.' }];
     }
     return null;
   };
 
   Object.assign(G, {
-    fautes_5D2(q, o) { const F = erreurs(q, o); return F && uniques(F, q.answer); },
+    fautes_5D2(q, o) { if (q.fautes && q._v && q._v.f) return []; const F = erreurs(q, o); return F && uniques(F, q.answer); },
 
     familles_5D2() {
       return {

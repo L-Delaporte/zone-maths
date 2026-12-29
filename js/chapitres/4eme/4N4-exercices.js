@@ -25,70 +25,89 @@ return { a, b, c };
 generate4N4(tier = 1, mastery = 0) {
 return this._h4_run('4N4', tier, mastery);
 },
+_h4_cfg4N4() {
+const DEF = 'Définition : pour $a \\ge 0$, $\\sqrt{a}$ est le nombre positif dont le carré vaut $a$. Ainsi $(\\sqrt{a})^2 = a$ et, pour $b \\ge 0$, $\\sqrt{b^2} = b$.';
+const CAR = 'Le carré d\'un nombre $a$ est $a^2 = a \\times a$ ; il est toujours positif ou nul.';
+return {
+bw: [3, 3, 2, 1],
+h2: DEF,
+patch: [
+[/Carré d'un nombre entier/, { h1: 'Élever au carré, c\'est multiplier le nombre par lui-même.', h2: CAR , pre: '**Méthode.** Le carré d\'un nombre est le produit de ce nombre par lui-même.' }],
+[/Carré d'une dizaine/, { h1: 'Écris le nombre comme un produit par 10, puis élève chaque facteur au carré.', h2: `${CAR} De plus $(a \\times b)^2 = a^2 \\times b^2$ et $10^2 = 100$.` , pre: '**Méthode.** $(a \\times 10)^2 = a^2 \\times 10^2 = a^2 \\times 100$.' }],
+[/Carré d'un nombre négatif/, { h1: 'Écris le carré sous forme de produit de deux facteurs égaux, en gardant les parenthèses, puis applique la règle des signes.', h2: `${CAR} Le produit de deux nombres négatifs est positif.` , pre: '**Méthode.** $(-a)^2 = (-a) \\times (-a)$ : produit de deux nombres négatifs, donc positif.' }],
+[/Carré d'un nombre décimal/, { h1: 'Multiplie comme des entiers, puis place la virgule : le résultat a deux fois plus de chiffres après la virgule que le nombre de départ.', h2: CAR , pre: '**Méthode.** On multiplie comme des entiers puis on place la virgule (deux fois plus de décimales).' }],
+[/carré d'une racine carrée/, { h1: 'Relis la définition de la racine carrée : quel est le carré du nombre $\\sqrt{a}$ ?', h2: DEF , pre: '**Méthode.** Par définition, $\\sqrt{a}$ est le nombre positif dont le carré vaut $a$ : donc $(\\sqrt{a})^2 = a$.' }],
+[/Racine carrée exacte/, { h1: 'Cherche parmi les carrés que tu connais celui qui est égal au nombre sous le radical.', h2: DEF , pre: '**Méthode.** On cherche le nombre positif dont le carré est égal au nombre sous le radical.' }],
+[/centaine entière/, { h1: 'Le nombre sous la racine se termine par deux zéros : sa racine est un nombre terminé par un zéro. Utilise la table des carrés.', h2: `${DEF} Le carré d'un nombre terminé par un zéro se termine par deux zéros.` , pre: '**Méthode.** On cherche le nombre positif dont le carré est égal au nombre sous le radical (un multiple de 10).' }],
+[/somme de carrés/, { h1: 'Calcule d\'abord l\'expression sous le radical (carrés puis somme), puis cherche sa racine carrée.', h2: `${DEF} Attention : $\\sqrt{a^2 + b^2} \\neq a + b$.` }],
+[/Encadrement d'une racine/, { h1: 'Encadre le nombre sous le radical par deux carrés parfaits consécutifs.', h2: 'Pour des nombres positifs, $a^2 < N < b^2$ entraîne $a < \\sqrt{N} < b$.' }],
+[/Somme et différence de racines/, { h1: 'Chaque radical contient un carré parfait : remplace chaque racine par sa valeur entière, puis calcule de gauche à droite.', h2: `${DEF} Attention : $\\sqrt{a} + \\sqrt{b} \\neq \\sqrt{a + b}$.` }],
+[/différence de carrés/, { h1: 'Calcule les deux carrés, fais la différence sous le radical, puis cherche la racine carrée du résultat.', h2: `${DEF} Attention : $\\sqrt{a^2 - b^2} \\neq a - b$.` }],
+[/Opérations combinées sous le radical/, { h2: `${DEF} Priorités : on calcule sous le radical avant d'extraire la racine, puis les produits avant les sommes.` }]
+]
+};
+},
 _h4_base4N4(tier = 1, mastery = 0) {
 const t = this.resolveTier(tier);
 if (t === 1) {
 const subType = this.randChoice(['square_int', 'square_tens', 'square_neg', 'square_decimal', 'square_root_prop']);
 if (subType === 'square_int') {
-const a = this.randInt(3, 15);
-return {
-chapterId: '4N4',
-tier: 1,
+const forme = this.randInt(0, 2), dbl = Math.random() < 0.5, a = forme === 2 ? this.randInt(3, 9) : this.randInt(3, 15);
+const ans = forme < 2 ? a * a : dbl ? 4 * a * a : 2 * a * a;
+const sit = this.randChoice([
+`Un parking a $${a}$ rangées de $${a}$ places.\n**Combien de places a-t-il ?**`, `Un verger a $${a}$ rangées de $${a}$ pommiers.\n**Combien de pommiers y a-t-il ?**`,
+`Une mosaïque a $${a}$ lignes de $${a}$ carreaux.\n**Combien de carreaux contient-elle ?**`, `Une salle a $${a}$ rangs de $${a}$ chaises.\n**Combien de chaises y a-t-il ?**`]);
+return this._h4_Q('4N4', 1, {
 title: "Carré d'un nombre entier",
-statement: `Calculer le carré du nombre $${a}$ :\n$$C = ${a}^2$$`,
-type: "exact",
-answer: String(a * a),
-hint1: `Le carré d'un nombre est le produit de ce nombre par lui-même : $${a} \\times ${a}$.`,
-solution: `$$${a}^2 = ${a} \\times ${a} = ${a * a}$$`
-};
+statement: forme === 0 ? `Calculer le carré du nombre $${a}$ :\n$$C = ${a}^2$$` : forme === 1 ? sit : dbl ? `Calculer le carré du double de $${a}$.` : `Calculer le double du carré de $${a}$.`,
+answer: String(ans),
+hint1: forme === 2 ? 'Lis l\'expression en partant de la fin : quel est le premier calcul à faire sur le nombre ?' : 'Élever au carré, c\'est multiplier le nombre par lui-même.',
+hint2: forme === 2 ? (dbl ? 'On cherche d\'abord le double du nombre, puis on multiplie ce double par lui-même.' : 'On cherche d\'abord le carré du nombre, puis on le multiplie par $2$.') : `Ici, il faut calculer $${a} \\times ${a}$.`,
+solution: forme < 2 ? `$$${a}^2 = ${a} \\times ${a} = ${a * a}$$` : dbl ? `**Le double.** $2 \\times ${a} = ${2 * a}$.\n**Le carré de ce double.** $${2 * a}^2 = ${2 * a} \\times ${2 * a} = ${ans}$.` : `**Le carré.** $${a}^2 = ${a * a}$.\n**Le double de ce carré.** $2 \\times ${a * a} = ${ans}$.`,
+fautes: forme < 2 ? [{ a: 2 * a, m: forme ? 'Tu as additionné les deux nombres. Chaque ligne en contient autant : quelle opération donne le total ?' : 'Tu as multiplié par $2$. Mettre un nombre au carré, c\'est le multiplier par lui-même.' }, ...(forme && a !== 4 ? [{ a: 4 * a, m: 'As-tu compté ce qui est au bord ? On cherche le nombre total : une multiplication suffit.' }] : [])]
+: [{ a: dbl ? 2 * a * a : 4 * a * a, m: 'Les deux calculs ne sont pas faits dans le bon ordre : relis la phrase en commençant par la fin.' }, { a: a * a, m: 'C\'est le carré du nombre. Il manque une étape : relis la phrase.' }, { a: 4 * a, m: 'Tu as multiplié deux fois par $2$. Un carré, c\'est un nombre multiplié par lui-même.' }].filter((x, i, l) => x.a !== ans && l.findIndex((y) => y.a === x.a) === i),
+_v: { k: '4N4.lire', f: forme < 2 ? 'carre' : dbl ? 'carreDouble' : 'doubleCarre' }
+});
 } else if (subType === 'square_tens') {
-const k = this.randChoice([20, 30, 40, 50, 60, 70, 80, 90]);
-return {
-chapterId: '4N4',
-tier: 1,
+const forme = this.randInt(0, 2), d = forme === 2 ? this.randInt(13, 35, [20, 30]) : this.randChoice([2, 3, 4, 5, 6, 7, 8, 9, 11, 12, ...(forme ? [] : [20, 30, 40, 50, 60])]), k = 10 * d, ans = k * k, fT = (x) => this.formatThousands(x);
+return this._h4_Q('4N4', 1, {
 title: "Carré d'une dizaine entière",
-statement: `Calculer le carré du nombre $${k}$ :\n$$D = ${k}^2$$`,
-type: "exact",
-answer: String(k * k),
-hint1: `Calcule $(${k / 10})^2$ puis ajoute deux zéros ($10^2 = 100$).`,
-solution: `$$${k}^2 = (${k / 10} \\times 10)^2 = ${k / 10}^2 \\times 100 = ${(k / 10) ** 2} \\times 100 = ${k * k}$$`
-};
+statement: forme === 0 ? `Calculer le carré du nombre $${k}$ :\n$$D = ${k}^2$$` : forme === 1 ? `Un ${this.randChoice(d < 6 ? ['terrain', 'jardin'] : ['terrain', 'champ', 'parc'])} carré a un côté de $${k}$ m.\n**Quelle est son aire, en m² ?**` : `On sait que $${d}^2 = ${fT(d * d)}$.\n**En déduire la valeur de $${k}^2$.**`,
+answer: String(ans),
+hint1: 'Écris le nombre comme un produit par $10$, puis élève chaque facteur au carré.',
+hint2: `$${k} \\times ${k} = ${d} \\times ${d} \\times 10 \\times 10$. Que vaut $10 \\times 10$ ?`,
+solution: `$$${k}^2 = (${d} \\times 10)^2 = ${d}^2 \\times 100 = ${fT(d * d)} \\times 100 = ${fT(ans)}$$${forme === 1 ? `\nL'aire est $${fT(ans)}$ m².` : ''}`,
+fautes: [...(d === 2 ? [] : [{ a: 2 * k, m: 'Tu as multiplié par $2$. Mettre un nombre au carré, c\'est le multiplier par lui-même.' }]), { a: ans / 10, m: 'Compte les zéros : chacun des deux facteurs se termine par un zéro.' }, { a: d * d, m: 'C\'est le carré du nombre sans son zéro. Chacun des deux facteurs contient aussi un facteur $10$.' }, ...(forme === 1 ? [{ a: 4 * k, m: 'C\'est le périmètre du carré. On demande son aire.' }] : [])].filter((x, i, l) => x.a !== ans && l.findIndex((y) => y.a === x.a) === i),
+_v: { k: '4N4.lire', f: 'dizaine' }
+});
 } else if (subType === 'square_neg') {
-const a = this.randInt(3, 12);
-return {
-chapterId: '4N4',
-tier: 1,
+const forme = this.randInt(0, 2), a = forme === 0 && Math.random() < 0.5 ? this.randChoice([0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.1, 1.2, 20, 30, 40, 50]) : this.randInt(3, 12);
+const c = this.roundNum(a * a), ans = forme === 2 ? -a : c, fd = (x) => this.formatDecimal(x);
+return this._h4_Q('4N4', 1, {
 title: "Carré d'un nombre négatif",
-statement: `Calculer le nombre suivant (attention aux parenthèses) :\n$$N = (-${a})^2$$`,
-type: "exact",
-answer: String(a * a),
-hint1: "Le carré d'un nombre est toujours positif : $(-a)^2 = (-a) \\times (-a) = +a^2$.",
-solution: `$$(-${a})^2 = (-${a}) \\times (-${a}) = +${a * a}$$`
-};
+statement: forme === 0 ? `Calculer le nombre suivant (attention aux parenthèses) :\n$$N = (-${fd(a)})^2$$` : forme === 1 ? `Calculer $x^2$ pour $x = -${a}$.` : `Deux nombres ont pour carré $${c}$.\n**Donner celui qui est négatif.**`,
+answer: String(ans),
+hint1: forme === 2 ? 'Cherche d\'abord un nombre positif qui convient. Un autre nombre a le même carré : lequel ?' : 'Écris le carré sous forme de produit de deux facteurs égaux, en gardant les parenthèses.',
+hint2: forme === 2 ? 'Deux nombres opposés ont le même carré.' : 'Le produit de deux nombres négatifs est positif.',
+solution: `$$(-${fd(a)})^2 = (-${fd(a)}) \\times (-${fd(a)}) = ${fd(c)}$$${forme === 2 ? `\nLes deux nombres dont le carré est $${c}$ sont $${a}$ et $-${a}$ ; celui qui est négatif est $-${a}$.` : ''}`,
+fautes: (forme === 2 ? [{ a, m: 'Ce nombre a bien ce carré. Relis la question en gras : quel nombre demande-t-on ?' }, { a: c / 2, m: 'Tu as pris la moitié. On cherche un nombre qui, multiplié par lui-même, donne ce carré.' }, { a: -c / 2, m: 'Tu as pris la moitié. On cherche un nombre qui, multiplié par lui-même, donne ce carré.' }]
+: [{ a: -c, m: 'Le nombre négatif est multiplié par lui-même : quel est le signe du produit de deux nombres négatifs ?' }, { a: this.roundNum(2 * a), m: 'Tu as multiplié par $2$. Mettre un nombre au carré, c\'est le multiplier par lui-même.' }, { a: this.roundNum(-2 * a), m: 'Tu as multiplié par $2$. Mettre un nombre au carré, c\'est le multiplier par lui-même.' }]).filter((x) => x.a !== ans),
+_v: { k: '4N4.lire', f: forme === 2 ? 'racineNeg' : 'carre' }
+});
 } else if (subType === 'square_decimal') {
-const cases = [
-{ val: 0.2, ans: 0.04 },
-{ val: 0.3, ans: 0.09 },
-{ val: 0.4, ans: 0.16 },
-{ val: 0.5, ans: 0.25 },
-{ val: 0.6, ans: 0.36 },
-{ val: 0.7, ans: 0.49 },
-{ val: 0.8, ans: 0.64 },
-{ val: 0.9, ans: 0.81 },
-{ val: 1.1, ans: 1.21 },
-{ val: 1.2, ans: 1.44 }
-];
-const c = this.randChoice(cases);
-return {
-chapterId: '4N4',
-tier: 1,
+const forme = this.randInt(0, 2), [objet, tailles] = this.randChoice([['Un carreau de carrelage', [0.2, 0.3, 0.4, 0.6]], ['Une dalle de jardin', [0.4, 0.5, 0.6]], ['Une table', [0.7, 0.8, 0.9, 1.1, 1.2]], ['Un tapis', [0.8, 0.9, 1.1, 1.2, 1.5, 2.5]], ['Un foulard', [0.5, 0.6, 0.7, 0.9]], ['Une fenêtre', [0.4, 0.6, 0.8, 1.2]]]);
+const a = this.randChoice(forme === 1 ? tailles : [0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.1, 1.2, 1.3, 1.5, ...(forme ? [] : [0.01, 0.03, 0.05, 0.11, 0.12, 2.5])]), c = this.roundNum(a * a), ans = forme === 2 ? a : c, fd = (x) => this.formatDecimal(x), dec = String(a).split('.')[1].length;
+return this._h4_Q('4N4', 1, {
 title: "Carré d'un nombre décimal",
-statement: `Calculer la valeur exacte de :\n$$M = (${c.val})^2$$`,
-type: "exact",
-answer: String(c.ans),
-hint1: `Multiplie $${c.val} \\times ${c.val}$. Compte le nombre de décimales (2 chiffres après la virgule).`,
-solution: `$$(${c.val})^2 = ${c.val} \\times ${c.val} = ${c.ans}$$`
-};
+statement: forme === 0 ? `Calculer la valeur exacte de :\n$$M = ${fd(a)}^2$$` : forme === 1 ? `${objet} de forme carrée a un côté de $${fd(a)}$ m.\n**Quelle est son aire, en m² ?**` : `Quel est le nombre positif dont le carré est égal à $${fd(c)}$ ?`,
+answer: String(ans),
+hint1: forme === 2 ? 'Oublie la virgule un instant : de quel nombre entier reconnais-tu le carré ? Place ensuite la virgule.' : 'Multiplie comme avec des entiers, puis place la virgule.',
+hint2: forme === 2 ? `Contrôle ta réponse en la multipliant par elle-même : tu dois retrouver $${fd(c)}$.` : `Chaque facteur a ${dec > 1 ? 'deux chiffres' : 'un chiffre'} après la virgule : combien le produit en a-t-il ?`,
+solution: forme === 2 ? `$${fd(a)} \\times ${fd(a)} = ${fd(c)}$ et $${fd(a)}$ est positif.\n**Conclusion :** le nombre cherché est $${fd(a)}$.` : `$$${fd(a)}^2 = ${fd(a)} \\times ${fd(a)} = ${fd(c)}$$${forme === 1 ? `\nL'aire est $${fd(c)}$ m².` : ''}`,
+fautes: (forme === 2 ? [{ a: c / 2, m: 'Tu as pris la moitié. On cherche un nombre qui, multiplié par lui-même, donne ce carré.' }, { a: a * 10, m: 'Multiplie ta réponse par elle-même, en comptant les chiffres après la virgule : retrouves-tu le nombre de l\'énoncé ?' }, { a: a / 10, m: 'Multiplie ta réponse par elle-même, en comptant les chiffres après la virgule : retrouves-tu le nombre de l\'énoncé ?' }]
+: [{ a: 2 * a, m: a === 0.2 ? 'Un carré est le produit de deux facteurs égaux. Calcule sans la virgule, puis compte les chiffres après la virgule dans les deux facteurs.' : 'Tu as multiplié par $2$. Mettre un nombre au carré, c\'est le multiplier par lui-même.' }, ...(forme ? [{ a: 4 * a, m: 'C\'est le périmètre du carré. On demande son aire.' }] : []), ...[10, 100, 0.1].map((x) => ({ a: c * x, m: 'Vérifie la place de la virgule : le produit a autant de chiffres après la virgule que les deux facteurs réunis.' }))]).map((x) => ({ a: this.roundNum(x.a), m: x.m })).filter((x, i, l) => x.a !== ans && l.findIndex((y) => y.a === x.a) === i),
+_v: { k: '4N4.lire', f: forme === 2 ? 'racine' : 'carre' }
+});
 } else {
 const a = this.randInt(7, 35);
 return {
@@ -105,42 +124,34 @@ solution: `$$(\\sqrt{${a}})^2 = ${a}$$`
 } else if (t === 2) {
 const subType = this.randChoice(['exact_sqrt', 'sqrt_tens', 'sqrt_pythagorean', 'sqrt_framing']);
 if (subType === 'exact_sqrt') {
-const roots = [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16];
-const r = this.randChoice(roots);
-const sq = r * r;
-return {
-chapterId: '4N4',
-tier: 2,
+const forme = this.randChoice([0, 0, 1, 2]), [m, n] = this.randChoice([[2, 3], [2, 5], [2, 7], [3, 4], [3, 5], [2, 9], [4, 5], [2, 8], [3, 7], [5, 6], [2, 6], [3, 10], [4, 10]]);
+const r = forme === 0 ? this.randChoice([3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 20, 25, 30]) : forme === 1 ? this.randInt(17, 49) : m * n, sq = r * r;
+return this._h4_Q('4N4', 2, {
 title: "Racine carrée exacte",
-statement: `Calculer la racine carrée exacte suivante :\n$$R = \\sqrt{${sq}}$$`,
-type: "exact",
+statement: `Calculer la racine carrée exacte suivante :\n$$R = \\sqrt{${forme === 0 ? sq : forme === 1 ? `${r}^2` : `${m * m} \\times ${n * n}`}}$$`,
 answer: String(r),
-hint1: `Trouve le nombre positif dont le carré vaut ${sq} : $?^2 = ${sq}$.`,
-solution: `Comme $${r}^2 = ${sq}$, on a :\n$$\\sqrt{${sq}} = ${r}$$`
-};
+hint1: forme === 0 ? 'Cherche parmi les carrés que tu connais celui qui est égal au nombre sous le radical.' : forme === 1 ? 'Inutile de calculer ce carré : relis la définition de la racine carrée.' : 'Le trait du radical joue le rôle de parenthèses : calcule d\'abord le produit, ou reconnais deux carrés.',
+hint2: 'La racine carrée d\'un nombre positif est le nombre positif dont le carré est égal à ce nombre.',
+solution: forme === 0 ? `Comme $${r}^2 = ${sq}$ et que $${r}$ est positif, on a :\n$$\\sqrt{${sq}} = ${r}$$` : forme === 1 ? `$\\sqrt{${r}^2}$ est le nombre positif dont le carré est $${r}^2$ : c'est $${r}$.\n$$\\sqrt{${r}^2} = ${r}$$` : `$${m * m} \\times ${n * n} = ${sq}$, et $${r}^2 = ${sq}$ :\n$$\\sqrt{${m * m} \\times ${n * n}} = \\sqrt{${sq}} = ${r}$$`,
+fautes: [
+...(forme === 1 ? [{ a: r * r, m: 'C\'est le nombre écrit sous le radical. Il reste à prendre sa racine carrée.' }, { a: 2 * r, m: 'L\'exposant $2$ ne veut pas dire « multiplié par $2$ ». Et la racine carrée défait le carré.' }, { a: r / 2, m: 'Prendre la racine carrée, ce n\'est pas diviser par $2$. Relis la définition.' }]
+: [{ a: sq / 2, m: 'Tu as pris la moitié. La racine carrée est le nombre positif qui, multiplié par lui-même, donne le nombre de départ.' }, { a: sq / 4, m: 'Tu as divisé par $4$. On cherche le nombre positif qui, multiplié par lui-même, donne le nombre de départ.' }]),
+...(forme === 2 ? [{ a: sq, m: 'C\'est le nombre écrit sous le radical. Il reste à prendre sa racine carrée.' }, { a: m + n, m: 'Tu as additionné les deux racines carrées, mais le signe sous le radical est $\\times$.' }] : []),
+{ a: -r, m: 'Son carré convient, mais une racine carrée n\'est jamais négative.' }
+].filter((x, i, l) => x.a !== r && l.findIndex((y) => y.a === x.a) === i), _v: { k: '4N4.lire', f: 'exacte' }
+});
 } else if (subType === 'sqrt_tens') {
-const cases = [
-{ sq: 100, ans: 10 },
-{ sq: 400, ans: 20 },
-{ sq: 900, ans: 30 },
-{ sq: 1600, ans: 40 },
-{ sq: 2500, ans: 50 },
-{ sq: 3600, ans: 60 },
-{ sq: 4900, ans: 70 },
-{ sq: 6400, ans: 80 },
-{ sq: 8100, ans: 90 }
-];
-const c = this.randChoice(cases);
-return {
-chapterId: '4N4',
-tier: 2,
+const forme = this.randInt(0, 2), d = forme === 2 ? this.randInt(13, 35, [20, 30]) : this.randChoice([2, 3, 4, 5, 6, 7, 8, 9, 11, 12, ...(forme ? [] : [1, 20, 30])]), r = 10 * d, sq = r * r, fT = (x) => this.formatThousands(x);
+return this._h4_Q('4N4', 2, {
 title: "Racine carrée d'une centaine entière",
-statement: `Calculer la racine carrée exacte :\n$$K = \\sqrt{${c.sq}}$$`,
-type: "exact",
-answer: String(c.ans),
-hint1: `Pense au nombre terminé par un zéro dont le carré est ${c.sq}.`,
-solution: `Comme $${c.ans}^2 = ${c.sq}$, on a :\n$$\\sqrt{${c.sq}} = ${c.ans}$$`
-};
+statement: forme === 0 ? `Calculer la racine carrée exacte :\n$$K = \\sqrt{${fT(sq)}}$$` : forme === 1 ? `Un ${this.randChoice(d < 6 ? ['terrain', 'jardin'] : ['terrain', 'champ', 'parc'])} carré a une aire de $${fT(sq)}$ m².\n**Quelle est la longueur de son côté, en mètres ?**` : `On sait que $${d}^2 = ${fT(d * d)}$.\n**En déduire la valeur de $\\sqrt{${fT(sq)}}$.**`,
+answer: String(r),
+hint1: 'Cherche un nombre terminé par un zéro : son carré se termine par deux zéros.',
+hint2: `$${fT(sq)} = ${fT(d * d)} \\times 100$, et $100 = 10 \\times 10$.`,
+solution: `$${fT(sq)} = ${fT(d * d)} \\times 100 = ${d}^2 \\times 10^2 = ${r}^2$, et $${r}$ est positif :\n$$\\sqrt{${fT(sq)}} = ${r}$$${forme === 1 ? `\nLe côté mesure $${r}$ m.` : ''}`,
+fautes: [{ a: sq / 2, m: 'Tu as pris la moitié. La racine carrée est le nombre positif qui, multiplié par lui-même, donne le nombre de départ.' }, { a: d, m: 'Mets ta réponse au carré : retrouves-tu les deux zéros du nombre de départ ?' }, { a: r * 10, m: 'Mets ta réponse au carré : elle se termine par deux zéros, donc son carré se termine par quatre zéros.' }, ...(forme === 1 ? [{ a: sq / 4, m: 'Tu as divisé l\'aire par $4$. On divise par $4$ quand on connaît le périmètre, pas l\'aire.' }] : [])].filter((x, i, l) => x.a !== r && l.findIndex((y) => y.a === x.a) === i),
+_v: { k: '4N4.lire', f: 'exacte' }
+});
 } else if (subType === 'sqrt_pythagorean') {
 const trip = this.getPythagoreanTriple(false);
 return {
@@ -247,28 +258,59 @@ const ecran = x => (Math.floor(x * 1000) / 1000).toFixed(3).replace('.', '{,}');
 const T = {
 1: [
 () => {
-const r = this.randInt(2, 12), N = r * r;
-const pieges = this.shuffle([N - 1, N + 1, N + 2, N + r, 2 * r, 10 * r].filter((x, i, a) => x > 1 && x !== N && !Number.isInteger(Math.sqrt(x)) && a.indexOf(x) === i)).slice(0, 3);
-const encadre = x => { const a = Math.floor(Math.sqrt(x)); return `$${a * a} < ${x} < ${(a + 1) * (a + 1)}$`; };
+const forme = this.randChoice(['cherche', 'entre', 'entre', 'situation', 'situation', 'situation', 'intrus']);
+const r = this.randInt(forme === 'cherche' ? 2 : 3, 12), N = r * r;
+const carre = (x) => Number.isInteger(Math.sqrt(x));
+const encadre = (x) => { const a = Math.floor(Math.sqrt(x)); return `$${a * a} < ${x} < ${(a + 1) * (a + 1)}$`; };
+const AUCUN = 'Récite les carrés parfaits : ce nombre tombe entre deux carrés qui se suivent. Il n\'est donc le carré d\'aucun entier.';
+const hint1 = 'Pour chaque nombre, cherche un entier qui, multiplié par lui-même, le donne : compare-le aux carrés que tu connais.';
+if (forme === 'intrus') {
+const trois = this.shuffle([2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]).slice(0, 3).map((x) => x * x);
+const x = this.randChoice([8, 10, 12, 15, 18, 20, 24, 27, 32, 40, 48, 50, 63, 72, 80, 90, 99, 110, 120, 125, 140]);
 return this._h4_mcq('4N4', t, {
 title: 'Reconnaître un carré parfait',
-statement: `Parmi ces nombres, lequel est un carré parfait (c'est-à-dire le carré d'un nombre entier) ?`,
-hint1: `Pour chaque nombre, cherche un entier qui, multiplié par lui-même, le donne : compare-le aux carrés que tu connais.`,
-hint2: `${SQ} Un seul des nombres proposés est l'un de ces carrés.`,
-solution: `$${r} \\times ${r} = ${N}$, donc $${N} = ${r}^2$ : **$${N}$ est un carré parfait** et $\\sqrt{${N}} = ${r}$.\nLes autres nombres sont strictement compris entre les carrés de deux entiers consécutifs : ${pieges.map(encadre).join(' ; ')}. Aucun n'est donc le carré d'un entier.`,
+statement: 'Trois de ces nombres sont des carrés parfaits (des carrés de nombres entiers).\n**Lequel n\'en est pas un ?**',
+hint1, hint2: SQ,
+solution: `${trois.map((n) => `$${n} = ${Math.sqrt(n)}^2$`).join(' ; ')} : ces trois nombres sont des carrés parfaits.\nEn revanche, ${encadre(x)} : $${x}$ est strictement compris entre les carrés de deux entiers consécutifs.\n**Conclusion :** $${x}$ n'est pas un carré parfait.`,
+fautes: trois.map((n) => ({ a: String(n), m: 'Ce nombre est un carré parfait : trouve l\'entier qui, multiplié par lui-même, le donne.' })),
+_v: { k: '4N4.estCarre', non: true }
+}, String(x), trois.map(String));
+}
+let lo = 0, hi = 0;
+if (forme !== 'cherche') do { lo = this.randInt((r - 1) * (r - 1) + 1, N - 1); hi = this.randInt(N + 1, (r + 1) * (r + 1) - 1); } while (hi - lo < 4);
+const dedans = Array.from({ length: Math.max(0, hi - lo + 1) }, (_, i) => lo + i);
+const pieges = this.shuffle((forme === 'cherche' ? [N - 1, N + 1, N + 2, N + r, 2 * r, 10 * r] : dedans).filter((x, i, a) => x > 1 && x !== N && !carre(x) && a.indexOf(x) === i)).slice(0, 3);
+const [cadre, demande, quoi] = this.randChoice([
+['Un carreleur assemble des carreaux carrés identiques pour former un grand carré plein, sans en couper.', 'Combien de carreaux peut-il avoir utilisés ?', 'carreaux'],
+['Des élèves se rangent en carré dans la cour : il y a autant de rangs que d\'élèves par rang.', 'Combien d\'élèves peut-il y avoir ?', 'élèves'],
+['Un jardinier plante des salades en carré : il y a autant de rangées que de salades par rangée.', 'Combien de salades peut-il avoir plantées ?', 'salades'],
+['Un jeu se joue sur un plateau carré, avec autant de lignes que de colonnes. Chaque croisement d\'une ligne et d\'une colonne est une case.', 'Combien de cases ce plateau peut-il avoir ?', 'cases'],
+['Un pâtissier range des macarons en carré sur un plateau : il y a autant de rangées que de macarons par rangée.', 'Combien de macarons peut-il avoir rangés ?', 'macarons']
+]);
+return this._h4_mcq('4N4', t, {
+title: 'Reconnaître un carré parfait',
+statement: forme === 'cherche' ? 'Parmi ces nombres, lequel est un carré parfait (c\'est-à-dire le carré d\'un nombre entier) ?'
+: forme === 'entre' ? `Entre $${lo}$ et $${hi}$, il y a un seul carré parfait (carré d'un nombre entier).\n**Lequel ?**`
+: `${cadre} Le nombre ${quoi === 'élèves' ? 'd\'' : 'de '}${quoi} est compris entre $${lo}$ et $${hi}$.\n**${demande}**`,
+hint1: forme === 'situation' ? 'Le nombre total est le produit de deux nombres entiers. Que sait-on de ces deux nombres ?' : hint1,
+hint2: SQ,
+solution: `$${r} \\times ${r} = ${N}$, donc $${N} = ${r}^2$ : **$${N}$ est un carré parfait** et $\\sqrt{${N}} = ${r}$.\nLes autres nombres proposés sont strictement compris entre les carrés de deux entiers consécutifs : ${pieges.map(encadre).join(' ; ')}. Aucun n'est donc le carré d'un entier.${forme === 'situation' ? `\n**Conclusion :** il peut y avoir $${N}$ ${quoi}, en $${r}$ rangées de $${r}$.` : ''}`,
+fautes: pieges.map((x) => ({ a: String(x), m: forme === 'situation' ? 'Essaie de former un carré avec ce nombre : trouves-tu un entier qui, multiplié par lui-même, le donne ?' : AUCUN })),
 _v: { k: '4N4.estCarre', N }
 }, String(N), pieges.map(String));
 },
 () => {
-const r = this.randInt(1, 12), N = r * r;
+const forme = this.randInt(0, 2), r = forme === 1 ? this.randChoice([0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.1, 1.2]) : this.randInt(forme ? 3 : 1, forme ? 15 : 12), N = this.roundNum(r * r), ans = forme === 2 ? N : r;
 return Q({
 title: 'Définition de la racine carrée',
-statement: `Quel est le nombre positif dont le carré est égal à $${N}$ ?\n(On le note $\\sqrt{${N}}$.)`,
-answer: String(r),
-hint1: `Cherche dans la liste des carrés parfaits quel entier, multiplié par lui-même, donne $${N}$.`,
-hint2: `${DEF} ${SQ}`,
-solution: `On cherche le nombre positif $x$ tel que $x^2 = ${N}$.\nComme $${r} \\times ${r} = ${N}$ et que $${r}$ est positif, on a $$\\sqrt{${N}} = ${r}$$`,
-_v: { k: '4N4.racine', N }
+statement: forme === 2 ? `La racine carrée d'un nombre positif $a$ est égale à $${r}$ : $\\sqrt{a} = ${r}$.\n**Quel est ce nombre $a$ ?**` : `Quel est le nombre positif dont le carré est égal à $${fd(N)}$ ?\n(On le note $\\sqrt{${fd(N)}}$.)`,
+answer: String(ans),
+hint1: forme === 2 ? 'Relis la définition : quel lien y a-t-il entre un nombre positif et le carré de sa racine carrée ?' : forme === 1 ? 'Oublie la virgule un instant : de quel entier reconnais-tu le carré ? Place ensuite la virgule.' : `Cherche dans la liste des carrés parfaits quel entier, multiplié par lui-même, donne $${N}$.`,
+hint2: forme === 2 ? DEF : `${DEF} ${SQ}`,
+solution: forme === 2 ? `Par définition, $\\sqrt{a}$ est le nombre positif dont le carré est $a$ :\n$$a = (\\sqrt{a})^2 = ${r}^2 = ${N}$$` : `On cherche le nombre positif $x$ tel que $x^2 = ${fd(N)}$.\nComme $${fd(r)} \\times ${fd(r)} = ${fd(N)}$ et que $${fd(r)}$ est positif, on a $$\\sqrt{${fd(N)}} = ${fd(r)}$$`,
+fautes: (forme === 2 ? [{ a: Math.sqrt(r), m: `Tu as pris la racine carrée de $${r}$. Or $${r}$ est déjà la racine carrée du nombre cherché.` }, { a: 2 * r, m: 'Tu as multiplié par $2$. Ici, il faut défaire une racine carrée : quelle opération le permet ?' }, { a: r / 2, m: 'Tu as pris la moitié. Ici, il faut défaire une racine carrée : quelle opération le permet ?' }]
+: [{ a: N / 2, m: 'Tu as pris la moitié. La racine carrée est le nombre positif qui, multiplié par lui-même, donne le nombre de départ.' }, { a: N * N, m: 'Tu as mis ce nombre au carré. Ici, il faut faire le chemin inverse.' }, { a: -r, m: 'Son carré convient, mais relis l\'énoncé : une racine carrée n\'est jamais négative.' }, ...(forme ? [{ a: r * 10, m: 'Multiplie ta réponse par elle-même, en comptant les chiffres après la virgule : retrouves-tu le nombre de l\'énoncé ?' }, { a: r / 10, m: 'Multiplie ta réponse par elle-même, en comptant les chiffres après la virgule : retrouves-tu le nombre de l\'énoncé ?' }] : [])]).map((x) => ({ a: this.roundNum(x.a, 4), m: x.m })).filter((x, i, l) => x.a !== ans && Number.isInteger(1000 * x.a) && l.findIndex((y) => y.a === x.a) === i),
+_v: { k: '4N4.lire', f: forme === 2 ? 'aDeRacine' : 'racine' }
 });
 },
 () => {
@@ -398,15 +440,20 @@ _v: { k: '4N4.dixieme', N }
 });
 },
 () => {
-const [p, q, r] = this.randChoice([[3, 4, 5], [6, 8, 10], [5, 12, 13], [8, 15, 17], [9, 12, 15], [12, 16, 20], [7, 24, 25], [10, 24, 26], [15, 20, 25], [20, 21, 29], [12, 35, 37], [18, 24, 30]]);
+const forme = this.randInt(0, 3), L = this.randChoice(forme === 3 ? [[2, 3, 6, 7], [1, 4, 8, 9], [4, 4, 7, 9], [2, 6, 9, 11], [6, 6, 7, 11], [3, 4, 12, 13], [2, 5, 14, 15], [2, 10, 11, 15], [8, 9, 12, 17], [4, 6, 12, 14], [6, 10, 15, 19], [4, 5, 20, 21]]
+: [[3, 4, 5], [6, 8, 10], [5, 12, 13], [8, 15, 17], [9, 12, 15], [12, 16, 20], [7, 24, 25], [10, 24, 26], [15, 20, 25], [20, 21, 29], [12, 35, 37], [18, 24, 30]]);
+const r = L[L.length - 1], c = L.slice(0, -1), A = c.map((x) => x * x), ans = forme === 2 ? c[0] : r, som = A.reduce((x, y) => x + y, 0), plus = (l) => l.join(' + ');
+const fT = (x) => this.formatThousands(x), naif = forme === 2 ? r - c[1] : c.reduce((x, y) => x + y, 0), aire = forme === 2 ? A[0] : som, tous = forme === 3 ? 'trois' : 'deux';
 return Q({
 title: 'Défi : carré dont l\'aire est une somme d\'aires',
-statement: `Deux carrés ont pour aires $${p * p}$ cm² et $${q * q}$ cm². On construit un troisième carré dont l'aire est égale à la **somme** des aires des deux premiers.\n**Quelle est la longueur (en cm) du côté de ce troisième carré ?**`,
-answer: String(r),
-hint1: 'Calcule d\'abord l\'aire du troisième carré, puis cherche le nombre positif dont le carré est égal à cette aire.',
-hint2: `${DEF} Attention : $\\sqrt{a + b}$ n'est pas égal à $\\sqrt{a} + \\sqrt{b}$ en général.`,
-solution: `**Étape 1 (aire).** $${p * p} + ${q * q} = ${r * r}$ cm².\n**Étape 2 (côté).** $c = \\sqrt{${r * r}} = ${r}$ cm, car $${r}^2 = ${r * r}$.\n**Remarque :** les côtés des deux premiers carrés sont $${p}$ cm et $${q}$ cm, et $${p} + ${q} \\neq ${r}$ : on n'additionne pas les racines carrées.\n**Conclusion :** le côté mesure $${r}$ cm.`,
-_v: { k: '4N4.sommeAires', a: p * p, b: q * q }
+statement: forme === 2 ? `L'aire d'un grand carré est égale à la **somme** des aires de deux carrés plus petits. Le grand carré a une aire de $${fT(r * r)}$ cm², et l'un des petits a une aire de $${fT(A[1])}$ cm².\n**Quelle est la longueur (en cm) du côté de l'autre petit carré ?**`
+: `${forme === 3 ? 'Trois' : 'Deux'} carrés ont pour ${forme === 1 ? 'côtés' : 'aires'} ${(forme === 1 ? c : A).slice(0, -1).map((x) => `$${fT(x)}$`).join(forme === 1 ? ' cm, ' : ' cm², ')} ${forme === 1 ? 'cm' : 'cm²'} et $${fT((forme === 1 ? c : A)[c.length - 1])}$ ${forme === 1 ? 'cm' : 'cm²'}. On construit un nouveau carré dont l'aire est égale à la **somme** des aires des ${tous} premiers.\n**Quelle est la longueur (en cm) du côté de ce nouveau carré ?**`,
+answer: String(ans),
+hint1: forme === 2 ? 'Calcule d\'abord l\'aire du carré cherché, puis le nombre positif dont le carré est égal à cette aire.' : 'Calcule d\'abord l\'aire du nouveau carré, puis cherche le nombre positif dont le carré est égal à cette aire.',
+hint2: `${DEF} Attention : les aires s'ajoutent, pas les côtés.`,
+solution: `**Étape 1 (aire).** ${forme === 2 ? `$${r * r} - ${A[1]} = ${A[0]}$ cm².` : `${forme === 1 ? `$${plus(c.map((x) => `${x}^2`))} = ` : '$'}${plus(A)} = ${som}$ cm².`}\n**Étape 2 (côté).** $\\sqrt{${aire}} = ${ans}$ cm, car $${ans}^2 = ${aire}$.\n**Remarque :** on n'${forme === 2 ? `enlève pas les côtés : $${r} - ${c[1]} = ${naif}$, et non $${ans}$` : `ajoute pas les côtés : $${plus(c)} = ${naif}$, et non $${ans}$`}.\n**Conclusion :** le côté mesure $${ans}$ cm.`,
+fautes: [{ a: naif, m: 'Tu as fait le calcul sur les côtés. Ce sont les aires qui s\'additionnent.' }, { a: aire, m: 'C\'est l\'aire du carré cherché. On demande son côté.' }, { a: aire / 2, m: 'Tu as pris la moitié de l\'aire. Le côté est le nombre positif qui, multiplié par lui-même, donne l\'aire.' }, { a: aire / 4, m: 'Tu as divisé l\'aire par $4$. Le côté est le nombre positif qui, multiplié par lui-même, donne l\'aire.' }].filter((x, i, l) => x.a !== ans && l.findIndex((y) => y.a === x.a) === i),
+_v: { k: '4N4.sommeAires' }
 });
 },
 () => {
@@ -453,28 +500,35 @@ _v: { k: '4N4.eqCarre', a, c, d }
 });
 }
 if (kind === 'prod') {
-const [a, b] = this.randChoice([[2, 8], [3, 12], [2, 18], [5, 20], [2, 32], [2, 50], [3, 27], [6, 24], [7, 28], [8, 18], [5, 45], [8, 32]]);
-const prod = a * b, root = Math.round(Math.sqrt(prod));
+let k, m, n, a, b;
+do { k = this.randChoice([2, 3, 5, 6, 7, 10]); m = this.randInt(1, 5); n = this.randInt(1, 7, [m]); a = k * m * m; b = k * n * n; } while (k * m * n > 60 || a > 150 || b > 150);
+const prod = a * b, root = k * m * n, inv = Math.random() < 0.4;
 return Q({
 title: 'Pour aller plus loin : produit de racines carrées',
-statement: `${noteProp}Calculer la valeur exacte du produit suivant :\n$$P = \\sqrt{${a}} \\times \\sqrt{${b}}$$`,
-answer: String(root),
-hint1: 'Regroupe les deux nombres sous un même radical, puis reconnais un carré parfait.',
+statement: inv ? `${noteProp}Trouver le nombre positif $x$ tel que :\n$$\\sqrt{${a}} \\times \\sqrt{x} = ${root}$$` : `${noteProp}Calculer la valeur exacte du produit suivant :\n$$P = \\sqrt{${a}} \\times \\sqrt{${b}}$$`,
+answer: String(inv ? b : root),
+hint1: inv ? 'Regroupe les deux nombres sous un même radical : quel nombre doit-on trouver sous ce radical ?' : 'Regroupe les deux nombres sous un même radical, puis reconnais un carré parfait.',
 hint2: 'Pour $a \\ge 0$ et $b \\ge 0$ : $\\sqrt{a} \\times \\sqrt{b} = \\sqrt{a \\times b}$.',
-solution: `**Méthode.** Pour $a \\ge 0$ et $b \\ge 0$ : $\\sqrt{a} \\times \\sqrt{b} = \\sqrt{a \\times b}$.\n$$P = \\sqrt{${a} \\times ${b}} = \\sqrt{${prod}} = ${root}$$`,
-_v: { k: '4N4.prodRac', a, b }
+solution: `**Méthode.** Pour $a \\ge 0$ et $b \\ge 0$ : $\\sqrt{a} \\times \\sqrt{b} = \\sqrt{a \\times b}$.\n${inv ? `Donc $\\sqrt{${a} \\times x} = ${root}$, c'est-à-dire $${a} \\times x = ${root}^2 = ${prod}$.\n**Conclusion :** $x = ${prod} \\div ${a} = ${b}$.` : `$$P = \\sqrt{${a} \\times ${b}} = \\sqrt{${prod}} = ${root}$$`}`,
+fautes: (inv ? [{ a: root / a, m: 'Tu as divisé par le nombre écrit sous le radical, sans tenir compte des racines carrées.' }, { a: prod, m: 'C\'est le nombre à obtenir sous le radical. Il reste à trouver le facteur manquant.' }, { a: root, m: 'C\'est le résultat du produit. On cherche le nombre écrit sous le second radical.' }]
+: [{ a: prod, m: 'C\'est le nombre à écrire sous le radical. Il reste à prendre sa racine carrée.' }, { a: a + b, m: 'Tu as additionné les deux nombres. Ici, on les multiplie sous un seul radical.' }, { a: prod / 2, m: 'Prendre la racine carrée, ce n\'est pas diviser par $2$. Reconnais plutôt un carré parfait.' }]).filter((x, i, l) => x.a !== (inv ? b : root) && Number.isInteger(x.a) && l.findIndex((y) => y.a === x.a) === i),
+_v: { k: '4N4.prodRac' }
 });
 }
-const [a, b] = this.randChoice([[50, 2], [72, 2], [75, 3], [48, 3], [98, 2], [200, 2], [108, 3], [147, 3], [180, 5], [242, 2], [288, 2]]);
-const quot = a / b, root = Math.round(Math.sqrt(quot));
+const forme = this.randInt(0, 2), k = this.randChoice([2, 3, 5, 6, 7]); let m, n;
+do { m = this.randInt(1, 10); n = forme === 1 ? this.randInt(2, 7) : 1; } while (m === n || this.gcd(m, n) > 1 || k * m * m > 400 || (forme !== 1 && m < 2) || (forme === 2 && m === k));
+const a = k * m * m, b = k * n * n, ans = forme === 2 ? String(a) : n === 1 ? String(m) : `${m}/${n}`;
 return Q({
 title: 'Pour aller plus loin : quotient de racines carrées',
-statement: `${noteProp}Calculer la valeur exacte du quotient :\n$$Q = \\frac{\\sqrt{${a}}}{\\sqrt{${b}}}$$`,
-answer: String(root),
-hint1: 'Regroupe le quotient sous un seul radical, simplifie la fraction, puis reconnais un carré parfait.',
+statement: forme === 2 ? `${noteProp}Trouver le nombre positif $x$ tel que :\n$$\\frac{\\sqrt{x}}{\\sqrt{${b}}} = ${m}$$` : `${noteProp}Calculer la valeur exacte du quotient${forme === 1 ? ' (écrire une fraction irréductible)' : ''} :\n$$Q = \\frac{\\sqrt{${a}}}{\\sqrt{${b}}}$$`,
+answer: ans,
+hint1: forme === 2 ? 'Regroupe le quotient sous un seul radical : quel nombre doit-on trouver sous ce radical ?' : 'Regroupe le quotient sous un seul radical, simplifie la fraction, puis reconnais un carré parfait.',
 hint2: 'Pour $a \\ge 0$ et $b > 0$ : $\\frac{\\sqrt{a}}{\\sqrt{b}} = \\sqrt{\\frac{a}{b}}$.',
-solution: `**Méthode.** Pour $a \\ge 0$ et $b > 0$ : $\\frac{\\sqrt{a}}{\\sqrt{b}} = \\sqrt{\\frac{a}{b}}$.\n$$Q = \\sqrt{\\frac{${a}}{${b}}} = \\sqrt{${quot}} = ${root}$$`,
-_v: { k: '4N4.quotRac', a, b }
+solution: `**Méthode.** Pour $a \\ge 0$ et $b > 0$ : $\\frac{\\sqrt{a}}{\\sqrt{b}} = \\sqrt{\\frac{a}{b}}$.\n${forme === 2 ? `Donc $\\sqrt{\\dfrac{x}{${b}}} = ${m}$, c'est-à-dire $\\dfrac{x}{${b}} = ${m}^2 = ${m * m}$.\n**Conclusion :** $x = ${m * m} \\times ${b} = ${a}$.` : forme === 1 ? `$$Q = \\sqrt{\\frac{${a}}{${b}}} = \\sqrt{\\frac{${m * m}}{${n * n}}} = \\frac{${m}}{${n}}$$\nEn effet, $\\left(\\dfrac{${m}}{${n}}\\right)^2 = \\dfrac{${m * m}}{${n * n}}$.` : `$$Q = \\sqrt{\\frac{${a}}{${b}}} = \\sqrt{${m * m}} = ${m}$$`}`,
+fautes: (forme === 2 ? [{ a: m * b, m: 'Tu as multiplié sans tenir compte des racines carrées. Sous le radical, on doit trouver le carré du résultat.' }, { a: m * m, m: 'C\'est la valeur du quotient écrit sous le radical. Il reste à trouver son numérateur.' }]
+: forme === 1 ? [{ a: `${m * m}/${n * n}`, m: 'C\'est le nombre à écrire sous le radical. Il reste à prendre sa racine carrée.' }, { a: `${n}/${m}`, m: 'Compare le numérateur et le dénominateur de $Q$ : le quotient doit-il être plus grand ou plus petit que $1$ ?' }]
+: [{ a: m * m, m: 'C\'est le nombre à écrire sous le radical. Il reste à prendre sa racine carrée.' }, { a: a - b, m: 'Tu as soustrait les deux nombres. Ici, on les divise sous un seul radical.' }]).filter((x) => String(x.a) !== ans),
+_v: { k: '4N4.quotRac' }
 });
 }
 ]
@@ -568,6 +622,7 @@ const DOUBLE = 'Tu as multiplié par $2$. Mettre un nombre au carré, c\'est le 
 const RADICAL = 'Tu as pris la racine carrée de chaque terme. Le trait du radical joue le rôle de parenthèses : calcule d\'abord ce qui est dessous.';
 window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
 fautes_4N4(q, o) {
+if (q.fautes && /^Reconnaître un carré parfait|^Carré d'un|^Définition de|^Racine carrée (exacte|d'une centaine)|somme d'aires|(produit|quotient) de racines/.test(q.title)) return [];
 const N = o.nombres(q.statement), n = N[0], R = Number(String(q.answer).replace(',', '.')), S = radicaux(q.statement), d = (x) => o.decimal(x, 6);
 if (/^(Trouver|Corriger) l'erreur/.test(q.title)) {
 if (/^Trouver/.test(q.title)) {
@@ -881,4 +936,4 @@ fautes: (fin === 0 ? [{ a: String(prec), m: `Le carré de ce nombre ne dépasse 
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["4N4"] = "49b511";
+(window.MathsChapitres = window.MathsChapitres || {})["4N4"] = "1b84b3";

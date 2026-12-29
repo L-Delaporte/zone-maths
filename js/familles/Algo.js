@@ -60,6 +60,7 @@
 
   Object.assign(G, {
     fautes_Algo(q, o) {
+      if (q.fautes && /^Boucle et calcul/.test(q.title)) return []; // messages écrits par le générateur
       const t = lire(q.statement), n = (re) => (t.match(re) || []).slice(1).map((x) => (/^-?\d+$/.test(x) ? +x : x)), vus = new Set([String(q.answer)]);
       /** Erreurs prévues [réponse fausse, message] ; la première l'emporte si deux erreurs donnent le même nombre */
       const L = (...l) => l.map(([a, m]) => ({ a: typeof a === 'number' ? o.decimal(a) : a, m })).filter(({ a }) => !/NaN|Infinity|undefined/.test(a) && !vus.has(a) && vus.add(a));
@@ -101,11 +102,12 @@
         }
         case 'Scratch : tracer un polygone régulier': case 'Corriger l\'erreur : tracer un polygone': case 'Scratch : Tracé d\'un polygone régulier (Brevet)': {
           const [k] = n(/répéter (\d+) fois/);
-          return L([180 - 360 / k, 'C\'est l\'angle entre deux côtés du polygone. Le lutin, lui, tourne à partir de la direction dans laquelle il regarde : en tout, il fait un tour complet.'], [180 / k, 'Tu as partagé $180^\\circ$, un demi-tour. Quand le tracé se referme, le lutin a fait un tour complet.'], [360, TOTAL], [180 * (k - 2), 'C\'est la somme des angles du polygone. On cherche de combien le lutin tourne à un seul sommet.'], [k, 'C\'est le nombre de côtés. On cherche un angle, en degrés.']);
+          return L([180 - 360 / k, 'C\'est l\'angle entre deux côtés du polygone. Le lutin, lui, tourne à partir de la direction dans laquelle il regarde : en tout, il fait un tour complet.'], [180 / k, 'Tu as partagé $180^\\circ$, un demi-tour. Quand le tracé se referme, le lutin a fait un tour complet.'], [360, TOTAL], [180 * (k - 2), 'C\'est la somme des angles du polygone. On cherche de combien le lutin tourne à un seul sommet.'], [k, 'C\'est le nombre de côtés. On cherche un angle, en degrés.'], [360 / (k - 1), 'Le bloc « tourner » est dans la boucle. Combien de fois est-il exécuté ?']);
         }
         case 'Trouver l\'erreur : tracer un polygone': {
-          const r = +q.answer, ANGLE = 'Cette ligne est juste : c\'est bien l\'angle entre deux côtés du polygone. Mets-toi à la place du lutin : de combien tourne-t-il ?';
-          return r === 1 ? L([2, 'Cette ligne reprend un nombre de la ligne précédente. Vérifie d\'abord ce nombre.']) : L([r - 1, ANGLE], [r - 2 || 'x', 'Cette ligne est juste : le bloc « tourner » est dans la boucle, il est exécuté à chaque passage.']);
+          // une question sur le contenu de la ligne, sans dire si elle est juste ni où est l'erreur : à trois lignes, ce serait donner la réponse
+          const r = +q.answer, dit = (l) => (/angles de ce polygone/.test(l) ? 'Cette ligne parle de l\'angle entre deux côtés. Est-ce le même que l\'angle dont le lutin tourne ?' : /toujours du même angle/.test(l) ? 'Le bloc « tourner » est dans la boucle : combien de fois est-il exécuté ?' : /tour complet/.test(l) ? 'À la fin du tracé, dans quelle direction le lutin regarde-t-il ? Qu\'a-t-il donc fait depuis le départ ?' : /On partage/.test(l) ? 'Que représente ce quotient pour le lutin : l\'angle entre deux côtés, ou l\'angle dont il tourne ?' : 'Refais le raisonnement toi-même : combien de fois le lutin tourne-t-il, et de combien en tout ? Compare avec chaque ligne, dans l\'ordre.');
+          return L(...[...q.statement.matchAll(/\*\*Ligne (\d)\*\* : ([^\n]+)/g)].filter((l) => +l[1] !== r).map((l) => [+l[1], dit(l[2])]));
         }
         case 'Scratch : instruction « si … alors … sinon »': {
           const [a, lim, m, p] = n(/mettre A à (\d+) si A > (\d+) alors mettre A à A × (\d+) sinon mettre A à A \+ (\d+)/), vrai = a > lim;

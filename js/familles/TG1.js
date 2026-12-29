@@ -95,7 +95,7 @@
         const e = (s.match(/milieu de \$\[([A-H])([A-H])\]/) || []).slice(1).map((k) => SOM[ABC.indexOf(k)]), I = mul(0.5, som(e[0], e[1])), P = s.match(/\{([A-H])I\}/);
         const X = P ? SOM[ABC.indexOf(P[1])] : [0, 0, 0];
         return [...(P && P[1] !== 'A' ? [{ a: R3(I), m: `Ce sont les coordonnées du point $I$. Pour un vecteur, il faut encore soustraire celles de l'origine $${P[1]}$.` }, { a: R3(som(X, I, -1)), m: `C'est le vecteur qui va de $I$ à $${P[1]}$. On demande l'autre sens : arrivée moins départ.` }] : []),
-          { a: e.map((v) => R3(som(v, X, -1))), m: 'Tu t\'es arrêté à un sommet du cube. Le point $I$ est au milieu de l\'arête : fais la moyenne des coordonnées des deux extrémités.' },
+          { a: e.map((v) => R3(som(v, X, -1))), m: 'Tu t\'es arrêté à un sommet du cube. Le point $I$ est au milieu du segment : fais la moyenne des coordonnées des deux extrémités.' },
           e.some((v) => egal(v, SOM[0])) ? null : { a: R3(som(e[0], e[1])), m: 'Tu as additionné les coordonnées des deux extrémités. Pour un milieu, on divise ensuite par $2$.' }].filter(Boolean);
       }
       case 'Vecteurs colinéaires de l\'espace': {

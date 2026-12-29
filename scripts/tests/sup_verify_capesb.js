@@ -360,11 +360,16 @@ const V15 = {
     const L = [...q.statement.matchAll(/groupe de \$(\d)\$ élèves parmi \$(\d+)\$(?: : il répond \$([\d\\, ]+)\$)?/g)].map((m) => [+m[1], +m[2], m[3] ? num(m[3]) : null]); if (L.length !== 3) throw new Error('copies');
     const f = seul([(k, n) => listes(n, k, (l) => new Set(l).size === k), (k, n) => n ** k, (k, n) => PAS[n][k]].filter((g) => L.slice(0, 2).every(([k, n, v]) => g(k, n) === v))); return f(L[2][0], L[2][1]);
   },
-  'capes-15 | Critiquer une solution : comité avec au moins une femme': (q) => {
-    const [f, h, k] = lire(q.statement, /compte \$#\$ femmes et \$#\$ hommes\. Combien de comités de \$#\$/), n = f + h, F = (1 << f) - 1, e = etapes(q), tot = parties(n, (m) => bits(m) === k);
-    if (/listes ordonnées/.test(e[0])) return num(grab(e[0], /= ([\d\\,]+)\$ comités/)[1]) === tot ? 0 : 1;
-    if (/une seule fois/.test(e[1])) return parties(n, (m) => bits(m) === k && bits(m & F) > 1) ? 2 : 0;
-    const c = num(grab(e[1], /= (\d+)\$ comités de ce/)[1]); return c === parties(n, (m) => bits(m) === k && (m & F) === 0) ? 0 : 2;
+  'capes-15 | Critiquer une solution : comité avec au moins une femme': (q) => { // chaque effectif annoncé est comparé à une énumération des parties
+    const [f, h, k] = lire(q.statement, /compte \$#\$ femmes et \$#\$ hommes\. Combien de comités de \$#\$/), F = (1 << f) - 1, c = (ok) => parties(f + h, (m) => bits(m) === k && ok(bits(m & F)));
+    const sens = [[/au total/, () => true], [/exactement une femme/, (x) => x === 1], [/exactement deux femmes/, (x) => x === 2], [/avec trois femmes/, (x) => x === 3], [/de ce type/, (x) => x === 0], [/il y (?:en )?a donc/i, (x) => x > 0]], e = etapes(q);
+    for (let i = 0; i < e.length; i++) {
+      if (/^On choisit d'abord une femme/.test(e[i])) continue;
+      if (/une seule fois/.test(e[i])) { if (c((x) => x > 1)) return i + 1; continue; }
+      const s = sens.find(([re]) => re.test(e[i])), n = [...e[i].matchAll(/= ((?:\d|\\,)+)\$/g)].pop(); if (!s || !n) throw new Error('étape non lue : ' + e[i]);
+      if (num(n[1]) !== c(s[1])) return i + 1;
+    }
+    return 0;
   },
   'capes-15 | Rectifier une solution : comité avec au moins une femme': (q) => { const [f, h, k] = lire(q.statement, /compte \$#\$ femmes et \$#\$ hommes\. Combien de comités de \$#\$/); return parties(f + h, (m) => bits(m) === k && (m & ((1 << f) - 1)) !== 0); },
   'capes-15 | Multiples de deux nombres': (q) => { const S = q.statement, [N, a, b] = lire(S, /de \$1\$ à \$#\$[\s\S]*?par \$#\$ (?:ni|ou) par \$#\$/); let s = 0; for (let i = 1; i <= N; i++) if ((i % a === 0 || i % b === 0) !== / ni par/.test(S)) s++; return s; },

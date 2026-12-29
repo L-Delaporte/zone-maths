@@ -3,6 +3,16 @@ window.MathsGenerators.registerCollege({
 generate5G2(tier = 1, mastery = 0) {
 return this._h5_run('5G2', tier, mastery);
 },
+_h5_spec5G2({ m }) {
+return [
+[/Définition de la symétrie centrale/, () => `Un demi-tour autour du centre amène le point sur son image : le point, le centre et l'image sont alignés. Où se trouve alors le centre, sachant qu'il est à la même distance des deux autres ?`],
+[/Angle du demi-tour/, () => `Un tour complet mesure $360^\\circ$ : quelle fraction de ce tour représente un demi-tour ?`],
+[/Position relative d'une droite/, () => `Imagine la droite tournée d'un demi-tour autour du centre : sa direction change-t-elle ? Regarde ensuite si, d'après l'énoncé, elle passe par le centre.`],
+[/Conservation des angles/, () => `Découpe mentalement l'angle et fais-lui faire un demi-tour : son ouverture change-t-elle ?`],
+[/Conservation de l'aire/, () => `Fais faire un demi-tour à la figure autour du centre : change-t-elle de forme ou de dimensions ?`],
+[/Longueur du segment image|Conservation de la longueur d'un segment/, () => "Un demi-tour déplace le segment sans l'étirer : compare $[A'B']$ avec le segment de départ et cherche sa longueur dans l'énoncé."]
+];
+},
 _h5_old5G2(tier = 1, mastery = 0) {
 const t = this.resolveTier(tier);
 if (t === 1) {
@@ -82,32 +92,35 @@ solution: `Chaque symétrie est un **demi-tour**, de $180^\\circ$. En tout, la f
 const answer = q.options[0], options = this.shuffle(q.options.slice());
 return Object.assign(q, { chapterId: '5G2', tier: 1, title: "Angle du demi-tour en symétrie centrale", type: "mcq", options, answer, correctIndex: options.indexOf(answer) });
 } else {
-const L = this.randInt(5, 12);
-return {
-chapterId: '5G2',
-tier: 1,
-title: "Longueur du segment image",
-statement: `Le segment $[A'B']$ est le symétrique du segment $[AB]$ par rapport à un point $O$. Sachant que $AB = ${L}\\text{ cm}$, quelle est la longueur de $[A'B']$ en cm ?`,
-type: "exact",
-answer: String(L),
-hint1: "La symétrie centrale conserve les longueurs des segments.",
-solution: `Comme la symétrie centrale conserve les longueurs, on a $A'B' = AB = ${L}\\text{ cm}$.`
-};
+const N = (x) => this._h5_n(x), fin = (title, v, statement, hint1, hint2, solution, F) => ({ chapterId: '5G2', tier: t, title, type: 'exact', statement, answer: this._h5_a(v), hint1, hint2, solution, fautes: F.filter(([x], i) => Number.isInteger(Math.round(x * 1e6) / 1e2) && Math.abs(x - v) > 1e-9 && F.findIndex(([y]) => Math.abs(y - x) < 1e-9) === i).map(([x, m]) => ({ a: this._h5_a(x), m })), _v: { k: '5G2.lu', f: 1 } });
+const R = (a, b, ex) => this.randInt(a, b, ex), T = 'Longueur du segment image', f = R(0, 2), h1 = 'Un demi-tour déplace une figure sans la déformer.';
+if (f < 2) {
+const L = R(4, 30) / 2, d = R(3, 24, [2 * L, 4 * L, L]) / 2, inv = f === 1, [x, y] = inv ? ["A'B'", 'AB'] : ['AB', "A'B'"], l = [`$${x} = ${N(L)}$ cm`, `$OA = ${N(d)}$ cm`];
+if (R(0, 1)) l.reverse();
+return fin(T, L, `Le segment $[A'B']$ est le symétrique du segment $[AB]$ par rapport à un point $O$. On sait que ${l.join(' et que ')}.\n**Quelle est la longueur de $[${y}]$ (en cm) ?**`,
+h1, `Deux longueurs sont données. Laquelle est celle du segment $[${x}]$, qui se superpose à $[${y}]$ ?`,
+`Une symétrie centrale conserve les longueurs : $${y} = ${x} = ${N(L)}$ cm.\nLa longueur $OA$ est la distance de $A$ au centre : elle ne sert pas ici.`,
+[[d, 'C\'est la distance de $A$ au centre. On demande la longueur d\'un segment qui ne passe pas forcément par $O$.'], [2 * d, 'C\'est la distance $AA\'$, entre un point et son image. Relis le nom du segment demandé.'], [2 * L, 'Tu as doublé la longueur du segment. Après un demi-tour, il se superpose à son image.'], [L / 2, 'Tu as divisé par $2$. « Demi-tour » ne veut pas dire « moitié » : la figure tourne, elle ne rétrécit pas.'], [L + d, 'Tu as additionné les deux longueurs. Une seule est utile ici.']]);
+}
+let c; do { c = [R(4, 12), R(4, 12), R(4, 12)]; } while (new Set(c).size < 3 || 2 * Math.max(...c) >= c[0] + c[1] + c[2]);
+const S = ['AB', 'BC', 'AC'], i = R(0, 2), im = (s) => s.split('').map((z) => `${z}'`).join('');
+return fin(T, c[i], `Le triangle $A'B'C'$ est le symétrique du triangle $ABC$ par rapport à un point $O$. On sait que $AB = ${c[0]}$ cm, $BC = ${c[1]}$ cm et $AC = ${c[2]}$ cm.\n**Quelle est la longueur de $[${im(S[i])}]$ (en cm) ?**`,
+h1, `Le point $${im(S[i][0])}$ est l'image de $${S[i][0]}$ et le point $${im(S[i][1])}$ est l'image de $${S[i][1]}$. De quel côté $[${im(S[i])}]$ est-il l'image ?`,
+`$[${im(S[i])}]$ est l'image de $[${S[i]}]$. Une symétrie centrale conserve les longueurs : $${im(S[i])} = ${S[i]} = ${c[i]}$ cm.`,
+[...[0, 1, 2].filter((j) => j !== i).map((j) => [c[j], 'C\'est la longueur d\'un autre côté du triangle. Relis les lettres du segment demandé.']), [c[0] + c[1] + c[2], 'C\'est le périmètre du triangle. On demande un seul côté.'], [2 * c[i], 'Tu as doublé la longueur. Après un demi-tour, un segment se superpose à son image.']]);
 }
 } else if (t === 2) {
 const subType = this.randChoice(['segment_len', 'triangle_perim', 'center_dist']);
 if (subType === 'segment_len') {
-const L = this.randInt(4, 12);
-return {
-chapterId: '5G2',
-tier: 2,
-title: "Conservation de la longueur d'un segment (5ème)",
-statement: `Un segment $[AB]$ mesure $${L}\\text{ cm}$.\n**Quelle est la longueur de son image $[A'B']$ par une symétrie centrale ?**`,
-type: "exact",
-answer: String(L),
-hint1: "La symétrie centrale est un demi-tour qui conserve les distances.",
-solution: `La symétrie centrale conserve les longueurs, donc $A'B' = AB = ${L}\\text{ cm}$.`
-};
+const N = (x) => this._h5_n(x), fin = (title, v, statement, hint1, hint2, solution, F) => ({ chapterId: '5G2', tier: t, title, type: 'exact', statement, answer: this._h5_a(v), hint1, hint2, solution, fautes: F.filter(([x], i) => Number.isInteger(Math.round(x * 1e6) / 1e2) && Math.abs(x - v) > 1e-9 && F.findIndex(([y]) => Math.abs(y - x) < 1e-9) === i).map(([x, m]) => ({ a: this._h5_a(x), m })), _v: { k: '5G2.lu', f: 1 } });
+const R = (a, b, ex) => this.randInt(a, b, ex), T = "Conservation de la longueur d'un segment (5ème)", f = R(0, 3), L = R(8, 30) / 2, a = R(2, 2 * L - 2, [L]) / 2, b = L - a, dit = `Un segment $[AB]$ a pour image $[A'B']$ par une symétrie centrale`;
+const [s, v, h2, sol, F] = [
+[`${dit}, et $AB = ${N(L)}$ cm. Le point $I$ est le milieu de $[AB]$, et $I'$ est son image.\n**Quelle est la longueur $A'I'$ (en cm) ?**`, L / 2, 'De quel segment $[A\'I\']$ est-il l\'image ? Calcule d\'abord la longueur de ce segment.', `$I$ est le milieu de $[AB]$ : $AI = ${N(L)} \\div 2 = ${N(L / 2)}$ cm.\nLa symétrie centrale conserve les longueurs : $A'I' = AI = ${N(L / 2)}$ cm.`, [[L, 'C\'est la longueur de tout le segment image. Où se trouve $I\'$ sur ce segment ?'], [2 * L, 'Tu as multiplié par $2$. Le segment $[A\'I\']$ n\'est qu\'une partie de $[A\'B\']$.'], [L / 4, 'Un milieu partage un segment en deux parties, pas en quatre.']]],
+[`${dit}. On a $AB = ${N(L)}$ cm et le centre n'est pas sur la droite $(AB)$. On trace seulement ces deux segments.\n**Quelle longueur de trait trace-t-on en tout (en cm) ?**`, 2 * L, 'Combien mesure le segment image ? Compte ensuite les deux segments.', `La symétrie centrale conserve les longueurs : $A'B' = AB = ${N(L)}$ cm.\nEn tout, on trace $${N(L)} + ${N(L)} = ${N(2 * L)}$ cm.`, [[L, 'C\'est la longueur d\'un seul des deux segments. On demande la longueur totale.'], [4 * L, 'L\'image n\'est pas plus longue que le segment de départ. Compte seulement les deux segments.'], [1.5 * L, 'L\'image n\'est pas plus courte que le segment de départ : un demi-tour ne change pas les longueurs.']]],
+[`${dit}. Un point $M$ est sur le segment $[AB]$, avec $AM = ${N(a)}$ cm et $MB = ${N(b)}$ cm.\n**Quelle est la longueur $A'B'$ (en cm) ?**`, L, 'Commence par calculer la longueur $AB$, avec les deux morceaux donnés.', `$M$ est sur $[AB]$ : $AB = ${N(a)} + ${N(b)} = ${N(L)}$ cm.\nLa symétrie centrale conserve les longueurs : $A'B' = AB = ${N(L)}$ cm.`, [[a, 'C\'est la longueur d\'un seul morceau. Le segment entier en a deux.'], [b, 'C\'est la longueur d\'un seul morceau. Le segment entier en a deux.'], [Math.abs(a - b), 'Tu as soustrait les deux longueurs. Le point $M$ est entre $A$ et $B$ : fais un dessin.'], [2 * L, 'Tu as doublé la longueur. Après un demi-tour, un segment se superpose à son image.']]],
+[`${dit}, et $AB = ${N(L)}$ cm. Un point $M$ est sur le segment $[AB]$, avec $AM = ${N(a)}$ cm. Son image est $M'$.\n**Quelle est la longueur $M'B'$ (en cm) ?**`, b, 'De quel segment $[M\'B\']$ est-il l\'image ? Calcule d\'abord la longueur de ce segment.', `$M$ est sur $[AB]$ : $MB = ${N(L)} - ${N(a)} = ${N(b)}$ cm.\nLa symétrie centrale conserve les longueurs : $M'B' = MB = ${N(b)}$ cm.`, [[a, 'C\'est la longueur $AM$, égale à $A\'M\'$. Relis les lettres du segment demandé.'], [L, 'C\'est la longueur de tout le segment image. Où se trouve $M\'$ sur ce segment ?'], [L + a, 'Tu as additionné. Le point $M$ est entre $A$ et $B$ : fais un dessin.']]]
+][f];
+return fin(T, v, s, 'Un demi-tour déplace une figure sans la déformer : chaque segment se superpose à son image.', h2, sol, F);
 } else if (subType === 'triangle_perim') {
 let a, b, c;
 do { a = this.randInt(3, 7); b = this.randInt(4, 8); c = this.randInt(5, 9); } while (a + b <= c || a + c <= b);
@@ -123,16 +136,24 @@ hint1: `Calcule le périmètre du triangle $ABC$ : $${a} + ${b} + ${c}$. La sym�
 solution: `$$\\mathcal{P} = ${a} + ${b} + ${c} = ${perim}\\text{ cm}$$\nLa symétrie centrale conservant les distances, le périmètre reste de **${perim} cm**.`
 };
 } else {
-const d = this.randInt(3, 9);
+const forme = this.randInt(0, 6), cas = forme < 2 ? 0 : forme === 2 ? 1 : forme < 5 ? 2 : 3, N = (x) => this._h5_n(x), dec = (x) => this._h5_a(x);
+const d = cas === 0 ? this.randInt(6, 24) / 2 : cas === 1 ? this.randInt(8, 60) : this.randInt(4, 14), b = this.randInt(1, d - 1, [d / 2]);
+const v = cas < 2 ? 2 * d : cas === 2 ? d + b : 2 * d - b;
+const debut = `Le point $A'$ est le symétrique de $A$ par rapport à $O$, et $OA = ${N(d)}\\text{ cm}$.`;
+const l = cas < 2 ? [[d, cas ? 'C\'est la distance d\'une nacelle au centre. Pour aller à l\'autre nacelle, il faut passer par le centre, puis continuer.' : 'C\'est la distance de $A$ au centre. Pour arriver en $A\'$, on continue de l\'autre côté de $O$, sur la même longueur.'], [d / 2, 'Tu as divisé par $2$. Or le centre est entre les deux points : la distance cherchée est plus grande que celle de l\'énoncé.']]
+: [[2 * d, 'C\'est la distance $AA\'$. On demande la distance entre $B$ et $A\'$ : place $B$ sur ton dessin.'], [d, 'C\'est la distance $OA$, égale à $OA\'$. Le point $B$ n\'est pas en $O$ : place-le sur ton dessin.'], [Math.abs(d - b), cas === 2 ? 'C\'est la distance $AB$. Regarde de quel côté de $O$ se trouve $A\'$.' : 'C\'est la distance $OB$. Il faut continuer jusqu\'en $A\'$, de l\'autre côté de $O$.'], [cas === 2 ? 2 * d - b : d + b, cas === 2 ? 'La longueur donnée part de $O$, et non de $A$. Refais ton dessin.' : 'La longueur donnée part de $A$, et non de $O$. Refais ton dessin.'], [2 * d + b, 'Tu as ajouté la longueur donnée à $AA\'$. Or $B$ est entre $A$ et $A\'$.'], [b, `C'est la longueur $${cas === 2 ? 'OB' : 'AB'}$, donnée dans l'énoncé.`]];
 return {
 chapterId: '5G2',
 tier: 2,
 title: "Distance entre le point et son image",
-statement: `Le point $A'$ est le symétrique de $A$ par rapport à $O$. On sait que la distance $OA = ${d}\\text{ cm}$.\n**Quelle est la longueur totale du segment $[AA']$ en cm ?**`,
+statement: [`${debut}\n**Quelle est la longueur totale du segment $[AA']$ en cm ?**`, `Deux nacelles d'une grande roue sont symétriques par rapport au centre de la roue. Chacune est à $${d}$ m du centre.\n**Quelle distance sépare ces deux nacelles (en m) ?**`, `${debut} Le point $B$ est sur le segment $[OA]$ et $OB = ${b}\\text{ cm}$.\n**Quelle est la distance entre $B$ et $A'$ (en cm) ?**`, `${debut} Le point $B$ est sur le segment $[OA]$ et $AB = ${b}\\text{ cm}$.\n**Quelle est la distance entre $B$ et $A'$ (en cm) ?**`][cas],
 type: "exact",
-answer: String(d * 2),
-hint1: `$O$ est le milieu de $[AA']$, donc $AA' = 2 \\times OA$.`,
-solution: `$$AA' = 2 \\times OA = 2 \\times ${d} = ${d * 2}\\text{ cm}$$`
+answer: dec(v),
+hint1: cas === 1 ? 'Le centre de la roue est le milieu du segment qui joint les deux nacelles.' : "Le centre est le milieu du segment qui joint le point à son image.",
+hint2: cas === 0 ? 'Ici, le segment $[AA\']$ est formé de $[AO]$ et de $[OA\']$, qui ont la même longueur.' : cas === 1 ? 'Ici, on va d\'une nacelle au centre, puis du centre à l\'autre nacelle : compare ces deux trajets.' : `Fais un dessin avec $A$, $B$, $O$ et $A'$ dans cet ordre. Pour aller de $B$ à $A'$, on passe par $O$${cas === 3 ? ' : quelle est la longueur $OB$ ?' : '.'}`,
+solution: cas === 0 ? `$$AA' = 2 \\times OA = 2 \\times ${N(d)} = ${N(v)}\\text{ cm}$$` : cas === 1 ? `Le centre est le milieu du segment qui joint les deux nacelles. La distance cherchée est donc $2 \\times ${d} = ${v}$ m.` : `$O$ est le milieu de $[AA']$, donc $OA' = OA = ${d}$ cm.\n${cas === 3 ? `Le point $B$ est sur $[OA]$, donc $OB = ${d} - ${b} = ${d - b}$ cm.\n` : ''}Le point $O$ est entre $B$ et $A'$, donc $BA' = OB + OA' = ${cas === 3 ? d - b : b} + ${d} = ${v}$ cm.`,
+fautes: l.filter(([x], i) => x !== v && l.findIndex(([y]) => y === x) === i).map(([x, m]) => ({ a: dec(x), m })),
+_v: { k: '5G2.dist' }
 };
 }
 } else if (t === 3) {
@@ -150,23 +171,39 @@ hint1: "La symétrie centrale conserve les mesures d'angles.",
 solution: `La symétrie centrale conserve les angles, donc l'angle image mesure également $${deg}^\\circ$.`
 };
 } else {
-const [p, q, c] = this.shuffle('ABCDEFGHIJKLMNPRSTUVZ'.split('')).slice(0, 3);
-const through = Math.random() < 0.3;
-const ans = through ? "Confondues" : "Parallèles et distinctes";
-const opts = this.shuffle(["Parallèles et distinctes", "Confondues", "Perpendiculaires", "Sécantes en $" + c + "$"]);
+const [p, q, c] = this.shuffle('ABCDEFGHIJKLMNPRSTUVZ'.split('')).slice(0, 3), cas = this.randChoice([0, 0, 0, 1, 1, 2, 3, 3, 4, 5, 6]), k = this.randInt(2, 9), d = `$(${p}${q})$`, im = `$(${p}'${q}')$`, O = `$${c}$`;
+const O4 = ['Parallèles et distinctes', 'Confondues', 'Perpendiculaires', 'Les informations ne suffisent pas pour choisir'], ans = [O4[1], O4[0], O4[3], O4[2], O4[3], O4[0], O4[3]][cas], surD = cas > 2 && cas < 6;
+const donne = this.randChoice([
+[`La droite ${d} passe par le point ${O}.`, `Le point ${O} est le milieu du segment $[${p}${q}]$, et $${c}${p} = ${k}$ cm.`, `Les points $${p}$, $${q}$ et ${O} sont alignés.`],
+[`La droite ${d} ne passe pas par le point ${O}.`, `Les points $${p}$, $${q}$ et ${O} sont les sommets d'un triangle, et $${c}${p} = ${k}$ cm.`, `Tous les points de la droite ${d} sont à au moins $${k}$ cm du point ${O}.`],
+[`Le point ${O} est à $${k}$ cm du point $${p}$.`, `Le point ${O} est à la même distance, $${k}$ cm, des points $${p}$ et $${q}$.`, `Le segment $[${p}${q}]$ mesure $${k}$ cm.`],
+[`La droite $(d)$ est perpendiculaire à la droite ${d}.`, `La droite $(d)$ passe par ${O} et elle est perpendiculaire à la droite ${d}.`, `La droite $(d)$ coupe la droite ${d} en formant un angle de $90^\\circ$.`],
+[`La droite $(d)$ est parallèle à la droite ${d}.`],
+[`La droite $(d)$ est parallèle à la droite ${d} et distincte de celle-ci. Elle passe par ${O}.`],
+[`La droite $(d)$ passe par ${O} et elle est perpendiculaire à la droite ${d}.`, `La droite $(d)$ passe par $${p}$ et elle est perpendiculaire à la droite ${d}.`]
+][cas]);
+const PAR = 'L\'image d\'une droite par une symétrie centrale est une droite qui lui est parallèle.', opts = this.shuffle(O4.slice());
+const M = surD ? { [O4[0]]: 'Compare l\'image à la droite $(d)$, et non à la droite de départ. Essaie plusieurs dessins.', [O4[1]]: 'Fais un dessin, puis déplace le centre en respectant l\'énoncé. L\'image tombe-t-elle à chaque fois sur $(d)$ ?', [O4[2]]: 'Quelle est la direction de $(d)$ ? L\'image a-t-elle une autre direction que la droite de départ ?', [O4[3]]: 'Que sait-on de la direction de l\'image ? Et de la position du centre ? Compare-la ensuite à $(d)$.' }
+: { [O4[0]]: ans === O4[3] ? 'Essaie de placer les points autrement, en respectant l\'énoncé. L\'image est-elle toujours à côté de la droite ?' : 'Où est le centre par rapport à la droite ? Fais un dessin avec cette information.', [O4[1]]: ans === O4[3] ? 'Essaie de placer les points autrement, en respectant l\'énoncé. L\'image tombe-t-elle toujours sur la droite ?' : 'Où est le centre par rapport à la droite ? Fais un dessin avec cette information.', [O4[2]]: 'Un demi-tour ne change pas la direction d\'une droite. Fais un dessin pour le vérifier.', [O4[3]]: 'Traduis l\'énoncé : le centre est-il sur la droite, oui ou non ?' };
 return {
-chapterId: '5G2',
-tier: 3,
 title: "Position relative d'une droite et de son image",
-statement: `La droite $(${p}${q})$ ${through ? `passe par le point $${c}$` : `ne passe pas par le point $${c}$`}. On construit son image $(${p}'${q}')$ par la symétrie de centre $${c}$.\n**Comment sont les droites $(${p}${q})$ et $(${p}'${q}')$ ?**`,
+statement: `${donne}\nOn construit l'image ${im} de la droite ${d} par la symétrie de centre ${O}.\n**Que peut-on affirmer sur les droites ${surD ? '$(d)$' : d} et ${im} ?**`,
 type: "mcq",
 options: opts,
 answer: ans,
 correctIndex: opts.indexOf(ans),
-hint1: "Par symétrie centrale, l'image d'une droite est une droite qui lui est parallèle.",
-solution: through
-? `L'image d'une droite par une symétrie centrale est une droite parallèle. Ici, $(${p}${q})$ passe par le centre $${c}$, qui est sa propre image : $(${p}'${q}')$ est parallèle à $(${p}${q})$ et passe par $${c}$, donc les deux droites sont **confondues**.`
-: `L'image d'une droite par une symétrie centrale est toujours une droite qui lui est **parallèle**. Comme $(${p}${q})$ ne passe pas par $${c}$, son image est une droite distincte : les droites sont **parallèles et distinctes**.`
+hint1: 'Un demi-tour ne change pas la direction d\'une droite.',
+hint2: surD ? `Compare la direction de ${im} à celle de ${d}, puis à celle de $(d)$.` : 'Fais un dessin. La position du centre par rapport à la droite est-elle connue ?',
+solution: `${PAR}\n` + [
+`Ici, la droite ${d} passe par le centre ${O}, qui est sa propre image. La droite ${im} est parallèle à ${d} et passe aussi par ${O} : les deux droites sont **confondues**.`,
+`Ici, le centre ${O} n'est pas sur la droite ${d}. Un demi-tour amène la droite de l'autre côté de ${O} : les deux droites sont **parallèles et distinctes**.`,
+`Ici, on ne sait pas si le centre ${O} est sur la droite ${d}. S'il est dessus, les droites sont confondues ; sinon, elles sont parallèles et distinctes. **Les informations ne suffisent pas.**`,
+`Ici, $(d)$ est perpendiculaire à ${d}. Si deux droites sont parallèles, toute droite perpendiculaire à l'une est perpendiculaire à l'autre : $(d)$ et ${im} sont **perpendiculaires**.`,
+`Ici, $(d)$ et ${im} sont toutes les deux parallèles à ${d}, donc parallèles entre elles. Mais on ne connaît pas la position du centre ${O} : elles peuvent être confondues ou distinctes. **Les informations ne suffisent pas.**`,
+`Ici, $(d)$ passe par le centre ${O} et la droite ${d} n'y passe pas. Un demi-tour amène ${d} de l'autre côté de $(d)$, sans changer sa direction : $(d)$ et ${im} sont **parallèles et distinctes**.`,
+`Ici, la droite $(d)$ ne dit pas si le centre ${O} est sur la droite ${d}. S'il est dessus, les droites ${d} et ${im} sont confondues ; sinon, elles sont parallèles et distinctes. **Les informations ne suffisent pas.**`][cas],
+fautes: O4.filter((x) => x !== ans).map((a) => ({ a, m: M[a] })),
+_v: { k: '5G2.pos', f: 1 }
 };
 }
 } else {
@@ -457,13 +494,15 @@ return s;
 };
 window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
 fautes_5G2(q, o) {
+if (q.fautes && q._v && q._v.f) return [];
 const N = o.nombres(q.statement), v = Number(String(q.answer).replace(',', '.')), d = (x) => o.decimal(x), F = (l) => tri(q.answer, l);
 const moitie = [
 { a: d(2 * v), m: 'C\'est la longueur du segment $[AA\']$ en entier. Où se trouve $O$ sur ce segment ?' },
 { a: d(4 * v), m: 'Tu as multiplié par $2$. Or $[OA\']$ n\'est qu\'une partie du segment $[AA\']$ : il est plus court.' },
 { a: d(v / 2), m: 'C\'est le quart de $[AA\']$. Le point $O$ partage ce segment en deux parties égales, pas en quatre.' }];
 switch (q.title) {
-case 'Symétrique et milieu (longueur totale)': case 'Distance entre le point et son image':
+case 'Distance entre le point et son image': return [];
+case 'Symétrique et milieu (longueur totale)':
 return F([
 { a: d(v / 2), m: 'C\'est la distance de $A$ au centre. Pour arriver en $A\'$, on continue de l\'autre côté de $O$, sur la même longueur.' },
 { a: d(v / 4), m: 'Tu as divisé par $2$. Or $O$ est entre $A$ et $A\'$ : le segment $[AA\']$ est plus long que $[OA]$.' }
@@ -862,4 +901,4 @@ fautes: tri(v, [
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["5G2"] = "5e7d5b";
+(window.MathsChapitres = window.MathsChapitres || {})["5G2"] = "0fbc98";

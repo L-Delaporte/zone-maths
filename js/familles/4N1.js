@@ -17,10 +17,11 @@
   const lus = (t) => (t.replace(/- /g, '~ ').match(/-?\d+(?:\{,\}\d+)?/g) || []).map((x) => Number(x.replace('{,}', '.')));
   const SOMME = 'Tu as additionné les deux nombres. Ici, le signe est $\\times$ : on multiplie les distances à zéro.';
   const MEME = 'Les distances à zéro sont bien calculées. Regarde les signes des deux nombres : sont-ils les mêmes ou sont-ils contraires ?';
-  const PAIR = 'Le calcul des distances à zéro est bon, mais pas le signe. Compte les facteurs négatifs : leur nombre est-il pair ou impair ?';
+  const PAIR = 'Compte les facteurs négatifs : leur nombre est-il pair ou impair ? Vérifie ensuite le signe de ta réponse.';
 
   Object.assign(G, {
     fautes_4N1(q, o) {
+      if (q.fautes && /^Cube d'un nombre négatif|^Carré d'un nombre négatif|^Opposé d'un carré/.test(q.title)) return []; // messages écrits par le générateur
       const s = q.statement, N = lus(s), [a, b, c, d, e] = N, v = Number(String(q.answer).replace(',', '.')), D = (x) => o.decimal(x, 4);
       switch (q.title) {
         case 'Produit de deux décimaux relatifs': case 'Produit de deux nombres négatifs': case 'Produit de deux nombres de signes contraires': case 'Multiplication de deux relatifs':
@@ -62,7 +63,7 @@
             { a: [D(-n), D(n)], m: `Une puissance n'est pas une multiplication par l'exposant : écris ici un produit de $${n}$ facteurs égaux.` }];
         }
         case 'Cube d\'un nombre négatif':
-          return [{ a: D(-v), m: PAIR }, { a: [D(a * a), D(-a * a)], m: 'C\'est le carré, au signe près. Le cube a un facteur de plus.' },
+          return [{ a: D(-v), m: PAIR }, { a: Math.abs(a) === 3 ? [] : [D(a * a), D(-a * a)], m: 'C\'est le carré, au signe près. Le cube a un facteur de plus.' },
             { a: [D(3 * a), D(-3 * a)], m: 'Tu as multiplié par $3$. Le cube est un produit de trois facteurs égaux.' }];
         case 'Trouver l\'erreur : signe d\'un produit':
           return [{ a: '1', m: 'La ligne $1$ est le calcul de départ : il n\'y a encore rien à vérifier.' },

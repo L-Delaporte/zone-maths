@@ -21,7 +21,7 @@ module.exports = {
   },
   // volume calculé d'après des dimensions courantes, en cm : le bon choix est le plus proche, à un facteur 3 près
   'Un volume plausible': (q, o) => {
-    const boule = (d) => Math.PI * d ** 3 / 6, T = { gomme: 4 * 2 * 1.2, 'ping-pong': boule(4), 'œuf': 58, citron: boule(5.7), tennis: boule(6.6), orange: boule(7.8), dictionnaire: 24 * 16 * 5, football: boule(22), chaussures: 33 * 21 * 13, cartable: 40 * 32 * 15, valise: 53 * 36 * 21, 'micro-ondes': 50 * 36 * 29 };
+    const boule = (d) => Math.PI * d ** 3 / 6, T = { gomme: 4 * 2 * 1.2, 'ping-pong': boule(4), 'œuf': 58, citron: boule(5.7), tennis: boule(6.6), orange: boule(7.8), dictionnaire: 24 * 16 * 5, football: boule(22), chaussures: 33 * 21 * 13, cartable: 40 * 32 * 15, valise: 53 * 36 * 21, 'micro-ondes': 50 * 36 * 29, kiwi: boule(5.2), 'téléphone': 15 * 7 * 0.8, pomme: boule(7.3), canette: Math.PI * 3.3 ** 2 * 11.5, roman: 18 * 11 * 2, trousse: 21 * 8 * 5, melon: boule(14), handball: boule(18), 'pastèque': boule(25), seau: Math.PI * 13 ** 2 * 22, 'déménagement': 55 * 35 * 33 };
     const v = T[Object.keys(T).find((k) => texte(q).includes(k))], X = q.options.map((t) => o.num(t.replace(/cm³/, '')));
     const e = X.map((x) => Math.abs(Math.log(x / v))), m = Math.min(...e);
     if (m > Math.log(3)) throw new Error('aucun choix plausible');

@@ -692,5 +692,73 @@ On lance $2n$ fois une pièce équilibrée. Montrer que la probabilité d'obteni
   ];
 
   (window.MATHS_COURSES = window.MATHS_COURSES || {})[id] = COURSE;
+  /** Ce que lit l'élève après un choix faux : { numéro de l'exercice : [un message par choix, du deuxième au dernier] } */
+  const POURQUOI = {
+    2: [
+      r`Ces notes servent à un autre moment de l'épreuve. Pour lequel des deux exposés sont-elles permises ?`,
+      r`Les livres servent pendant la préparation. Que garde-t-on ensuite sous les yeux devant le jury ?`,
+      r`Un document est photocopié pour le jury, et vous en gardez un exemplaire. Lequel ?`
+    ],
+    3: [
+      r`Un sinus est compris entre $-1$ et $1$ : cette fonction n'a pas de limite en $0$, mais elle est bornée.`,
+      r`Par croissances comparées, $x\ln x \to 0$ quand $x \to 0^+$ : cette fonction est bornée sur $]0 ; 1]$.`,
+      r`Quelle est la limite de $\frac{\sin x}{x}$ en $0$ ? Cette fonction se prolonge par continuité.`
+    ],
+    5: [
+      r`L'intersection est vide, mais le réel $0$ est un point adhérent à chacun de ces ensembles : sont-ils fermés dans $\mathbb{R}$ ?`,
+      r`Le réel $0$ appartient à chacun de ces intervalles : l'intersection n'est pas vide.`,
+      r`Comparez $F_0$, $F_1$ et $F_2$ : cette suite est-elle décroissante ?`
+    ],
+    8: [
+      r`La série de $\sin x$, divisée par $x$, donne une série entière de somme $\frac{\sin x}{x}$ : cette fonction vérifie l'affirmation.`,
+      r`Pour $|x| < 1$, cette fonction est la somme de la série géométrique $\sum (-1)^nx^{2n}$ : elle vérifie l'affirmation.`,
+      r`Dérivez trois fois à droite et à gauche de $0$ : cette fonction est-elle de classe $\mathcal{C}^\infty$ ?`
+    ],
+    10: [
+      r`Une limite uniforme de fonctions continues est continue : une suite de Cauchy pour cette norme converge dans l'espace.`,
+      r`Cet espace est un exemple classique d'espace de Hilbert : ses suites de Cauchy convergent.`,
+      r`Cet espace est de dimension finie : quelle que soit la norme, ses suites de Cauchy convergent.`
+    ],
+    12: [
+      r`Cet anneau est euclidien pour le module au carré. Que peut-on en déduire pour la factorisation ?`,
+      r`Un anneau de polynômes, à une ou plusieurs variables, sur un corps est factoriel, même quand il n'est pas principal.`,
+      r`Cet anneau n'est pas principal, mais $\mathbb{Z}$ est factoriel : que dit le théorème de Gauss sur $\mathbb{Z}[X]$ ?`
+    ],
+    14: [
+      r`L'écart vaut $\frac{X}{n+1}$ : il tend vers $0$, donc cette suite converge aussi en probabilité vers $X$.`,
+      r`L'écart vaut $\frac{1}{n+1}$ : il tend vers $0$, donc cette suite converge aussi en probabilité vers $X$.`,
+      r`La loi de $nX$ s'étale de plus en plus : sa variance est $n^2$. Converge-t-elle en loi vers celle de $X$ ?`
+    ],
+    16: [
+      r`Peut-on passer d'un demi-plan à l'autre sans traverser la droite ? Cette partie est-elle connexe ?`,
+      r`Par un point donné passent une infinité non dénombrable de droites : certaines évitent la partie retirée. On peut donc relier deux points.`,
+      r`On va d'une droite à l'autre en passant par leur point commun : cette partie est connexe par arcs.`
+    ],
+    18: [
+      r`Le taux d'accroissement en $0$ est $\sin\frac1x$ : a-t-il une limite ?`,
+      r`Pour $x \neq 0$, $f'(x) = 3x^2\sin\frac1x - x\cos\frac1x$ : quelle est sa limite en $0$ ?`,
+      r`Comparez les taux d'accroissement à gauche et à droite de $0$ : cette fonction est-elle dérivable en $0$ ?`
+    ],
+    20: [
+      r`La série $\sum \frac{1}{n^2}$ converge : que dit alors le premier lemme de Borel-Cantelli sur la convergence presque sûre ?`,
+      r`Ici, $\mathbb{P}(X_n = 1)$ reste égal à $\frac12$ : y a-t-il convergence en probabilité vers $0$ ?`,
+      r`Ici, $\mathbb{P}(X_n = 1)$ tend vers $1$ : vers quelle constante la suite converge-t-elle en probabilité ?`
+    ],
+    22: [
+      r`Le point $0$ est dans $[0 ; 1]$, donc $|P(0)| \leq \|P\|$ : cette application est-elle continue ?`,
+      r`L'intégrale est majorée par $\|P\|$ sur un segment de longueur $1$ : cette application est-elle continue ?`,
+      r`Sur $[0 ; 1]$, $|xP(x)| \leq |P(x)|$ : comparez $\|XP\|$ et $\|P\|$.`
+    ],
+    24: [
+      r`Cherchez où cette hypothèse servirait. Si $AP = PB$ avec $P = R + iS$, que peut-on dire de $R$ et de $S$, pour $A$ et $B$ réelles quelconques ?`,
+      r`Deux matrices de rotation d'angles opposés n'ont en général pas de valeur propre réelle. Une symétrie du plan les échange pourtant.`,
+      r`Des matrices réelles non symétriques peuvent être semblables sur $\mathbb{R}$ : prenez $A$ quelconque et $B = Q^{-1}AQ$, avec $Q$ réelle.`
+    ]
+  };
+  EXERCISES.forEach((e) => {
+    const m = POURQUOI[+e.id.slice(id.length + 1)];
+    if (m) e.explanations = ['C\'est la réponse attendue.', ...m];
+  });
+
   (window.MATHS_EXERCISES = window.MATHS_EXERCISES || {})[id] = EXERCISES;
 })();

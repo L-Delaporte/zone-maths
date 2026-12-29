@@ -95,7 +95,7 @@ _v: { k: 'G4.aireSph', R }
 });
 };
 const volBoule = (hard) => () => {
-const R = hard ? this.randChoice([2, 4, 5, 7, 8, 10, 11]) : this.randChoice([6, 9, 12, 15, 18, 21, 24, 30]);
+const R = hard ? this.randChoice([2, 4, 5, 7, 8, 10, 11, 13, 14, 16, 17, 19, 20, 22]) : this.randChoice([6, 9, 12, 15, 18, 21, 24, 30]);
 const D = Math.random() < (hard ? 0.6 : 0.4);
 const num = 4 * R ** 3; const ans = this.fracAnswer(num, 3);
 return this._h3b_mk({
@@ -146,29 +146,30 @@ _v: { k: 'G4.lireGeo', la, lo }
 });
 };
 const arrondi = () => {
-const mode = this.randChoice(['aire', 'vol']); const R = this.randChoice([1.5, 2.5, 3.5, 4, 4.5, 5, 5.5, 6, 6.5, 7, 7.5, 8, 9, 10]);
-const v = mode === 'aire' ? 4 * Math.PI * R * R : 4 / 3 * Math.PI * R ** 3;
-if (this._h3b_edge(v, 0)) return arrondi();
+const mode = this.randChoice(['aire', 'vol']), A = mode === 'aire';
+const [nom, lo, hi] = Math.random() < 0.5 ? [A ? 'Une sphère' : 'Une boule', 3, 24] : this.randChoice(A ? [['Un ballon', 18, 25], ['Un globe terrestre', 20, 40], ['Une bulle de savon', 3, 10]] : [['Une orange bien ronde', 6, 10], ['Une boule de pétanque', 7, 8], ['Une balle de tennis', 6.5, 6.8], ['Une pastèque bien ronde', 18, 26]]);
+const D = lo % 1 || hi - lo < 2 ? this.randInt(lo * 10, hi * 10) / 10 : this.randInt(lo, hi), R = D / 2, donneD = !/^Une (?:sphère|boule)$/.test(nom) || Math.random() < 0.4;
+const v = A ? 4 * Math.PI * R * R : 4 / 3 * Math.PI * R ** 3;
+if (this._h3b_edge(v, 0) || R === 2 || R === 3) return arrondi();
 return this._h3b_mk({
-title: mode === 'aire' ? "Aire d'une sphère (valeur arrondie)" : "Volume d'une boule (valeur arrondie)",
-statement: `${mode === 'aire' ? 'Une sphère' : 'Une boule'} a un rayon de $${f(R)}\\text{ cm}$.${mode === 'aire' ? " On rappelle que l'aire d'une sphère de rayon $R$ est $4\\pi R^2$." : ''}\n**Calculer ${mode === 'aire' ? 'son aire, en $\\text{cm}^2$' : 'son volume, en $\\text{cm}^3$'}, arrondi${mode === 'aire' ? 'e' : ''} à l'unité.**`,
+title: A ? "Aire d'une sphère (valeur arrondie)" : "Volume d'une boule (valeur arrondie)",
+statement: `${nom} a un ${donneD ? `diamètre de $${f(D)}` : `rayon de $${f(R)}`}\\text{ cm}$.${A ? " On rappelle que l'aire d'une sphère de rayon $R$ est $4\\pi R^2$." : ''}\n**Calculer ${A ? 'son aire, en $\\text{cm}^2$' : 'son volume, en $\\text{cm}^3$'}, arrondi${A ? 'e' : ''} à l'unité.**`,
 answer: String(Math.round(v)),
-hint1: mode === 'aire' ? "Applique la formule de l'aire avec le carré du rayon, puis utilise la touche $\\pi$ de la calculatrice." : "Applique la formule du volume avec le cube du rayon, puis utilise la touche $\\pi$ de la calculatrice.",
-hint2: mode === 'aire' ? `Ici $\\mathcal{A} = 4 \\times \\pi \\times ${f(R)}^2$ : tape ce calcul à la calculatrice, puis arrondis.` : H2F.split(' ; ')[1].replace(/^v/, 'Rappel : v'),
-solution: mode === 'aire' ? `$$\\mathcal{A} = 4\\pi R^2 = 4 \\times \\pi \\times ${f(R)}^2 = ${f(4 * R * R)}\\pi \\approx ${Math.round(v)}$$\nL'aire est d'environ $${Math.round(v)}\\text{ cm}^2$.` : `$$\\mathcal{V} = \\frac{4}{3}\\pi R^3 = \\frac{4}{3} \\times \\pi \\times ${f(R)}^3 \\approx ${Math.round(v)}$$\nLe volume est d'environ $${Math.round(v)}\\text{ cm}^3$.`,
+hint1: `${donneD ? 'La formule utilise le rayon : commence par le trouver. ' : ''}${A ? "Applique la formule de l'aire avec le carré du rayon" : 'Applique la formule du volume avec le cube du rayon'}, puis utilise la touche $\\pi$ de la calculatrice.`,
+hint2: A ? `Ici $\\mathcal{A} = 4 \\times \\pi \\times ${f(R)}^2$ : tape ce calcul à la calculatrice, puis arrondis.` : H2F.split(' ; ')[1].replace(/^v/, 'Rappel : v'),
+solution: `${donneD ? `Le rayon est la moitié du diamètre : $R = ${f(R)}\\text{ cm}$.\n` : ''}${A ? `$$\\mathcal{A} = 4\\pi R^2 = 4 \\times \\pi \\times ${f(R)}^2 = ${f(4 * R * R)}\\pi \\approx ${Math.round(v)}$$\nL'aire est d'environ $${Math.round(v)}\\text{ cm}^2$.` : `$$\\mathcal{V} = \\frac{4}{3}\\pi R^3 = \\frac{4}{3} \\times \\pi \\times ${f(R)}^3 \\approx ${Math.round(v)}$$\nLe volume est d'environ $${Math.round(v)}\\text{ cm}^3$.`}`,
 _v: { k: 'G4.arrondi', mode, R }
 });
 };
 const sectionR = () => {
-const tr = this.randChoice([[3, 4, 5], [6, 8, 10], [5, 12, 13], [9, 12, 15], [8, 15, 17], [12, 16, 20]]); const sw = Math.random() < 0.5;
-const d = sw ? tr[0] : tr[1], r = sw ? tr[1] : tr[0], R = tr[2];
+const [x, y, R] = this.randChoice(this._h3b_triples(41, false)), [d, r] = Math.random() < 0.5 ? [x, y] : [y, x], eau = R >= 10 && R <= 26 && Math.random() < 0.5;
 return this._h3b_mk({
 title: "Section d'une sphère : rayon du cercle",
-statement: `${this._h3b_figSphere({ OM: `R = ${R} cm`, OH: `${d} cm`, HM: '? cm' })}Une sphère de centre $O$ et de rayon $${R}\\text{ cm}$ est coupée par un plan situé à $${d}\\text{ cm}$ du centre : $OH = ${d}\\text{ cm}$. La section est un cercle de centre $H$ ; $M$ est un point de ce cercle.\n**Calculer le rayon $HM$ du cercle de section, en cm.**`,
+statement: `${this._h3b_figSphere({ OM: `R = ${R} cm`, OH: `${d} cm`, HM: '? cm' })}${eau ? `Un aquarium a la forme d'une sphère de centre $O$ et de rayon $${R}\\text{ cm}$. La surface de l'eau est à $${d}\\text{ cm}$ au-dessus du centre : $OH = ${d}\\text{ cm}$. Le bord de l'eau est un cercle de centre $H$ ; $M$ est un point de ce cercle.\n**Calculer le rayon $HM$ de ce cercle, en cm.**` : `Une sphère de centre $O$ et de rayon $${R}\\text{ cm}$ est coupée par un plan situé à $${d}\\text{ cm}$ du centre : $OH = ${d}\\text{ cm}$. La section est un cercle de centre $H$ ; $M$ est un point de ce cercle.\n**Calculer le rayon $HM$ du cercle de section, en cm.**`}`,
 answer: String(r),
 hint1: "Le triangle $OHM$ est rectangle en $H$ ; son hypoténuse est un rayon de la sphère.",
 hint2: H2S,
-solution: `Le triangle $OHM$ est rectangle en $H$ et $OM = ${R}\\text{ cm}$ (rayon de la sphère). D'après le théorème de Pythagore :\n$$HM^2 = OM^2 - OH^2 = ${R}^2 - ${d}^2 = ${R * R} - ${d * d} = ${r * r}$$\n$$HM = \\sqrt{${r * r}} = ${r}$$\nLe cercle de section a un rayon de $${r}\\text{ cm}$.`,
+solution: `Le triangle $OHM$ est rectangle en $H$ et $OM = ${R}\\text{ cm}$ (rayon de la sphère). D'après le théorème de Pythagore :\n$$HM^2 = OM^2 - OH^2 = ${R}^2 - ${d}^2 = ${R * R} - ${d * d} = ${r * r}$$\n$$HM = \\sqrt{${r * r}} = ${r}$$\n${eau ? 'Le bord de l\'eau est un cercle de rayon' : 'Le cercle de section a un rayon de'} $${r}\\text{ cm}$.`,
 _v: { k: 'G4.sectionR', R, d }
 });
 };
@@ -189,7 +190,7 @@ _v: { k: 'G4.latDiff', l1, l2 }
 });
 };
 const sectionAire = () => {
-const tr = this.randChoice([[3, 4, 5], [6, 8, 10], [5, 12, 13], [9, 12, 15], [8, 15, 17], [7, 24, 25]]); const sw = Math.random() < 0.5;
+const tr = this.randChoice(this._h3b_triples(41, false)), sw = Math.random() < 0.5;
 const d = sw ? tr[0] : tr[1], r = sw ? tr[1] : tr[0], R = tr[2];
 return this._h3b_mk({
 title: "Section d'une boule : aire du disque",
@@ -202,7 +203,7 @@ _v: { k: 'G4.sectionAire', R, d }
 });
 };
 const sectionDist = () => {
-const tr = this.randChoice([[3, 4, 5], [6, 8, 10], [5, 12, 13], [9, 12, 15], [8, 15, 17], [12, 16, 20], [20, 21, 29]]); const sw = Math.random() < 0.5;
+const tr = this.randChoice(this._h3b_triples(41, false)), sw = Math.random() < 0.5;
 const d = sw ? tr[0] : tr[1], r = sw ? tr[1] : tr[0], R = tr[2];
 return this._h3b_mk({
 title: "Section d'une sphère : distance du plan au centre",
@@ -274,29 +275,43 @@ _v: { k: 'G4.composite', R, h }
 });
 };
 const meridien = () => {
-const C = 40000; const d9 = this.randChoice([1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 14]) * 9; const back = Math.random() < 0.4;
-const dist = C * d9 / 360;
+const back = Math.random() < 0.4, lat = Math.random() < 0.5, mil = (x) => this.formatThousands(x);
+const d9 = lat ? 9 * this.randInt(1, back ? 7 : 12, [5]) : 4.5 * this.randInt(2, 28, [10]), dist = 1000 * d9 / 9, TERRE = "On modélise la Terre par une boule ; un méridien complet (grand cercle passant par les pôles) mesure $40\\,000\\text{ km}$.";
+if (back) {
+const F = this._h3b_fautes(d9, [[d9 / 2, 'As-tu compté $180$ degrés pour un tour complet ? Relis à quel angle correspondent les $40\\,000$ km.'], [40000 / dist, 'C\'est le nombre de fois que la distance tient dans un tour. Il reste à trouver l\'angle.'], [dist / 40000, 'C\'est la fraction du tour. Il reste à trouver l\'angle qui lui correspond.'], [d9 < 90 ? 90 - d9 : -1, 'As-tu compté l\'angle à partir du pôle ? Il se mesure ici entre les deux villes, au centre de la Terre.'], [+(dist / 111).toFixed(2), 'As-tu pris une valeur arrondie pour un degré ? Calcule avec la fraction de tour, sans arrondir.']]);
 return this._h3b_mk({
-title: back ? "Problème type brevet : écart de latitude d'après une distance" : 'Problème type brevet : distance le long d\'un méridien',
-statement: back
-? `On modélise la Terre par une boule ; un méridien complet (grand cercle passant par les pôles) mesure $40\\,000\\text{ km}$. Deux villes du même méridien sont distantes de $${this.formatThousands(dist)}\\text{ km}$ le long de ce méridien.\n**Quel est leur écart de latitude, en degrés ?**`
-: `On modélise la Terre par une boule ; un méridien complet (grand cercle passant par les pôles) mesure $40\\,000\\text{ km}$. Deux villes sont situées sur le même méridien, avec un écart de latitude de $${d9}^\\circ$.\n**Quelle distance, en km, les sépare le long de ce méridien ?**`,
-answer: String(back ? d9 : dist),
-hint1: "La longueur d'un arc de cercle est proportionnelle à l'angle au centre : un tour complet correspond à $360^\\circ$.",
-hint2: back ? `Quelle fraction des $40\\,000\\text{ km}$ la distance de $${this.formatThousands(dist)}\\text{ km}$ représente-t-elle ? Prends la même fraction de $360^\\circ$.` : `Quelle fraction d'un tour complet un angle de $${d9}^\\circ$ représente-t-il ? Prends la même fraction de $40\\,000\\text{ km}$.`,
-solution: back
-? `Proportionnalité : $40\\,000\\text{ km} \\leftrightarrow 360^\\circ$. Écart $= \\frac{${this.formatThousands(dist)} \\times 360}{40\\,000} = ${d9}$ degrés.`
-: `Proportionnalité : $360^\\circ \\leftrightarrow 40\\,000\\text{ km}$. Distance $= \\frac{${d9}}{360} \\times 40\\,000 = ${this.formatThousands(dist)}$ km.`,
+title: "Problème type brevet : écart de latitude d'après une distance",
+statement: lat ? `${TERRE} Une ville $A$ est sur l'équateur. Une ville $B$ est sur le même méridien, $${mil(dist)}\\text{ km}$ plus au ${this.randChoice(['nord', 'sud'])}.\n**Quelle est la latitude de $B$, en degrés ?** *(Donner seulement le nombre.)*`
+: `${TERRE} Deux villes du même méridien sont distantes de $${mil(dist)}\\text{ km}$ le long de ce méridien.\n**Quel est leur écart de latitude, en degrés ?**`,
+answer: String(d9), fautes: F,
+hint1: `${lat ? 'La latitude se compte à partir de l\'équateur. ' : ''}La longueur d'un arc de cercle est proportionnelle à l'angle au centre : un tour complet correspond à $360^\\circ$.`,
+hint2: `Quelle fraction des $40\\,000\\text{ km}$ la distance de $${mil(dist)}\\text{ km}$ représente-t-elle ? Prends la même fraction de $360^\\circ$.`,
+solution: `Proportionnalité : $40\\,000\\text{ km} \\leftrightarrow 360^\\circ$. L'arc de $${mil(dist)}$ km correspond à $\\frac{${mil(dist)} \\times 360}{40\\,000} = ${f(d9)}$ degrés.${lat ? `\nL'équateur a pour latitude $0^\\circ$ : la latitude de $B$ est donc de $${f(d9)}$ degrés.` : ''}`,
+_v: { k: 'G4.meridien', d9, back }
+});
+}
+let l1 = 0, l2 = 0;
+if (lat) do { l1 = this.randInt(5, 68); l2 = Math.random() < 0.5 ? l1 - d9 : d9 - l1; } while (l2 < 5 || l2 > 68 || l2 === l1);
+const meme = l1 - l2 === d9, [n1, n2] = Math.random() < 0.5 ? [l1, l2] : [l2, l1], h1 = this.randChoice(['N', 'S']), h2 = meme ? h1 : h1 === 'N' ? 'S' : 'N';
+return this._h3b_mk({
+title: 'Problème type brevet : distance le long d\'un méridien',
+statement: `${TERRE} Deux villes sont situées sur le même méridien, ${lat ? `aux latitudes ${n1}° ${h1} et ${n2}° ${h2}` : `avec un écart de latitude de $${f(d9)}^\\circ$`}.\n**Quelle distance, en km, les sépare le long de ce méridien ?**`,
+answer: String(dist),
+fautes: this._h3b_fautes(dist, [...(lat ? [[Math.round(1000 * (meme ? l1 + l2 : Math.abs(l1 - l2)) / 9), 'Vérifie l\'écart de latitude : les deux villes sont-elles du même côté de l\'équateur ?'], [+(1000 * (meme ? l1 + l2 : Math.abs(l1 - l2)) / 9).toFixed(1), 'Vérifie l\'écart de latitude : les deux villes sont-elles du même côté de l\'équateur ?'], [d9, 'C\'est un angle, en degrés. Quelle distance représente-t-il sur le méridien ?']] : []), [2 * dist, 'As-tu compté $180$ degrés pour un tour complet ? Relis à quel angle correspondent les $40\\,000$ km.'], [111 * d9, 'As-tu pris une valeur arrondie pour un degré ? Calcule avec la fraction de tour, sans arrondir.'], [40000 * d9, 'Le résultat dépasse le tour de la Terre. Quelle fraction du tour l\'angle représente-t-il ?'], [Math.round(40000 / d9), 'As-tu divisé par l\'angle ? Plus l\'angle est grand, plus la distance est grande.']]),
+hint1: `${lat ? 'Cherche d\'abord l\'écart de latitude, en degrés. ' : ''}La longueur d'un arc de cercle est proportionnelle à l'angle au centre : un tour complet correspond à $360^\\circ$.`,
+hint2: lat ? `La latitude se compte à partir de l'équateur. Fais un schéma : faut-il ajouter ou soustraire les deux angles ? Prends ensuite la même fraction de $40\\,000\\text{ km}$ que de $360^\\circ$.` : `Quelle fraction d'un tour complet un angle de $${f(d9)}^\\circ$ représente-t-il ? Prends la même fraction de $40\\,000\\text{ km}$.`,
+solution: `${lat ? `Les deux villes sont ${meme ? `du même côté de l'équateur : l'écart est $${l1} - ${l2} = ${d9}$` : `de part et d'autre de l'équateur : l'écart est $${n1} + ${n2} = ${d9}$`} degrés.\n` : ''}Proportionnalité : $360^\\circ \\leftrightarrow 40\\,000\\text{ km}$. Distance $= \\frac{${f(d9)}}{360} \\times 40\\,000 = ${mil(dist)}$ km.`,
 _v: { k: 'G4.meridien', d9, back }
 });
 };
 const tube = () => {
-const n = this.randChoice([2, 3, 4]); const D = this.randChoice([4, 5, 6, 6.5, 7]); const R = D / 2;
+const [sorte, DD, NN] = this.randChoice([['balles de tennis', [6.5, 6.6, 6.7], [3, 4]], ['balles de ping-pong', [4], [3, 5, 6]], ['balles de golf', [4.3], [2, 3, 4]], ['balles de squash', [4], [2, 4]], ['balles de jonglage', [6, 6.5, 7, 7.5], [3, 4, 5]], ['balles en mousse', [5, 7, 8, 9], [2, 3, 4]], ['balles rebondissantes', [2.5, 3, 3.5, 4.5], [4, 5, 6]]]);
+const n = this.randChoice(NN), D = this.randChoice(DD), R = D / 2;
 const Vcyl = Math.PI * R * R * n * D, Vb = n * 4 / 3 * Math.PI * R ** 3; const air = Vcyl - Vb;
 if (this._h3b_edge(air, 0)) return tube();
 return this._h3b_mk({
 title: 'Problème type brevet : balles dans un tube',
-statement: `Un tube cylindrique contient exactement ${n} balles de diamètre $${f(D)}\\text{ cm}$ empilées : le diamètre intérieur du tube est égal à celui des balles et sa hauteur vaut ${n} diamètres.\n**Quel est le volume d'air restant dans le tube, en $\\text{cm}^3$, arrondi à l'unité ?**`,
+statement: `Un tube cylindrique contient exactement ${n} ${sorte} de diamètre $${f(D)}\\text{ cm}$ empilées : le diamètre intérieur du tube est égal à celui des balles et sa hauteur vaut ${n} diamètres.\n**Quel est le volume d'air restant dans le tube, en $\\text{cm}^3$, arrondi à l'unité ?**`,
 answer: String(Math.round(air)),
 hint1: "Calcule le volume intérieur du tube (rayon et hauteur à déduire du diamètre des balles), puis soustrais le volume total des balles.",
 hint2: "Rappels : volume d'un cylindre $\\pi R^2 h$ ; " + H2F.split(' ; ')[1],
@@ -504,9 +519,10 @@ const OPPOSEES = [['Hanoï', 21, 106, 'New York', 41], ['Dacca', 24, 90, 'La Nou
 ['Tachkent', 41, 69, 'Tucson', 32], ['Islamabad', 34, 73, 'Albuquerque', 35], ['Krasnoïarsk', 56, 93, 'Nashville', 36], ['Lhassa', 30, 91, 'Madison', 43], ['Helsinki', 60, 25, 'Hilo', 20], ['Varsovie', 52, 21, 'Lihue', 22], ['Lucknow', 27, 81, 'Mexico', 19], ['Novossibirsk', 55, 83, 'Dallas', 33]];
 window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
 fautes_G4(q, o) {
+if (q.fautes && /méridien|écart de latitude d'après/.test(q.title)) return [];
 const s = String(q.statement).replace(/<svg[\s\S]*?<\/svg>|<[^>]+>/g, ' '), J = Number(String(q.answer).replace(',', '.')), [a, b, c] = o.nombres(s), P = Math.PI, dia = /diamètre de/.test(s), R = dia ? a / 2 : a, cent = (x) => Math.round(x / 100) * 100;
 const choix = (f) => q.options.filter((x) => x !== q.answer).map((x) => ({ a: x, m: f(x) }));
-const CARRE = '$R^2$ veut dire $R \\times R$, et non $2 \\times R$. Reprends le calcul du carré.', CUBE = '$R^3$ veut dire $R \\times R \\times R$, et non $3 \\times R$. Reprends le calcul du cube.', DIA = 'Vérifie le rayon : l\'énoncé donne le **diamètre** de la boule.', PI = 'As-tu oublié de multiplier par $\\pi$ ? On demande une valeur arrondie, pas le nombre placé devant $\\pi$.';
+const CARRE = '$R^2$ veut dire $R \\times R$, et non $2 \\times R$. Reprends le calcul du carré.', CUBE = '$R^3$ veut dire $R \\times R \\times R$, et non $3 \\times R$. Reprends le calcul du cube.', DIA = 'Vérifie le rayon : l\'énoncé donne le **diamètre**.', PI = 'As-tu oublié de multiplier par $\\pi$ ? On demande une valeur arrondie, pas le nombre placé devant $\\pi$.';
 const aire = (k = 1) => [[16 * R * R * k, dia ? `${DIA} Et dans $4\\pi R^2$, seul le rayon est au carré.` : 'Dans $4\\pi R^2$, seul le rayon est au carré. Calcule d\'abord $R^2$, puis multiplie par $4$.'], [R * R * k, 'C\'est l\'aire d\'un seul disque de rayon $R$. Combien en faut-il pour recouvrir la sphère ?'], [8 * R * k, CARRE], [4 * R ** 3 / 3 * k, 'As-tu utilisé la formule du volume ? On demande une aire.']];
 const volume = (k = 1) => [...(dia ? [[32 * R ** 3 / 3 * k, DIA]] : [[R ** 3 / 6 * k, 'L\'énoncé donne le rayon : il ne faut pas le diviser par $2$.']]), [R ** 3 * k, 'As-tu oublié de multiplier par $\\dfrac{4}{3}$ ?'], [4 * R * k, CUBE], [4 * R * R * k, 'As-tu utilisé la formule de l\'aire ? On demande un volume, et il contient $R^3$.'], [4 * R ** 3 * k, 'As-tu oublié de diviser par $3$ ? La formule contient la fraction $\\dfrac{4}{3}$.'], [4 * R * R / 3 * k, 'Dans la formule du volume, le rayon est au **cube**.'], [0.75 * R ** 3 * k, 'La fraction est à l\'envers : relis la formule du volume.']];
 const section = [[J * J, 'C\'est le **carré** de la longueur cherchée. Il reste une étape.'], [Math.hypot(a, b), 'L\'hypoténuse est $[OM]$, un rayon de la sphère : c\'est le plus grand côté. Faut-il ajouter ou soustraire les carrés ?'], [a * a + b * b, 'L\'hypoténuse est $[OM]$, un rayon de la sphère. Faut-il ajouter ou soustraire les carrés ?'], [a - b, 'As-tu soustrait deux longueurs qui ne sont pas sur la même droite ? Le triangle $OHM$ est rectangle.'], [a + b, 'As-tu ajouté deux longueurs qui ne sont pas sur la même droite ? Le triangle $OHM$ est rectangle.']];
@@ -852,4 +868,4 @@ fautes: prevues(tour, [
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["G4"] = "bcb9d3";
+(window.MathsChapitres = window.MathsChapitres || {})["G4"] = "4f615e";

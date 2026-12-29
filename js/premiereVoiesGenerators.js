@@ -43,18 +43,33 @@ window.MathsPremiereVoiesGenerators = {
   // 1TC1 — Automatismes : proportions, pourcentages et évolutions (gabarit de référence)
   // =========================================================================
   _1TC1_CTX: [
-    { s: 'Le prix d\'un vélo', v: [120, 150, 200, 250, 300, 400, 500, 600, 800] },
-    { s: 'Le loyer d\'un appartement', v: [400, 500, 600, 750, 800] },
-    { s: 'Le nombre d\'abonnés d\'une salle de sport', v: [200, 300, 400, 500, 800, 1000, 1200] },
-    { s: 'La facture d\'électricité d\'une famille', v: [60, 80, 100, 120, 150, 200] },
-    { s: 'La fréquentation d\'un musée', v: [1000, 2000, 2500, 4000, 5000] }
+    { s: 'Le prix d\'un vélo', u: ' €', v: [120, 150, 200, 250, 300, 400, 500, 600, 800] },
+    { s: 'Le loyer d\'un appartement', u: ' €', v: [400, 500, 600, 750, 800] },
+    { s: 'Le nombre d\'abonnés d\'une salle de sport', u: '', v: [200, 300, 400, 500, 800, 1000, 1200] },
+    { s: 'La facture d\'électricité d\'une famille', u: ' €', v: [60, 80, 90, 120, 150, 200] },
+    { s: 'Le nombre d\'entrées d\'un musée', u: '', v: [1000, 2000, 2500, 4000, 5000] },
+    { s: 'Le prix d\'un billet de train', u: ' €', v: [20, 40, 50, 60, 80, 90] },
+    { s: 'Le nombre d\'emprunts dans une médiathèque', u: '', v: [600, 800, 1200, 1500, 3000] },
+    { s: 'La récolte de pommes d\'un verger', u: ' tonnes', v: [20, 40, 50, 60, 80] },
+    { s: 'Le nombre d\'écoutes d\'un podcast', u: '', v: [400, 900, 1600, 2000, 6000] },
+    { s: 'La consommation d\'eau d\'un camping', u: ' m³', v: [200, 300, 500, 800, 1000] },
+    { s: 'Le cours d\'une tonne de blé', u: ' €', v: [160, 200, 220, 240, 250] },
+    { s: 'Le nombre de voyageurs d\'une ligne de bus', u: '', v: [500, 700, 900, 1200, 2400] },
+    { s: 'La production d\'une centrale solaire', u: ' MWh', v: [500, 800, 1200, 2000, 2500] }
   ],
   _1TC1_PROP: [
-    ['des élèves d\'un lycée', 'sont internes', 'des internes', 'pratiquent un sport en club', 'des élèves'],
+    ['des élèves d\'un lycée', 'sont demi-pensionnaires', 'des demi-pensionnaires', 'pratiquent un sport en club', 'des élèves'],
     ['des salariés d\'une entreprise', 'travaillent à temps partiel', 'des salariés à temps partiel', 'ont plus de 50 ans', 'des salariés'],
     ['des clients d\'un magasin', 'possèdent une carte de fidélité', 'des détenteurs de la carte', 'achètent en ligne', 'des clients'],
     ['des habitants d\'une ville', 'utilisent les transports en commun', 'des usagers des transports', 'ont un abonnement annuel', 'des habitants'],
-    ['des spectateurs d\'un festival', 'viennent d\'une autre région', 'des spectateurs venus d\'une autre région', 'dorment sur place', 'des spectateurs']
+    ['des spectateurs d\'un festival', 'viennent d\'une autre région', 'des spectateurs venus d\'une autre région', 'dorment sur place', 'des spectateurs'],
+    ['des visiteurs d\'un musée', 'viennent en groupe', 'des visiteurs en groupe', 'suivent une visite guidée', 'des visiteurs'],
+    ['des livres d\'une médiathèque', 'sont des romans', 'des romans', 'ont plus de dix ans', 'des livres'],
+    ['des logements d\'une commune', 'sont des appartements', 'des appartements', 'ont un balcon', 'des logements'],
+    ['des clients d\'un hôtel', 'réservent en ligne', 'des clients qui réservent en ligne', 'prennent le petit-déjeuner', 'des clients'],
+    ['des vélos d\'une société de location', 'sont électriques', 'des vélos électriques', 'ont un porte-bagages', 'des vélos'],
+    ['des participants d\'une course', 'viennent pour la première fois', 'des nouveaux participants', 'ont moins de trente ans', 'des participants'],
+    ['des plats d\'un restaurant', 'sont végétariens', 'des plats végétariens', 'contiennent du fromage', 'des plats']
   ],
 
   gen_1TC1(tier) {
@@ -67,13 +82,29 @@ window.MathsPremiereVoiesGenerators = {
 
     if (tier === 1) {
       if (fam === 0) {
-        // t % d'une quantité
-        const N = this.randChoice([40, 60, 80, 120, 150, 200, 240, 300, 400, 500, 600, 800]);
-        const t = this.randChoice([5, 10, 15, 20, 25, 30, 40, 60, 75]);
-        const r = this._r(t * N / 100);
+        // t % d'une quantité, seule ou dans une situation : [début, suite, question, plus petite quantité, plus grand taux]
+        const [qui, fait, quoi, mini, maxi] = this.randChoice([
+          ['élèves d\'un lycée', 'viennent à vélo', 'Combien d\'élèves viennent à vélo ?', 400, 30],
+          ['places d\'un théâtre', 'sont réservées aux abonnés', 'Combien de places leur sont réservées ?', 150, 60],
+          ['arbres d\'un verger', 'sont des pommiers', 'Combien y a-t-il de pommiers ?', 40, 75],
+          ['pages d\'un livre', 'ont une illustration', 'Combien de pages ont une illustration ?', 80, 75],
+          ['logements d\'une résidence', 'sont des studios', 'Combien y a-t-il de studios ?', 40, 40],
+          ['billets d\'une tombola', 'sont gagnants', 'Combien y a-t-il de billets gagnants ?', 120, 25],
+          ['emplacements d\'un camping', 'sont occupés', 'Combien d\'emplacements sont occupés ?', 40, 75],
+          ['spectateurs d\'un concert', 'ont moins de vingt ans', 'Combien de spectateurs ont moins de vingt ans ?', 120, 60],
+          ['kilomètres d\'une course cycliste', 'sont en montée', 'Combien de kilomètres sont en montée ?', 60, 40],
+          ['photos d\'un album', 'sont en noir et blanc', 'Combien de photos sont en noir et blanc ?', 40, 75]
+        ]);
+        const seul = Math.random() < 0.35;
+        let N; let t; let r;
+        do {
+          N = this.randChoice([40, 60, 80, 120, 150, 200, 240, 300, 400, 500, 600, 800]);
+          t = this.randChoice([5, 12, 15, 20, 25, 30, 35, 40, 60, 75]);
+          r = this._r(t * N / 100);
+        } while (!seul && (N < mini || t > maxi || !Number.isInteger(r) || (/course/.test(qui) && N > 240)));
         return this.makeMcq(T, 1, 'Pourcentage d\'une quantité',
           'Appliquer un pourcentage à une quantité',
-          `Calculer $${P(t)}$ de $${I(N)}$.`,
+          seul ? `Calculer $${P(t)}$ de $${I(N)}$.` : `$${P(t)}$ des $${I(N)}$ ${qui} ${fait}. ${quoi}`,
           `$${I(r)}$`,
           [`$${I(this._r(t * N / 10))}$`, `$${I(N - r)}$`, `$${I(this._r(N / t))}$`, `$${I(N + r)}$`],
           'Prendre $t\\,\\%$ d\'une quantité, c\'est en prendre $t$ centièmes : on la multiplie par l\'écriture décimale du pourcentage.',
@@ -85,13 +116,25 @@ window.MathsPremiereVoiesGenerators = {
         // coefficient multiplicateur
         const c = this.randChoice(this._1TC1_CTX);
         const up = Math.random() < 0.5;
-        const t = up ? this.randInt(2, 80) : this.randInt(2, 60);
+        const t = this.randInt(2, c.s.startsWith('Le loyer') ? 15 : up ? 80 : 60);
         const s = up ? t : -t;
+        if (Math.random() < 0.35) {
+          // question inverse : du coefficient au taux
+          return this._xa([String(s), this._TX], T, 1, 'Coefficient multiplicateur',
+            'Associer un taux d\'évolution à son coefficient multiplicateur',
+            `${c.s} est multipli${/^L[ae] (?:facture|récolte|consommation|production)/.test(c.s) ? 'ée' : 'é'} par $${D(1 + s / 100)}$. Quel est le taux d'évolution ?`,
+            `$${S(s)}$`,
+            [`$${S(-s)}$`, `$${S(100 + s)}$`, `$${S(this._r(s / 10))}$`],
+            'On compare le coefficient multiplicateur à $1$ : l\'écart donne le taux, en centièmes.',
+            `Calcule $${D(1 + s / 100)} - 1$, puis lis le résultat en centièmes.`,
+            `$${D(1 + s / 100)} - 1 = ${D(s / 100)}$, soit $${S(s)}$ : c'est une ${up ? 'hausse' : 'baisse'} de $${P(t)}$.`
+          );
+        }
         return this.makeMcq(T, 1, 'Coefficient multiplicateur',
           'Associer un taux d\'évolution à son coefficient multiplicateur',
           `${c.s} ${up ? 'augmente' : 'baisse'} de $${P(t)}$. Par quel nombre cette grandeur est-elle multipliée ?`,
           `$${D(1 + s / 100)}$`,
-          [`$${D(1 - s / 100)}$`, `$${D(t / 100)}$`, `$${D(1 + s / 10)}$`, `$${D(t)}$`],
+          [`$${D(1 - s / 100)}$`, `$${D(t / 100)}$`, `$${D(s > -10 ? 1 + s / 10 : t / 10)}$`, `$${D(t)}$`],
           up ? 'Une hausse de $t\\,\\%$ revient à multiplier par $1$ augmenté du taux écrit en décimal ($t$ centièmes).' : 'Une baisse de $t\\,\\%$ revient à multiplier par $1$ diminué du taux écrit en décimal ($t$ centièmes).',
           `Écris $${P(t)}$ sous forme décimale, puis ${up ? 'ajoute-le à' : 'retranche-le de'} $1$.`,
           `$CM = 1 ${up ? '+' : '-'} ${D(t / 100)} = ${D(1 + s / 100)}$.`
@@ -100,7 +143,7 @@ window.MathsPremiereVoiesGenerators = {
       // proportion d'une proportion (réponse en pourcentage)
       const [pop, a, sub, b, tous] = this.randChoice(this._1TC1_PROP);
       const p1 = this.randChoice([20, 25, 40, 50, 60, 75, 80]);
-      const p2 = this.randChoice([10, 20, 25, 30, 40, 50, 60, 70, 90]);
+      const p2 = this.randChoice(p1 <= 25 ? [10, 30, 40, 50, 60, 70, 90] : [10, 20, 25, 30, 40, 50, 60, 70, 90]);
       const r = this._r(p1 * p2 / 100);
       return this._xa([this.decText(r), this._PC], T, 1, 'Proportion d\'une proportion',
         'Calculer la proportion d\'une proportion',
@@ -109,20 +152,20 @@ window.MathsPremiereVoiesGenerators = {
         [`$${P(p1 + p2 <= 100 ? p1 + p2 : Math.abs(p1 - p2))}$`, `$${P(p2)}$`, `$${P(this._r(r / 10))}$`, `$${P(100 - r)}$`],
         'Lorsque $A \\subset B \\subset E$, on a $p_{A/E} = p_{A/B} \\times p_{B/E}$ : les proportions se multiplient.',
         `Calcule $${D(p1 / 100)} \\times ${D(p2 / 100)}$.`,
-        `$${D(p1 / 100)} \\times ${D(p2 / 100)} = ${D(r / 100)}$, soit $${P(r)}$ ${pop}.`
+        `$${D(p1 / 100)} \\times ${D(p2 / 100)} = ${D(r / 100)}$, soit $${P(r)}$ ${tous}.`
       );
     }
 
     if (tier === 2) {
       const c = this.randChoice(this._1TC1_CTX);
       const V0 = this.randChoice(c.v);
-      const t = this.randChoice([-40, -30, -25, -20, -15, -10, -5, 5, 10, 15, 20, 25, 30, 40, 50]);
+      const t = this.randChoice(c.s.startsWith('Le loyer') ? [-10, -5, 5, 10, 15] : [-40, -30, -25, -20, -15, -10, -5, 5, 10, 15, 20, 25, 30, 40, 50]);
       const V1 = this._r(V0 * (1 + t / 100));
       if (fam === 0) {
         // valeur finale
         return this._xa([this.decText(V1), this._VAL], T, 2, 'Valeur après évolution',
           'Appliquer un taux d\'évolution',
-          `${c.s} valait $${I(V0)}$ et ${t > 0 ? 'augmente' : 'baisse'} de $${P(Math.abs(t))}$. Quelle est sa nouvelle valeur ?`,
+          `${c.s} est de $${I(V0)}$${c.u}, puis ${t > 0 ? 'augmente' : 'baisse'} de $${P(Math.abs(t))}$. Quelle est sa nouvelle valeur${c.u ? `, en${c.u}` : ''} ?`,
           `$${I(V1)}$`,
           [`$${I(this._r(V0 * (1 - t / 100)))}$`, `$${I(V0 + t)}$`, `$${I(this._r(V0 * Math.abs(t) / 100))}$`],
           'La valeur finale s\'obtient en multipliant la valeur initiale par le coefficient multiplicateur.',
@@ -135,7 +178,7 @@ window.MathsPremiereVoiesGenerators = {
         const wrong = this._r((V1 - V0) / V1 * 100);
         return this._xa([String(t), this._TX], T, 2, 'Taux d\'évolution entre deux valeurs',
           'Calculer un taux d\'évolution',
-          `${c.s} passe de $${I(V0)}$ à $${I(V1)}$. Quel est le taux d'évolution ?`,
+          `${c.s} passe de $${I(V0)}$ à $${I(V1)}$${c.u}. Quel est le taux d'évolution ?`,
           `$${S(t)}$`,
           [`$${S(-t)}$`, `$${S(Math.round(wrong * 100) / 100)}$`, `$${S(100 + t)}$`],
           'Le taux d\'évolution est $t = \\frac{V_1 - V_0}{V_0}$, calculé par rapport à la valeur de départ.',
@@ -146,7 +189,7 @@ window.MathsPremiereVoiesGenerators = {
       // valeur initiale
       return this._xa([this.decText(V0), this._VAL], T, 2, 'Retrouver la valeur initiale',
         'Retrouver une valeur avant évolution',
-        `Après ${t > 0 ? 'une hausse' : 'une baisse'} de $${P(Math.abs(t))}$, ${c.s.charAt(0).toLowerCase() + c.s.slice(1)} vaut $${I(V1)}$. Quelle était sa valeur initiale ?`,
+        `Après ${t > 0 ? 'une hausse' : 'une baisse'} de $${P(Math.abs(t))}$, ${c.s.charAt(0).toLowerCase() + c.s.slice(1)} est de $${I(V1)}$${c.u}. Quelle était sa valeur initiale${c.u ? `, en${c.u}` : ''} ?`,
         `$${I(V0)}$`,
         [`$${I(this._r(V1 * (1 - t / 100)))}$`, `$${I(this._r(V1 - t))}$`, `$${I(this._r(V1 * (1 + t / 100)))}$`],
         'On divise la valeur finale par le coefficient multiplicateur.',
@@ -167,7 +210,7 @@ window.MathsPremiereVoiesGenerators = {
         } while (g === 0 || g === t1 + t2);
         return this._xa([this.decText(g), this._TX], T, 3, 'Évolutions successives',
           'Enchaîner deux évolutions',
-          `${c.s} ${t1 > 0 ? 'augmente' : 'baisse'} de $${P(Math.abs(t1))}$, puis ${t2 > 0 ? 'augmente' : 'baisse'} de $${P(Math.abs(t2))}$. Quel est le taux d'évolution global ?`,
+          `${this.randChoice(['Le nombre d\'abonnés d\'une salle de sport', 'La fréquentation d\'un musée', 'Le nombre de visiteurs d\'un site internet', 'Le nombre de téléchargements d\'une application'])} ${t1 > 0 ? 'augmente' : 'baisse'} de $${P(Math.abs(t1))}$, puis ${t2 > 0 ? 'augmente' : 'baisse'} de $${P(Math.abs(t2))}$. Quel est le taux d'évolution global ?`,
           `$${S(g)}$`,
           [`$${S(t1 + t2 === 0 ? -g : t1 + t2)}$`, `$${S(-g)}$`, `$${S(this._r(t1 * t2 / 100) || 1)}$`],
           'Des évolutions successives se traduisent par le produit de leurs coefficients multiplicateurs.',
@@ -180,9 +223,9 @@ window.MathsPremiereVoiesGenerators = {
         const [t, r] = this.randChoice([[25, -20], [60, -37.5], [100, -50], [150, -60], [300, -75], [400, -80], [-20, 25], [-50, 100], [-60, 150], [-75, 300], [-80, 400], [-37.5, 60], [-87.5, 700], [-90, 900]]);
         return this._xa([this.decText(r), this._TX], T, 3, 'Évolution réciproque',
           'Déterminer une évolution réciproque',
-          `${c.s} a ${t > 0 ? 'augmenté' : 'baissé'} de $${P(Math.abs(t))}$. Quelle évolution cette grandeur doit-elle subir pour revenir à sa valeur initiale ?`,
+          `${Math.abs(t) > 25 ? this.randChoice(['Le nombre d\'abonnés d\'une salle de sport', 'La fréquentation d\'un musée', 'Le nombre de visiteurs d\'un site internet', 'Le nombre de téléchargements d\'une application']) : c.s} a ${t > 0 ? 'augmenté' : 'baissé'} de $${P(Math.abs(t))}$. Quelle évolution cette grandeur doit-elle subir pour revenir à sa valeur initiale ?`,
           `$${S(r)}$`,
-          [`$${S(-t)}$`, `$${S(-r)}$`, `$${S(this._r(-t / 2))}$`],
+          [`$${S(-t)}$`, `$${S(r > 100 ? 100 + r : -r)}$`, `$${S(t === 100 ? 100 : this._r(-t / 2))}$`],
           'L\'évolution réciproque a pour coefficient multiplicateur l\'inverse $\\frac{1}{CM}$.',
           `Ici $CM = ${D(1 + t / 100)}$ : calcule $\\frac{1}{${D(1 + t / 100)}}$.`,
           `$\\frac{1}{${D(1 + t / 100)}} = ${D(1 + r / 100)}$, donc le taux réciproque est $${D(r / 100)}$, soit $${S(r)}$.`
@@ -193,9 +236,9 @@ window.MathsPremiereVoiesGenerators = {
       const g = this._r(((1 + t / 100) ** n - 1) * 100);
       return this._xa([this.decText(g), this._TX], T, 3, 'Évolution répétée',
         'Enchaîner plusieurs évolutions identiques',
-        `${c.s} ${t > 0 ? 'augmente' : 'baisse'} de $${P(Math.abs(t))}$ par an pendant $${n}$ ans. Quel est le taux d'évolution global sur ces $${n}$ ans ?`,
+        `${Math.abs(t) > 20 ? this.randChoice(['Le nombre d\'abonnés d\'une salle de sport', 'La fréquentation d\'un musée', 'Le nombre de visiteurs d\'un site internet', 'Le nombre de téléchargements d\'une application']) : c.s} ${t > 0 ? 'augmente' : 'baisse'} de $${P(Math.abs(t))}$ par an pendant $${n}$ ans. Quel est le taux d'évolution global sur ces $${n}$ ans ?`,
         `$${S(g)}$`,
-        [`$${S(n * t)}$`, `$${S(-g)}$`, `$${S(this._r(t ** n / 100 ** (n - 1)))}$`],
+        [`$${S(n * t)}$`, `$${S(g > 100 ? 100 + g : -g)}$`, `$${S(this._r(t ** n / 100 ** (n - 1)))}$`],
         'Une même évolution répétée $n$ fois a pour coefficient global $CM^n$.',
         `Calcule $${D(1 + t / 100)}^{${n}}$.`,
         `$${D(1 + t / 100)}^{${n}} = ${D(1 + g / 100)}$, soit un taux global de $${S(g)}$ (et non $${S(n * t)}$).`
@@ -215,7 +258,7 @@ window.MathsPremiereVoiesGenerators = {
       const c = this.randChoice(this._1TC1_CTX);
       return this._xa([this.decText(g), this._TX], T, 4, 'Trois évolutions successives',
         'Enchaîner plusieurs évolutions',
-        `${c.s} évolue sur trois ans : $${S(t1)}$ la première année, $${S(t2)}$ la deuxième et $${S(t3)}$ la troisième. Quel est le taux d'évolution global ?`,
+        `${this.randChoice(['Le nombre d\'abonnés d\'une salle de sport', 'La fréquentation d\'un musée', 'Le nombre de visiteurs d\'un site internet', 'Le nombre de téléchargements d\'une application'])} évolue sur trois ans : $${S(t1)}$ la première année, $${S(t2)}$ la deuxième et $${S(t3)}$ la troisième. Quel est le taux d'évolution global ?`,
         `$${S(g, 3)}$`,
         [`$${S(t1 + t2 + t3 === 0 ? -g : t1 + t2 + t3)}$`, `$${S(-g, 3)}$`, `$${S(this._r(g / 3))}$`],
         'Le coefficient global est le produit des trois coefficients multiplicateurs.',
@@ -231,7 +274,7 @@ window.MathsPremiereVoiesGenerators = {
       const c = this.randChoice(this._1TC1_CTX);
       return this._xa([this.decText(t2), this._TX], T, 4, 'Évolution à compléter',
         'Déterminer une évolution manquante',
-        `${c.s} ${t1 > 0 ? 'augmente' : 'baisse'} de $${P(Math.abs(t1))}$ une première année. Quelle évolution cette grandeur doit-elle subir la deuxième année pour que l'évolution globale sur deux ans soit de $${S(g)}$ ?`,
+        `${this.randChoice(['Le nombre d\'abonnés d\'une salle de sport', 'La fréquentation d\'un musée', 'Le nombre de visiteurs d\'un site internet', 'Le nombre de téléchargements d\'une application'])} ${t1 > 0 ? 'augmente' : 'baisse'} de $${P(Math.abs(t1))}$ une première année. Quelle évolution cette grandeur doit-elle subir la deuxième année pour que l'évolution globale sur deux ans soit de $${S(g)}$ ?`,
         `$${S(t2)}$`,
         [`$${S(this._r(g - t1) || 1)}$`, `$${S(-t2)}$`, `$${S(this._r(t2 / 2))}$`],
         'Le coefficient global est le produit des coefficients : $CM_{\\text{global}} = CM_1 \\times CM_2$.',
@@ -559,7 +602,7 @@ window.MathsPremiereVoiesGenerators = {
       const tg = a * xo + b0;
       const step = Math.abs(tg) >= 50 ? 5 : 1;
       const yo = Math.max(step, Math.round(tg / step) * step);
-      const e = this.randChoice([-10, -8, -5, -4, -2, 2, 4, 5, 8, 10]);
+      const e = this.randChoice([-20, -15, -12, -10, -8, 8, 10, 12, 15, 20]);
       const yh = this._r(yo * (1 + e / 100));
       const b = this._r(yh - a * xo);
       if (b <= 0) return this.gen_1TC2(4);
@@ -603,7 +646,7 @@ window.MathsPremiereVoiesGenerators = {
     const k = this.randInt(0, 4);
     const other = this._r(S.S - S.ys[k]);
     const tab = this._xtab(['Année', ...[0, 1, 2, 3, 4].map((x) => String(Y0 + x))], [['Rang $x$', ...[0, 1, 2, 3, 4].map((x) => `$${x}$`)], ['$y$', ...S.ys.map((y, x) => (x === k ? '$m$' : `$${D(y)}$`))]]);
-    return this._xa([this.decText(S.ys[k]), this._VAL], T, 4, 'Ajustement et donnée manquante',
+    if (Math.abs(S.ys[k] - S.a * k - S.b) < 0.06 || Math.abs(S.ys[k] - S.ym) < 0.06) return this.gen_1TC2(4); return this._xa([this.decText(S.ys[k]), this._VAL], T, 4, 'Ajustement et donnée manquante',
       'Exploiter le point moyen d\'un ajustement affine',
       `Le tableau donne ${C.s}, une valeur $m$ ayant été effacée.${tab}La droite d'ajustement fournie par un tableur a pour équation $${this._1TC2_eq(S.a, S.b)}$ et passe par le point moyen $G$ du nuage. Déterminer $m$.`,
       `$${D(S.ys[k])}$`,
@@ -620,7 +663,7 @@ window.MathsPremiereVoiesGenerators = {
     { fem: true, pop: 'des pièces produites par une usine', A: 'proviennent de l\'atelier 1', nA: 'proviennent de l\'atelier 2', B: 'sont soumises à un contrôle renforcé', one: 'une pièce', Ad: 'la pièce provient de l\'atelier 1', Bd: 'la pièce est soumise à un contrôle renforcé', qAB: 'qu\'une pièce provienne de l\'atelier 1 et soit soumise à un contrôle renforcé', qBA: 'qu\'une pièce de l\'atelier 1 soit soumise à un contrôle renforcé', qAsB: 'qu\'une pièce soumise à un contrôle renforcé provienne de l\'atelier 1' },
     { pop: 'des abonnés d\'une plateforme de vidéo', A: 'ont un forfait premium', nA: 'ont un forfait standard', B: 'regardent au moins un documentaire par semaine', one: 'un abonné', Ad: 'l\'abonné a un forfait premium', Bd: 'l\'abonné regarde au moins un documentaire par semaine', qAB: 'qu\'un abonné ait un forfait premium et regarde au moins un documentaire par semaine', qBA: 'qu\'un abonné premium regarde au moins un documentaire par semaine', qAsB: 'qu\'un abonné qui regarde au moins un documentaire par semaine ait un forfait premium' },
     { pop: 'des visiteurs d\'un salon', A: 'viennent en train', nA: 'viennent par un autre moyen', B: 'assistent à une conférence', one: 'un visiteur', Ad: 'le visiteur vient en train', Bd: 'le visiteur assiste à une conférence', qAB: 'qu\'un visiteur vienne en train et assiste à une conférence', qBA: 'qu\'un visiteur venu en train assiste à une conférence', qAsB: 'qu\'un visiteur ayant assisté à une conférence soit venu en train' },
-    { pop: 'des jours de l\'année dans une ville', A: 'sont pluvieux', nA: 'sont secs', B: 'connaissent un retard du bus de 8 h', one: 'un jour', Ad: 'le jour est pluvieux', Bd: 'le bus de 8 h est en retard', qAB: 'qu\'un jour soit pluvieux et que le bus de 8 h soit en retard', qBA: 'que le bus de 8 h soit en retard un jour de pluie', qAsB: 'qu\'un jour où le bus de 8 h est en retard soit pluvieux' }
+    { pop: 'des adhérents d\'une salle de sport', A: 'ont un abonnement à l\'année', nA: 'ont un abonnement au mois', B: 'suivent un cours collectif', one: 'un adhérent', Ad: 'l\'adhérent a un abonnement à l\'année', Bd: 'l\'adhérent suit un cours collectif', qAB: 'qu\'un adhérent ait un abonnement à l\'année et suive un cours collectif', qBA: 'qu\'un adhérent abonné à l\'année suive un cours collectif', qAsB: 'qu\'un adhérent qui suit un cours collectif ait un abonnement à l\'année' }
   ],
   /** Épreuves de Bernoulli répétées : p en décimal (d) ou en fraction [n, d] (f) */
   _1TC3_BER: [
@@ -628,7 +671,7 @@ window.MathsPremiereVoiesGenerators = {
     { s: 'Une graine de tomate germe avec une probabilité de $P$ ; les graines germent indépendamment les unes des autres.', S: 'la graine germe', tr: 'graines semées', d: [0.7, 0.8, 0.9] },
     { s: 'Une machine produit une pièce défectueuse avec une probabilité de $P$ ; les pièces sont défectueuses ou non indépendamment les unes des autres.', S: 'la pièce est défectueuse', tr: 'pièces contrôlées', d: [0.1, 0.2, 0.3] },
     { s: 'On lance un dé équilibré à six faces ; les lancers sont indépendants.', S: 'on obtient $6$', tr: 'lancers', f: [1, 6] },
-    { s: 'On lance une pièce de monnaie équilibrée ; les lancers sont indépendants.', S: 'on obtient pile', tr: 'lancers', f: [1, 2] },
+    { s: 'À chaque partie contre son ordinateur, une joueuse d\'échecs gagne avec une probabilité de $P$ ; les parties sont indépendantes.', S: 'la joueuse gagne', tr: 'parties', d: [0.3, 0.7] },
     { s: 'Une roue de loterie équilibrée comporte $K$ secteurs identiques dont un seul est gagnant ; les parties sont indépendantes.', S: 'le secteur gagnant sort', tr: 'parties', f: [1, 0] }
   ],
   _XPROB: 'Saisir la valeur exacte : écriture décimale, ou fraction si le résultat ne tombe pas juste (par exemple 0,35 ou 7/30).',
@@ -672,9 +715,8 @@ window.MathsPremiereVoiesGenerators = {
     const P = (x) => this._pct(x, 2);
     const arb = () => {
       const C = this.randChoice(this._1TC3_ARB);
-      const a = this.randInt(2, 8) * 10 + this.randChoice([0, 0, 5]);
-      const b = this.randInt(1, 18) * 5;
-      let c; do { c = this.randInt(1, 18) * 5; } while (c === b);
+      let a, b, c; // six branches différentes : se tromper de nœud ou faire une moyenne ne donne jamais la bonne réponse
+      do { a = this.randInt(2, 8) * 10 + this.randChoice([0, 0, 5]); b = this.randInt(1, 18) * 5; c = this.randInt(1, 18) * 5; } while (new Set([a, 100 - a, b, 100 - b, c, 100 - c]).size < 6);
       const st = `On s'intéresse aux ${C.pop.replace(/^des /, '')} : $${P(a)}$ d'entre ${C.fem ? 'elles' : 'eux'} ${C.A} et les autres ${C.nA}. Parmi ${C.fem ? 'celles' : 'ceux'} qui ${C.A}, $${P(b)}$ ${C.B} ; parmi ${C.fem ? 'celles' : 'ceux'} qui ${C.nA}, $${P(c)}$ ${C.B}. On choisit ${C.one} au hasard et l'on note $A$ l'événement « ${C.Ad} » et $B$ l'événement « ${C.Bd} ».`;
       return { C, a, b, c, st };
     };
@@ -805,8 +847,8 @@ window.MathsPremiereVoiesGenerators = {
       }
       // P_A(B) = P(A ∩ B) / P(A)
       const { C } = arb();
-      const a = this.randChoice([20, 25, 40, 50, 60, 75, 80]);
-      let b; do { b = this.randInt(1, 19) * 5; } while (b === a || b === 100 - a);
+      const a = this.randChoice([20, 25, 40, 60, 75, 80]);
+      let b; do { b = this.randInt(1, 19) * 5; } while (b === a || b === 100 - a || b === 50 || a * (100 - b) === 100 * b);
       const inter = a * b;
       return this._xa([this.decText(b / 100), this._XPROB], T, 2, 'Calcul de $P_A(B)$',
         'Calculer une probabilité conditionnelle',
@@ -904,6 +946,7 @@ window.MathsPremiereVoiesGenerators = {
       const se = this.randChoice([90, 95, 98, 99]);
       const sp = this.randChoice([90, 95, 96, 98, 99]);
       const M = 100 * pr; const VP = pr * se; const FP = (100 - pr) * (100 - sp);
+      if (se === sp || pr === 100 - sp || VP === FP) return this.gen_1TC3(4); // des données différentes : chaque erreur se reconnaît
       const faux = Math.random() < 0.4;
       const r = this._1TC3_v(faux ? FP : VP, VP + FP);
       const I = (x) => this._int(x);
@@ -940,9 +983,9 @@ window.MathsPremiereVoiesGenerators = {
     if (fam === 2) {
       // retrouver une branche connaissant P(B)
       const { C } = arb();
-      const a = this.randChoice([20, 25, 40, 50, 60, 75, 80]);
+      const a = this.randChoice([20, 25, 40, 60, 75, 80]);
       const b = this.randInt(1, 18) * 5;
-      let c; do { c = this.randInt(1, 18) * 5; } while (c === b || c === a || c === 100 - a || c * 100 === a * b);
+      let c; do { c = this.randInt(1, 18) * 5; } while (c === b || c === 50 || c === 100 - b || c === a || c === 100 - a || c * 100 === a * b);
       const PB = a * b + (100 - a) * c;
       return this._xa([this.decText(c / 100), this._XPROB], T, 4, 'Retrouver une probabilité conditionnelle',
         'Utiliser la formule des probabilités totales pour retrouver une branche',
@@ -955,7 +998,7 @@ window.MathsPremiereVoiesGenerators = {
       );
     }
     // nombre minimal de répétitions
-    let C; let p; let th; let n; let k = 0;
+    let C; let p; let th; let n; let k = 0; const but = this.randInt(2, 4); // la réponse est choisie d'abord : « 2 » sortait une fois sur deux
     do {
       C = this.randChoice(this._1TC3_BER.filter((x) => x.d && x.d[0] >= 0.3 || x.f));
       p = this._1TC3_p(C);
@@ -963,7 +1006,7 @@ window.MathsPremiereVoiesGenerators = {
       const qv = (p.d - p.n) / p.d;
       n = 1; while (1 - qv ** n < th / 100 - 1e-12 && n < 10) n++;
       k++;
-    } while (k < 200 && (n < 2 || n > 4 || Math.abs(1 - ((p.d - p.n) / p.d) ** n - th / 100) < 1e-9));
+    } while (k < 400 && (n !== but || Math.abs(1 - ((p.d - p.n) / p.d) ** n - th / 100) < 1e-9));
     const qn = p.d - p.n;
     const lines = [];
     for (let m = 1; m <= n; m++) lines.push(`pour $${m}$ répétition${m > 1 ? 's' : ''}, $1 - ${m === 1 ? this._1TC3_v(qn, p.d).tex : `\\left(${this._1TC3_v(qn, p.d).tex}\\right)^${m}`} = ${this._1TC3_v(p.d ** m - qn ** m, p.d ** m).tex}$`);
@@ -1081,32 +1124,71 @@ window.MathsPremiereVoiesGenerators = {
           `$r = ${B} - ${pr(A)} = ${r}$. Puis $u(${k + 2}) = ${sum(B, r)} = ${C}$ et $u(${k + 3}) = ${sum(C, r)} = ${ans}$.`
         );
       }
-      // sens de variation (suite ou fonction affine)
+      // sens de variation (suite ou fonction affine) : croissante, décroissante ou constante, sous quatre formes
       const isF = Math.random() < 0.5;
-      const r = this.randChoice([-12, -7, -5, -3, -2, -0.5, 0.5, 2, 3, 4, 6, 9]);
+      const sens = this.randChoice([1, -1, 0]);
       const b = this.randInt(-20, 40) || 5;
-      const cr = r > 0;
+      const mots = ['décroissante', 'constante', 'croissante'];
+      const mot = mots[sens + 1];
+      const autres = mots.filter((m) => m !== mot);
+      const signe = ['négatif', 'nul', 'positif'][sens + 1];
+      const forme = this.randInt(0, 3);
+      const suivi = (x) => `${x < 0 ? '-' : '+'} ${D(Math.abs(x))}`;
       if (isF) {
+        const abs = forme === 3 ? this.randInt(1, 3) : this.randChoice(forme === 2 ? [1, 2, 3, 4, 5] : [0.5, 1, 2, 3, 5, 7, 12]);
+        const r = sens === 0 ? 0 : sens * abs;
+        let donnee; let aide; let raison;
+        if (forme === 2) {
+          const xa = this.randInt(-3, 4); const xb = xa + this.randInt(2, 6); const yb = b + r * (xb - xa);
+          donnee = `La fonction $f$ est affine, avec $f(${xa}) = ${b}$ et $f(${xb}) = ${yb}$.`;
+          aide = `Quand $x$ passe de $${xa}$ à $${xb}$, que devient $f(x)$ ?`;
+          raison = `Le coefficient directeur est $a = \\dfrac{${yb} - ${pr(b)}}{${xb} - ${pr(xa)}} = ${r}$. Il est ${signe}, donc $f$ est ${mot} sur $\\mathbb{R}$.`;
+        } else {
+          const m = this.randInt(4, 9); const p = m - r;
+          const cx = `${abs === 1 ? '' : D(abs)}x`;
+          const ex = forme === 3 ? `${m}x ${suivi(b)} - ${p === 1 ? '' : p}x` : sens === 0 ? D(b) : forme === 1 ? `${D(b)} ${sens < 0 ? '-' : '+'} ${cx}` : this._1TC4_aff(r, b);
+          donnee = `On considère la fonction affine $f$ définie sur $\\mathbb{R}$ par $f(x) = ${ex}$.`;
+          aide = forme === 3 ? 'Réduis d\'abord l\'expression : regroupe les termes en $x$.' : 'Quel est le coefficient de $x$, avec son signe ?';
+          const red = forme === 3 ? `$f(x) = ${ex} = ${sens === 0 ? D(b) : this._1TC4_aff(r, b)}$. ` : '';
+          raison = sens === 0
+            ? `${red}Il n'y a ${forme === 3 ? 'plus' : 'pas'} de terme en $x$ : le coefficient directeur est nul, et $f(x)$ vaut toujours $${D(b)}$. La fonction $f$ est constante sur $\\mathbb{R}$.`
+            : `${red}Le coefficient directeur $a = ${D(r)}$ est ${signe}, donc $f$ est ${mot} sur $\\mathbb{R}$ (l'ordonnée à l'origine $${D(b)}$ n'intervient pas).`;
+        }
         return this._xa('keep', T, 1, 'Sens de variation d\'une fonction affine',
           'Relier le coefficient directeur et le sens de variation',
-          `On considère la fonction affine $f$ définie sur $\\mathbb{R}$ par $f(x) = ${this._1TC4_aff(r, b)}$. Quel est son sens de variation ?`,
-          cr ? '$f$ est croissante sur $\\mathbb{R}$' : '$f$ est décroissante sur $\\mathbb{R}$',
-          [cr ? '$f$ est décroissante sur $\\mathbb{R}$' : '$f$ est croissante sur $\\mathbb{R}$', '$f$ est constante sur $\\mathbb{R}$', `$f$ change de sens de variation en $x = ${D(b)}$`],
-          'Le sens de variation d\'une fonction affine $x \\mapsto ax + b$ ne dépend que du signe de son coefficient directeur $a$.',
-          `Le coefficient directeur est $${D(r)}$ : est-il positif ou négatif ?`,
-          `Le coefficient directeur $a = ${D(r)}$ est ${cr ? 'positif' : 'négatif'}, donc $f$ est ${cr ? 'croissante' : 'décroissante'} sur $\\mathbb{R}$ (l'ordonnée à l'origine $${D(b)}$ n'intervient pas).`
+          `${donnee} Quel est son sens de variation ?`,
+          `$f$ est ${mot} sur $\\mathbb{R}$`,
+          [...autres.map((m) => `$f$ est ${m} sur $\\mathbb{R}$`), `$f$ change de sens de variation en $x = ${D(b)}$`],
+          'Une fonction affine $x \\mapsto ax + b$ est croissante si $a > 0$, décroissante si $a < 0$ et constante si $a = 0$.',
+          aide, raison
         );
       }
-      const ri = Math.round(r) || 3;
-      const cri = ri > 0;
+      const r = sens === 0 ? 0 : sens * this.randChoice([2, 3, 4, 5, 6, 7, 9, 12]);
+      let donnee; let aide; let raison;
+      if (forme === 2) {
+        const p = this.randInt(1, 6); const q = p + this.randInt(2, 6); const uq = b + r * (q - p);
+        donnee = `La suite $u$ est arithmétique, avec $u(${p}) = ${b}$ et $u(${q}) = ${uq}$.`;
+        aide = `Quand on passe du rang $${p}$ au rang $${q}$, que devient le terme de la suite ?`;
+        raison = `La raison est $\\dfrac{${uq} - ${pr(b)}}{${q} - ${p}} = ${r}$. Elle est ${signe === 'nul' ? 'nulle' : signe === 'positif' ? 'positive' : 'négative'}, donc la suite $u$ est ${mot}.`;
+      } else {
+        const def = forme === 1 && sens !== 0
+          ? `définie, pour tout entier naturel $n$, par $u(n) = ${b} ${suivi(r)}n$`
+          : forme === 3 || forme === 1
+            ? `telle que $u(0) = ${b}$ et, pour tout entier naturel $n$, $u(n+1) - u(n) = ${r}$`
+            : `définie par $u(0) = ${b}$ et, pour tout entier naturel $n$, $u(n+1) = u(n)${sens === 0 ? '' : ` ${suivi(r)}`}$`;
+        donnee = `La suite $u$ est ${def}.`;
+        aide = 'Identifie la raison : de combien varie $u(n)$ quand on passe au rang suivant ?';
+        raison = sens === 0
+          ? `La raison est $0$ : pour tout $n$, $u(n+1) = u(n)$. Tous les termes sont égaux à $${b}$, donc la suite $u$ est constante.`
+          : `La suite est arithmétique de raison $${r}$, ${signe === 'positif' ? 'positive' : 'négative'} : pour tout $n$, $u(n+1) - u(n) = ${r}$, donc la suite $u$ est ${mot} (le premier terme n'intervient pas).`;
+      }
       return this._xa('keep', T, 1, 'Sens de variation d\'une suite arithmétique',
         'Déterminer le sens de variation d\'une suite arithmétique',
-        `La suite $u$ est définie par $u(0) = ${b}$ et, pour tout entier naturel $n$, $u(n+1) = u(n) ${ri < 0 ? '-' : '+'} ${Math.abs(ri)}$. Quel est son sens de variation ?`,
-        cri ? 'La suite $u$ est croissante' : 'La suite $u$ est décroissante',
-        [cri ? 'La suite $u$ est décroissante' : 'La suite $u$ est croissante', 'La suite $u$ est constante', `La suite $u$ est ${b < 0 ? 'croissante' : 'décroissante'} puis ${b < 0 ? 'décroissante' : 'croissante'}`],
-        'Une suite arithmétique est croissante si sa raison est positive, décroissante si elle est négative.',
-        `Identifie la raison : de combien varie $u(n)$ quand on passe au rang suivant ?`,
-        `La suite est arithmétique de raison $${ri}$, ${cri ? 'positive' : 'négative'} : pour tout $n$, $u(n+1) - u(n) = ${ri}$, donc la suite $u$ est ${cri ? 'croissante' : 'décroissante'} (le premier terme n'intervient pas).`
+        `${donnee} Quel est son sens de variation ?`,
+        `La suite $u$ est ${mot}`,
+        [...autres.map((m) => `La suite $u$ est ${m}`), `La suite $u$ est ${b < 0 ? 'croissante' : 'décroissante'} puis ${b < 0 ? 'décroissante' : 'croissante'}`],
+        'Une suite arithmétique est croissante si sa raison est positive, décroissante si elle est négative et constante si elle est nulle.',
+        aide, raison
       );
     }
 
@@ -1260,7 +1342,7 @@ window.MathsPremiereVoiesGenerators = {
       const C = this.randChoice([
         { k: 'alt', a: this.randChoice([-0.006, -0.0065]), b: this.randChoice([14, 15, 16, 18, 20]), xs: [200, 400, 600, 800, 1000, 1200, 1400], xr: [2000, 2400, 2600, 3000] },
         { k: 'taxi', a: this.randChoice([1.5, 2, 2.5]), b: this.randChoice([3, 4, 5]), xs: [4, 6, 8, 10, 12], xr: [18, 22, 24, 26, 30] },
-        { k: 'res', a: this.randChoice([0.5, 1.5, 2, 2.5]), b: this.randChoice([10, 12, 15, 20]), xs: [1, 2, 3, 4, 5], xr: [8, 10, 12, 14] }
+        { k: 'res', a: this.randChoice([0.5, 1.5, 2, 2.5]), b: this.randChoice([9, 11, 15, 20]), xs: [1, 2, 3, 4, 5], xr: [8, 10, 12, 14] }
       ]);
       const [x1, x2] = this.pickDistinct(C.xs, 2).sort((p, q) => p - q);
       const X = this.randChoice(C.xr);
@@ -1525,7 +1607,7 @@ window.MathsPremiereVoiesGenerators = {
       if (fam === 2) {
         // extremum
         let x1; let x2;
-        do { [x1, x2] = this._1TC5_roots(-6, 8); } while ((x2 - x1) % 2 !== 0);
+        do { [x1, x2] = this._1TC5_roots(-6, 8); } while ((x2 - x1) % 2 !== 0 || x1 + x2 === 0);
         const a = this.randChoice([-3, -2, -1, -0.5, 0.5, 1, 2, 3]);
         const al = (x1 + x2) / 2;
         const be = val(a, x1, x2, al);
@@ -1561,16 +1643,18 @@ window.MathsPremiereVoiesGenerators = {
     const fam = this.randInt(0, 3);
     if (fam === 0) {
       // hauteur maximale d'une trajectoire
-      let x1; let x2;
-      do { x1 = this.randChoice([0, 0, -1, -2]); x2 = this.randChoice([6, 8, 10, 12, 14, 16, 20]); } while ((x2 - x1) % 2 !== 0);
-      const a = this.randChoice([-0.1, -0.2, -0.25, -0.5]);
-      const al = (x1 + x2) / 2;
-      const be = val(a, x1, x2, al);
-      const ctx = this.randChoice([
-        'Un ballon est lancé ; sa hauteur, en mètres, est modélisée par',
-        'Le jet d\'eau d\'une fontaine suit une trajectoire dont la hauteur, en mètres, est modélisée par',
-        'Lors d\'un lancer de poids, la hauteur du poids, en mètres, est modélisée par'
+      // hauteur de départ et hauteur maximale plausibles pour chaque situation
+      const sit = this.randChoice([
+        ['Un ballon est lancé ; sa hauteur, en mètres, est modélisée par', 0, 2.5, 2, 8],
+        ['Le jet d\'eau d\'une fontaine suit une trajectoire dont la hauteur, en mètres, est modélisée par', 0, 1, 1, 6],
+        ['Lors d\'un lancer de poids, la hauteur du poids, en mètres, est modélisée par', 1.4, 2.4, 2, 6.5]
       ]);
+      const ctx = sit[0];
+      let x1; let x2; let a; let al; let be; let h0;
+      do {
+        x1 = this.randChoice([0, 0, -2, -2]); x2 = this.randChoice([6, 8, 10, 12, 14, 16, 18, 20]); a = this.randChoice([-0.05, -0.1, -0.2, -0.25]);
+        al = (x1 + x2) / 2; be = val(a, x1, x2, al); h0 = val(a, x1, x2, 0);
+      } while (h0 < sit[1] || h0 > sit[2] || be < sit[3] || be > sit[4]);
       return this._xa([this.decText(be), this._VAL], T, 4, 'Hauteur maximale d\'une trajectoire',
         'Utiliser un modèle quadratique pour résoudre un problème',
         `${ctx} $h(x) = ${F(a, x1, x2)}$, où $x$ est la distance horizontale parcourue, en mètres ($0 \\leqslant x \\leqslant ${x2}$). Quelle hauteur maximale, en mètres, est atteinte ?`,
@@ -1582,25 +1666,44 @@ window.MathsPremiereVoiesGenerators = {
       );
     }
     if (fam === 1) {
-      // aire maximale d'un enclos
-      const wall = Math.random() < 0.5;
-      const L = wall ? this.randChoice([40, 48, 60, 80, 100, 120]) : this.randChoice([24, 32, 40, 48, 60, 80]);
-      const k = wall ? 2 : 1;
-      const r2 = wall ? L / 2 : L / 2; // racine non nulle
+      // aire d'un enclos : quatre dispositions ; aire maximale, dimensions ou gain d'aire. L'autre côté mesure M - kx.
+      const dispo = this.randInt(0, 3);
+      const k = [1, 2, 1, 3][dispo];
+      const L = dispo === 0 ? 4 * this.randInt(6, 25) : dispo === 1 ? 4 * this.randInt(8, 30) : dispo === 2 ? 2 * this.randInt(8, 30) : 6 * this.randInt(6, 20);
+      const M = dispo === 0 ? L / 2 : L;
+      const r2 = M / k; // racine non nulle
       const al = r2 / 2;
-      const be = this._r(k * al * (r2 - al));
-      const expr = wall ? `x(${L} - 2x)` : `x(${L / 2} - x)`;
-      const fact = wall ? `-2x(x - ${r2})` : `-x(x - ${r2})`;
-      return this._xa([this.decText(be), this._VAL], T, 4, 'Aire maximale d\'un enclos',
+      const be = this._r(k * al * al);
+      const aire = (x) => this._r(x * (M - k * x));
+      const kx = k === 1 ? 'x' : `${k}x`;
+      const expr = `x(${M} - ${kx})`;
+      const fact = `-${kx}(x - ${r2})`;
+      const pour = this.randChoice(['pour des poules', 'pour des chèvres', 'pour des moutons', 'pour des lapins', 'pour un potager']);
+      const pose = [
+        `Avec $${L}$ m de grillage, on veut clôturer un enclos rectangulaire ${pour}. On note $x$ la longueur, en mètres, d'un côté.`,
+        `Avec $${L}$ m de grillage, on veut clôturer un enclos rectangulaire ${pour}, adossé à un mur (le côté le long du mur ne nécessite pas de grillage). On note $x$ la longueur, en mètres, de chacun des deux côtés perpendiculaires au mur.`,
+        `Avec $${L}$ m de grillage, on veut clôturer un enclos rectangulaire ${pour}, dans un coin formé par deux murs perpendiculaires : il ne faut du grillage que sur deux côtés. On note $x$ la longueur, en mètres, de l'un de ces deux côtés.`,
+        `Avec $${L}$ m de grillage, on veut clôturer un enclos rectangulaire ${pour}, adossé à un mur (le côté le long du mur ne nécessite pas de grillage) et partagé en deux par un grillage perpendiculaire au mur. On note $x$ la longueur, en mètres, de chacune des trois lignes de grillage perpendiculaires au mur.`
+      ][dispo];
+      let demande = this.randChoice(['aire', 'aire', 'x', 'autre', 'gain']);
+      if (k === 1 && demande === 'autre') demande = 'gain';
+      let x0; do { x0 = this.randInt(2, r2 - 1); } while (Math.abs(x0 - al) < 2);
+      const gain = this._r(be - aire(x0));
+      const cas = {
+        aire: ['Quelle est l\'aire maximale, en m², de l\'enclos ?', be, [al, 2 * be, al * al, r2, be / 2], `L'aire maximale est $${I(be)}$ m², obtenue pour $x = ${D(al)}$ m.`],
+        x: ['Pour quelle valeur de $x$, en mètres, l\'aire de l\'enclos est-elle maximale ?', al, [r2, be, M, al / 2], `L'aire est maximale pour $x = ${D(al)}$ m : elle vaut alors $${I(be)}$ m².`],
+        autre: ['Quand l\'aire est maximale, quelle est la longueur, en mètres, du côté parallèle au mur ?', M / 2, [al, r2, be, M - al, M], `L'aire est maximale pour $x = ${D(al)}$ m. Le côté parallèle au mur mesure alors $${M} - ${k} \\times ${D(al)} = ${D(M / 2)}$ m.`],
+        gain: [`On prévoyait de prendre $x = ${x0}$. De combien de m² l'aire de l'enclos augmente-t-elle si l'on choisit plutôt la valeur de $x$ qui la rend maximale ?`, gain, [be, aire(x0), Math.abs(al - x0), al], `Pour $x = ${x0}$, l'aire est $${x0} \\times ${M - k * x0} = ${I(aire(x0))}$ m². Le gain est $${I(be)} - ${I(aire(x0))} = ${I(gain)}$ m².`]
+      }[demande];
+      const faux = [...new Set(cas[2].map((v) => this._r(v)))].filter((v) => v !== cas[1] && v > 0).slice(0, 4);
+      return this._xa([this.decText(cas[1]), this._VAL], T, 4, 'Aire maximale d\'un enclos',
         'Utiliser un modèle quadratique pour résoudre un problème',
-        wall
-          ? `Avec $${L}$ m de grillage, on veut clôturer un enclos rectangulaire adossé à un mur (le côté le long du mur ne nécessite pas de grillage). On note $x$ la longueur, en mètres, de chacun des deux côtés perpendiculaires au mur. On admet que l'aire de l'enclos est $A(x) = ${expr}$, pour $0 \\leqslant x \\leqslant ${r2}$. Quelle est l'aire maximale, en m², de l'enclos ?`
-          : `Avec $${L}$ m de grillage, on veut clôturer un enclos rectangulaire. On note $x$ la longueur, en mètres, d'un côté. On admet que l'aire de l'enclos est $A(x) = ${expr}$, pour $0 \\leqslant x \\leqslant ${r2}$. Quelle est l'aire maximale, en m², de l'enclos ?`,
-        `$${I(be)}$`,
-        [`$${I(al)}$`, `$${I(this._r(L * L / 4))}$`, `$${I(this._r(be * 2))}$`, `$${I(this._r(al * al))}$`],
+        `${pose} On admet que l'aire de l'enclos est $A(x) = ${expr}$, pour $0 \\leqslant x \\leqslant ${r2}$. ${cas[0]}`,
+        `$${I(cas[1])}$`,
+        faux.map((v) => `$${I(v)}$`),
         'Écris $A(x)$ sous la forme $a(x - x_1)(x - x_2)$ : le maximum est atteint au milieu des deux racines.',
         `$A(x) = ${fact}$ : les racines sont $0$ et $${r2}$.`,
-        `$A(x) = ${expr} = ${fact}$, qui s'annule en $0$ et en $${r2}$. Comme le coefficient $${wall ? -2 : -1}$ est négatif, $A$ admet un maximum en $\\alpha = \\frac{0 + ${r2}}{2} = ${D(al)}$. Puis $A(${D(al)}) = ${D(al)} \\times ${wall ? `(${L} - ${2 * al})` : `(${L / 2} - ${D(al)})`} = ${I(be)}$. L'aire maximale est $${I(be)}$ m², obtenue pour $x = ${D(al)}$ m.`
+        `$A(x) = ${expr} = ${fact}$, qui s'annule en $0$ et en $${r2}$. Comme le coefficient $-${k}$ est négatif, $A$ admet un maximum en $\\alpha = \\frac{0 + ${r2}}{2} = ${D(al)}$. Puis $A(${D(al)}) = ${D(al)} \\times (${M} - ${D(k * al)}) = ${I(be)}$. ${cas[3]}`
       );
     }
     if (fam === 2) {
@@ -1642,7 +1745,7 @@ window.MathsPremiereVoiesGenerators = {
   /** contextes d'évolution à taux constant (t en %, signe donné par s) */
   _1TC6_CTX: [
     { s: 1, txt: (t) => `Le nombre d'abonnés d'une médiathèque augmente de $${t}\\,\\%$ par an.`, g: 'le nombre d\'abonnés', per: 'an' },
-    { s: 1, txt: (t) => `Le loyer d'un local commercial augmente de $${t}\\,\\%$ chaque année.`, g: 'le loyer', per: 'an' },
+    { s: 1, txt: (t) => `Le nombre de téléchargements d'une application augmente de $${t}\\,\\%$ chaque année.`, g: 'le nombre de téléchargements', per: 'an' },
     { s: -1, txt: (t) => `La consommation d'eau d'une commune diminue de $${t}\\,\\%$ par an.`, g: 'la consommation d\'eau', per: 'an' },
     { s: -1, txt: (t) => `La valeur d'une voiture diminue de $${t}\\,\\%$ chaque année.`, g: 'la valeur de la voiture', per: 'an' },
     { s: 1, txt: (t) => `Le nombre de visiteurs d'un site internet augmente de $${t}\\,\\%$ chaque mois.`, g: 'le nombre de visiteurs', per: 'mois' }
@@ -1669,7 +1772,7 @@ window.MathsPremiereVoiesGenerators = {
           'Associer une évolution à taux constant à une suite géométrique',
           `${c.txt(D(t))} On modélise ${c.g} par une suite géométrique $u$. Quelle est sa raison $q$ ?`,
           `$${D(q)}$`,
-          [`$${D(this._r(1 - c.s * t / 100))}$`, `$${D(this._r(t / 100))}$`, `$${D(this._r(1 + c.s * t))}$`],
+          [`$${D(this._r(1 - c.s * t / 100))}$`, `$${D(this._r(t / 100))}$`, `$${D(this._r(c.s > 0 ? 1 + t : t / 10))}$`],
           'Évoluer de $t\\,\\%$ revient à multiplier par $1 + \\frac{t}{100}$ (hausse) ou par $1 - \\frac{t}{100}$ (baisse).',
           `Il s'agit d'une ${c.s > 0 ? 'hausse' : 'baisse'} de $${D(t)}\\,\\%$ : calcule $1 ${c.s > 0 ? '+' : '-'} ${D(t)} \\div 100$.`,
           `Une ${c.s > 0 ? 'hausse' : 'baisse'} de $${D(t)}\\,\\%$ correspond au coefficient multiplicateur $1 ${c.s > 0 ? '+' : '-'} ${D(t)} \\div 100 = 1 ${c.s > 0 ? '+' : '-'} ${D(this._r(t / 100))} = ${D(q)}$. Chaque ${c.per === 'an' ? 'année' : 'mois'}, ${c.g} est multiplié${/^la /.test(c.g) ? 'e' : ''} par $${D(q)}$ : la suite est géométrique de raison $q = ${D(q)}$.`
@@ -1732,7 +1835,7 @@ window.MathsPremiereVoiesGenerators = {
         const q = this._r(1 + t / 100);
         const P0 = this.randChoice([1000, 2000, 2500, 4000, 5000, 8000, 12000, 20000]);
         const ans = this._r(P0 * q ** n);
-        const c = this.randChoice(['Un capital', 'Une population d\'insectes', 'Le prix d\'un terrain']);
+        const c = this.randChoice(['Un portefeuille d\'actions', Number.isInteger(ans) ? 'Une population d\'insectes' : 'Un placement à risque', 'Un placement à risque']);
         const fem = /^Une /.test(c);
         return this._xa([this.decText(ans, 6), this._VAL], T, 2, 'Valeur après plusieurs évolutions',
           'Calculer une valeur à l\'aide d\'une suite géométrique',
@@ -1793,6 +1896,7 @@ window.MathsPremiereVoiesGenerators = {
         tex = `\\left(${a}^{${D(x)}}\\right)^{${y}}`;
         calc = `${a}^{${D(x)} \\times ${y}} = ${a}^{${res}}`;
       }
+      if (a ** res === a * res) return this.gen_1TC6(2);
       const ans = a ** res;
       const rule = op === 0 ? 'on additionne les exposants' : op === 1 ? 'on soustrait les exposants' : 'on multiplie les exposants';
       return this._xa([String(ans), this._VAL], T, 2, 'Propriétés des puissances',
@@ -1814,7 +1918,7 @@ window.MathsPremiereVoiesGenerators = {
         const G = this._r(m ** n);
         const tg = this._r((G - 1) * 100);
         const tm = this._r((m - 1) * 100);
-        const what = this.randChoice(['la fréquentation d\'un musée', 'le chiffre d\'affaires d\'une entreprise', 'le nombre d\'adhérents d\'un club', 'la population d\'une ville']);
+        const what = this.randChoice(['la fréquentation d\'un musée', 'le chiffre d\'affaires d\'une entreprise', 'le nombre d\'adhérents d\'un club', 'le nombre de visiteurs d\'un site internet']);
         return this._xa([String(tm), this._TX], T, 3, 'Taux d\'évolution moyen',
           'Calculer un taux d\'évolution moyen',
           `En $${n}$ ans, ${what} a ${tg > 0 ? 'augmenté' : 'diminué'} de $${this._pct(Math.abs(tg), 4)}$. Quel est le taux d'évolution annuel moyen sur cette période ?`,
@@ -1901,7 +2005,7 @@ window.MathsPremiereVoiesGenerators = {
       const lin = this._r(P0 + n * P0 * t / 100);
       const ex = this._r(P0 * q ** n);
       const ans = this._r(ex - lin);
-      const what = this.randChoice([['une population', 'individus'], ['le nombre d\'abonnés d\'une plateforme', 'abonnés'], ['la production d\'une usine', 'pièces']]);
+      const what = this.randChoice([['une population', 'individus'], ['l\'audience d\'une chaîne de vidéos', 'abonnés'], ['la production d\'une usine', 'pièces']]);
       return this._xa([this.decText(ans, 6), this._VAL], T, 4, 'Linéaire ou exponentiel',
         'Comparer une croissance linéaire et une croissance exponentielle',
         `Au départ, ${what[0]} vaut $${I(P0)}$ ${what[1]}. Modèle A : elle augmente de $${I(this._r(P0 * t / 100))}$ ${what[1]} chaque année. Modèle B : elle augmente de $${t}\\,\\%$ chaque année. Au bout de $${n}$ ans, de combien la valeur donnée par le modèle B dépasse-t-elle celle du modèle A ?`,
@@ -2011,6 +2115,31 @@ window.MathsPremiereVoiesGenerators = {
     ['le réel $x$ vérifie $2x + 1 = 7$', 'le réel $x$ est égal à $3$', 'le réel $x$ vérifie $2x + 1 \\neq 7$', 'le réel $x$ est différent de $3$', 'eq', '$2x + 1 = 7$ équivaut à $2x = 6$, c\'est-à-dire à $x = 3$'],
     ['l\'entier $n$ est multiple de $2$ et de $5$', 'l\'entier $n$ est multiple de $10$', 'l\'entier $n$ n\'est pas multiple à la fois de $2$ et de $5$', 'l\'entier $n$ n\'est pas multiple de $10$', 'eq', 'être multiple de $2$ et de $5$ revient à être multiple de $2 \\times 5 = 10$'],
     ['le réel $x$ vérifie $x - 4 > 0$', 'le réel $x$ est strictement supérieur à $4$', 'le réel $x$ vérifie $x - 4 \\leqslant 0$', 'le réel $x$ est inférieur ou égal à $4$', 'eq', '$x - 4 > 0$ équivaut à $x > 4$ (on ajoute $4$ aux deux membres)'],
+    ['l\'entier $n$ est multiple de $9$', 'l\'entier $n$ est multiple de $3$', 'l\'entier $n$ n\'est pas multiple de $9$', 'l\'entier $n$ n\'est pas multiple de $3$', 'imp', '$n = 6$ est multiple de $3$ sans être multiple de $9$'],
+    ['l\'entier $n$ se termine par $5$', 'l\'entier $n$ est multiple de $5$', 'l\'entier $n$ ne se termine pas par $5$', 'l\'entier $n$ n\'est pas multiple de $5$', 'imp', '$n = 20$ est multiple de $5$ mais ne se termine pas par $5$'],
+    ['l\'entier $n$ est supérieur ou égal à $10$', 'l\'entier $n$ est strictement supérieur à $7$', 'l\'entier $n$ est strictement inférieur à $10$', 'l\'entier $n$ est inférieur ou égal à $7$', 'imp', '$n = 8$ est strictement supérieur à $7$ sans être supérieur ou égal à $10$'],
+    ['le réel $x$ est strictement inférieur à $-2$', 'le réel $x$ est strictement négatif', 'le réel $x$ est supérieur ou égal à $-2$', 'le réel $x$ est positif ou nul', 'imp', '$x = -1$ est strictement négatif sans être strictement inférieur à $-2$'],
+    ['le réel $x$ est strictement supérieur à $3$', 'le réel $x$ vérifie $x^2 > 9$', 'le réel $x$ est inférieur ou égal à $3$', 'le réel $x$ vérifie $x^2 \\leqslant 9$', 'imp', '$x = -4$ vérifie $x^2 > 9$ mais n\'est pas strictement supérieur à $3$'],
+    ['le réel $x$ est strictement positif', 'le réel $x$ est différent de $0$', 'le réel $x$ est négatif ou nul', 'le réel $x$ est égal à $0$', 'imp', '$x = -1$ est différent de $0$ sans être strictement positif'],
+    ['le réel $x$ est égal à $0$', 'le réel $x$ vérifie $x(x - 4) = 0$', 'le réel $x$ est différent de $0$', 'le réel $x$ vérifie $x(x - 4) \\neq 0$', 'imp', '$x = 4$ vérifie $x(x - 4) = 0$ mais n\'est pas égal à $0$'],
+    ['le réel $x$ appartient à $[2 ; 5]$', 'le réel $x$ appartient à $[0 ; 8]$', 'le réel $x$ n\'appartient pas à $[2 ; 5]$', 'le réel $x$ n\'appartient pas à $[0 ; 8]$', 'imp', '$x = 7$ appartient à $[0 ; 8]$ mais pas à $[2 ; 5]$'],
+    ['le quadrilatère $ABCD$ est un losange', 'le quadrilatère $ABCD$ est un parallélogramme', 'le quadrilatère $ABCD$ n\'est pas un losange', 'le quadrilatère $ABCD$ n\'est pas un parallélogramme', 'imp', 'un parallélogramme de côtés $3$ et $5$ n\'est pas un losange'],
+    ['le quadrilatère $ABCD$ est un rectangle', 'les diagonales de $ABCD$ ont la même longueur', 'le quadrilatère $ABCD$ n\'est pas un rectangle', 'les diagonales de $ABCD$ n\'ont pas la même longueur', 'imp', 'certains trapèzes ont deux diagonales de même longueur sans être des rectangles'],
+    ['la carte tirée est un roi', 'la carte tirée est une figure', 'la carte tirée n\'est pas un roi', 'la carte tirée n\'est pas une figure', 'imp', 'une dame est une figure sans être un roi'],
+    ['l\'animal est un dauphin', 'l\'animal est un mammifère', 'l\'animal n\'est pas un dauphin', 'l\'animal n\'est pas un mammifère', 'imp', 'un chat est un mammifère sans être un dauphin'],
+    ['la personne habite à Lyon', 'la personne habite en France', 'la personne n\'habite pas à Lyon', 'la personne n\'habite pas en France', 'imp', 'une personne qui habite à Lille habite en France mais pas à Lyon'],
+    ['le véhicule est une moto', 'le véhicule a un moteur', 'le véhicule n\'est pas une moto', 'le véhicule n\'a pas de moteur', 'imp', 'une voiture a un moteur sans être une moto'],
+    ['le mois en cours est février', 'le mois en cours a moins de $31$ jours', 'le mois en cours n\'est pas février', 'le mois en cours a $31$ jours', 'imp', 'avril a moins de $31$ jours, et ce n\'est pas février'],
+    ['l\'élève a eu $16$ à ce contrôle', 'l\'élève a eu plus de $10$ à ce contrôle', 'l\'élève n\'a pas eu $16$ à ce contrôle', 'l\'élève a eu $10$ ou moins à ce contrôle', 'imp', 'un élève qui a eu $12$ a eu plus de $10$ sans avoir eu $16$'],
+    ['l\'entier $p$ est un nombre premier strictement supérieur à $2$', 'l\'entier $p$ est impair', 'l\'entier $p$ n\'est pas un nombre premier strictement supérieur à $2$', 'l\'entier $p$ est pair', 'imp', '$p = 9$ est impair sans être premier'],
+    ['le réel $x$ est égal à $-5$', 'le réel $x$ vérifie $x^2 = 25$', 'le réel $x$ est différent de $-5$', 'le réel $x$ vérifie $x^2 \\neq 25$', 'imp', '$x = 5$ vérifie $x^2 = 25$ mais n\'est pas égal à $-5$'],
+    ['l\'entier $n$ est multiple de $2$ et de $3$', 'l\'entier $n$ est multiple de $6$', 'l\'entier $n$ n\'est pas multiple à la fois de $2$ et de $3$', 'l\'entier $n$ n\'est pas multiple de $6$', 'eq', 'être multiple de $2$ et de $3$ revient à être multiple de $2 \\times 3 = 6$'],
+    ['le triangle $ABC$ est rectangle en $A$', 'le triangle $ABC$ vérifie $BC^2 = AB^2 + AC^2$', 'le triangle $ABC$ n\'est pas rectangle en $A$', 'le triangle $ABC$ vérifie $BC^2 \\neq AB^2 + AC^2$', 'eq', 'c\'est le théorème de Pythagore et sa réciproque'],
+    ['le réel $x$ vérifie $5 - x < 0$', 'le réel $x$ est strictement supérieur à $5$', 'le réel $x$ vérifie $5 - x \\geqslant 0$', 'le réel $x$ est inférieur ou égal à $5$', 'eq', '$5 - x < 0$ équivaut à $5 < x$ (on ajoute $x$ aux deux membres)'],
+    ['l\'entier $n$ est multiple de $4$', 'l\'entier $n$ est multiple de $6$', 'l\'entier $n$ n\'est pas multiple de $4$', 'l\'entier $n$ n\'est pas multiple de $6$', 'ni', '$n = 8$ est multiple de $4$ sans être multiple de $6$, et $n = 6$ est multiple de $6$ sans être multiple de $4$'],
+    ['le réel $x$ est strictement supérieur à $2$', 'le réel $x$ est strictement inférieur à $6$', 'le réel $x$ est inférieur ou égal à $2$', 'le réel $x$ est supérieur ou égal à $6$', 'ni', '$x = 7$ est strictement supérieur à $2$ sans être strictement inférieur à $6$, et $x = 0$ est strictement inférieur à $6$ sans être strictement supérieur à $2$'],
+    ['le triangle $ABC$ est isocèle', 'le triangle $ABC$ est rectangle', 'le triangle $ABC$ n\'est pas isocèle', 'le triangle $ABC$ n\'est pas rectangle', 'ni', 'un triangle de côtés $5$, $5$ et $3$ est isocèle sans être rectangle, et un triangle de côtés $3$, $4$ et $5$ est rectangle sans être isocèle'],
+    ['la carte tirée est rouge', 'la carte tirée est un as', 'la carte tirée est noire', 'la carte tirée n\'est pas un as', 'ni', 'le roi de cœur est rouge sans être un as, et l\'as de pique est un as sans être rouge'],
     ['l\'entier $n$ est pair', 'l\'entier $n$ est multiple de $3$', 'l\'entier $n$ est impair', 'l\'entier $n$ n\'est pas multiple de $3$', 'ni', '$n = 4$ est pair sans être multiple de $3$, et $n = 9$ est multiple de $3$ sans être pair'],
     ['le quadrilatère $ABCD$ est un rectangle', 'le quadrilatère $ABCD$ est un losange', 'le quadrilatère $ABCD$ n\'est pas un rectangle', 'le quadrilatère $ABCD$ n\'est pas un losange', 'ni', 'un rectangle de côtés $2$ et $5$ n\'est pas un losange, et un losange non carré n\'est pas un rectangle']
   ],
@@ -2021,6 +2150,16 @@ window.MathsPremiereVoiesGenerators = {
     ['Si un réel est strictement supérieur à $4$, alors son carré est strictement supérieur à $16$.', 'le réel $a$', '$a$ est strictement supérieur à $4$', '$a^2$ est strictement supérieur à $16$', '$a$ est inférieur ou égal à $4$', '$a^2$ est inférieur ou égal à $16$'],
     ['Si une pièce est conforme, alors sa masse est comprise entre $48$ g et $52$ g.', 'une pièce tirée de la production', 'la pièce est conforme', 'sa masse est comprise entre $48$ g et $52$ g', 'la pièce n\'est pas conforme', 'sa masse n\'est pas comprise entre $48$ g et $52$ g'],
     ['S\'il pleut, alors le terrain de football est mouillé.', 'ce matin', 'il pleut', 'le terrain est mouillé', 'il ne pleut pas', 'le terrain n\'est pas mouillé'],
+    ['Si une commande dépasse $50$ €, alors la livraison est gratuite.', 'la commande de Nadia', 'la commande dépasse $50$ €', 'la livraison est gratuite', 'la commande ne dépasse pas $50$ €', 'la livraison est payante'],
+    ['Si un badge est périmé, alors la porte reste fermée.', 'le badge de Karim', 'le badge est périmé', 'la porte reste fermée', 'le badge n\'est pas périmé', 'la porte s\'ouvre'],
+    ['Si la température du congélateur dépasse $-15$ °C, alors l\'alarme sonne.', 'le congélateur d\'un restaurant', 'la température dépasse $-15$ °C', 'l\'alarme sonne', 'la température ne dépasse pas $-15$ °C', 'l\'alarme ne sonne pas'],
+    ['Si un salarié travaille le dimanche, alors il touche une prime.', 'un salarié de l\'entreprise', 'ce salarié travaille le dimanche', 'ce salarié touche une prime', 'ce salarié ne travaille pas le dimanche', 'ce salarié ne touche pas de prime'],
+    ['Si un fichier pèse plus de $20$ Mo, alors la messagerie refuse de l\'envoyer.', 'le fichier de Lucas', 'le fichier pèse plus de $20$ Mo', 'la messagerie refuse de l\'envoyer', 'le fichier ne pèse pas plus de $20$ Mo', 'la messagerie accepte de l\'envoyer'],
+    ['Si la batterie est vide, alors le téléphone est éteint.', 'le téléphone de Sofia', 'la batterie est vide', 'le téléphone est éteint', 'la batterie n\'est pas vide', 'le téléphone est allumé'],
+    ['Si un quadrilatère est un losange, alors ses diagonales sont perpendiculaires.', 'le quadrilatère $EFGH$', '$EFGH$ est un losange', 'les diagonales de $EFGH$ sont perpendiculaires', '$EFGH$ n\'est pas un losange', 'les diagonales de $EFGH$ ne sont pas perpendiculaires'],
+    ['Si un triangle est équilatéral, alors il est isocèle.', 'le triangle $RST$', '$RST$ est équilatéral', '$RST$ est isocèle', '$RST$ n\'est pas équilatéral', '$RST$ n\'est pas isocèle'],
+    ['Si un réel est strictement inférieur à $-1$, alors son carré est strictement supérieur à $1$.', 'le réel $b$', '$b$ est strictement inférieur à $-1$', '$b^2$ est strictement supérieur à $1$', '$b$ est supérieur ou égal à $-1$', '$b^2$ est inférieur ou égal à $1$'],
+    ['Si un entier est multiple de $10$, alors il est pair.', 'l\'entier $k$', '$k$ est multiple de $10$', '$k$ est pair', '$k$ n\'est pas multiple de $10$', '$k$ est impair'],
     ['Si un entier se termine par $5$, alors il est multiple de $5$.', 'l\'entier $m$', '$m$ se termine par $5$', '$m$ est multiple de $5$', '$m$ ne se termine pas par $5$', '$m$ n\'est pas multiple de $5$']
   ],
 
@@ -2263,7 +2402,7 @@ window.MathsPremiereVoiesGenerators = {
             `$CM = ${D(1 + t1 / 100)} \\times ${D(1 + t2 / 100)} = ${D(1 + g / 100)}$, donc le taux global est $${D(1 + g / 100)} - 1 = ${D(g / 100)}$, soit $${S(g)}$. Les taux ne s'additionnent pas : $${S(t1 + t2)}$ serait faux.`
           );
         }
-        const [t, r] = this.randChoice([[25, -20], [100, -50], [150, -60], [300, -75], [400, -80], [60, -37.5], [-20, 25], [-50, 100], [-60, 150], [-75, 300], [-80, 400], [-37.5, 60], [-90, 900], [-10, 11.1111]]).filter(() => true);
+        const [t, r] = this.randChoice([[25, -20], [100, -50], [60, -37.5], [56.25, -36], [-20, 25], [-50, 100], [-37.5, 60], [-36, 56.25]]).filter(() => true);
         if (Math.abs(r - 11.1111) < 1e-3) return this.gen_1T1(3);
         return this._xa([this.decText(r), this._TX], T, 3, 'Évolution réciproque',
           'Calculer un taux réciproque',
@@ -2289,8 +2428,8 @@ window.MathsPremiereVoiesGenerators = {
             : kind === 'ni'
               ? `Aucune des deux implications n'est vraie : ${why}. La condition $P$ n'est donc ni nécessaire ni suffisante pour $Q$.`
               : swap
-                ? `L'implication « $Q \\Rightarrow P$ » est vraie : dès que ${p}, on a ${q}. Donc $P$ est nécessaire pour $Q$. En revanche « $P \\Rightarrow Q$ » est fausse : ${why}. Donc $P$ n'est pas suffisante.`
-                : `L'implication « $P \\Rightarrow Q$ » est vraie : dès que ${p}, on a ${q}. Donc $P$ est suffisante pour $Q$. La réciproque est fausse : ${why}. Donc $P$ n'est pas nécessaire.`;
+                ? `L'implication « $Q \\Rightarrow P$ » est vraie : dès que ${p}, ${q}. Donc $P$ est nécessaire pour $Q$. En revanche « $P \\Rightarrow Q$ » est fausse : ${why}. Donc $P$ n'est pas suffisante.`
+                : `L'implication « $P \\Rightarrow Q$ » est vraie : dès que ${p}, ${q}. Donc $P$ est suffisante pour $Q$. La réciproque est fausse : ${why}. Donc $P$ n'est pas nécessaire.`;
           return this._xa('keep', T, 3, 'Condition nécessaire, condition suffisante',
             'Distinguer condition nécessaire et condition suffisante',
             `On considère les propositions $P$ : « ${X} » et $Q$ : « ${Y} ». Pour que $Q$ soit vraie, la condition $P$ est :`,
@@ -2321,31 +2460,85 @@ window.MathsPremiereVoiesGenerators = {
       }
       // contre-exemple (saisie d'un entier, toutes les bonnes réponses acceptées)
       if (Math.random() < 0.5) {
-        const [a, b] = this.randChoice([[6, 4], [4, 8], [9, 6], [10, 4], [15, 10], [6, 9], [8, 12], [12, 8], [10, 15], [14, 4]]);
+        const paires = [];
+        for (let x = 4; x <= 15; x++) for (let y = 4; y <= 15; y++) if (x % y && this.gcd(x, y) > 1) paires.push([x, y]);
+        const forme = this.randInt(0, 5);
+        if (forme < 3) {
+          // Affirmations fausses que l'on croit volontiers : le plus petit contre-exemple
+          let dit; let n; let pourquoi; let faux;
+          if (forme === 0) {
+            const [x, y] = this.randChoice(paires.filter(([u, v]) => u < v && v % u)), m = x * y / this.gcd(x, y);
+            dit = `tout entier multiple de $${x}$ et de $${y}$ est multiple de $${x * y}$`; n = m; faux = [x * y, x + y, y];
+            pourquoi = `Les multiples communs à $${x}$ et à $${y}$ sont $${m}$, $${2 * m}$, $${3 * m}$, etc. Le plus petit, $${m} = ${m / x} \\times ${x} = ${m / y} \\times ${y}$, n'est pas multiple de $${x * y}$.`;
+          } else if (forme === 1) {
+            const c = this.randChoice([3, 4, 6, 7, 8, 9]);
+            dit = `tout entier dont le chiffre des unités est $${c}$ est multiple de $${c}$`; n = 10 + c; faux = [c, 2 * c, 20 + c];
+            pourquoi = `Les entiers dont le chiffre des unités est $${c}$ sont $${c}$, $${10 + c}$, $${20 + c}$, etc. $${c}$ est multiple de $${c}$, mais $${10 + c}$ ne l'est pas.`;
+          } else {
+            const k = this.randInt(2, 40), compose = (x) => { for (let d = 2; d * d <= x; d++) if (x % d === 0) return d; return 0; };
+            n = k + 1; while (n % 2 === 0 || !compose(n)) n++;
+            const d = compose(n), avant = []; for (let x = k + 1; x < n; x++) if (x % 2) avant.push(x);
+            dit = `tout entier impair strictement supérieur à $${k}$ est un nombre premier`; const suivant = (f) => { let x = n + 2; while (!f(x)) x += 2; return x; };
+            faux = [suivant(compose), ...[n - 2, n - 1, n + 1, suivant((x) => !compose(x))].sort(() => Math.random() - 0.5).slice(0, 2)];
+            pourquoi = `${avant.length ? `On essaie les entiers impairs dans l'ordre. ${avant.map((x) => `$${x}$`).join(', ')} : ${avant.length > 1 ? 'ces nombres sont premiers' : 'ce nombre est premier'}. ` : ''}$${n} = ${d} \\times ${n / d}$ n'est pas premier.`;
+          }
+          return this._xa([String(n), 'Saisir un entier.'], T, 3, 'Trouver un contre-exemple',
+            'Réfuter une affirmation par un contre-exemple',
+            `On considère l'affirmation : « ${dit} ». Quel est le plus petit entier strictement positif qui est un contre-exemple à cette affirmation ?`,
+            `$${n}$`,
+            faux.map((x) => `$${x}$`),
+            'Un contre-exemple remplit la condition de départ, mais pas la conclusion annoncée.',
+            'Écris, dans l\'ordre, les premiers entiers qui remplissent la condition de départ. Teste la conclusion sur chacun d\'eux.',
+            `${pourquoi}\n\nLe plus petit contre-exemple est $${n}$ : l'affirmation est fausse.`
+          );
+        }
+        const [a, b] = this.randChoice(paires);
         const M = 60;
         const ok = (n) => n % a === 0 && n % b !== 0;
         const all = Array.from({ length: M }, (_, i) => i + 1).filter(ok);
-        const wr = [b, a * b / this.gcd(a, b), a + 1, 2 * b].filter((x) => x <= M && !ok(x));
-        return this._xa([String(a), 'Saisir un entier.', all.slice(1).map(String)], T, 3, 'Trouver un contre-exemple',
+        const wr = [...new Set([a * b / this.gcd(a, b), 2 * a * b / this.gcd(a, b), 2 * b, a + b, a + 1, a + 2])].filter((x) => x > a && x <= M && !ok(x)).slice(0, 3), r = all[1];
+        return this._xa([String(r), 'Saisir un entier.', all.slice(2).map(String)], T, 3, 'Trouver un contre-exemple',
           'Réfuter une affirmation par un contre-exemple',
-          `On considère l'affirmation : « tout entier multiple de $${a}$ est multiple de $${b}$ ». Quel entier compris entre $1$ et $${M}$ est un contre-exemple à cette affirmation ?`,
-          `$${a}$`,
+          `On considère l'affirmation : « tout entier multiple de $${a}$ est multiple de $${b}$ ». Quel entier strictement supérieur à $${a}$, et inférieur ou égal à $${M}$, est un contre-exemple à cette affirmation ?`,
+          `$${r}$`,
           wr.map((x) => `$${x}$`),
           'Un contre-exemple à « tout objet qui vérifie $P$ vérifie $Q$ » est un objet qui vérifie $P$ mais pas $Q$.',
-          `Cherche un multiple de $${a}$ qui n'est pas multiple de $${b}$ : essaie les premiers multiples de $${a}$.`,
-          `$${a}$ est multiple de $${a}$ mais n'est pas multiple de $${b}$ : c'est un contre-exemple, et l'affirmation est fausse. (Tout multiple de $${a}$ non multiple de $${b}$ convient, par exemple ${all.slice(1, 3).map((x) => `$${x}$`).join(' ou ')}.)`
+          `Cherche un multiple de $${a}$ qui n'est pas multiple de $${b}$ : essaie les multiples de $${a}$, l'un après l'autre.`,
+          `$${r} = ${r / a} \\times ${a}$ est multiple de $${a}$ mais n'est pas multiple de $${b}$ : c'est un contre-exemple, et l'affirmation est fausse. ${all.length > 2 ? `Autres réponses possibles : ${all.slice(2).map((x) => `$${x}$`).join(', ')}.` : ''}`
+        );
+      }
+      if (Math.random() < 0.85) {
+        // Le plus petit contre-exemple, cherché de proche en proche
+        let g; let d; let f; let h; let strict; let r;
+        do {
+          strict = Math.random() < 0.5;
+          const forme = this.randInt(0, 2);
+          if (forme === 0) { const a = this.randInt(1, 7), b = a + this.randInt(2, 4); g = `n^2 + ${a * b}`; d = `${a + b}n`; f = (n) => n * n + a * b; h = (n) => (a + b) * n; }
+          else { const m = this.randInt(2, 6), c = this.randInt(1, 20); g = `${m}n + ${c}`; f = (n) => m * n + c; d = forme === 1 ? 'n^2' : '2^n'; h = (n) => (forme === 1 ? n * n : 2 ** n); }
+          r = 0; while (r < 12 && (strict ? f(r) > h(r) : f(r) >= h(r))) r++;
+        } while (r < 2 || r > 9);
+        const rel = strict ? '>' : '\\geqslant', debut = Math.max(0, r - 3), rangs = Array.from({ length: r - debut + 1 }, (_, i) => debut + i);
+        const ligne = (nom, val) => `| ${nom} | ${rangs.map(val).join(' | ')} |`;
+        return this._xa([String(r), 'Saisir un entier naturel.'], T, 3, 'Contre-exemple et inégalité',
+          'Réfuter une affirmation par un contre-exemple',
+          `On considère l'affirmation : « pour tout entier naturel $n$, $${g} ${rel} ${d}$ ». Quel est le plus petit entier naturel qui est un contre-exemple à cette affirmation ?`,
+          `$${r}$`,
+          ['$0$', `$${r - 1}$`, `$${r + 1}$`],
+          'Un contre-exemple est une valeur de $n$ pour laquelle l\'inégalité annoncée est fausse.',
+          'Calcule les deux membres pour $n = 0$, puis $n = 1$, puis $n = 2$, et ainsi de suite. Arrête-toi dès que l\'inégalité est fausse.',
+          `On calcule les deux membres pour des entiers de plus en plus grands.\n\n${ligne('$n$', (n) => `$${n}$`)}\n|${'---|'.repeat(rangs.length + 1)}\n${ligne(`$${g}$`, (n) => `$${f(n)}$`)}\n${ligne(`$${d}$`, (n) => `$${h(n)}$`)}\n\n${debut ? 'L\'inégalité est vraie aussi pour les entiers plus petits. ' : ''}Pour $n = ${r}$, l'inégalité est fausse : $${f(r)}$ n'est pas ${strict ? 'strictement supérieur' : 'supérieur ou égal'} à $${h(r)}$.\n\nLe plus petit contre-exemple est donc $${r}$. Un seul contre-exemple suffit pour dire que l'affirmation est fausse.`
         );
       }
       const k = this.randInt(3, 9);
       const all = Array.from({ length: k + 1 }, (_, i) => i);
-      return this._xa([String(k), 'Saisir un entier naturel.', all.slice(0, -1).map(String)], T, 3, 'Contre-exemple et inégalité',
+      return this._xa([String(k - 1), 'Saisir un entier naturel.', all.slice(1, -2).map(String)], T, 3, 'Contre-exemple et inégalité',
         'Réfuter une affirmation par un contre-exemple',
-        `On considère l'affirmation : « pour tout entier naturel $n$, $n^2 > ${k}n$ ». Quel entier naturel est un contre-exemple à cette affirmation ?`,
-        `$${k}$`,
+        `On considère l'affirmation : « pour tout entier naturel $n$, $n^2 \\geqslant ${k}n$ ». Quel entier naturel est un contre-exemple à cette affirmation ?`,
+        `$${k - 1}$`,
         [`$${k + 1}$`, `$${k + 2}$`, `$${2 * k}$`],
         'Un contre-exemple est une valeur de $n$ pour laquelle l\'inégalité annoncée est fausse.',
-        `Compare $n^2$ et $${k}n$ pour quelques entiers, par exemple $n = 1$, puis $n = ${k + 1}$.`,
-        `Pour $n = ${k}$ : $n^2 = ${k * k}$ et $${k}n = ${k * k}$, donc $n^2 > ${k}n$ est fausse. L'affirmation est fausse. (Les entiers de $0$ à $${k}$ sont tous des contre-exemples : pour $n \\geqslant 1$, $n^2 > ${k}n$ équivaut à $n > ${k}$.)`
+        `Compare $n^2$ et $${k}n$ pour quelques entiers, par exemple $n = 0$, puis $n = ${k + 1}$. Essaie ensuite entre les deux.`,
+        `Pour $n = ${k - 1}$ : $n^2 = ${(k - 1) ** 2}$ et $${k}n = ${k * (k - 1)}$, donc $n^2 \\geqslant ${k}n$ est fausse. L'affirmation est fausse. (Les entiers de $1$ à $${k - 1}$ sont tous des contre-exemples : pour $n \\geqslant 1$, $n^2 \\geqslant ${k}n$ équivaut à $n \\geqslant ${k}$.)`
       );
     }
 
@@ -2386,7 +2579,7 @@ window.MathsPremiereVoiesGenerators = {
     }
     // déduction à partir d'une implication vraie
     const [imp, obj, p, q, np, nq] = this.randChoice(this._1T1_DED);
-    const kase = this.randChoice(['P', 'nQ', 'Q', 'nP']);
+    const kase = this.randChoice(['P', 'P', 'nQ', 'nQ', 'Q', 'nP']);
     const fact = { P: p, nQ: nq, Q: q, nP: np }[kase];
     const rien = 'On ne peut rien en déduire.';
     const ccl = (s) => `On peut en déduire ${this._1T1_que(s)}.`;
@@ -2398,14 +2591,14 @@ window.MathsPremiereVoiesGenerators = {
       : kase === 'nQ'
         ? `On utilise la contraposée, qui est vraie elle aussi : « si ${nq}, alors ${np} ». Comme ${nq}, on en déduit ${this._1T1_que(np)}.`
         : kase === 'Q'
-          ? `Savoir que ${q} ne permet pas de conclure : ce serait utiliser la réciproque, qui n'est pas forcément vraie. On ne peut rien en déduire sur la proposition « ${p} ».`
-          : `Savoir que ${np} ne permet pas de conclure : une implication ne dit rien lorsque son hypothèse est fausse. On ne peut rien en déduire sur la proposition « ${q} ».`;
+          ? `Savoir ${this._1T1_que(q)} ne permet pas de conclure : ce serait utiliser la réciproque, qui n'est pas forcément vraie. On ne peut rien en déduire sur la proposition « ${p} ».`
+          : `Savoir ${this._1T1_que(np)} ne permet pas de conclure : une implication ne dit rien lorsque son hypothèse est fausse. On ne peut rien en déduire sur la proposition « ${q} ».`;
     return this._xa('keep', T, 4, 'Raisonner avec une implication',
       'Utiliser une implication et sa contraposée',
       `On admet la proposition : « ${imp} » ${objTxt}, on sait ${this._1T1_que(fact)}. Que peut-on en déduire ?`,
       ans,
       pool,
-      'Une implication vraie « si $P$, alors $Q$ » permet de conclure $Q$ lorsque $P$ est vraie, et non $P$ lorsque $Q$ est fausse (contraposée) ; dans les autres cas, on ne peut rien conclure.',
+      'Une implication vraie « si $P$, alors $Q$ » permet de conclure que $Q$ est vraie lorsque $P$ est vraie, et que $P$ est fausse lorsque $Q$ est fausse (contraposée) ; dans les autres cas, on ne peut rien conclure.',
       `Repère si l'information « ${fact} » correspond à l'hypothèse, à la conclusion ou à la négation de l'une d'elles.`,
       expl
     );
@@ -2514,27 +2707,65 @@ window.MathsPremiereVoiesGenerators = {
         );
       }
       if (v === 1) {
-        const r = n * (n + 1) / 2;
-        return this._xa([String(r), VAL], T, 1, 'Somme des premiers entiers',
-          'Exécuter une boucle bornée avec un accumulateur',
-          `Quelle valeur affiche le programme Python suivant ?${py(['s = 0', `for i in range(1, ${n + 1}):`, '    s = s + i', 'print(s)'])}`,
-          `$${r}$`,
-          [`$${r - n}$`, `$${r + n + 1}$`, `$${n + 1}$`],
-          '`range(1, m)` fait prendre à `i` les valeurs entières de $1$ à $m - 1$ (la borne de droite est exclue).',
-          `\`i\` prend les valeurs $1$, $2$, …, $${n}$ : la variable \`s\` accumule ces valeurs.`,
-          `\`s\` reçoit successivement la somme $1 + 2 + \\dots + ${n} = ${r}$.`
-        );
+        // entiers à partir de 1 ou de 0, doubles des entiers, ou borne de range à retrouver
+        const forme = this.randChoice(['un', 'un', 'zero', 'double', 'borne', 'borne']);
+        const m = this.randInt(5, forme === 'double' ? 9 : 12), x = this.randChoice(['i', 'k']), c = forme === 'double' ? 2 : 1;
+        const S = (k) => c * k * (k + 1) / 2; // somme jusqu'à k compris
+        const r = S(m - 1), dernier = `\`range(${forme === 'zero' ? '' : '1, '}${m})\` s'arrête à $${m - 1}$ : la borne de droite est exclue.`;
+        const prog = (b) => py(['s = 0', `for ${x} in range(${forme === 'zero' ? '' : '1, '}${b}):`, `    s = s + ${c > 1 ? `2 * ${x}` : x}`, 'print(s)']);
+        const termes = Array.from({ length: m - 1 }, (_, i) => c * (i + 1)).join(' + ');
+        const q = forme === 'borne'
+          ? this._xa([String(m), VAL], T, 1, 'Somme des premiers entiers', 'Exécuter une boucle bornée avec un accumulateur',
+            `Par quel nombre remplacer \`___\` pour que ce programme Python affiche $${r}$ ?${prog('___')}`,
+            `$${m}$`, [`$${m - 1}$`, `$${m + 1}$`, `$${r}$`],
+            `Additionne $1$, puis $2$, puis $3$, et ainsi de suite, jusqu'à atteindre $${r}$.`,
+            '`range(1, m)` donne les entiers de $1$ à $m - 1$ : la borne de droite est exclue. Quel est le dernier nombre à ajouter ?',
+            `$${termes} = ${r}$ : le dernier entier ajouté est $${m - 1}$. La borne de droite de \`range\` est exclue : il faut écrire $${m}$.`)
+          : this._xa([String(r), VAL], T, 1, 'Somme des premiers entiers', 'Exécuter une boucle bornée avec un accumulateur',
+            `Quelle valeur affiche le programme Python suivant ?${prog(m)}`,
+            `$${r}$`, [`$${S(m - 2)}$`, `$${S(m)}$`, `$${m}$`],
+            `Écris les valeurs prises par \`${x}\`, sans dépasser la borne de droite de \`range\`, qui est exclue.`,
+            `Fais un tableau avec une ligne par tour : la valeur de \`${x}\`, puis celle de \`s\`.`,
+            `\`${x}\` prend les valeurs entières de $${forme === 'zero' ? 0 : 1}$ à $${m - 1}$. ${c > 1 ? `À chaque tour, on ajoute le double de \`${x}\` : ` : 'La variable `s` accumule ces valeurs : '}$${termes} = ${r}$.`);
+        q.fautes = (forme === 'borne' ? [
+          [m - 1, `Avec cette borne, quel est le dernier nombre ajouté par la boucle ? Calcule alors la somme, et compare avec $${r}$.`],
+          [r, 'C\'est la valeur affichée. On demande la borne écrite dans `range`.'], [m + 1, `Avec cette borne, quel est le dernier nombre ajouté par la boucle ? Calcule alors la somme, et compare avec $${r}$.`]
+        ] : [
+          [S(m), `Tu as ajouté un nombre de trop. ${dernier}`], [S(m - 2), `As-tu ajouté le dernier nombre ? ${dernier}`],
+          ...(c > 1 ? [[r / 2, `Tu as additionné les valeurs de \`${x}\`. À chaque tour, le programme ajoute leur double.`]] : []),
+          [m, 'C\'est la borne écrite dans `range`. On demande la valeur de `s`, qui contient une somme.'], [c * (m - 1), 'C\'est seulement le dernier nombre ajouté. `s` contient la somme de tous les nombres ajoutés.']
+        ]).filter(([a], i, l) => l.findIndex((f) => f[0] === a) === i).map(([a, dit]) => ({ a: String(a), m: dit }));
+        return q;
       }
-      const r = 2 ** n;
-      return this._xa([String(r), VAL], T, 1, 'Doublements successifs',
-        'Exécuter une boucle bornée avec un produit',
-        `Quelle valeur affiche le programme Python suivant ?${py(['p = 1', `for i in range(${n}):`, '    p = 2 * p', 'print(p)'])}`,
-        `$${r}$`,
-        [`$${2 * n}$`, `$${r / 2}$`, `$${2 * r}$`],
-        'La boucle multiplie la variable par le même nombre à chaque passage : on obtient une puissance.',
-        `La boucle est répétée $${n}$ fois : \`p\` vaut $1$, puis $2$, puis $4$, et ainsi de suite.`,
-        `\`p\` est multiplié $${n}$ fois par $2$ : $p = 2^{${n}} = ${r}$.`
-      );
+      // valeur de départ, écriture du doublement et nombre de tours changent ; ou nombre de tours à retrouver
+      const dep = this.randChoice([1, 1, 2, 3, 5, 6, 7, 10]), t0 = this.randInt(3, dep > 3 ? 6 : 8), un = Math.random() < 0.3;
+      const p = this.randChoice(['p', 'u', 'n']), ligne = this.randChoice([`${p} = 2 * ${p}`, `${p} = ${p} * 2`, `${p} = ${p} + ${p}`]);
+      const r = dep * 2 ** t0, inverse = Math.random() < 0.3;
+      const prog = (b) => py([`${p} = ${dep}`, `for i in range(${b}):`, `    ${ligne}`, `print(${p})`]);
+      const suite = Array.from({ length: t0 + 1 }, (_, i) => `$${dep * 2 ** i}$`).join(', ');
+      const tours = un ? `\`range(1, ${t0 + 1})\` donne les entiers de $1$ à $${t0}$` : `\`range(${t0})\` donne les entiers de $0$ à $${t0 - 1}$`;
+      const q = inverse
+        ? this._xa([String(t0), VAL], T, 1, 'Doublements successifs', 'Exécuter une boucle bornée avec un produit',
+          `Par quel nombre remplacer \`___\` pour que ce programme Python affiche $${r}$ ?${prog('___')}`,
+          `$${t0}$`, [`$${t0 - 1}$`, `$${t0 + 1}$`, `$${r}$`],
+          `Pars de $${dep}$ et double jusqu'à atteindre $${r}$. Combien de fois as-tu doublé ?`,
+          '`range(m)` fait répéter la boucle $m$ fois.',
+          `Les valeurs successives de \`${p}\` sont ${suite}. Il faut $${t0}$ doublements, donc $${t0}$ tours : on écrit \`range(${t0})\`.`)
+        : this._xa([String(r), VAL], T, 1, 'Doublements successifs', 'Exécuter une boucle bornée avec un produit',
+          `Quelle valeur affiche le programme Python suivant ?${prog(un ? `1, ${t0 + 1}` : t0)}`,
+          `$${r}$`, [`$${dep + 2 * t0}$`, `$${r / 2}$`, `$${2 * r}$`, `$${2 * dep * t0}$`],
+          'Combien de fois la boucle est-elle répétée ? Et que devient la variable à chaque tour ?',
+          `La boucle ${un ? 'commence à $1$ et' : 'commence à $0$ et'} s'arrête avant la borne de droite. Écris la valeur de \`${p}\` au départ, puis après chaque tour.`,
+          `${tours} : la boucle est répétée $${t0}$ fois. À chaque tour, \`${p}\` double : ${suite}. Le programme affiche $${r}$.`);
+      q.fautes = (inverse ? [
+        [r, 'C\'est la valeur affichée. On demande le nombre de tours de la boucle.'], [t0 + 1, `Compte les doublements, et non les valeurs : la valeur de départ $${dep}$ est là avant la boucle.`],
+        [t0 - 1, `Double $${dep}$ autant de fois que tu l'as écrit : arrives-tu à $${r}$ ?`], [r / dep, `C'est le nombre par lequel $${dep}$ a été multiplié en tout. Combien de doublements faut-il pour y arriver ?`], [r / 2, 'Tu as divisé par $2$. On cherche combien de fois il faut doubler.']
+      ] : [
+        [r / 2, `As-tu compté tous les tours ? ${tours}.`], [2 * r, `As-tu compté un tour de trop ? ${tours}.`],
+        [dep + 2 * t0, `Tu as ajouté $2$ à chaque tour. Ici, \`${p}\` double : on le multiplie par $2$.`], [2 * dep * t0, `Tu as fait un seul produit par le nombre de tours. Ici, \`${p}\` double à chaque tour : suis ses valeurs une à une.`],
+        ...(dep > 1 ? [[2 ** t0, `Regarde la première ligne : \`${p}\` ne vaut pas $1$ au départ.`]] : [])
+      ]).filter(([a], i, l) => a !== (inverse ? t0 : r) && l.findIndex((f) => f[0] === a) === i).map(([a, dit]) => ({ a: String(a), m: dit }));
+      return q;
     }
 
     if (tier === 2) {
@@ -2675,17 +2906,38 @@ window.MathsPremiereVoiesGenerators = {
             `$${m} > ${s}$, donc on exécute \`return ${s * p1} + ${p2} * (n - ${s})\` : $${s * p1} + ${p2} \\times ${m - s} = ${r}$ €.`
           );
         }
-        const k = this.randInt(3, 6);
-        const r = k * (k + 1) * (2 * k + 1) / 6;
-        return this._xa([String(r), VAL], T, 3, 'Fonction et boucle',
+        // ce que la boucle ajoute, ses bornes et la valeur de départ changent ; ou un nouveau calcul à partir du résultat précédent
+        const forme = this.randInt(0, 3), k = this.randInt(3, 6);
+        const [corps, g, tex] = this.randChoice([
+          ['i ** 2', (i) => i * i, (i) => `${i}^2`], ['i ** 3', (i) => i ** 3, (i) => `${i}^3`], ['2 * i + 1', (i) => 2 * i + 1, (i) => `(2 \\times ${i} + 1)`],
+          ['i * (i + 1)', (i) => i * (i + 1), (i) => `${i} \\times ${i + 1}`], ['10 * i', (i) => 10 * i, (i) => `10 \\times ${i}`], ['i', (i) => i, (i) => `${i}`]
+        ].filter((_, i) => i !== 1 || k < 5));
+        const [borne, I, fin] = this.randChoice([['1, n + 1', Array.from({ length: k }, (_, i) => i + 1), 'n'], ['1, n', Array.from({ length: k - 1 }, (_, i) => i + 1), 'n - 1'], ['n + 1', Array.from({ length: k + 1 }, (_, i) => i), 'n'], ['n', Array.from({ length: k }, (_, i) => i), 'n - 1']]);
+        const [mul, add] = this.randChoice([[2, 1], [2, 3], [2, -1], [2, 5], ...(k < 6 ? [[3, 1], [3, -2]] : [])]);
+        const suite = forme === 3, dep = suite ? this.randInt(2, 6) : this.randChoice([0, 0, 1, 5, 10, 20]);
+        const J = suite ? Array.from({ length: k - 1 }, (_, i) => i) : I; // tours de la boucle
+        const pas = (s, i) => (suite ? mul * s + add : s + g(i));
+        const calcul = (l) => l.reduce(pas, dep);
+        const r = calcul(J), n = suite ? k - 1 : k, x = suite ? 'u' : 's';
+        const bornes = `\`range(${suite ? 'n' : borne})\` donne ici ${J.map((i) => `$${i}$`).join(', ')}`;
+        const etapes = J.map((i, h) => calcul(J.slice(0, h + 1)));
+        const q = this._xa([String(r), VAL], T, 3, 'Fonction et boucle',
           'Exécuter une fonction contenant une boucle',
-          `On définit la fonction Python suivante. Quelle valeur renvoie l'appel \`g(${k})\` ?${py(['def g(n):', '    s = 0', '    for i in range(1, n + 1):', '        s = s + i ** 2', '    return s'])}`,
+          `On définit la fonction Python suivante. Quelle valeur renvoie l'appel \`g(${n})\` ?${py(['def g(n):', `    ${x} = ${dep}`, `    for i in range(${suite ? 'n' : borne}):`, suite ? `        u = ${mul} * u ${add < 0 ? '-' : '+'} ${Math.abs(add)}` : `        s = s + ${corps}`, `    return ${x}`])}`,
           `$${r}$`,
-          [`$${r - k * k}$`, `$${k * (k + 1) / 2}$`, `$${r + (k + 1) ** 2}$`],
-          'Dans la fonction, la boucle accumule les carrés des entiers de $1$ jusqu\'à la valeur du paramètre (la borne de droite de `range` est exclue).',
-          `Pour \`g(${k})\`, \`i\` prend les valeurs $1$, $2$, …, $${k}$ : additionne leurs carrés.`,
-          `$g(${k}) = ${Array.from({ length: k }, (_, i) => `${i + 1}^2`).join(' + ')} = ${Array.from({ length: k }, (_, i) => (i + 1) ** 2).join(' + ')} = ${r}$.`
-        );
+          [`$${calcul(J.slice(0, -1))}$`, `$${calcul([...J, J[J.length - 1] + 1])}$`, `$${suite ? dep + n * add : g(J[J.length - 1])}$`],
+          'Remplace `n` par sa valeur, puis écris les valeurs que prend `i` : la borne de droite de `range` est exclue.',
+          `Fais un tableau avec une ligne par tour : la valeur de \`i\`, puis celle de \`${x}\`. N'oublie pas la valeur de \`${x}\` avant la boucle.`,
+          suite ? `${bornes} : la boucle est répétée $${n}$ fois. Les valeurs successives de \`u\` sont ${[dep, ...etapes].map((e) => `$${e}$`).join(', ')}. La fonction renvoie $${r}$.`
+            : `${bornes}. À partir de $${dep}$, la boucle ajoute à chaque tour la valeur de \`${corps}\` : $${dep ? `${dep} + ` : ''}${J.map((i) => tex(i)).join(' + ')} = ${r}$. La fonction renvoie $${r}$.`);
+        q.fautes = [
+          [calcul([...J, J[J.length - 1] + 1]), `As-tu fait un tour de trop ? ${bornes}.`], [calcul(J.slice(0, -1)), `As-tu oublié un tour ? ${bornes}.`],
+          ...(suite ? [[mul * dep + add, 'C\'est la valeur de `u` après un seul tour. La ligne décalée est répétée à chaque tour.'], [dep + n * add, `À chaque tour, \`u\` est aussi multiplié par $${mul}$. Suis ses valeurs une à une.`]] : [
+            ...(dep ? [[r - dep, `As-tu oublié la valeur de départ ? Avant la boucle, \`s\` vaut $${dep}$.`]] : []),
+            ...(corps === 'i' ? [] : [[J.reduce((s, i) => s + i, dep), `Tu as additionné les valeurs de \`i\`. À chaque tour, la fonction ajoute \`${corps}\`.`]]),
+            [g(J[J.length - 1]), 'C\'est seulement le dernier nombre ajouté. `s` garde aussi les précédents.'], [dep + g(J[J.length - 1]), 'La boucle ne fait pas qu\'un tour : `s` garde tous les nombres ajoutés avant le dernier.']])
+        ].filter(([a], i, l) => a !== r && l.findIndex((f) => f[0] === a) === i).map(([a, dit]) => ({ a: String(a), m: dit }));
+        return q;
       }
       // compléter un programme
       const v = this.randInt(0, 2);
@@ -2905,9 +3157,9 @@ window.MathsPremiereVoiesGenerators = {
         );
       }
       if (Math.random() < 0.5) {
-        const a = this.randChoice([2, 3, -1, -2]);
+        const a = this.randChoice([2, 3, -2]);
         const b = this.randNonZero(-5, 5);
-        const u0 = this.randInt(-3, 4);
+        const u0 = this.randChoice([-3, -2, -1, 0, 1, 2, 3, 4].filter((x) => a * x + b !== x));
         const u1 = a * u0 + b; const u2 = a * u1 + b; const u3 = a * u2 + b;
         const k = this.randChoice([2, 3]);
         const res = k === 2 ? u2 : u3;
@@ -2923,7 +3175,7 @@ window.MathsPremiereVoiesGenerators = {
         );
       }
       const a = this.randNonZero(-3, 3); const b = this.randInt(-6, 6); const c = this.randNonZero(-9, 9);
-      const k = this.randInt(2, 8);
+      const k = this.randInt(3, 8);
       const res = a * k * k + b * k + c;
       const ex = this.poly([[a, 'n^2'], [b, 'n'], [c, '']]);
       return this._xa([String(res), VAL], T, 1, 'Suite définie explicitement',
@@ -2939,7 +3191,7 @@ window.MathsPremiereVoiesGenerators = {
 
     if (tier === 2) {
       if (fam === 0) {
-        const kind = this.randChoice(['ar', 'geo', 'ni', 'ni2']);
+        const kind = this.randChoice(['ar', 'geo', 'ar', 'geo', 'ni', 'ni2']);
         let L; let ans;
         // quotient exact : écriture décimale courte, sinon fraction irréductible (jamais « 1,3333 »)
         const QF = (x, y) => (y === 0 ? 'Infinity' : this.isDecimal(x / y, 2) ? N(x / y) : this.frac(x, y));
@@ -2964,7 +3216,7 @@ window.MathsPremiereVoiesGenerators = {
             : `Les différences successives valent ${diffs.map((x) => `$${x}$`).join(', ')} : elles ne sont pas constantes, donc la suite n'est pas arithmétique. Les quotients successifs valent ${quots.map((x) => `$${x}$`).join(', ')} : ils ne sont pas constants non plus, donc elle n'est pas géométrique.`;
         return this._xa('keep', T, 2, 'Reconnaître une suite',
           'Reconnaître une suite arithmétique ou géométrique',
-          `Les quatre premiers termes d'une suite $(u_n)$ sont ${this._1T3_terms(L)}. D'après ces termes, quelle est la nature de la suite ?`,
+          `${L.every((x) => x > 0 && Number.isInteger(x)) && Math.random() < 0.75 ? `${this.randChoice(['On compte chaque semaine les pucerons présents sur un rosier', 'On relève chaque jour le nombre de messages reçus par un service client', 'On compte chaque matin les colis en attente dans un entrepôt', 'On note chaque mois le nombre de nouveaux inscrits dans une salle de sport', 'On relève chaque heure le nombre de personnes présentes dans un musée', 'On compte chaque samedi les vélos réparés par un atelier'])}. Les quatre premiers relevés, notés $u_0$, $u_1$, $u_2$ et $u_3$, sont, dans l'ordre : ${this._1T3_terms(L)}.` : `Les quatre premiers termes d'une suite $(u_n)$ sont ${this._1T3_terms(L)}.`} D'après ces termes, quelle est la nature de la suite ?`,
           ans,
           wr.slice(0, 3),
           'Une suite est arithmétique lorsque la différence entre deux termes consécutifs est constante, géométrique lorsque leur quotient est constant.',
@@ -2988,7 +3240,7 @@ window.MathsPremiereVoiesGenerators = {
             `$u_{${m}} - u_{${p}} = (${m} - ${p}) \\times r$, donc $${um} - (${up}) = ${m - p}r$, soit $${um - up} = ${m - p}r$ et $r = ${r}$.`
           );
         }
-        const q = this.randChoice([2, 3, 4, 5]);
+        const q = this.randChoice([3, 4, 5, 6, 10]);
         const u0 = this.randChoice([1, 2, 3, 4, 5, 6]);
         const u2 = u0 * q * q;
         return this._xa([String(q), VAL], T, 2, 'Raison d\'une suite géométrique',
@@ -3004,32 +3256,76 @@ window.MathsPremiereVoiesGenerators = {
       const v = this.randInt(0, 2);
       const opts = ['strictement croissante', 'strictement décroissante', 'constante', 'ni croissante ni décroissante'];
       if (v === 0) {
-        const a = this.randInt(-20, 30); const r = this.randNonZero(-9, 9);
-        const ans = r > 0 ? opts[0] : opts[1];
+        const s = this.randChoice([1, 1, 1, -1, -1, -1, 0, 0]);
+        const r = s * this.randInt(1, 9);
+        const ans = opts[r > 0 ? 0 : r < 0 ? 1 : 2];
+        const forme = r ? this.randInt(0, 4) : this.randChoice([0, 2, 3, 3]);
+        let st; let why;
+        if (forme === 0) {
+          const m = Math.max(2, 2 - r) + this.randInt(0, 3); const p = m + r; const c = this.randInt(1, 6);
+          st = `La suite $(u_n)$ est définie, pour tout entier naturel $n$, par $u_n = ${p}(n + ${c}) - ${m}n$.`;
+          why = `On développe et on réduit : $u_n = ${p}n + ${p * c} - ${m}n = ${r ? `${this.poly([[r, 'n'], [p * c, '']])}` : p * c}$.`;
+        } else if (forme === 1) {
+          const a = this.randInt(-20, 30);
+          st = `La suite $(u_n)$ est définie, pour tout entier naturel $n$, par $u_n = ${a} ${r < 0 ? '-' : '+'} ${Math.abs(r) === 1 ? '' : Math.abs(r)}n$.`;
+          why = 'On lit la raison dans la forme $u_n = u_0 + nr$ : c\'est le nombre qui multiplie $n$.';
+        } else if (forme === 2) {
+          const p = this.randInt(1, 5); const e = this.randInt(2, 6); const up = this.randNonZero(-15, 40);
+          st = `$(u_n)$ est une suite arithmétique telle que $u_{${p}} = ${up}$ et $u_{${p + e}} = ${up + e * r}$.`;
+          why = `Entre ces deux termes, il y a $${e}$ pas : $r = \\frac{${up + e * r} - ${up < 0 ? `(${up})` : up}}{${e}} = ${r}$.`;
+        } else if (forme === 3) {
+          const [lieu, u, plus, moins, V, l = ''] = this.randChoice([['Une cuve contient', 'litres d\'eau', 'on y verse', 'on en prélève', [600, 800, 900], ' litres'], ['Un entrepôt contient', 'cartons', 'il en arrive', 'il en repart', [450, 700, 1000]], ['Un parc de location compte', 'vélos disponibles', 'on en rend', 'on en emprunte', [250, 300, 400]]]);
+          const b = this.randInt(12, 40); const x = b + Math.max(r, 0); const y = b + Math.max(-r, 0); const u0 = this.randChoice(V);
+          st = `${lieu} $${u0}$ ${u}. Chaque jour, ${plus} $${x}$${l} et ${moins} $${y}$${l}. On note $u_n$ la quantité au bout de $n$ jours, tant que ce rythme est possible.`;
+          why = `Chaque jour, la quantité change de $${x} - ${y} = ${r}$.`;
+        } else {
+          const a = this.randInt(-12, 25);
+          st = `La suite $(u_n)$ est définie par $u_0 = ${a}$ et, pour tout entier naturel $n$, $u_{n+1} = u_n ${r < 0 ? '-' : '+'} ${Math.abs(r)}$.`;
+          why = `Pour tout $n$, $u_{n+1} - u_n = ${r}$.`;
+        }
         return this._xa('keep', T, 2, 'Variations d\'une suite arithmétique',
           'Déterminer le sens de variation d\'une suite arithmétique',
-          `La suite $(u_n)$ est définie, pour tout entier naturel $n$, par $u_n = ${a} ${r < 0 ? '-' : '+'} ${Math.abs(r) === 1 ? '' : Math.abs(r)}n$. Quel est son sens de variation ?`,
+          `${st} Quel est ${forme === 3 ? 'le sens de variation de la suite $(u_n)$' : 'son sens de variation'} ?`,
           ans,
           opts.filter((x) => x !== ans),
-          'Une suite arithmétique est croissante si sa raison est positive et décroissante si sa raison est négative.',
-          'Écris $u_n$ sous la forme $u_0 + nr$ et repère la raison $r$.',
-          `$(u_n)$ est arithmétique de raison $${r}$ ($u_{n+1} - u_n = ${r}$ pour tout $n$). La raison est ${r > 0 ? 'strictement positive' : 'strictement négative'}, donc la suite est ${ans}.`
+          'C\'est le signe de la raison qui donne le sens de variation d\'une suite arithmétique.',
+          'Cherche ce que l\'on ajoute pour passer d\'un terme au suivant. Ce nombre est-il positif, négatif ou nul ?',
+          `${why} La suite $(u_n)$ est arithmétique de raison $${r}$. ${r ? `Cette raison est strictement ${r > 0 ? 'positive' : 'négative'}, donc la suite est ${ans}.` : 'On ajoute $0$ à chaque pas : tous les termes sont égaux, la suite est constante.'}`
         );
       }
-      const q = this.randChoice([0.2, 0.5, 0.8, 0.9, 1.05, 1.2, 1.5, 2, 3]);
-      const u0 = this.randChoice([2, 5, 10, 20, 100]);
-      const ans = q > 1 ? opts[0] : opts[1];
-      const st = v === 1
-        ? `La suite $(u_n)$ est définie par $u_0 = ${u0}$ et, pour tout entier naturel $n$, $u_{n+1} = ${N(q)}u_n$.`
-        : `La suite $(u_n)$ est définie, pour tout entier naturel $n$, par $u_n = ${u0} \\times ${N(q)}^n$.`;
+      const forme = this.randChoice([0, 1, 2, 3, 3, 3, 4, 4, 4]);
+      const cas = this.randChoice([0, 0, 1, 1, 2, 2]); // croissante, décroissante, constante (formes 3 et 4)
+      let u0 = this.randChoice([2, 5, 10, 20, 100]);
+      let q; let raison; let st; let why = '';
+      if (forme < 2) {
+        q = this.randChoice([0.2, 0.5, 0.8, 0.9, 0.95, 1.05, 1.1, 1.2, 1.5, 3]); raison = N(q);
+        st = forme ? `La suite $(u_n)$ est définie, pour tout entier naturel $n$, par $u_n = ${u0} \\times ${raison}^n$.` : `La suite $(u_n)$ est définie par $u_0 = ${u0}$ et, pour tout entier naturel $n$, $u_{n+1} = ${raison}u_n$.`;
+      } else if (forme === 2) {
+        const [x, y] = this.randChoice([[2, 3], [3, 4], [4, 5], [5, 6], [7, 9], [3, 7]]); const haut = Math.random() < 0.5;
+        q = haut ? y / x : x / y; raison = haut ? `\\frac{${y}}{${x}}` : `\\frac{${x}}{${y}}`;
+        st = `La suite $(u_n)$ est définie par $u_0 = ${u0}$ et, pour tout entier naturel $n$, $u_{n+1} = ${raison}u_n$.`;
+      } else if (forme === 3) {
+        const [t1, t2] = this.randChoice([[[20, -10], [30, -20], [50, -30], [40, -25], [-10, 20], [-20, 30]], [[10, -10], [20, -20], [50, -40], [30, -25], [-10, 10], [-30, 40]], [[25, -20], [100, -50], [-20, 25]]][cas]);
+        const [quoi, unite, s1, s2, V] = this.randChoice(t1 > 0 ? [['le tarif d\'une nuit dans un gîte', '€', 'au printemps', 'à l\'automne', [80, 100]], ['le nombre de visiteurs quotidiens d\'un zoo', 'visiteurs', 'en avril', 'en novembre', [200, 400]], ['la fréquentation quotidienne d\'une piscine', 'personnes', 'en juin', 'en octobre', [400, 600]]] : [['le tarif d\'une nuit dans un gîte', '€', 'en janvier', 'en juillet', [80, 100]], ['le nombre d\'adhérents d\'un club', 'adhérents', 'en janvier', 'en septembre', [200, 400]], ['la fréquentation quotidienne d\'une piscine', 'personnes', 'en février', 'en juin', [400, 600]]]);
+        const evo = (t) => `${t > 0 ? 'augmente' : 'baisse'} de $${P(Math.abs(t))}$`; const c1 = 1 + t1 / 100; const c2 = 1 + t2 / 100;
+        u0 = this.randChoice(V); q = this._r(c1 * c2); raison = N(q);
+        st = `Chaque année, ${quoi} ${evo(t1)} ${s1}, puis ${evo(t2)} ${s2}. On note $u_0 = ${u0}$ sa valeur de départ (en ${unite}) et $u_n$ sa valeur au bout de $n$ années.`;
+        why = `En une année, on multiplie par $${N(c1)} \\times ${N(c2)} = ${raison}$. `;
+      } else {
+        const [x, y] = this.randChoice([[[3, 0.5], [2, 0.6], [5, 0.3], [4, 0.3], [10, 0.12]], [[2, 0.4], [4, 0.2], [5, 0.1], [3, 0.3], [10, 0.08]], [[2, 0.5], [4, 0.25], [5, 0.2], [10, 0.1], [1.25, 0.8]]][cas]);
+        q = this._r(x * y); raison = N(q);
+        st = `La suite $(u_n)$ est définie, pour tout entier naturel $n$, par $u_n = ${u0} \\times ${N(x)}^n \\times ${N(y)}^n$.`;
+        why = `$${N(x)}^n \\times ${N(y)}^n = (${N(x)} \\times ${N(y)})^n = ${raison}^n$. `;
+      }
+      const ans = opts[Math.abs(q - 1) < 1e-9 ? 2 : q > 1 ? 0 : 1];
       return this._xa('keep', T, 2, 'Variations d\'une suite géométrique',
         'Déterminer le sens de variation d\'une suite géométrique',
-        `${st} Quel est son sens de variation ?`,
+        `${st} Quel est ${forme === 3 ? 'le sens de variation de la suite $(u_n)$' : 'son sens de variation'} ?`,
         ans,
         opts.filter((x) => x !== ans),
-        'Une suite géométrique de premier terme strictement positif est croissante si sa raison est supérieure à $1$ et décroissante si sa raison est comprise entre $0$ et $1$.',
-        'Repère le premier terme et la raison, puis compare la raison à $1$.',
-        `$(u_n)$ est géométrique de premier terme $u_0 = ${u0} > 0$ et de raison $${N(q)}$. Comme $${N(q)} ${q > 1 ? '> 1' : '< 1'}$, chaque terme est ${q > 1 ? 'plus grand' : 'plus petit'} que le précédent : la suite est ${ans}.`
+        'Quand le premier terme est strictement positif, le sens de variation d\'une suite géométrique dépend de la position de la raison par rapport à $1$.',
+        forme === 3 ? 'Par quel nombre multiplie-t-on en une année entière ? Écris les deux coefficients multiplicateurs, puis leur produit.' : forme === 4 ? 'Regroupe les deux puissances en une seule, puis repère la raison.' : 'Repère le premier terme et la raison, puis compare la raison à $1$.',
+        `${why}$(u_n)$ est géométrique de premier terme $u_0 = ${u0} > 0$ et de raison $${raison}$. ${ans === opts[2] ? `On multiplie par $1$ à chaque pas : tous les termes sont égaux à $${u0}$, la suite est constante.` : `Comme $${raison} ${q > 1 ? '> 1' : '< 1'}$, chaque terme est ${q > 1 ? 'plus grand' : 'plus petit'} que le précédent : la suite est ${ans}.`}`
       );
     }
 
@@ -3043,7 +3339,7 @@ window.MathsPremiereVoiesGenerators = {
           const n = Math.floor((S - u0) / r) + 1;
           return this._xa([String(n), RNG], T, 3, 'Seuil d\'une suite arithmétique',
             'Déterminer un seuil pour une suite arithmétique',
-            `Une salle de concert compte $${u0}$ abonnés en 2025, et le nombre d'abonnés augmente de $${r}$ chaque année. On note $u_n$ le nombre d'abonnés en $2025 + n$. À partir de quel rang $n$ le nombre d'abonnés dépasse-t-il $${S}$ ?`,
+            (([lieu, noms, de]) => `${lieu} compte $${u0}$ ${noms} en 2025, et le nombre ${de} augmente de $${r}$ chaque année. On note $u_n$ le nombre ${de} en $2025 + n$. À partir de quel rang $n$ le nombre ${de} dépasse-t-il $${S}$ ?`)(this.randChoice([['Une salle de concert', 'abonnés', 'd\'abonnés'], ['Un club omnisports', 'adhérents', 'd\'adhérents'], ['Une médiathèque', 'lecteurs inscrits', 'de lecteurs inscrits'], ['Un verger', 'arbres', 'd\'arbres'], ['Une école de musique', 'élèves', 'd\'élèves'], ['Un festival', 'bénévoles', 'de bénévoles']])),
             `$${n}$`,
             [`$${n - 1}$`, `$${n + 1}$`, `$${2025 + n}$`],
             'La suite est arithmétique : on écrit $u_n$ en fonction de $n$, puis on résout l\'inéquation $u_n > S$ dans les entiers naturels.',
@@ -3053,11 +3349,11 @@ window.MathsPremiereVoiesGenerators = {
         }
         const u0 = this.randChoice([800, 1000, 1200, 1500]);
         const r = this.randChoice([35, 45, 55, 60, 70, 80]);
-        const S = u0 - r * this.randInt(5, 12) - this.randInt(1, r - 1);
+        const S = u0 - r * this.randInt(5, Math.min(12, Math.floor(u0 / r) - 2)) - this.randInt(1, r - 1);
         const n = Math.floor((u0 - S) / r) + 1;
         return this._xa([String(n), RNG], T, 3, 'Seuil d\'une suite arithmétique décroissante',
           'Déterminer un seuil pour une suite arithmétique',
-          `Une réserve d'eau contient $${I(u0)}$ m³ au début de l'été et perd $${r}$ m³ chaque semaine. On note $u_n$ le volume, en m³, au bout de $n$ semaines. Au bout de combien de semaines le volume devient-il strictement inférieur à $${I(S)}$ m³ ?`,
+          (([lieu, u, debut]) => `${lieu} contient $${I(u0)}$ ${u} au début ${debut} et perd $${r}$ ${u} chaque semaine. On note $u_n$ le volume, en ${u}, au bout de $n$ semaines. Au bout de combien de semaines le volume devient-il strictement inférieur à $${I(S)}$ ${u} ?`)(this.randChoice([['Une réserve d\'eau', 'm³', 'de l\'été'], ['La cuve de fioul d\'un gîte', 'litres', 'de l\'hiver'], ['La citerne d\'un jardin partagé', 'litres', 'du printemps'], ['Le silo à granulés d\'une chaufferie', 'm³', 'de l\'automne']])),
           `$${n}$`,
           [`$${n - 1}$`, `$${n + 1}$`, `$${u0 - n * r}$`],
           'La suite est arithmétique de raison négative : on écrit $u_n$ en fonction de $n$ et l\'on résout l\'inéquation dans les entiers naturels.',
@@ -3066,10 +3362,10 @@ window.MathsPremiereVoiesGenerators = {
         );
       }
       if (fam === 1) {
-        const [t, n, V0] = this.randChoice([[10, 2, 5000], [10, 3, 2000], [20, 2, 1500], [20, 3, 2500], [5, 2, 4000], [-10, 2, 3000], [-20, 2, 2500], [-20, 3, 5000], [50, 2, 400], [-50, 3, 1600], [30, 2, 1000], [-30, 2, 2000], [10, 3, 5000]]);
+        const [t, n, V0] = this.randChoice([[10, 2, 5000], [10, 3, 2000], [20, 2, 1500], [20, 3, 2500], [5, 2, 4000], [-10, 2, 3000], [-20, 2, 2500], [-20, 3, 5000], [40, 2, 500], [-40, 2, 2500], [30, 2, 1000], [-30, 2, 2000], [10, 3, 5000]]);
         const q = 1 + t / 100;
         const res = this._r(V0 * q ** n);
-        const [what, unit] = this.randChoice([['La production annuelle d\'une usine de panneaux solaires', 'panneaux'], ['Le nombre d\'abonnés d\'une plateforme de covoiturage', 'abonnés'], ['La quantité de déchets collectés par une commune', 'tonnes']]);
+        const [what, unit] = this.randChoice([['La production annuelle d\'une usine de panneaux solaires', 'panneaux'], ['Le nombre d\'abonnés d\'une plateforme de covoiturage', 'abonnés'], ['La quantité de déchets collectés par une commune', 'tonnes'], ['Le nombre de trajets quotidiens à vélo dans une ville', 'trajets'], ['Le nombre de repas servis chaque mois par une association', 'repas'], ['La consommation annuelle d\'eau d\'une piscine', 'm³']]);
         return this._xa([this.decText(res), VAL], T, 3, 'Évolution à taux constant',
           'Modéliser une évolution à taux constant par une suite géométrique',
           `${what} est de $${I(V0)}$ ${unit} l'année $0$ et ${t > 0 ? 'augmente' : 'diminue'} de $${P(Math.abs(t))}$ par an. On note $u_n$ cette quantité l'année $n$. Calculer $u_{${n}}$.`,
@@ -3124,7 +3420,7 @@ window.MathsPremiereVoiesGenerators = {
         [`$${n - 1}$`, `$${n + 1}$`, `$${Math.round(Math.abs((k - 1) * 100 / t))}$`],
         'La suite est géométrique ; on calcule ses termes successifs, à la calculatrice ou avec une boucle, jusqu\'à atteindre le seuil.',
         `$u_n = ${I(u0)} \\times ${N(q)}^n$ : compare les termes successifs à $${I(k * u0)}$.`,
-        `$u_n = ${I(u0)} \\times ${N(q)}^n$. On trouve $u_{${n - 1}} \\approx ${I(Math.round(u0 * q ** (n - 1) * 100) / 100)}$ et $u_{${n}} \\approx ${I(Math.round(u0 * q ** n * 100) / 100)}$ : le seuil $${I(k * u0)}$ est franchi pour la première fois pour $n = ${n}$.`
+        `$u_n = ${I(u0)} \\times ${N(q)}^n$. On trouve ${[n - 1, n].map((m) => { const v = u0 * q ** m; const w = Math.round(v * 100) / 100; return `$u_{${m}} ${Math.abs(v - w) < 1e-7 ? '=' : '\\approx'} ${I(w)}$`; }).join(' et ')} : le seuil $${I(k * u0)}$ est franchi pour la première fois pour $n = ${n}$.`
       );
     }
     if (fam === 1) {
@@ -3138,7 +3434,7 @@ window.MathsPremiereVoiesGenerators = {
       if (n < 3 || n > 14) return this.gen_1T3(4);
       return this._xa([String(n), RNG], T, 4, 'Croissance linéaire et exponentielle',
         'Comparer une croissance linéaire et une croissance exponentielle',
-        `Deux villes comptent leurs habitants (en centaines). On note $u_n = ${a} + ${r}n$ et $v_n = ${b} \\times ${N(q)}^n$ les populations au bout de $n$ années. À partir de quelle année $n$ la population $v_n$ dépasse-t-elle $u_n$ ?`,
+        `Un laboratoire élève deux colonies d'insectes et les compte chaque semaine. On note $u_n = ${a} + ${r}n$ et $v_n = ${b} \\times ${N(q)}^n$ leurs populations au bout de $n$ semaines. À partir de quelle semaine $n$ la population $v_n$ dépasse-t-elle $u_n$ ?`,
         `$${n}$`,
         [`$${n - 1}$`, `$${n + 1}$`, `$${Math.ceil((a - b) / r)}$`],
         'Une suite arithmétique croît en ajoutant toujours la même quantité, une suite géométrique de raison supérieure à $1$ finit toujours par la dépasser : on compare les termes rang par rang.',
@@ -3247,21 +3543,35 @@ window.MathsPremiereVoiesGenerators = {
           `$f(${x}) = ${this._1T4_sub(a, b, c, x)} = ${[a * x * x, b * x, c].filter((v) => v !== 0).map((v, k) => (k === 0 ? `${v}` : `${v < 0 ? '-' : '+'} ${Math.abs(v)}`)).join(' ')} = ${r}$.`.replace(/= (-?\d+) = \1\$/, '= $1$')
         );
       }
-      const a = this.randNonZero(-4, 4);
-      const v = this.randInt(0, 1);
-      const x1 = this.randInt(-5, 5); let x2 = this.randInt(-5, 5); if (x2 === x1) x2 = x1 + 3;
+      const a = this.randChoice([1, 1, 1, -1, -1, -1, 0, 0]) * this.randInt(1, 4);
       const c = this.randNonZero(-9, 9);
-      const ex = v === 0 ? FA(a, x1, x2) : `${a === 1 ? '' : a === -1 ? '-' : a}x^2 ${c < 0 ? '-' : '+'} ${Math.abs(c)}`;
-      const opts = ['La parabole est tournée vers le haut : $f$ admet un minimum.', 'La parabole est tournée vers le bas : $f$ admet un maximum.', 'La parabole est tournée vers le haut : $f$ admet un maximum.', 'La parabole est tournée vers le bas : $f$ admet un minimum.'];
-      const ans = a > 0 ? opts[0] : opts[1];
+      const sg = (v, corps) => `${v < 0 ? '-' : '+'} ${Math.abs(v) === 1 && corps ? '' : Math.abs(v)}${corps}`;
+      let ex; let calcul = '';
+      if (a) {
+        const v = this.randInt(0, 3);
+        const x1 = this.randInt(-5, 5); let x2 = this.randInt(-5, 5); if (x2 === x1) x2 = x1 + 3;
+        const b = this.randNonZero(-6, 6);
+        if (v === 0) ex = FA(a, x1, x2);
+        else if (v === 1) ex = `${c} ${sg(a, 'x^2')}`;
+        else if (v === 2) ex = `${c} ${sg(b, 'x')} ${sg(a, 'x^2')}`;
+        else { const m = Math.max(1, 1 - a) + this.randInt(0, 3); const p = m + a; const k = this.randInt(1, 6); ex = `${p === 1 ? '' : p}x(x + ${k}) - ${m === 1 ? '' : m}x^2`; calcul = `On développe et on réduit : $f(x) = ${PX([p, p * k, 0])} ${sg(-m, 'x^2')} = ${PX([a, p * k, 0])}$. `; }
+      } else {
+        const v = this.randInt(0, 2); const k = this.randInt(1, 6); const m = this.randInt(1, 5);
+        if (v === 0) { ex = `${m === 1 ? '' : m}x(x + ${k}) - ${m === 1 ? '' : m}x^2`; calcul = `On développe et on réduit : $f(x) = ${PX([m, m * k, 0])} ${sg(-m, 'x^2')} = ${PX([0, m * k, 0])}$. `; }
+        else if (v === 1) { ex = `x^2 - x(x - ${k}) ${sg(c, '')}`; calcul = `On développe et on réduit : $f(x) = x^2 - x^2 + ${k === 1 ? '' : k}x ${sg(c, '')} = ${PX([0, k, c])}$. `; }
+        else { ex = `(x + ${k})^2 - x^2`; calcul = `On développe et on réduit : $f(x) = x^2 + ${2 * k}x + ${k * k} - x^2 = ${PX([0, 2 * k, k * k])}$. `; }
+      }
+      const opts = ['La parabole est tournée vers le haut : $f$ admet un minimum.', 'La parabole est tournée vers le bas : $f$ admet un maximum.', 'Ce n\'est pas une parabole, mais une droite : $f$ est une fonction affine.', this.randChoice(['La parabole est tournée vers le haut : $f$ admet un maximum.', 'La parabole est tournée vers le bas : $f$ admet un minimum.'])];
+      const ans = opts[a > 0 ? 0 : a < 0 ? 1 : 2];
       return this._xa('keep', T, 1, 'Allure d\'une parabole',
         'Déterminer l\'allure d\'une parabole selon le signe de a',
         `Soit $f$ la fonction définie sur $\\mathbb{R}$ par $f(x) = ${ex}$. Que peut-on dire de sa courbe représentative ?`,
         ans,
         opts.filter((x) => x !== ans),
-        'La courbe d\'une fonction polynôme du second degré est une parabole, tournée vers le haut si le coefficient $a$ de $x^2$ est positif, vers le bas s\'il est négatif.',
-        'Repère le coefficient de $x^2$ (en développant mentalement si besoin) et son signe.',
-        `Le coefficient de $x^2$ est $a = ${a}$, ${a > 0 ? 'positif' : 'négatif'}. La parabole est tournée vers ${a > 0 ? 'le haut' : 'le bas'} et son sommet correspond au ${a > 0 ? 'minimum' : 'maximum'} de $f$.`
+        'C\'est le coefficient de $x^2$, une fois l\'expression développée et réduite, qui renseigne sur la courbe.',
+        'Développe ce qui peut l\'être, puis regroupe tous les termes en $x^2$. Quel coefficient trouves-tu ?',
+        a ? `${calcul}Le coefficient de $x^2$ est $a = ${a}$, ${a > 0 ? 'positif' : 'négatif'}. La parabole est tournée vers ${a > 0 ? 'le haut' : 'le bas'} et son sommet correspond au ${a > 0 ? 'minimum' : 'maximum'} de $f$.`
+          : `${calcul}Les termes en $x^2$ s'éliminent : $f$ est une fonction affine, et sa courbe est une droite.`
       );
     }
 
@@ -3384,7 +3694,7 @@ window.MathsPremiereVoiesGenerators = {
     }
     if (fam === 1) {
       const L = this.randChoice([4, 6, 8, 10, 12, 20]);
-      const h = this.randChoice([3, 4, 5, 6, 9, 10, 15]);
+      const h = this.randChoice([3, 4, 5, 6, 9, 10, 15].filter((x) => x <= L && x * 5 >= L && !(L === 12 && x === 9)));
       const half = L / 2;
       const d = half * half / this.gcd(h, half * half);
       const tex = this.frac(-h, half * half);
@@ -3459,11 +3769,11 @@ window.MathsPremiereVoiesGenerators = {
     return parts.join(', ');
   },
   _1T5_MOB: [
-    { s: 'Un scooter démarre à un feu tricolore', a: [1, 1.5, 2], b: [0], tmax: 8 },
+    { s: 'Un scooter démarre à un feu tricolore', a: [0.75, 1.25, 1.5], b: [0], tmax: 5 },
     { s: 'Un train accélère en sortie de gare', a: [0.25, 0.5], b: [4, 5, 6], tmax: 20 },
-    { s: 'Un cycliste aborde une descente', a: [0.1, 0.2, 0.3], b: [5, 6, 8], tmax: 30 },
-    { s: 'Une bille est lâchée sans vitesse initiale depuis un pont', a: [4.9], b: [0], tmax: 3 },
-    { s: 'Une voiture s\'insère sur une voie rapide', a: [0.5, 1, 1.5], b: [10, 12, 15], tmax: 10 }
+    { s: 'Un cycliste aborde une descente', a: [0.1, 0.2, 0.3], b: [5, 6, 8], tmax: 12 },
+    { s: 'Une bille est lâchée sans vitesse initiale depuis un pont', a: [4.9], b: [0], tmax: 4 },
+    { s: 'Une voiture s\'insère sur une voie rapide', a: [0.5, 1], b: [10, 12, 15], tmax: 8 }
   ],
 
   gen_1T5(tier) {
@@ -3558,7 +3868,7 @@ window.MathsPremiereVoiesGenerators = {
         // vitesse instantanée
         const C = this.randChoice(this._1T5_MOB);
         const a = this.randChoice(C.a); const b = this.randChoice(C.b);
-        const t0 = this.randInt(2, C.tmax);
+        const t0 = this.randInt(b ? 2 : 3, C.tmax);
         const v = this._r(2 * a * t0 + b);
         const d0 = this._r(a * t0 * t0 + b * t0);
         return this._xa([this.decText(v), this._VAL], T, 2, 'Vitesse instantanée',
@@ -3658,32 +3968,58 @@ window.MathsPremiereVoiesGenerators = {
         k = this.randChoice([-1, -2]); r1 = this.randInt(-4, -1); r2 = this.randInt(3, 8);
         cs = [k, -3 * k * (r1 + r2) / 2, 3 * k * r1 * r2, -this.randChoice([20, 30, 40, 50, 60, 80, 100])];
         best = this._1T5_ev(cs, r2);
-      } while (!Number.isInteger(cs[1]) || best <= 0 || best > 400);
+      } while (!Number.isInteger(cs[1]) || best <= 0 || best > 400 || best === -cs[3] || best === r2);
       const L = r2 + this.randInt(2, 4);
       return this._xa([String(best), this._VAL], T, 4, 'Bénéfice maximal',
         'Optimiser une grandeur à l\'aide de la dérivée',
         `Une entreprise fabrique et vend $x$ centaines d'objets par mois, avec $0 \\leqslant x \\leqslant ${L}$. Son bénéfice mensuel, en milliers d'euros, est $B(x) = ${px(cs)}$. On admet que $B'(x) = ${this._1T5_fac(3 * k, r1, r2)}$. Quel est le bénéfice maximal, en milliers d'euros ?`,
         `$${best}$`,
-        [`$${r2}$`, `$${this._1T5_ev(cs, L)}$`, `$${this._1T5_ev(cs, r2 - 1)}$`, `$${-cs[3]}$`],
+        [r2, this._1T5_ev(cs, L), this._1T5_ev(cs, r2 - 1), best - cs[3], best - 2 * k * r2 ** 3].map((v) => `$${String(v).replace(/^(\d+)(\d{3})$/, '$1\\,$2')}$`), // les deux derniers dépassent le maximum
         'On étudie le signe de $B\'(x)$ sur l\'intervalle d\'étude ; le maximum est atteint là où $B\'$ passe du signe $+$ au signe $-$.',
         `Sur $[0 ; ${L}]$, le facteur $x ${r1 < 0 ? '+' : '-'} ${Math.abs(r1)}$ est positif : $B'(x)$ a le signe de $${3 * k}(x - ${r2})$.`,
         `Sur $[0 ; ${L}]$, $x ${r1 < 0 ? '+' : '-'} ${Math.abs(r1)} > 0$, donc $B'(x)$ a le signe de $${3 * k}(x - ${r2})$ : positif sur $[0 ; ${r2}[$, négatif sur $]${r2} ; ${L}]$. $B$ est croissante puis décroissante : le bénéfice est maximal pour $x = ${r2}$, soit $${r2 * 100}$ objets, et vaut $B(${r2}) = ${best}$ milliers d'euros.`
       );
     }
     if (fam === 1) {
-      // boîte sans couvercle
-      const kk = this.randInt(2, 6); const L = 6 * kk; const xs = kk; const V = 16 * kk ** 3;
-      const askX = Math.random() < 0.5;
-      const V3 = (x) => x * (L - 2 * x) ** 2;
-      return this._xa([String(askX ? xs : V), this._VAL], T, 4, askX ? 'Boîte de volume maximal : dimension' : 'Boîte de volume maximal : volume',
+      // boîtes de volume maximal : plaque carrée, plaque rectangulaire, carton limité, colis
+      const forme = this.randInt(0, 3); const askX = Math.random() < 0.5; const autre = Math.random() < 0.5; const d = (v) => this.dec(v, 4).replace(/^(\d+)(\d{3})$/, '$1\\,$2');
+      const coins = 'on découpe aux quatre coins des carrés de côté $x$ cm, avec $0 < x <';
+      let xs; let y; let V; let sujet; let signe; let question; let bilan; let faux; let fauxV; // fauxV : aire et volumes obtenus par une erreur
+      if (forme === 0) {
+        const L = this.randChoice([15, 18, 21, 24, 27, 30, 33, 36, 42, 48]); xs = L / 6; y = 4 * xs; V = xs * y * y; faux = [L / 2, L / 3, L / 4]; fauxV = [y * y, L * L, L * L * xs, (L - xs) ** 2 * xs, L ** 3 / 16];
+        sujet = `Dans une plaque carrée de carton de $${L}$ cm de côté, ${coins} ${d(L / 2)}$, puis on relève les bords pour former une boîte sans couvercle. Son volume, en cm³, est $V(x) = x(${L} - 2x)^2$. On admet que $V'(x) = (${L} - 2x)(${L} - 6x)$.`;
+        signe = `Sur $]0 ; ${d(L / 2)}[$, le facteur $${L} - 2x$ est positif : $V'(x)$ a le signe de $${L} - 6x$, qui s'annule en $${d(xs)}$.`;
+        question = 'Quel est, en cm, le côté du fond de la boîte de plus grand volume ?';
+        bilan = `Le fond est alors un carré de côté $${L} - 2 \\times ${d(xs)} = ${d(y)}$ cm, et la hauteur est $${d(xs)}$ cm. Le volume est $${d(y)}^2 \\times ${d(xs)}`;
+      } else if (forme === 1) {
+        const [L, l, x0] = this.randChoice([[21, 16, 3], [24, 15, 3], [30, 14, 3], [32, 20, 4], [40, 25, 5], [40, 33, 6], [42, 32, 6], [45, 24, 5], [48, 18, 4], [48, 30, 6], [56, 35, 7], [60, 28, 6]]);
+        const r = L * l / 4 / x0; const w = l - 2 * x0; xs = x0; y = L - 2 * x0; V = x0 * y * w; faux = [l / 2, w, L / 2]; fauxV = [y * w, L * l, L * l * x0, (L - x0) * (l - x0) * x0, (l / 4) * (L - l / 2) * (l / 2)];
+        sujet = `Dans une plaque rectangulaire de carton de $${L}$ cm sur $${l}$ cm, ${coins} ${d(l / 2)}$, puis on relève les bords pour former une boîte sans couvercle. Son volume, en cm³, est $V(x) = x(${L} - 2x)(${l} - 2x)$. On admet que $V'(x) = 4(x - ${x0})(3x - ${r})$.`;
+        signe = `Sur $]0 ; ${d(l / 2)}[$, $3x$ est inférieur à $${d(3 * l / 2)}$, donc $3x - ${r}$ est négatif : $V'(x)$ a le signe contraire de celui de $x - ${x0}$, qui s'annule en $${x0}$.`;
+        question = 'Quelle est, en cm, la longueur du fond (son plus grand côté) pour la boîte de plus grand volume ?';
+        bilan = `Le fond mesure alors $${L} - 2 \\times ${x0} = ${y}$ cm sur $${l} - 2 \\times ${x0} = ${w}$ cm, et la hauteur est $${x0}$ cm. Le volume est $${y} \\times ${w} \\times ${x0}`;
+      } else if (forme === 2) {
+        const m = 2 * this.randInt(4, 14); const S = 3 * m * m; xs = m; y = m / 2; V = m * m * y; faux = [3 * m, 2 * m, S / 4]; fauxV = [m * m, m ** 3, 2 * m ** 3, 0.125 * m * (S - m * m / 4)];
+        sujet = `On fabrique une boîte sans couvercle avec $${d(S)}$ cm² de carton, sans perte. Son fond est un carré de côté $x$ cm, avec $x > 0$ et $x^2 < ${d(S)}$. Sa hauteur est alors $\\dfrac{${d(S)} - x^2}{4x}$ cm, et son volume, en cm³, est $V(x) = 0{,}25x(${d(S)} - x^2)$. On admet que $V'(x) = 0{,}75(${m} - x)(${m} + x)$.`;
+        signe = `Comme $x > 0$, le facteur $${m} + x$ est positif : $V'(x)$ a le signe de $${m} - x$, qui s'annule en $${m}$.`;
+        question = 'Quelle est, en cm, la hauteur de la boîte de plus grand volume ?';
+        bilan = `La hauteur est alors $\\dfrac{${d(S)} - ${m * m}}{4 \\times ${m}} = ${y}$ cm. Le volume est $${m}^2 \\times ${y}`;
+      } else {
+        const m = this.randInt(12, 25); const S = 6 * m; xs = m; y = 2 * m; V = m * m * y; faux = [S / 4, S / 3, S / 2]; fauxV = [m * m, m ** 3, 5 * m ** 3, 6 * m ** 3];
+        sujet = `Un transporteur limite à $${S}$ cm la somme de la hauteur d'un colis et du tour de sa base. Une boîte à base carrée de côté $x$ cm atteint cette limite : sa hauteur est $${S} - 4x$ cm, avec $0 < x < ${d(S / 4)}$. Son volume, en cm³, est $V(x) = x^2(${S} - 4x)$. On admet que $V'(x) = 12x(${m} - x)$.`;
+        signe = `Comme $x > 0$, le facteur $12x$ est positif : $V'(x)$ a le signe de $${m} - x$, qui s'annule en $${m}$.`;
+        question = 'Quelle est, en cm, la hauteur de la boîte de plus grand volume ?';
+        bilan = `La hauteur est alors $${S} - 4 \\times ${m} = ${y}$ cm. Le volume est $${m}^2 \\times ${y}`;
+      }
+      const r = askX ? (autre ? y : xs) : V;
+      return this._xa([this.decText(r), this._VAL], T, 4, askX ? 'Boîte de volume maximal : dimension' : 'Boîte de volume maximal : volume',
         'Optimiser un volume à l\'aide de la dérivée',
-        `Dans une plaque carrée de carton de $${L}$ cm de côté, on découpe aux quatre coins des carrés de côté $x$ cm, avec $0 < x < ${L / 2}$, puis on relève les bords pour former une boîte sans couvercle. Son volume est $V(x) = x(${L} - 2x)^2 = ${px([4, -4 * L, L * L, 0])}$ (en cm³). On admet que $V'(x) = (${L} - 2x)(${L} - 6x)$. ${askX ? 'Pour quelle valeur de $x$ (en cm) le volume est-il maximal ?' : 'Quel est le volume maximal de la boîte, en cm³ ?'}`,
-        `$${askX ? xs : V}$`,
-        askX ? [`$${L / 2}$`, `$${2 * kk}$`, `$${V}$`, `$${kk + 1}$`] : [`$${V3(xs + 1)}$`, `$${V3(2 * kk)}$`, `$${xs}$`, `$${L * L * L / 4}$`],
-        askX ? 'On étudie le signe de $V\'(x)$ sur l\'intervalle d\'étude : la valeur cherchée est celle où $V\'$ passe du signe $+$ au signe $-$.' : 'On dresse le tableau de variations de $V$ grâce au signe de $V\'(x)$, puis on calcule l\'image par $V$ de la valeur où le maximum est atteint.',
-        askX ? `Sur $]0 ; ${L / 2}[$, le facteur $${L} - 2x$ est strictement positif : le signe de $V'(x)$ est donc celui de $${L} - 6x$. Cherche où ce facteur change de signe.`
-          : `Sur $]0 ; ${L / 2}[$, le facteur $${L} - 2x$ est strictement positif ; $${L} - 6x$ s'annule en $x = ${xs}$.`,
-        `Sur $]0 ; ${L / 2}[$, $${L} - 2x > 0$, donc $V'(x)$ a le signe de $${L} - 6x$ : positif pour $x < ${xs}$, négatif pour $x > ${xs}$. $V$ est croissante puis décroissante : le volume est maximal pour $x = ${xs}$ cm et vaut $V(${xs}) = ${xs} \\times ${L - 2 * xs}^2 = ${V}$ cm³.`
+        `${sujet}\n\n${!askX ? 'Quel est le volume maximal de la boîte, en cm³ ?' : autre ? question : 'Pour quelle valeur de $x$ (en cm) le volume est-il maximal ?'}`,
+        `$${this.dec(r, 4)}$`,
+        (askX ? [autre ? xs : y, ...faux, V] : fauxV.filter((v) => Number.isInteger(v * 10))).filter((v) => v !== r).map((v) => `$${this.dec(v, 4)}$`),
+        askX ? 'Où $V\'(x)$ passe-t-il du signe $+$ au signe $-$ ? C\'est là que le volume est maximal.' : 'Dresse le tableau de variations de $V$ à partir du signe de $V\'(x)$ : où le volume est-il maximal ?',
+        `Regarde les facteurs de $V'(x)$ un par un, pour les valeurs de $x$ permises : lequel change de signe ?${askX && !autre ? '' : askX ? ' Calcule ensuite la dimension demandée.' : ' Calcule ensuite les dimensions de la boîte.'}`,
+        `${signe}\n\nDonc $V'(x)$ est positif pour $x < ${d(xs)}$ et négatif pour $x > ${d(xs)}$ : $V$ est croissante, puis décroissante. Le volume est maximal pour $x = ${d(xs)}$.\n\n${bilan} = ${d(V)}$ cm³.`
       );
     }
     // tangente parallèle à une droite donnée
@@ -3692,9 +4028,8 @@ window.MathsPremiereVoiesGenerators = {
       cs = [this.randNonZero(-3, 3), this.randInt(-6, 6), this.randInt(-6, 6)];
       xs = this.randNonZero(-3, 3);
       m = 2 * cs[0] * xs + cs[1]; q = this.randInt(-5, 5);
-    } while (m === 0);
+    } while (m === 0 || ((y) => new Set([q, y, y - m * xs, y + m * xs, -m * xs]).size < 5)(this._1T5_ev(cs, xs))); // les erreurs prévues donnent des droites différentes
     const fx = this._1T5_ev(cs, xs); const p = fx - m * xs;
-    if (p === q) return this.gen_1T5(4);
     const eq = (u, w) => `$y = ${this.poly([[u, 'x'], [w, '']])}$`;
     return this._xa([this._xeq(m, p), this._XDROITE, null, 'equationDroite'], T, 4, 'Tangente parallèle à une droite',
       'Utiliser le coefficient directeur d\'une tangente',
@@ -3713,7 +4048,7 @@ window.MathsPremiereVoiesGenerators = {
     { x: 'Température extérieure moyenne (en °C)', y: 'Consommation de chauffage (en kWh par jour)', a: [-2.5, -2, -3], b: [55, 60, 65], xs: [-2, 0, 1, 2, 3, 4, 5, 6, 8, 9, 10, 12], d: 1, n: 2, gx: 'la température', gy: 'la consommation', ux: '°C', uy: 'kWh' },
     { x: 'Distance domicile-lycée (en km)', y: 'Durée du trajet (en min)', a: [2, 2.5, 3], b: [4, 5, 6], xs: [1, 2, 3, 4, 5, 6, 8, 10, 12, 15], d: 0, n: 3, gx: 'la distance', gy: 'la durée', ux: 'km', uy: 'min' },
     { x: 'Surface d\'un logement (en m²)', y: 'Loyer mensuel (en euros)', a: [11, 12, 14], b: [120, 150, 180], xs: [20, 25, 30, 35, 40, 45, 50, 60, 70, 80], d: 0, n: 30, gx: 'la surface', gy: 'le loyer', ux: 'm²', uy: 'euros' },
-    { x: 'Ensoleillement quotidien (en h)', y: 'Production d\'un panneau solaire (en kWh)', a: [0.3, 0.4, 0.5], b: [0.2, 0.5], xs: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11], d: 1, n: 0.3, gx: 'l\'ensoleillement', gy: 'la production', ux: 'h', uy: 'kWh' },
+    { x: 'Ensoleillement quotidien (en h)', y: 'Production d\'un panneau solaire (en kWh)', a: [0.3, 0.4, 0.5], b: [0.7, 0.9], xs: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11], d: 1, n: 0.3, gx: 'l\'ensoleillement', gy: 'la production', ux: 'h', uy: 'kWh' },
     { x: 'Masse d\'un colis (en kg)', y: 'Tarif d\'envoi (en euros)', a: [1.2, 1.5, 2], b: [5, 6, 7], xs: [1, 2, 3, 4, 5, 6, 8, 10], d: 1, n: 0.8, gx: 'la masse', gy: 'le tarif', ux: 'kg', uy: 'euros' }
   ],
   /** Séries chronologiques (x = rang de l'année) */
@@ -3898,7 +4233,7 @@ window.MathsPremiereVoiesGenerators = {
           [`${yr - 1}`, `${yr + 1}`, `${xr}`, `${Y0 + xr}`].filter((o) => o !== String(yr)),
           'On résout l\'inéquation correspondante en $x$, on retient le plus petit rang entier qui convient, puis on le convertit en année.',
           `Résous $${this._1T5_px([a, b])} ${C.up ? '>' : '<'} ${D(S)}$.`,
-          `$${this._1T5_px([a, b])} ${C.up ? '>' : '<'} ${D(S)} \\iff ${D(a)}x ${C.up ? '>' : '<'} ${D(this._r(S - b))} \\iff x ${C.up ? '>' : '>'} ${D(bound)}$${C.up ? '' : ' (on divise par un nombre négatif : le sens de l\'inégalité change)'}. Le plus petit rang entier est $x = ${xr}$, ce qui correspond à l'année $${Y0} + ${xr} - 1 = ${yr}$.`
+          `$${this._1T5_px([a, b])} ${C.up ? '>' : '<'} ${D(S)} \\iff ${D(a)}x ${C.up ? '>' : '<'} ${D(this._r(S - b))} \\iff x > ${Math.abs(bound * 100 - Math.round(bound * 100)) < 1e-6 ? D(bound) : this.frac(Math.round((S - b) * 10), Math.round(a * 10))}$${Math.abs(bound * 100 - Math.round(bound * 100)) < 1e-6 ? '' : `, soit environ $x > ${D(Math.round(bound * 100) / 100)}$`}${C.up ? '' : ' (on divise par un nombre négatif : le sens de l\'inégalité change)'}. Le plus petit rang entier est $x = ${xr}$, ce qui correspond à l'année $${Y0} + ${xr} - 1 = ${yr}$.`
             .replace(/\$(\d{4}) \+ (\d+) - 1 = (\d{4})\$/, '$1 + $2 - 1 = $3').replace(/l'année (\d{4}) \+ (\d+) - 1 = (\d{4})/, 'l\'année $3 ($1 + $2 - 1)')
         );
       }
@@ -3954,12 +4289,12 @@ window.MathsPremiereVoiesGenerators = {
       const yr = Y0 + xr - 1;
       return this._xa([String(yr), 'Saisir l\'année.'], T, 4, 'Comparer deux ajustements',
         'Comparer deux tendances modélisées par des ajustements affines',
-        `On étudie ${P.s}. Avec $x$ le rang de l'année ($x = 1$ pour ${Y0}), les ajustements obtenus sont $y = ${this._1T5_px([a1, b1])}$ pour les ${P.A} et $y = ${this._1T5_px([a2, b2])}$ pour les ${P.B}. Selon ces modèles, quelle est la première année où le nombre d'${P.A} dépasse celui d'${P.B} ?`,
+        `On étudie ${P.s}. Avec $x$ le rang de l'année ($x = 1$ pour ${Y0}), les ajustements obtenus sont $y = ${this._1T5_px([a1, b1])}$ pour les ${P.A} et $y = ${this._1T5_px([a2, b2])}$ pour les ${P.B}. Selon ces modèles, quelle est la première année où le nombre ${/^[ae]/.test(P.A) ? 'd\'' : 'de '}${P.A} dépasse le nombre ${/^[ae]/.test(P.B) ? 'd\'' : 'de '}${P.B} ?`,
         `${yr}`,
         [`${yr - 1}`, `${yr + 1}`, `${xr}`, `${Y0 + Math.floor(xc)}` === `${yr}` ? `${yr + 2}` : `${Y0 + Math.floor(xc) - 1}`].filter((o) => o !== String(yr)),
         'On résout l\'inéquation « premier ajustement > second ajustement », on retient le plus petit rang entier solution, puis on le convertit en année.',
         `Résous $${this._1T5_px([a1, b1])} > ${this._1T5_px([a2, b2])}$.`,
-        `$${this._1T5_px([a1, b1])} > ${this._1T5_px([a2, b2])} \\iff ${D(this._r(a1 - a2))}x > ${D(this._r(b2 - b1))} \\iff x > ${this.frac(Math.round((b2 - b1) * 10), Math.round((a1 - a2) * 10))}$, et $${this.frac(Math.round((b2 - b1) * 10), Math.round((a1 - a2) * 10))} \\approx ${D(Math.round(xc * 100) / 100)}$. Le plus petit rang entier est $x = ${xr}$, soit l'année ${yr} (${Y0} + ${xr} - 1). Ce résultat repose sur une extrapolation : il est d'autant moins fiable que l'année est lointaine.`
+        `$${this._1T5_px([a1, b1])} > ${this._1T5_px([a2, b2])} \\iff ${D(this._r(a1 - a2))}x > ${D(this._r(b2 - b1))} \\iff x > ${this.frac(Math.round((b2 - b1) * 10), Math.round((a1 - a2) * 10))}$${Number.isInteger(xc) ? '' : `, soit ${Math.abs(xc * 100 - Math.round(xc * 100)) < 1e-6 ? '' : 'environ '}$x > ${D(Math.round(xc * 100) / 100)}$`}. Le plus petit rang entier est $x = ${xr}$, soit l'année ${yr} (${Y0} + ${xr} - 1). Ce résultat repose sur une extrapolation : il est d'autant moins fiable que l'année est lointaine.`
       );
     }
     // droite passant par G et le premier point, puis prévision
@@ -3992,19 +4327,27 @@ window.MathsPremiereVoiesGenerators = {
     { intro: 'Un magasin de sport interroge ses clients au hasard à la sortie.', A: 'le client possède la carte de fidélité', nA: 'le client ne possède pas la carte', B: 'le client a effectué un achat', pA: [0.25, 0.3, 0.35, 0.4], q: [0.5, 0.6, 0.7, 0.75, 0.8, 0.9] },
     { intro: 'Une plateforme de location de vélos étudie ses trajets. On choisit un trajet au hasard.', A: 'le trajet est effectué avec un vélo électrique', nA: 'le trajet est effectué avec un vélo classique', B: 'le trajet dure plus de 20 minutes', pA: [0.35, 0.4, 0.5, 0.6], q: [0.1, 0.15, 0.2, 0.3, 0.35] }
   ],
+  /** Jeux à trois lots : [situation, gros lots], puis un tirage { s, g: [[lot, probabilité], …] } */
   _1T7_JEUX: [
-    { s: 'Une association propose un jeu de grattage à un stand de kermesse', g: [[10, 0.05], [5, 0.15], [2, 0.3]] },
-    { s: 'Une roue de loterie est partagée en secteurs', g: [[20, 0.05], [8, 0.1], [3, 0.25]] },
-    { s: 'Un jeu de fléchettes de fête foraine rapporte selon la zone atteinte', g: [[15, 0.1], [6, 0.2], [1, 0.4]] },
-    { s: 'Un jeu en ligne attribue des bons d\'achat', g: [[50, 0.02], [10, 0.1], [4, 0.2]] }
+    ['Une association propose un jeu de grattage à un stand de kermesse', 0], ['Un jeu de fléchettes de fête foraine rapporte selon la zone atteinte', 0], ['À un stand de pêche à la ligne, chaque canard en plastique cache un montant', 0],
+    ['Une borne d\'arcade fait tourner trois images', 0], ['Dans une foire, un jeu consiste à retourner une carte', 0], ['Une roue de loterie est partagée en secteurs', 0], ['Une roue de loterie est partagée en secteurs', 1],
+    ['Un jeu en ligne attribue des bons d\'achat', 1], ['La tombola d\'un club sportif distribue des bons d\'achat', 1], ['Un commerçant propose de tirer au sort une enveloppe', 1]
   ],
+  _1T7_jeu() {
+    const c = (l) => this.randChoice(l); const [s, gros] = c(this._1T7_JEUX); let g;
+    do g = gros
+      ? [[c([20, 25, 30, 40, 50]), c([0.02, 0.04, 0.05])], [c([8, 10, 12]), c([0.05, 0.1, 0.15])], [c([2, 3, 4, 5]), c([0.2, 0.25, 0.3])]]
+      : [[c([8, 10, 12, 15]), c([0.05, 0.1, 0.15])], [c([4, 5, 6]), c([0.1, 0.15, 0.2])], [c([1, 2, 3]), c([0.25, 0.3, 0.4])]];
+    while (Math.abs(g[0][1] + g[1][1] + g[2][1] - 0.5) < 1e-9); // à une chance sur deux, plusieurs erreurs donnent le même nombre
+    return { s, g };
+  },
   _1T7_BER: [
     { s: 'Un joueur de basket réussit un lancer franc', p: [0.6, 0.7, 0.8, 0.9], it: 'lancers francs', cnt: 'lancers francs réussis' },
     { s: 'Une graine de tomate germe', p: [0.7, 0.8, 0.9], it: 'graines semées', cnt: 'graines qui germent' },
     { s: 'Un appel d\'un téléconseiller aboutit à une vente', p: [0.1, 0.2, 0.3, 0.4], it: 'appels', cnt: 'appels conclus par une vente' },
     { s: 'Un composant électronique est défectueux', p: [0.1, 0.2], it: 'composants contrôlés', cnt: 'composants défectueux' },
-    { s: 'Un tir au but d\'une joueuse de handball est réussi', p: [0.5, 0.6, 0.7], it: 'tirs', cnt: 'tirs réussis' }
-  ],
+    { s: 'Un tir au but d\'une joueuse de handball est réussi', p: [0.55, 0.6, 0.7], it: 'tirs', cnt: 'tirs réussis' }
+  ].map((e) => ({ ...e, p: e.p.filter((x) => Number.isInteger(Math.round(x * 1000) / 100)) })), // une seule décimale : résultats exacts à quatre décimales
   /** Loi en tableau Markdown */
   _1T7_loi(xs, ps) {
     const D = (v) => `$${this.dec(v, 4)}$`;
@@ -4063,7 +4406,7 @@ window.MathsPremiereVoiesGenerators = {
         `Une variable aléatoire $X$ a la loi suivante.${this._1T7_loi(xs, ps)}Calculer $P(X ${sym} ${xs[k]})$.`,
         `$${D(pr)}$`,
         [`$${D(strictPr)}$`, `$${D(ps[k])}$`, `$${D(this._r(1 - pr))}$`, `$${D(this._r(1 - strictPr))}$`].filter((o) => o !== `$${D(pr)}$`),
-        `L'évènement $\\{X ${sym} a\\}$ regroupe toutes les valeurs ${le ? 'inférieures' : 'supérieures'} ou égales à $a$ : on additionne leurs probabilités.`,
+        `L'évènement $\\{X ${sym} ${xs[k]}\\}$ regroupe toutes les valeurs ${le ? 'inférieures' : 'supérieures'} ou égales à $${xs[k]}$ : on additionne leurs probabilités.`,
         `Les valeurs concernées sont ${(le ? xs.slice(0, k + 1) : xs.slice(k)).map((x) => `$${x}$`).join(', ')}.`,
         `$P(X ${sym} ${xs[k]}) = ${(le ? ps.slice(0, k + 1) : ps.slice(k)).map(D).join(' + ')} = ${D(pr)}$ (la valeur $${xs[k]}$ est comprise).`
       );
@@ -4087,8 +4430,8 @@ window.MathsPremiereVoiesGenerators = {
       }
       if (fam === 1) {
         // espérance d'un gain (perte = mise)
-        const J = this.randChoice(this._1T7_JEUX);
-        const mise = this.randChoice([2, 3, 4, 5]);
+        const J = this._1T7_jeu();
+        const mise = Math.max(1, Math.round(J.g.reduce((s, [g, p]) => s + g * p, 0)) + this.randInt(0, 2));
         const gs = J.g.map(([g, p]) => [g - mise, p]);
         const pl = this._r(1 - J.g.reduce((s, [, p]) => s + p, 0));
         const xs = [...gs.map(([g]) => g), -mise]; const ps = [...gs.map(([, p]) => p), pl];
@@ -4105,22 +4448,47 @@ window.MathsPremiereVoiesGenerators = {
         );
       }
       // indépendance (QCM)
-      const pA = this.randChoice([0.2, 0.25, 0.4, 0.5, 0.6, 0.8]);
-      const pB = this.randChoice([0.1, 0.2, 0.3, 0.4, 0.5, 0.6]);
-      const indep = Math.random() < 0.5;
-      let pAB = this._r(pA * pB);
-      if (!indep) pAB = this._r(pA * this.randChoice([0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7].filter((v) => v !== pB)));
-      const q = this._r(pAB / pA);
-      const yes = 'Oui, car $P_A(B) = P(B)$';
-      const no = 'Non, car $P_A(B) \\neq P(B)$';
+      const cas = this.randInt(0, 3); let pA; let pB; let q; let qn;
+      do {
+        pA = this.randChoice(C.pA); q = this.randChoice(C.q); pB = cas === 1 ? this.randChoice(C.q) : q; qn = this._r((pB - pA * q) / (1 - pA));
+      } while (pA === pB || pA === q || (cas === 1 && (pB === q || qn < 0.001 || qn > 0.999 || !Number.isInteger(Math.round(qn * 1e6) / 1e3)))); // trois décimales au plus : P(B) se retrouve exactement
+      const pAB = this._r(pA * q); const vus = 'Deux évènements sont indépendants lorsque savoir que l\'un est réalisé ne modifie pas la probabilité de l\'autre.';
+      if (cas === 3) {
+        // la valeur que l'indépendance impose
+        const inter = pB === 0.5 || Math.random() < 0.5; // avec P(B) = 0,5, le contraire de B donnerait la même réponse
+        const nom = inter ? 'P(A \\cap B)' : 'P(B)'; const r = inter ? pAB : pB;
+        return this._xa([this.decText(r), this._VAL], T, 2, 'Évènements indépendants', 'Reconnaître deux évènements indépendants',
+          `${C.intro} ${ev} ${inter ? `On sait que $P(A) = ${D(pA)}$ et $P(B) = ${D(pB)}$. Quelle doit être la valeur de $P(A \\cap B)$ pour que $A$ et $B$ soient indépendants ?` : `On sait que $P(A) = ${D(pA)}$, que $P(A \\cap B) = ${D(pAB)}$, et que $A$ et $B$ sont indépendants. Quelle est la valeur de $P(B)$ ?`}`,
+          `$${nom} = ${D(r)}$`,
+          (inter ? [this._r(pA + pB), this._r(Math.abs(pA - pB)), pB, this._r(pA * pB / 2)] : [this._r(pA * pAB), pAB, this._r(pA - pAB), pA]).filter((v) => v !== r).map((v) => `$${nom} = ${D(v)}$`),
+          `${vus} Traduis cette phrase par une égalité entre $P_A(B)$ et $P(B)$.`,
+          inter ? 'Si $A$ et $B$ sont indépendants, la branche qui va de $A$ à $B$ porte la probabilité $P(B)$. Suis le chemin entier.' : 'Si $A$ et $B$ sont indépendants, $P(B)$ est égal à $P_A(B)$. Quel quotient donne $P_A(B)$ ?',
+          inter ? `Si $A$ et $B$ sont indépendants, $P_A(B) = P(B) = ${D(pB)}$. Donc $P(A \\cap B) = P(A) \\times P_A(B) = ${D(pA)} \\times ${D(pB)} = ${D(pAB)}$.`
+            : `$A$ et $B$ sont indépendants, donc $P(B) = P_A(B) = \\frac{P(A \\cap B)}{P(A)} = \\frac{${D(pAB)}}{${D(pA)}} = ${D(pB)}$.`
+        );
+      }
+      const oui = 'Oui, car $P_A(B) = P(B)$'; const non = 'Non, car $P_A(B) \\neq P(B)$'; const rien = 'On ne peut pas conclure avec ces données';
+      const vA = `$P(A) = ${D(pA)}$`; const vB = `$P(B) = ${D(pB)}$`; const vI = `$P(A \\cap B) = ${D(pAB)}$`; const vQ = `$P_A(B) = ${D(q)}$`; const vN = `$P_{\\overline{A}}(B) = ${D(qn)}$`;
+      const calcul = `$P_A(B) = \\frac{P(A \\cap B)}{P(A)} = \\frac{${D(pAB)}}{${D(pA)}} = ${D(q)}$`; const signe = cas ? '\\neq' : '=';
+      const fin = cas ? 'Les évènements ne sont pas indépendants.' : 'Les évènements sont indépendants.';
+      const [donnees, raison] = this.randChoice(cas === 2 ? [
+        [[vA, vB], 'On connaît $P(B)$, mais ni $P(A \\cap B)$ ni $P_A(B)$ : $A$ et $B$ peuvent être liés ou non. Il manque une donnée pour comparer $P_A(B)$ à $P(B)$.'],
+        [[vA, vQ], 'On connaît $P_A(B)$, mais pas $P(B)$ : il faudrait savoir ce qui se passe quand $A$ n\'est pas réalisé. Il manque une donnée pour comparer.'],
+        [[vA, vI], `On peut calculer ${calcul}, mais $P(B)$ reste inconnu : il manque une donnée pour comparer.`]
+      ] : [
+        [[vA, vB, vI], `${calcul}, et $P(B) = ${D(pB)}$ : on a $P_A(B) ${signe} P(B)$. ${fin}`],
+        [[vA, vB, vI], `${calcul}, et $P(B) = ${D(pB)}$ : on a $P_A(B) ${signe} P(B)$. ${fin}`],
+        [[vA, vB, vQ], `$P_A(B) = ${D(q)}$ et $P(B) = ${D(pB)}$ : on a $P_A(B) ${signe} P(B)$. ${fin}`],
+        [[vA, vQ, vN], `Avec les probabilités totales, $P(B) = ${D(pA)} \\times ${D(q)} + ${D(this._r(1 - pA))} \\times ${D(qn)} = ${D(pB)}$. On a donc $P_A(B) ${signe} P(B)$ : ${cas ? 'savoir que $A$ est réalisé change la probabilité de $B$' : '$B$ a la même probabilité, que $A$ soit réalisé ou non'}. ${fin}`]
+      ]);
       return this.makeMcq(T, 2, 'Évènements indépendants',
         'Reconnaître deux évènements indépendants',
-        `${C.intro} ${ev} On sait que $P(A) = ${D(pA)}$, $P(B) = ${D(pB)}$ et $P(A \\cap B) = ${D(pAB)}$. Les évènements $A$ et $B$ sont-ils indépendants ?`,
-        indep ? yes : no,
-        [indep ? no : yes, 'Oui, car $P(A \\cap B) \\neq 0$', 'Non, car $P(A) \\neq P(B)$', 'On ne peut pas conclure sans arbre'],
-        'Deux évènements sont indépendants lorsque savoir que l\'un est réalisé ne modifie pas la probabilité de l\'autre : on compare la probabilité de $B$ sachant $A$ à la probabilité de $B$.',
-        `Calcule $P_A(B) = \\frac{${D(pAB)}}{${D(pA)}}$.`,
-        `$P_A(B) = \\frac{${D(pAB)}}{${D(pA)}} = ${D(q)} ${indep ? '=' : '\\neq'} P(B)$ car $P(B) = ${D(pB)}$. ${indep ? 'Les évènements sont indépendants.' : 'Les évènements ne sont pas indépendants.'}`
+        `${C.intro} ${ev} On sait que ${donnees.slice(0, -1).join(', ')} et ${donnees[donnees.length - 1]}. Les évènements $A$ et $B$ sont-ils indépendants ?`,
+        [oui, non, rien][cas],
+        [oui, non, rien].filter((x, i) => i !== cas).concat(this.randChoice(['Oui, car $P(A \\cap B) \\neq 0$', 'Non, car $P(A) \\neq P(B)$'])),
+        `${vus} On compare $P_A(B)$ et $P(B)$.`,
+        'Cherche $P_A(B)$, puis $P(B)$ : lesquels sont donnés, lesquels peut-on calculer ?',
+        raison
       );
     }
 
@@ -4164,13 +4532,26 @@ window.MathsPremiereVoiesGenerators = {
         );
       }
       // mise équitable
-      const J = this.randChoice(this._1T7_JEUX);
-      const m = this._r(J.g.reduce((s, [g, p]) => s + g * p, 0));
+      let J = this._1T7_jeu(); const somme = (g) => this._r(g.reduce((s, [x, p]) => s + x * p, 0));
+      const quoi = this.randInt(0, 4); // 0 à 2 : la mise ; 3 : le gros lot ; 4 : sa probabilité
+      for (let k = 0; quoi > 2 && k < 2000 && (somme(J.g) * 2) % 1 !== 0; k++) J = this._1T7_jeu();
+      const m = somme(J.g);
+      if (quoi > 2 && (m * 2) % 1 === 0) {
+        const [[g1, p1], ...L] = J.g; const S = somme(L); const lot = quoi === 3; const r = lot ? g1 : p1; const v = lot ? 'g' : 'p'; const reste = this._r(m - S);
+        return this._xa([this.decText(r), lot ? 'Saisir le montant en euros.' : this._VAL], T, 3, 'Jeu équitable', 'Utiliser l\'espérance pour rendre un jeu équitable',
+          `${J.s}. La participation coûte $${D(m)}$ €. On gagne $${L[0][0]}$ € avec la probabilité $${D(L[0][1])}$, $${L[1][0]}$ € avec la probabilité $${D(L[1][1])}$, un gros lot de $${lot ? 'g' : g1}$ € avec une probabilité ${lot ? `de $${D(p1)}$` : '$p$'}, et rien sinon. Pour quelle valeur de $${v}$ le jeu est-il équitable, c'est-à-dire d'espérance de gain nulle ?`,
+          `$${v} = ${D(r)}$`,
+          (lot ? [this._r(m / p1), reste, this._r((m + S) / p1), g1 + m] : [this._r(m / g1), reste, this._r((m + S) / g1), this._r(1 - L[0][1] - L[1][1])]).filter((x) => x !== r && Math.abs(x * 1e4 - Math.round(x * 1e4)) < 1e-6).map((x) => `$${v} = ${D(x)}$`),
+          'Le jeu est équitable lorsque le joueur reçoit en moyenne exactement ce qu\'il a payé.',
+          `Ce que le joueur reçoit en moyenne est $${L.map(([g, p]) => `${g} \\times ${D(p)}`).join(' + ')} + ${lot ? `g \\times ${D(p1)}` : `${g1} \\times p`}$. À quoi cette somme doit-elle être égale ?`,
+          `Les deux petits lots rapportent en moyenne $${L.map(([g, p]) => `${g} \\times ${D(p)}`).join(' + ')} = ${D(S)}$ €. Le jeu est équitable si le joueur reçoit en moyenne $${D(m)}$ €, le prix de sa participation :\n\n$$\\begin{aligned} ${D(S)} + ${lot ? `${D(p1)}g` : `${g1}p`} &= ${D(m)} \\\\ ${v} &= \\frac{${D(reste)}}{${D(lot ? p1 : g1)}} = ${D(r)} \\end{aligned}$$\nLe jeu est équitable pour $${v} = ${D(r)}$${lot ? ' €' : ''}.`
+        );
+      }
       return this._xa([this.decText(m), 'Saisir la mise en euros (virgule décimale si besoin).'], T, 3, 'Jeu équitable',
         'Utiliser l\'espérance pour rendre un jeu équitable',
         `${J.s} : on gagne $${J.g[0][0]}$ € avec la probabilité $${D(J.g[0][1])}$, $${J.g[1][0]}$ € avec la probabilité $${D(J.g[1][1])}$, $${J.g[2][0]}$ € avec la probabilité $${D(J.g[2][1])}$, et rien sinon. Le joueur paie une mise de $m$ euros. Pour quelle valeur de $m$ le jeu est-il équitable, c'est-à-dire d'espérance de gain nulle ?`,
         `$m = ${D(m)}$`,
-        [`$m = ${D(this._r(J.g[0][0] * J.g[0][1]))}$`, `$m = ${D(this._r((J.g[0][0] + J.g[1][0] + J.g[2][0]) / 4))}$`, `$m = ${D(this._r(m * 2))}$`, `$m = ${D(J.g[2][0])}$`],
+        [`$m = ${D(this._r(J.g[0][0] * J.g[0][1]))}$`, `$m = ${D(this._r((J.g[0][0] + J.g[1][0] + J.g[2][0]) / 4))}$`, `$m = ${D(this._r(m - J.g[2][0] * J.g[2][1]))}$`, ...[m / (J.g[0][1] + J.g[1][1] + J.g[2][1])].filter((x) => Math.abs(x * 100 - Math.round(x * 100)) < 1e-6).map((x) => `$m = ${D(this._r(x))}$`), `$m = ${D(J.g[2][0])}$`],
         'Le gain algébrique est « lot moins mise » : son espérance vaut l\'espérance du lot diminuée de $m$. Le jeu est équitable lorsque cette espérance est nulle.',
         `Calcule l'espérance du lot : $${J.g.map(([g, p]) => `${g} \\times ${D(p)}`).join(' + ')}$.`,
         `Espérance du lot : $${J.g.map(([g, p]) => `${g} \\times ${D(p)}`).join(' + ')} = ${D(m)}$ (les issues sans lot comptent pour $0$). L'espérance du gain vaut $${D(m)} - m$ ; elle est nulle pour $m = ${D(m)}$ €.`
@@ -4484,7 +4865,7 @@ window.MathsPremiereVoiesGenerators = {
     { gx: 'la durée de révision (en heures)', gy: 'la note obtenue (sur 20)', nx: 'Durée (h)', ny: 'Note', x: [0, 8, 1], y: [0, 20, 2], s: 1 },
     { gx: 'la température (en °C)', gy: 'le nombre de glaces vendues (en centaines)', nx: 'Température (°C)', ny: 'Glaces (centaines)', x: [14, 30, 2], y: [0, 40, 5], s: 1 },
     { gx: 'le rang de l\'année', gy: 'le nombre d\'abonnés (en milliers)', nx: 'Rang de l\'année', ny: 'Abonnés (milliers)', x: [0, 8, 1], y: [0, 60, 5], s: 1, ly: 2 },
-    { gx: 'la surface du logement (en m²)', gy: 'le loyer (en centaines d\'euros)', nx: 'Surface (m²)', ny: 'Loyer (centaines d\'euros)', x: [20, 100, 10], y: [0, 12, 1], s: 1 },
+    { gx: 'la surface du logement (en m²)', gy: 'l\'énergie de chauffage (en MWh par an)', nx: 'Surface (m²)', ny: 'Énergie (MWh)', x: [20, 100, 10], y: [0, 12, 1], s: 1 },
     { gx: 'l\'âge de la voiture (en années)', gy: 'le prix de revente de la voiture (en milliers d\'euros)', nx: 'Âge (années)', ny: 'Prix (milliers d\'euros)', x: [0, 10, 1], y: [0, 20, 2], s: -1 },
     { gx: 'la température extérieure (en °C)', gy: 'la consommation de chauffage (en kWh par jour)', nx: 'Température (°C)', ny: 'Consommation (kWh)', x: [0, 16, 2], y: [0, 60, 5], s: -1, ly: 2 }
   ],
@@ -4628,7 +5009,7 @@ window.MathsPremiereVoiesGenerators = {
   _g4LinData(upOnly) {
     const dy = this.randChoice([1, 2, 5, 10]);
     const rk = this.randChoice(upOnly ? [1, 2, 3] : [-3, -2, -1, 1, 2, 3]);
-    const u0k = rk > 0 ? this.randInt(1, 16 - 5 * rk) : this.randInt(-5 * rk, 16);
+    const u0k = rk > 0 ? this.randChoice(Array.from({ length: 16 - 5 * rk }, (_, i) => i + 1).filter((v) => v !== rk)) : this.randInt(-5 * rk, 16);
     const pts = [0, 1, 2, 3, 4, 5].map((n) => [n, (u0k + n * rk) * dy]);
     return { dy, r: rk * dy, u0: u0k * dy, pts };
   },

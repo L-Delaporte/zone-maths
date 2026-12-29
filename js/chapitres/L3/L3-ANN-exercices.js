@@ -447,15 +447,26 @@ Donc $(\alpha ; \beta) = ${vec(inv)}$.
 });
 };
 const parametreCorps = () => {
-const p = pick([3, 5, 7]), u = rnd(0, p - 1), v = rnd(0, p - 1); let w = u; if (!u && !v) w = 1;
-const im = suite(0, p - 1).map((x) => mod(-(x ** 3 + w * x * x + v * x), p)), S = [...new Set(im)].sort((x, y) => x - y), N = p - S.length;
-if (!N) return parametreCorps();
-return exo({
-title: 'Paramètre pour que le quotient soit un corps', skill: 'Relier irréductibilité et corps quotient',
-statement: r`Pour $c \in ${FF(p)}$, soit $P_c = ${poly([1, w, v, 0])} + c$ dans $${FF(p)}[X]$.
+const titre = { title: 'Paramètre pour que le quotient soit un corps', skill: 'Relier irréductibilité et corps quotient' };
+const enonce = (p, debut) => r`Pour $c \in ${FF(p)}$, soit $P_c = ${debut} + c$ dans $${FF(p)}[X]$.
 
-**Pour combien de valeurs de $c$ l'anneau $${FF(p)}[X]/(P_c)$ est-il un corps ?**`,
-answer: String(N), placeholder: 'Un entier',
+**Pour combien de valeurs de $c$ l'anneau $${FF(p)}[X]/(P_c)$ est-il un corps ?**`;
+if (Math.random() < 0.45) {
+const p = pick([3, 5, 7, 11, 13]), u = rnd(0, p - 1), N = (p - 1) / 2, D = suite(0, p - 1).map((c) => mod(u * u - 4 * c, p)), carres = [...new Set(suite(0, p - 1).map((x) => (x * x) % p))].sort((x, y) => x - y), bons = suite(0, p - 1).filter((c) => !carres.includes(D[c]));
+return exo(Object.assign({}, titre, {
+statement: enonce(p, poly([1, u, 0])), answer: String(N), placeholder: 'Un entier',
+hint1: r`Le quotient est un corps si et seulement si $P_c$ est irréductible. Comment le tester en degré $2$ ?`, hint2: r`$2$ est inversible modulo $${p}$ : $P_c$ a une racine si et seulement si son discriminant $${u ? `${mod(u * u, p)} - 4c` : '-4c'}$ est un carré dans $${FF(p)}$.`,
+solution: r`$${FF(p)}[X]$ est principal : le quotient est un corps si et seulement si $P_c$ est irréductible. En degré $2$, cela revient à dire que $P_c$ n'a pas de racine dans $${FF(p)}$, donc que son discriminant n'est pas un carré.
+
+Le discriminant est $\Delta = ${u ? `${mod(u * u, p)} - 4c` : '-4c'}$. Quand $c$ parcourt $${FF(p)}$, $\Delta$ prend chaque valeur une seule fois, car $4$ est inversible. Les carrés de $${FF(p)}$ sont $${carres.join(', ')}$. Il reste $${p} - ${carres.length} = ${N}$ valeur${s_(N)} de $\Delta$ sans racine carrée, donc $${N}$ valeur${s_(N)} de $c$ : $c ${N > 1 ? r`\in \{${bons.join(', ')}\}` : `= ${bons[0]}`}$. ${N > 1 ? 'Chaque quotient est alors' : 'Le quotient est alors'} un corps à $${p}^2 = ${p ** 2}$ éléments.`
+}));
+}
+const vise = pick([0, 1, 2, 4]), cas = [];
+[3, 5, 7].forEach((q) => suite(0, q - 1).forEach((a) => suite(0, q - 1).forEach((b) => { if (q - new Set(suite(0, q - 1).map((x) => mod(-(x ** 3 + a * x * x + b * x), q))).size === vise) cas.push([q, a, b]); })));
+const [p, w, v] = pick(cas);
+const im = suite(0, p - 1).map((x) => mod(-(x ** 3 + w * x * x + v * x), p)), S = [...new Set(im)].sort((x, y) => x - y), N = p - S.length;
+return exo(Object.assign({}, titre, {
+statement: enonce(p, poly([1, w, v, 0])), answer: String(N), placeholder: 'Un entier',
 hint1: r`Le quotient est un corps si et seulement si $P_c$ est irréductible. Comment le tester en degré $3$ ?`, hint2: r`$P_c$ a une racine si et seulement si $c$ est une valeur prise par $x \mapsto -(${poly([1, w, v, 0], 'x')})$ sur $${FF(p)}$.`,
 solution: r`$${FF(p)}[X]$ est principal : le quotient est un corps si et seulement si $P_c$ est irréductible. Comme $P_c$ est de degré $3$, cela revient à dire qu'il n'a pas de racine dans $${FF(p)}$.
 
@@ -465,8 +476,8 @@ $x$ est racine de $P_c$ si et seulement si $c = -(${poly([1, w, v, 0], 'x')})$. 
 |${'---|'.repeat(p + 1)}
 | $c$ | ${im.map((x) => `$${x}$`).join(' | ')} |
 
-Les valeurs $c \in \{${S.join(', ')}\}$ donnent une racine. Il reste $${N}$ valeur${s_(N)} : $c ${N > 1 ? r`\in \{${suite(0, p - 1).filter((x) => !S.includes(x)).join(', ')}\}` : `= ${suite(0, p - 1).find((x) => !S.includes(x))}`}$. ${N > 1 ? 'Chaque quotient est alors' : 'Le quotient est alors'} un corps à $${p}^3 = ${p ** 3}$ éléments.`
-});
+${N ? r`Les valeurs $c \in \{${S.join(', ')}\}$ donnent une racine. Il reste $${N}$ valeur${s_(N)} : $c ${N > 1 ? r`\in \{${suite(0, p - 1).filter((x) => !S.includes(x)).join(', ')}\}` : `= ${suite(0, p - 1).find((x) => !S.includes(x))}`}$. ${N > 1 ? 'Chaque quotient est alors' : 'Le quotient est alors'} un corps à $${p}^3 = ${p ** 3}$ éléments.` : r`Toutes les valeurs de $${FF(p)}$ apparaissent : quel que soit $c$, $P_c$ a une racine. Le quotient n'est donc jamais un corps, et la réponse est $0$.`}`
+}));
 };
 const idealMaximal = () => {
 const p = pick([5, 7, 11, 13, 17, 19]), m = pick([6, 9, 15, 21, 25]), a = rnd(1, 5), k = pick([2, 3, 5, 6, 7]), c = rnd(2, 5), q = pick([3, 5, 7]), t = rnd(1, q - 1), t2 = rnd(1, q - 1), b = pick([2, 3, 5]);

@@ -55,10 +55,20 @@
             const [a0, b0] = m(/\\ln\((-?\d*)x ([+-] \d+)\)/), a = un(a0), b = net(b0);
             return [[x(1 - b, a), 'Pour cette valeur, l\'expression entre parenthèses vaut $1$. À la borne du domaine, elle doit valoir $0$.'], [x(b, a), 'Remplace $x$ par ce nombre dans la parenthèse : obtiens-tu $0$ ? Revois le signe en changeant un terme de membre.'], ...(Math.abs(a) > 1 ? [[[x(a, b), x(-a, b)], 'Le quotient est à l\'envers : on divise par le coefficient de $x$.'], [[String(b), String(-b)], 'Il reste à diviser par le coefficient de $x$.']] : [])];
           }
-          case 'Coefficient de $a\\ln(x)$ lu sur la courbe': return [['0', 'C\'est l\'ordonnée de $A$, et $\\ln(1) = 0$ : ce point ne dit rien sur $a$. Utilise l\'autre point.'], [['2,7', '2,72', '2,718'], 'C\'est l\'abscisse de $B$. Lis son ordonnée : c\'est $f(e)$.']];
-          case 'Constante de $\\ln(x) + b$ lue sur la courbe': { const [, , B] = m(/A\((.*?) ; (.*?)\) et B\(e ; (.*?)\)/); return [[net((B || '').replace('−', '-')) === 0 ? '0' : String(net((B || '').replace('−', '-'))), 'C\'est l\'ordonnée de $B$, donc $f(e)$. Que vaut $\\ln(e)$ ? N\'oublie pas ce terme.']]; }
+          case 'Coefficient de $a\\ln(x)$ lu sur la courbe': {
+            const [X, Y] = m(/B\((1\/e|e²|e) ; (.*?)\)/), y = net((Y || '').replace('−', '-')), [e] = m(/Calculer \$f\(e\^\{(-?\d+)\}\)/), P = { '1/e': -1, e: 1, 'e²': 2 }[X];
+            if (e) return [[x(y, P), 'C\'est le coefficient $a$. Il reste à calculer l\'image demandée avec $f(x) = a\\ln(x)$.'], [String(y), 'C\'est l\'ordonnée de $B$. Elle sert à trouver $a$, puis on calcule une autre image.'], [x(y + e * P, P), 'Relis l\'expression de $f$ : le logarithme est multiplié par $a$, il ne lui est pas ajouté.'], [String(e * y), 'Le logarithme de l\'abscisse de $B$ ne vaut pas toujours $1$. Calcule d\'abord $a$, puis l\'image demandée.'], ['0', M.neutre]];
+            if (X && X !== 'e') return [['0', 'C\'est l\'ordonnée de $A$, et $\\ln(1) = 0$ : ce point ne dit rien sur $a$. Utilise l\'autre point.'], [String(y), 'C\'est l\'ordonnée de $B$. Que vaut le logarithme de son abscisse ? Ce nombre multiplie $a$.'], [[String(2 * y), String(-2 * y)], 'Écris l\'image de l\'abscisse de $B$ en fonction de $a$, puis résous l\'équation obtenue.']];
+          }
+          return [['0', 'C\'est l\'ordonnée de $A$, et $\\ln(1) = 0$ : ce point ne dit rien sur $a$. Utilise l\'autre point.'], [['2,7', '2,72', '2,718'], 'C\'est l\'abscisse de $B$. Lis son ordonnée : c\'est $f(e)$.']];
+          case 'Constante de $\\ln(x) + b$ lue sur la courbe': {
+            const [X, Y] = m(/M\((1\/e|1|e²|e) ; (.*?)\)/), y = net((Y || '').replace('−', '-')), p = { '1/e': -1, 1: 0, e: 1, 'e²': 2 }[X], [e] = m(/Calculer \$f\(e\^\{(-?\d+)\}\)/);
+            if (e) return [[String(y - p), 'C\'est la constante $b$. Il reste à calculer l\'image demandée avec $f(x) = \\ln(x) + b$.'], [String(y), 'C\'est l\'ordonnée de $M$. Elle sert à trouver $b$, puis on calcule une autre image.'], [String(e * (y - p)), 'Relis l\'expression de $f$ : la constante $b$ est ajoutée au logarithme, elle ne le multiplie pas.'], [String(+e + y), 'Tu as ajouté l\'ordonnée de $M$. Est-elle toujours égale à $b$ ? Tiens compte du logarithme de l\'abscisse de $M$.'], [String(+e + y + p), 'Reprends l\'équation en $b$ : un signe a changé en passant d\'un membre à l\'autre.']];
+            return [[String(y), 'C\'est l\'ordonnée de $M$, donc l\'image de son abscisse. Que vaut le logarithme de cette abscisse ? N\'oublie pas ce terme.'], [String(y + p), 'Reprends l\'équation en $b$ : un signe a changé en passant d\'un membre à l\'autre.']];
+          }
           case 'Retrouver $a$ et $b$ sur la courbe de $a\\ln(x) + b$': {
-            const [A, B] = m(/A\(1 ; (.*?)\) et B\(e ; (.*?)\)/).map((t) => net(t.replace('−', '-'))), t = 'Traduis les deux points : $f(1) = a\\ln(1) + b$ et $f(e) = a\\ln(e) + b$. Remplace ensuite $\\ln(1)$ et $\\ln(e)$ par leurs valeurs.';
+            const [a1, X, b1] = m(/A\(1 ; (.*?)\) et B\((1\/e|e²|e) ; (.*?)\)/), [A, B] = [a1, b1].map((t) => net((t || '').replace('−', '-'))), P = { '1/e': -1, e: 1, 'e²': 2 }[X], t = 'Traduis les deux points : chaque ordonnée est égale à $a\\ln(x) + b$, où $x$ est l\'abscisse du point. Remplace ensuite les deux logarithmes par leurs valeurs.';
+            if (P !== 1) return [[`(${A};${(B - A) / P})`, 'Relis l\'ordre demandé : d\'abord $a$, le coefficient de $\\ln(x)$, puis $b$, la constante.'], [`(${B - A};${A})`, 'As-tu remplacé le logarithme de l\'abscisse de $B$ par sa valeur ? Il ne vaut pas $1$ ici.'], [[`(${A};${B})`, `(${B};${A})`], t]];
             return [[`(${A};${B - A})`, 'Relis l\'ordre demandé : d\'abord $a$, le coefficient de $\\ln(x)$, puis $b$, la constante.'], [[`(${A};${B})`, `(${B};${A})`, `(${B};${B - A})`], t]];
           }
           case 'Équation $\\ln(x) = \\ln(c)$': {
@@ -90,7 +100,12 @@
               : [[[`(${a};0;0)`, `(0;${a};${b})`], t], [`(0;0;${a})`, 'Tu as multiplié les deux dérivées. La dérivée d\'un produit est $u\'v + uv\'$.'], [`(${a};0;1)`, 'Dans $uv\'$, la fonction $u$ reste entière : elle ne se réduit pas à $1$.'], [`(${a};${b};${a})`, 'Reprends le terme $uv\'$ : divise chaque terme de $u$ par $x$, puis range chaque nombre à sa place.']];
           }
           case 'Dérivée d\'un quotient avec $\\ln$': {
-            const a = un(m(/\\frac\{(\d*)\\ln/)[0]), ordreT = 'Au numérateur, l\'ordre compte : c\'est $u\'v - uv\'$, et non l\'inverse.';
+            const [a0, c0] = m(/\\frac\{(-?\d*)\\ln\(x\)(?: ([+-] \d+))?\}/), a = un(a0), ordreT = 'Au numérateur, l\'ordre compte : c\'est $u\'v - uv\'$, et non l\'inverse.';
+            if (c0) {
+              const c = net(c0), par = 'Écris $u\'v - uv\'$ avec des parenthèses autour de $u$ : la soustraction porte sur ses deux termes. Réduis ensuite.';
+              const plusT = 'Le numérateur d\'un quotient contient une **soustraction** : $u\'v - uv\'$.', sg = (e) => (/-\s?\d*\\ln/.test(e) ? -1 : 1);
+              return q.options ? q.options.filter((e, i) => i !== q.correctIndex).map((e) => [e, sg(e) !== Math.sign(a) ? par : /\{-?\d*\\ln\(x\) [+-]/.test(e) ? ordreT : plusT]) : [[`(${c - a};${a})`, ordreT], [`(${a + c};${-a})`, par], [`(${a + c};${a})`, plusT], [`(${a};0)`, 'Il manque le terme $uv\'$. Le numérateur est $u\'v - uv\'$.'], [`(${a};${-a})`, 'Dans $uv\'$, la fonction $u$ reste entière : as-tu gardé son terme constant ?']];
+            }
             return q.options ? [[/\{\d*\\ln\(x\) - \d+\}/, ordreT], [/\+/, 'Le numérateur d\'un quotient contient une **soustraction** : $u\'v - uv\'$.'], [/./, 'La dérivée d\'un quotient n\'est pas le quotient des dérivées. Écris $u\'v - uv\'$, puis divise par $v^2$.']]
               : [[`(${-a};${a})`, ordreT], [`(${a};${a})`, 'Le numérateur d\'un quotient contient une **soustraction** : $u\'v - uv\'$.'], [`(${a};0)`, 'Il manque le terme $uv\'$. Le numérateur est $u\'v - uv\'$.']];
           }
@@ -99,12 +114,13 @@
             return q.options.filter((t) => t !== bon).map((t) => [t, borne(t) === borne(bon) ? M.cote : M.borne]);
           }
           case 'Seuil et logarithme': case 'Placement à intérêts composés': {
-            const [t, k] = m(/annuel de \$(\d+).*multiplié par \$(\d)\$/).map(Number), n = q.options ? 0 : +q.answer, l = t ? Math.ceil(100 * (k - 1) / t) : 0;
-            return [...(t ? [[q.options ? new RegExp(`^${l}\\D* ans$`) : String(l), 'Tu as ajouté les mêmes intérêts chaque année. Ici, les intérêts rapportent à leur tour : on multiplie chaque année par le même nombre.']] : []), [q.options ? /./ : [n - 2, n - 1, n + 1, n + 2].map(String), M.seuil]];
+            const nombre = (e) => +String(e).replace(/\\,|\s/g, '').replace('{,}', '.'), som = [...s.matchAll(/\$([\d\\,]+)\$ €/g)].map((e) => nombre(e[1])), t = nombre(m(/annuel de \$([\d{},]+)\\,\\%/)[0] || 0), k = som.length ? som[1] / som[0] : +m(/multiplié par \$(\d)\$/)[0];
+            const n = q.options ? 0 : +q.answer, l = t ? Math.ceil(100 * (k - 1) / t - 1e-9) : 0;
+            return [...(t && (q.options || Math.abs(l - n) > 2) ? [[q.options ? new RegExp(`^${l}\\D* ans$`) : String(l), 'Tu as ajouté les mêmes intérêts chaque année. Ici, les intérêts rapportent à leur tour : on multiplie chaque année par le même nombre.']] : []), [q.options ? /./ : [n - 2, n - 1, n + 1, n + 2].map(String), M.seuil]];
           }
           case 'Croissances comparées': {
-            const a = m(/1 \+ \\frac\{(\d+)\}/)[0], zero = a ? 'Le logarithme tend vers $0$, mais $x$ tend vers $+\\infty$ : c\'est une forme indéterminée. Calcule la valeur pour $x = 1\\,000$.' : 'Deux termes qui tendent vers $+\\infty$ ne se compensent pas forcément. Factorise par $x$.';
-            return q.options ? [[/^\S+ = 0$/, zero], [/infty/, 'Calcule l\'expression à la calculatrice, pour un $x$ très grand ou très proche de $0$ selon la question. Entre $x$ et $\\ln(x)$, lequel l\'emporte ?'], [/./, 'Calcule l\'expression à la calculatrice, pour un $x$ très grand ou très proche de $0$ selon la question.']] : a ? [['0', zero], ['1', 'La limite de référence demande la même quantité $h$ dans le logarithme et au dénominateur. As-tu compensé ?']] : [['0', 'Cherche la limite de chaque terme, un par un. Tous les termes tendent-ils vers $0$ ?'], ['1', 'Le numérateur et le dénominateur, ou les deux facteurs, ne varient pas à la même vitesse. Lequel l\'emporte ?']];
+            const a = m(/1 \+ \\frac\{(\d+)\}/)[0], zero = !a && q.options && !/infty/.test(q.options[q.correctIndex]) ? 'Cherche la limite de chaque terme, un par un. Tous les termes tendent-ils vers $0$ ?' : a ? 'Le logarithme tend vers $0$, mais $x$ tend vers $+\\infty$ : c\'est une forme indéterminée. Calcule la valeur pour $x = 1\\,000$.' : 'Deux termes qui tendent vers $+\\infty$ ne se compensent pas forcément. Factorise par $x$.';
+            return q.options ? [[/^\S+ = 0$/, zero], [/infty/, a ? zero : 'Calcule l\'expression à la calculatrice, pour un $x$ très grand ou très proche de $0$ selon la question. Entre $x$ et $\\ln(x)$, lequel l\'emporte ?'], [/./, 'Calcule l\'expression à la calculatrice, pour un $x$ très grand ou très proche de $0$ selon la question.']] : a ? [['0', zero], ['1', 'La limite de référence demande la même quantité $h$ dans le logarithme et au dénominateur. As-tu compensé ?']] : [['0', 'Cherche la limite de chaque terme, un par un. Tous les termes tendent-ils vers $0$ ?'], ['1', 'Le numérateur et le dénominateur, ou les deux facteurs, ne varient pas à la même vitesse. Lequel l\'emporte ?']];
           }
           case 'Trouver l\'erreur : propriétés du logarithme': return [[['1', '2', '3', '4'], M.ligne]];
           case 'Corriger l\'erreur : propriétés du logarithme': { const t = s.split('**Ligne').pop().split('$')[1] || '', [n, d] = (t.match(/\\frac\{(\d+)\}\{(\d+)\}/) || t.match(/\\ln(?:\\left)?\((\d+)()/) || ['', 0, 1]).slice(1); return [[x(+n, +d || 1), 'C\'est le résultat du travail proposé, et il contient une erreur. Repars de la première ligne.']]; }

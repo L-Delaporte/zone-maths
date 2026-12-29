@@ -33,11 +33,19 @@
   const M_AXE = { cos: 'Le cosinus se lit sur l\'axe horizontal du cercle : c\'est une abscisse. Tu as cherché les points d\'après leur ordonnée.', sin: 'Le sinus se lit sur l\'axe vertical du cercle : c\'est une ordonnée. Tu as cherché les points d\'après leur abscisse.' };
 
   function equation(q) {
-    const [, tex, fn, v] = q.statement.match(/(?:I = |dans \$)([^$]*)\$ (?:l'équation|de l'équation) \$\\(cos|sin)\(x\) = ([^$]*)\$/) || [];
-    const I = IV.find((i) => i.tex === tex), w = (VAL.find((x) => x[0] === v) || [])[1]; if (!I || w === undefined) return [];
+    const [, tex, eq, fn] = q.statement.match(/(?:I = |dans \$)([^$]*)\$ (?:l'équation|de l'équation) \$([^$]*\\(cos|sin)\(x\)[^$]*)\$/) || [];
+    const I = IV.find((i) => i.tex === tex); if (!I) return [];
+    // chaque membre est lu sous la forme a × cos(x) + b (ou sin) : l'équation devient A cos(x) = B
+    const membre = (m) => {
+      let a = 0, b = 0; const d = /frac/.test(m) ? 2 : 1;
+      for (const [u, s, n, z, x] of m.replace(/\\frac\{(.*?)\}\{2\}/, '$1').replace(/\s/g, '').matchAll(/([+-]?)(\d*)(?:\\sqrt\{(\d)\})?(\\(?:cos|sin)\(x\))?/g)) if (u) { const c = (s === '-' ? -1 : 1) * (n || 1) * Math.sqrt(z || 1); if (x) a += c; else b += c / d; }
+      return [a, b];
+    };
+    const [[a1, b1], [a2, b2]] = eq.split('=').map(membre), A = a1 - a2, B = b2 - b1, w = B / A, hors = abs(w) > 1.001;
     const f = Math[fn], g = Math[fn === 'cos' ? 'sin' : 'cos'], sol = (h, u, J = I) => resout(h, u, J), bon = sol(f, w), dedans = I.dans, ok = (h, u, k) => abs(h(k * PI / 12) - u) < 1e-9;
     const dire = (l) => {
-      if (!l.length) return `La valeur cherchée est entre $-1$ et $1$ : des points du cercle conviennent. As-tu cherché, en ajoutant ou en retirant $2\\pi$, ceux qui tombent dans $I$ ?`;
+      if (hors) return `Calcule d'abord la valeur que doit prendre $\\${fn}(x)$. Remplace ensuite $x$ par ta réponse dans l'équation : l'égalité est-elle vraie ?`;
+      if (!l.length) return abs(B) > 1.001 && abs(B - w) > 1e-9 ? `Un nombre multiplie $\\${fn}(x)$ dans l'équation. As-tu divisé les deux membres par ce nombre avant de chercher les points du cercle ?` : `La valeur cherchée est entre $-1$ et $1$ : des points du cercle conviennent. As-tu cherché, en ajoutant ou en retirant $2\\pi$, ceux qui tombent dans $I$ ?`;
       if (l.some((k) => !dedans(k))) return `Relis l'intervalle, puis replace chacune de tes valeurs : est-elle bien entre les deux bornes ? Ajouter ou retirer $2\\pi$ donne le même point du cercle.`;
       if (l.every((k) => ok(f, w, k))) return 'Le cercle a souvent deux points qui conviennent, et un intervalle peut contenir plusieurs tours. As-tu parcouru tout l\'intervalle, d\'une borne à l\'autre ?';
       if (w && l.every((k) => ok(f, -w, k))) return `Ces réels donnent la valeur opposée. Regarde le signe du nombre : ${fn === 'cos' ? 'à droite ou à gauche de l\'axe vertical ?' : 'au-dessus ou au-dessous de l\'axe horizontal ?'}`;
@@ -46,8 +54,10 @@
     };
     if (q.options) return q.options.filter((_, i) => i !== q.correctIndex).map((c) => ({ a: c, m: dire(lireSet(c)) }));
     const a = bon[0] || 0, S = [sol(g, w), sol(f, -w), bon.slice(0, 1), bon.slice(1), sol(f, w, IV[0]), sol(f, w, IV[1]), [-a, a].sort((x, y) => x - y), [a, 12 - a].sort((x, y) => x - y)];
-    const vus = new Set([String(bon)]);
-    return S.filter((l) => l.length && !vus.has(String(l)) && vus.add(String(l))).map((l) => ({ a: valeurs(l), m: dire(l) })).concat(bon.length ? [{ a: 'aucune', m: dire([]) }] : []);
+    if (hors) return [{ a: [[0], [12], [6], [18], [0, 12], [6, 18], ...[0.5, Math.SQRT1_2, R3 / 2].flatMap((u) => [sol(f, u), sol(f, -u)])].flatMap(valeurs), m: dire([]) }];
+    const vus = new Set([String(bon)]), brut = abs(B - w) < 1e-9 ? [] : sol(f, B), nonDiv = brut.length ? [{ a: valeurs(brut), m: `Un nombre multiplie $\\${fn}(x)$ dans l'équation. As-tu divisé les deux membres par ce nombre avant de chercher les points du cercle ?` }] : [];
+    if (nonDiv.length) vus.add(String(brut));
+    return nonDiv.concat(S.filter((l) => l.length && l[0] !== l[1] && !vus.has(String(l)) && vus.add(String(l))).map((l) => ({ a: valeurs(l), m: dire(l) }))).concat(bon.length ? [{ a: 'aucune', m: dire([]) }] : []);
   }
 
   function inequation(q) {
@@ -166,6 +176,12 @@
     if (/dériver sinus et cosinus$/.test(t)) {
       const m = s.match(/f\(x\) = (\d+)\\(cos|sin)\((\d+)x(?: \+ (\d+))?/); if (!m) return [];
       const k = +m[1], a = +m[3];
+      const som = s.match(/f\(x\) = (\d+)\\cos\((\d+)x\) \+ (\d+)\\sin\((\d+)x\)/);
+      if (som) {
+        const [m1, p, n, z] = som.slice(1).map(Number), al = /vaut \$\\alpha\$/.test(s), c = al ? m1 : n, d = al ? p : z;
+        if (/^Trouver/.test(t)) return [{ a: ['1', '2', '3', '4'], m: 'Refais toi-même les deux dérivées, puis leur somme, puis le calcul en $0$. Compare ensuite avec chaque ligne.' }];
+        return [{ a: String(al ? c * d : -c * d), m: 'Refais le signe : la dérivée de $\\cos$ est $-\\sin$, celle de $\\sin$ est $\\cos$.' }, { a: [String(c), String(-c)], m: 'Il faut aussi multiplier par la dérivée de l\'intérieur de la parenthèse.' }, { a: [String(c + d), String(-c - d)], m: 'Le coefficient et la dérivée de l\'intérieur se multiplient. Tu les as additionnés.' }, { a: String(al ? n * z : -m1 * p), m: 'C\'est le coefficient qui vient de l\'autre terme de la somme. Relis ce que la question demande.' }, { a: String(n * z - m1 * p), m: 'As-tu réuni les deux termes en un seul ? Regarde ce que valent le sinus et le cosinus en $0$.' }];
+      }
       if (/^Trouver/.test(t)) return [{ a: ['1', '2', '3'], m: 'Refais chaque ligne à partir de la précédente : la dérivée de $u$, puis le signe, puis le facteur, puis le produit.' }];
       return [{ a: String(m[2] === 'cos' ? k * a : -k * a), m: 'Refais le signe : la dérivée de $\\cos$ est $-\\sin$, celle de $\\sin$ est $\\cos$.' }, { a: [String(-k), String(k)], m: 'Il faut aussi multiplier par $u\'(x)$, la dérivée de l\'intérieur.' }, { a: [String(k + a), String(-k - a)], m: 'Le coefficient et $u\'(x)$ se multiplient. Tu les as additionnés.' }].concat(m[4] ? [{ a: String((m[2] === 'cos' ? -k : k) * (a + +m[4])), m: 'La dérivée d\'une constante est $0$ : refais le calcul de $u\'(x)$ avant de multiplier.' }] : []);
     }

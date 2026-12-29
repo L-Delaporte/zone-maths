@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/atelier.js, js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFiguresTale.js, js/erreursLycee.js, js/schemas.js, js/methodes.js, js/complementairesGenerators.js, js/complementsLycee.js, js/familles/TA1.js, js/familles/TA2.js, js/familles/TA3.js, js/familles/TA4.js, js/familles/TA5.js, js/familles/TA6.js, js/familles/TA7.js, js/familles/TA8.js, js/familles/TA9.js, js/familles/TG1.js, js/familles/TG2.js, js/familles/TS1.js, js/familles/TS2.js, js/familles/TS3.js, js/familles/TS4.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/atelier.js, js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFiguresTale.js, js/erreursLycee.js, js/schemas.js, js/methodes.js, js/complementairesGenerators.js, js/complementsLycee.js, js/familles/TA1.js, js/familles/TA2.js, js/familles/TA3.js, js/familles/TA4.js, js/familles/TA5.js, js/familles/TA6.js, js/familles/TA7.js, js/familles/TA8.js, js/familles/TA9.js, js/familles/TG1.js, js/familles/TG2.js, js/familles/TS1.js, js/familles/TS2.js, js/familles/TS3.js, js/familles/TS4.js, js/familles/TX1.js, js/familles/TX2.js, js/familles/TX3.js, js/familles/TX4.js, js/familles/TX5.js, js/familles/TC1.js, js/familles/TC2.js : ne pas modifier.
 window.MathsLyceeGenerators = Object.assign(window.MathsLyceeGenerators || {}, {
 _XDROITE: 'Écrire l\'équation réduite sous la forme $y = mx + p$.',
 _xeq(m, p) {
@@ -181,26 +181,28 @@ A(v),
 if (fam === 1) {
 const a = this.randNonZero(-6, 6);
 const e = ex(this.coefStr(a, 'x^2'));
+const m = Math.abs(a) > 3 ? this.randChoice([1, -1]) : this.randChoice([1, 1, -1, 2, -2, 3, 4]), B = 2 * a * m;
 return this._Tx(this.makeMcq(T, 3, 'Dérivée seconde de $e^{ax^2}$', 'Dériver deux fois une composée',
-`Soit $f(x) = ${e}$ sur $\\mathbb{R}$. Déterminer $f''(x)$.`,
-F2(`(${this.poly([[4 * a * a, 'x^2'], [2 * a, '']])})${e}`),
-[F2(`${this.coefStr(2 * a, 'x')}${e}`), F2(`(${this.poly([[4 * a * a, 'x^2'], [2 * a, 'x']])})${e}`), F2(`(${this.poly([[2 * a * a, 'x^2'], [2 * a, '']])})${e}`), F2(`${4 * a * a}x^2${e}`), F2(`(${this.poly([[4 * a * a, 'x^2'], [-2 * a, '']])})${e}`)],
+`Soit $f(x) = ${this.coefStr(m, e)}$ sur $\\mathbb{R}$. Déterminer $f''(x)$.`,
+F2(`(${this.poly([[2 * a * B, 'x^2'], [B, '']])})${e}`),
+[F2(`${this.coefStr(B, 'x')}${e}`), F2(`(${this.poly([[2 * a * B, 'x^2'], [B, 'x']])})${e}`), F2(`(${this.poly([[a * B, 'x^2'], [B, '']])})${e}`), F2(`${this.coefStr(2 * a * B, 'x^2')}${e}`), F2(`(${this.poly([[2 * a * B, 'x^2'], [-B, '']])})${e}`)],
 'Calcule $f\'(x)$ avec $(e^u)\' = u\'e^u$, puis dérive le produit obtenu.',
-`$f'(x) = ${this.coefStr(2 * a, 'x')}${e}$.`,
-`$f'(x) = ${this.coefStr(2 * a, 'x')}${e}$. Avec $(uv)' = u'v + uv'$ : $f''(x) = ${K(2 * a, e)} + (${this.coefStr(2 * a, 'x')})^2${e} = (${this.poly([[4 * a * a, 'x^2'], [2 * a, '']])})${e}$.`),
-[4 * a * a, 0, 2 * a], `On écrit $f''(x) = (\\alpha x^2 + \\beta x + \\gamma)${e}$ : saisir (α ; β ; γ).`);
+`$f'(x) = ${this.coefStr(B, 'x')}${e}$.`,
+`$f'(x) = ${this.coefStr(B, 'x')}${e}$. Avec $(uv)' = u'v + uv'$ : $f''(x) = ${K(B, e)} + ${B < 0 ? `(${this.coefStr(B, 'x')})` : this.coefStr(B, 'x')} \\times ${a < 0 ? `(${this.coefStr(2 * a, 'x')})` : this.coefStr(2 * a, 'x')}${e} = (${this.poly([[2 * a * B, 'x^2'], [B, '']])})${e}$.`),
+[2 * a * B, 0, B], `On écrit $f''(x) = (\\alpha x^2 + \\beta x + \\gamma)${e}$ : saisir (α ; β ; γ).`);
 }
 if (fam === 2) {
+const m = this.randChoice([1, 1, -1, 2, -2, 3, 4, 5]);
 const k = this.randNonZero(-7, 7);
 const e = ex(this.coefStr(k, 'x'));
 return this._Tx(this.makeMcq(T, 3, 'Dérivée seconde de $xe^{kx}$', 'Dériver deux fois un produit avec une composée',
-`Soit $f(x) = x${e}$ sur $\\mathbb{R}$. Déterminer $f''(x)$.`,
-F2(`(${this.poly([[k * k, 'x'], [2 * k, '']])})${e}`),
-[F2(`(${this.poly([[k, 'x'], [1, '']])})${e}`), F2(`(${this.poly([[k * k, 'x'], [k, '']])})${e}`), F2(`${this.coefStr(k * k, 'x')}${e}`), F2(`(${this.poly([[k * k, 'x'], [2, '']])})${e}`), F2(`(${this.poly([[k, 'x'], [2 * k, '']])})${e}`)],
-'Dérive le produit $x \\times e^{kx}$ en utilisant $(e^{kx})\' = ke^{kx}$.',
-`$f'(x) = (${this.poly([[k, 'x'], [1, '']])})${e}$.`,
-`$f'(x) = ${e} ${k > 0 ? '+' : '-'} ${this.coefStr(Math.abs(k), 'x')}${e} = (${this.poly([[k, 'x'], [1, '']])})${e}$, puis $f''(x) = ${K(k, e)} ${k > 0 ? '+' : '-'} ${K(Math.abs(k), `(${this.poly([[k, 'x'], [1, '']])})`)}${e} = (${this.poly([[k * k, 'x'], [2 * k, '']])})${e}$.`),
-[k * k, 2 * k], `On écrit $f''(x) = (\\alpha x + \\beta)${e}$ : saisir (α ; β).`);
+`Soit $f(x) = ${this.coefStr(m, 'x')}${e}$ sur $\\mathbb{R}$. Déterminer $f''(x)$.`,
+F2(`(${this.poly([[m * k * k, 'x'], [2 * m * k, '']])})${e}`),
+[F2(`(${this.poly([[m * k, 'x'], [m, '']])})${e}`), F2(`(${this.poly([[m * k * k, 'x'], [m * k, '']])})${e}`), F2(`${this.coefStr(m * k * k, 'x')}${e}`), F2(`(${this.poly([[m * k * k, 'x'], [2 * m, '']])})${e}`), F2(`(${this.poly([[m * k, 'x'], [2 * m * k, '']])})${e}`)],
+`Dérive le produit $${m === 1 ? 'x' : m === -1 ? '(-x)' : `${m}x`} \\times e^{kx}$ en utilisant $(e^{kx})' = ke^{kx}$.`,
+`$f'(x) = (${this.poly([[m * k, 'x'], [m, '']])})${e}$.`,
+`$f'(x) = ${K(m, e)} ${m * k > 0 ? '+' : '-'} ${this.coefStr(Math.abs(m * k), 'x')}${e} = (${this.poly([[m * k, 'x'], [m, '']])})${e}$, puis $f''(x) = ${K(m * k, e)} ${k > 0 ? '+' : '-'} ${K(Math.abs(k), `(${this.poly([[m * k, 'x'], [m, '']])})`)}${e} = (${this.poly([[m * k * k, 'x'], [2 * m * k, '']])})${e}$.`),
+[m * k * k, 2 * m * k], `On écrit $f''(x) = (\\alpha x + \\beta)${e}$ : saisir (α ; β).`);
 }
 const a = this.randInt(1, 4); const b = this.randNonZero(-6, 6);
 const u = L(a, b); const sq = `\\sqrt{${u}}`;
@@ -578,14 +580,14 @@ if (q.options) return parChoix((t) => (!/-/.test(t.split('=')[1].replace(/\(.*?\
 return [{ a: x(a * a, 4), m: S2 }, { a: x(a, 2), m: UNEFOIS }, { a: [x(-1, 4), x(-a, 4), x(-a * a, 2), x(-a, 2), String(-a * a), String(-a)], m: N2 }];
 }
 case 'Dérivée seconde de $xe^{kx}$': {
-const [kk] = m(/xe\^\{(-?\d*)x\}/), k = kk === '' ? 1 : kk === '-' ? -1 : +kk, PR = 'À la deuxième dérivation, $f\'(x)$ est encore un produit : dérive les deux facteurs, puis regroupe les constantes.';
-if (q.options) return parChoix((t) => { const [b, a] = coefs((t.match(/\(([^()]*)\)e/) || [0, t.match(/= (.*?)e/)[1]])[1]); return a === k && b === 1 ? UNEFOIS : PR; });
-return [{ a: uple(k, 1), m: UNEFOIS }, { a: [uple(k * k, k), uple(k * k, 0), uple(k * k, 1), uple(k * k, 2), uple(k, 2 * k), uple(k, k)], m: PR }, { a: uple(2 * k, k * k), m: 'Relis l\'ordre demandé : d\'abord le coefficient de $x$, ensuite la constante.' }];
+const [c, kk] = m(/f\(x\) = (-?\d*)xe\^\{(-?\d*)x\}/).map((t) => (t === '' ? 1 : t === '-' ? -1 : +t)), k = kk, PR = 'À la deuxième dérivation, $f\'(x)$ est encore un produit : dérive les deux facteurs, puis regroupe les constantes.';
+if (q.options) return parChoix((t) => { const [b, a] = coefs((t.match(/\(([^()]*)\)e/) || [0, t.match(/= (.*?)e/)[1]])[1]); return a === c * k && b === c ? UNEFOIS : PR; });
+return [{ a: uple(c * k, c), m: UNEFOIS }, { a: [[k * k, k], [k * k, 0], [k * k, 1], [k * k, 2], [k, 2 * k], [k, k]].filter(([u, v]) => v !== 2 * k || u !== k * k).map(([u, v]) => uple(c * u, c * v)), m: PR }, ...(c === 1 ? [] : [{ a: uple(k * k, 2 * k), m: 'As-tu oublié le nombre placé devant $x$ ? Il reste en facteur à chaque dérivation.' }]), { a: uple(2 * c * k, c * k * k), m: 'Relis l\'ordre demandé : d\'abord le coefficient de $x$, ensuite la constante.' }];
 }
 case 'Dérivée seconde de $e^{ax^2}$': {
-const [kk] = m(/e\^\{(-?\d*)x\^2\}/), a = kk === '' ? 1 : kk === '-' ? -1 : +kk, PR = '$f\'(x)$ est le produit de $u\'(x)$ par $e^{u(x)}$ : sa dérivée a deux termes, $u\'\'\\,e^u$ et $(u\')^2\\,e^u$.';
+const [c, a] = m(/f\(x\) = (-?\d*)e\^\{(-?\d*)x\^2\}/).map((t) => (t === '' ? 1 : t === '-' ? -1 : +t)), PR = '$f\'(x)$ est le produit de $u\'(x)$ par $e^{u(x)}$ : sa dérivée a deux termes, $u\'\'\\,e^u$ et $(u\')^2\\,e^u$.';
 if (q.options) return parChoix((t) => (/=[^(]*$/.test(t.split('e^')[0]) && !/x\^2/.test(t.split('e^')[0]) ? UNEFOIS : PR));
-return [{ a: uple(0, 2 * a, 0), m: UNEFOIS }, { a: [uple(4 * a * a, 0, 0), uple(0, 0, 2 * a), uple(4 * a * a, 2 * a, 0), uple(2 * a * a, 0, 2 * a), uple(4 * a, 0, 2 * a), uple(2 * a, 0, 2 * a)], m: PR }, { a: uple(4 * a * a, 0, -2 * a), m: 'Reprends le signe de $u\'\'(x)$, la dérivée de $u\'(x)$ : c\'est lui qui donne la constante.' }];
+return [{ a: uple(0, 2 * a * c, 0), m: UNEFOIS }, { a: [[4 * a * a, 0, 0], [0, 0, 2 * a], [4 * a * a, 2 * a, 0], [2 * a * a, 0, 2 * a], [4 * a, 0, 2 * a], [2 * a, 0, 2 * a]].filter((l) => l[0] !== 4 * a * a || l[2] !== 2 * a).map((l) => uple(...l.map((v) => c * v))), m: PR }, ...(c === 1 ? [] : [{ a: uple(4 * a * a, 0, 2 * a), m: 'As-tu oublié le nombre placé devant l\'exponentielle ? Il reste en facteur à chaque dérivation.' }]), { a: uple(4 * a * a * c, 0, -2 * a * c), m: 'Reprends le signe de $u\'\'(x)$, la dérivée de $u\'(x)$ : c\'est lui qui donne la constante.' }];
 }
 case 'Calcul d\'une dérivée seconde':
 return parChoix((t) => (/= -2e/.test(t) ? UNEFOIS : /= -4e/.test(t) ? 'On multiplie deux fois par $u\'(x) = -2$. Quel est le signe du produit de deux nombres négatifs ?' : 'À chaque dérivation, on multiplie par $u\'(x) = -2$.'));

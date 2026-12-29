@@ -291,18 +291,25 @@ _v: { k: '3Org4.indep', fav: N }
 };
 },
 _h3a_Org4_atleast4(t) {
-if (Math.random() < 0.5) {
-const n = this.randInt(2, 6), [voulu, autre] = this.randChoice([['pile', 'face'], ['face', 'pile']]);
-const N = Math.pow(2, n) - 1, D = Math.pow(2, n);
+if (Math.random() < 0.6) {
+const pion = this.randInt(3, 6), gagne = this.randInt(1, pion - 2), pl = gagne > 1 ? 's' : '';
+const [phrase, D1, E1, voulu, aucun, essai] = this.randChoice([
+() => { const [v, a] = this.randChoice([['pile', 'face'], ['face', 'pile']]); return [(n) => `On lance ${n} fois de suite une pièce équilibrée.`, 2, 1, `d'obtenir au moins une fois « ${v} »`, `obtenir ${a} à chaque lancer`, 'lancer']; },
+() => { const [v, a, e] = this.randChoice([['un 6', 'un nombre différent de 6', 5], ['un 1', 'un nombre différent de 1', 5], ['un multiple de 3', 'un nombre qui n\'est pas un multiple de 3', 4], ['un nombre pair', 'un nombre impair', 3], ['un nombre inférieur ou égal à 4', 'un 5 ou un 6', 2]]); return [(n) => `On lance ${n} fois de suite un dé équilibré à 6 faces.`, 6, e, `d'obtenir au moins une fois ${v}`, `obtenir ${a} à chaque lancer`, 'lancer']; },
+() => [(n) => `Une roue est partagée en ${pion} secteurs de même taille, dont ${gagne} gagnant${pl}. On la fait tourner ${n} fois de suite.`, pion, pion - gagne, 'de gagner au moins une fois', 'perdre à chaque tour', 'tour'],
+() => [(n) => `Un sac contient ${pion} jetons, dont ${gagne} doré${pl}. On tire un jeton, puis on le remet dans le sac. On fait cela ${n} fois.`, pion, pion - gagne, 'de tirer au moins une fois un jeton doré', 'ne jamais tirer de jeton doré', 'tirage']
+])();
+const n = D1 === 2 ? this.randInt(2, 6) : D1 > 4 ? 2 : this.randInt(2, 3), A = E1 ** n, D = D1 ** n, N = D - A, G1 = D1 - E1, fois = (x) => Array(n).fill(x).join(' \\times ');
 return {
 title: 'Défi : « au moins une fois »',
-statement: `On lance ${n} fois de suite une pièce équilibrée.\n**Quelle est la probabilité d'obtenir au moins une fois « ${voulu} » ?** (fraction irréductible)`,
+statement: `${phrase(n)}\n**Quelle est la probabilité ${voulu} ?** (fraction irréductible)`,
 answer: this.fracAnswer(N, D),
 placeholder: 'Ex : 3/4',
-hint1: `Plutôt que de lister tous les cas favorables, pense à l'événement contraire de « au moins une fois ${voulu} ».`,
-hint2: `Il y a $${Array(n).fill('2').join(' \\times ')}$ suites de ${n} résultats équiprobables : combien d'entre elles ne contiennent aucun « ${voulu} » ?`,
-solution: `Chaque lancer a 2 résultats possibles : il y a $${Array(n).fill('2').join(' \\times ')} = ${D}$ suites équiprobables.\nLe contraire de « au moins un ${voulu} » est « aucun ${voulu} » : une seule suite convient (« ${autre} » à chacun des ${n} lancers), donc $P(\\text{aucun ${voulu}}) = \\dfrac{1}{${D}}$.\n$$P(\\text{au moins un ${voulu}}) = 1 - \\dfrac{1}{${D}} = \\dfrac{${N}}{${D}}$$\n**Conclusion** : $P = \\dfrac{${N}}{${D}}$.`,
-_v: { k: '3Org4.atleast', p: [1, 2], n }
+hint1: 'Plutôt que de lister tous les cas favorables, pense à l\'événement contraire de « au moins une fois ».',
+hint2: `Il y a $${fois(D1)}$ suites de ${n} résultats équiprobables. Combien d'entre elles ne conviennent pas ?`,
+solution: `Chaque ${essai} a ${D1} issues équiprobables : il y a $${fois(D1)} = ${D}$ suites de résultats équiprobables.\nLe contraire de l'événement est « ${aucun.replace(/,$/, '')} » : $${fois(E1)} = ${A}$ suite${A > 1 ? 's conviennent' : ' convient'}.\n$$P = 1 - \\dfrac{${A}}{${D}} = \\dfrac{${N}}{${D}}${this.gcd(N, D) > 1 ? ` = ${this._h3a_fr(N, D)}` : ''}$$\n**Conclusion** : $P = ${this._h3a_fr(N, D)}$.`,
+fautes: this._h3b_fautes(this.fracAnswer(N, D), [[this.fracAnswer(A, D), `C'est la probabilité de l'événement contraire : « ${aucun.replace(/,$/, '')} ».`], [this.fracAnswer(G1, D1), `C'est la probabilité pour un seul ${essai}. Avec plusieurs, a-t-on plus ou moins de chances de réussir au moins une fois ?`], [this.fracAnswer(G1 ** n, D), `C'est la probabilité de réussir à **chaque** ${essai}. « Au moins une fois », c'est une fois ou plus.`], [this.fracAnswer(n * G1 * E1 ** (n - 1), D), 'C\'est la probabilité de réussir **une seule** fois. « Au moins une fois », c\'est une fois ou plus.'], [this.fracAnswer(n * G1, D1), `As-tu additionné les probabilités de chaque ${essai} ? Les suites où l'on réussit plusieurs fois sont alors comptées plusieurs fois.`]]),
+_v: { k: '3Org4.atleast', p: [E1, D1], n }
 };
 }
 const r = this.randInt(1, 5), v = this.randInt(2, 7);
@@ -339,20 +346,29 @@ _v: { k: '3Org4.add', r, v, p, q }
 };
 },
 _h3a_Org4_game4(t) {
-const k = this.randInt(5, 11);
-const op = this.randChoice(['sum', 'prod']);
-const kk = op === 'sum' ? k : this.randChoice([6, 8, 10, 12, 15, 18, 20]);
-let fav = 0;
-for (let i = 1; i <= 6; i++) for (let j = 1; j <= 6; j++) if ((op === 'sum' ? i + j : i * j) >= kk) fav++;
+const OPS = { sum: ['la somme', 'e', 'des sommes', (i, j) => i + j], prod: ['le produit', '', 'des produits', (i, j) => i * j], diff: ['l\'écart', '', 'des écarts', (i, j) => Math.abs(i - j)] };
+const [op, cmp, kk] = this.randChoice([
+() => ['sum', 'ge', this.randInt(5, 11)], () => ['sum', 'le', this.randInt(3, 9)], () => ['prod', 'ge', this.randChoice([6, 8, 10, 12, 15, 18, 20])], () => ['prod', 'le', this.randChoice([4, 5, 6, 8, 9, 10, 12, 15])],
+() => ['diff', 'ge', this.randInt(1, 4)], () => ['diff', 'le', this.randInt(1, 4)], () => ['sum', 'mul', this.randChoice([4, 5])], () => ['prod', 'mul', this.randChoice([2, 3, 4, 5, 6])], () => ['diff', 'eq', this.randInt(1, 4)]
+])();
+const [le, e, des, f] = OPS[op], test = { ge: (x) => x >= kk, le: (x) => x <= kk, mul: (x) => x % kk === 0, eq: (x) => x === kk }[cmp];
+const dit = { ge: `supérieur${e} ou égal${e} à ${kk}`, le: `inférieur${e} ou égal${e} à ${kk}`, mul: `un multiple de ${kk}`, eq: `égal${e} à ${kk}` }[cmp];
+let fav = 0, bord = 0, demi = 0; const L = [];
+for (let i = 1; i <= 6; i++) { let l = 0; for (let j = 1; j <= 6; j++) { const x = f(i, j); if (test(x)) { fav++; l++; if (i <= j) demi++; } if (x === kk) bord++; } L.push(l); }
+const X = (n, d) => this.fracAnswer(n, d), RECOMPTE = 'Une erreur s\'est peut-être glissée dans le comptage. Remplis tout le tableau, puis recompte les cases gagnantes ligne par ligne.';
 return {
 title: 'Défi : probabilité de gagner à un jeu de dés',
-statement: `Un jeu consiste à lancer deux dés équilibrés à 6 faces. On gagne si le ${op === 'sum' ? 'la somme' : 'produit'} des deux faces est supérieur${op === 'sum' ? 'e' : ''} ou égal${op === 'sum' ? 'e' : ''} à ${kk}.\n**Quelle est la probabilité de gagner ?** (fraction irréductible)`.replace('le la somme', 'la somme'),
-answer: this.fracAnswer(fav, 36),
+statement: `Un jeu consiste à lancer deux dés équilibrés à 6 faces. On gagne si ${le} des deux nombres obtenus est ${dit}.${op === 'diff' ? ' *(L\'écart est la différence entre le plus grand et le plus petit ; il vaut 0 si les deux nombres sont égaux.)*' : ''}\n**Quelle est la probabilité de gagner ?** (fraction irréductible)`,
+answer: X(fav, 36),
 placeholder: 'Ex : 5/12',
-hint1: `Dresse le tableau à double entrée des ${op === 'sum' ? 'sommes' : 'produits'} des deux dés, puis compte les cases qui valent au moins ${kk}.`,
+hint1: `Dresse le tableau à double entrée ${des} des deux dés, puis compte les cases gagnantes.`,
 hint2: "Rappel : avec deux dés, il y a $6 \\times 6$ issues équiprobables ; $P = \\dfrac{\\text{issues favorables}}{\\text{issues possibles}}$.",
-solution: `Dans le tableau des ${op === 'sum' ? 'sommes' : 'produits'}, ${fav} cases sur 36 valent au moins ${kk}.\n$$P(\\text{gagner}) = \\dfrac{${fav}}{36}${this.gcd(fav, 36) > 1 ? ` = ${this._h3a_fr(fav, 36)}` : ''}$$\n**Conclusion** : $P = ${this._h3a_fr(fav, 36)}$${fav * 2 === 36 ? ' : le jeu est équitable (une chance sur deux).' : fav * 2 > 36 ? ' : on a plus de chances de gagner que de perdre.' : ' : on a moins de chances de gagner que de perdre.'}`,
-_v: { k: '3Org4.game', op, kk }
+solution: `On dresse le tableau ${des} : 6 lignes et 6 colonnes, soit 36 cases équiprobables. On compte les cases gagnantes ligne par ligne, quand le premier dé donne 1, 2, 3, 4, 5, puis 6 : $${L.join(' + ')} = ${fav}$.\n$$P(\\text{gagner}) = \\dfrac{${fav}}{36}${this.gcd(fav, 36) > 1 ? ` = ${this._h3a_fr(fav, 36)}` : ''}$$\n**Conclusion** : $P = ${this._h3a_fr(fav, 36)}$${fav * 2 === 36 ? ' : on a une chance sur deux de gagner.' : fav * 2 > 36 ? ' : on a plus de chances de gagner que de perdre.' : ' : on a moins de chances de gagner que de perdre.'}`,
+fautes: this._h3b_fautes(X(fav, 36), [
+...(cmp === 'ge' || cmp === 'le' ? [[X(fav - bord, 36), `« Ou égal » : on gagne aussi avec exactement $${kk}$. Recompte les cases favorables.`]] : []),
+[X(36 - fav, 36), 'C\'est la probabilité de perdre. Relis la condition pour gagner.'], [X(demi, 36), 'Tu as peut-être compté une seule fois « $1$ et $2$ » et « $2$ et $1$ ». Chaque dé a sa place : ce sont deux cases différentes.'], [X(demi, 21), 'Tu as peut-être compté une seule fois « $1$ et $2$ » et « $2$ et $1$ ». Chaque dé a sa place : ce sont deux cases différentes.'],
+[X(fav, 12), 'Tu as peut-être ajouté le nombre de lignes et le nombre de colonnes. Pour compter toutes les cases du tableau, il faut les multiplier.'], [X(fav + 1, 36), RECOMPTE], [X(fav - 1, 36), RECOMPTE]]),
+_v: { k: '3Org4.game', op, cmp, kk }
 };
 },
 _h3a_origOrg4(tier = 1, mastery = 0) {
@@ -408,14 +424,11 @@ solution: `${count > 1 ? `Les faces de $${target + 1}$ à $6$ conviennent, mais 
 };
 }
 } else if (subType === 'die_condition') {
-const autre = this.randInt(1, 6);
-const [condText, issuesList] = this.randChoice([
-['un nombre pair', '2, 4, 6'], ['un nombre impair', '1, 3, 5'], ['un nombre premier', '2, 3, 5'],
-['un multiple de 3', '3, 6'], ['un diviseur de 5', '1, 5'],
-['un multiple de 4', '4'], ['un multiple de 5', '5'],
-['un diviseur de 6', '1, 2, 3, 6'], ["un nombre qui n'est pas un multiple de 3", '1, 2, 4, 5'],
-["un nombre qui n'est pas un multiple de 5", '1, 2, 3, 4, 6'], [`un nombre différent de ${autre}`, [1, 2, 3, 4, 5, 6].filter(i => i !== autre).join(', ')]
-]);
+const D6 = [1, 2, 3, 4, 5, 6], EV = [['un nombre pair', (x) => x % 2 === 0], ['un nombre impair', (x) => x % 2 === 1], ['un nombre premier', (x) => [2, 3, 5].includes(x)]];
+for (const k of [3, 4, 5]) EV.push([`un multiple de ${k}`, (x) => x % k === 0], [`un nombre qui n'est pas un multiple de ${k}`, (x) => x % k !== 0]);
+for (const k of [2, 3, 4, 5, 6]) EV.push([`un diviseur de ${k}`, (x) => k % x === 0], [`un nombre qui n'est pas un diviseur de ${k}`, (x) => k % x !== 0]);
+for (const k of D6) EV.push([`un nombre différent de ${k}`, (x) => x !== k], [`un ${k}`, (x) => x === k], [`un nombre supérieur ou égal à ${k}`, (x) => x >= k], [`un nombre inférieur ou égal à ${k}`, (x) => x <= k], [`un nombre strictement supérieur à ${k}`, (x) => x > k], [`un nombre strictement inférieur à ${k}`, (x) => x < k]);
+const voulu = this.randInt(1, 5), [condText, convient] = this.randChoice(EV.filter((ev) => D6.filter(ev[1]).length === voulu)), issuesList = D6.filter(convient).join(', ');
 const count = issuesList.split(', ').length;
 const [sN, sD] = this.simplifyFraction(count, 6);
 return {
@@ -976,7 +989,7 @@ return [[rep(r + +x.answer), 'C\'est le nombre de boules rouges **après** l\'aj
 ];
 window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
 fautes_Org4(q, o) {
-const [, erreurs] = FAUTES.find(([titre]) => titre.test(q.title)) || [], vus = [], [, n, d] = String(q.answer).match(/^(\d+)\/(\d+)$/) || [];
+const [, erreurs] = (!q.fautes && FAUTES.find(([titre]) => titre.test(q.title))) || [], vus = [], [, n, d] = String(q.answer).match(/^(\d+)\/(\d+)$/) || [];
 const garde = (a) => !juste(a, q.answer) && !vus.includes(valeur(a)) && vus.push(valeur(a));
 const l = erreurs ? erreurs(o.nombres(q.statement), q.statement, q, o).map(([a, m]) => ({ a: [].concat(a).filter(garde), m })).filter((f) => f.a.length) : [];
 return d ? [...l, { a: pourcent(n, d), m: POURCENT }] : l;
@@ -1222,4 +1235,4 @@ fautes: F([[rep(add), `C'est ce qu'on obtient en additionnant les probabilités 
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["Org4"] = "bcb9d3";
+(window.MathsChapitres = window.MathsChapitres || {})["Org4"] = "4f615e";

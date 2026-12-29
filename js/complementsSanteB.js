@@ -304,18 +304,18 @@
     });
   };
   const chaineInversion = () => {
-    let N, p, a, b, m, v; do { N = 1000; p = pick([10, 20, 30, 40]); a = pick([10, 20, 30, 50, 60]); b = pick([5, 10, 15, 20, 40]); m = 10 * p; v = m * a / 100 / (m * a / 100 + (N - m) * b / 100); } while (a === b || (N - m) * b % 100 || !clair(v, 2) || !clair(m * a / 100 / m, 2) || !clair(m * a / 100 / N, 2));
+    let N, p, a, b, m, v; do { N = 1000; p = pick([10, 20, 30, 40]); a = pick([10, 20, 30, 50, 60]); b = pick([5, 10, 15, 20, 40]); m = 10 * p; v = m * a / 100 / (m * a / 100 + (N - m) * b / 100); } while (a === b || (N - m) * b % 100 || !clair(v, 2) || !clair(m * a / 100 / m, 2) || !clair(m * a / 100 / N, 2) || !clair(1000 * a / (1000 * a + (N - m) * b), 2));
     const x = m * a / 100, y = (N - m) * b / 100;
     return travail({
       sujet: 'inverser un conditionnement', corriger: Math.random() < 0.5 && '**Quelle est la bonne probabilité, arrondie au centième ?**',
       intro: `Sur $1\\,000$ patients, $${p}$ % ont un diabète. Une infection urinaire touche $${a}$ % des diabétiques et $${b}$ % des autres. On cherche la probabilité qu'un patient **qui a une infection** soit diabétique.`,
       etapes: [
-        { juste: () => x, dire: () => `diabétiques avec une infection : $${nb(a / 100)} \\times ${m} = ${x}$` },
+        { juste: () => x, faux: () => a * 10, dire: (w, f) => `diabétiques avec une infection : $${nb(a / 100)} \\times ${f ? '1\\,000' : m} = ${w[0]}$`, pourquoi: `$${a}$ % s'applique aux patients **diabétiques** : ils sont $${m}$, et non $1\\,000$.` },
         { juste: () => y, faux: () => b * 10, dire: (w, f) => (f ? `autres patients avec une infection : $${nb(b / 100)} \\times 1\\,000 = ${w[1]}$` : `autres patients avec une infection : $${nb(b / 100)} \\times ${N - m} = ${w[1]}$`), pourquoi: `$${b}$ % s'applique aux patients **non diabétiques** : ils sont $${N - m}$, et non $1\\,000$.` },
         { juste: (w) => w[0] + w[1], faux: () => m, dire: (w, f) => (f ? `on divise par le nombre de diabétiques : $${w[2]}$` : `total des infections : $${w[0]} + ${w[1]} = ${w[2]}$`), pourquoi: 'On sait que le patient a une infection : on se place parmi **toutes les infections**, pas parmi les diabétiques.' },
-        { juste: (w) => arr(w[0] / w[2], 2), dire: (w) => `probabilité cherchée : $${w[0]} \\div ${w[2]} ${eg(w[0] / w[2], 2)}$` }
+        { juste: (w) => arr(w[0] / w[2], 2), faux: (w) => arr(w[0] / N, 2), dire: (w, f) => (f ? `probabilité cherchée : $${w[0]} \\div 1\\,000 ${eg(w[0] / N, 2)}$` : `probabilité cherchée : $${w[0]} \\div ${w[2]} ${eg(w[0] / w[2], 2)}$`), pourquoi: 'Ce quotient est la probabilité d\'être diabétique **et** infecté. On sait déjà que le patient a une infection : on divise par le nombre total d\'infections, et non par le nombre de patients.' }
       ],
-      indice: 'Quel est le groupe désigné par « qui a une infection » ?', indice2: '$P(D \\mid I) = \\dfrac{\\text{diabétiques infectés}}{\\text{total des infectés}}$.',
+      indice: 'À chaque ligne : à quel groupe de patients s\'applique ce pourcentage ou ce quotient ?', indice2: '$P(D \\mid I) = \\dfrac{\\text{diabétiques infectés}}{\\text{total des infectés}}$.',
       controle: `$P(I \\mid D) = ${nb(a / 100)}$, une autre question, donne un autre nombre.`
     });
   };
@@ -756,10 +756,10 @@
       intro: `La ${v} (en ${u}) suit la loi $\\mathcal{N}(${m} ; ${s * s})$, dont le second paramètre est la variance. On cherche $P(X > ${nb(x)})$.\n\n${tabPhi([0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 1, 1.5, 2, 2.5])}`,
       etapes: [
         { juste: () => s, faux: () => s * s, dire: (w, f) => (f ? `écart type : $${s * s}$` : `écart type : $\\sqrt{${s * s}} = ${w[0]}$`), pourquoi: `$${s * s}$ est la variance. L'écart type est sa racine carrée, $${s}$.` },
-        { juste: (w) => arr((x - m) / w[0], 2), faux: (w) => arr(x / w[0] - m, 2), dire: (w, f) => (f ? `valeur centrée réduite : $${nb(x)} \\div ${w[0]} - ${m} \\approx ${nb(w[1])}$` : `valeur centrée réduite : $(${nb(x)} - ${m}) \\div ${w[0]} ${eg((x - m) / w[0], 2)}$`), pourquoi: 'On retire la moyenne **avant** de diviser par l\'écart type.' },
-        { juste: (w) => arr(1 - PH3(w[1] === k ? k : Math.max(-3, Math.min(3, w[1]))), 3), faux: () => p, dire: (w, f) => (f ? `probabilité cherchée, lue pour $z = ${nb(w[1])}$ : $${nb(w[2])}$` : `probabilité cherchée, complément à $1$ de la valeur lue : $${nb(w[2])}$`), pourquoi: 'La table donne $P(Z \\leq z)$. On cherche une probabilité **au-dessus** du seuil : il faut prendre le complément à $1$.' }
-      ].map((e, i) => (i === 1 ? { juste: e.juste, dire: e.dire } : e)),
-      indice: 'Vérifie ce que représente chaque nombre de la notation $\\mathcal{N}$.', indice2: '$z = \\dfrac{x - \\mu}{\\sigma}$, puis $P(X > x) = 1 - \\Phi(z)$.',
+        { juste: (w) => arr((x - m) / w[0], 2), faux: () => -k, dire: (w, f) => (f ? `valeur centrée réduite : $(${m} - ${nb(x)}) \\div ${w[0]} = ${nb(w[1])}$` : `valeur centrée réduite : $(${nb(x)} - ${m}) \\div ${w[0]} ${eg((x - m) / w[0], 2)}$`), pourquoi: 'On calcule $\\dfrac{x - \\mu}{\\sigma}$, dans cet ordre : un seuil situé au-dessus de la moyenne donne une valeur positive.' },
+        { juste: (w) => arr(1 - PH3(w[1] === k ? k : Math.max(-3, Math.min(3, w[1]))), 3), faux: () => p, dire: (w, f) => (f ? `probabilité cherchée, lue pour $z = ${nb(w[1])}$ : $${nb(w[2])}$` : w[1] < 0 ? `probabilité cherchée : $1 - \\Phi(${nb(w[1])}) = \\Phi(${nb(-w[1])}) = ${nb(w[2])}$` : `probabilité cherchée, complément à $1$ de la valeur lue : $${nb(w[2])}$`), pourquoi: 'La table donne $P(Z \\leq z)$. On cherche une probabilité **au-dessus** du seuil : il faut prendre le complément à $1$.' }
+      ],
+      indice: 'Contrôle dans l\'ordre : l\'écart type, la valeur centrée réduite, puis le sens de l\'inégalité.', indice2: '$z = \\dfrac{x - \\mu}{\\sigma}$, puis $P(X > x) = 1 - \\Phi(z)$.',
       controle: `Le seuil est à $${nb(k)}$ écart${k >= 2 ? 's' : ''} type${k >= 2 ? 's' : ''} au-dessus de la moyenne : la probabilité est nettement inférieure à $0{,}5$.`
     });
   };
@@ -1338,10 +1338,10 @@
       intro: `On dissout $${D}$ mg de médicament A (à $${nb(D * pD / 100)}$ mg près) dans $${V}$ L (à $${nb(V * pV / 100)}$ L près). On cherche l'incertitude maximale sur $C = \\dfrac{D}{V}$, à l'ordre $1$.`,
       etapes: [
         { juste: () => arr(C0, 4), dire: (v) => `concentration : $${D} \\div ${V} = ${nb(v[0])}$ mg/L` },
-        { juste: () => pD, dire: (v) => `incertitude relative sur $D$, en pour cent : $${nb(D * pD / 100)} \\div ${D} \\times 100 = ${v[1]}$` },
-        { juste: () => pV, dire: (v) => `incertitude relative sur $V$, en pour cent : $${nb(V * pV / 100)} \\div ${V} \\times 100 = ${v[2]}$` },
-        { juste: (v) => v[1] + v[2], faux: (v) => v[2] - v[1], dire: (v, f) => (f ? `incertitude relative sur le quotient, en pour cent : $${v[2]} - ${v[1]} = ${v[3]}$` : `incertitude relative sur le quotient, en pour cent : $${v[1]} + ${v[2]} = ${v[3]}$`), pourquoi: 'Pour un quotient aussi, les incertitudes relatives **s\'ajoutent** : on ne connaît pas le signe des erreurs et l\'on envisage le pire des cas.' },
-        { juste: (v) => arr(v[0] * v[3] / 100, 4), faux: (v) => arr(v[3] / 100, 4), dire: (v, f) => (f ? `incertitude absolue : $${v[3]} \\div 100 = ${nb(v[4])}$` : `incertitude absolue : $${nb(v[0])} \\times ${v[3]} \\div 100 = ${nb(v[4])}$`), pourquoi: 'Une incertitude relative doit être multipliée par la **valeur** pour donner une incertitude absolue, en mg/L.' }
+        { juste: () => pD, faux: () => arr(D * pD / 100, 4), dire: (v, f) => (f ? `incertitude relative sur $D$, en pour cent, lue dans l'énoncé : $${nb(v[1])}$` : `incertitude relative sur $D$, en pour cent : $${nb(D * pD / 100)} \\div ${D} \\times 100 = ${v[1]}$`), pourquoi: `$${nb(D * pD / 100)}$ mg est l'incertitude **absolue** sur $D$. On la divise par $${D}$, puis on multiplie par $100$.` },
+        { juste: () => pV, faux: () => arr(V * pV / 100, 4), dire: (v, f) => (f ? `incertitude relative sur $V$, en pour cent, lue dans l'énoncé : $${nb(v[2])}$` : `incertitude relative sur $V$, en pour cent : $${nb(V * pV / 100)} \\div ${V} \\times 100 = ${v[2]}$`), pourquoi: `$${nb(V * pV / 100)}$ L est l'incertitude **absolue** sur $V$. On la divise par $${V}$, puis on multiplie par $100$.` },
+        { juste: (v) => arr(v[1] + v[2], 4), faux: (v) => v[2] - v[1], dire: (v, f) => (f ? `incertitude relative sur le quotient, en pour cent : $${nb(v[2])} - ${nb(v[1])} = ${nb(v[3])}$` : `incertitude relative sur le quotient, en pour cent : $${nb(v[1])} + ${nb(v[2])} = ${nb(v[3])}$`), pourquoi: 'Pour un quotient aussi, les incertitudes relatives **s\'ajoutent** : on ne connaît pas le signe des erreurs et l\'on envisage le pire des cas.' },
+        { juste: (v) => arr(v[0] * v[3] / 100, 4), faux: (v) => arr(v[3] / 100, 4), dire: (v, f) => (f ? `incertitude absolue : $${nb(v[3])} \\div 100 = ${nb(v[4])}$` : `incertitude absolue : $${nb(v[0])} \\times ${nb(v[3])} \\div 100 = ${nb(v[4])}$`), pourquoi: 'Une incertitude relative doit être multipliée par la **valeur** pour donner une incertitude absolue, en mg/L.' }
       ],
       indice: 'Quotient : raisonne avec les incertitudes relatives.', indice2: '$\\dfrac{\\Delta C}{C} = \\dfrac{\\Delta D}{D} + \\dfrac{\\Delta V}{V}$, puis $\\Delta C = C \\times \\dfrac{\\Delta C}{C}$.',
       controle: `Le volume, mesuré à $${pV}$ % près, apporte la plus grande part de l'incertitude : c'est lui qu'il faudrait mesurer plus finement.`

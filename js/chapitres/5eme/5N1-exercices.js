@@ -3,6 +3,14 @@ window.MathsGenerators.registerCollege({
 generate5N1(tier = 1, mastery = 0) {
 return this._h5_run('5N1', tier, mastery);
 },
+_h5_spec5N1({ M, m, OP }) {
+return [
+[/Vocabulaire fondamental/, () => { const w = (m(/\b(somme|différence|produit|quotient)\b/i)[1] || '').toLowerCase(); return OP[w] ? `Le mot « ${w} » indique que l'on ${OP[w]} les deux nombres : écris ce calcul, puis effectue-le.` : null; }],
+[/Nommer les termes/, () => { const w = (m(/\b(somme|différence|produit|quotient|division)\b/i)[1] || '').toLowerCase(); return OP[w] ? `Il s'agit d'une ${w} : cherche le nom donné aux nombres que l'on ${OP[w]}.` : null; }],
+[/Nature d'un calcul/, () => M[0] ? `Dans $${M[0]}$, repère ce qui est prioritaire, puis demande-toi quelle opération reste à faire tout à la fin.` : null],
+[/Placer des parenthèses/, () => { const n = m(/donne \*\*(-?\d+)\*\*/)[1]; return M[0] && n ? `Ici, calcule d'abord $${M[0]}$ sans parenthèses : obtiens-tu $${n}$ ? Sinon, essaie d'entourer une addition ou une soustraction : quelle opération se fait alors en premier ?` : null; }]
+];
+},
 _h5_old5N1(tier = 1, mastery = 0) {
 const t = this.resolveTier(tier);
 if (t === 1) {
@@ -1206,4 +1214,4 @@ const vu = new Set([bon]);
 return l.filter(([x]) => Number.isInteger(x) && x > 0 && !vu.has(x) && vu.add(x)).map(([x, m]) => ({ a: String(x), m }));
 }
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["5N1"] = "5e7d5b";
+(window.MathsChapitres = window.MathsChapitres || {})["5N1"] = "0fbc98";

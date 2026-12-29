@@ -40,6 +40,30 @@ chain.push(this._h4_fr(T, L, false));
 if (this.gcd(Math.abs(T), L) > 1) chain.push(this._h4_fr(T, L));
 return `$$${lhs} = ${chain.join(' = ')}$$`;
 },
+_h4_cfg4N2() {
+const PROD = 'Produit de fractions : $\\frac{a}{b} \\times \\frac{c}{d} = \\frac{a \\times c}{b \\times d}$ ; on simplifie les facteurs communs au numérateur et au dénominateur.';
+const DIV = 'Diviser par un nombre non nul, c\'est multiplier par son inverse : $\\frac{a}{b} \\div \\frac{c}{d} = \\frac{a}{b} \\times \\frac{d}{c}$.';
+const SUM = 'Somme de fractions : on les réduit au même dénominateur, puis on additionne les numérateurs en gardant ce dénominateur.';
+return {
+bw: [2.5, 2.5, 2.5, 1],
+h2: PROD,
+patch: [
+[/^Produit de deux fractions/, { h1: 'Avant de multiplier, cherche si un numérateur et un dénominateur ont un diviseur commun : simplifier d\'abord évite les grands nombres.', h2: PROD }],
+[/Produit d'un entier et d'une fraction/, { h1: 'Un entier peut s\'écrire comme une fraction de dénominateur 1 : seul le numérateur est multiplié par l\'entier.', h2: `${PROD} Ici $n = \\frac{n}{1}$.` }],
+[/trois fractions en cascade/, { h1: 'Écris le produit sur une seule barre de fraction sans effectuer les multiplications, puis barre les facteurs présents à la fois en haut et en bas.', h2: PROD }],
+[/simplification croisée/, { h1: 'Repère le nombre qui apparaît à la fois dans un numérateur et dans un dénominateur : il se simplifie avant tout calcul.', h2: `${PROD} Un même facteur au numérateur et au dénominateur se simplifie : $\\frac{a \\times k}{k \\times b} = \\frac{a}{b}$.` }],
+[/Division de fractions/, { h1: 'Transforme la division en multiplication : garde la première fraction et renverse la seconde.', h2: DIV }],
+[/Division d'une fraction par un entier/, { h1: 'Écris l\'entier comme une fraction, puis multiplie par son inverse.', h2: `${DIV} L'inverse de l'entier $n$ est $\\frac{1}{n}$.` }],
+[/Division d'un entier par une fraction/, { h1: 'Remplace « diviser par la fraction » par « multiplier par la fraction renversée ».', h2: DIV }],
+[/Inverse d'une fraction/, { h1: 'Deux nombres sont inverses l\'un de l\'autre lorsque leur produit est égal à 1.', h2: 'L\'inverse de $\\frac{a}{b}$ (avec $a \\neq 0$ et $b \\neq 0$) est $\\frac{b}{a}$ : on échange numérateur et dénominateur.' }],
+[/soustraction et produit/, { h1: 'Le produit est prioritaire : commence par lui, puis soustrais en mettant au même dénominateur.', h2: `${PROD} ${SUM}` }],
+[/division puis addition/, { h1: 'La division est prioritaire sur l\'addition : remplace-la par une multiplication par l\'inverse, puis additionne.', h2: `${DIV} ${SUM}` }],
+[/addition et produit/, { h1: 'Ne commence pas par l\'addition : la multiplication est prioritaire.', h2: `${PROD} ${SUM}` }],
+[/parenthèses prioritaires/, { h1: 'Calcule d\'abord la somme entre parenthèses (même dénominateur), puis multiplie le résultat par la dernière fraction.', h2: `${SUM} ${PROD}` }],
+[/Fraction à étages/, { h1: 'Calcule séparément le numérateur et le dénominateur de la grande fraction, chacun sous la forme d\'une seule fraction, puis divise.', h2: `Une fraction de fractions est un quotient : $\\dfrac{\\frac{a}{b}}{\\frac{c}{d}} = \\frac{a}{b} \\times \\frac{d}{c}$. ${SUM}` }]
+]
+};
+},
 _h4_base4N2(tier = 1, mastery = 0) {
 const t = this.resolveTier(tier);
 if (t === 1) {
@@ -264,29 +288,28 @@ hint1: `Les parenthèses sont prioritaires : calcule d'abord $\\frac{${a}}{${b}}
 solution: `1. Parenthèse prioritaire :\n$$\\frac{${a}}{${b}} + \\frac{${c}}{${b}} = \\frac{${sumNum}}{${b}}${rD !== b ? ` = ${sumF}` : ''}$$\n2. Produit :\n${this._h4_prodSol('C', [rN, e], rD === 1 ? [f] : [rD, f], { lead: `${sumF} \\times \\frac{${e}}{${f}}` })}`
 };
 } else {
-const a = this.randChoice([1, 3, 5]);
-const b = 2;
-const c = this.randChoice([3, 5]);
-const d = 4;
-const divNum = a * d;
-const divDen = b * c;
-const e = this.randChoice([1, 2]);
-const f = 3;
-const [sDivN, sDivD] = this.simplifyFraction(divNum, divDen);
-const numTotal = sDivN * f + e * sDivD;
-const denTotal = sDivD * f;
-const [sN, sD] = this.simplifyFraction(numTotal, denTotal);
-return {
-chapterId: '4N2',
-tier: 3,
-title: "Opérations combinées : division puis addition",
-statement: `Calculer et simplifier si possible :\n$$D = \\frac{${a}}{${b}} \\div \\frac{${c}}{${d}} + \\frac{${e}}{${f}}$$`,
-type: 'exact',
-answer: sD === 1 ? String(sN) : `${sN}/${sD}`,
-placeholder: "Ex: 1",
-hint1: `Effectue la division en gardant toute l'expression : $D = \\frac{${a}}{${b}} \\times \\frac{${d}}{${c}} + \\frac{${e}}{${f}}$.`,
-solution: `1. La division est prioritaire : on multiplie par l'inverse du diviseur.\n${this._h4_prodSol(`\\frac{${a}}{${b}} \\div \\frac{${c}}{${d}}`, [a, d], [b, c], { lead: `\\frac{${a}}{${b}} \\times \\frac{${d}}{${c}}` })}\n2. Addition, au même dénominateur :\n${this._h4_sumSol('D', sDivN, sDivD, '+', e, f)}`
-};
+let a, b, c, d, e, f, n1, d1, N, D, L;
+do {
+a = this.randInt(1, 9); b = this.randInt(2, 9); c = this.randInt(1, 9); d = this.randInt(2, 9); e = this.randInt(1, 7); f = this.randInt(2, 9);
+[n1, d1] = this.simplifyFraction(a * d, b * c); [N, D] = this.simplifyFraction(n1 * f + e * d1, d1 * f); L = d1 * f / this.gcd(d1, f);
+} while (this.gcd(a, b) > 1 || this.gcd(c, d) > 1 || this.gcd(e, f) > 1 || c === 1 || d1 > 12 || n1 > 15 || L > 30 || N > 50);
+const avant = Math.random() < 0.5, fr = (n, m) => this._h4_fr(n, m, false), div = `${fr(a, b)} \\div ${fr(c, d)}`;
+const rep = (n, m) => { const [x, y] = this.simplifyFraction(n, m); return y === 1 ? String(x) : `${x}/${y}`; }, ans = rep(N, D);
+return this._h4_Q('4N2', 3, {
+title: 'Opérations combinées : division puis addition',
+statement: `Calculer et simplifier si possible :\n$$D = ${avant ? `${fr(e, f)} + ${div}` : `${div} + ${fr(e, f)}`}$$`,
+answer: ans,
+placeholder: 'Ex: 4/5',
+hint1: 'Il n\'y a pas de parenthèses : par quelle opération faut-il commencer ? Recopie l\'autre fraction sans y toucher.',
+hint2: `Diviser par une fraction, c'est multiplier par son inverse : $${div} = ${fr(a, b)} \\times ${fr(d, c)}$.`,
+solution: `1. La division est prioritaire : on multiplie par l'inverse du diviseur.\n${this._h4_prodSol(div, [a, d], [b, c], { lead: `${fr(a, b)} \\times ${fr(d, c)}` })}\n2. Addition, au même dénominateur :\n${avant ? this._h4_sumSol('D', e, f, '+', n1, d1) : this._h4_sumSol('D', n1, d1, '+', e, f)}`,
+fautes: [
+{ a: rep(a * c * f + b * d * e, b * d * f), m: 'Tu as multiplié au lieu de diviser : la fraction placée après le signe $\\div$ n\'a pas été inversée.' },
+{ a: avant ? rep((e * b + a * f) * d, f * b * c) : rep(a * d * f, b * (c * f + e * d)), m: 'Tu as commencé par l\'addition. La division est prioritaire : calcule-la d\'abord.' },
+{ a: rep(n1, d1), m: 'C\'est le résultat de la division. Il reste une addition à faire.' },
+{ a: rep(n1 + e, d1 + f), m: 'Pour additionner, tu as ajouté les numérateurs et les dénominateurs. Cherche d\'abord un dénominateur commun.' }
+].filter((x, i, l) => x.a !== ans && l.findIndex((y) => y.a === x.a) === i), _v: { k: '4N2.divAdd' }
+});
 }
 } else {
 let a, b, c, d, e, f, g, h;
@@ -939,6 +962,7 @@ const dec = (f) => f.map(([p, k]) => (k > 1 ? `${p}^${k}` : `${p}`)).join(' \\ti
 const val = (f) => f.reduce((s, [p, k]) => s * Math.pow(p, k), 1);
 window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
 fautes_4N2(q, o) {
+if (q.fautes && /division puis addition/.test(q.title)) return [];
 const F = o.fractions(q.statement), [a, b] = F[0] || [], [c, d] = F[1] || [], x = (n, m) => o.fraction(n, m);
 switch (q.title) {
 case 'Produit de deux fractions': case 'Multiplication de fractions avec simplification croisée': case 'Produit de fractions de signes quelconques':
@@ -1237,4 +1261,4 @@ fautes: [{ a: String(m / b), m: 'C\'est le nombre de tours de la grande roue. On
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["4N2"] = "49b511";
+(window.MathsChapitres = window.MathsChapitres || {})["4N2"] = "1b84b3";

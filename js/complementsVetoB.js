@@ -381,22 +381,30 @@ Une application linéaire est connue dès que l'on connaît les images des vecte
 Donc $A^{${n}}u = ${par(l)}^{${n}}u = ${co(l ** n)}u$. Sa première coordonnée est $${l ** n} \times ${par(u[0])} = ${v}$.`}`
     });
   };
+  /** Rang choisi d'abord : base échelonnée, puis un ou deux paramètres superflus ; le nombre de paramètres ne donne donc pas la dimension */
   const dimensionParam09 = () => {
-    const lib = pick([
-      { e: r`\{(a, b, a + b) \,;\, a, b \in \mathbb{R}\}`, d: 2, v: '(1, 0, 1)$ et $(0, 1, 1)' }, { e: r`\{(a, 2a, -a, 0) \,;\, a \in \mathbb{R}\}`, d: 1, v: '(1, 2, -1, 0)' }, { e: r`\{(a, b, a - b, 2b) \,;\, a, b \in \mathbb{R}\}`, d: 2, v: '(1, 0, 1, 0)$ et $(0, 1, -1, 2)' },
-      { e: r`\{(a, b, c, a + b + c) \,;\, a, b, c \in \mathbb{R}\}`, d: 3, v: '(1, 0, 0, 1)$, $(0, 1, 0, 1)$ et $(0, 0, 1, 1)' }, { e: r`\{(a + b, a + b, 2a + 2b) \,;\, a, b \in \mathbb{R}\}`, d: 1, piege: 'a + b', v: '(1, 1, 2)' }, { e: r`\{aX^2 + b(X + 1) \,;\, a, b \in \mathbb{R}\}`, d: 2, v: 'X^2$ et $X + 1' },
-      { e: r`\{a(X^2 - 1) + b(2X^2 - 2) \,;\, a, b \in \mathbb{R}\}`, d: 1, piege: 'a + 2b', v: 'X^2 - 1' }, { e: r`\{(a - b, b - c, c - a) \,;\, a, b, c \in \mathbb{R}\}`, d: 2, piege: 'x', v: '(1, 0, -1)$ et $(-1, 1, 0)' }, { e: r`\left\{${mat([['a', 'b'], ['b', 'a']])} \,;\, a, b \in \mathbb{R}\right\}`, d: 2, v: `I_2$ et $${mat([[0, 1], [1, 0]])}` },
-      { e: r`\left\{${mat([['a', 'b'], ['-b', 'a + b']])} \,;\, a, b \in \mathbb{R}\right\}`, d: 2, v: `I_2$ et $${mat([[0, 1], [-1, 1]])}` }, { e: r`\left\{${mat([['a', 'b'], [0, 'c']])} \,;\, a, b, c \in \mathbb{R}\right\}`, d: 3, v: r`E_{11}$, $E_{12}$ et $E_{22}` }, { e: r`\{(a, a + b, b, a - b, 0) \,;\, a, b \in \mathbb{R}\}`, d: 2, v: '(1, 1, 0, 1, 0)$ et $(0, 1, 1, -1, 0)' }, { e: r`\{aX^2 + bX + a - b \,;\, a, b \in \mathbb{R}\}`, d: 2, v: 'X^2 + 1$ et $X - 1' }
-    ]);
+    const d = rnd(1, 3), m = d + (d === 1 ? pick([0, 1, 1, 2]) : pick([0, 1])), forme = pick(['vecteur', 'vecteur', 'polynome', 'matrice']), n = forme === 'vecteur' ? rnd(Math.max(3, d + 1), 5) : 4;
+    const pivots = G.shuffle(suite(n)).slice(0, d);
+    let libres, rel, U;
+    do {
+      libres = pivots.map((p) => suite(n, (j) => (j === p ? 1 : pivots.includes(j) ? 0 : pick([-2, -1, 0, 0, 1, 1, 2]))));
+      rel = suite(m - d, () => libres.map(() => pick(d === 1 ? [-2, -1, 2, 3] : [-1, 0, 1, 1, 2]))); // coordonnées des vecteurs superflus dans la base
+      U = libres.concat(rel.map((c) => suite(n, (j) => total(c.map((x, i) => x * libres[i][j])))));
+    } while (U.some((u) => u.filter((x) => x).length < 2) || U.flat().some((x) => Math.abs(x) > 4) || rel.some((c, i) => c.filter((x) => x).length < Math.min(2, d) || rel.some((o, k) => k !== i && String(o) === String(c))) || suite(n).filter((j) => U.every((u) => !u[j])).length > 1);
+    const ordre = G.shuffle(suite(m)), noms = 'abcd'.slice(0, m).split(''), place = (i) => ordre.indexOf(i); // le vecteur i de U est associé à la lettre noms[place(i)]
+    const comps = suite(n, (j) => comb09(ordre.map((i, k) => [U[i][j], noms[k]]).filter(([x]) => x)) || '0'), ecrit = (v) => (forme === 'vecteur' ? vec09(v) : forme === 'matrice' ? mat([v.slice(0, 2), v.slice(2)]) : poly(v, 'X'));
+    const pol = comps.map((c, j) => [c, ['X^3', 'X^2', 'X', ''][j]]).filter(([c]) => c !== '0').map(([c, x]) => (/ /.test(c) && x ? `(${c})${x}` : c + x)).reduce((s, x) => (!s ? x : x[0] === '-' ? `${s} - ${x.slice(1)}` : `${s} + ${x}`), '');
+    const e = forme === 'vecteur' ? `(${comps.join(', ')})` : forme === 'matrice' ? mat([comps.slice(0, 2), comps.slice(2)]) : pol, g = forme === 'matrice' ? ['\\left\\{', '\\right\\}'] : ['\\{', '\\}'];
+    const u = (i) => `u_${place(i) + 1}`, tri = (l) => l.slice().sort((x, y) => place(x) - place(y)), et = (l) => (l.length > 1 ? `${l.slice(0, -1).join(', ')} et ${l[l.length - 1]}` : l[0]), base = tri(suite(d));
     return exo({
       title: 'Dimension d\'un espace décrit par des paramètres', skill: 'Trouver une famille génératrice, puis une base',
-      statement: r`Quelle est la dimension du sous-espace vectoriel $F = ${lib.e}$ ?`, answer: String(lib.d), placeholder: 'Un entier',
+      statement: r`Quelle est la dimension du sous-espace vectoriel $F = ${g[0]}${e} \,;\, ${noms.join(', ')} \in \mathbb{R}${g[1]}$ ?`, answer: String(d), placeholder: 'Un entier',
       hint1: r`Sépare les paramètres : écris un élément de $F$ comme une combinaison de vecteurs fixes.`, hint2: r`Tu obtiens une famille génératrice. Vérifie ensuite si elle est libre : le nombre de paramètres peut être trompeur.`,
-      solution: lib.piege ? r`${lib.piege === 'x' ? r`En séparant les paramètres : $a(1, 0, -1) + b(-1, 1, 0) + c(0, -1, 1)$. Ces trois vecteurs ont une somme nulle : la famille est liée, et le troisième vecteur est inutile.` : r`Les éléments de $F$ ne dépendent que du nombre $${lib.piege}$ : les vecteurs obtenus en séparant $a$ et $b$ sont colinéaires.`}
+      solution: r`En séparant ${m === 1 ? 'le paramètre' : 'les paramètres'}, on voit que $F$ est engendré par ${et(ordre.map((i, k) => `$u_${k + 1} = ${ecrit(U[i])}$`))}.
 
-Une base de $F$ est formée par $${lib.v}$, donc $\dim F = ${lib.d}$. Il y a plus de paramètres que la dimension : il faut toujours vérifier que la famille est libre.` : r`En séparant les paramètres, on voit que $F$ est engendré par $${lib.v}$.
+${m > d ? r`Cette famille est liée : ${et(rel.map((c, i) => `$${u(d + i)} = ${comb09(tri(suite(d)).map((j) => [c[j], u(j)]).filter(([x]) => x))}$`))}. ${m - d > 1 ? 'Ces vecteurs sont inutiles' : 'Ce vecteur est inutile'} pour engendrer $F$.
 
-${lib.d === 1 ? 'Ce vecteur n\'est pas nul' : 'Cette famille est libre (aucun de ces vecteurs n\'est combinaison des autres)'} : c'est une base de $F$, donc $\dim F = ${lib.d}$.`
+` : ''}${d === 1 ? `Le vecteur $${u(0)}$ n'est pas nul : il forme` : `La famille $(${base.map(u).join(', ')})$ est libre : une combinaison nulle de ces vecteurs a tous ses coefficients nuls. Elle forme`} une base de $F$, donc $\dim F = ${d}$.${m > d ? ' Il y a plus de paramètres que la dimension : il faut toujours vérifier que la famille est libre.' : ''}`
     });
   };
   const phiPoly09 = (tier) => {

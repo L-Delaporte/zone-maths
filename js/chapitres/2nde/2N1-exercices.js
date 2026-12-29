@@ -415,57 +415,113 @@ String(m),
 _x2N1rac() {
 const SK = 'Comprendre le raisonnement par l\'absurde';
 const T2 = 'Irrationalité de $\\sqrt{2}$';
-const kind = this.randInt(0, 4);
-if (kind === 0) {
-return this._xa('keep', '2N1', 4, T2, SK,
-'On veut démontrer par l\'absurde que $\\sqrt{2}$ n\'est pas un nombre rationnel. Quelle hypothèse prend-on comme point de départ ?',
+const kind = this.randChoice(['r', 'r', 'r', 'r', 'hyp', 'pair', 'sub', 'fin', 'irred', 'calc', 'carre', 'T3', 'T3', 'T3']);
+const [L1, L2] = this.randChoice([['p', 'q'], ['a', 'b'], ['m', 'n']]);
+const z = (s) => s.replace(/\$[^$]*\$/g, (f) => f.replace(/\\[a-z]+|[pq]/g, (c) => (c === 'p' ? L1 : c === 'q' ? L2 : c)));
+const T2q = (enonce, bon, faux, h1, h2, sol) => {
+const q = this._xa('keep', '2N1', 4, T2, SK, z(enonce), z(bon), faux.map((f) => z(f[0])), z(h1), z(h2), z(sol));
+q.fautes = faux.map(([a, m]) => ({ a: z(a), m: z(m) }));
+return q;
+};
+const RIEN = 'Relis l\'égalité obtenue, puis l\'hypothèse faite au départ sur la fraction : on peut conclure.';
+if (kind === 'r') {
+const n = this.randInt(2, 12);
+const [x, iso, faux, op, dit] = this.randChoice([
+[`${n} + \\sqrt{2}`, `r - ${n}`, [`r + ${n}`, `${n} - r`, `\\frac{r}{${n}}`], `On soustrait $${n}$ aux deux membres.`, 'Une différence de deux rationnels'],
+[`\\sqrt{2} - ${n}`, `r + ${n}`, [`r - ${n}`, `${n} - r`, `${n}r`], `On ajoute $${n}$ aux deux membres.`, 'Une somme de deux rationnels'],
+[`${n} - \\sqrt{2}`, `${n} - r`, [`r - ${n}`, `r + ${n}`, `\\frac{r}{${n}}`], `On ajoute $\\sqrt{2}$ aux deux membres, puis on soustrait $r$.`, 'Une différence de deux rationnels'],
+[`${n}\\sqrt{2}`, `\\frac{r}{${n}}`, [`r - ${n}`, `${n}r`, `\\frac{${n}}{r}`], `On divise les deux membres par $${n}$.`, 'Le quotient d\'un rationnel par un entier non nul'],
+[`\\frac{\\sqrt{2}}{${n}}`, `${n}r`, [`\\frac{r}{${n}}`, `r + ${n}`, `\\frac{${n}}{r}`], `On multiplie les deux membres par $${n}$.`, 'Le produit de deux rationnels']
+]);
+return T2q(`On sait que $\\sqrt{2}$ est irrationnel. On veut démontrer par l'absurde que $${x}$ est irrationnel aussi : on suppose que $${x} = r$, avec $r$ rationnel. Quelle égalité, déduite de cette hypothèse, mène à une contradiction ?`,
+`$\\sqrt{2} = ${iso}$`, faux.map((e) => [`$\\sqrt{2} = ${e}$`, `Cette égalité ne découle pas de l'hypothèse. Pars de $${x} = r$, et effectue la même opération sur les deux membres.`]),
+'On sait quelque chose de $\\sqrt{2}$ : isole ce nombre dans l\'égalité supposée.', 'Quelle opération, faite sur les deux membres, laisse $\\sqrt{2}$ seul d\'un côté ?',
+`$${x} = r$. ${op} On obtient $\\sqrt{2} = ${iso}$. ${dit} est un rationnel : $\\sqrt{2}$ serait donc rationnel, ce qui est faux. La supposition est fausse : $${x}$ est irrationnel.`);
+}
+if (kind === 'hyp') {
+return T2q('On veut démontrer par l\'absurde que $\\sqrt{2}$ n\'est pas un nombre rationnel. Quelle hypothèse prend-on comme point de départ ?',
 '$\\sqrt{2} = \\frac{p}{q}$, avec $p$ et $q$ entiers, $q > 0$ et la fraction $\\frac{p}{q}$ irréductible.',
 [
-'$\\sqrt{2} = \\frac{p}{q}$, avec $p$ et $q$ entiers tous deux pairs.',
-'$\\sqrt{2}$ n\'est pas le quotient de deux entiers.',
-'$\\sqrt{2} = 1{,}414$ exactement.',
-'$\\sqrt{2}$ est un nombre réel positif.'
+['$\\sqrt{2} = \\frac{p}{q}$, avec $p$ et $q$ entiers tous deux pairs.', 'C\'est ce qu\'on trouvera à la fin. Au départ, on choisit une fraction qu\'on ne peut plus simplifier.'],
+['$\\sqrt{2}$ n\'est pas le quotient de deux entiers.', 'C\'est ce qu\'on veut démontrer. Pour raisonner par l\'absurde, on suppose le contraire.'],
+['$\\sqrt{2} = 1{,}414$ exactement.', 'Le contraire de « irrationnel » ne donne aucune valeur précise. De plus, $1{,}414^2$ ne vaut pas exactement $2$.'],
+['$\\sqrt{2}$ est un nombre réel positif.', 'C\'est vrai, mais cela ne contredit pas ce qu\'on veut démontrer.']
 ],
 'Raisonner par l\'absurde, c\'est supposer le contraire de ce que l\'on veut démontrer.',
 'Le contraire de « irrationnel » est « rationnel » : comment écrit-on un nombre rationnel ?',
 'On suppose le contraire de ce que l\'on veut démontrer : $\\sqrt{2}$ est rationnel. Il s\'écrit alors $\\frac{p}{q}$, avec $p$ entier et $q$ entier strictement positif, et on peut choisir cette fraction irréductible.');
 }
-if (kind === 1) {
-return this._xa('keep', '2N1', 4, T2, SK,
-'Dans la démonstration de l\'irrationalité de $\\sqrt{2}$, on a obtenu $p^2 = 2q^2$, avec $\\frac{p}{q}$ irréductible. Que déduit-on pour $p$, et pour quelle raison ?',
+if (kind === 'pair') {
+return T2q('Dans la démonstration de l\'irrationalité de $\\sqrt{2}$, on a obtenu $p^2 = 2q^2$, avec $\\frac{p}{q}$ irréductible. Que déduit-on pour $p$, et pour quelle raison ?',
 '$p$ est pair : si $p$ était impair, son carré serait impair, or $p^2$ est pair.',
 [
-'$p$ est pair, car $p^2 = 2q^2$ donne $p = 2q$.',
-'$p$ est impair, car $2q^2$ est pair.',
-'$p$ est pair, car tout carré d\'entier est pair.',
-'On ne peut rien déduire sur la parité de $p$.'
+['$p$ est pair, car $p^2 = 2q^2$ donne $p = 2q$.', 'Le carré ne se « retire » pas ainsi : il faudrait aussi prendre la racine carrée du coefficient $2$.'],
+['$p$ est impair, car $2q^2$ est pair.', 'Que peut-on dire du carré d\'un nombre impair ? Compare avec la parité de $2q^2$.'],
+['$p$ est pair, car tout carré d\'entier est pair.', 'Teste cette phrase sur de petits carrés : $1$, $4$, $25$, $49$. Elle est fausse.'],
+['On ne peut rien déduire sur la parité de $p$.', RIEN]
 ],
 '$p^2$ est le double de l\'entier $q^2$ : quelle est sa parité ?',
 'Utilise la propriété du cours : le carré d\'un nombre impair est impair.',
 '$p^2 = 2q^2$ est pair. Or le carré d\'un nombre impair est impair ; par contraposée, si $p^2$ est pair, alors $p$ est pair. Donc $p$ est pair.');
 }
-if (kind === 2) {
-return this._xa('keep', '2N1', 4, T2, SK,
-'Dans la démonstration de l\'irrationalité de $\\sqrt{2}$, on a $p^2 = 2q^2$ et on a montré que $p$ est pair : on pose $p = 2k$, avec $k$ entier. À quelle égalité aboutit-on ?',
+if (kind === 'sub') {
+const SUB = 'Refais la substitution : le carré porte sur tout le produit $2k$. Simplifie ensuite les deux membres par le même nombre.';
+return T2q('Dans la démonstration de l\'irrationalité de $\\sqrt{2}$, on a $p^2 = 2q^2$ et on a montré que $p$ est pair : on pose $p = 2k$, avec $k$ entier. À quelle égalité aboutit-on ?',
 '$q^2 = 2k^2$',
-['$q^2 = 4k^2$', '$q = 2k$', '$q^2 = k^2$', '$2q^2 = k^2$'],
+[['$q^2 = 4k^2$', SUB], ['$q = 2k$', SUB], ['$q^2 = k^2$', SUB], ['$2q^2 = k^2$', SUB]],
 'Remplace $p$ par $2k$ dans l\'égalité $p^2 = 2q^2$.',
 'Développe $(2k)^2$, puis divise les deux membres par le même nombre.',
 '$(2k)^2 = 2q^2 \\iff 4k^2 = 2q^2 \\iff q^2 = 2k^2$. Donc $q^2$ est pair, et $q$ est pair pour la même raison que $p$.');
 }
-if (kind === 3) {
-return this._xa('keep', '2N1', 4, T2, SK,
-'Dans la démonstration de l\'irrationalité de $\\sqrt{2}$, on a montré que $p$ est pair puis, à partir de $q^2 = 2k^2$, que $q$ est pair. Quelle contradiction termine la démonstration ?',
+if (kind === 'fin') {
+return T2q('Dans la démonstration de l\'irrationalité de $\\sqrt{2}$, on a montré que $p$ est pair puis, à partir de $q^2 = 2k^2$, que $q$ est pair. Quelle contradiction termine la démonstration ?',
 '$p$ et $q$ sont tous deux pairs, ce qui contredit l\'irréductibilité de $\\frac{p}{q}$.',
 [
-'$p$ et $q$ sont égaux, donc $\\sqrt{2} = 1$.',
-'$q$ est nul, ce qui est interdit.',
-'$p^2 = 2q^2$ est impossible car $2q^2$ n\'est jamais pair.',
-'$p$ est pair et $q$ est impair, ce qui est impossible.'
+['$p$ et $q$ sont égaux, donc $\\sqrt{2} = 1$.', 'Deux nombres pairs ne sont pas forcément égaux : pense à $4$ et à $10$.'],
+['$q$ est nul, ce qui est interdit.', 'Être pair ne veut pas dire être nul. Reviens à l\'hypothèse faite sur la fraction.'],
+['$p^2 = 2q^2$ est impossible car $2q^2$ n\'est jamais pair.', 'Un nombre de la forme $2 \\times$ (entier) est toujours pair. Cette égalité, seule, ne contredit rien.'],
+['$p$ est pair et $q$ est impair, ce qui est impossible.', 'Relis ce qu\'on vient de démontrer sur la parité de $q$.']
 ],
 'Repère l\'hypothèse faite au tout début sur la fraction $\\frac{p}{q}$.',
 'Si $p$ et $q$ sont pairs, par quel entier peut-on simplifier $\\frac{p}{q}$ ?',
 '$p$ et $q$ sont tous deux pairs : la fraction $\\frac{p}{q}$ serait simplifiable par $2$, ce qui contredit son irréductibilité. Donc $\\sqrt{2}$ est irrationnel.');
+}
+if (kind === 'irred') {
+return T2q('Pour démontrer par l\'absurde que $\\sqrt{2}$ est irrationnel, on suppose que $\\sqrt{2} = \\frac{p}{q}$, avec $\\frac{p}{q}$ **irréductible**. À quoi sert ce dernier mot dans la démonstration ?',
+'À obtenir une contradiction quand on aura montré que $p$ et $q$ sont pairs.',
+[
+['À garantir que $\\frac{p}{q}$ est un nombre rationnel.', 'Une fraction d\'entiers qu\'on peut simplifier, comme $\\frac{4}{6}$, est aussi un nombre rationnel.'],
+['À garantir que $p$ et $q$ sont tous deux impairs.', 'La fraction $\\frac{2}{3}$ est irréductible. Ses deux termes sont-ils impairs ?'],
+['À pouvoir élever au carré les deux membres.', 'On peut élever au carré les deux membres de n\'importe quelle égalité.'],
+['À garantir que $\\frac{p}{q}$ est positif.', 'La fraction $\\frac{-2}{3}$ est irréductible, et pourtant négative.']
+],
+'Va au bout de la démonstration : quelle phrase la termine ?',
+'Une fraction irréductible ne se simplifie plus. Quelle propriété commune ses deux termes ne peuvent-ils pas avoir ?',
+'La démonstration établit que $p$ et $q$ sont tous deux pairs : la fraction se simplifierait par $2$. Cela contredit le mot « irréductible » : sans lui, il n\'y aurait pas de contradiction.');
+}
+if (kind === 'calc') {
+const N = this.randInt(4, 9), t = '414213562'.slice(0, N);
+return T2q(`Une calculatrice affiche $\\sqrt{2} = 1{,}${t}$. Que peut-on en conclure sur la nature du nombre $\\sqrt{2}$ ?`,
+'Rien : l\'écran ne montre qu\'une valeur approchée.',
+[
+['$\\sqrt{2}$ est décimal, car il a un nombre fini de chiffres.', 'C\'est l\'écran qui a un nombre fini de chiffres. Le carré du nombre affiché vaut-il exactement $2$ ?'],
+['$\\sqrt{2}$ est rationnel, car on peut l\'écrire sous forme de fraction.', 'La fraction obtenue avec les chiffres de l\'écran est-elle exactement égale à $\\sqrt{2}$ ? Pense à son carré.'],
+['$\\sqrt{2}$ est irrationnel, car les chiffres affichés ne se répètent pas.', 'Quelques chiffres ne prouvent rien : une répétition peut commencer beaucoup plus loin.']
+],
+'L\'écran affiche-t-il la valeur exacte de $\\sqrt{2}$ ?', 'Le carré d\'un nombre décimal dont le dernier chiffre est non nul a encore des chiffres après la virgule : peut-il être égal à $2$ ?',
+`Le nombre affiché a pour dernier chiffre $${t[N - 1]}$, et son carré se termine par $${(+t[N - 1]) ** 2 % 10}$ après la virgule : ce carré n'est pas égal à $2$. L'écran donne donc une valeur approchée, qui ne dit rien sur la nature de $\\sqrt{2}$. Seule une démonstration prouve qu'il est irrationnel.`);
+}
+if (kind === 'carre') {
+const r = this.randInt(2, 7), n = r * r;
+return T2q(`On essaie d'adapter la démonstration de l'irrationalité de $\\sqrt{2}$ au nombre $\\sqrt{${n}}$. Elle doit échouer, puisque $\\sqrt{${n}} = ${r}$. Quelle affirmation est fausse ?`,
+`Si $p^2$ est un multiple de $${n}$, alors $p$ est un multiple de $${n}$.`,
+[
+[`On peut écrire $\\sqrt{${n}} = \\frac{p}{q}$, avec $\\frac{p}{q}$ irréductible.`, `Cette phrase est vraie : $${r} = \\frac{${r}}{1}$, et cette fraction est irréductible.`],
+[`Si $\\sqrt{${n}} = \\frac{p}{q}$, alors $p^2 = ${n}q^2$.`, 'Cette phrase est vraie : on élève au carré, puis on multiplie les deux membres par $q^2$.'],
+[`Si $p^2 = ${n}q^2$, alors $p^2$ est un multiple de $${n}$.`, `Cette phrase est vraie : $q^2$ est un entier, donc $${n}q^2$ est un multiple de $${n}$.`]
+],
+`Teste chaque phrase avec $p = ${r}$ et $q = 1$.`, `Le carré de $${r}$ est-il un multiple de $${n}$ ? Et $${r}$ lui-même ?`,
+`Avec $p = ${r}$ : $p^2 = ${n}$ est un multiple de $${n}$, mais $${r}$ n'est pas un multiple de $${n}$. Cette étape, vraie pour $2$, est fausse pour $${n}$ : la démonstration ne s'adapte pas.`);
 }
 const etape = this.randInt(0, 3), T3 = 'Irrationalité de $\\sqrt{3}$', D3 = 'On adapte la démonstration à $\\sqrt{3}$ : on suppose par l\'absurde que $\\sqrt{3} = \\frac{a}{b}$, avec $\\frac{a}{b}$ irréductible, ce qui donne $a^2 = 3b^2$.';
 if (etape === 1) {
@@ -992,6 +1048,7 @@ const uniques = (l) => { const vu = new Set(); return l.map((e) => ({ m: e.m, a:
 const COD = (t) => String(t).replace(/[$\s]/g, '');
 window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
 fautes_2N1(q, o) {
+if (q.fautes && /^Irrationalité de \$\\sqrt\{2\}/.test(q.title)) return [];
 const s = String(q.statement).replace(/<svg[\s\S]*?<\/svg>/g, ''), N = nums(s), d = (x, k = 6) => o.decimal(x, k), faux = (q.options || []).filter((_, i) => i !== q.correctIndex);
 switch (q.title) {
 case 'Plus grand multiple inférieur à un entier': {

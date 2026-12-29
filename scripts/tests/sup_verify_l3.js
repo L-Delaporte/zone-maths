@@ -601,7 +601,9 @@ const PRF = {
     [/n \+ 1/, true], [/\{9\}\{10\}/, true], [/à partir d'un certain rang/, true], [/n'a pas besoin/, true], [/s'adapte/, true], [/au plus \$p/, true],
     [/g_n/, false], [/au lieu de \$E/, false], [/n'importe quelle/, false], [/inutile/, false], [/plusieurs valeurs/, false], [/boules ouvertes/, false]]),
   'L3-PRF | Trouver l\'erreur : grands théorèmes de L3': (q) => ligneFausse(q, [
-    [/^Sur \$\]0/, /domination est donc vérifiée/], [/n\+1\]\}/, /intégrable sur/], [/n'est pas complet\.\n/, /Baire/], [/T_n\(P\)/, /Banach-Steinhaus/], [/ordre \$12/, /^On en déduit/], [/ordre \$36/, /neutre en commun/], [/étudiant pose/, /Pour tout \$y/], [/\*\*ouvertes/, /donc \$x \\in B\(/]]),
+    [/^Sur \$\]0/, /domination est donc vérifiée/], [/n\+1\]\}/, /intégrable sur/], [/n'est pas complet\.\n/, /Baire/], [/T_n\(P\)/, /Banach-Steinhaus/], [/ordre \$12/, /^On en déduit/], [/ordre \$36/, /neutre en commun/], [/étudiant pose/, /Pour tout \$y/], [/\*\*ouvertes/, /donc \$x \\in B\(/],
+    [/de cardinal/, /^\$\d+\$ divise/], [/suite d'ouverts denses/, /^Le complémentaire \$F_n/], [/réciproque éventuelle/, /donc \$g\$ est de classe/], [/espace de Hilbert/, /Banach-Steinhaus/], [/n\^2xe/, /cela suffit/], [/e\^x\\cos/, /inversion locale/],
+    [/étudiante étudie un groupe/, /produit direct/], [/\\setminus D\$/, /ne l'est pas/], [/\[0 ; n\]\}/, /Pour la même raison/], [/suite d'applications linéaires/, /T_n - T/]]),
   'L3-PRF | Ordonner une preuve : deux Sylow sont conjugués': (q) => ordre(q, [/^On fait agir/, /^\$Q\$/, /^Comme/, /^Pour tout/, /^Les deux/]),
   'L3-PRF | Ordonner une preuve : le nombre de Sylow est congru à un': (q) => ordre(q, [/^On choisit/, /^\$P\$/, /^Soit donc/, /^Dans ce/, /^Or/]),
   'L3-PRF | Ordonner une preuve : lemme arithmétique de Sylow': (q) => ordre(q, [/^On écrit/, /^On met/, /^Dans les/, /^Cette/, /^Dans chacun/]),

@@ -224,29 +224,47 @@
     });
   };
 
-  // [affirmation, vraie ?, explication]
-  const AFFIRMATIONS = [
-    ['Le milieu d\'une arête d\'un cube est représenté par le milieu du segment dessiné.', true, 'Une projection parallèle conserve les milieux.'],
-    ['Un angle droit d\'une face d\'un cube est toujours dessiné par un angle droit.', false, 'Sur une face fuyante, l\'angle droit est déformé : les angles ne sont pas conservés.'],
-    ['Deux arêtes parallèles d\'un cube sont dessinées par deux segments parallèles.', true, 'Une projection parallèle conserve le parallélisme.'],
-    ['Avec un coefficient de réduction de $0{,}5$, toutes les arêtes d\'un cube sont dessinées avec la même longueur.', false, 'Les fuyantes sont dessinées deux fois plus courtes que les autres arêtes.'],
-    ['Une face du cube parallèle au plan du dessin est représentée par un carré.', true, 'Une figure parallèle au plan de projection garde sa forme.'],
-    ['Avec des fuyantes à $45^\\circ$ et un coefficient de réduction de $0{,}5$, un cercle tracé sur la face du dessus d\'un cube est représenté par un cercle.', false, 'Sur une face fuyante, le cercle est représenté par une ellipse.'],
-    ['Deux droites qui se coupent sur le dessin se coupent forcément dans l\'espace.', false, 'Elles peuvent passer l\'une devant l\'autre : le point commun du dessin ne correspond pas forcément à un point commun du solide.'],
-    ['Deux droites qui ont un point commun dans l\'espace sont représentées par des droites qui ont un point commun.', true, 'L\'image du point commun est sur les deux dessins : les contacts sont conservés.'],
-    ['Trois points alignés dans l\'espace sont représentés par des points alignés.', true, 'Une projection parallèle conserve l\'alignement.'],
-    ['Avec un coefficient de réduction de $0{,}5$ et des fuyantes à $45^\\circ$, la face du dessus d\'un cube est représentée par un carré.', false, 'Elle est représentée par un parallélogramme qui n\'est pas un carré : ses côtés n\'ont pas la même longueur et ses angles ne sont pas droits.'],
-    ['Un point situé au tiers d\'une arête est dessiné au tiers du segment qui représente cette arête.', true, 'Les rapports de longueurs sur une même droite sont conservés.'],
-    ['Dans une face, un cercle tangent à un côté est représenté par une courbe tangente au dessin de ce côté.', true, 'Les contacts sont conservés, donc les tangences aussi.'],
-    ['Le centre d\'une face d\'un cube est dessiné à l\'intersection des diagonales du parallélogramme qui représente cette face.', true, 'Le centre est le milieu des deux diagonales, et les milieux sont conservés.'],
-    ['Avec un coefficient de réduction de $0{,}5$ et des fuyantes à $45^\\circ$, les deux diagonales de la face du dessus d\'un cube sont dessinées avec la même longueur.', false, 'La face du dessus est dessinée par un parallélogramme non rectangle : ses diagonales n\'ont pas la même longueur.']
+  // Cube, face avant parallèle à la feuille, fuyantes à a°, coefficient compris entre 0,4 et 0,7 : [affirmation, vraie ?, explication, famille]
+  const AFFIRMATIONS = (a) => [
+    ['Le milieu d\'une arête est dessiné au milieu du segment.', true, 'Une projection parallèle conserve les milieux.', 'milieu'],
+    ['Deux arêtes parallèles sont dessinées par deux segments parallèles.', true, 'Une projection parallèle conserve le parallélisme.', 'parallèle'],
+    ['La face avant est dessinée par un carré.', true, 'Une figure parallèle à la feuille garde sa forme.', 'avant'],
+    ['Deux droites qui ont un point commun dans l\'espace en ont un aussi sur le dessin.', true, 'L\'image du point commun est sur les deux droites dessinées : les contacts sont conservés.', 'commun'],
+    ['Trois points alignés dans l\'espace restent alignés sur le dessin.', true, 'Une projection parallèle conserve l\'alignement.', 'aligné'],
+    ['Un point situé au tiers d\'une arête est dessiné au tiers du segment.', true, 'Les rapports de longueurs sur une même droite sont conservés.', 'tiers'],
+    ['Un cercle tangent à une arête est dessiné par une courbe tangente au segment.', true, 'Les contacts sont conservés, donc les tangences aussi.', 'tangent'],
+    ['Le centre d\'une face est dessiné là où se coupent les diagonales dessinées.', true, 'Le centre est le milieu des deux diagonales, et les milieux sont conservés.', 'centre'],
+    ['La face du dessus est dessinée par un parallélogramme.', true, 'Les côtés opposés du carré sont parallèles, et le parallélisme est conservé.', 'dessus'],
+    ['Un cercle de la face avant est dessiné par un cercle.', true, 'Une figure parallèle à la feuille garde sa forme.', 'cercle'],
+    ['Les quatre fuyantes sont dessinées avec la même longueur.', true, 'Elles sont parallèles et de même longueur : la même réduction s\'applique aux quatre.', 'longueur'],
+    ['La face arrière est dessinée aussi grande que la face avant.', true, 'La face arrière est aussi parallèle à la feuille : en perspective cavalière, l\'éloignement ne réduit pas les dimensions.', 'arrière'],
+    ['Un angle droit de la face avant est dessiné par un angle droit.', true, 'Une figure parallèle à la feuille garde sa forme, donc ses angles.', 'angle'],
+    ['Une fuyante est dessinée plus courte qu\'une arête de la face avant.', true, 'Les deux arêtes ont la même longueur réelle, mais le coefficient de réduction, plus petit que $1$, raccourcit les fuyantes.', 'longueur'],
+    ['Tous les angles droits du cube sont dessinés par des angles droits.', false, 'Sur les faces du dessus et de droite, les angles droits sont déformés.', 'angle'],
+    ['Une fuyante est dessinée perpendiculairement aux arêtes de la face avant.', false, `Dans l'espace, elles sont perpendiculaires. Sur le dessin, la fuyante fait un angle de $${a}^\\circ$ avec l'horizontale.`, 'angle'],
+    ['Toutes les arêtes sont dessinées avec la même longueur.', false, 'Les fuyantes sont réduites, les arêtes de la face avant ne le sont pas.', 'longueur'],
+    ['Deux segments de même longueur dans l\'espace sont toujours dessinés avec la même longueur.', false, 'Une arête de la face avant et une fuyante ont la même longueur réelle, mais la fuyante est réduite sur le dessin.', 'longueur'],
+    ['Un cercle de la face du dessus est dessiné par un cercle.', false, 'Sur une face fuyante, le cercle est représenté par une ellipse.', 'cercle'],
+    ['Deux droites qui se coupent sur le dessin se coupent forcément dans l\'espace.', false, 'L\'une peut passer devant l\'autre sans la toucher : le croisement n\'existe alors que sur le dessin.', 'commun'],
+    ['La face du dessus est dessinée par un carré.', false, 'C\'est un parallélogramme : ses côtés n\'ont pas la même longueur, et ses angles ne sont pas droits.', 'dessus'],
+    ['Les diagonales de la face du dessus sont dessinées avec la même longueur.', false, 'Cette face est dessinée par un parallélogramme non rectangle : l\'une des diagonales est plus longue que l\'autre.', 'dessus'],
+    ['Les diagonales de la face du dessus sont dessinées perpendiculaires.', false, 'Elles sont perpendiculaires dans l\'espace, mais une face fuyante ne conserve pas les angles.', 'dessus'],
+    ['La face de droite est dessinée par un rectangle.', false, `Ses angles ne sont pas droits sur le dessin : les fuyantes sont inclinées à $${a}^\\circ$.`, 'droite'],
+    ['La face arrière est dessinée plus petite que la face avant.', false, 'Les deux faces sont parallèles à la feuille : elles sont dessinées de la même taille, même si l\'une est plus loin.', 'arrière'],
+    ['Deux points différents du cube sont toujours dessinés à deux endroits différents.', false, 'Un point peut en cacher un autre : les deux sont alors dessinés au même endroit.', 'cache'],
+    ['Prolongées, les fuyantes se rejoignent en un même point.', false, 'Les fuyantes sont parallèles dans l\'espace, donc sur le dessin aussi. Le point de fuite appartient à une autre perspective.', 'parallèle'],
+    ['Un triangle équilatéral tracé sur la face du dessus est dessiné par un triangle équilatéral.', false, 'Une face fuyante est déformée : les trois côtés ne sont pas réduits de la même façon.', 'triangle']
   ];
   const vraiFaux = () => {
-    const [phrase, ok, pourquoi] = pick(AFFIRMATIONS);
+    const vraie = Math.random() < 0.5, angle = pick([30, 45, 60]), k = pick([0.4, 0.5, 0.6, 0.7]), L = AFFIRMATIONS(angle), bon = pick(L.filter((x) => x[1] === vraie)), autres = [];
+    for (const x of G.shuffle(L.filter((y) => y[1] !== vraie))) if (autres.length < 3 && [bon, ...autres].every((y) => y[3] !== x[3])) autres.push(x);
+    const choix = G.shuffle([bon, ...autres]);
     return exo('Vrai ou faux : la perspective cavalière', 'Connaître ce que conserve une projection parallèle', {
-      statement: `Un solide est dessiné en perspective cavalière.\n\n« ${phrase} »\n\nCette affirmation est-elle vraie ou fausse ?`, answer: ok ? 'vrai' : 'faux',
-      hint1: 'Dessine un cube en perspective cavalière et compare le dessin avec le solide.', hint2: 'Milieux, contacts et rapports de longueurs sur une même droite sont conservés ; les longueurs et les angles ne le sont pas en général.',
-      solution: `L'affirmation est ${ok ? 'vraie' : 'fausse'}. ${pourquoi}`
+      type: 'mcq',
+      statement: `${pick(['Un pouf', 'Un luminaire', 'Une boîte', 'Une table basse', 'Un présentoir'])} a la forme d'un cube, que l'on dessine en perspective cavalière. La face avant est parallèle à la feuille, les fuyantes sont inclinées à $${angle}^\\circ$ et le coefficient de réduction est $${D(k)}$.\n\nUne seule de ces affirmations est **${vraie ? 'vraie' : 'fausse'}**. Laquelle ?`,
+      options: choix.map((x) => x[0]), correctIndex: choix.indexOf(bon), answer: bon[0], explanations: choix.map((x) => (x === bon ? '' : x[2])),
+      hint1: 'Dessine ce cube et compare le dessin avec le solide, une affirmation après l\'autre.', hint2: 'Les milieux, les contacts et le parallélisme sont conservés partout. Les longueurs et les angles ne le sont que sur les faces parallèles à la feuille.',
+      solution: `« ${bon[0]} » : c'est l'affirmation ${vraie ? 'vraie' : 'fausse'}. ${bon[2]}\n\nLes trois autres sont ${vraie ? 'fausses' : 'vraies'} :\n${autres.map((x) => `• « ${x[0]} » ${x[2]}`).join('\n')}`
     });
   };
 
@@ -288,7 +306,7 @@
   };
 
   const angleInterieur = () => {
-    const n = pick([3, 4, 5, 6, 8, 9, 10, 12, 15, 18, 20, 24, 30, 36]), c = 360 / n, a = 180 - c, inverse = Math.random() < 0.4;
+    const n = pick([3, 5, 6, 8, 9, 10, 12, 15, 18, 20, 24, 30, 36]), c = 360 / n, a = 180 - c, inverse = Math.random() < 0.4;
     if (inverse) return exo('Angle entre deux côtés d\'un polygone régulier', 'Calculer un angle dans un polygone régulier', {
       statement: `Dans un polygone régulier, deux côtés consécutifs forment un angle de $${a}^\\circ$ à l'intérieur du polygone. Combien ce polygone a-t-il de côtés ?`, answer: String(n),
       hint1: 'L\'angle entre deux côtés consécutifs et l\'angle au centre ont pour somme $180^\\circ$.', hint2: `Calcule l'angle au centre $180 - ${a}$, puis cherche combien de fois il est contenu dans un tour complet.`,
@@ -325,14 +343,17 @@
   };
 
   const friseAlternee = () => {
-    const [nom, M, w, h] = pick(MOTIFS), s = w + rnd(1, 3), miroir = Math.random() < 0.5, c = pick([BLUE, RED]);
-    const autre = miroir ? ([x, y]) => [x, h - y] : ([x, y]) => [w - x, h - y];
-    const copies = [0, 1, 2, 3, 4].map((k) => ({ p: M.map((p) => (k % 2 ? autre(p) : p)).map(([x, y]) => [x + 1 + k * s, y]), c }));
+    const [nom, M, w, h] = pick(MOTIFS), s = pick([3, 4, 5, 6].filter((v) => v > w)), miroir = Math.random() < 0.5, c = pick([BLUE, RED]);
+    const autre = (([x, y]) => (miroir ? [x, h - y] : [w - x, h - y])), trois = 2 * s + w < 14 && Math.random() < 0.4;
+    // la pièce répétée : deux motifs (un de chaque sens) ou trois (deux dans un sens, puis un dans l'autre)
+    const e = pick([1, 2, 3, 4].filter((v) => !trois || 2 * s + w + v <= 14)), dernier = w + e, debuts = trois ? [0, s, 2 * s] : [0, s], p = debuts[debuts.length - 1] + dernier;
+    const places = [0, 1].flatMap((k) => debuts.map((x, i) => [1 + k * p + x, i === debuts.length - 1])).concat([[1 + 2 * p, false]]), ou = (t) => places.filter((m) => m[1] === t).map((m) => m[0]).join(', ');
+    const copies = places.map(([x0, t]) => ({ p: M.map((q) => (t ? autre(q) : q)).map(([x, y]) => [x + x0, y]), c })), sens = miroir ? 'retourné par une symétrie d\'axe horizontal' : 'tourné d\'un demi-tour';
     return exo('Frise à motifs alternés', 'Rechercher un motif élémentaire et la translation d\'une frise', {
-      statement: `Cette frise se prolonge indéfiniment à gauche et à droite.${figFrise(`Frise sur un quadrillage : un motif ${nom} commence aux graduations ${[0, 2, 4].map((k) => 1 + k * s).join(', ')} ; le même motif, ${miroir ? 'retourné par une symétrie d\'axe horizontal' : 'tourné d\'un demi-tour'}, commence aux graduations ${[1, 3].map((k) => 1 + k * s).join(', ')}.`, copies, 4 * s + w + 2, h)}Quelle est la longueur, en carreaux, de la plus petite translation vers la droite qui superpose la frise à elle-même ?`,
-      answer: String(2 * s),
-      hint1: 'Deux motifs voisins ne sont pas dans la même position : une translation ne retourne jamais une figure.', hint2: `D'un motif à son voisin, on avance de $${s}$ carreaux, mais il faut retrouver un motif dans la même position.`,
-      solution: `Un motif sur deux est ${miroir ? 'retourné' : 'tourné d\'un demi-tour'}. On retrouve la même position deux motifs plus loin : $2 \\times ${s} = ${2 * s}$.\n\nLa plus petite translation a pour longueur $${2 * s}$ carreaux.`
+      statement: `Cette frise se prolonge indéfiniment à gauche et à droite, avec la même régularité.${figFrise(`Frise sur un quadrillage : un motif ${nom} commence aux graduations ${ou(false)} ; le même motif, ${sens}, commence aux graduations ${ou(true)}.`, copies, 2 * p + w + 2, h)}Quelle est la longueur, en carreaux, de la plus petite translation vers la droite qui superpose la frise à elle-même ?`,
+      answer: String(p),
+      hint1: 'Une translation ne retourne jamais une figure. Repère d\'abord les motifs qui sont dans la même position.', hint2: 'Cherche le groupe de motifs qui se répète, puis compte les carreaux entre le début d\'un groupe et le début du suivant.',
+      solution: `${trois ? `Le groupe qui se répète compte trois motifs : deux dans la même position, puis un ${sens}.` : `Le groupe qui se répète compte deux motifs : un motif, puis le même ${sens}.`}\n\nDu début d'un groupe au début du suivant, on avance de $${debuts.slice(1).map(() => s).join(' + ')} + ${dernier} = ${p}$ carreaux.\n\nLa plus petite translation a pour longueur $${p}$ carreaux.`
     });
   };
 
@@ -441,7 +462,7 @@
 
   // [polygones placés, polygone qui complète le tour]
   const SOMMETS = [[[3, 8], 24], [[3, 9], 18], [[3, 10], 15], [[3, 12], 12], [[4, 5], 20], [[4, 6], 12], [[4, 8], 8], [[5, 5], 10], [[6, 6], 6], [[3, 3, 4], 12], [[3, 3, 6], 6], [[3, 4, 4], 6], [[3, 3, 12], 4],
-    [[3, 3, 3, 3], 6], [[3, 3, 3, 4], 4], [[4, 12], 6], [[8, 8], 4], [[4, 4, 6], 3], [[6, 12], 4], [[3, 3, 3, 6], 3], [[5, 10], 5], [[12, 12], 3]];
+    [[3, 3, 3, 3], 6], [[4, 12], 6], [[8, 8], 4], [[4, 4, 6], 3], [[3, 3, 3, 6], 3], [[5, 10], 5], [[12, 12], 3]];
   const PLURIEL = { 3: 'triangles équilatéraux', 4: 'carrés', 5: 'pentagones réguliers', 6: 'hexagones réguliers', 8: 'octogones réguliers', 12: 'dodécagones réguliers' };
   const EN_LETTRES = { 2: 'deux', 3: 'trois', 4: 'quatre' };
   const autourDunPoint = () => {
@@ -550,10 +571,17 @@
     });
   };
 
-  const TRAPEZES = [[4, 3, 5], [8, 6, 10], [12, 9, 15], [16, 12, 20], [20, 15, 25], [12, 5, 13], [24, 10, 26], [36, 15, 39], [15, 8, 17], [30, 16, 34], [24, 18, 30], [28, 21, 35], [32, 24, 40], [36, 27, 45]];
+  const TRAPEZES = [[4, 3, 5], [8, 6, 10], [12, 9, 15], [16, 12, 20], [20, 15, 25], [12, 5, 13], [24, 10, 26], [36, 15, 39], [15, 8, 17], [30, 16, 34], [24, 18, 30], [28, 21, 35], [32, 24, 40], [36, 27, 45], [24, 7, 25], [35, 12, 37], [40, 9, 41], [45, 28, 53], [45, 24, 51]];
   const sectionTrapeze = () => {
-    const [a, b, l] = pick(TRAPEZES), t = a - b;
+    // question inverse : jamais un cube où l - a, la soustraction naïve, donne FM
+    const inverse = Math.random() < 0.45, [a, b, l] = pick(TRAPEZES.filter(([x, y, z]) => !inverse || z - x !== x - y)), t = a - b;
     const M = mix(S3.F, S3.E, t / a), N = mix(S3.F, S3.G, t / a);
+    if (inverse) return exo('Section du cube en trapèze', 'Construire une section plane d\'un cube et la représenter en vraie grandeur', {
+      statement: `$ABCDEFGH$ est un cube d'arête $${a}$ cm. $M$ est un point de $[EF]$ et $N$ un point de $[FG]$ tels que $FM = FN$.${figCube(`Cube ABCDEFGH d'arête ${a} cm. M est sur [EF], N est sur [FG], avec FM = FN. La section est le quadrilatère ACNM, avec AM = CN = ${l} cm.`, { section: [S3.A, S3.C, N, M], points: [['M', M, 0, -8], ['N', N, 11, 11]] })}La section du cube par le plan $(ACM)$ est le trapèze $ACNM$. On veut que ses côtés $[AM]$ et $[CN]$ mesurent $${l}$ cm.\n\nÀ quelle distance de $F$ faut-il placer le point $M$, en centimètres ?`,
+      answer: String(t),
+      hint1: 'Dans quel triangle rectangle d\'une face du cube le segment $[AM]$ est-il l\'hypoténuse ?', hint2: `Le triangle $AEM$ est rectangle en $E$, avec $AE = ${a}$ cm et $AM = ${l}$ cm. Calcule $EM$, puis utilise $EF = ${a}$ cm.`,
+      solution: `Le triangle $AEM$ est rectangle en $E$ : $EM^2 = AM^2 - AE^2 = ${l}^2 - ${a}^2 = ${b * b}$, donc $EM = ${b}$ cm.\n\nLe point $M$ est sur $[EF]$ : $FM = EF - EM = ${a} - ${b} = ${t}$ cm.`
+    });
     return exo('Section du cube en trapèze', 'Construire une section plane d\'un cube et la représenter en vraie grandeur', {
       statement: `$ABCDEFGH$ est un cube d'arête $${a}$ cm. $M$ est le point de $[EF]$ et $N$ le point de $[FG]$ tels que $FM = FN = ${t}$ cm.${figCube(`Cube ABCDEFGH d'arête ${a} cm. M est sur [EF], N est sur [FG], avec FM = FN = ${t} cm. La section est le quadrilatère ACNM.`, { section: [S3.A, S3.C, N, M], points: [['M', M, 0, -8], ['N', N, 11, 11]] })}On admet que la section du cube par le plan $(ACM)$ est le trapèze $ACNM$. Calculer son périmètre exact, en centimètres.${EX_SOMME}`,
       answer: `${2 * l}+${a + t}√2`,
@@ -578,7 +606,7 @@
 
   const inclinaison = () => {
     let d, g, x;
-    do { d = 2 * rnd(2, 12); g = d + rnd(1, 14); x = Math.acos(d / g) * 180 / Math.PI; } while (Math.abs(x % 1 - 0.5) < 0.02 || x > 70);
+    do { d = 2 * rnd(2, 12); g = d + rnd(1, 14); x = Math.acos(d / g) * 180 / Math.PI; } while (Math.abs(x % 1 - 0.5) < 0.02 || x > 70 || Math.round(x) === 45);
     const v = Math.round(x);
     return exo('Inclinaison d\'un plan de coupe', 'Relier l\'ellipse de section et l\'inclinaison du plan', {
       statement: `Un artisan coupe un tube cylindrique en biais. La section est une ellipse de petit axe $${d}$ cm et de grand axe $PQ = ${g}$ cm.${figOblique(`Cylindre de révolution coupé par un plan incliné. La section est une ellipse de petit axe ${d} cm et de grand axe PQ = ${g} cm.`, `petit axe ${d} cm ; PQ = ${g} cm`)}Quel angle le plan de coupe forme-t-il avec le plan de base du cylindre ? *Donner la mesure en degrés, arrondie à l'unité.*`,
@@ -637,7 +665,7 @@
   };
 
   const chutes = () => {
-    const n = pick([4, 6, 8, 12]), r = 2 * rnd(1, 10), q = r * r;
+    const n = pick([4, 6, 8, 12]), r = 2 * rnd(2, 10), q = r * r;
     const P = { 4: [`${2 * q}`, `${2 * q}`], 6: [`${3 * q / 2}√3`, `${3 * q / 2}\\sqrt{3}`], 8: [`${2 * q}√2`, `${2 * q}\\sqrt{2}`], 12: [`${3 * q}`, `${3 * q}`] }[n];
     const detail = {
       4: `Le carré est formé de $4$ triangles rectangles isocèles dont les côtés de l'angle droit mesurent $${r}$ cm : $4 \\times \\dfrac{${r} \\times ${r}}{2} = ${2 * q}$ cm².`,

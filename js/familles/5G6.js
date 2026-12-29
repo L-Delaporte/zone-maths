@@ -87,6 +87,7 @@
 
   Object.assign(G, {
     fautes_5G6(q, o) {
+      if (q.fautes && q._v && q._v.f) return []; // les erreurs sont déjà décrites par l'exercice
       const texte = q.statement.replace(/<svg[\s\S]*?<\/svg>/g, ' ').replace(/<[^>]*>/g, ' '), [a, b, c, d] = o.nombres(texte), pi = Math.PI, au = (x, n = 0) => o.decimal(Math.round(x * 10 ** n) / 10 ** n), bon = Number(String(q.answer).replace(',', '.'));
       switch (q.title) {
         case 'Reconnaître un solide en perspective cavalière': case 'Reconnaître un solide': return SOLIDES;
@@ -102,16 +103,19 @@
         }
         case 'Volume d\'un pavé droit':
           return [{ a: 2 * (a * b + b * c + a * c), m: 'C\'est l\'aire totale des six faces. Le volume compte les cubes à l\'intérieur.' }, { a: [a + b + c, a * b, b * c, a * c], m: 'Tu as additionné les dimensions, ou multiplié deux d\'entre elles seulement. Pour un volume, les trois se multiplient.' }];
-        case 'Aire d\'un disque (valeur exacte)': case 'Aire exacte d\'un disque':
+        case 'Aire exacte d\'un disque': if (q.fautes) return []; // falls through
+        case 'Aire d\'un disque (valeur exacte)':
           return [{ a: 2 * a, m: 'Tu as calculé le double du rayon. ' + DOUBLE }, { a: a, m: 'C\'est le rayon. Dans la formule de l\'aire, il est au carré.' }, { a: 4 * a * a, m: 'Tu as doublé le rayon avant de calculer le carré. L\'énoncé donne déjà le rayon.' }, { a: [au(pi * a * a, 1), au(pi * a * a, 2), au(pi * a * a), au(3.14 * a * a, 2)], m: 'C\'est une valeur approchée de l\'aire. On demande seulement le nombre qui multiplie $\\pi$.' }];
         case 'Aire d\'un disque connaissant son diamètre':
+          if (q.fautes) return []; // demi-disque : messages écrits avec la question
           return [{ a: a * a, m: DIAM }, { a: a / 2, m: 'C\'est le rayon : l\'étape est juste. Il reste à calculer son carré.' }, { a: a, m: 'C\'est ce qu\'on obtient avec le double du rayon. ' + DOUBLE }, { a: a * a / 2, m: 'Partage d\'abord le diamètre en deux, puis calcule le carré : l\'ordre change le résultat.' }];
         case 'Aire d\'un disque (valeur approchée)': {
           const r = /diamètre/.test(texte) ? a / 2 : a, A = pi * r * r;
           return [{ a: au(4 * A, 1), m: r === a ? 'Tu as doublé le rayon. L\'énoncé donne déjà le rayon.' : DIAM }, { a: au(2 * pi * r, 1), m: 'C\'est le périmètre du cercle. ' + DOUBLE }, { a: r * r, m: 'C\'est le carré du rayon. Il reste à le multiplier par $\\pi$.' }, { a: [au(3.14 * r * r, 1), au(3.14 * r * r, 2), au(3 * r * r, 1), au(3.1 * r * r, 1)], m: 'La méthode est bonne, mais ta valeur de $\\pi$ est trop peu précise. Utilise la touche $\\pi$ de la calculatrice.' }];
         }
         case 'Faces latérales d\'un prisme droit': case 'Prisme droit : nombre de faces': case 'Prisme droit : nombre de sommets': case 'Prisme droit : nombre d\'arêtes': {
-          const n = COTES[Object.keys(COTES).find((k) => texte.includes(k))], quoi = /latérales/.test(q.title) ? 0 : /faces/.test(q.title) ? 1 : /sommets/.test(q.title) ? 2 : 3;
+          if (q.fautes && q.fautes.length) return []; // nombre à retrouver : messages écrits avec la question
+          const n = Number((texte.match(/\((\d+) côtés\)/) || [])[1]) || COTES[Object.keys(COTES).find((k) => texte.includes(k))], quoi = /latérales/.test(q.title) ? 0 : /faces/.test(q.title) ? 1 : /sommets/.test(q.title) ? 2 : 3;
           return [
             [{ a: n + 2, m: 'Tu as compté les deux bases avec les autres faces. On demande seulement les faces latérales.' }, { a: 3 * n, m: 'C\'est le nombre d\'arêtes du prisme. Combien de rectangles entourent la base ?' }, { a: 2 * n, m: 'C\'est le nombre de sommets du prisme. Combien de rectangles entourent la base ?' }],
             [{ a: n, m: 'C\'est le nombre de faces latérales. As-tu compté toutes les faces du solide ?' }, { a: n + 1, m: 'Un prisme droit a deux bases, une de chaque côté : les as-tu comptées toutes les deux ?' }, { a: [2 * n, 3 * n], m: 'Compte les faces, et non les sommets ou les arêtes : les rectangles, puis les bases.' }],

@@ -61,7 +61,7 @@ const FILES = [
   'js/data/chapters.js', 'js/data/chapters_lycee.js', 'js/data/chapters_licence.js', 'js/data/exercises.js',
   'js/data/data_2nde.js', 'js/data/data_1ere.js', 'js/data/data_1tc.js', 'js/data/data_1techno.js', 'js/data/data_terminale.js',
   'js/data/data_l1.js', 'js/data/data_l2.js', 'js/data/data_l3.js', 'js/data/data_capes.js', 'js/data/data_proofs.js',
-  'js/generatorsCore.js', 'js/advancedGenerators.js', 'js/lyceeGenerators.js', 'js/premiereVoiesGenerators.js', 'js/adaptiveEngine.js'
+  'js/generatorsCore.js', 'js/atelier.js', 'js/advancedGenerators.js', 'js/lyceeGenerators.js', 'js/premiereVoiesGenerators.js', 'js/adaptiveEngine.js'
 ];
 for (const f of FILES) require(path.join(ROOT, f));
 // Familles de lecture graphique en fichiers séparés (js/lyceeFigures*.js), après lyceeGenerators.js
@@ -455,6 +455,12 @@ Object.assign(VERIFIERS, ((V) => {
     return (good.length === 1 && good[0] === q.answer) || 'nombre de bonnes options ≠ 1';
   };
   R['2N1/4'] = (q) => {
+    if (q.title === 'Irrationalité de $\\sqrt{2}$') {
+      const js = (t, r) => Function('S', 'r', `return ${t.replace(/\\sqrt\{2\}/g, 'S').replace(/\\frac\{([^}]*)\}\{([^}]*)\}/g, '($1)/($2)').replace(/(\d)([Sr])/g, '$1*$2')}`)(Math.SQRT2, r);
+      const m = q.statement.match(/démontrer par l'absurde que \$(.*?)\$ est irrationnel aussi/), n = q.statement.match(/au nombre \$\\sqrt\{(\d+)\}\$/);
+      if (m) { const x = js(m[1]), ok = q.options.filter((o) => Math.abs(js(o.replace(/\$/g, '').replace('\\sqrt{2} = ', ''), x) - Math.SQRT2) < 1e-9); return (ok.length === 1 && ok[0] === q.answer) || `égalités justes : ${ok.join(' | ')}`; }
+      if (n) { let k = 1; while ((k * k) % n[1] !== 0) k++; return (k % n[1] !== 0 && /^Si \$.*alors \$.\$ est un multiple/.test(q.answer)) || 'cette étape est vraie'; }
+    }
     if (/Irrationalité|Un quotient|Rédiger une démonstration|Contraposée/.test(q.title)) return 'skip';
     if (/Décomposition/.test(q.title)) {
       const n = +q.statement.match(/de \$(\d+)\$/)[1];
@@ -1014,9 +1020,14 @@ Object.assign(VERIFIERS, ((V) => {
           return D * A === target.A && D * B === target.B;
         });
       }
+      if (/Que vaut la différence/.test(st)) {
+        const e = mathIn(st, /différence \$([^$]*)\$/)[1];
+        return onlyAnswer(q, (o) => [0, 1, 4].every((k) => near(ev(strip(o), { k }), ev(e, { k }))));
+      }
       if (/Bernoulli|multiplie les deux membres/.test(st)) {
-        const mm = mathIn(st, /\$(\d+)\^\{n\} \\ge 1 \+ (\d+)n\$/); const B = +mm[1]; const a = +mm[2];
-        if (B !== a + 1) return 'énoncé incohérent';
+        const mm = mathIn(st, /\$([\d{},]+)\^\{n\} \\ge 1 \+ ([\d{},]+)n\$/); const B = ev(mm[1]); const a = ev(mm[2]);
+        if (!near(B, a + 1)) return 'énoncé incohérent';
+        if (/\{,\}/.test(mm[1])) return onlyAnswer(q, (o) => [0, 1, 4].every((k) => near(ev(strip(o).split('\\ge ')[1], { k }), B * (1 + a * k))));
         return onlyAnswer(q, (o) => { const p = V.poly(strip(o).split('\\ge ')[1], 'k'); return p && p[1] === a * B && p[0] === B && Object.keys(p).length === 2; });
       }
       // suites récurrentes
@@ -1041,8 +1052,8 @@ Object.assign(VERIFIERS, ((V) => {
       }
       if (/u_n \\(ge|le) /.test(st)) {
         const mm = mathIn(st, /u_n \\(ge|le) ([^$]*)\$/); const v = numLim(ev(mm[2], { n: 1e14 }));
-        if (mm[1] === 'ge' && v !== Infinity) return 'minorant ne tendant pas vers +inf';
-        if (mm[1] === 'le' && v !== -Infinity) return 'majorant ne tendant pas vers -inf';
+        if (Number.isFinite(v)) return 'comparaison à une suite de limite finie';
+        if ((mm[1] === 'ge') !== (v === Infinity)) return /ne peut pas conclure/.test(q.answer) || 'l\'inégalité ne permet pas de conclure';
         return checkLim(q, v);
       }
       const ex = mathIn(st, /u_n = ([^$]*)\$/)[1];
@@ -1075,12 +1086,18 @@ Object.assign(VERIFIERS, ((V) => {
         return f(k) < 0 && f(k + 1) > 0 ? true : 'pas de changement de signe';
       }
       if (/Combien de solutions/.test(st)) {
-        const P = V.poly(fOf(st)); const m = +mathIn(st, /f\(x\) = (-?\d+)\$ admet/)[1];
-        const p = P[1]; const r = (P[0] || 0) - m; const D = -(4 * p ** 3 + 27 * r * r);
-        const n = D > 0 ? 3 : D === 0 ? 2 : 1;
-        // cohérence des valeurs données
-        const a = Math.sqrt(-p / 3); const g = (x) => x ** 3 + p * x + (P[0] || 0);
-        if (!st.includes(`f(${-a}) = ${g(-a)}`) || !st.includes(`f(${a}) = ${g(a)}`)) return 'valeurs extrêmes fausses';
+        const fx = fOf(st); const m = +mathIn(st, /f\(x\) = (-?\d+)\$ admet/)[1]; const g = (x) => ev(fx, { x }) - m;
+        // comptage : changements de signe entre deux points d'abscisse impaire en 1/200, puis racines doubles aux abscisses données
+        let n = 0; for (let i = -1601; i < 1601; i += 2) if (g(i / 200) * g((i + 2) / 200) < 0) n++;
+        for (const [, x, y] of st.matchAll(/\$f\((-?\d+)\) = (-?\d+)\$/g)) {
+          if (!near(g(+x) + m, +y)) return 'valeurs extrêmes fausses';
+          if (+y === m) n++;
+          if (g(+x - 0.01) - g(+x) > 0 !== g(+x + 0.01) - g(+x) > 0) return 'extremum annoncé faux';
+        }
+        for (const [, w, l, r] of st.matchAll(/strictement (croissante|décroissante) sur \$[[\]](\S+) ; (\S+)[[\]]\$/g)) {
+          const u = /infty/.test(l) ? -8 : +l; const v = /infty/.test(r) ? 8 : +r;
+          for (let i = 0; i < 40; i++) if ((g(u + (v - u) * (i + 1) / 40) > g(u + (v - u) * i / 40)) !== (w === 'croissante')) return 'variations annoncées fausses';
+        }
         return +rhs(q.answer) === n ? true : `${n} solutions`;
       }
       if (/\\lim_\{x \\to 0\}/.test(st)) {
@@ -1107,9 +1124,11 @@ Object.assign(VERIFIERS, ((V) => {
         const a = +mathIn(st, /abscisse \$(-?\d+)\$/)[1]; const T = (x) => Math.exp(a) * (x - a + 1);
         return onlyAnswer(q, (o) => { const s = strip(o); return /\\ge/.test(s) && [-1.3, 0.4, 2.2].every((x) => near(ev(s.split('\\ge ')[1], { x }), T(x))); });
       }
-      if (/\\ln\$ est concave/.test(st)) {
-        const a = +mathIn(st, /abscisse \$(\d+)\$/)[1]; const T = (x) => (x - a) / a + Math.log(a);
-        return onlyAnswer(q, (o) => { const s = strip(o); return /\\le/.test(s) && [0.5, 1.4, 7].every((x) => near(ev(s.split('\\le ')[1], { x }), T(x))); });
+      if (/avec la tangente à sa courbe/.test(st)) {
+        const cv = /est convexe/.test(st); const fx = /f\(x\) = /.test(st) ? fOf(st) : '\\ln(x)';
+        const a = ev(mathIn(st, /abscisse \$([^$]+)\$/)[1]); const T = (x) => ev(fx, { x: a }) + deriv(fx, a) * (x - a);
+        for (const x of [0.3, 1.7, 6]) if ((ev(fx, { x }) - T(x) > -1e-6) !== cv && Math.abs(ev(fx, { x }) - T(x)) > 1e-6) return 'convexité annoncée fausse';
+        return onlyAnswer(q, (o) => { const s = strip(o); return (cv ? /\\ge/ : /\\le/).test(s) && [0.5, 1.4, 7].every((x) => near(ev(s.split(/\\[gl]e /)[1], { x }), T(x), 1e-4)); });
       }
       const fx = fOf(st);
       const f2 = (x) => { const h = 1e-3; return (ev(fx, { x: x + h }) - 2 * ev(fx, { x }) + ev(fx, { x: x - h })) / (h * h); };
@@ -1163,7 +1182,8 @@ Object.assign(VERIFIERS, ((V) => {
         return +rhs(q.answer) === n ? true : 'n = ' + n;
       }
       if (/intérêts composés/.test(st)) {
-        const t = +mathIn(st, /\$(\d+)\\,\\%\$/)[1]; const k = +mathIn(st, /multiplié par \$(\d+)\$/)[1];
+        const nb = (s) => +s.replace(/\\,/g, '').replace('{,}', '.'); const som = [...st.matchAll(/\$([\d\\,]+)\$ €/g)].map((x) => nb(x[1]));
+        const t = nb(mathIn(st, /\$([\d{},]+)\\,\\%\$/)[1]); const k = som.length ? som[1] / som[0] : +mathIn(st, /multiplié par \$(\d+)\$/)[1];
         let n = 0; let C = 1; while (C < k) { C *= 1 + t / 100; n++; }
         return +strip(q.answer).match(/\d+/)[0] === n ? true : 'n = ' + n;
       }
@@ -1210,7 +1230,7 @@ Object.assign(VERIFIERS, ((V) => {
         I = simpson(`(${g}) - x^2`, a, b);
       } else {
         const mm = mathIn(st, /x \\in \[(-?\d+) ; (\d+)\]/); const a = +mm[1]; const b = +mm[2]; const fx = fOf(st);
-        if (Math.abs(ev(fx, { x: a })) > 1e-9 || ev(fx, { x: 0 }) < 0) return 'f non positive / bornes';
+        if (b <= a || Array.from({ length: 41 }, (_, i) => ev(fx, { x: a + (b - a) * i / 40 })).some((y) => y < -1e-9)) return 'f non positive / bornes';
         I = simpson(fx, a, b);
       }
       return onlyAnswer(q, (o) => near(ev(rhs(o)), I, 1e-7));
@@ -2038,6 +2058,12 @@ Object.assign(VERIFIERS, ((V) => {
       const m = A.match(/= (-?\d+)\$ et \$f'\(-?\d+\) = (-?\d+)/);
       return (near(+m[1], y(x0)) && near(+m[2], y(1) - y(0))) || 'lecture fausse';
     }
+    if (/fonction racine carrée/.test(T(q))) {
+      const m = st.match(/f'(?:\\left)?\((\d+|\\frac\{\d+\}\{\d+\})(?:\\right)?\)\$\.$/) || st.match(/abscisse \$(.*?)\$/), r = num(rhs(A)), d = (x) => deriv(Math.sqrt, x, x * 1e-5);
+      if (!m) return near(d(r), num(st.match(/a-t-on \$f'\(a\) = (.*?)\$/)[1]), 1e-6) || 'antécédent faux';
+      const x0 = num(m[1]);
+      return near(r, /ordonnée à l'origine/.test(st) ? Math.sqrt(x0) - x0 * d(x0) : d(x0), 1e-6) || 'nombre dérivé, pente ou ordonnée à l\'origine faux';
+    }
     if (/nombre dérivé|Nombre dérivé de la fonction racine/.test(T(q))) {
       const f = st.includes('\\sqrt{x}') ? Math.sqrt : fn(fOf(st));
       const x0 = +st.match(/f'\((-?\d+)\)/)[1];
@@ -2139,6 +2165,12 @@ Object.assign(VERIFIERS, ((V) => {
     return 'famille 1A4 non reconnue: ' + T(q);
   };
 
+  /** Sens de variation lu sur les premiers termes : les quatre réponses possibles */
+  const sensDe = (U, A) => {
+    const s = U.slice(1).map((w, i) => (Math.abs(w - U[i]) <= 1e-9 * Math.max(Math.abs(w), Math.abs(U[i])) ? 0 : Math.sign(w - U[i])));
+    const attendu = s.every((x) => x > 0) ? /^strictement croissante$/i : s.every((x) => x < 0) ? /^strictement décroissante$/i : s.every((x) => x === 0) ? /^constante$/i : s.includes(1) && s.includes(-1) ? /^ni croissante ni décroissante$/i : null;
+    return (attendu && attendu.test(String(A).trim())) || `sens faux : ${A}`;
+  };
   const v1A5 = (q) => {
     const st = q.statement; const A = q.answer;
     if (/Calcul d'un terme/.test(T(q))) {
@@ -2157,14 +2189,13 @@ Object.assign(VERIFIERS, ((V) => {
     }
     if (/Sens de variation d'une suite récurrente/.test(T(q))) {
       let u = +st.match(/u_0 = (-?\d+)/)[1]; const e = st.match(/u_\{n\+1\} = ([^$]+)\$/)[1];
-      let inc = true; let dec = true;
-      for (let n = 0; n < 8; n++) { const w = ev(e, { U: u, n }); if (w <= u) inc = false; if (w >= u) dec = false; u = w; }
-      return (inc ? /croissante/.test(A) && !/décroissante/.test(A) : dec ? /décroissante/.test(A) : false) || 'sens faux';
+      const U = [u];
+      for (let n = 0; n < 12; n++) { u = ev(e, { U: u, n }); U.push(u); }
+      return sensDe(U, A);
     }
     if (/quotient/.test(T(q))) {
       const e = st.match(/u_n = ([^$]+)\$/)[1];
-      const inc = ev(e, { n: 1 }) > ev(e, { n: 0 });
-      return (inc ? !/décroissante/.test(A) : /décroissante/.test(A)) || 'sens faux';
+      return sensDe(Array.from({ length: 41 }, (_, n) => ev(e, { n })), A);
     }
     if (/limite conjecturée et seuil/.test(T(q))) {
       // Recalcul indépendant : limite par évaluation à un rang très élevé, puis plus petit n0 tel que |u_n - ℓ| < 10^(-m)
@@ -3148,8 +3179,21 @@ Object.assign(VERIFIERS, ((V) => {
       if ((m = S.match(/groupe d'ordre \$(\d+) = (\d+) \\times (\d+)\$/))) {
         const p = +m[2]; const qq = +m[3];
         const isP = (x) => x > 1 && divs(x).length === 2;
-        if (!(isP(p) && isP(qq) && p < qq && (qq - 1) % p !== 0)) return 'paire (p,q) invalide';
-        if (/sous-groupes d'ordre/.test(S)) return ok(A === 1, 'n_p');
+        if (!(isP(p) && isP(qq) && p < qq)) return 'paire (p,q) invalide';
+        if (/nombre de sous-groupes d'ordre/.test(S)) {
+          // valeurs réalisées : Z/pq (toujours 1) et, si un automorphisme d'ordre p de Z/q existe, le groupe non commutatif
+          const s = +S.match(/sous-groupes d'ordre \$(\d+)\$/)[1];
+          let r = 0; for (let x = 2; x < qq && !r; x++) { let y = 1; for (let i = 0; i < p; i++) y = (y * x) % qq; if (y === 1) r = x; }
+          let vals = [1];
+          if (r) {
+            // éléments (u, v) de Z/q x Z/p, produit (u, v)(u', v') = (u + r^v u', v + v') : on compte ceux d'ordre s
+            const rv = [1]; for (let i = 1; i < p; i++) rv.push((rv[i - 1] * r) % qq);
+            let c = 0; for (let u = 0; u < qq; u++) for (let v = 0; v < p; v++) { let [x, y, o] = [u, v, 1]; while (x || y) { [x, y] = [(x + rv[y] * u) % qq, (y + v) % p]; o++; } if (o === s) c++; }
+            const n = c / (s - 1); vals = /\*\*non commutatif/.test(S) ? [n] : /\*\*commutatif/.test(S) ? [1] : [...new Set([1, n])];
+          } else if (/\*\*non commutatif/.test(S)) return 'aucun groupe non commutatif de cet ordre';
+          return ok(JSON.stringify([...q.answer.matchAll(/ = (\d+)\$/g)].map((x) => +x[1])) === JSON.stringify(vals), 'nombre de Sylow');
+        }
+        if ((qq - 1) % p === 0) return 'paire (p,q) : groupe non déterminé';
         return ok(q.answer === `$\\mathbb{Z}/${p * qq}\\mathbb{Z}$`, 'cyclique');
       }
       return 'famille non reconnue';
@@ -3309,17 +3353,22 @@ Object.assign(VERIFIERS, ((V) => {
     'L3-SER': (q) => {
       const S = q.statement; const A = rhs(q.answer); let m;
       if ((m = S.match(/\\sum_\{n \\geq [01]\} (.*?)\\, z\^n\$/))) {
-        const coef = m[1].replace(/\s+/g, ''); let mm; let a = 1; let p = 0; let typ = null;
-        if ((mm = coef.match(/^\\frac\{(1|n|n\^(\d))\}\{(\d+)\^n\}$/))) { typ = 'div'; a = +mm[3]; p = mm[1] === '1' ? 0 : mm[2] ? +mm[2] : 1; }
-        else if ((mm = coef.match(/^(?:(n)(?:\^(\d))?\\,)?(\d+)\^n$/))) { typ = 'mul'; a = +mm[3]; p = mm[1] ? (mm[2] ? +mm[2] : 1) : 0; }
-        else if ((mm = coef.match(/^\\frac\{(\d+)\^n\}\{n!\}$/))) { typ = 'fact'; a = +mm[1]; }
-        else if ((mm = coef.match(/^\\frac\{n(?:\^(\d))?\}\{n!\}$/))) { typ = 'fact'; p = mm[1] ? +mm[1] : 1; }
-        if (!typ) return 'coef non reconnu ' + coef;
-        const n = 1e6;
-        const d = p * Math.log(n / (n + 1)) + (typ === 'div' ? Math.log(a) : typ === 'mul' ? -Math.log(a) : -Math.log(a) + Math.log(n + 1));
+        // |a_{n+1} / a_n| en n = 10^6, facteur par facteur
+        const n = 1e6; const parts = m[1].match(/^\\frac\{(.*)\}\{(.*?)\}$/) || [null, m[1], '1'];
+        const dlog = (s) => s.split('\\,').reduce((t, f) => {
+          let k; f = f.replace(/\s+/g, '');
+          if (f === '1') return t;
+          if (f === 'n!') return t + Math.log(n + 1);
+          if ((k = f.match(/^n(?:\^(\d))?$/))) return t + (k[1] ? +k[1] : 1) * Math.log((n + 1) / n);
+          if ((k = f.match(/^(?:\(-(\d+)\)|(\d+))\^n$/))) return t + Math.log(+(k[1] || k[2]));
+          return NaN;
+        }, 0);
+        const d = dlog(parts[1]) - dlog(parts[2]);
+        if (Number.isNaN(d)) return 'coef non reconnu ' + m[1];
         const ratio = Math.exp(d);
-        if (A === '+\\infty') return ok(ratio > 1e4, 'R infini');
-        return ok(Math.abs(ratio - ev(A)) < 1e-4 * ev(A), 'rayon ' + ratio);
+        if (A === '0') return ok(ratio > 1e4, 'R nul');
+        if (A === '+\\infty') return ok(ratio < 1e-4, 'R infini');
+        return ok(Math.abs(ratio * ev(A) - 1) < 1e-4, 'rayon ' + 1 / ratio);
       }
       if ((m = S.match(/\\sum_\{n \\geq 0\} (?:\\frac\{z\^\{(\d)n\}\}\{(\d+)\^n\}|(\d+)\^n z\^\{(\d)n\})\$/))) {
         const k = +(m[1] || m[4]); const a = +(m[2] || m[3]); const inv = !!m[1];
@@ -3699,10 +3748,10 @@ Object.assign(VERIFIERS, ((V) => {
       return ansVal(q) === exp || near(ansVal(q), exp) || 'limite rationnelle : attendu ' + exp;
     }
     if (/suite géométrique/.test(t)) {
-      m = S.match(/u_n = (-?\d*)\\left\((.*?)\\right\)\^n/);
-      const c = m[1] === '' ? 1 : m[1] === '-' ? -1 : +m[1]; const r = ev(m[2]);
+      m = S.match(/u_n = (?:(-?\d+) (?=[+-] ))?([+-]?) ?(\d*)\\left\((.*?)\\right\)\^n/);
+      const c = (m[2] === '-' ? -1 : 1) * (m[3] === '' ? 1 : +m[3]); const r = ev(m[4]);
       if (r <= -1) return /pas de limite/.test(q.answer) || 'q <= -1 : pas de limite attendu';
-      const exp = Math.abs(r) < 1 ? 0 : c > 0 ? Infinity : -Infinity;
+      const exp = Math.abs(r) < 1 ? +(m[1] || 0) : c > 0 ? Infinity : -Infinity;
       return ansVal(q) === exp || 'géométrique : attendu ' + exp;
     }
     if (/varepsilon\$-\$N/.test(t)) {
@@ -4167,7 +4216,32 @@ Object.assign(VERIFIERS, ((V) => {
       const d = m[0] * m[3] - m[1] * m[2];
       return ((d === 0) === /Liée/.test(q.answer) && (d === 0 || q.answer.includes(`= ${d} `))) || 'liberté 2 vecteurs';
     }
-    if (/Base de \$\\mathbb\{R\}\^3\$ et liberté/.test(t) || /Liberté d'une famille de vecteurs sans/.test(t)) {
+    const vecs = (s) => [...s.matchAll(/\((-?\d+(?:, -?\d+)+)\)/g)].map((x) => x[1].split(', ').map(Number));
+    if (/Liberté d'une famille de vecteurs sans/.test(t)) {
+      const [u, v, w] = vecs(S), lie = rank([u, v, w]) < 3;
+      const juste = (o) => { const r = o.match(/\$w = (.*?)\$/); if (!r) return !lie && /combinaison linéaire/.test(o); const c = { u: 0, v: 0 }; for (const x of r[1].replace(/\s+/g, '').matchAll(/([+-]?)(\d*)([uv])/g)) c[x[3]] += (x[1] === '-' ? -1 : 1) * (x[2] ? +x[2] : 1); return w.every((x, i) => x === c.u * u[i] + c.v * v[i]); };
+      return (juste(q.answer) && (q.options || []).filter(juste).length <= 1) || 'liberté sans composante nulle';
+    }
+    if (/Théorème du cardinal|Famille de quatre vecteurs/.test(t)) return q.answer === `Liée, de rang $${rank(vecs(S))}$` || 'rang attendu ' + rank(vecs(S));
+    if (/Caractérisation d'un SEV|^Sous-espace vectoriel ou non|^Sous-espace défini par/.test(t) && !/F_m/.test(S)) {
+      // chaque choix est jugé d'après l'énoncé ; un seul doit être juste
+      const cond = S.match(/\\mid (.*?)\\\}\$/)[1], fonctions = /mathcal\{C\}/.test(S);
+      const lire = (e) => { const [g, d] = e.split(/ (?:=|\\ge|\\le) /), r = [0, 0, 0]; for (const x of g.replace(/\s+/g, '').matchAll(/([+-]?)(\d*)([xyz])(\^2)?/g)) r['xyz'.indexOf(x[3])] += (x[1] === '-' ? -1 : 1) * (x[2] ? +x[2] : 1); return { r, d: +d, carre: /\^2/.test(g), op: e.match(/ (=|\\ge|\\le) /)[1] }; };
+      const E = fonctions ? [] : cond.split(' \\text{ et } ').map(lire);
+      const dans = (v) => E.every((e) => { const s = v.reduce((k, x, i) => k + e.r[i] * (e.carre ? x * x : x), 0); return e.op === '=' ? s === e.d : e.op === '\\ge' ? s >= e.d : s <= e.d; });
+      const juste = (o) => {
+        const V = vecs(o), somme = (a, b) => a.map((x, i) => x + b[i]);
+        if (fonctions) return / = 0$/.test(cond) ? /^Oui, car/.test(o) : /^Non, car la fonction nulle/.test(o);
+        if (/Vect/.test(o)) return E.every((e) => e.op === '=' && e.d === 0 && !e.carre) && V.every(dans) && rank(V) === V[0].length - rank(E.map((e) => e.r.slice(0, V[0].length)));
+        if (/\\notin F/.test(o)) return V[0].every((x) => x === 0) && !dans(V[0]);
+        if (/mais pas \$-u/.test(o)) return dans(V[0]) && !dans(V[0].map((x) => -x));
+        if (/mais pas \$2/.test(o)) return dans(V[0]) && !dans(V[0].map((x) => 2 * x));
+        if (/mais pas/.test(o)) return dans(V[0]) && dans(V[1]) && !dans(somme(V[0], V[1]));
+        return false;
+      };
+      return (juste(q.answer) && (q.options || []).filter(juste).length <= 1) || 'sous-espace : ' + q.answer;
+    }
+    if (/Base de \$\\mathbb\{R\}\^3\$ et liberté/.test(t)) {
       const vs = [...S.matchAll(/= \((-?\d+), (-?\d+), (-?\d+)\)/g)].map((x) => x.slice(1).map(Number)); const [u, v, w] = vs;
       const d = u[0] * (v[1] * w[2] - v[2] * w[1]) - u[1] * (v[0] * w[2] - v[2] * w[0]) + u[2] * (v[0] * w[1] - v[1] * w[0]);
       const claimed = q.answer.match(/= (-?\d+) \\neq/);
@@ -5128,12 +5202,13 @@ Object.assign(VERIFIERS, ((V) => {
     return sameDeriv(fOf(q.statement), ev(rhs(q.answer)), 1);
   };
   const eqCheck = (q) => {
-    const m = q.statement.match(/I = (.*?)\$ l'équation \$\\(sin|cos)\(x\) = (.*?)\$/);
-    const I = ivOf(m[1]); const v = num(m[3]);
-    const base = m[2] === 'sin' ? [Math.asin(v), Math.PI - Math.asin(v)] : [Math.acos(v), -Math.acos(v)];
+    // l'équation est lue telle quelle (2cos(x) + 1 = 0, 5sin(x) = 3sin(x)…) : on cherche où ses deux membres sont égaux, par pas de π/1200
+    const m = q.statement.match(/I = (.*?)\$ l'équation \$([^$]*\\(?:sin|cos)\(x\)[^$]*)\$/);
+    const I = ivOf(m[1]); const [g, d] = m[2].split(' = ').map(ev); const h = (x) => g(x) - d(x); const p = Math.PI / 1200;
     const sols = [];
-    for (let k = -4; k <= 4; k++) for (const b of base) { const x = b + 2 * k * Math.PI; if (inIv(x, I) && !sols.some((y) => Math.abs(y - x) < 1e-9)) sols.push(x); }
-    sols.sort((a, b) => a - b);
+    for (let j = Math.round(I.lo / p); j <= Math.round(I.hi / p); j++) {
+      if (Math.abs(h(j * p)) < 1e-9) { if (inIv(j * p, I)) sols.push(j * p); } else if (Math.abs(h((j + 1) * p)) > 1e-9 && h(j * p) * h((j + 1) * p) < 0) return 'solution hors des valeurs remarquables';
+    }
     const S = setOf(q.answer);
     if (!S.pts) return 'ensemble fini attendu';
     const got = S.pts.slice().sort((a, b) => a - b);
@@ -5234,13 +5309,15 @@ Object.assign(VERIFIERS, ((V) => {
     }
     if (/Codes/.test(q.title)) {
       const l = +s.match(/formé de (\d+) lettre/)[1]; const c = +s.match(/de (\d+) chiffre/)[1];
-      return chk(q, (/deux à deux distinctes/.test(s) ? A(26, l) : 26 ** l) * 10 ** c);
+      return chk(q, (/lettres sont deux à deux distinctes/.test(s) ? A(26, l) : 26 ** l) * (/chiffres sont deux à deux distincts|les chiffres aussi/.test(s) ? A(10, c) : 10 ** c));
     }
     if (/chiffres/.test(q.title)) {
       const k = +s.match(/exactement (\d+) chiffres/)[1];
       let cnt = 0;
       if (k <= 5) {
-        for (let x = 10 ** (k - 1); x < 10 ** k; x++) if (!/distincts/.test(s) || new Set(String(x)).size === k) cnt++;
+        const cond = s.split('de ces entiers')[1], ch = (cond.match(/chiffre (\d)/) || [])[1];
+        const ok = (t) => (/distincts/.test(cond) ? new Set(t).size === k : /ne contiennent pas/.test(cond) ? !t.includes(ch) : /au moins une fois/.test(cond) ? t.includes(ch) : /tous les chiffres sont pairs/.test(cond) ? !/[13579]/.test(t) : /sont pairs/.test(cond) ? t % 2 === 0 : /multiples de 5/.test(cond) ? t % 5 === 0 : /sans autre/.test(cond) || NaN);
+        for (let x = 10 ** (k - 1); x < 10 ** k; x++) if (ok(String(x))) cnt++;
       } else cnt = /distincts/.test(s) ? 9 * A(9, k - 1) : 9 * 10 ** (k - 1);
       return chk(q, cnt);
     }
@@ -5265,10 +5342,15 @@ Object.assign(VERIFIERS, ((V) => {
     if (/listes/.test(q.title)) {
       const [k, n] = ints(s);
       let fav = 0;
-      for (let x = 0; x < n ** k; x++) { const d = []; let y = x; for (let j = 0; j < k; j++) { d.push(y % n); y = Math.floor(y / n); } if (new Set(d).size === k) fav++; }
+      for (let x = 0; x < n ** k; x++) { const d = []; let y = x; for (let j = 0; j < k; j++) { d.push(y % n); y = Math.floor(y / n); } if ((new Set(d).size === k) === !/identiques/.test(s)) fav++; }
       return frac(q, fav, n ** k);
     }
-    if (/deux éléments/.test(q.title)) { const n = ints(s)[0]; return chk(q, 2 ** n - 1 - n); }
+    if (/deux éléments/.test(q.title)) {
+      const x = ints(s.replace(/\\,/g, ''))[0], parties = (n) => { let c = 0; for (let m = 0; m < 2 ** n; m++) if (m & (m - 1)) c++; return c; };
+      if (!/exactement/.test(s)) return chk(q, parties(x));
+      const S = Array.from({ length: 16 }, (_, n) => n).filter((n) => parties(n) === x);
+      return S.length === 1 ? chk(q, S[0]) : 'nombre d\'éléments non déterminé';
+    }
     return 'famille TS3/4 inconnue';
   };
   return R;
@@ -5368,7 +5450,7 @@ Object.assign(VERIFIERS, ((V) => {
     else inter = X.k === 'r' ? n[X.i][Y.i] : n[Y.i][X.i];
     return 100 * inter / tot(Y);
   };
-  const line = (s) => { const m = grab(s, /y = (-?[\d{},]+)x ([+-]) ([\d{},]+)/); return { a: num(m[1]), b: (m[2] === '-' ? -1 : 1) * num(m[3]) }; };
+  const line = (s) => { const m = grab(s, /y = (-?[\d{},]*)x(?: ([+-]) ([\d{},]+))?/); return { a: /^-?$/.test(m[1]) ? +(m[1] + '1') : num(m[1]), b: m[3] ? (m[2] === '-' ? -1 : 1) * num(m[3]) : 0 }; };
   const y0 = (s) => +grab(s, /\(\$x = 0\$ en (\d{4})\)/)[1];
   const serie = (s) => {
     const R = rows(s); const xr = R.find((r) => /^Rang/.test(r[0])) || R[0]; const yr = R.find((r) => r[0] === 'y') || R[1];
@@ -5379,12 +5461,12 @@ Object.assign(VERIFIERS, ((V) => {
   const t1 = (q) => {
     const s = q.statement; const a = num(q.answer);
     switch (q.title) {
-      case 'Coefficient multiplicateur': return okX(a, 1 + verbs(s)[0] / 100, 'coefficient');
-      case 'Pourcentage d\'une quantité': { const m = grab(s, /Calculer \$(.*?)\\,\\%\$ de \$(.*?)\$/); return okX(a, num(m[1]) * num(m[2]) / 100, 'pourcentage'); }
+      case 'Coefficient multiplicateur': { const c = s.match(/multipliée? par \$([^$]*)\$\. Quel est le taux/); return c ? okX(a, 100 * num(c[1]) - 100, 'taux') : okX(a, 1 + verbs(s)[0] / 100, 'coefficient'); }
+      case 'Pourcentage d\'une quantité': { const m = grab(s, /\$([^$]*?)\\,\\%\$ des? \$([^$]*?)\$/); return okX(a, num(m[1]) * num(m[2]) / 100, 'pourcentage'); }
       case 'Proportion d\'une proportion': { const [p1, p2] = pcts(s); return okX(a, p1 * p2 / 100, 'proportion'); }
-      case 'Retrouver la valeur initiale': { const t = (/hausse/.test(s) ? 1 : -1) * pcts(s)[0]; const V1 = num(grab(s, /vaut \$(.*?)\$/)[1]); return okR(a, V1 / (1 + t / 100), 'valeur initiale'); }
+      case 'Retrouver la valeur initiale': { const t = (/hausse/.test(s) ? 1 : -1) * pcts(s)[0]; const V1 = num(grab(s, /(?:vaut|est de) \$(.*?)\$/)[1]); return okR(a, V1 / (1 + t / 100), 'valeur initiale'); }
       case 'Taux d\'évolution entre deux valeurs': { const m = grab(s, /passe de \$(.*?)\$ à \$(.*?)\$/); return okR(a, 100 * (num(m[2]) - num(m[1])) / num(m[1]), 'taux'); }
-      case 'Valeur après évolution': return okR(a, num(grab(s, /valait \$(.*?)\$/)[1]) * (1 + verbs(s)[0] / 100), 'valeur finale');
+      case 'Valeur après évolution': return okR(a, num(grab(s, /(?:valait|est de) \$(.*?)\$/)[1]) * (1 + verbs(s)[0] / 100), 'valeur finale');
       case 'Évolutions successives': { const [u, v] = verbs(s); return okR(a, 100 * ((1 + u / 100) * (1 + v / 100) - 1), 'taux global'); }
       case 'Évolution réciproque': return okR(a, 100 * (1 / (1 + verbs(s)[0] / 100) - 1), 'taux réciproque');
       case 'Évolution répétée': { const n = +grab(s, /pendant \$(\d+)\$ ans/)[1]; return okR(a, 100 * ((1 + verbs(s)[0] / 100) ** n - 1), 'taux global'); }
@@ -5634,13 +5716,30 @@ Object.assign(VERIFIERS, ((V) => {
       return checkVal(q, pf(P)(wantMax ? xmax : xmin));
     }
     if (/^Boîte de volume maximal/.test(t)) {
-      const L = fnum(st, /carton de \$(\d+)\$ cm/); const Vf = (x) => x * (L - 2 * x) ** 2;
-      // vérifie la dérivée admise et l'expression développée
-      const P = getPoly(st.replace(/V\(x\) = x\([^)]*\)\^2 = /, 'V(x) = '), 'V');
-      if (!P || !near(pf(P)(1.7), Vf(1.7))) return 'expression développée de V incorrecte';
-      let best = 0; let xb = 0; for (let i = 1; i < 6000; i++) { const x = (L / 2) * i / 6000; if (Vf(x) > best) { best = Vf(x); xb = x; } }
-      const xs = Math.round(xb * 100) / 100;
-      return /dimension/.test(t) ? checkVal(q, xs) : checkVal(q, Vf(xs));
+      const lisible = (e) => e.replace(/\\,/g, '').replace(/\{,\}/g, '.'); const s0 = lisible(st);
+      const lisF = (e) => { // produit de facteurs : k, x, x^2, (a - bx), (a - x^2), (…)^2
+        const F = [...e.matchAll(/\(([^()]*)\)(\^2)?|(\d+(?:\.\d+)?)|x(\^2)?/g)].map((m) => {
+          if (m[3]) return () => Number(m[3]);
+          if (!m[1]) return (x) => (m[4] ? x * x : x);
+          const somme = [...m[1].replace(/\s/g, '').matchAll(/([+-]?)(\d*)(x?)(\^2)?/g)].filter((k) => k[0]);
+          return (x) => somme.reduce((s, k) => s + (k[1] === '-' ? -1 : 1) * (k[2] ? Number(k[2]) : 1) * (k[3] ? (k[4] ? x * x : x) : 1), 0) ** (m[2] ? 2 : 1);
+        });
+        return (x) => F.reduce((p, g0) => p * g0(x), 1);
+      };
+      // dimensions de la boîte d'après la description, puis volume
+      const car = s0.match(/plaque carrée de carton de \$(\d+)\$ cm/); const rec = s0.match(/rectangulaire de carton de \$(\d+)\$ cm sur \$(\d+)\$ cm/); const surf = s0.match(/avec \$(\d+)\$ cm² de carton/); const lim = s0.match(/limite à \$(\d+)\$ cm/);
+      const dims = car ? (x) => [car[1] - 2 * x, car[1] - 2 * x, x] : rec ? (x) => [rec[1] - 2 * x, rec[2] - 2 * x, x] : surf ? (x) => [x, x, (surf[1] - x * x) / 4 / x] : lim ? (x) => [x, x, lim[1] - 4 * x] : null;
+      if (!dims) return 'boîte non reconnue';
+      const Vf = (x) => dims(x).reduce((p, v) => p * v, 1);
+      const eV = lisF(s0.match(/V\(x\) = ([^$]+)\$/)[1]); const edV = lisF(s0.match(/V'\(x\) = ([^$]+)\$/)[1]);
+      for (const x of [1.7, 2.9]) {
+        if (!near(eV(x), Vf(x))) return 'expression de V incorrecte';
+        if (Math.abs(edV(x) - (Vf(x + 1e-3) - Vf(x - 1e-3)) / 2e-3) > 1e-2) return 'dérivée admise incorrecte';
+      }
+      let best = 0; let xb = 0; for (let i = 1; dims(i / 100).every((v) => v > 0); i++) if (Vf(i / 100) > best) { best = Vf(i / 100); xb = i / 100; }
+      if (!/dimension/.test(t)) return checkVal(q, best);
+      if (/Pour quelle valeur de \$x\$/.test(st)) return checkVal(q, xb);
+      return checkVal(q, /du fond/.test(st) ? Math.max(dims(xb)[0], dims(xb)[1]) : dims(xb)[2]);
     }
     if (t === 'Tangente parallèle à une droite') {
       const m = V.poly(st.match(/droite d'équation \$y = ([^$]+)\$/)[1])[1] || 0;
@@ -5707,8 +5806,14 @@ Object.assign(VERIFIERS, ((V) => {
     if (t === 'Probabilité conditionnelle « inversée »') return checkVal(q, pA * qA / (pA * qA + (1 - pA) * qN));
     if (t === 'Retrouver une probabilité conditionnelle') return checkVal(q, (pB - pA * qA) / (1 - pA));
     if (t === 'Évènements indépendants') {
-      const indep = near(pAB, pA * pB);
-      return /^Oui, car \$P_A\(B\) = P\(B\)\$$/.test(q.answer) === indep && (indep || /^Non, car \$P_A\(B\) \\neq P\(B\)\$$/.test(q.answer)) ? true : `indépendance ${indep}, réponse ${q.answer}`;
+      const connu = (x) => typeof x === 'number' && Number.isFinite(x);
+      if (/Quelle doit être la valeur/.test(st)) return checkVal(q, pA * pB);
+      if (/Quelle est la valeur de \$P\(B\)\$/.test(st)) return checkVal(q, pAB / pA);
+      const cond = connu(qA) ? qA : connu(pAB) ? pAB / pA : null; // P_A(B)
+      const total = connu(pB) ? pB : connu(qA) && connu(qN) ? pA * qA + (1 - pA) * qN : null; // P(B)
+      if (cond !== null && total !== null) { const autre = (total - pA * cond) / (1 - pA); if (autre < -1e-9 || autre > 1 + 1e-9) return 'probabilités impossibles'; }
+      const juste = cond === null || total === null ? /^On ne peut pas conclure/ : near(cond, total) ? /^Oui, car \$P_A\(B\) = P\(B\)\$$/ : /^Non, car \$P_A\(B\) \\neq P\(B\)\$$/;
+      return juste.test(q.answer) ? true : `attendu ${juste}, réponse ${q.answer}`;
     }
     if (t === 'Évènement associé à une variable aléatoire' || t === 'Espérance d\'un gain') {
       const R = rows(st); const xs = cells(R[0]); let ps = cells(R[1]);
@@ -5728,7 +5833,10 @@ Object.assign(VERIFIERS, ((V) => {
     if (t === 'Au moins deux succès sur trois') return checkVal(q, B(2) + B(3));
     if (t === 'Jeu équitable') {
       const lots = [...st.matchAll(new RegExp(`\\$(\\d+)\\$ € avec la probabilité \\$(${NUM})\\$`, 'g'))].map((m) => num(m[1]) * num(m[2]));
-      return checkVal(q, lots.reduce((s, x) => s + x, 0));
+      const recu = lots.reduce((s, x) => s + x, 0); const prix = fnum(st, new RegExp(`participation coûte \\$(${NUM})\\$`));
+      const pg = fnum(st, new RegExp(`gros lot de \\$g\\$ € avec une probabilité de \\$(${NUM})\\$`)); const gl = fnum(st, /gros lot de \$(\d+)\$ € avec une probabilité \$p\$/);
+      if (/gros lot/.test(st)) return checkVal(q, (prix - recu) / (/gros lot de \$g\$/.test(st) ? pg : gl));
+      return checkVal(q, recu);
     }
     if (t === 'Taille d\'échantillon et dispersion') {
       const n0 = fnum(st, /taille \$(\d+)\$/); const k = fnum(st, /par \$(\d+)\$ \?/);
@@ -5840,13 +5948,13 @@ addPre(((V) => {
   };
   F['Formule explicite d\'une suite définie par un quotient'] = (q) => {
     const S = st(q);
-    const u1 = num(grab(S, /u_1 = (-?\d+)\$/)[1]); const k = +grab(S, /\\frac\{n \+ (\d+)\}\{n\}/)[1];
-    const c = tup(q);
+    const [, n0, u1] = grab(S, /u_(\d) = (-?\d+)\$/).map(Number); const r = grab(S, /\\frac\{n \+ (\d+)\}\{n(?: \+ (\d+))?\}/); const s = +(r[2] || 0);
+    const c = tup(q); const cst = /bn \+ c\$/.test(S) ? 1 : 0;
     let u = u1;
-    for (let n = 1; n <= 7; n++) {
-      const f = c.reduce((a, x, i) => a + x * n ** (c.length - i), 0);
+    for (let n = n0; n <= 7; n++) {
+      const f = c.reduce((a, x, i) => a + x * n ** (c.length - cst - i), 0);
       if (!close(u, f)) return `u_${n} = ${u}, formule saisie : ${f}`;
-      u *= (n + k) / n;
+      u *= (n + +r[1]) / (n + s);
     }
     return true;
   };
@@ -6536,20 +6644,20 @@ addPre(( (V) => {
       return [0, 1, 2, 3].every((i) => close(A3[i], al * A[i] + be * (i === 0 || i === 3 ? 1 : 0))) || 'A^3 ≠ αA + βI';
     }
     if (/sous-espace propre/.test(q.title)) {
-      const m = s.match(/\\begin\{pmatrix\} (-?\d+) & (-?\d+) & (-?\d+) \\\\ 0 & (-?\d+) & (-?\d+) \\\\ 0 & 0 & (-?\d+) \\end\{pmatrix\}/);
-      const [l, x, y, l2, z, mu] = m.slice(1).map(Number);
+      const A = s.match(/\\begin\{pmatrix\}([\s\S]*?)\\end\{pmatrix\}/)[1].split('\\\\').map((l) => l.split('&').map(Number)), n = A.length;
       const lam = +s.match(/E_\{(-?\d+)\}/)[1];
+      if (A.some((l) => l.length !== n || l.some(Number.isNaN)) || n < 3) return 'matrice non lue';
       // rang de A - lam I par élimination
-      const M = [[l - lam, x, y], [0, l2 - lam, z], [0, 0, mu - lam]];
-      let r = 0; const rows = M.map((row) => row.slice());
-      for (let c = 0; c < 3 && r < 3; c++) {
-        const p = rows.findIndex((row, i) => i >= r && Math.abs(row[c]) > 1e-12);
+      const rows = A.map((l, i) => l.map((x, j) => x - (i === j ? lam : 0)));
+      let r = 0;
+      for (let c = 0; c < n && r < n; c++) {
+        const p = rows.findIndex((row, i) => i >= r && Math.abs(row[c]) > 1e-9);
         if (p < 0) continue;
         [rows[r], rows[p]] = [rows[p], rows[r]];
-        for (let i = 0; i < 3; i++) if (i !== r) { const f = rows[i][c] / rows[r][c]; for (let j = 0; j < 3; j++) rows[i][j] -= f * rows[r][j]; }
+        for (let i = 0; i < n; i++) if (i !== r) { const f = rows[i][c] / rows[r][c]; for (let j = 0; j < n; j++) rows[i][j] -= f * rows[r][j]; }
         r++;
       }
-      return expect(q, 3 - r);
+      return expect(q, n - r);
     }
     return undefined;
   };
@@ -7962,7 +8070,7 @@ addPre(( (V) => {
   };
   F["Dimension d'un sous-espace propre"] = (q) => {
     const A = mats(st(q))[0]; const l = +st(q).match(/E_\{(-?\d+)\}/)[1];
-    return cmpN(q, 3 - rank(A.map((r, i) => r.map((x, j) => x - (i === j ? l : 0)))), 'dim E');
+    return cmpN(q, A.length - rank(A.map((r, i) => r.map((x, j) => x - (i === j ? l : 0)))), 'dim E');
   };
   F["Trace d'une puissance par diagonalisation"] = (q) => {
     const A = mats(st(q))[0]; const n = +st(q).match(/A\^\{(\d+)\}/)[1];
@@ -9589,13 +9697,19 @@ addPre(( (V) => {
   };
   const n2A3G = {
     'Reconnaître une courbe de référence': (q, s) => {
-      const e = /en forme de U/.test(s) ? 'x^2' : /en forme de V/.test(s) ? '|x|' : /deux branches/.test(s) ? '\\frac{1}{x}' : null;
-      return q.answer === `$x \\mapsto ${e}$` ? true : `réponse ${q.answer}`;
+      const F = { '$x \\mapsto x^2$': (x) => x * x, '$x \\mapsto |x|$': (x) => Math.abs(x), '$x \\mapsto \\frac{1}{x}$': (x) => 1 / x, '$x \\mapsto x$': (x) => x };
+      const v = (t) => { const m = t.match(/^(-?)\\frac\{(-?\d+)\}\{(-?\d+)\}$/); return m ? (m[1] ? -1 : 1) * m[2] / m[3] : +t.replace(',', '.'); };
+      const l = /<svg/.test(s) ? s.match(/passant par les points ([^"]*)/)[1] : s;
+      const pts = [...l.matchAll(/\((-?\d+) ; ([^)]*?)(?:\\right)?\)/g)].map((m) => [+m[1], v(m[2])]);
+      if (pts.length < 2) return 'points illisibles';
+      return onlyGood(q, (o) => pts.every(([x, y]) => Math.abs(F[o](x) - y) < 1e-9));
     },
     'Sens de variation lu sur une courbe de référence': (q, s) => {
       const f = refFn(s);
-      const up = !/décroissante/.test(s);
-      return onlyGood(q, (o) => { const xs = gridOn(o); return xs.length > 0 && xs.every((x) => Number.isFinite(f(x))) && xs.slice(1).every((x, i) => (up ? f(x) > f(xs[i]) : f(x) < f(xs[i]))); });
+      const sens = (o) => { if (ivIn(o, 0) && !Number.isFinite(f(0))) return '?'; const xs = gridOn(o); let r = ''; xs.slice(1).forEach((x, i) => { const c = f(x) > f(xs[i]) ? '+' : '-'; if (!r.endsWith(c)) r += c; }); return r; };
+      const m = s.match(/Sur l'intervalle \$([^$]+)\$, quel/);
+      if (m) return onlyGood(q, (o) => ({ '+': 'Elle est croissante.', '-': 'Elle est décroissante.', '-+': 'Elle est décroissante, puis croissante.', '+-': 'Elle est croissante, puis décroissante.' })[sens(m[1])] === o);
+      return onlyGood(q, (o) => sens(o.replace('\\mathbb{R}', ']-\\infty ; +\\infty[')) === (/décroissante/.test(s.split('Sur lequel')[1]) ? '-' : '+'));
     },
     'Lire une image sur une courbe de référence': (q, s) => cmp(q, refFn(s)(+mat(s, /l'image de \$(-?\d+)\$/)[1])),
     'Résoudre graphiquement $f(x) = k$ (fonction de référence)': (q, s) => {
@@ -9627,7 +9741,7 @@ addPre(( (V) => {
     },
     'Équation $\\sqrt{ax + b} = k$': (q, s) => { const m = mat(s, /\\sqrt\{(.*?)\} = (\d+)\$/); const [c0, c1] = lin(m[1]); return cmp(q, (+m[2] * +m[2] - c0) / c1); },
     'Équation $x^2 = k$': (q, s) => { if (inp(q) === null) return undefined; const k = +mat(s, /x\^2 = (-?\d+)\$/)[1]; return cmp(q, [-Math.sqrt(k), Math.sqrt(k)]); },
-    'Équation $x^3 = k$': (q, s) => { if (inp(q) === null) return undefined; const k = +mat(s, /x\^3 = (-?\d+)\$/)[1]; return cmp(q, Math.cbrt(k)); },
+    'Équation $x^3 = k$': (q, s) => { if (inp(q) === null) return undefined; const k = nv(mat(s, /x\^3 = (.*?)\$/)[1]); return cmp(q, Math.cbrt(k)); },
     'Équation $\\frac{1}{x} = k$': (q, s) => { if (inp(q) === null) return undefined; const k = nv(mat(s, /\\dfrac\{1\}\{x\} = (.*?)\$/)[1]); return cmp(q, 1 / k); }
   };
 
@@ -9828,7 +9942,20 @@ addPre(( (V) => {
       return (q.answer.includes(`sur ${m[1]} lancers`) && q.answer.includes(`dé à ${m[2]} faces`)) || 'réponse : nombre de lancers ou de faces faux';
     },
     'Loi des grands nombres': (q, s) => { const m = mat(s, /taille \$10\\,000\$ : \$f = (.*?)\$/); return q.answer.startsWith(`$${m[1]}$`) || 'mauvaise estimation'; },
-    'Taille de l\'échantillon et fluctuation': (q) => (/plus proches de \$p\$ que/.test(q.answer) ? true : 'réponse')
+    'Taille de l\'échantillon et fluctuation': (q, s) => {
+      const d = (t) => +t.replace('{,}', '.'), n = +(mat(q.answer, /taille \$(\d+)\$|Avec \$(\d+)\$/).slice(1).find(Boolean));
+      if (/Première série/.test(s)) {
+        const T = [...s.matchAll(/échantillons de taille \$(\d+)\$/g)].map((m) => +m[1]), E = [...s.matchAll(/vont de \$([\d{},]+)\$ à \$([\d{},]+)\$/g)].map((m) => d(m[2]) - d(m[1])), i = /attribuer la première/.test(s) ? 0 : 1;
+        if (Math.max(...E) < 2.5 * Math.min(...E)) return 'séries trop semblables';
+        return n === (E[i] > E[1 - i] ? Math.min(...T) : Math.max(...T)) || 'taille attribuée à tort';
+      }
+      if (/plus de chances/.test(s)) {
+        const T = mat(s, /deux échantillons : \$(\d+)\$ \S+ et \$(\d+)\$/).slice(1).map(Number), c = mat(s, /une fréquence (supérieure à|inférieure à|comprise entre) \$([\d{},]+)\$(?: et \$([\d{},]+)\$)?/), a = d(c[2]), b = c[3] && d(c[3]);
+        const P = (N) => { let l = -N * Math.log(2), r = 0; for (let k = 0; k <= N; k++) { const f = k / N; if (b ? f >= a - 1e-9 && f <= b + 1e-9 : /sup/.test(c[1]) ? f > a + 1e-9 : f < a - 1e-9) r += Math.exp(l); l += Math.log((N - k) / (k + 1)); } return r; }, [x, y] = T.map(P);
+        return (Math.abs(x - y) > 0.03 && n === (x > y ? T[0] : T[1])) || `probabilités ${x} et ${y}`;
+      }
+      return /plus proches de \$p\$ que/.test(q.answer) ? true : 'réponse';
+    }
   };
 
 
@@ -10214,7 +10341,7 @@ addPre(( (V) => {
 
   // =============================== TA1 ===============================
   by('TA1/2', /Conjecturer puis démontrer/, (q) => sameFn(q, ['n'], ([A, b, L]) => (e) => A * b ** e.n + L, Nn));
-  by('TA1/2', /Bernoulli/, (q) => sameFn(q, ['k'], ([a, b]) => (e) => a * e.k + b, K));
+  by('TA1/2', /Bernoulli/, (q) => sameFn(q, ['k'], ([a, b]) => (e) => a * e.k + (b || 0), K));
   by('TA1/3', /Initialisation : rang de départ/, (q) => {
     const m = q.statement.match(/\$(\d+)\^\{n\} > ([^$]*)\$/);
     const P = polyOf(m[2], 'n'); const b = +m[1];
@@ -10346,7 +10473,8 @@ addPre(( (V) => {
   by('TA5/3', /Dérivée d'un produit avec/, (q) => sameFn(q, ['x'], ([a, b, c]) => (e) => a * Math.log(e.x) + b + c / e.x, X));
   by('TA5/3', /Dérivée d'un quotient avec/, (q) => sameFn(q, ['x'], ([a, b]) => (e) => (a + b * Math.log(e.x)) / (e.x * e.x), X));
   by('TA5/4', /Placement à intérêts composés/, (q) => {
-    const t = +q.statement.match(/taux annuel de \$(\d+)\\,\\%\$/)[1]; const k = +q.statement.match(/multiplié par \$(\d+)\$/)[1];
+    const nb = (s) => +s.replace(/\\,/g, '').replace('{,}', '.'); const som = [...q.statement.matchAll(/\$([\d\\,]+)\$ €/g)].map((x) => nb(x[1]));
+    const t = nb(q.statement.match(/taux annuel de \$([\d{},]+)\\,\\%\$/)[1]); const k = som.length ? som[1] / som[0] : +q.statement.match(/multiplié par \$(\d+)\$/)[1];
     let n = 0; while ((1 + t / 100) ** n < k) n++;
     return tupEq(q, [n]);
   });
@@ -10398,7 +10526,7 @@ addPre(( (V) => {
   by('TA7/2', /Intégrale d'une exponentielle/, (q) => {
     const k = polyOf(inExp(q.statement))(1);
     if (q.exactInput === undefined) return undefined;
-    const I = simpson((x) => Math.exp(k * x), 0, 1); const t = tup(q.exactInput);
+    const c = +(q.statement.match(/\\int_\{0\}\^\{1\} (\d*)e\^/)[1] || 1); const I = c * simpson((x) => Math.exp(k * x), 0, 1); const t = tup(q.exactInput);
     return near(t[0] * Math.exp(k) + t[1], I, 1e-8) ? undefined : `saisie ${q.exactInput} : ${t[0]}e^${k}+${t[1]} ≠ ${I}`;
   });
   by('TA7/2', /Intégrale de \$\\frac\{1\}\{x\}\$/, (q) => { const m = q.statement.match(/\\int_\{1\}\^\{(\d+)\} \\frac\{(\d+)\}\{x\}/); return tupEq(q, [+m[2]]); });
@@ -11326,10 +11454,17 @@ addPre(((V) => {
       const r = (num(m[4]) - num(m[2])) / (m[3] - m[1]);
       return ok(q, m[5] ? num(m[2]) + (m[5] - m[1]) * r : r);
     }
-    if ((m = S.match(/définie par \$u\(0\) = (-?\d+)\$ et, pour tout entier naturel \$n\$, \$u\(n\+1\) = u\(n\) ([+-]) (\d+)\$/))) return okText(q, /décroissante/.test(q.answer) === (m[2] === '-') && /croissante/.test(q.answer), 'sens de variation');
-    if ((m = S.match(/la fonction affine \$f\$ définie sur \$\\mathbb\{R\}\$ par \$f\(x\) = (.*?)\$/))) {
-      const P = V.poly(m[1]); if (!P) return 'expression illisible';
-      return okText(q, /décroissante/.test(q.answer) === (P[1] < 0) && /croissante/.test(q.answer), 'sens de variation');
+    if (/Quel est son sens de variation/.test(S)) {
+      // deux valeurs prises dans l'ordre des rangs (ou des abscisses), puis comparées
+      const vaut = (e, t) => [...e.replace(/\s/g, '').replace(/\{,\}/g, '.').matchAll(/([+-]?)(\d*\.?\d*)([nx]?)/g)].reduce((v, [w, sg, c, l]) => (w ? v + (sg === '-' ? -1 : 1) * (c === '' ? 1 : +c) * (l ? t : 1) : v), 0);
+      let v0; let v1;
+      if ((m = S.match(new RegExp(`\\$[uf]\\((-?\\d+)\\) = ${NB}\\$ et \\$[uf]\\((-?\\d+)\\) = ${NB}\\$\\.`)))) { if (+m[1] >= +m[3]) return 'rangs mal ordonnés'; [v0, v1] = [num(m[2]), num(m[4])]; }
+      else if ((m = S.match(/\$u\(n\+1\) - u\(n\) = (-?\d+)\$/))) [v0, v1] = [0, +m[1]];
+      else if ((m = S.match(/\$u\(n\+1\) = u\(n\)(?: ([+-]) (\d+))?\$/))) [v0, v1] = [0, m[2] ? +(m[1] + m[2]) : 0];
+      else if ((m = S.match(/par \$(?:u\(n\)|f\(x\)) = (.*?)\$/))) [v0, v1] = [vaut(m[1], 3), vaut(m[1], 8)];
+      else return 'sens de variation : énoncé non lu';
+      const mot = v1 > v0 ? 'croissante' : v1 < v0 ? 'décroissante' : 'constante';
+      return okText(q, new RegExp(` est ${mot}(?: sur \\$\\\\mathbb\\{R\\}\\$)?$`).test(q.answer), 'sens de variation');
     }
     if (/Quelle relation vérifie la suite/.test(S)) {
       const R = num((S.match(/\$([\d\\,{}]+)\$ (?:nouveaux|€ chaque|cm par|L chaque|m par)/) || [])[1]);
@@ -11437,9 +11572,14 @@ addPre(((V) => {
       const mm = String(q.answer).match(/\\left\(0 ; (-?\d+)\\right\)/);
       return okText(q, /haut/.test(q.answer) === (P[2] > 0) && mm && +mm[1] === (P[0] || 0), 'allure de la parabole');
     }
-    if ((m = S.match(/l'aire de l'enclos est \$A\(x\) = x\((\d+) - (2?)x\)\$/))) {
-      const L = +m[1]; const k = m[2] ? 2 : 1;
-      return ok(q, (L / (2 * k)) * (L - k * L / (2 * k)));
+    if ((m = S.match(/l'aire de l'enclos est \$A\(x\) = x\((\d+) - (\d?)x\)\$/))) {
+      // l'autre côté est recompté d'après la situation, puis toutes les largeurs sont essayées
+      const g = +S.match(/Avec \$(\d+)\$ m de grillage/)[1]; const n = /deux murs/.test(S) ? 1 : /partagé en deux/.test(S) ? 3 : /adossé/.test(S) ? 2 : 0;
+      const cote = (x) => (n ? g - n * x : g / 2 - x);
+      if (cote(0) !== +m[1] || cote(1) !== +m[1] - (m[2] ? +m[2] : 1)) return 'aire incompatible avec la situation';
+      let x = 0; for (let t = 0; cote(t) >= 0; t += 0.25) if (t * cote(t) > x * cote(x)) x = t;
+      const avant = S.match(/prendre \$x = (\d+)\$/);
+      return ok(q, avant ? x * cote(x) - avant[1] * cote(+avant[1]) : /Pour quelle valeur de \$x\$/.test(S) ? x : /côté parallèle au mur \?/.test(S) ? cote(x) : x * cote(x));
     }
     return undefined;
   };
@@ -11774,6 +11914,18 @@ addPre(((V) => {
 
   const PRF = (q) => {
     const S = st(q); let m;
+    if (q.title === 'Hypothèse nécessaire : lemme d\'Euclide') {
+      const [, a, b, c] = S.match(/\$a = (\d+)\$, \$b = (\d+)\$ et \$c = (\d+)\$/).map(Number);
+      if (b * c % a || b % a === 0 || c % a === 0) return 'contre-exemple faux';
+      const vrai = (o) => { const n = +o.match(/a = (\d+)/)[1]; for (let x = 1; x < n; x++) for (let y = x; y < n; y++) if (x * y % n === 0) return false; return true; };
+      return (vrai(q.answer) && (q.options || [q.answer]).filter(vrai).length === 1) || 'lemme d\'Euclide';
+    }
+    if (q.title === 'Théorème des bornes atteintes : hypothèse manquante') {
+      const I = S.match(/I = ([\[\]])(.*?) ; (.*?)([\[\]])\$/), borne = !/infty/.test(I[2] + I[3]);
+      const ferme = (/infty/.test(I[2]) || I[1] === '[') && (/infty/.test(I[3]) || I[4] === ']'), continu = !/\\text\{ si \}/.test(S);
+      if ([borne, ferme, continu].filter((x) => !x).length !== 1) return 'une seule hypothèse doit manquer';
+      return (!borne ? /borné/ : !ferme ? /fermé/ : /continue/).test(q.answer) || 'bornes atteintes';
+    }
     if (q.title === 'Disjonction de cas : restes d\'une puissance') {
       m = S.match(/\$n\^(\d)\$ par \$(\d+)\$/);
       const e = +m[1], k = +m[2], R = new Set();
@@ -11809,6 +11961,15 @@ addPre(((V) => {
   return { 'L1-LOG': LOG, 'L1-EV1': EV1, 'L1-APP': APP, 'L1-REL': REL, 'L1-SUI': SUI, 'L1-CNT': CNT, 'L1-TAY': TAY, 'L1-INT': INT, 'L1-GEO': GEO, 'L2-DUA': DUA, 'L1-PRF': PRF };
 })(V));
 }
+addPre({ '1T2': (q) => {
+  // le programme de l'énoncé est exécuté ; pour une borne à retrouver, la réponse prend la place du trou
+  if (!['Somme des premiers entiers', 'Doublements successifs', 'Fonction et boucle'].includes(q.title)) return 'skip';
+  const rep = q.exactInput !== undefined ? q.exactInput : String(q.answer).replace(/\$/g, ''), c = V.py.code(q.statement), sortie = (t) => V.py.run(t).out.join('\n');
+  const vise = q.statement.match(/affiche \$(\d+)\$ \?/), appel = q.statement.match(/`(g\(\d+\))`/);
+  if (vise) return sortie(c.replace('___', rep)) === vise[1] || `affiche ${sortie(c.replace('___', rep))}`;
+  const s = sortie(appel ? `${c}\nprint(${appel[1]})` : c);
+  return s === rep || `affiche ${s}, réponse ${rep}`;
+} });
 // ==== PRE_VERIFIERS: fin ====
 for (const f of fs.readdirSync(__dirname).filter((n) => /^lycee_verify_.*\.js$/.test(n)).sort()) addPre(require(path.join(__dirname, f))(V));
 for (const f of VERIFY_FILES) addPre(require(path.resolve(f))(V));

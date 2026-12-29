@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/agregGenAlgebre.js, js/agregGenGroupes.js, js/agregGenArithmetique.js, js/agregGenGeometrie.js, js/agregGenSeries.js, js/agregGenEspaces.js, js/agregGenAnalyse.js, js/agregGenProbas.js, js/agregGenNumerique.js, js/agregGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/agregGenAlgebre.js, js/agregGenGroupes.js, js/agregGenArithmetique.js, js/agregGenGeometrie.js, js/agregGenSeries.js, js/agregGenEspaces.js, js/agregGenAnalyse.js, js/agregGenProbas.js, js/agregGenNumerique.js, js/agregGenOraux.js, js/agregGenerators.js : ne pas modifier.
 window.MathsAdvancedGenerators = Object.assign(window.MathsAdvancedGenerators || {}, {
 generateL3_NUM(tier) {
 const more = this._L23_more('L3NUM', tier);
@@ -606,7 +606,8 @@ const EXTERNE = new Set([
 'Valeur d\'un polynôme cyclotomique', 'Nombre de facteurs irréductibles sur les rationnels', 'Nombre premier du critère d\'Eisenstein', 'Calcul d\'un résultant',
 'Composantes connexes d\'une partie de la droite', 'Convolution de deux fonctions en escalier', 'Exposants de convergence dans Lᵖ',
 'Localiser un spectre avec les disques', 'Conditionnement pour la norme infinie', 'Dernier pivot d\'une factorisation LU',
-'Facteur de convergence de la puissance inverse', 'Gauss-Seidel pour une matrice tridiagonale'
+'Facteur de convergence de la puissance inverse', 'Gauss-Seidel pour une matrice tridiagonale',
+'Degré d\'une extension de corps', 'Exposant d\'un groupe quotient'
 ]);
 const SKIPPED = {
 'agreg-22': ['Conditionnement d\'une matrice 2×2', 'Factorisation LU d\'une matrice 3×3', 'Méthode du gradient : pas et convergence']

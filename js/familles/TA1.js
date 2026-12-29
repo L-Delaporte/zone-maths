@@ -27,7 +27,7 @@
           'Premiers termes d\'une suite définie par récurrence': 'Refais le calcul rang par rang, à partir de $u_0$ : à chaque étape, on multiplie, puis on ajoute la constante.',
           'Contrôle numérique d\'une formule de somme': 'Contrôle ton calcul : chaque terme de la somme contient un multiple de $k$ et une constante. Combien y a-t-il de termes ?',
           'Conjecturer puis démontrer une formule explicite': test, 'Formule explicite d\'une suite à accroissements affines': test, 'Formule explicite d\'une suite homographique': test,
-          'Hérédité de l\'inégalité de Bernoulli': 'Développe le second membre : le nombre par lequel on multiplie porte sur les deux termes de la parenthèse.'
+          'Hérédité de l\'inégalité de Bernoulli': /Que vaut la différence/.test(q.statement) ? 'Développe les deux expressions séparément. Le signe de la soustraction porte ensuite sur tous les termes de la seconde.' : 'Développe le second membre : le nombre par lequel on multiplie porte sur les deux termes de la parenthèse.'
         }[q.title];
         if (r) return [{ a: /./, m: r }];
       }
@@ -74,11 +74,12 @@
             { a: `(${B};${A + B})`, m: 'As-tu développé tout le terme ajouté ? Il contient un nombre, mais aussi un multiple de $n$.' }];
         }
         case 'Hérédité de l\'inégalité de Bernoulli': {
-          const [a] = m(/1 \+ (\d+)n/).map(Number), b = a + 1;
+          const a = +m(/1 \+ ([\d{},]+)n/)[0].replace('{,}', '.'), e = (v) => String(+v.toFixed(6)).replace('.', ','), b = e(a + 1), bt = b.replace(',', '{,}');
+          if (/Que vaut la différence/.test(q.statement)) return [{ a: String(a * (a + 1)), m: 'C\'est le coefficient de $k$ dans le premier produit développé. Développe aussi la seconde expression, puis soustrais.' }, { a: [String(a), b, String(2 * a)], m: 'Développe les deux expressions séparément, puis compare leurs termes en $k$.' }];
           return [
-            { a: `(${a};${b})`, m: `C'est l'inégalité que l'on veut au rang $k + 1$, et non celle que donne la multiplication : $${b}$ multiplie les deux termes de la parenthèse.` },
-            { a: `(${a * b};1)`, m: `$${b}$ multiplie toute la parenthèse, donc aussi le nombre $1$.` },
-            { a: `(${a};1)`, m: `C'est le second membre de départ. Il faut multiplier les **deux** membres par $${b}$.` }];
+            { a: `(${e(a)};${b})`, m: `C'est l'inégalité que l'on veut au rang $k + 1$, et non celle que donne la multiplication : $${bt}$ multiplie les deux termes de la parenthèse.` },
+            { a: `(${e(a * (a + 1))};1)`, m: `$${bt}$ multiplie toute la parenthèse, donc aussi le nombre $1$.` },
+            { a: `(${e(a)};1)`, m: `C'est le second membre de départ. Il faut multiplier les **deux** membres par $${bt}$.` }];
         }
         case 'Récurrence et divisibilité': {
           if (q.options) return [{ a: /4\(4\^n \+ 2\)$/, m: 'Développe ce produit : le nombre ajouté à la puissance n\'est pas le bon. Il faut corriger la différence.' }, { a: /./, m: /k\+1/.test(q.options[0]) ? 'Teste cette égalité avec $k = 1$. L\'hypothèse donne alors $m$ : les deux membres ont-ils la même valeur ?' : 'Teste cette égalité avec $n = 1$ : ses deux membres ont-ils la même valeur ?' }];
@@ -119,7 +120,8 @@
             { a: `(${b + d};${d})`, m: 'Calcule $u_1$ : son dénominateur est $\\alpha + \\beta$. De combien a-t-il augmenté depuis $u_0$ ?' }];
         }
         case 'Formule explicite d\'une suite définie par un quotient': {
-          const [c] = m(/u_1 = (\d+)/).map(Number), d = /n\^3/.test(q.statement) ? [6, 2, 3] : [2, 2];
+          const [c] = m(/u_[01] = (\d+)/).map(Number), d = /n\^3/.test(q.statement) ? [6, 2, 3] : [2, 2];
+          if (/u_0 = /.test(q.statement)) return [{ a: `(${x(1, 2)};${x(3, 2)};1)`, m: 'Contrôle ta formule au rang $0$ : donne-t-elle bien $u_0$ ?' }, { a: `(${c};${c};${c})`, m: 'Contrôle ta formule au rang $2$, après avoir calculé $u_1$ puis $u_2$ avec la relation de l\'énoncé.' }];
           return [{ a: `(${d.map((k) => x(1, k)).join(';')})`, m: 'Contrôle au rang $1$ : la somme des coefficients doit être égale à $u_1$.' },
             { a: `(${d.map(() => c).join(';')})`, m: 'Contrôle ta formule au rang $1$ : la somme des coefficients doit être égale à $u_1$.' }];
         }
@@ -290,7 +292,8 @@
             });
           },
           () => { // motif de carreaux
-            const [p, d, nom] = pick([[1, 0, 'col'], [2, -1, 'car'], [2, -1, 'pyr'], [2, 0, 'rec'], [1, 1, 'col'], [1, 2, 'col'], [2, 0, 'col'], [2, 1, 'pyr'], [3, -1, 'lig'], [3, -2, 'lig'], [2, 1, 'rec']]);
+            // forme, carreaux ajoutés à chaque étape, plus petite et plus grande constante (la figure tient dans la page)
+            const [nom, p, d0, d1] = pick([['col', 1, 0, 3], ['col', 2, -1, 3], ['col', 3, -2, 3], ['col', 4, -3, 0], ['lig', 1, 0, 3], ['lig', 2, -1, 2], ['lig', 3, -2, 0], ['lig', 4, -3, -2], ['pyr', 1, 0, 3], ['pyr', 2, -1, 1], ['pyr', 3, -2, -1], ['rec', 2, -1, 2]]), d = rnd(d0, d1);
             const l = (n) => p * n + d, U = nom === 'lig' ? 15 : 17; let s = '', x0 = 0;
             const c = (x, y, neuf) => rect(x, y, U, U, { fond: neuf ? C.orange : C.bleu, f: neuf ? 0.75 : 0.25, c: C.encre, w: 1.2 });
             const bas = nom === 'col' ? l(3) * U : 3 * U;

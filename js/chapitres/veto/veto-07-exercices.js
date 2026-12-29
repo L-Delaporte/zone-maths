@@ -48,18 +48,25 @@ P(Q.x0, Q.y0),
 );
 }
 if (tier === 3) {
-const Q = quad();
+const vise = this.randInt(0, 2);
+let Q = quad();
+for (let i = 0; i < 200 && vise !== (4 * Q.a * Q.c < Q.b * Q.b ? 2 : Q.a > 0 ? 0 : 1); i++) Q = quad();
 const D = 4 * Q.a * Q.c - Q.b * Q.b;
 const kind = D > 0 ? (Q.a > 0 ? 'min' : 'max') : 'selle';
 const S = { min: 'Un minimum local', max: 'Un maximum local', selle: 'Un point selle (col)', nc: 'On ne peut pas conclure' };
-return this.makeMcq('L2-CAL', 3, 'Nature d\'un point critique',
+return Object.assign(this.makeMcq('L2-CAL', 3, 'Nature d\'un point critique',
 'Utiliser la matrice hessienne (notations de Monge)',
 `La fonction $f(x, y) = ${Q.str}$ admet un unique point critique $(${Q.x0}, ${Q.y0})$. Quelle est sa nature ?`,
 S[kind], Object.keys(S).filter((k) => k !== kind).map((k) => S[k]),
 `Hessienne : $H = ${this._L2_pm([[2 * Q.a, Q.b], [Q.b, 2 * Q.c]])}$.`,
 '$rt - s^2 > 0$ : extremum (minimum si $r > 0$) ; $rt - s^2 < 0$ : point selle.',
 `$r = ${2 * Q.a}$, $s = ${Q.b}$, $t = ${2 * Q.c}$ : $rt - s^2 = ${D} ${D > 0 ? `> 0$ et $r ${Q.a > 0 ? '> 0' : '< 0'}$ : ${kind === 'min' ? 'minimum' : 'maximum'} local` : '< 0$ : point selle'}.`
-);
+), {
+fautes: Object.keys(S).filter((k) => k !== kind).map((k) => ({
+a: S[k], m: k === 'nc' ? 'On ne peut pas conclure seulement quand $rt - s^2 = 0$. Calcule cette quantité avec les dérivées secondes.'
+: 'Calcule d\'abord $rt - s^2$ avec les dérivées secondes. Le signe de $r$ ne sert que si cette quantité est strictement positive.'
+}))
+});
 }
 const f = shape();
 const x0 = this.randInt(-2, 2), y0 = this.randInt(-2, 2);
@@ -264,6 +271,10 @@ if (instruction) q.exactInstruction = instruction;
 }
 return U.applyExactPolicy(q, tier);
 }
+const avecMessages = (q, faux, dit) => {
+if (q && Array.isArray(q.options)) q.explanations = q.options.map((o) => { const i = faux.indexOf(o); return i < 0 ? null : dit[i]; });
+return q;
+};
 const DEDICATED = {
 'veto-07'(t, id) {
 if (t >= 3 && Math.random() < 0.5) return veto07Extremum(t, id);
@@ -328,8 +339,9 @@ FORMULE_CHAINE,
 function veto07Extremum(t, id) {
 const skill = 'Étudier le signe de $f(a + h, b + k) - f(a, b)$ en un point critique';
 if (t <= 3) {
+const voulu = pick(['min', 'min', 'max', 'max', 'col']);
 let a, b, c;
-do { a = nz(-3, 3); b = R(-4, 4); c = nz(-3, 3); } while (4 * a * c - b * b === 0);
+do { a = nz(-3, 3); b = R(-4, 4); c = nz(-3, 3); } while (4 * a * c - b * b === 0 || (4 * a * c - b * b < 0 ? 'col' : a > 0 ? 'min' : 'max') !== voulu);
 const x0 = R(-3, 3), y0 = R(-3, 3), d = -(2 * a * x0 + b * y0), e = -(b * x0 + 2 * c * y0), Dt = 4 * a * c - b * b;
 const kind = Dt > 0 ? (a > 0 ? 'min' : 'max') : 'col';
 const S = { min: 'Un minimum local', max: 'Un maximum local', col: 'Un point col (ni minimum ni maximum local)', nc: 'On ne peut pas conclure' };
@@ -347,12 +359,17 @@ concl = 'Les deux coefficients sont strictement positifs, donc la différence es
 } else {
 concl = 'Les deux coefficients sont strictement négatifs, donc la différence est négative ou nulle pour tout $(h, k)$ : c\'est un maximum local (et même global).';
 }
-return Q(id, t, 'Nature d\'un point critique', skill,
+const autres = Object.keys(S).filter((key) => key !== kind);
+const dit = autres.map((key) => (key === 'nc' ? 'Ici, on peut conclure : la forme canonique de la différence donne son signe pour tout $(h, k)$.'
+: kind === 'col' ? 'Ne te limite pas à une direction : la différence garde-t-elle le même signe pour tout $(h, k)$ ?'
+: key === 'col' ? (b === 0 ? 'Pour un point col, la différence prend des valeurs des deux signes. Compare les signes des coefficients de $h^2$ et de $k^2$.' : 'Pour un point col, la différence prend des valeurs des deux signes. Le terme en $hk$ ne suffit pas pour le savoir : écris la forme canonique.')
+: `Regarde le signe de la différence pour $k = 0$ : elle vaut $${U.coefStr(a, 'h^2')}$.`));
+return avecMessages(Q(id, t, 'Nature d\'un point critique', skill,
 `La fonction $f(x, y) = ${str}$ admet un unique point critique $(${x0}, ${y0})$. En étudiant le signe de $f(${x0} + h, ${y0} + k) - f(${x0}, ${y0})$, déterminer sa nature.`,
-S[kind], Object.keys(S).filter((key) => key !== kind).map((key) => S[key]),
+S[kind], autres.map((key) => S[key]),
 'Le point étant critique, les termes de degré 1 en $(h, k)$ disparaissent dans la différence ; il reste les termes de degré 2.',
 `La différence vaut $${diff}$ : ${b === 0 ? 'comparer les signes des deux coefficients' : 'la mettre sous forme canonique en $h$ pour étudier son signe'}.`,
-`$f(${x0} + h, ${y0} + k) - f(${x0}, ${y0}) = ${diff}${b === 0 ? '' : ` = ${canon}`}$. ${concl}`, null);
+`$f(${x0} + h, ${y0} + k) - f(${x0}, ${y0}) = ${diff}${b === 0 ? '' : ` = ${canon}`}$. ${concl}`, null), autres.map((key) => S[key]), dit);
 }
 const a = R(1, 3), b = R(-3, 3), s = pick([1, 1, -1]);
 const f = U.poly([[1, 'x^3'], [-3 * a * a, 'x'], [s, 'y^2'], [-2 * b * s, 'y']]);

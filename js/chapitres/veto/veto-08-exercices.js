@@ -910,7 +910,7 @@ return this.makeExact('TX5', tier, 'Graphe et matrice d\'adjacence',
 String(ask === 0 ? E : deg),
 'Le coefficient de la ligne $i$ et de la colonne $j$ vaut $1$ si les sommets $i$ et $j$ sont adjacents, $0$ sinon.',
 ask === 0 ? 'Chaque arête apparaît deux fois dans la matrice (elle est symétrique) : additionne tous les coefficients et divise par $2$.' : `Le degré de $${L[v]}$ est le nombre de $1$ sur sa ligne.`,
-ask === 0 ? `La somme des coefficients vaut $${degs.filter((x) => x > 0).join(' + ')} = ${2 * E}$ ; chaque arête est comptée deux fois, donc le graphe a $${E}$ arêtes.` : `La ligne de $${L[v]}$ est $(${M[v].join(' ; ')})$ : elle contient $${deg}$ coefficients égaux à $1$, donc $${L[v]}$ est de degré $${deg}$.`,
+ask === 0 ? `La somme des coefficients vaut $${degs.filter((x) => x > 0).join(' + ')} = ${2 * E}$ ; chaque arête est comptée deux fois, donc le graphe a $${E}$ arêtes.` : `La ligne de $${L[v]}$ est $(${M[v].join(' ; ')})$ : la somme de ses coefficients est $${deg}$, donc $${L[v]}$ est de degré $${deg}$.`,
 { instruction: 'Saisir un nombre entier.' });
 },
 _xTX5rec(tier) {
@@ -936,6 +936,7 @@ const a = this.randInt(1, 9); const b = this.randInt(1, 9);
 const T = [[10 - a, a], [b, 10 - b]];
 const i = this.randInt(0, 1); const j = this.randInt(0, 1);
 const S = ['A', 'B'];
+if (a + b === 10) return this._xTX5p2(tier);
 const v = T[i][0] * T[0][j] + T[i][1] * T[1][j];
 const d = (x) => this.dec(x / 10);
 return this.makeExact('TX5', tier, 'Probabilité après deux transitions',
@@ -1047,7 +1048,7 @@ return this._Tx(this.makeMcq('TX5', 1, 'Produit de deux matrices carrées d\'ord
 `On donne $A = ${M(A)}$ et $B = ${M(B)}$. Calculer $AB$.`,
 `$AB = ${pAB}$`, cands,
 "Le coefficient $(AB)_{i,j}$ est le produit de la ligne $i$ de $A$ par la colonne $j$ de $B$.",
-"Attention : en général $AB \\neq BA$.",
+"Le coefficient en haut à gauche utilise la première ligne de $A$ et la première colonne de $B$ : multiplie deux à deux, puis additionne.",
 `$(AB)_{1,1} = ${this._TGSX_sp([[A[0][0], B[0][0]], [A[0][1], B[1][0]]]) === '0' ? '0' : `${this._TGSX_sp([[A[0][0], B[0][0]], [A[0][1], B[1][0]]])} = ${AB[0][0]}`}$${this._TGSX_sp([[A[0][0], B[0][0]], [A[0][1], B[1][0]]]) === '0' ? ' (chacun des deux produits contient un facteur nul)' : ''}, et de même pour les autres coefficients : $AB = ${pAB}$.`
 ), [AB[0][0], AB[0][1], AB[1][0], AB[1][1]], MI);
 }
@@ -1055,11 +1056,12 @@ if (tier === 2) {
 const r2 = Math.random();
 if (r2 < 0.3) {
 let G;
-do { G = [0, 1, 2].map(() => [0, 1, 2].map(() => (Math.random() < 0.5 ? 1 : 0))); } while (G.flat().reduce((s, x) => s + x, 0) < 4);
-const G2 = G.map((r) => [0, 1, 2].map((j) => r.reduce((s, x, k) => s + x * G[k][j], 0)));
-let i; let j;
-do { i = this.randInt(0, 2); j = this.randInt(0, 2); } while (G2[i][j] === 0 && Math.random() < 0.8);
-const n = G2[i][j];
+const but = this.randInt(0, 3), i = this.randInt(0, 2), j = this.randInt(0, 2);
+let n;
+do {
+G = [0, 1, 2].map(() => [0, 1, 2].map(() => (Math.random() < 0.6 ? 1 : 0)));
+n = [0, 1, 2].reduce((s, k) => s + G[i][k] * G[k][j], 0);
+} while (n !== but || G.flat().reduce((s, x) => s + x, 0) < 4);
 const M3 = (X) => `\\begin{pmatrix} ${X.map((r) => r.join(' & ')).join(' \\\\ ')} \\end{pmatrix}`;
 const via = [0, 1, 2].filter((k) => G[i][k] && G[k][j]).map((k) => `$${i + 1} \\to ${k + 1} \\to ${j + 1}$`);
 return this.makeMcq('TX5', 2, 'Chemins de longueur 2 dans un graphe',
@@ -1104,10 +1106,11 @@ return this.makeMcq('TX5', 2, 'Matrice non inversible',
 if (tier >= 3 && Math.random() < 0.4) return this._TX5_trois(tier);
 let a; let b;
 do { a = this.randInt(1, 9); b = this.randInt(1, 9); } while (a === b);
+if (a + b === 10) return this.gen_TX5(tier);
 const P = [[this.dec((10 - a) / 10), this.dec(a / 10)], [this.dec(b / 10), this.dec((10 - b) / 10)]];
 const ctx = `Une chaîne de Markov à deux états $A$ et $B$ a pour matrice de transition $P = ${M(P)}$ (l'état $A$ correspond à la première ligne).`;
 if (tier === 3) {
-const x = this.randInt(0, 10);
+const x = this.randInt(1, 9);
 const p1 = (x * (10 - a) + (10 - x) * b);
 const D = (c) => this.dec(c / 100);
 const R = (u) => `$\\pi_1 = (${D(u)} ; ${D(100 - u)})$`;
@@ -1138,6 +1141,7 @@ _xTX5traj(tier) {
 const a = this.randInt(1, 9); const b = this.randInt(1, 9);
 const T = [[10 - a, a], [b, 10 - b]];
 const S = ['A', 'B'];
+if (a + b === 10) return this._xTX5traj(tier);
 const path = [this.randInt(0, 1)];
 for (let i = 0; i < 3; i++) path.push(this.randInt(0, 1));
 const ps = [0, 1, 2].map((i) => T[path[i]][path[i + 1]]);

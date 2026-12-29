@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/atelier.js, js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFiguresTale.js, js/erreursLycee.js, js/schemas.js, js/methodes.js, js/complementairesGenerators.js, js/complementsLycee.js, js/familles/TA1.js, js/familles/TA2.js, js/familles/TA3.js, js/familles/TA4.js, js/familles/TA5.js, js/familles/TA6.js, js/familles/TA7.js, js/familles/TA8.js, js/familles/TA9.js, js/familles/TG1.js, js/familles/TG2.js, js/familles/TS1.js, js/familles/TS2.js, js/familles/TS3.js, js/familles/TS4.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/atelier.js, js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFiguresTale.js, js/erreursLycee.js, js/schemas.js, js/methodes.js, js/complementairesGenerators.js, js/complementsLycee.js, js/familles/TA1.js, js/familles/TA2.js, js/familles/TA3.js, js/familles/TA4.js, js/familles/TA5.js, js/familles/TA6.js, js/familles/TA7.js, js/familles/TA8.js, js/familles/TA9.js, js/familles/TG1.js, js/familles/TG2.js, js/familles/TS1.js, js/familles/TS2.js, js/familles/TS3.js, js/familles/TS4.js, js/familles/TX1.js, js/familles/TX2.js, js/familles/TX3.js, js/familles/TX4.js, js/familles/TX5.js, js/familles/TC1.js, js/familles/TC2.js : ne pas modifier.
 window.MathsLyceeGenerators = Object.assign(window.MathsLyceeGenerators || {}, {
 _figSlopes(nodes) {
 const n = nodes.length;
@@ -191,27 +191,32 @@ I(k),
 `$f$ est continue et strictement croissante sur $[${k} ; ${k + 1}]$, avec $f(${k}) = ${f(k)} < 0$ et $f(${k + 1}) = ${f(k + 1)} > 0$. D'après le corollaire du TVI, $\\alpha \\in [${k} ; ${k + 1}]$.`
 ), k, 'L\'intervalle cherché est de la forme $[m ; m + 1]$ avec $m$ entier : saisir l\'entier $m$.');
 }
-const a = this.randInt(1, 2);
-const q = this.randInt(-5, 5);
-const max = 2 * a ** 3 + q;
-const min = -2 * a ** 3 + q;
-const m = this.randChoice([this.randInt(min - 5, max + 5), max, min, this.randInt(min + 1, max - 1)]);
-const n = m > max || m < min ? 1 : (m === max || m === min ? 2 : 3);
-const expr = this.poly([[1, 'x^3'], [-3 * a * a, 'x'], [q, '']]);
+const q = this.randInt(-5, 5); const deg4 = Math.random() < 0.5;
+const a = deg4 ? 2 : this.randInt(1, 2); const s = deg4 ? this.randChoice([1, -1]) : 1;
+const f = deg4 ? (x) => s * (x ** 4 - 8 * x * x) + q : (x) => x ** 3 - 3 * a * a * x + q;
+const X = deg4 ? [-2, 0, 2] : [-a, a]; const Y = X.map(f);
+const bas = Math.min(...Y); const haut = Math.max(...Y); const ecart = this.randInt(1, 5);
+const z = Math.random();
+const m = deg4
+? (z < 0.3 ? (s > 0 ? bas - ecart : haut + ecart) : z < 0.6 ? this.randInt(bas + 1, haut - 1) : z < 0.85 ? q : z < 0.92 ? Y[0] : (s > 0 ? haut + ecart : bas - ecart))
+: (z < 0.17 ? haut + ecart : z < 0.34 ? bas - ecart : z < 0.5 ? haut : z < 0.66 ? bas : this.randInt(bas + 1, haut - 1));
+const expr = deg4 ? this.poly([[s, 'x^4'], [-8 * s, 'x^2'], [q, '']]) : this.poly([[1, 'x^3'], [-3 * a * a, 'x'], [q, '']]);
+const L0 = deg4 ? s * Infinity : -Infinity; const L1 = s * Infinity;
+const val = [L0, ...Y, L1]; const bt = ['-\\infty', ...X.map(String), '+\\infty'];
+const tx = (v) => (v === Infinity ? '+\\infty' : v === -Infinity ? '-\\infty' : String(v));
+const I = (i) => `$${i ? '[' : ']'}${bt[i]} ; ${bt[i + 1]}${i === X.length ? '[' : ']'}$`;
+const arcs = val.slice(1).map((v, i) => ({ i, up: v > val[i], ok: m > Math.min(v, val[i]) && m < Math.max(v, val[i]) }));
+const pics = X.filter((x, i) => Y[i] === m); const oui = arcs.filter((r) => r.ok);
+const n = oui.length + pics.length;
+const et = (l) => (l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} et ${l[l.length - 1]}`);
 return this.makeMcq(T, 3, 'Nombre de solutions d\'une équation',
 'Combiner tableau de variations et corollaire du TVI',
-`Soit $f(x) = ${expr}$. On sait que $f$ est croissante sur $]-\\infty ; ${-a}]$, décroissante sur $[${-a} ; ${a}]$, croissante sur $[${a} ; +\\infty[$, avec $f(${-a}) = ${max}$ et $f(${a}) = ${min}$. Combien de solutions réelles l'équation $f(x) = ${m}$ admet-elle ?`,
+`Soit $f(x) = ${expr}$. On sait que $f$ est ${arcs.map((r) => `strictement ${r.up ? 'croissante' : 'décroissante'} sur ${I(r.i)}`).join(', ')}, avec ${et(X.map((x, i) => `$f(${x}) = ${Y[i]}$`))}. Combien de solutions réelles l'équation $f(x) = ${m}$ admet-elle ?`,
 `$${n}$`,
-['$0$', '$1$', '$2$', '$3$'].filter((x) => x !== `$${n}$`),
+(deg4 ? ['$0$', '$1$', '$2$', '$3$', '$4$'] : ['$0$', '$1$', '$2$', '$3$']).filter((x) => x !== `$${n}$`),
 'Sur chaque intervalle de monotonie, compare $' + m + '$ aux valeurs extrêmes de $f$.',
-'$\\lim\\limits_{x \\to -\\infty} f(x) = -\\infty$ et $\\lim\\limits_{x \\to +\\infty} f(x) = +\\infty$.',
-n === 3 ? `Comme $${min} < ${m} < ${max}$, le corollaire du TVI donne une solution sur chacun des trois intervalles de monotonie : $3$ solutions.`
-: n === 2 ? (m === max
-? `$${m}$ est le maximum local $f(${-a})$. Sur $]-\\infty ; ${a}]$, $f(x) \\le ${max}$ avec égalité seulement en $x = ${-a}$ : une solution. Sur $[${a} ; +\\infty[$, $f$ est continue et strictement croissante de $${min}$ à $+\\infty$ et $${min} < ${m}$ : une solution par le corollaire du TVI. Au total, $2$ solutions.`
-: `$${m}$ est le minimum local $f(${a})$. Sur $[${-a} ; +\\infty[$, $f(x) \\ge ${min}$ avec égalité seulement en $x = ${a}$ : une solution. Sur $]-\\infty ; ${-a}]$, $f$ est continue et strictement croissante de $-\\infty$ à $${max}$ et $${m} < ${max}$ : une solution par le corollaire du TVI. Au total, $2$ solutions.`)
-: (m > max
-? `Sur $]-\\infty ; ${a}]$, $f(x) \\le ${max} < ${m}$ : aucune solution. Sur $[${a} ; +\\infty[$, $f$ est continue et strictement croissante de $${min}$ à $+\\infty$ : le corollaire du TVI donne une unique solution. Au total, $1$ solution.`
-: `Sur $[${-a} ; +\\infty[$, $f(x) \\ge ${min} > ${m}$ : aucune solution. Sur $]-\\infty ; ${-a}]$, $f$ est continue et strictement croissante de $-\\infty$ à $${max}$ : le corollaire du TVI donne une unique solution. Au total, $1$ solution.`)
+`$\\lim\\limits_{x \\to -\\infty} f(x) = ${tx(L0)}$ et $\\lim\\limits_{x \\to +\\infty} f(x) = ${tx(L1)}$.`,
+`$f$ est continue, strictement monotone sur chacun des ${arcs.length === 3 ? 'trois' : 'quatre'} intervalles, et $\\lim\\limits_{x \\to -\\infty} f(x) = ${tx(L0)}$, $\\lim\\limits_{x \\to +\\infty} f(x) = ${tx(L1)}$. ${oui.length ? `Le nombre $${m}$ est strictement compris entre les valeurs (ou limites) aux bornes sur ${et(oui.map((r) => I(r.i)))} : le corollaire du TVI y donne ${oui.length === 1 ? 'une solution' : 'une solution chaque fois'}. ` : `Sur aucun intervalle, $${m}$ n'est strictement compris entre les valeurs (ou limites) aux bornes. `}${pics.length ? `De plus, $f(x) = ${m}$ pour ${et(pics.map((x) => `$x = ${x}$`))} : ${pics.length === 1 ? 'cet extremum ne compte que pour une solution' : 'chacun de ces extremums compte pour une solution'}. ` : ''}Au total, $${n}$ solution${n > 1 ? 's' : ''}.`
 );
 }
 const f = this.randInt(1, 3);
@@ -328,7 +333,8 @@ const lab = (v) => String(cl(v)).replace('.', ',');
 const tex = (v) => String(cl(v)).replace('.', '{,}');
 window.MathsLyceeGenerators = Object.assign(window.MathsLyceeGenerators || {}, {
 _g3TA3tab(tier) {
-const np = tier === 1 ? 2 : 3;
+const but = this.randChoice(tier === 1 ? [0, 1, 1, 2, 2, 3] : [0, 1, 1, 2, 2, 3, 3]);
+const np = tier === 1 && but < 3 ? this.randInt(2, 3) : 3;
 for (;;) {
 const leftInf = Math.random() < 0.6;
 const rightInf = Math.random() < 0.6;
@@ -355,7 +361,7 @@ const hi = Math.max(num(V[i]), num(V[i + 1]));
 per.push(k > lo && k < hi);
 }
 const n = per.filter(Boolean).length;
-if (n === 0 && Math.random() < 0.6) continue;
+if (n !== but) continue;
 const levels = V.map((s, i) => {
 if (i === 0) return ups[0] ? 'l' : 'h';
 if (i === np) return ups[np - 1] ? 'h' : 'l';
@@ -474,7 +480,20 @@ demande: `Combien de solutions l'équation $f(x) = 0$ a-t-elle dans $[${u} ; ${w
 indice: 'Refais chaque calcul, puis vérifie chaque hypothèse du théorème.', indice2: `Place $f(${u})$, $f(${w})$ et $0$ sur une droite graduée.`
 };
 }
-if (Math.random() < 0.5) {
+const cas = Math.random();
+if (cas < 0.35) {
+const r = rnd(-4, 3), t = r + rnd(2, 4), a = r - rnd(1, 2), b = t + rnd(1, 2), S = r + t, P = r * t, f = (x) => x * x - S * x + P;
+const e = `x^2${S ? ` ${S > 0 ? '-' : '+'} ${Math.abs(S) === 1 ? '' : Math.abs(S)}x` : ''}${P ? ` ${P > 0 ? '+' : '-'} ${Math.abs(P)}` : ''}`;
+return {
+type: 'relations', sujet: 'valeurs intermédiaires', intro: `Soit $f(x) = ${e}$, continue sur $\\mathbb{R}$. ${nom()} étudie l'équation $f(x) = 0$ sur $[${a} ; ${b}]$.`, fausse: 4, v: { f },
+lignes: [`$f(${a}) = ${f(a)}$`, `$f(${b}) = ${f(b)}$`, { t: `$0$ n'est pas compris entre $f(${a})$ et $f(${b})$.`, c: `f(${a}) > 0` }, { t: `L'équation $f(x) = 0$ n'a donc aucune solution dans $[${a} ; ${b}]$.`, c: `f(${r}) \\neq 0` }],
+pourquoi: `Quand $0$ n'est pas entre $f(${a})$ et $f(${b})$, le théorème ne dit rien. La conclusion serait juste si $f$ était monotone sur $[${a} ; ${b}]$, mais ce n'est pas le cas.`,
+correction: `$f(${r}) = 0$ et $f(${t}) = 0$. Un trinôme du second degré a au plus deux racines : l'équation a exactement deux solutions dans $[${a} ; ${b}]$, les nombres $${r}$ et $${t}$.`,
+demande: `Combien de solutions l'équation $f(x) = 0$ a-t-elle dans $[${a} ; ${b}]$ ?`, reponse: 2, cible: '2',
+indice: 'Vérifie chaque hypothèse du théorème.', indice2: 'La fonction $f$ est-elle monotone sur tout l\'intervalle ? Étudie son signe entre les deux bornes.'
+};
+}
+if (cas < 0.75) {
 const m = rnd(1, 4), n = m + 1, f = (x) => x ** 3 - m * m * x, T = m === 1 ? 'x' : `${m * m}x`;
 return {
 type: 'relations', sujet: 'valeurs intermédiaires', intro: `Soit $f(x) = x^3 - ${T}$, continue sur $\\mathbb{R}$. ${nom()} étudie l'équation $f(x) = 0$ sur $[-${n} ; ${n}]$.`, fausse: 4, v: { f },
@@ -583,7 +602,7 @@ const commun = 'Factorise le numérateur, simplifie, puis remplace $x$ dans ce q
 return q.options ? [...L.map(([[, re], t]) => [re, t]), [/=/, commun]] : B === null ? [] : [...tri(L.filter(([[t]]) => t !== 'aucune').map(([[t], e]) => [t, e]), q.answer, commun), ['aucune', L[1][1]]];
 }
 case 'Trouver l\'erreur : valeurs intermédiaires': return [[['1', '2', '3', '4'], 'Refais les calculs des premières lignes, puis relis le théorème : quelles hypothèses demande-t-il, et que permet-il de conclure ?']];
-case 'Corriger l\'erreur : valeurs intermédiaires': return [[/aucune solution/.test(s) ? '0' : '1', 'C\'est la conclusion du travail, et il contient une erreur. Refais les calculs, puis vérifie chaque hypothèse du théorème.'], [/aucune solution/.test(s) ? ['1', '2', '3'] : ['0', '2', '3'], /- \d*x/.test(s) ? 'Factorise $f(x)$ par $x$, puis résous l\'équation $f(x) = 0$.' : 'La fonction est strictement croissante. Recalcule les images des deux bornes, puis compare-les à $0$.']];
+case 'Corriger l\'erreur : valeurs intermédiaires': return [[/aucune solution/.test(s) ? '0' : '1', 'C\'est la conclusion du travail, et il contient une erreur. Refais les calculs, puis vérifie chaque hypothèse du théorème.'], [/aucune solution/.test(s) ? ['1', '2', '3'] : ['0', '2', '3'], /x\^2/.test(s) ? 'La fonction n\'est pas monotone sur cet intervalle. Cherche les racines du trinôme, puis regarde lesquelles sont dans l\'intervalle.' : /- \d*x/.test(s) ? 'Factorise $f(x)$ par $x$, puis résous l\'équation $f(x) = 0$.' : 'La fonction est strictement croissante. Recalcule les images des deux bornes, puis compare-les à $0$.']];
 case 'Théorème des valeurs intermédiaires': {
 const t = 'Calcule l\'image des deux bornes de cet intervalle. Pour conclure, il faut qu\'elles soient de signes contraires.', r = +q.answer;
 return [q.options ? [/./, t] : [[-3, -2, -1, 1, 2, 3].map((e) => String(r + e)), 'Appelle $m$ ta réponse, puis calcule $f(m)$ et $f(m + 1)$. Pour conclure, il faut qu\'elles soient de signes contraires.']];

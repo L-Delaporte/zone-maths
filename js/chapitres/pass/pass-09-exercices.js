@@ -1,5 +1,25 @@
 // Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/santeGenerators.js, js/complementsSanteB.js, js/complementsSanteC.js : ne pas modifier.
 window.MathsLyceeGenerators = Object.assign(window.MathsLyceeGenerators || {}, {
+_xa(ex, ...args) {
+const q = this.makeMcq(...args);
+if (ex === 'keep') q.keepMcq = true;
+else if (ex) {
+const v = this.numValue(`$${String(ex[0]).replace(/^(-?\d+)\/(\d+)$/, '\\frac{$1}{$2}').replace(',', '{,}')}$`);
+const clash = v !== null && (q.options || []).some((o) => {
+if (o === q.answer) return false;
+const r = window.MathsGenUtils.texToInput(o);
+const ov = r ? this.numValue(`$${r.input.replace(/^(-?\d+)\/(\d+)$/, '\\frac{$1}{$2}').replace(',', '{,}')}$`) : null;
+return ov !== null && Math.abs(ov - v) < 1e-4;
+});
+if (!clash || ex[3]) {
+q.exactAnswer = ex[0];
+if (ex[1]) q.exactInstruction = ex[1];
+if (ex[2] && ex[2].length) q.acceptedAnswers = ex[2];
+if (ex[3]) q.exactAnswerType = ex[3];
+}
+}
+return q;
+},
 _XQ: 'Saisir la valeur exacte (entier ou fraction irréductible).',
 _XDROITE: 'Écrire l\'équation réduite sous la forme $y = mx + p$.',
 _xeq(m, p) {
@@ -126,6 +146,20 @@ return this._Tx(this.makeMcq(T, 3, 'Dérivée d\'un produit avec $\\ln$',
 `$f'(x) = ${a} \\times \\ln(x) + (${lin}) \\times \\frac{1}{x} = ${ans}$.`
 ), [a, a, b], 'On écrit $f\'(x) = \\alpha\\ln(x) + \\beta + \\frac{\\gamma}{x}$ : saisir (α ; β ; γ).');
 }
+if (Math.random() < 0.85) {
+const p = this.randNonZero(-6, 6); let c = this.randNonZero(-9, 9); if (c === p) c = -c;
+const u = this.poly([[p, '\\ln(x)'], [c, '']]); const nm = this.poly([[p - c, ''], [-p, '\\ln(x)']]);
+const F = (n) => `$f'(x) = \\frac{${n}}{x^2}$`; const px = this.coefStr(p, '\\ln(x)'); const du = `${p < 0 ? '-' : ''}\\frac{${Math.abs(p)}}{x}`;
+return this._Tx(this.makeMcq(T, 3, 'Dérivée d\'un quotient avec $\\ln$',
+'Appliquer $\\left(\\frac{u}{v}\\right)\' = \\frac{u\'v - uv\'}{v^2}$',
+`Soit $f(x) = \\frac{${u}}{x}$ sur $]0 ; +\\infty[$. Déterminer $f'(x)$.`,
+F(nm),
+[F(this.poly([[p + c, ''], [-p, '\\ln(x)']])), F(this.poly([[p + c, ''], [p, '\\ln(x)']])), F(this.poly([[p, '\\ln(x)'], [c - p, '']]))],
+'Quotient : $\\left(\\frac{u}{v}\\right)\' = \\frac{u\'v - uv\'}{v^2}$.',
+`$u(x) = ${u}$, $u'(x) = ${du}$, $v(x) = x$ et $v'(x) = 1$.`,
+`$u'(x)v(x) = ${du} \\times x = ${p}$ et $u(x)v'(x) = ${u}$. Donc $f'(x) = \\frac{${p} - (${px} ${this.formatSign(c)})}{x^2} = \\frac{${nm}}{x^2}$.`
+), [p - c, -p], 'On écrit $f\'(x) = \\frac{\\alpha + \\beta\\ln(x)}{x^2}$ : saisir (α ; β).');
+}
 const a = this.randInt(1, 6);
 const num = this.poly([[a, ''], [-a, '\\ln(x)']]);
 return this._Tx(this.makeMcq(T, 3, 'Dérivée d\'un quotient avec $\\ln$',
@@ -140,18 +174,40 @@ return this._Tx(this.makeMcq(T, 3, 'Dérivée d\'un quotient avec $\\ln$',
 }
 const f = this.randInt(1, 3);
 if (f === 1) {
-const Q = this.randChoice([['0{,}8', 0.8], ['0{,}9', 0.9], ['0{,}95', 0.95], ['0{,}85', 0.85], ['0{,}7', 0.7], ['0{,}6', 0.6]]);
-const S = this.randChoice([['0{,}01', 0.01], ['0{,}05', 0.05], ['0{,}001', 0.001], ['0{,}1', 0.1]]);
-let n = 0; while (Q[1] ** n >= S[1]) n++;
+let Q; let S; let lim;
+do {
+const q0 = this.randChoice([0.5, 0.6, 0.7, 0.75, 0.8, 0.85, 0.9, 0.92, 0.95, 0.98]); const s0 = this.randChoice([0.1, 0.05, 0.02, 0.01, 0.005, 0.001]);
+Q = [this.dec(q0, 3), q0]; S = [this.dec(s0, 3), s0]; lim = Math.log(s0) / Math.log(q0);
+} while (Math.abs(lim - Math.round(lim)) < 0.02);
+const n = Math.ceil(lim); const pc = this.dec(Q[1] * 100, 1);
+const cadre = this.randChoice(['', '', ...(Q[1] < 0.88 ? [`Une vitre teintée laisse passer $${pc}\\,\\%$ de la lumière. On superpose $n$ vitres identiques : la proportion de lumière transmise est $(${Q[0]})^n$. `, `À chaque rebond, une balle remonte à $${pc}\\,\\%$ de la hauteur précédente. Après $n$ rebonds, la hauteur a été multipliée par $(${Q[0]})^n$. `] : [`Un composant fonctionne avec la probabilité $${Q[0]}$. La probabilité que $n$ composants indépendants fonctionnent tous est $(${Q[0]})^n$. `])]);
 return this.makeMcq(T, 4, 'Seuil et logarithme',
 'Résoudre une inéquation $q^n < s$ avec le logarithme',
-`Déterminer le plus petit entier naturel $n$ tel que $(${Q[0]})^n < ${S[0]}$.`,
+`${cadre}Déterminer le plus petit entier naturel $n$ tel que $(${Q[0]})^n < ${S[0]}$.`,
 `$n = ${n}$`,
 [`$n = ${n - 1}$`, `$n = ${n + 1}$`, `$n = ${n + 2}$`, `$n = ${Math.max(1, Math.round(n / 2))}$`],
 'Applique $\\ln$, strictement croissante, aux deux membres.',
 `Attention : $\\ln(${Q[0]}) < 0$, le sens de l'inégalité change quand on divise.`,
 `$(${Q[0]})^n < ${S[0]} \\iff n\\ln(${Q[0]}) < \\ln(${S[0]}) \\iff n > \\frac{\\ln(${S[0]})}{\\ln(${Q[0]})} \\approx ${this.dec(Math.log(S[1]) / Math.log(Q[1]), 2)}$. Le plus petit entier est $n = ${n}$.`
 );
+}
+if (f === 2 && Math.random() < 0.8) {
+let t; let q; let C; let but; let x;
+do {
+t = this.randChoice([1.5, 1.8, 2, 2.2, 2.4, 2.5, 3, 3.5, 4]); q = 1 + t / 100;
+C = this.randInt(5, 40) * 200; but = Math.ceil(C * this.randInt(115, 180) / 50000) * 500; x = Math.log(but / C) / Math.log(q);
+} while (Math.abs(x - Math.round(x)) < 0.03);
+const n = Math.ceil(x);
+const N = (v) => String(v).replace(/(\d)(?=(\d{3})+$)/g, '$1\\,'); const eg = Math.abs(but / C * 1e4 - Math.round(but / C * 1e4)) < 1e-6 ? '=' : '\\approx'; const qf = this.frac(but, C);
+return this._Tx(this.makeMcq(T, 4, 'Placement à intérêts composés',
+'Déterminer un seuil avec le logarithme',
+`${this.randChoice(['Léa', 'Karim', 'Inès', 'Hugo'])} place $${N(C)}$ € à intérêts composés, au taux annuel de $${this.dec(t)}\\,\\%$, et ne retire rien. Au bout de combien d'années (nombre entier minimal) la somme disponible atteindra-t-elle au moins $${N(but)}$ € ?`,
+`$${n}$ ans`,
+[`$${n - 1}$ ans`, `$${n + 1}$ ans`, `$${Math.ceil(100 * (but / C - 1) / t - 1e-9)}$ ans`, `$${n + 3}$ ans`].filter((x) => x !== `$${n}$ ans`),
+`Au bout de $n$ années, la somme en euros est $${N(C)} \\times ${this.dec(q, 3)}^n$.`,
+'Isole la puissance, puis applique $\\ln$ aux deux membres.',
+`On cherche le plus petit entier $n$ tel que $${N(C)} \\times ${this.dec(q, 3)}^n \\ge ${N(but)}$, c'est-à-dire $${this.dec(q, 3)}^n \\ge ${qf}$${/frac/.test(qf) ? `, avec $${qf} ${eg} ${this.dec(but / C, 4)}$` : ''}. Comme $\\ln$ est strictement croissante et $\\ln(${this.dec(q, 3)}) > 0$, cela équivaut à $n \\ge \\frac{\\ln\\left(${qf}\\right)}{\\ln(${this.dec(q, 3)})}$. Ce quotient vaut environ $${this.dec(Math.log(but / C) / Math.log(q), 2)}$. Il faut donc $${n}$ ans.`
+), n, 'Saisir un nombre entier d\'années.');
 }
 if (f === 2) {
 const t = this.randChoice([2, 3, 4, 5, 6, 8]); const k = t === 2 ? 3 : this.randChoice([2, 3]);
@@ -174,12 +230,12 @@ if (g === 1) { expr = `\\left(${b} + \\frac{${this.coefStr(a, '\\ln(x)')}}{${thi
 else if (g === 2) { const m = Math.random() < 0.5; const ax = this.coefStr(a, 'x'); const bl = this.coefStr(b, '\\ln(x)'); const bq = this.coefStr(b, '\\frac{\\ln(x)}{x}'); expr = m ? `${bl} - ${ax}` : `${ax} - ${bl}`; to = '+\\infty'; ans = m ? '$-\\infty$' : '$+\\infty$'; sol = `On factorise : $x\\left(${m ? `${bq} - ${a}` : `${a} - ${bq}`}\\right)$ ; comme $\\frac{\\ln(x)}{x} \\to 0$, la parenthèse tend vers $${m ? -a : a}$, donc la limite est ${ans}.`; }
 else if (g === 3) { expr = `\\left(${b} - ${this.coefStr(a, this.pow('x', p))}\\ln(x)\\right)`; to = '0^{+}'; ans = `$${b}$`; sol = `Par croissances comparées, $\\lim\\limits_{x \\to 0^{+}} ${this.pow('x', p)}\\ln(x) = 0$. Il reste $${b}$.`; }
 else { expr = `x\\ln\\left(1 + \\frac{${a}}{x}\\right)`; to = '+\\infty'; ans = `$${a}$`; sol = `Avec $h = \\frac{${a}}{x} \\to 0$ : $x\\ln(1 + h) = ${a} \\times \\frac{\\ln(1 + h)}{h} \\to ${a} \\times 1 = ${a}$.`; }
-return this._TA_lim(this.makeMcq(T, 4, 'Croissances comparées',
+return this._TA_lim(this._xa(g !== 2 && Math.random() < 0.35 ? 'keep' : null, T, 4, 'Croissances comparées',
 'Lever une indétermination avec les croissances comparées',
 `Déterminer $\\ell = \\lim_{x \\to ${to}} ${g === 2 ? '(' + expr + ')' : expr}$.`,
 ans,
 ['$0$', '$+\\infty$', '$-\\infty$', '$1$', `$${a + 1}$`].filter((x) => x !== ans),
-'Les puissances de $x$ l\'emportent sur le logarithme.',
+g === 4 ? 'Quand $x$ tend vers $+\\infty$, vers quoi tend le logarithme écrit ici ? Et l\'autre facteur ?' : 'Les puissances de $x$ l\'emportent sur le logarithme.',
 g === 4 ? 'Pense à $\\lim_{h \\to 0} \\frac{\\ln(1 + h)}{h} = 1$.' : g === 2 ? 'C\'est une forme indéterminée : factorise par $x$.' : 'Cherche la limite de chaque terme : l\'un d\'eux relève des croissances comparées.',
 sol
 ), '\\ell');
@@ -348,26 +404,28 @@ A(v),
 if (fam === 1) {
 const a = this.randNonZero(-6, 6);
 const e = ex(this.coefStr(a, 'x^2'));
+const m = Math.abs(a) > 3 ? this.randChoice([1, -1]) : this.randChoice([1, 1, -1, 2, -2, 3, 4]), B = 2 * a * m;
 return this._Tx(this.makeMcq(T, 3, 'Dérivée seconde de $e^{ax^2}$', 'Dériver deux fois une composée',
-`Soit $f(x) = ${e}$ sur $\\mathbb{R}$. Déterminer $f''(x)$.`,
-F2(`(${this.poly([[4 * a * a, 'x^2'], [2 * a, '']])})${e}`),
-[F2(`${this.coefStr(2 * a, 'x')}${e}`), F2(`(${this.poly([[4 * a * a, 'x^2'], [2 * a, 'x']])})${e}`), F2(`(${this.poly([[2 * a * a, 'x^2'], [2 * a, '']])})${e}`), F2(`${4 * a * a}x^2${e}`), F2(`(${this.poly([[4 * a * a, 'x^2'], [-2 * a, '']])})${e}`)],
+`Soit $f(x) = ${this.coefStr(m, e)}$ sur $\\mathbb{R}$. Déterminer $f''(x)$.`,
+F2(`(${this.poly([[2 * a * B, 'x^2'], [B, '']])})${e}`),
+[F2(`${this.coefStr(B, 'x')}${e}`), F2(`(${this.poly([[2 * a * B, 'x^2'], [B, 'x']])})${e}`), F2(`(${this.poly([[a * B, 'x^2'], [B, '']])})${e}`), F2(`${this.coefStr(2 * a * B, 'x^2')}${e}`), F2(`(${this.poly([[2 * a * B, 'x^2'], [-B, '']])})${e}`)],
 'Calcule $f\'(x)$ avec $(e^u)\' = u\'e^u$, puis dérive le produit obtenu.',
-`$f'(x) = ${this.coefStr(2 * a, 'x')}${e}$.`,
-`$f'(x) = ${this.coefStr(2 * a, 'x')}${e}$. Avec $(uv)' = u'v + uv'$ : $f''(x) = ${K(2 * a, e)} + (${this.coefStr(2 * a, 'x')})^2${e} = (${this.poly([[4 * a * a, 'x^2'], [2 * a, '']])})${e}$.`),
-[4 * a * a, 0, 2 * a], `On écrit $f''(x) = (\\alpha x^2 + \\beta x + \\gamma)${e}$ : saisir (α ; β ; γ).`);
+`$f'(x) = ${this.coefStr(B, 'x')}${e}$.`,
+`$f'(x) = ${this.coefStr(B, 'x')}${e}$. Avec $(uv)' = u'v + uv'$ : $f''(x) = ${K(B, e)} + ${B < 0 ? `(${this.coefStr(B, 'x')})` : this.coefStr(B, 'x')} \\times ${a < 0 ? `(${this.coefStr(2 * a, 'x')})` : this.coefStr(2 * a, 'x')}${e} = (${this.poly([[2 * a * B, 'x^2'], [B, '']])})${e}$.`),
+[2 * a * B, 0, B], `On écrit $f''(x) = (\\alpha x^2 + \\beta x + \\gamma)${e}$ : saisir (α ; β ; γ).`);
 }
 if (fam === 2) {
+const m = this.randChoice([1, 1, -1, 2, -2, 3, 4, 5]);
 const k = this.randNonZero(-7, 7);
 const e = ex(this.coefStr(k, 'x'));
 return this._Tx(this.makeMcq(T, 3, 'Dérivée seconde de $xe^{kx}$', 'Dériver deux fois un produit avec une composée',
-`Soit $f(x) = x${e}$ sur $\\mathbb{R}$. Déterminer $f''(x)$.`,
-F2(`(${this.poly([[k * k, 'x'], [2 * k, '']])})${e}`),
-[F2(`(${this.poly([[k, 'x'], [1, '']])})${e}`), F2(`(${this.poly([[k * k, 'x'], [k, '']])})${e}`), F2(`${this.coefStr(k * k, 'x')}${e}`), F2(`(${this.poly([[k * k, 'x'], [2, '']])})${e}`), F2(`(${this.poly([[k, 'x'], [2 * k, '']])})${e}`)],
-'Dérive le produit $x \\times e^{kx}$ en utilisant $(e^{kx})\' = ke^{kx}$.',
-`$f'(x) = (${this.poly([[k, 'x'], [1, '']])})${e}$.`,
-`$f'(x) = ${e} ${k > 0 ? '+' : '-'} ${this.coefStr(Math.abs(k), 'x')}${e} = (${this.poly([[k, 'x'], [1, '']])})${e}$, puis $f''(x) = ${K(k, e)} ${k > 0 ? '+' : '-'} ${K(Math.abs(k), `(${this.poly([[k, 'x'], [1, '']])})`)}${e} = (${this.poly([[k * k, 'x'], [2 * k, '']])})${e}$.`),
-[k * k, 2 * k], `On écrit $f''(x) = (\\alpha x + \\beta)${e}$ : saisir (α ; β).`);
+`Soit $f(x) = ${this.coefStr(m, 'x')}${e}$ sur $\\mathbb{R}$. Déterminer $f''(x)$.`,
+F2(`(${this.poly([[m * k * k, 'x'], [2 * m * k, '']])})${e}`),
+[F2(`(${this.poly([[m * k, 'x'], [m, '']])})${e}`), F2(`(${this.poly([[m * k * k, 'x'], [m * k, '']])})${e}`), F2(`${this.coefStr(m * k * k, 'x')}${e}`), F2(`(${this.poly([[m * k * k, 'x'], [2 * m, '']])})${e}`), F2(`(${this.poly([[m * k, 'x'], [2 * m * k, '']])})${e}`)],
+`Dérive le produit $${m === 1 ? 'x' : m === -1 ? '(-x)' : `${m}x`} \\times e^{kx}$ en utilisant $(e^{kx})' = ke^{kx}$.`,
+`$f'(x) = (${this.poly([[m * k, 'x'], [m, '']])})${e}$.`,
+`$f'(x) = ${K(m, e)} ${m * k > 0 ? '+' : '-'} ${this.coefStr(Math.abs(m * k), 'x')}${e} = (${this.poly([[m * k, 'x'], [m, '']])})${e}$, puis $f''(x) = ${K(m * k, e)} ${k > 0 ? '+' : '-'} ${K(Math.abs(k), `(${this.poly([[m * k, 'x'], [m, '']])})`)}${e} = (${this.poly([[m * k * k, 'x'], [2 * m * k, '']])})${e}$.`),
+[m * k * k, 2 * m * k], `On écrit $f''(x) = (\\alpha x + \\beta)${e}$ : saisir (α ; β).`);
 }
 const a = this.randInt(1, 4); const b = this.randNonZero(-6, 6);
 const u = L(a, b); const sq = `\\sqrt{${u}}`;
@@ -762,10 +820,10 @@ sujet: 'incertitude sur une concentration', corriger: Math.random() < 0.5 && '**
 intro: `On dissout $${D}$ mg de médicament A (à $${nb(D * pD / 100)}$ mg près) dans $${V}$ L (à $${nb(V * pV / 100)}$ L près). On cherche l'incertitude maximale sur $C = \\dfrac{D}{V}$, à l'ordre $1$.`,
 etapes: [
 { juste: () => arr(C0, 4), dire: (v) => `concentration : $${D} \\div ${V} = ${nb(v[0])}$ mg/L` },
-{ juste: () => pD, dire: (v) => `incertitude relative sur $D$, en pour cent : $${nb(D * pD / 100)} \\div ${D} \\times 100 = ${v[1]}$` },
-{ juste: () => pV, dire: (v) => `incertitude relative sur $V$, en pour cent : $${nb(V * pV / 100)} \\div ${V} \\times 100 = ${v[2]}$` },
-{ juste: (v) => v[1] + v[2], faux: (v) => v[2] - v[1], dire: (v, f) => (f ? `incertitude relative sur le quotient, en pour cent : $${v[2]} - ${v[1]} = ${v[3]}$` : `incertitude relative sur le quotient, en pour cent : $${v[1]} + ${v[2]} = ${v[3]}$`), pourquoi: 'Pour un quotient aussi, les incertitudes relatives **s\'ajoutent** : on ne connaît pas le signe des erreurs et l\'on envisage le pire des cas.' },
-{ juste: (v) => arr(v[0] * v[3] / 100, 4), faux: (v) => arr(v[3] / 100, 4), dire: (v, f) => (f ? `incertitude absolue : $${v[3]} \\div 100 = ${nb(v[4])}$` : `incertitude absolue : $${nb(v[0])} \\times ${v[3]} \\div 100 = ${nb(v[4])}$`), pourquoi: 'Une incertitude relative doit être multipliée par la **valeur** pour donner une incertitude absolue, en mg/L.' }
+{ juste: () => pD, faux: () => arr(D * pD / 100, 4), dire: (v, f) => (f ? `incertitude relative sur $D$, en pour cent, lue dans l'énoncé : $${nb(v[1])}$` : `incertitude relative sur $D$, en pour cent : $${nb(D * pD / 100)} \\div ${D} \\times 100 = ${v[1]}$`), pourquoi: `$${nb(D * pD / 100)}$ mg est l'incertitude **absolue** sur $D$. On la divise par $${D}$, puis on multiplie par $100$.` },
+{ juste: () => pV, faux: () => arr(V * pV / 100, 4), dire: (v, f) => (f ? `incertitude relative sur $V$, en pour cent, lue dans l'énoncé : $${nb(v[2])}$` : `incertitude relative sur $V$, en pour cent : $${nb(V * pV / 100)} \\div ${V} \\times 100 = ${v[2]}$`), pourquoi: `$${nb(V * pV / 100)}$ L est l'incertitude **absolue** sur $V$. On la divise par $${V}$, puis on multiplie par $100$.` },
+{ juste: (v) => arr(v[1] + v[2], 4), faux: (v) => v[2] - v[1], dire: (v, f) => (f ? `incertitude relative sur le quotient, en pour cent : $${nb(v[2])} - ${nb(v[1])} = ${nb(v[3])}$` : `incertitude relative sur le quotient, en pour cent : $${nb(v[1])} + ${nb(v[2])} = ${nb(v[3])}$`), pourquoi: 'Pour un quotient aussi, les incertitudes relatives **s\'ajoutent** : on ne connaît pas le signe des erreurs et l\'on envisage le pire des cas.' },
+{ juste: (v) => arr(v[0] * v[3] / 100, 4), faux: (v) => arr(v[3] / 100, 4), dire: (v, f) => (f ? `incertitude absolue : $${nb(v[3])} \\div 100 = ${nb(v[4])}$` : `incertitude absolue : $${nb(v[0])} \\times ${nb(v[3])} \\div 100 = ${nb(v[4])}$`), pourquoi: 'Une incertitude relative doit être multipliée par la **valeur** pour donner une incertitude absolue, en mg/L.' }
 ],
 indice: 'Quotient : raisonne avec les incertitudes relatives.', indice2: '$\\dfrac{\\Delta C}{C} = \\dfrac{\\Delta D}{D} + \\dfrac{\\Delta V}{V}$, puis $\\Delta C = C \\times \\dfrac{\\Delta C}{C}$.',
 controle: `Le volume, mesuré à $${pV}$ % près, apporte la plus grande part de l'incertitude : c'est lui qu'il faudrait mesurer plus finement.`

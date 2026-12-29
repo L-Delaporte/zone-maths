@@ -779,27 +779,38 @@ Donc $A$ est nilpotente pour $t = ${-a}$ et pour cette seule valeur.
   };
 
   const minimalTri = () => {
-    const a = rnd(-3, 4), b = rnd(-3, 4, [a]); let x = pick([0, 0, 1, 2, -1]), y = rnd(-2, 3), z = rnd(-2, 3), M, k;
-    if (Math.random() < 0.5) { M = [[a, x, y], [0, a, z], [0, 0, b]]; k = x ? 2 : 1; } else {
-      x = rnd(-2, 2, [0]); z = rnd(-2, 2, [0]);
-      if (Math.random() < 0.5 && x * z % (b - a) === 0) y = x * z / (a - b);
-      M = [[a, x, y], [0, b, z], [0, 0, a]];
-    }
-    const N = M.map((l, i) => l.map((c, j) => c - (i === j ? a : 0))), Q = M.map((l, i) => l.map((c, j) => c - (i === j ? b : 0))), pr = pdt(N, Q);
-    k = pr.flat().some(Boolean) ? 2 : 1;
+    // a est la racine double de chi ; (1 ; 1) dans 40 % des tirages, (2 ; 1) et (1 ; 2) dans 30 % chacun
+    const vise = pick([1, 1, 1, 1, 2, 2, 2, 3, 3, 3]), k = vise === 1 ? 1 : 2, premier = vise === 1 ? pick([true, false]) : vise === 2; // premier : la racine double est écrite en premier
+    const moinsR = (M, s) => M.map((l, i) => l.map((c, j) => c - (i === j ? s : 0)));
+    let a, b, M, pr;
+    do {
+      a = rnd(-3, 4); b = rnd(-3, 4, [a]);
+      let x = pick([0, 0, 1, 2, -1]), y = rnd(-2, 3), z = rnd(-2, 3);
+      const forme = rnd(1, 3);
+      if (forme === 2) { x = rnd(-2, 2, [0]); z = rnd(-2, 2, [0]); if (k === 1 && x * z % (b - a) === 0) y = x * z / (b - a); }
+      M = forme === 1 ? [[a, x, y], [0, a, z], [0, 0, b]] : forme === 2 ? [[a, x, y], [0, b, z], [0, 0, a]] : [[b, z, y], [0, a, x], [0, 0, a]];
+      pr = pdt(moinsR(M, a), moinsR(M, b));
+    } while ((M[0][1] === 0 && M[0][2] === 0 && M[1][2] === 0) || pr.flat().some(Boolean) !== (k === 2));
+    const [r1, r2] = premier ? [a, b] : [b, a], N = moinsR(M, r1), Q = moinsR(M, r2);
+    pr = pdt(N, Q);
     return exo({
       title: 'Polynôme minimal d\'une matrice de taille 3', skill: 'Tester les diviseurs du polynôme caractéristique',
-      statement: r`Soit $T = ${mat(M)}$. Son polynôme minimal s'écrit $\pi_T = ${fac(a)}^p${fac(b)}^q$.
+      statement: r`Soit $T = ${mat(M)}$. Son polynôme minimal s'écrit $\pi_T = ${fac(r1)}^p${fac(r2)}^q$.
 
 **Donner $(p ; q)$.**`,
-      answer: rep([k, 1]), placeholder: '(p ; q)',
-      hint1: r`Commence par $\chi_T$ : $\pi_T$ le divise et a les mêmes racines.`, hint2: r`Il ne reste que deux candidats. Calcule le produit de $${moinsId('T', a, 3)}$ et de $${moinsId('T', b, 3)}$ : est-il nul ?`,
-      solution: r`$T$ est triangulaire : $\chi_T = ${fac(a)}^2${fac(b)}$. Comme $\pi_T$ divise $\chi_T$ et a les mêmes racines, $q = 1$ et $p$ vaut $1$ ou $2$.
+      answer: rep(premier ? [k, 1] : [1, k]), placeholder: '(p ; q)', fautes: [
+        { a: rep([1, 1]), m: 'Cela suppose que le produit des deux matrices, une par valeur propre, est nul. As-tu calculé ce produit ?' },
+        { a: rep(premier ? [2, 1] : [1, 2]), m: 'Ce sont les exposants du polynôme caractéristique. Le polynôme minimal le divise, mais il peut être de degré plus petit.' },
+        { a: rep(premier ? [1, 2] : [2, 1]), m: 'Lis la diagonale de $T$ : quelle valeur propre y figure deux fois ? Un exposant ne dépasse jamais la multiplicité dans $\\chi_T$.' },
+        { a: rep([2, 2]), m: 'Le polynôme minimal divise le polynôme caractéristique, qui est de degré $3$ : le degré obtenu ici est trop grand.' }
+      ].filter((f) => f.a !== rep(premier ? [k, 1] : [1, k])),
+      hint1: r`Commence par $\chi_T$ : $\pi_T$ le divise et a les mêmes racines.`, hint2: r`Il ne reste que deux candidats. Calcule le produit de $${moinsId('T', r1, 3)}$ et de $${moinsId('T', r2, 3)}$ : est-il nul ?`,
+      solution: r`$T$ est triangulaire : $\chi_T = ${fac(a)}^2${fac(b)}$. Comme $\pi_T$ divise $\chi_T$ et a les mêmes racines, $${premier ? 'q' : 'p'} = 1$ et $${premier ? 'p' : 'q'}$ vaut $1$ ou $2$.
 
-On teste $p = 1$ en calculant le produit de $${moinsId('T', a, 3)}$ et de $${moinsId('T', b, 3)}$ :
+On teste $${premier ? 'p' : 'q'} = 1$ en calculant le produit de $${moinsId('T', r1, 3)}$ et de $${moinsId('T', r2, 3)}$ :
 $$${mat(N)}${mat(Q)} = ${mat(pr)}.$$
 
-${k === 1 ? 'Le produit est nul : $p = 1$. Le polynôme minimal est scindé à racines simples, donc $T$ est diagonalisable.' : 'Le produit n\'est pas nul : $p = 2$. La racine double montre que $T$ n\'est pas diagonalisable.'}`
+${k === 1 ? 'Le produit est nul : $p = q = 1$. Le polynôme minimal est scindé à racines simples, donc $T$ est diagonalisable.' : `Le produit n'est pas nul : $${premier ? 'p' : 'q'} = 2$. La racine double montre que $T$ n'est pas diagonalisable.`}`
     });
   };
 

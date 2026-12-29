@@ -88,10 +88,12 @@
            [String(-c), 'La borne du haut vient en premier dans $F(b) - F(a)$.'], [String(c * a), 'Le nombre qui est dans le logarithme y reste : on demande seulement le facteur placé devant.']]);
       }
       case 'Intégrale d\'une exponentielle': {
-        const k = un(m(/e\^\{(-?\d*)x\}/)[0]);
-        return de(`Dérive ta primitive : retrouves-tu $${E(k)}$ ? N'oublie pas la borne $0$, où $e^0 = 1$.`, [
-          [`(${k};${-k})`, 'Tu as multiplié par le coefficient de $x$ : c\'est ce que fait la dérivée. Pour une primitive, on divise.'], [['(1;-1)', ...(k < -1 ? ['(-1;1)'] : [])], `Dérive $${E(k)}$ : un facteur apparaît. Il faut le compenser dans la primitive.`],
-          [[`(${x(1, k)};0)`, `(${x(1, Math.abs(k))};0)`, '(1;0)'], 'À la borne $0$, la primitive n\'est pas nulle, car $e^0 = 1$.'], [[`(${x(1, k)};${x(1, k)})`, '(1;1)'], 'On soustrait la valeur à la borne du bas : $F(1) - F(0)$.'], [[`(${x(-1, k)};${x(1, k)})`, ...(k > 0 ? ['(-1;1)'] : [])], 'Contrôle le signe : ta réponse est-elle positive, comme la fonction ?']]);
+        const k = un(m(/e\^\{(-?\d*)x\}/)[0]), c = un(m(/\\int_\{0\}\^\{1\} (\d*)e\^/)[0]), P = Math.abs(k), f = `${c > 1 ? c : ''}${E(k)}`, bon = `(${x(c, k)};${x(-c, k)})`, vus = [bon];
+        return de(`Dérive ta primitive : retrouves-tu $${f}$ ? N'oublie pas la borne $0$, où $e^0 = 1$.`, [
+          [[`(${c * k};${-c * k})`], 'Tu as multiplié par le coefficient de $x$ : c\'est ce que fait la dérivée. Pour une primitive, on divise.'], [[`(${c};${-c})`, ...(k < -1 ? [`(${-c};${c})`] : [])], `Dérive $${E(k)}$ : un facteur apparaît. Il faut le compenser dans la primitive.`],
+          ...(c > 1 ? [[[`(${x(1, k)};${x(-1, k)})`], `As-tu oublié le nombre $${c}$ placé devant l'exponentielle ?`]] : []),
+          [[`(${x(c, k)};0)`, `(${x(c, P)};0)`, `(${c};0)`], 'À la borne $0$, la primitive n\'est pas nulle, car $e^0 = 1$.'], [[`(${x(c, k)};${x(c, k)})`, `(${x(c, P)};${x(c, P)})`, `(${c};${c})`], 'On soustrait la valeur à la borne du bas : $F(1) - F(0)$.'], [[`(${x(-c, k)};${x(c, k)})`], 'Contrôle le signe : ta réponse est-elle positive, comme la fonction ?']]
+          .map(([l, t]) => [l.filter((a) => !vus.includes(a) && vus.push(a)), t]).filter(([l]) => l.length));
       }
       case 'Trouver l\'erreur : calculer une intégrale':
         return [[['1', '2', '3', '4'].filter((v) => v !== String(q.answer)), 'Refais le calcul de cette ligne en partant de la ligne précédente et de l\'énoncé. On demande la **première** ligne fausse.']];
@@ -111,8 +113,11 @@
           [x(-(d ** 3), 6), 'Une aire est positive. Quelle courbe est au-dessus de l\'autre ?'], [x(Math.round(2 * g) * 3 + 2 * (b ** 3 - a ** 3), 6), 'Tu as ajouté les deux intégrales. L\'écart entre les courbes est une différence.']]);
       }
       case 'Aire sous une parabole': {
-        const [c, S] = m(/f\(x\) = -(\d*)x\^2 \+ \d+\$ pour \$x \\in \[-\d+ ; (\d+)\]/).map(un);
-        return de('Calcule $F(b) - F(a)$ avec des parenthèses : la borne $a$ est négative.', [[x(2 * c * S ** 3, 3), 'C\'est l\'aire de la moitié droite seulement. N\'oublie pas la borne négative.'], ['0', 'Avec des parenthèses, $F(b) - F(a)$ n\'est pas nul : ici, $F(-x) = -F(x)$.'], [x(8 * c * S ** 3, 3), 'Tu as pris l\'aire du rectangle, ou compté deux fois la même partie. Reprends $F(b) - F(a)$.'], [String(2 * c * S ** 3), 'Contrôle ta primitive de $x^2$ : la dérivée de $x^3$ est $3x^2$.']]);
+        const [c, d, a, b] = m(/f\(x\) = (-?\d*)x\^2 \+ (\d+)\$ pour \$x \\in \[(-?\d+) ; (\d+)\]/).map(un), F = (t) => c * t ** 3 + 3 * d * t, vus = [x(F(b) - F(a), 3)];
+        return de('Calcule $F(b) - F(a)$ avec des parenthèses autour de $F(a)$, puis contrôle ta primitive en la dérivant.', [
+          [x(F(b), 3), 'C\'est la valeur de $F$ à la borne du haut. Que fait-on de la valeur à la borne du bas ?'], [x(F(b) + F(a), 3), 'On calcule une différence, $F(b) - F(a)$. Reprends les signes avec des parenthèses autour de $F(a)$.'],
+          [String(c * (b ** 3 - a ** 3) + d * (b - a)), 'Contrôle ta primitive de $x^2$ : la dérivée de $x^3$ est $3x^2$.'], [String(d * (b - a)), 'As-tu tenu compte du terme en $x^2$ dans ta primitive ?'], [x(F(a) - F(b), 3), 'Une aire est positive. Quelle borne vient en premier dans le calcul ?'],
+          [x(2 * (F(b) - F(a)), 3), 'As-tu compté deux fois la même partie ? L\'aire est $F(b) - F(a)$, une seule fois.'], [String(c * (b * b - a * a)), 'Tu as utilisé $f$ au lieu de sa primitive $F$.']].filter(([v]) => !vus.includes(v) && vus.push(v)));
       }
       case 'Intégrale d\'une fonction trigonométrique': {
         const f = /cos/.test(s) ? 'cos' : 'sin';
@@ -276,7 +281,7 @@
             });
           },
           () => { // forme composée ou intégration par parties ?
-            const k = rnd(2, 5), n = rnd(2, 5), c = rnd(1, 9), a = rnd(1, 3), b = a + rnd(1, 4);
+            const k = rnd(2, 5), n = rnd(2, 5), c = rnd(1, 9), a = rnd(1, 5), b = a + rnd(1, 5);
             const [bon, v, pourquoi] = pick([[`x${E(k)}`, 'x', 'exponentielle'], [`x${E(-k)}`, 'x', 'exponentielle'], [`(x + ${c})\\cos(x)`, `x + ${c}`, 'cosinus'], [`(x + ${c})\\sin(x)`, `x + ${c}`, 'sinus'], [`x^${n}\\ln(x)`, '\\ln(x)', 'ln'], [`${k}\\ln(x)`, '\\ln(x)', 'ln']]);
             const F = tire([
               [`xe^{${k}x^2}`, 'L\'exposant a pour dérivée un nombre fois $x$, et $x$ est en facteur : c\'est la forme $u\'e^u$, à un nombre près.'],

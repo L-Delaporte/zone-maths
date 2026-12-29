@@ -162,20 +162,28 @@ String(deg),
 const lam = this.randInt(-3, 4);
 let mu = this.randInt(-3, 4);
 if (mu === lam) mu = lam + 2;
-const x = this.randChoice([0, 0, this.randNonZero(-3, 3)]);
-const y = this.randInt(-3, 3);
-const z = this.randInt(-3, 3);
-const rank = 1 + (x !== 0 ? 1 : 0);
-const dim = 3 - rank;
-const ml = lam === 0 ? 'A' : `A ${lam > 0 ? '-' : '+'} ${Math.abs(lam) === 1 ? '' : Math.abs(lam)}I_3`;
-const Mt = `\\begin{pmatrix} ${lam} & ${x} & ${y} \\\\ 0 & ${lam} & ${z} \\\\ 0 & 0 & ${mu} \\end{pmatrix}`;
+const dim = this.randInt(1, 3);
+const n = dim === 3 ? 4 : this.randInt(3, 4);
+const k = n - 1;
+const rank = n - dim;
+const nz = () => this.randNonZero(-3, 3);
+const bloc = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => (j === k ? (i === k ? mu - lam : this.randInt(-3, 3)) : 0)));
+if (k === 2 && dim === 1) bloc[0][1] = nz();
+if (k === 3 && dim === 1) { bloc[0][1] = nz(); bloc[1][2] = nz(); bloc[0][2] = this.randInt(-3, 3); }
+if (k === 3 && dim === 2) this.randChoice([() => { bloc[0][1] = nz(); bloc[0][2] = this.randInt(-3, 3); }, () => { bloc[0][2] = nz(); bloc[1][2] = this.randInt(-3, 3); }, () => { bloc[1][2] = nz(); }])();
+const tex = (X) => '\\begin{pmatrix} ' + X.map((l) => l.join(' & ')).join(' \\\\ ') + ' \\end{pmatrix}';
+const ml = lam === 0 ? 'A' : `A ${lam > 0 ? '-' : '+'} ${Math.abs(lam) === 1 ? '' : Math.abs(lam)}I_${n}`;
+const debut = rank === 1 ? `les ${k === 2 ? 'deux' : 'trois'} premières colonnes sont nulles`
+: rank === 2 ? `les ${k === 2 ? 'deux' : 'trois'} premières colonnes ne sont pas toutes nulles, mais elles sont proportionnelles à une même colonne`
+: 'la première colonne est nulle, et les deux suivantes ne sont pas proportionnelles';
+const col = rank === 1 ? 'La dernière colonne n\'est pas nulle.' : 'La dernière colonne est la seule dont le dernier coefficient n\'est pas nul : elle n\'est pas combinaison linéaire des autres.';
 return this.makeExact(C, 4, 'Dimension d\'un sous-espace propre',
 'Utiliser le théorème du rang pour étudier la diagonalisabilité',
-`Soit $A = ${Mt}$. Quelle est la dimension du sous-espace propre $E_{${lam}}(A) = \\operatorname{Ker}(${ml})$ ?`,
+`Soit $A = ${tex(bloc.map((l, i) => l.map((x, j) => (i === j ? (i === k ? mu : lam) : x))))}$. Quelle est la dimension du sous-espace propre $E_{${lam}}(A) = \\operatorname{Ker}(${ml})$ ?`,
 String(dim),
-'Théorème du rang : $\\dim \\operatorname{Ker}(A - \\lambda I_3) = 3 - \\operatorname{rg}(A - \\lambda I_3)$.',
-`$${lam}$ est valeur propre double ; calcule le rang de $${ml}$.`,
-`$${ml} = \\begin{pmatrix} 0 & ${x} & ${y} \\\\ 0 & 0 & ${z} \\\\ 0 & 0 & ${mu - lam} \\end{pmatrix}$ est de rang $${rank}$ (la troisième colonne est non nulle${x !== 0 ? ' et la deuxième, de première composante non nulle, ne lui est pas proportionnelle' : ' et les deux premières colonnes sont nulles'}). Donc $\\dim E_{${lam}}(A) = 3 - ${rank} = ${dim}$. ${dim === 2 ? `Comme la multiplicité de $${lam}$ vaut $2$, $A$ est diagonalisable.` : `La multiplicité de $${lam}$ vaut $2 > 1$ : $A$ n'est pas diagonalisable.`}`,
+`Théorème du rang : $\\dim \\operatorname{Ker}(A - \\lambda I_${n}) = ${n} - \\operatorname{rg}(A - \\lambda I_${n})$.`,
+`Écris $${ml}$ et compte ses colonnes indépendantes. La diagonale de $A$ ne suffit pas pour répondre.`,
+`$${ml} = ${tex(bloc)}$ : ${debut}. ${col} Le rang vaut donc $${rank}$, et $\\dim E_{${lam}}(A) = ${n} - ${rank} = ${dim}$.\n\nL'autre valeur propre, $${mu}$, a un sous-espace propre de dimension $1$. La somme des dimensions vaut $${dim} + 1 = ${dim + 1}$ : ${dim + 1 === n ? `c'est la taille de la matrice, donc $A$ est diagonalisable.` : `elle est inférieure à $${n}$, donc $A$ n'est pas diagonalisable.`}`,
 { instruction: 'Saisir un nombre entier.' });
 }
 });

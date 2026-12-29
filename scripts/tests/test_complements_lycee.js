@@ -233,7 +233,7 @@ const VERIFIER = {
   'Estimer une valeur avec la droite de Mayer': (t) => { const [a, b] = droiteParDeux(...mayer(t)).droite; return a * lire(t, /pour \$x = #\$/)[0] + b; },
   // -------------------------------------------------------------- 1A5
   'Suite issue d\'un motif : calculer un terme': (t, d) => motif(d)(lire(t, /Calculer \$u_\{(\d+)\}/)[0]),
-  'Suite issue d\'un motif : relation de récurrence': (t, d) => { const u = motif(d), D = (n) => u(n + 1) - u(n); if (/f\(n\)/.test(t)) return { fn: D }; const m = /l'étape \$(\d+)\$ à/.exec(t); if (!m && D(1) !== D(7)) throw new Error('raison'); return D(m ? +m[1] : 1); },
+  'Suite issue d\'un motif : relation de récurrence': (t, d) => { const u = motif(d), D = (n) => u(n + 1) - u(n); if (/f\(n\)/.test(t)) return { fn: D }; if (/g\(n\)/.test(t)) return { fn: (n) => D(n - 1) }; const m = /l'étape \$(\d+)\$ à/.exec(t); if (!m && D(1) !== D(7)) throw new Error('raison'); return D(m ? +m[1] : 1); },
   'Suite issue d\'un motif : formule explicite': (t, d) => ({ fn: motif(d) }),
   'Suite issue d\'un motif : plus grande étape': (t, d) => { const u = motif(d), [M] = lire(t, /dispose de \$#\$/); let n = 1; while (u(n + 1) <= M) n++; return n; },
   'Suite issue d\'un dénombrement': (t) => {
@@ -266,7 +266,7 @@ const VERIFIER = {
   },
   'Équation d\'une droite': (t, d) => droiteParDeux(...(d ? points(sousDollar(d.replace(/[AB]\(/g, '('))) : points(t))),
   'Isoler une variable dans une formule': (t, d, q) => {
-    const [, L, F] = /\$([A-Zrv]) = ([^$]+)\$\.\n/.exec(t), x = /Exprimer \$(\w)\$/.exec(t)[1], j = [{}, {}, {}].map((_, k) => { const v = {}; 'PLavtuCnFBhdURIrmVAb'.split('').forEach((l, i) => { v[l] = 2.3 + (i * 7 + k * 5) % 11 * 1.37; }); v[L] = reel(F, v); return v; });
+    const [, L, F] = /\$([A-Za-z]) = ([^$]+)\$\.\n/.exec(t), x = /Exprimer \$(\w)\$/.exec(t)[1], j = [{}, {}, {}].map((_, k) => { const v = {}; 'PLavtuCnFBhdURIrmVAbcDESMTNpH'.split('').forEach((l, i) => { v[l] = 2.3 + ((i + 1) * (k + 3) * 7) % 41 * 0.37; }); v[L] = reel(F, v); return v; });
     return options(q, (o) => j.every((v) => proche(reel(o.replace(/^\$\w = |\$$/g, ''), v), v[x], 1e-7)));
   },
   // -------------------------------------------------------------- 1TC2
@@ -290,7 +290,7 @@ const VERIFIER = {
   'Somme des carrés des écarts': (t) => { const [f] = equations(t); return somme(points(t).map(([x, y]) => (y - f(x)) ** 2)); },
   'Comparer deux droites par les moindres carrés': (t, d, q) => { const P = points(t), S = equations(t).map((f) => somme(P.map(([x, y]) => (y - f(x)) ** 2))); return options(q, (o) => { const [k, a, b] = lire(o, /d_(\d)\$, car \$S_1 = #\$ et \$S_2 = #\$/); return a === S[0] && b === S[1] && S[k - 1] < S[2 - k]; }); },
   // -------------------------------------------------------------- 1T7
-  'Lire un programme qui simule des échantillons': (t) => { const [n, M] = lire(programme(t), /frequence\((\d+)\) for k in range\((\d+)\)/); return /en tout/.test(t) ? n * M : /taille/.test(t) ? n : M; },
+  'Lire un programme qui simule des échantillons': (t) => { const [n, M] = lire(programme(t), /frequence\((\d+)\)\s+for k in range\((\d+)\)/); return /en tout/.test(t) ? n * M : /taille/.test(t) ? n : M; },
   'Calculer l\'intervalle $[p - 2s ; p + 2s]$': (t) => { const [p, s] = lire(t, /p = #\$[^]* \$s = #\$/); return { ferme: [p - 2 * s, p + 2 * s] }; },
   'Nombre d\'échantillons attendus dans $[p - 2s ; p + 2s]$': (t) => lire(t, /N = #\$/)[0] * 95 / 100,
   'Compter les fréquences dans $[p - 2s ; p + 2s]$': (t) => { if (/```/.test(t)) return execute(t); const [p, s] = lire(t, /p = #\$[^]* \$s = #\$/), [f, n] = tableau(t), m = somme(f.map((x, i) => x * n[i])) / somme(n); if (Math.abs(Math.sqrt(somme(f.map((x, i) => n[i] * (x - m) ** 2)) / somme(n)) - s) > 0.005) throw new Error('écart type annoncé faux'); return 100 * somme(n.filter((_, i) => Math.abs(f[i] - p) <= 2 * s + 1e-9)) / somme(n); },
@@ -315,7 +315,14 @@ const VERIFIER = {
     const v = P[+(/coefficient de \$z(?:\^(\d+))?\$/.exec(t)[1] || 1)]; if (v[1]) throw new Error('coefficient non réel'); return v[0];
   },
   // -------------------------------------------------------------- TX2
-  'Racines de l\'unité et polygone régulier': (t, d) => { const A = dNums(d.replace(/^.*degrés : /, '')), n = A.length; if (!A.every((a) => proche(Math.cos(n * a * Math.PI / 180), 1)) || new Set(A).size !== n) throw new Error('angles'); return n; },
+  'Racines de l\'unité et polygone régulier': (t, d) => {
+    const A = dNums(/en degrés : ([\d ;]+)/.exec(d)[1]), n = A.length, rad = Math.PI / 180, M = /sommet M correspond à l'angle (\d+)/.exec(d), e = /z\^\{(\d+)\} = 1/.exec(t), p = /partie (réelle|imaginaire) strictement (positive|négative)/.exec(t);
+    if (!A.every((a) => proche(Math.cos(n * a * rad), 1)) || new Set(A).size !== n || (e && +e[1] !== n) || (M && !A.includes(+M[1]))) throw new Error('angles');
+    if (p) return A.filter((a) => (p[2] === 'positive' ? 1 : -1) * (p[1] === 'réelle' ? Math.cos : Math.sin)(a * rad) > 1e-9).length;
+    if (/argument/.test(t)) return M[1] * rad;
+    if (/valeur de \$k\$/.test(t)) { const w = C.exp([0, 2 * Math.PI / n]); let z = [1, 0]; for (let k = 0; k < n; k++) { if (Math.hypot(z[0] - Math.cos(M[1] * rad), z[1] - Math.sin(M[1] * rad)) < 1e-9) return k; z = C.mul(z, w); } }
+    return n;
+  },
   'Nombre de racines de l\'unité': (t) => { const [n] = lire(t, /z\^\{(\d+)\}/); return range(n).filter((k) => Math.abs(Math.sin(2 * Math.PI * k / n)) > 1e-9).length; },
   'Somme des racines de l\'unité': (t) => { const [n] = lire(t, /\\pi\}\{(\d+)\}/), [c] = lire(t, /Calculer \$#/), k = +(/\+ (\d)\(/.exec(t) || [0, 1])[1], last = +/\\omega\^\{?(\d+)\}?\)?\$\./.exec(t)[1]; let s = [c, 0]; for (let j = 1; j <= last; j++) { const u = C.exp([0, 2 * Math.PI * j / n]); s = [s[0] + k * u[0], s[1] + k * u[1]]; } if (Math.abs(s[1]) > 1e-9) throw new Error('non réel'); return s[0]; },
   'Argument d\'une racine de l\'unité': (t, d, q) => { const [n, k] = lire(t, /\\pi\}\{(\d+)\}.*\\omega\^\{(\d+)\}/), v = valeur(q.answer), a = 2 * Math.PI * k / n; if (!proche(Math.cos(v), Math.cos(a)) || !proche(Math.sin(v), Math.sin(a)) || v > Math.PI || v <= (/\]-/.test(t) ? -Math.PI : -1e-9)) throw new Error('argument faux'); return v; },
@@ -329,7 +336,7 @@ const VERIFIER = {
   'Rendre un graphe connexe': (t, d) => { const g = graphe(d), vus = new Set(); let c = 0; const va = (i) => { if (!vus.has(i)) { vus.add(i); g.A[i].forEach((v, j) => v && va(j)); } }; g.S.forEach((_, i) => { if (!vus.has(i)) { c++; va(i); } }); return c - 1; },
   'Compter des chaînes dans un graphe': (t, d) => { const g = graphe(d), [, l, x, y] = /longueur \$(\d)\$ entre les sommets \$(\w)\$ et \$(\w)\$/.exec(t), va = (i, r) => (r === 0 ? +(i === g.i(y)) : somme(g.A[i].map((v, j) => (v ? va(j, r - 1) : 0)))); return va(g.i(x), +l); },
   'Image d\'un point par une matrice': (t) => { const [x, y] = lire(t, /M\(# ; #\)/); return fois(matrice(t), [[x], [y]]).flat(); },
-  'Reconnaître une transformation du plan': (t, d, q) => options(q, (o) => memeMatrice(matrice(t), transformation(o))),
+  'Reconnaître une transformation du plan': (t, d, q) => options(q, (o) => (/pmatrix/.test(t) ? memeMatrice(matrice(t), transformation(o)) : memeMatrice(matrice(o), transformation(t)))),
   'Image d\'un point par une rotation': (t) => { const [x, y] = lire(t, /M\(# ; #\)/); return fois(transformation(t), [[x], [y]]).flat(); },
   'Appliquer deux transformations successives': (t) => { const [x, y] = lire(t, /M\(# ; #\)/), [a, b] = t.split(', puis on applique'); return fois(transformation(b), fois(transformation(a.replace(/^.*M\(/, '')), [[x], [y]])).flat(); }
 };

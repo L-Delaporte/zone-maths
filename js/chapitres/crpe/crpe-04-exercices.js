@@ -30,6 +30,41 @@ return this._h4_run('4N5', tier, mastery);
 generate5N5(tier = 1, mastery = 0) {
 return this._h5_run('5N5', tier, mastery);
 },
+_h4_cfg4N5() {
+const DIST = 'Distributivité : $k(a + b) = k \\times a + k \\times b$ et $k(a - b) = k \\times a - k \\times b$ (attention au signe de $k$).';
+const EQ = 'On ne change pas les solutions d\'une équation en ajoutant ou en soustrayant un même nombre aux deux membres, ni en les multipliant ou divisant par un même nombre non nul.';
+const DD = 'Double distributivité : $(a + b)(c + d) = ac + ad + bc + bd$.';
+return {
+bw: [3, 3, 4, 3],
+skip: /degré 3|degré 4/,
+h2: EQ,
+patch: [
+[/simple distributivité/, { h1: 'Multiplie le facteur placé devant la parenthèse par chacun des termes de la parenthèse, en gardant le signe qui précède chaque terme.', h2: DIST }],
+[/Développer un produit par un nombre/, { h1: 'Écris les deux produits : le nombre placé devant la parenthèse fois le terme en $x$, puis ce nombre fois le second terme, avec son signe.', h2: DIST }],
+[/facteur négatif/, { h1: 'Le facteur devant la parenthèse est négatif : multiplie-le par chacun des deux termes de la parenthèse, en appliquant la règle des signes.', h2: `${DIST} Le produit de deux nombres de signes contraires est négatif.` }],
+[/Développer puis réduire avec constante/, { h1: 'Développe la parenthèse, puis regroupe les nombres sans $x$ entre eux.', h2: `${DIST} Réduire : on additionne les nombres entre eux et les termes en $x$ entre eux.` }],
+[/Factorisation par un facteur commun/, { h1: 'Factoriser, c\'est faire le chemin inverse du développement : quel nombre faut-il multiplier par le facteur commun pour retrouver le second terme ?', h2: 'Factorisation : $k \\times a + k \\times b = k(a + b)$.' }],
+[/ax \+ b = c/, { h1: 'Commence par éliminer le nombre ajouté au terme en $x$ (opération inverse dans les deux membres), puis divise par le coefficient de $x$.', h2: EQ }],
+[/ax - b = c/, { h1: 'Commence par éliminer le nombre soustrait (ajoute-le aux deux membres), puis divise par le coefficient de $x$.', h2: EQ }],
+[/b - ax = c/, { h1: 'Isole le terme en $x$ en soustrayant le nombre de gauche aux deux membres ; le coefficient de $x$ est alors négatif.', h2: `${EQ} Diviser par un nombre négatif change le signe du résultat.` }],
+[/quotient \$\\frac\{x\}\{a\} \+ b = c\$|Équation avec quotient(?!s)/, { h1: 'Isole d\'abord le quotient $\\frac{x}{a}$, puis multiplie les deux membres par son dénominateur.', h2: EQ }],
+[/Tester si un nombre est solution/, { h1: 'Remplace $x$ par la valeur proposée dans le membre de gauche, calcule, puis compare avec le membre de droite.', h2: 'Un nombre est solution d\'une équation si, en remplaçant l\'inconnue par ce nombre, les deux membres sont égaux.' }],
+[/inconnue des deux côtés \(terme/, { h1: 'Rassemble les termes en $x$ dans un même membre et les nombres dans l\'autre ; le coefficient obtenu peut être négatif.', h2: EQ }],
+[/l'inconnue des deux côtés/, { h1: 'Soustrais le plus petit terme en $x$ aux deux membres pour que $x$ n\'apparaisse plus que d\'un côté.', h2: EQ }],
+[/parenthèses \$k\(x \+ a\) = b\$|Équation avec parenthèses/, { h1: 'Deux méthodes : développer le membre de gauche, ou diviser d\'abord les deux membres par le facteur placé devant la parenthèse.', h2: `${DIST} ${EQ}` }],
+[/précédées d'un « - »/, { h1: 'Une parenthèse précédée d\'un signe « $-$ » : on la supprime en changeant le signe de chacun des termes qu\'elle contient.', h2: 'Règle de suppression des parenthèses : $a - (b + c) = a - b - c$ et $a - (b - c) = a - b + c$.' }],
+[/parenthèse et inconnue des deux côtés/, { h1: 'Développe d\'abord le membre de gauche, puis regroupe les termes en $x$ d\'un côté et les nombres de l\'autre.', h2: `${DIST} ${EQ}` }],
+[/forme fractionnaire/, { h1: 'Multiplie les deux membres par le dénominateur pour supprimer la fraction, puis résous l\'équation obtenue.', h2: EQ }],
+[/somme de deux parenthèses/, { h1: 'Développe les deux produits, réduis le membre de gauche, puis résous.', h2: `${DIST} ${EQ}` }],
+[/carré d'une parenthèse/, { h1: 'Écris le carré comme le produit de deux parenthèses identiques, puis multiplie chaque terme de la première par chaque terme de la seconde.', h2: `${DD} De plus $ax \\times ax = a^2x^2$.` }],
+[/produit de deux parenthèses/, { h1: 'Multiplie chaque terme de la première parenthèse par chaque terme de la seconde : tu obtiens quatre produits. Réduis ensuite les deux termes en $x$.', h2: `${DD} De plus $ax \\times cx = (a \\times c)x^2$.` }],
+[/distributivité des deux côtés/, { h1: 'Développe chacun des deux membres, puis regroupe les termes en $x$ d\'un côté et les nombres de l\'autre.', h2: `${DIST} ${EQ}` }],
+[/termes en \$x\^2\$ se simplifient/, { h1: 'Développe le membre de gauche par double distributivité : que remarques-tu pour les termes en $x^2$ des deux côtés ?', h2: `${DD} Si un même terme apparaît dans les deux membres, on peut le soustraire des deux côtés.` }],
+[/produits en croix/, { h1: 'Supprime les dénominateurs grâce à l\'égalité des produits en croix, puis développe et résous.', h2: `Pour $b \\neq 0$ et $d \\neq 0$ : $\\frac{a}{b} = \\frac{c}{d}$ équivaut à $a \\times d = b \\times c$. ${EQ}` }],
+[/Équation complexe : suppression/, { h1: 'Développe le premier produit, puis supprime la parenthèse précédée d\'un « $-$ » en changeant les signes de ses termes.', h2: `${DIST} Et $a - (b + c) = a - b - c$.` }]
+]
+};
+},
 _h4_base4N5(tier = 1, mastery = 0) {
 const t = this.resolveTier(tier);
 if (t === 1) {
@@ -186,26 +221,28 @@ hint1: `Commence par soustraire $${b}$ : $\\frac{x}{${a}} = ${c - b}$. Puis mult
 solution: `$$\\frac{x}{${a}} = ${c} - ${b} = ${c - b}$$\n$$x = ${c - b} \\times ${a} = ${x}$$`
 };
 } else {
-const a = this.randInt(2, 5);
-const b = this.randInt(1, 8);
-const isGood = Math.random() > 0.5;
-const testVal = this.randInt(1, 5);
-const rightVal = isGood ? (a * testVal + b) : (a * testVal + b + this.randChoice([-3, -2, 2, 3]));
-const correct = isGood ? "Oui" : "Non";
-const wrong = isGood ? "Non" : "Oui";
-const opts = [correct, wrong];
-return {
-chapterId: '4N5',
-tier: 2,
+const pl = (n) => (n < 0 ? `- ${-n}` : `+ ${n}`), par = (n) => (n < 0 ? `(${n})` : String(n));
+let a, b, c, d, x, D, bon, faux1, faux2; const juste = Math.random() < 0.5, deux = Math.random() < 0.5;
+do {
+a = this.randInt(2, 7); x = this.randInt(-5, 8, [0, 1]); b = this.randInt(-9, 9, [0]); bon = a * x + b; c = deux ? this.randInt(2, 7, [a]) : 0;
+D = juste ? bon : bon + this.randChoice([-6, -4, -3, -2, 2, 3, 4, 6]); d = D - c * x;
+faux1 = a * (x + b); faux2 = x < 0 ? -a * x + b : a + x + b;
+} while (d === 0 || Math.abs(d) > 30 || new Set([bon, D, faux1, faux2]).size < (juste ? 3 : 4) || (!deux && D < 0 && x > 0));
+const eq = `${a}x ${pl(b)} = ${deux ? `${c}x ${pl(d)}` : d}`, Oui = (n) => `Oui : les deux membres valent $${n}$`, Non = (n) => `Non : on trouve $${n}$ à gauche et $${D}$ à droite`;
+const m1 = `La multiplication est prioritaire : calcule d'abord $${a} \\times ${par(x)}$, puis ${b < 0 ? 'soustrais' : 'ajoute'} $${Math.abs(b)}$.`;
+const m2 = x < 0 ? 'Vérifie le signe du produit : on multiplie un nombre positif par un nombre négatif.' : `$${a}x$ signifie $${a} \\times x$, et non $${a} + x$. Recommence le calcul du membre de gauche.`;
+const good = juste ? Oui(bon) : Non(bon), bad = juste ? [Oui(faux1), Non(faux1), Non(faux2)] : [Oui(bon), Oui(D), Non(faux1 % 2 ? faux1 : faux2)];
+const M = (t, m) => ({ a: t, m });
+return this._h4_mcq('4N5', 2, {
 title: "Tester si un nombre est solution",
-statement: `Le nombre $x = ${testVal}$ est-il solution de l'équation suivante ?\n$$${a}x + ${b} = ${rightVal}$$`,
-type: "mcq",
-options: opts,
-answer: correct,
-correctIndex: 0,
-hint1: `Remplace $x$ par $${testVal}$ dans le membre de gauche : $${a} \\times ${testVal} + ${b} = ${a * testVal + b}$. Compare avec $${rightVal}$.`,
-solution: `Pour $x = ${testVal}$ :\n$$${a} \\times ${testVal} + ${b} = ${a * testVal + b}$$\nComme $${a * testVal + b} ${isGood ? '=' : '\\neq'} ${rightVal}$, la réponse est **${correct}**.`
-};
+statement: `Le nombre $${x}$ est-il solution de l'équation suivante ?\n$$${eq}$$`,
+hint1: `Remplace $x$ par $${par(x)}$ dans chaque membre où il apparaît, puis calcule les deux membres séparément.`,
+hint2: 'Un nombre est solution d\'une équation si les deux membres ont la même valeur quand on remplace $x$ par ce nombre.',
+solution: `**Membre de gauche.** $${a} \\times ${par(x)} ${pl(b)} = ${a * x} ${pl(b)} = ${bon}$.\n**Membre de droite.** ${deux ? `$${c} \\times ${par(x)} ${pl(d)} = ${c * x} ${pl(d)} = ${D}$` : `$${D}$`}.\n**Conclusion :** ${juste ? `les deux membres sont égaux : $${x}$ est solution de l'équation.` : `$${bon} \\neq ${D}$ : $${x}$ n'est pas solution de l'équation.`}`,
+fautes: juste ? [M(Oui(faux1), m1), M(Non(faux1), m1), M(Non(faux2), m2)]
+: [M(Oui(bon), 'As-tu calculé aussi le membre de droite ? Un nombre est solution si les deux membres ont la même valeur.'), M(Oui(D), `Refais le calcul du membre de gauche avec $x = ${x}$ : trouves-tu vraiment ce nombre ?`), M(Non(faux1 % 2 ? faux1 : faux2), faux1 % 2 ? m1 : m2)],
+_v: { k: '4N5.tester' }
+}, good, bad);
 }
 } else if (t === 3) {
 const subType = this.randChoice(['two_sides_std', 'two_sides_inv', 'par_equation', 'x_sub_par', 'distrib_one_side', 'fraction_simple', 'sum_two_paren']);
@@ -808,6 +845,11 @@ _v: { k: '4N5.identiteMoins', f, a, b, c, q, r }
 };
 return T[t];
 },
+_h3a_m(k, xs, lead = true) {
+if (k === 1) return lead ? xs.replace(/^\((.*)\)$/, '$1') : xs;
+if (k === -1) return lead ? `-${xs}` : `(-${xs})`;
+return `${this.formatDecimal(k)} \\times ${xs}`;
+},
 _h3a_N2_lin(a, b) {
 return this.formatPoly([a, b]);
 },
@@ -1321,20 +1363,58 @@ _v: { k: '3N2bis.hidden4', a, s, c, d }
 };
 },
 _h3a_N4_check1(t) {
-const a = this.randInt(2, 7), c = this.randInt(1, 6, [a]), x0 = this.randInt(-6, 9, [0]);
-const b = this.randInt(-10, 10, [0]);
-let d = (a - c) * x0 + b;
-if (d === 0) return this._h3a_N4_check1(t);
-const test = Math.random() < 0.5 ? x0 : x0 + this.randChoice([1, -1, 2]);
-const L = a * test + b, R = c * test + d;
+const title = "Tester si un nombre est solution d'une équation", p = (x) => this._h3a_p(x), forme = this.randChoice(['oui', 'oui', 'lequel', 'efface', 'efface']);
+const H2 = "Rappel : un nombre est solution d'une équation si, en remplaçant l'inconnue par ce nombre, l'égalité est vraie (les deux membres ont la même valeur).";
+if (forme === 'efface') {
+const devant = Math.random() < 0.5, x0 = this.randChoice(devant ? [2, 3, 4, 5, 6, 7, 8] : [-6, -5, -4, -3, -2, 2, 3, 4, 5, 6, 7, 8]);
+let m, k;
+do { m = devant ? this.randInt(-12, 12, [0]) : this.randInt(2, 9); k = devant ? this.randInt(2, 9) : this.randInt(-15, 15, [0]); } while (k === x0 || k === Math.abs(m) || (devant && k * x0 + m === k));
+const c = devant ? k * x0 + m : m * x0 + k, s = m > 0 ? '+' : '-', u = Math.abs(m);
+const essai = devant ? `Multiplie ton nombre par $${p(x0)}$, puis ${m > 0 ? 'ajoute' : 'soustrais'} $${u}$. Obtiens-tu $${c}$ ?` : `Ajoute ton nombre à $${m * x0}$, la valeur de $${m}x$. Obtiens-tu $${c}$ ?`;
+const faux = [[x0, 'C\'est la solution donnée. On demande le nombre effacé.']].concat(devant ? [[c - m, `C'est la valeur de $k \\times ${p(x0)}$. Il reste à trouver $k$.`], [(c + m) / x0, essai], [c - m - x0, essai]]
+: [[m * x0, `C'est la valeur de $${m}x$. Il reste à trouver ce qu'on lui ajoute pour obtenir $${c}$.`], [c - m, `Le nombre $${m}$ multiplie $x$ : commence par calculer $${m} \\times ${p(x0)}$.`], [c + m * x0, essai]]);
 return {
-title: "Tester si un nombre est solution d'une équation",
-statement: `Le nombre $${test}$ est-il solution de l'équation $${this.formatPoly([a, b])} = ${this.formatPoly([c, d])}$ ?\nRépondre par oui ou non.`,
+title,
+statement: `Dans l'équation $${devant ? `kx ${s} ${u}` : `${m}x + k`} = ${c}$, la lettre $k$ remplace un nombre effacé. On sait que $${x0}$ est solution de cette équation.\n**Quel est le nombre $k$ ?**`,
+answer: `${k}`,
+hint1: 'Que veut dire « ce nombre est solution de l\'équation » ? Remplace $x$ par ce nombre.',
+hint2: devant ? `L'égalité devient $k \\times ${p(x0)} ${s} ${u} = ${c}$. Défais d'abord la dernière opération.` : `L'égalité devient $${m} \\times ${p(x0)} + k = ${c}$. Calcule d'abord le produit.`,
+solution: `$${x0}$ est solution : l'égalité est vraie quand on remplace $x$ par $${x0}$.\n` + (devant ? `$$\\begin{aligned} k \\times ${p(x0)} ${s} ${u} &= ${c} \\\\ k \\times ${p(x0)} &= ${c} ${m > 0 ? '-' : '+'} ${u} = ${c - m} \\\\ k &= \\dfrac{${c - m}}{${x0}} = ${k} \\end{aligned}$$`
+: `$$\\begin{aligned} ${m} \\times ${p(x0)} + k &= ${c} \\\\ ${m * x0} + k &= ${c} \\\\ k &= ${c} - ${p(m * x0)} = ${k} \\end{aligned}$$`) + `\n**Conclusion** : le nombre effacé est $${k}$.`,
+fautes: faux.filter(([a], i) => Number.isInteger(a) && a !== k && faux.findIndex((f) => f[0] === a) === i).map(([a, m]) => ({ a: String(a), m })),
+_v: { k: '3N4.checkb', forme }
+};
+}
+let a, b, c, d, x0;
+do { a = this.randInt(2, 7); c = this.randInt(1, 6, [a]); x0 = this.randInt(-6, 9, [0]); b = this.randInt(-10, 10, [0]); d = (a - c) * x0 + b; } while (d === 0);
+const eq = `${this.formatPoly([a, b])} = ${this.formatPoly([c, d])}`, G1 = (x) => a * x + b, D1 = (x) => c * x + d;
+const membres = (x) => `$${a} \\times ${p(x)} ${b > 0 ? '+' : '-'} ${Math.abs(b)} = ${G1(x)}$ et $${this._h3a_m(c, p(x))} ${d > 0 ? '+' : '-'} ${Math.abs(d)} = ${D1(x)}$`;
+if (forme === 'lequel') {
+const rang = this.randInt(0, 3), L = [x0];
+while (L.length <= rang) L.unshift(L[0] - this.randInt(1, 2));
+while (L.length < 4) L.push(L[L.length - 1] + this.randInt(1, 2));
+if (Math.random() < 0.5) { if (rang && x0 > 0) L[0] = Math.min(L[0], -x0); if (rang < 3 && x0 < 0) L[3] = Math.max(L[3], -x0); }
+return {
+title,
+statement: `Parmi les nombres ${L.map((x) => `$${x}$`).join(' ; ')}, un seul est solution de l'équation $${eq}$.\n**Lequel ?**`,
+answer: `${x0}`,
+hint1: 'Choisis un des nombres proposés et remplace $x$ par ce nombre dans chacun des deux membres. Puis recommence avec un autre.',
+hint2: H2,
+solution: `On teste chaque nombre : membre de gauche, puis membre de droite.\n${L.map((x) => `• Pour $x = ${x}$ : ${membres(x)}.`).join('\n')}\n**Conclusion** : les deux membres sont égaux pour $x = ${x0}$ seulement. La solution est $${x0}$.`,
+fautes: L.filter((x) => x !== x0).map((x) => ({ a: String(x), m: `Pour $x = ${x}$, le membre de gauche vaut $${G1(x)}$ et celui de droite $${D1(x)}$. Que doit-on obtenir avec une solution ?` })),
+_v: { k: '3N4.checkb', forme }
+};
+}
+const test = Math.random() < 0.5 ? x0 : x0 + this.randChoice([1, -1, 2]);
+const L = G1(test), R = D1(test);
+return {
+title,
+statement: `Le nombre $${test}$ est-il solution de l'équation $${eq}$ ?\nRépondre par oui ou non.`,
 answer: L === R ? 'oui' : 'non',
 placeholder: 'oui ou non',
 hint1: `Remplace $x$ par $${test}$ dans chacun des deux membres, séparément, puis compare les deux résultats.`,
-hint2: "Rappel : un nombre est solution d'une équation si, en remplaçant l'inconnue par ce nombre, l'égalité est vraie (les deux membres ont la même valeur).",
-solution: `**Membre de gauche** : $${a} \\times ${this._h3a_p(test)} ${b > 0 ? '+' : '-'} ${Math.abs(b)} = ${L}$.\n**Membre de droite** : $${c === 1 ? '' : `${c} \\times `}${this._h3a_p(test)} ${d >= 0 ? '+' : '-'} ${Math.abs(d)} = ${R}$.\n**Conclusion** : ${L === R ? `les deux membres sont égaux : **oui**, $${test}$ est solution.` : `$${L} \\neq ${R}$ : **non**, $${test}$ n'est pas solution.`}`,
+hint2: H2,
+solution: `**Membre de gauche** : $${a} \\times ${p(test)} ${b > 0 ? '+' : '-'} ${Math.abs(b)} = ${L}$.\n**Membre de droite** : $${c === 1 ? '' : `${c} \\times `}${p(test)} ${d >= 0 ? '+' : '-'} ${Math.abs(d)} = ${R}$.\n**Conclusion** : ${L === R ? `les deux membres sont égaux : **oui**, $${test}$ est solution.` : `$${L} \\neq ${R}$ : **non**, $${test}$ n'est pas solution.`}`,
 _v: { k: '3N4.check', a, b, c, d, x: test }
 };
 },
@@ -1353,19 +1433,54 @@ _v: { k: '3N4.lin', a, b: s * b, c: 0, d: c }
 };
 },
 _h3a_N4_sq1(t) {
-const kind = this.randChoice(['pos', 'pos', 'zero', 'neg']);
-const k = kind === 'pos' ? this.randChoice([4, 9, 16, 25, 36, 49, 64, 81, 100, 7, 13]) : kind === 'zero' ? 0 : -this.randInt(1, 30);
-const n = kind === 'pos' ? 2 : kind === 'zero' ? 1 : 0;
-const r = Math.sqrt(Math.abs(k));
+const title = 'Nombre de solutions de $x^2 = a$', forme = this.randChoice(['combien', 'combien', 'combien', 'autre', 'laquelle']);
+const H2 = "Rappel : si $a > 0$, $x^2 = a$ a deux solutions $\\sqrt{a}$ et $-\\sqrt{a}$ ; si $a = 0$, une seule ($x = 0$) ; si $a < 0$, aucune, car un carré est toujours positif ou nul.";
+const CARRES = [4, 9, 16, 25, 36, 49, 64, 81, 100, 7, 13, 121, 3, 20], fd = (x) => this.formatDecimal(x);
+if (forme === 'autre') {
+const r = this.randChoice([2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 0.5, 1.5, 2.5, 0.3]) * this.randChoice([1, -1]), k = Math.round(r * r * 100) / 100;
 return {
-title: "Nombre de solutions de $x^2 = a$",
-statement: `Combien de solutions l'équation $x^2 = ${k}$ admet-elle ?`,
+title,
+statement: `Le nombre $${fd(r)}$ est une solution de l'équation $x^2 = ${fd(k)}$.\n**Quelle est l'autre solution ?**`,
+answer: `${-r}`.replace('.', ','),
+hint1: `Cherche un autre nombre qui a le même carré que $${fd(r)}$.`,
+hint2: 'Le produit de deux nombres de même signe est positif : pense aux nombres des deux signes.',
+solution: `Deux nombres opposés ont le même carré : $${this._h3a_p(r)}^2 = ${fd(k)}$ et $${this._h3a_p(-r)}^2 = ${fd(k)}$.\n**Conclusion** : l'autre solution est $${fd(-r)}$.`,
+fautes: [{ a: fd(r).replace('{,}', ','), m: 'C\'est la solution déjà donnée. On en cherche une autre, qui a le même carré.' }, { a: fd(k).replace('{,}', ','), m: 'C\'est le carré des solutions. On cherche un nombre dont le carré vaut cela.' }],
+_v: { k: '3N4.sqb', forme }
+};
+}
+if (forme === 'laquelle') {
+const n = this.randChoice([0, 0, 1, 2, 2]), m = this.randInt(2, 9), e = this.randInt(2, 9), c = () => this.randChoice(CARRES);
+const [c1, c2] = this.shuffle(CARRES), q = this.randInt(2, 6), u = this.randInt(2, 9);
+const E = {
+0: this.shuffle([[`x^2 = -${c()}`, 'Un carré n\'est jamais négatif, donc cette équation n\'a pas de solution.'], [`x^2 + ${m + e} = ${m}`, `En isolant $x^2$, on obtient $x^2 = -${e}$. Un carré n'est jamais négatif, donc il n'y a pas de solution.`]]),
+1: this.shuffle([[this.randChoice(['x^2 = 0', `x^2 + ${m} = ${m}`, `x^2 - ${m} = -${m}`]), 'Cette équation revient à $x^2 = 0$. Seul $0$ a pour carré $0$, donc elle a une seule solution.'], [`${q}x = -${q * u}`, `Ici, $x$ n'est pas au carré. On divise par $${q}$, et on trouve une seule solution.`]]),
+2: [[`x^2 = ${c1}`, `Comme $${c1}$ est positif, deux nombres opposés l'ont pour carré. Cette équation a deux solutions.`], [`x^2 - ${m} = ${c2}`, `En isolant $x^2$, on obtient $x^2 = ${c2 + m}$, un nombre positif. Cette équation a deux solutions.`]]
+};
+const [bon, donnee] = E[n], autres = this.shuffle([0, 1, 2].filter((i) => i !== n).map((i) => E[i])), faux = [autres[0][0], autres[1][0], this.randChoice([autres[0][1], autres[1][1]])];
+return this._h3a_mcq({
+title,
+statement: `**Laquelle de ces équations a le même nombre de solutions que l'équation $${donnee[0]}$ ?**`,
+hint1: 'Combien de solutions l\'équation de l\'énoncé a-t-elle ? Compte ensuite celles des équations proposées : isole $x^2$ s\'il le faut, puis regarde le nombre obtenu en face.',
+hint2: H2,
+solution: `**L'équation de l'énoncé.** ${donnee[1]}\n**Les équations proposées.**\n${[bon, ...faux].map(([x, y]) => `• $${x}$ : ${y[0].toLowerCase()}${y.slice(1)}`).join('\n')}\n**Conclusion** : c'est l'équation $${bon[0]}$.`,
+fautes: faux.map(([x, y]) => ({ a: `$${x}$`, m: y })),
+_v: { k: '3N4.sqb', forme, n }
+}, `$${bon[0]}$`, faux.map(([x]) => `$${x}$`));
+}
+const kind = this.randChoice(['pos', 'zero', 'neg']);
+const k = kind === 'pos' ? this.randChoice(CARRES) : kind === 'zero' ? 0 : -this.randInt(1, 30);
+const n = kind === 'pos' ? 2 : kind === 'zero' ? 1 : 0;
+const r = Math.sqrt(Math.abs(k)), m = Math.random() < (kind === 'zero' ? 0.1 : 0.5) ? 0 : this.randInt(-12, 12, [0, -k]);
+return {
+title,
+statement: `Combien de solutions l'équation $${m ? `x^2 ${m > 0 ? '+' : '-'} ${Math.abs(m)} = ${k + m}` : Math.random() < 0.7 ? `x^2 = ${k}` : `${k} = x^2`}$ admet-elle ?`,
 answer: `${n}`,
-hint1: "Regarde le signe du nombre situé à droite du signe « = » : un carré peut-il être négatif ?",
-hint2: "Rappel : si $a > 0$, $x^2 = a$ a deux solutions $\\sqrt{a}$ et $-\\sqrt{a}$ ; si $a = 0$, une seule ($x = 0$) ; si $a < 0$, aucune, car un carré est toujours positif ou nul.",
-solution: kind === 'pos' ? `$${k} > 0$, donc l'équation a deux solutions : $${Number.isInteger(r) ? r : `\\sqrt{${k}}`}$ et $${Number.isInteger(r) ? -r : `-\\sqrt{${k}}`}$.\n**Conclusion** : 2 solutions.`
+hint1: `${m ? 'Isole d\'abord $x^2$, puis regarde' : 'Regarde'} le signe du nombre auquel $x^2$ doit être égal : un carré peut-il être négatif ?`,
+hint2: H2,
+solution: (m ? `On isole $x^2$ : $x^2 = ${k + m} ${m > 0 ? '-' : '+'} ${Math.abs(m)} = ${k}$.\n` : '') + (kind === 'pos' ? `$${k} > 0$, donc l'équation a deux solutions : $${Number.isInteger(r) ? r : `\\sqrt{${k}}`}$ et $${Number.isInteger(r) ? -r : `-\\sqrt{${k}}`}$.\n**Conclusion** : 2 solutions.`
 : kind === 'zero' ? `$x^2 = 0$ seulement pour $x = 0$.\n**Conclusion** : 1 solution.`
-: `Un carré est toujours positif ou nul, il ne peut pas être égal à $${k}$.\n**Conclusion** : 0 solution.`,
+: `Un carré est toujours positif ou nul, il ne peut pas être égal à $${k}$.\n**Conclusion** : 0 solution.`),
 _v: { k: '3N4.sq1', k2: k }
 };
 },
@@ -1502,17 +1617,19 @@ _v: { k: '3N4.dev', a, b, c }
 };
 },
 _h3a_N4_geo4(t) {
-const C = this.randChoice([[2, 1], [2, 2], [2, 4], [3, 1], [3, 3], [3, 9], [4, 2], [4, 4], [4, 8], [5, 5], [6, 4], [6, 9], [6, 12]]);
-const [b, x0] = C;
-const a = 2 * b + (b * b) / x0;
+let x0, b, p, q;
+do { x0 = this.randInt(1, 12); b = this.randInt(2, 9); p = Math.random() < 0.4 ? 0 : this.randInt(1, 6); q = (x0 + b) ** 2 / (x0 + p) - x0; } while (p >= b || !Number.isInteger(q) || q > 30);
+const [R, C, u] = this.randChoice([['Un rectangle', 'Un carré', 'cm', 99], ['Un potager rectangulaire', 'Un potager carré', 'm', 25], ['Une affiche rectangulaire', 'Une affiche carrée', 'dm', 14], ['Une terrasse rectangulaire', 'Une terrasse carrée', 'm', 18]].filter((o) => o[3] > 90 || x0 + q <= o[3] && x0 + p >= 3));
+const P = p ? `(x + ${p})` : 'x', s = p + q, k = s - 2 * b, r = b * b - p * q, gauche = p ? `x^2 + ${s}x + ${p * q}` : `x^2 + ${q}x`, F = (n, d) => this.fracAnswer(n, d);
 return {
 title: 'Défi : deux figures de même aire',
-statement: `Un rectangle a pour dimensions $x$ cm et $(x + ${a})$ cm. Un carré a pour côté $(x + ${b})$ cm, avec $x > 0$.\n**Pour quelle valeur de $x$ (en cm) le rectangle et le carré ont-ils la même aire ?**`,
+statement: `${R} a pour dimensions $${P}$ ${u} et $(x + ${q})$ ${u}. ${C} a pour côté $(x + ${b})$ ${u}, avec $x > 0$.\n**Pour quelle valeur de $x$ (en ${u}) ces deux figures ont-elles la même aire ?**`,
 answer: `${x0}`,
 hint1: 'Écris l\'aire de chaque figure en fonction de $x$, pose l\'égalité, développe : les $x^2$ se simplifient.',
 hint2: "Rappel : aire d'un rectangle $= L \\times \\ell$ ; aire d'un carré $= c^2$ ; $(x + b)^2 = (x + b)(x + b)$, à développer par double distributivité.",
-solution: `$$x(x + ${a}) = (x + ${b})^2 \\iff x^2 + ${a}x = x^2 + ${2 * b}x + ${b * b} \\iff ${a - 2 * b === 1 ? '' : a - 2 * b}x = ${b * b}${a - 2 * b === 1 ? '' : ` \\iff x = ${x0}`}$$\n**Vérification** : $${x0} \\times ${x0 + a} = ${x0 * (x0 + a)}$ et $${x0 + b}^2 = ${(x0 + b) * (x0 + b)}$.\n**Conclusion** : $x = ${x0}$ cm.`,
-_v: { k: '3N4.geo', a, b }
+solution: `Les aires sont égales quand $${p ? P : 'x'}(x + ${q}) = (x + ${b})^2$.\n**On développe** : $${gauche} = x^2 + ${2 * b}x + ${b * b}$.\n**On enlève $x^2$ aux deux membres** : $${s}x${p ? ` + ${p * q}` : ''} = ${2 * b}x + ${b * b}$, donc $${k === 1 ? '' : k}x = ${r}$${k === 1 ? '' : ` et $x = ${x0}$`}.\n**Vérification** : $${x0 + p} \\times ${x0 + q} = ${(x0 + p) * (x0 + q)}$ et $${x0 + b}^2 = ${(x0 + b) * (x0 + b)}$.\n**Conclusion** : $x = ${x0}$ ${u}.`,
+fautes: this._h3b_fautes(`${x0}`, [[F(r, s), `As-tu développé $(x + ${b})^2$ en entier ? Écris $(x + ${b})(x + ${b})$, puis utilise la double distributivité.`], [`${x0 + b}`, 'C\'est le côté du carré. On demande la valeur de $x$.'], [`${x0 + p}`, 'C\'est une dimension du rectangle. On demande la valeur de $x$.'], [`${x0 + q}`, 'C\'est une dimension du rectangle. On demande la valeur de $x$.'], [`${r}`, `Il reste une étape : combien de fois $x$ y a-t-il encore dans ton équation ?`], ...(p ? [[F(b * b, k), 'As-tu oublié un produit en développant l\'aire du rectangle ? La double distributivité en donne quatre.']] : [])]),
+_v: { k: '3N4.geo', p, q, b }
 };
 },
 _h3a_origN2(tier = 1, mastery = 0) {
@@ -1981,30 +2098,30 @@ solution: `$$D = ${a} \\times x ${sign} ${a} \\times 1 = ${a}(x ${sign} 1)$$`
 } else if (t === 2) {
 const subType = this.randChoice(['carre_x', 'carre_ax', 'carre_inv']);
 if (subType === 'carre_x') {
-const b = this.randInt(2, 16);
-const b2 = b * b;
-const correctStr = `$(x - ${b})(x + ${b})$`;
+const b = this.randInt(2, 16), x = this.randChoice(['x', 'x', 'x', 'y', 't', 'a']);
+const b2 = b * b, envers = Math.random() < 0.3;
+const correctStr = `$(${x} - ${b})(${x} + ${b})$`;
 return {
 chapterId: 'N2bis',
 tier: 2,
 title: "Identité remarquable : différence de deux carrés $x^2 - b^2$",
-statement: `Factoriser complètement l'expression :\n$$E = x^2 - ${b2}$$`,
+statement: `Factoriser complètement l'expression :\n$$E = ${envers ? `-${b2} + ${x}^2` : `${x}^2 - ${b2}`}$$`,
 type: 'mcq',
 options: [
 correctStr,
-`$(x - ${b})^2$`,
-`$(x + ${b})^2$`,
-`$(x - ${b2})(x + ${b2})$`
+`$(${x} - ${b})^2$`,
+`$(${x} + ${b})^2$`,
+`$(${x} - ${b2})(${x} + ${b2})$`
 ],
 correctIndex: 0,
 explanations: [
-`Parfait ! $x^2 - ${b2} = x^2 - ${b}^2 = (x - ${b})(x + ${b})$.`,
-`Attention, $(x-${b})^2 = x^2 - ${2*b}x + ${b2}$, il y aurait un double produit !`,
-`Attention, $(x+${b})^2 = x^2 + ${2*b}x + ${b2}$.`,
+`Parfait ! $${x}^2 - ${b2} = ${x}^2 - ${b}^2 = (${x} - ${b})(${x} + ${b})$.`,
+`Attention, $(${x}-${b})^2 = ${x}^2 - ${2*b}${x} + ${b2}$, il y aurait un double produit !`,
+`Attention, $(${x}+${b})^2 = ${x}^2 + ${2*b}${x} + ${b2}$.`,
 `Il faut prendre la racine carrée de $${b2}$, qui est $${b}$.`
 ],
-hint1: `Reconnais la formule $a^2 - b^2 = (a - b)(a + b)$ avec $a = x$. Que vaut $b$ sachant que $b^2 = ${b2}$ ?`,
-solution: `$$E = x^2 - ${b}^2 = (x - ${b})(x + ${b})$$`
+hint1: envers ? `Écris d'abord le terme positif : $E = ${x}^2 - ${b2}$. Ce sont deux carrés que l'on soustrait : quel nombre a pour carré $${b2}$ ?` : `Ce sont deux carrés que l'on soustrait. Le premier est le carré de $${x}$ : quel nombre a pour carré $${b2}$ ?`,
+solution: `$$E = ${x}^2 - ${b}^2 = (${x} - ${b})(${x} + ${b})$$`
 };
 } else if (subType === 'carre_ax') {
 const a = this.randInt(2, 9);
@@ -2541,6 +2658,29 @@ hint1: `Ne développe surtout pas ! Factorise par le facteur commun $(${a}x + ${
 solution: `1. Factorisation par $(${a}x + ${b})$ :\n$$(${a}x + ${b})[(${c}x + ${d}) - (${e}x + ${f})] = 0$$\n$$(${a}x + ${b})[${this.formatPoly([c - e, d - f])}] = 0$$\n2. Résolution du produit nul :\n$$${a}x + ${b} = 0 \\implies x = ${sol1Str} \\quad \\text{ou} \\quad ${this.formatPoly([c - e, d - f])} = 0 \\implies x = ${sol2Str}$$`
 };
 }
+},
+_h5_spec5N5({ M, m }) {
+return [
+[/Valeur d'une expression littérale \(b - ax\)/, () => { const f = m(/([A-Z]) = (\d+) - (\d+)x/), x = m(/x = (\d+)/)[1]; return f[0] && x ? `Remplace $x$ par sa valeur : $${f[1]} = ${f[2]} - ${f[3]} \\times ${x}$. Effectue d'abord le produit.` : null; }],
+[/Résoudre ax \+ b = c/, () => { const f = m(/(\d+)x \+ (\d+) = (\d+)/); return f[0] ? `Cherche d'abord la valeur de $${f[1]}x$ : quel nombre, augmenté de $${f[2]}$, donne $${f[3]}$ ?` : null; }],
+[/Trouver la solution parmi plusieurs nombres/, () => {
+const a = m(/Parmi les nombres \$(-?[\d{},]+)/)[1], e = m(/égalité\*\* \$([^$]+)\$/)[1];
+if (!a || !e) return null;
+const l = (e.replace(/\\[a-zA-Z]+/g, '').match(/[a-zA-Z]/) || [])[0];
+return l ? `Ici, commence par $${a}$ : remplace $${l}$ par $${a}$ dans $${e}$. Les deux membres sont-ils égaux ? Sinon, passe au nombre suivant.` : null;
+}],
+[/Signification d'une écriture littérale/, () => {
+const e = M[0], f = '([a-z]|\\d+(?:\\{,\\}\\d+)?)';
+if (!e) return null;
+const pr = e.match(new RegExp(`^${f} \\\\times ${f}$`)), im = e.match(new RegExp(`^${f}([a-z])$`)), pw = e.match(/^([a-z])\^\{?(\d+)\}?$/);
+const dbl = e.match(/^(\d+) \\times ([a-z]) \\times ([a-z])$/);
+if (dbl && dbl[2] === dbl[3]) return `Ici, la lettre $${dbl[2]}$ est répétée : comment écrire $${dbl[2]} \\times ${dbl[2]}$ avec un exposant ? Vois ensuite quel signe $\\times$ tu peux supprimer.`;
+if (pr) return pr[1] === pr[2] ? `Ici, le facteur $${pr[1]}$ est répété : comment écrire ce produit avec un exposant ?` : `Ici, dans $${e}$, peut-on supprimer le signe $\\times$ ? Rappelle-toi aussi dans quel ordre on écrit un nombre et une lettre.`;
+if (im) return `Ici, aucun signe n'est écrit entre $${im[1]}$ et $${im[2]}$ : quelle opération est sous-entendue ? Réécris l'expression avec ce signe.`;
+if (pw) return `Ici, l'exposant $${pw[2]}$ indique combien de fois $${pw[1]}$ est répété comme facteur : écris ce produit en entier.`;
+return null;
+}]
+];
 },
 _h5_old5N5(tier = 1, mastery = 0) {
 const t = this.resolveTier(tier);
@@ -3932,4 +4072,4 @@ return tire(tier, {
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["crpe-04"] = "bd2428";
+(window.MathsChapitres = window.MathsChapitres || {})["crpe-04"] = "322ec9";

@@ -3,6 +3,24 @@ window.MathsGenerators.registerCollege({
 generate4A1(tier = 1, mastery = 0) {
 return this._h4_run('4A1', tier, mastery);
 },
+_h4_cfg4A1() {
+const VAR = 'Une variable contient une valeur ; « mettre [V] à … » remplace cette valeur, « ajouter … à [V] » l\'augmente. Les instructions s\'exécutent dans l\'ordre, de haut en bas.';
+const SI = 'Instruction « si … alors … sinon … » : si la condition est vraie, seul le bloc « alors » est exécuté ; sinon, seul le bloc « sinon ».';
+return {
+bw: [2, 2, 2, 2],
+h2: VAR,
+patch: [
+[/Programme de calcul Scratch avec variables/, { h1: 'Suis les instructions dans l\'ordre en notant la valeur des variables après chaque ligne.', h2: `${VAR} Ici, la multiplication est faite avant l'ajout car elle est écrite avant dans le script.` }],
+[/Affectation d'une variable/, { h1: 'La variable a une valeur de départ, puis l\'instruction « ajouter » modifie cette valeur.', h2: VAR }],
+[/Test conditionnel Si/, { h1: 'Compare la valeur de la variable au nombre de la condition : la condition est-elle vraie ou fausse ?', h2: SI }],
+[/nombre relatif/, { h1: 'Exécute les deux instructions dans l\'ordre, en commençant par la multiplication. Regarde bien le signe du nombre choisi.', h2: `${VAR} Règle des signes : le produit de deux nombres de signes contraires est négatif.` }],
+[/Retrouver le nombre de départ/, { h1: 'Remonte le script en partant du résultat : chaque instruction est remplacée par l\'opération inverse, dans l\'ordre inverse.', h2: 'L\'opération inverse de « multiplier par $k$ » est « diviser par $k$ » ; celle de « ajouter $a$ » est « soustraire $a$ ».' }],
+[/variable et condition/, { h1: 'Teste la condition avec la valeur donnée, puis effectue uniquement le calcul de la branche correspondante.', h2: SI }],
+[/mise au carré/, { h1: 'Exécute les instructions dans l\'ordre : la mise au carré porte sur la nouvelle valeur de x.', h2: `${VAR} Mettre au carré : $x \\times x$.` }],
+[/Boucle répéter jusqu'à/, { h1: 'Note la valeur du compteur après chaque tour et arrête-toi dès que la condition devient vraie.', h2: 'Boucle « répéter jusqu\'à ce que condition » : la condition est testée avant chaque tour ; dès qu\'elle est vraie, la boucle s\'arrête.' }]
+]
+};
+},
 _h4_base4A1(tier = 1, mastery = 0) {
 const t = this.resolveTier(tier);
 if (t === 1) {
@@ -269,7 +287,7 @@ do {
 seq = Array.from({ length: n }, () => this.randChoice(['A', 'A', 'B']));
 vals = [s0];
 seq.forEach(c => { const v = vals[vals.length - 1]; vals.push(c === 'A' ? v + g : mode === 'reset' ? 0 : v - p); });
-} while (!seq.includes('B') || vals[n] === vals[1]);
+} while (!seq.includes('B') || [s0, vals[1]].some(v => Math.abs(v) === Math.abs(vals[n])));
 const nom = c => (c === 'A' ? kA : kB);
 return Q({
 title: 'Scripts déclenchés par des touches',
@@ -963,4 +981,4 @@ propositions: melange(choisis), indice: 'Deux scripts qui diffèrent pour un seu
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["4A1"] = "49b511";
+(window.MathsChapitres = window.MathsChapitres || {})["4A1"] = "1b84b3";

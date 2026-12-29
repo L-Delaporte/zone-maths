@@ -469,7 +469,7 @@ statement: r`Soit $\alpha \in \mathbb{R}$. Pour $n \ge 1$ et $x \ge 0$, on pose 
 
 **Pour quelles valeurs de $\alpha$ la convergence est-elle uniforme sur $[0 ; +\infty[$ ?**
 
-*Écrire un intervalle, par exemple ]-∞ ; 5/2[ (on peut écrire -inf).*`,
+*Écrire un intervalle, par exemple ]-∞ ; 7/3[ (on peut écrire -inf).*`,
 answer: `]-∞;${qa(p * q, s)}[`, placeholder: ']-∞ ; b[',
 hint1: r`Cherche le maximum de $f_n$ sur $[0 ; +\infty[$ : pour quel $x$ la dérivée s'annule-t-elle ?`, hint2: r`Le maximum est atteint pour $${pw('n', q)}${pw('x', s)} = ${ff(p, s)}$. Exprime $\|f_n\|_\infty$ sous la forme $C\,n^{\beta}$.`,
 solution: r`$f_n$ est positive. Pour $x > 0$, $f_n'(x)$ a le signe de $${p} - ${lin([s], [`${pw('n', q)}${pw('x', s)}`])}$. Le maximum est donc atteint au point $x_n$ tel que $${pw('n', q)}${pw('x_n', s)} = ${ff(p, s)}$.

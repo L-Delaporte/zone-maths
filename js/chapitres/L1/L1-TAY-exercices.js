@@ -401,12 +401,17 @@ const juger = (o, banque) => {
 const v = G.shuffle(banque.filter((x) => x[1])), f = G.shuffle(banque.filter((x) => !x[1])), k = rnd(1, 3);
 return G._multiQuestion(Object.assign({ propositions: v.slice(0, k).concat(f.slice(0, 4 - k)).map(([t, w, p]) => ({ t, v: w, p })) }, o));
 };
-const fautive = (o) => exo({
+const amorcer = (o) => {
+const j = rnd(0, Math.max(0, Math.min(o.fausse - 1, o.lignes.length - 2)));
+return j ? Object.assign({}, o, { intro: `${o.intro}\n\n**Déjà vérifié, sans erreur.** ${o.lignes.slice(0, j).join(' ')}`, lignes: o.lignes.slice(j), fausse: o.fausse - j }) : o;
+};
+const autresLignes = (fausse) => [1, 2, 3, 4, 5, 6].filter((i) => i !== fausse).map((i) => ({ a: String(i), m: 'Reprends les lignes dans l\'ordre, depuis le début. Pour chacune, cherche la règle ou le théorème qui la justifie, puis vérifie toutes ses hypothèses.' }));
+const fautive = (o) => (o.amorce ? fautive(Object.assign(amorcer(o), { amorce: false })) : exo({
 title: o.titre, skill: o.competence || 'Repérer l\'étape fausse d\'un raisonnement',
 statement: `${o.intro}\n\n${o.lignes.map((l, i) => `**Ligne ${i + 1}** : ${l}`).join('\n\n')}\n\nCe raisonnement contient une erreur. **Quelle est la première ligne fausse ?**\n\n*Écrire seulement son numéro.*`,
-answer: String(o.fausse), acceptedAnswers: [`ligne ${o.fausse}`], placeholder: 'Numéro de la ligne', hint1: o.indice, hint2: o.indice2,
+answer: String(o.fausse), acceptedAnswers: [`ligne ${o.fausse}`], fautes: autresLignes(o.fausse), placeholder: 'Numéro de la ligne', hint1: o.indice, hint2: o.indice2,
 solution: `La première ligne fausse est la **ligne ${o.fausse}**. ${o.pourquoi}\n\n**Raisonnement corrigé.** ${o.correction}`
-});
+}));
 const BLEU = 'var(--fig-bleu, #2563eb)', ROUGE = 'var(--fig-rouge, #dc2626)', VERT = 'var(--fig-vert, #047857)', GRIS = 'var(--text-muted, #64748b)', NOIR = 'var(--text-main, #0f172a)';
 const repere = (o) => {
 const [x0, x1] = o.x, [y0, y1] = o.y, W = Math.round((x1 - x0) * o.ux + 50), H = Math.round((y1 - y0) * o.uy + 36);
@@ -647,13 +652,21 @@ ${F ? r`On multiplie par $${F}$ : ` : ''}$C = ${fr(...C)}$ et $\alpha = ${m - k}
 };
 const erreurTAY = () => {
 const a = rnd(2, 5);
-return fautive(Object.assign({ titre: 'Trouver l\'erreur : développements limités', competence: 'Repérer un DL mal calculé' }, pick([
+return fautive(Object.assign({ titre: 'Trouver l\'erreur : développements limités', competence: 'Repérer un DL mal calculé', amorce: true }, pick([
 () => ({
-intro: r`On cherche un DL en $0$ de $g(x) = \dfrac{e^{${a}x} - 1}{x}$.`, lignes: [r`$e^{${a}x} = 1 + ${a}x + ${fr(a * a, 2)}x^2 + o(x^2)$.`, r`$e^{${a}x} - 1 = ${a}x + ${fr(a * a, 2)}x^2 + o(x^2)$.`, r`On divise par $x$ : $g(x) = ${a} + ${fr(a * a, 2)}x + o(x^2)$.`], fausse: 3,
+intro: r`On étudie la position de la courbe de $f(x) = \dfrac{1}{1 - ${a}x}$ par rapport à sa tangente $T$ au point d'abscisse $0$.`, lignes: [r`$f(x) = 1 + ${a}x + ${a * a}x^2 + o(x^2)$ quand $x \to 0$.`, r`La tangente $T$ a pour équation $y = 1 + ${a}x$.`, r`L'écart entre la courbe et $T$ est $f(x) - (1 + ${a}x) = ${a * a}x^2 + o(x^2)$.`, r`Comme $${a * a}x^2 \ge 0$, cet écart est positif ou nul pour tout $x \neq ${fr(1, a)}$.`, r`La courbe est donc au-dessus de $T$ partout où $f$ est définie.`], fausse: 4,
+indice: r`Calcule $f(1)$ et l'ordonnée du point de $T$ d'abscisse $1$.`, indice2: r`Que dit un développement limité loin de $0$ ?`, pourquoi: r`Un développement limité en $0$ ne renseigne que **près de $0$**. Pour $x = 1$, $f(1) = -${fr(1, a - 1)}$ alors que $T$ passe à l'ordonnée $${1 + a}$.`, correction: r`On sait seulement qu'il existe un intervalle ouvert contenant $0$ sur lequel la courbe est au-dessus de $T$.`
+}),
+() => ({
+intro: r`On cherche le DL à l'ordre $2$ en $0$ de $g(x) = \dfrac{e^{${a}x}}{1 - x}$.`, lignes: [r`$e^{${a}x} = 1 + ${a}x + ${fr(a * a, 2)}x^2 + o(x^2)$ et $\dfrac{1}{1 - x} = 1 + x + x^2 + o(x^2)$.`, r`On fait le produit en multipliant entre eux les termes de même degré : $g(x) = 1 + ${a}x + ${fr(a * a, 2)}x^2 + o(x^2)$.`, r`En particulier, $g'(0) = ${a}$.`], fausse: 2,
+indice: r`Pour multiplier deux polynômes, quels produits donnent un terme en $x$ ?`, indice2: r`$1 \times x$ et $${a}x \times 1$ donnent tous les deux un terme en $x$.`, pourquoi: r`Dans un produit, il faut **développer** : chaque terme du premier facteur multiplie chaque terme du second.`, correction: r`En gardant les termes de degré au plus $2$ : $g(x) = 1 + (1 + ${a})x + \left(1 + ${a} + ${fr(a * a, 2)}\right)x^2 + o(x^2) = 1 + ${a + 1}x + ${fr(a * a + 2 * a + 2, 2)}x^2 + o(x^2)$.`
+}),
+() => ({
+intro: r`On cherche un DL en $0$ de $g(x) = \dfrac{e^{${a}x} - 1}{x}$.`, lignes: [r`$e^{${a}x} = 1 + ${a}x + ${fr(a * a, 2)}x^2 + o(x^2)$.`, r`$e^{${a}x} - 1 = ${a}x + ${fr(a * a, 2)}x^2 + o(x^2)$.`, r`On divise par $x$ : $g(x) = ${a} + ${fr(a * a, 2)}x + o(x^2)$.`, r`Le DL de $g$ à l'ordre $2$ n'a donc pas de terme en $x^2$.`], fausse: 3,
 indice: r`Que devient le reste quand on divise par $x$ ?`, indice2: r`$\dfrac{o(x^2)}{x} = o(x)$.`, pourquoi: r`En divisant par $x$, on perd un ordre : le reste est $o(x)$, et non $o(x^2)$.`, correction: r`$g(x) = ${a} + ${fr(a * a, 2)}x + o(x)$. Le terme en $x^2$ existe : il vaut $${fr(a ** 3, 6)}x^2$, et on ne l'obtient qu'en partant de l'ordre $3$.`
 }),
 () => ({
-intro: r`On cherche le DL à l'ordre $2$ en $0$ de $g(x) = e^{\cos(${a}x)}$.`, lignes: [r`$\cos(${a}x) = 1 - ${fr(a * a, 2)}x^2 + o(x^2)$.`, r`$e^u = 1 + u + o(u)$ quand $u \to 0$.`, r`Avec $u = \cos(${a}x)$, on obtient $g(x) = 2 - ${fr(a * a, 2)}x^2 + o(x^2)$.`], fausse: 3,
+intro: r`On cherche le DL à l'ordre $2$ en $0$ de $g(x) = e^{\cos(${a}x)}$.`, lignes: [r`$\cos(${a}x) = 1 - ${fr(a * a, 2)}x^2 + o(x^2)$.`, r`$e^u = 1 + u + o(u)$ quand $u \to 0$.`, r`Avec $u = \cos(${a}x)$, on obtient $g(x) = 2 - ${fr(a * a, 2)}x^2 + o(x^2)$.`, r`En particulier, $g(x) \to 2$ quand $x \to 0$.`], fausse: 3,
 indice: r`Calcule $g(0)$.`, indice2: r`Vers quoi tend $\cos(${a}x)$ quand $x \to 0$ ?`, pourquoi: r`$\cos(${a}x)$ tend vers $1$, pas vers $0$ : on ne peut pas utiliser le DL de $e^u$ en $0$. D'ailleurs $g(0) = e \neq 2$.`, correction: r`$g(x) = e \times e^{\cos(${a}x) - 1}$ avec $\cos(${a}x) - 1 \to 0$. Donc $g(x) = e - ${fr(a * a, 2)}e\,x^2 + o(x^2)$.`
 }),
 () => ({

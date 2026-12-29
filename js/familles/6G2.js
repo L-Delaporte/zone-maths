@@ -165,6 +165,7 @@
 
   Object.assign(G, {
     fautes_6G2(q, o) {
+      if (q.fautes && /Axes de symétrie d.un polygone/.test(q.title)) return []; // messages écrits par le générateur
       // Deux erreurs peuvent mener au même nombre : seule la première est gardée
       const vus = new Set(), neuf = (x) => !vus.has(String(x)) && vus.add(String(x));
       return remarques(q, o).map((f) => (f.a instanceof RegExp ? f : { a: [].concat(f.a).filter(neuf), m: f.m })).filter((f) => f.a instanceof RegExp || f.a.length);

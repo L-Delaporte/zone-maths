@@ -592,7 +592,21 @@
           indice: 'Refais chaque calcul, puis vérifie chaque hypothèse du théorème.', indice2: `Place $f(${u})$, $f(${w})$ et $0$ sur une droite graduée.`
         };
       }
-      if (Math.random() < 0.5) {
+      const cas = Math.random();
+      if (cas < 0.35) {
+        // 0 n'est pas entre f(a) et f(b), mais f n'est pas monotone : deux solutions
+        const r = rnd(-4, 3), t = r + rnd(2, 4), a = r - rnd(1, 2), b = t + rnd(1, 2), S = r + t, P = r * t, f = (x) => x * x - S * x + P;
+        const e = `x^2${S ? ` ${S > 0 ? '-' : '+'} ${Math.abs(S) === 1 ? '' : Math.abs(S)}x` : ''}${P ? ` ${P > 0 ? '+' : '-'} ${Math.abs(P)}` : ''}`;
+        return {
+          type: 'relations', sujet: 'valeurs intermédiaires', intro: `Soit $f(x) = ${e}$, continue sur $\\mathbb{R}$. ${nom()} étudie l'équation $f(x) = 0$ sur $[${a} ; ${b}]$.`, fausse: 4, v: { f },
+          lignes: [`$f(${a}) = ${f(a)}$`, `$f(${b}) = ${f(b)}$`, { t: `$0$ n'est pas compris entre $f(${a})$ et $f(${b})$.`, c: `f(${a}) > 0` }, { t: `L'équation $f(x) = 0$ n'a donc aucune solution dans $[${a} ; ${b}]$.`, c: `f(${r}) \\neq 0` }],
+          pourquoi: `Quand $0$ n'est pas entre $f(${a})$ et $f(${b})$, le théorème ne dit rien. La conclusion serait juste si $f$ était monotone sur $[${a} ; ${b}]$, mais ce n'est pas le cas.`,
+          correction: `$f(${r}) = 0$ et $f(${t}) = 0$. Un trinôme du second degré a au plus deux racines : l'équation a exactement deux solutions dans $[${a} ; ${b}]$, les nombres $${r}$ et $${t}$.`,
+          demande: `Combien de solutions l'équation $f(x) = 0$ a-t-elle dans $[${a} ; ${b}]$ ?`, reponse: 2, cible: '2',
+          indice: 'Vérifie chaque hypothèse du théorème.', indice2: 'La fonction $f$ est-elle monotone sur tout l\'intervalle ? Étudie son signe entre les deux bornes.'
+        };
+      }
+      if (cas < 0.75) {
         const m = rnd(1, 4), n = m + 1, f = (x) => x ** 3 - m * m * x, T = m === 1 ? 'x' : `${m * m}x`;
         return {
           type: 'relations', sujet: 'valeurs intermédiaires', intro: `Soit $f(x) = x^3 - ${T}$, continue sur $\\mathbb{R}$. ${nom()} étudie l'équation $f(x) = 0$ sur $[-${n} ; ${n}]$.`, fausse: 4, v: { f },
@@ -694,6 +708,21 @@
           correction: `$f'(x) = ${sg}${m} \\times ${a} \\times ${g}(${I}) = ${K}${g}(${I})$.`,
           demande: `On écrit $f'(x) = k${g}(${I})$. Combien vaut $k$ ?`, reponse: K, cible: `${sg}${m}*${a}`,
           indice: 'Refais chaque ligne : la dérivée de $u$, puis la formule, puis le produit.', indice2: c ? '$(\\cos u)\' = -u\'\\sin u$.' : '$(\\sin u)\' = u\'\\cos u$.'
+        };
+      }
+      if (Math.random() < 0.6) {
+        // somme d'un cosinus et d'un sinus : quatre lignes, chacune peut être la première fausse
+        const L = pick([1, 1, 2, 2, 2, 3, 3, 4, 4, 4]), h = Math.random() < 0.5, p = rnd(2, 5), q = rnd(2, 5, [p]), m = rnd(2, 6), n = rnd(2, 6), A = m * p, B = n * q, sc = `\\sin(${p}x)`, cs = `\\cos(${q}x)`;
+        const u = L === 1 ? (h ? A : -m) : -A, w = L === 2 ? (h ? -B : n) : B, f = L === 3 ? (h ? `${u}${sc} - ${B}${cs}` : `${B - A}\\sin(${p}x)\\cos(${q}x)`) : `${u}${sc} ${pm(w)}${cs}`;
+        if (B === A || (L === 3 && !h && Math.abs(B - A) === 1)) return this.erreur_TA9();
+        const fin0 = L === 4 ? (h ? `${-A} + ${B} = ${B - A}` : `${-A} + 0 = ${-A}`) : L === 3 ? (h ? `0 - ${B} = ${-B}` : `${B - A} \\times 0 \\times 1 = 0`) : `0 ${pm(w)} = ${w}`;
+        return {
+          type: 'relations', sujet: 'dériver sinus et cosinus', intro: `Soit $f(x) = ${m}\\cos(${p}x) + ${n}\\sin(${q}x)$. ${nom()} calcule $f'(x)$, puis $f'(0)$. On pose $u(x) = ${m}\\cos(${p}x)$ et $v(x) = ${n}\\sin(${q}x)$.`, fausse: L, v: { xs: XS, radians: true, "u'": (x) => -A * Math.sin(p * x), "v'": (x) => B * Math.cos(q * x), "f'": (x) => B * Math.cos(q * x) - A * Math.sin(p * x) },
+          lignes: [`$u'(x) = ${u}${sc}$`, `$v'(x) = ${w}${cs}$`, `$f'(x) = ${f}$`, `$f'(0) = ${fin0}$`],
+          pourquoi: L === 1 ? (h ? 'La dérivée du cosinus est **l\'opposé** du sinus.' : `Il manque le facteur $${p}$, dérivée de $${p}x$.`) : L === 2 ? (h ? 'La dérivée du sinus est le cosinus, sans signe moins.' : `Il manque le facteur $${q}$, dérivée de $${q}x$.`) : L === 3 ? (h ? 'La dérivée d\'une somme est la **somme** des dérivées.' : 'On ne réunit pas un sinus et un cosinus en un seul terme : la dérivée est une somme de deux termes.') : h ? '$\\sin(0) = 0$ : le premier terme est nul.' : '$\\sin(0) = 0$ et $\\cos(0) = 1$ : les deux valeurs sont échangées.',
+          correction: `$f'(x) = ${-A}${sc} + ${B}${cs}$, donc $f'(0) = ${-A} \\times 0 + ${B} \\times 1 = ${B}$.`,
+          demande: L === 4 ? 'Combien vaut $f\'(0)$ ?' : `On écrit $f'(x) = \\alpha${sc} + \\beta${cs}$. Combien vaut $${L === 1 ? '\\alpha' : '\\beta'}$ ?`, reponse: L === 1 ? -A : B, cible: L === 1 ? `-${m}*${p}` : `${n}*${q}`,
+          indice: 'Dérive toi-même chacun des deux termes, puis compare avec chaque ligne.', indice2: '$(\\cos u)\' = -u\'\\sin u$ et $(\\sin u)\' = u\'\\cos u$. Contrôle aussi la somme, puis les valeurs en $0$.'
         };
       }
       const a = rnd(2, 6), m = rnd(2, 6), s = Math.random() < 0.5;
@@ -798,19 +827,44 @@
     },
 
     erreur_TX1() {
-      const a = rnd(1, 7), b = rnd(1, 7, [a]);
+      const a = rnd(2, 8), b = rnd(1, 7, [a]), F = rnd(1, 3), B = b === 1 ? 'i' : b + 'i', [x, y] = [a * a, b * b], P = '$z\\overline{z} = ', S = x + y, faux = F === 1 ? -S : x - y;
       return {
-        type: 'relations', sujet: 'produit par le conjugué', intro: `Soit $z = ${a} + ${b === 1 ? '' : b}i$. ${nom()} calcule $z\\overline{z}$.`, fausse: 2, v: { N: a * a + b * b },
-        lignes: [{ t: `$z\\overline{z} = ${a}^2 - (${b === 1 ? '' : b}i)^2$`, c: `N = ${a}^2-(-(${b}^2))` }, { t: `$z\\overline{z} = ${a * a} - ${b * b}$`, c: `N = ${a * a}-${b * b}` }, { t: `$z\\overline{z} = ${a * a - b * b}$`, c: `N = ${a * a - b * b}` }],
-        pourquoi: `$i^2 = -1$, donc $(${b === 1 ? '' : b}i)^2 = -${b * b}$, et $-(-${b * b}) = +${b * b}$.`,
-        correction: `$z\\overline{z} = ${a * a} + ${b * b} = ${a * a + b * b}$.`,
-        demande: 'Combien vaut $z\\overline{z}$ ?', reponse: a * a + b * b, cible: 'N',
-        indice: 'Que vaut $i^2$ ?', indice2: '$z\\overline{z}$ est le carré du module : peut-il être négatif ?'
+        type: 'relations', sujet: 'produit par le conjugué', intro: `Soit $z = ${a} + ${B}$. ${nom()} calcule $z\\overline{z}$.`, fausse: F, v: { N: S },
+        lignes: [
+          F === 1 ? { t: `${P}(${a} + ${B})(-${a} + ${B})$`, c: `N = 0-${S}` } : { t: `${P}(${a} + ${B})(${a} - ${B})$`, c: `N = ${S}` },
+          F === 1 ? { t: `${P}(${B})^2 - ${a}^2$`, c: `N = 0-${y}-${x}` } : F === 2 ? { t: `${P}${a}^2 + (${B})^2$`, c: `N = ${x}-${y}` } : { t: `${P}${a}^2 - (${B})^2$`, c: `N = ${x}+${y}` },
+          F === 1 ? { t: `${P}-${y} - ${x} = ${faux}$`, c: `N = 0-${y}-${x}` } : { t: `${P}${x} - ${y} = ${faux}$`, c: `N = ${x}-${y}` }
+        ],
+        pourquoi: [`Le conjugué de $${a} + ${B}$ est $${a} - ${B}$ : c'est le signe du terme en $i$ qui change.`, `$(u + v)(u - v) = u^2 - v^2$ : il faut un signe $-$ entre les deux carrés.`, `$i^2 = -1$, donc $(${B})^2 = -${y}$, et $-(-${y}) = +${y}$.`][F - 1],
+        correction: `$z\\overline{z} = ${a}^2 - (${B})^2 = ${x} + ${y} = ${S}$.`,
+        demande: 'Combien vaut $z\\overline{z}$ ?', reponse: S, cible: 'N',
+        indice: 'Refais le calcul de ton côté : écris d\'abord $\\overline{z}$, puis développe.', indice2: 'Compare chaque ligne à la tienne, avec $(u + v)(u - v) = u^2 - v^2$ et $i^2 = -1$.'
       };
     },
 
     erreur_TX2() {
-      const r = rnd(2, 4), n = rnd(3, 4), k = pick([5, 7, 9]);
+      const r = rnd(2, 4), n = rnd(3, 4), k = pick(n === 3 ? [5, 7, 8] : [5, 7, 9]), cas = r ** n < 200 ? rnd(1, 3) : rnd(1, 2);
+      // La ligne fausse change d'un tirage à l'autre : 1 (module calculé d'abord), 2 (module après l'argument) ou 3 (carré de la puissance)
+      if (cas === 1) {
+        return {
+          type: 'relations', sujet: 'puissance d\'un complexe', intro: `Soit $z = ${r}e^{i\\frac{\\pi}{${k}}}$. ${nom()} écrit $z^{${n}}$ sous forme exponentielle.`, fausse: 1,
+          lignes: [{ t: `Le module de $z^{${n}}$ est $${r} \\times ${n} = ${n * r}$.`, c: `${n * r} = ${r}^${n}` }, { t: `Un argument de $z^{${n}}$ est $${n} \\times \\dfrac{\\pi}{${k}} = \\dfrac{${n}\\pi}{${k}}$.`, c: `${n}*pi/${k} = ${n}*pi/${k}` }, { t: `$z^{${n}} = ${n * r}e^{i\\frac{${n}\\pi}{${k}}}$`, c: `${n * r} = ${r}^${n}` }],
+          pourquoi: 'Les arguments s\'ajoutent, mais les modules se **multiplient** : le module d\'une puissance est la puissance du module.',
+          correction: `Le module est $${r}^{${n}} = ${r ** n}$, donc $z^{${n}} = ${r ** n}e^{i\\frac{${n}\\pi}{${k}}}$.`,
+          demande: `Quel est le module de $z^{${n}}$ ?`, reponse: r ** n, cible: `${r}^${n}`,
+          indice: 'Commence par calculer $z^2 = z \\times z$.', indice2: '$|zz\'| = |z| \\times |z\'|$ et $\\arg(zz\') = \\arg(z) + \\arg(z\')$.'
+        };
+      }
+      if (cas === 3) {
+        return {
+          type: 'relations', sujet: 'puissance d\'un complexe', intro: `Soit $z = ${r}e^{i\\frac{\\pi}{${k}}}$. ${nom()} étudie $z^{${n}}$, puis cherche le module de $z^{${2 * n}}$.`, fausse: 3,
+          lignes: [{ t: `Un argument de $z^{${n}}$ est $${n} \\times \\dfrac{\\pi}{${k}} = \\dfrac{${n}\\pi}{${k}}$.`, c: `${n}*pi/${k} = ${n}*pi/${k}` }, { t: `Le module de $z^{${n}}$ est $${r}^{${n}} = ${r ** n}$.`, c: `${r ** n} = ${r}^${n}` }, { t: `Le module de $z^{${2 * n}}$ est $2 \\times ${r ** n} = ${2 * r ** n}$.`, c: `${2 * r ** n} = ${r}^${2 * n}` }],
+          pourquoi: `$z^{${2 * n}} = z^{${n}} \\times z^{${n}}$ : le module n'est pas doublé, il est **élevé au carré**.`,
+          correction: `Le module est $${r ** n}^2 = ${r ** (2 * n)}$.`,
+          demande: `Quel est le module de $z^{${2 * n}}$ ?`, reponse: r ** (2 * n), cible: `${r}^${2 * n}`,
+          indice: 'Vérifie les trois lignes une par une, sans te fier au résultat précédent.', indice2: `Écris $z^{${2 * n}}$ comme un produit de deux facteurs égaux à $z^{${n}}$.`
+        };
+      }
       return {
         type: 'relations', sujet: 'puissance d\'un complexe', intro: `Soit $z = ${r}e^{i\\frac{\\pi}{${k}}}$. ${nom()} écrit $z^{${n}}$ sous forme exponentielle.`, fausse: 2,
         lignes: [{ t: `Un argument de $z^{${n}}$ est $${n} \\times \\dfrac{\\pi}{${k}} = \\dfrac{${n}\\pi}{${k}}$.`, c: `${n}*pi/${k} = ${n}*pi/${k}` }, { t: `Le module de $z^{${n}}$ est $${n} \\times ${r} = ${n * r}$.`, c: `${n * r} = ${r}^${n}` }, { t: `$z^{${n}} = ${n * r}e^{i\\frac{${n}\\pi}{${k}}}$`, c: `${n * r} = ${r}^${n}` }],
@@ -822,6 +876,23 @@
     },
 
     erreur_TX3() {
+      const cas = pick([1, 1, 2, 3, 3, 4]);
+      for (let essai = cas === 4 ? 300 : 0; essai < 300; essai++) {
+        // ligne 1 : une puissance qui n'est pas congrue à 1 ; ligne 2 : un reste faux dans la division ; ligne 3 : la base multipliée par l'exposant
+        const m = pick([5, 7, 11]), b = rnd(2, Math.min(m - 1, 6)), un = cas === 1, div = cas === 2, N = rnd(6, 14);
+        const res = (e) => { let x = 1; for (let i = 0; i < e; i++) x = x * b % m; return x; };
+        let d = 1; while (res(d) !== 1) d++;
+        const f = un ? d + (Math.random() < 0.5 ? 1 : -1) : d, vrai = N % f, Q = (N - vrai) / f, s = div ? vrai + pick([1, -1]) : vrai, R = un || div ? res(s) : b * s % m;
+        if (d < 3 || N <= f || s < 2 || s >= f || N % d < 2 || R === res(N) || (un && res(f) === 1)) continue;
+        return {
+          type: 'relations', sujet: 'puissances et congruences', intro: `${nom()} cherche le reste de la division de $${b}^{${N}}$ par $${m}$.`, fausse: cas,
+          lignes: [{ t: `$${b}^{${f}} \\equiv 1 \\pmod{${m}}$`, c: `mod(${b}^${f};${m}) = 1` }, { t: `$${N} = ${f} \\times ${Q} + ${s}$`, c: `${N} = ${f}*${Q}+${s}` }, un || div ? { t: `Donc $${b}^{${N}} \\equiv ${b}^{${s}} = ${b ** s}$ : le reste est $${R}$.`, c: `mod(${b}^${N};${m}) = ${R}` } : { t: `Donc $${b}^{${N}} \\equiv ${b} \\times ${s} = ${b * s}$ : le reste est $${R}$.`, c: `mod(${b}^${N};${m}) = ${R}` }],
+          pourquoi: div ? `$${f} \\times ${Q} + ${s} = ${f * Q + s}$, et non $${N}$ : le reste de la division de $${N}$ par $${f}$ est $${vrai}$.` : un ? `$${b}^{${f}} = ${b ** f}$, dont le reste dans la division par $${m}$ est $${res(f)}$, et non $1$.` : `Il reste une **puissance** à calculer : $${b}^{${s}}$, et non $${b} \\times ${s}$.`,
+          correction: `$${b}^{${d}} \\equiv 1 \\pmod{${m}}$ et $${N} = ${d} \\times ${Math.floor(N / d)} + ${N % d}$, donc $${b}^{${N}} \\equiv ${b}^{${N % d}} = ${b ** (N % d)}$, de reste $${res(N)}$.`,
+          demande: `Quel est le reste de la division de $${b}^{${N}}$ par $${m}$ ?`, reponse: res(N), cible: `mod(${b}^${N};${m})`,
+          indice: 'Calcule les restes des premières puissances : que remarques-tu ?', indice2: 'Avec quelle période ces restes se répètent-ils ?'
+        };
+      }
       const p = pick([5, 7, 11]), a = rnd(2, p - 1 > 6 ? 6 : p - 1), r = rnd(2, 3), n = p + r;
       const mod = (e) => { let x = 1; for (let i = 0; i < e; i++) x = x * a % p; return x; };
       if (mod(n) === mod(r)) return this.erreur_TX3();
@@ -836,10 +907,10 @@
     },
 
     erreur_TX4() {
-      const g = pick([1, 1, 2, 3, 4, 5, 6, 7]), e = pick([2, 3, 4, 5]), k = pick([7, 9, 11, 13, 14, 16, 17, 19].filter((x) => G.gcd(x, e) === 1)), a = g * k, h = g * e, b = a + h, debut = Math.random() < 0.5;
+      const g = pick([1, 1, 2, 3, 4, 5, 6, 7]), e = pick([2, 3, 4, 5]), k = pick([7, 9, 11, 13, 14, 16, 17, 19].filter((x) => G.gcd(x, e) === 1)), a = g * k, h = g * e, b = a + h, rang = pick([1, 2, 3]), suite = pick([0, 1, 2]), debut = rang === 3; // rang : ligne fausse ; suite : lignes écrites après elle
       return {
-        type: 'relations', sujet: 'théorème de Bézout', intro: `${nom()} cherche le PGCD de $${a}$ et de $${b}$.`, fausse: debut ? 3 : 2,
-        lignes: [...(debut ? [`$${b} - ${a} = ${h}$`] : []), `$${b} \\times 1 + ${a} \\times (-1) = ${h}$`, { t: `D'après le théorème de Bézout, le PGCD est donc $${h}$.`, c: `pgcd(${a};${b}) = ${h}` }],
+        type: 'relations', sujet: 'théorème de Bézout', intro: `${nom()} cherche le PGCD de $${a}$ et de $${b}$.`, fausse: rang,
+        lignes: [...(debut ? [`$${b} - ${a} = ${h}$`] : []), ...(rang > 1 ? [`$${b} \\times 1 + ${a} \\times (-1) = ${h}$`] : []), { t: rang > 1 ? `D'après le théorème de Bézout, le PGCD est donc $${h}$.` : `On a $${b} - ${a} = ${h}$. D'après le théorème de Bézout, le PGCD est donc $${h}$.`, c: `pgcd(${a};${b}) = ${h}` }, ...[{ t: `On en déduit que $${h}$ divise $${a}$.`, c: `mod(${a};${h}) = 0` }, { t: `De même, $${h}$ divise $${b}$.`, c: `mod(${b};${h}) = 0` }].slice(0, rang === 1 ? Math.max(1, suite) : suite)],
         pourquoi: `Si $au + bv = ${h}$, le PGCD **divise** $${h}$, mais il ne lui est pas forcément égal. On ne conclut directement que lorsque $au + bv = 1$.`,
         correction: `Le PGCD divise $${b} - ${a} = ${h}$ et divise $${a}$ : c'est le plus grand diviseur commun à $${h}$ et à $${a}$, soit $${g}$.`,
         demande: 'Quel est ce PGCD ?', reponse: g, cible: `pgcd(${a};${b})`,
@@ -848,152 +919,183 @@
     },
 
     erreur_TX5() {
-      const [a, b, c, d, e, f, g, h] = Array.from({ length: 8 }, () => rnd(1, 5));
-      if (a * f + b * h === b * f) return this.erreur_TX5();
-      const mat = (p, q, r, s) => `\\begin{pmatrix} ${p} & ${q} \\\\ ${r} & ${s} \\end{pmatrix}`;
+      const M = () => [[rnd(1, 5), rnd(1, 5)], [rnd(1, 5), rnd(1, 5)]], A = M(), B = M(), places = [[0, 0], [0, 1], [1, 0], [1, 1]], k = rnd(0, 3), [i, j] = places[k];
+      const v = (p, q) => A[p][0] * B[0][q] + A[p][1] * B[1][q], mat = (X) => `\\begin{pmatrix} ${X.map((l) => l.join(' & ')).join(' \\\\ ')} \\end{pmatrix}`;
+      // deux erreurs possibles : coefficients de même place, ou ligne de B au lieu d'une colonne
+      const [calcul, z] = pick([[`${A[i][j]} \\times ${B[i][j]}`, A[i][j] * B[i][j]], [`${A[i][0]} \\times ${B[j][0]} + ${A[i][1]} \\times ${B[j][1]}`, A[i][0] * B[j][0] + A[i][1] * B[j][1]]]);
+      if (z === v(i, j)) return this.erreur_TX5();
       return {
-        type: 'relations', sujet: 'produit de deux matrices', intro: `Soit $A = ${mat(a, b, c, d)}$ et $B = ${mat(e, f, g, h)}$. ${nom()} calcule la première ligne de $AB$.`, fausse: 2,
-        lignes: [{ t: `Ligne $1$, colonne $1$ : $${a} \\times ${e} + ${b} \\times ${g} = ${a * e + b * g}$.`, c: `${a}*${e}+${b}*${g} = ${a * e + b * g}` }, { t: `Ligne $1$, colonne $2$ : on multiplie les deux coefficients placés au même endroit, $${b} \\times ${f} = ${b * f}$.`, c: `${b * f} = ${a * f + b * h}` }],
+        type: 'relations', sujet: 'produit de deux matrices', intro: `Soit $A = ${mat(A)}$ et $B = ${mat(B)}$. ${nom()} calcule les quatre coefficients de $AB$.`, fausse: k + 1,
+        lignes: places.map(([p, q], n) => ({ t: `Ligne $${p + 1}$, colonne $${q + 1}$ : $${n === k ? `${calcul} = ${z}` : `${A[p][0]} \\times ${B[0][q]} + ${A[p][1]} \\times ${B[1][q]} = ${v(p, q)}`}$.`, c: n === k ? `${z} = ${v(p, q)}` : `${A[p][0]}*${B[0][q]}+${A[p][1]}*${B[1][q]} = ${v(p, q)}` })),
         pourquoi: 'Chaque coefficient de $AB$ s\'obtient avec une **ligne** entière de $A$ et une **colonne** entière de $B$.',
-        correction: `Ligne $1$, colonne $2$ : $${a} \\times ${f} + ${b} \\times ${h} = ${a * f + b * h}$.`,
-        demande: 'Quel est le coefficient de $AB$ situé ligne $1$, colonne $2$ ?', reponse: a * f + b * h, cible: `${a}*${f}+${b}*${h}`,
-        indice: 'Compare les méthodes employées aux deux lignes.', indice2: 'Pose la première ligne de $A$ à côté de la seconde colonne de $B$.'
+        correction: `Ligne $${i + 1}$, colonne $${j + 1}$ : $${A[i][0]} \\times ${B[0][j]} + ${A[i][1]} \\times ${B[1][j]} = ${v(i, j)}$.`,
+        demande: `Quel est le coefficient de $AB$ situé ligne $${i + 1}$, colonne $${j + 1}$ ?`, reponse: v(i, j), cible: `${A[i][0]}*${B[0][j]}+${A[i][1]}*${B[1][j]}`,
+        indice: 'Compare les méthodes employées d\'une ligne à l\'autre.', indice2: 'Pour chaque coefficient, quels nombres de $A$ et quels nombres de $B$ faut-il utiliser ?'
       };
     },
 
     // ===================================================================== Maths complémentaires
     erreur_TC1() {
+      // la ligne fausse change : 1, 2 ou 3 dans les deux sujets
+      const f = rnd(1, 3);
       if (Math.random() < 0.5) {
-        const n = pick([3, 4, 5, 6, 10]), p = fr(1, n), q = fr(n - 1, n), N = (n - 1) ** 2, D = n ** 3;
+        const k = pick([3, 3, 4]), n = pick(k === 3 ? [3, 4, 5, 6, 10] : [3, 4, 5]), p = fr(1, n), q = fr(n - 1, n);
+        const m = f === 1 ? k : k - 1, D = n ** m, N = f === 2 ? D - 1 : (n - 1) ** m, juste = [(n - 1) ** (k - 1), n ** k];
+        const P2 = f === 2 ? `1 - \\left(${p}\\right)^{${m}}` : `\\left(${q}\\right)^{${m}}`;
         return {
-          type: 'relations', sujet: 'loi géométrique', intro: `À chaque essai, on réussit avec la probabilité $${p}$, indépendamment des autres. $X$ est le rang du premier succès. ${nom()} calcule $P(X = 3)$.`, fausse: 3,
-          lignes: [{ t: `La probabilité d'un échec est $1 - ${p} = ${q}$.`, c: `1-1/${n} = ${n - 1}/${n}` }, { t: `Deux échecs puis un succès ont pour probabilité $${q} \\times ${q} \\times ${p} = ${fr(N, D)}$.`, c: `${n - 1}/${n}*${n - 1}/${n}*1/${n} = ${N}/${D}` }, { t: `Le succès peut occuper trois places, donc $P(X = 3) = 3 \\times ${fr(N, D)}$.`, c: `3*${N}/${D} = ${N}/${D}` }],
-          pourquoi: 'Le **premier** succès a lieu au troisième essai : il n\'a qu\'une place possible. Le facteur $3$ servirait à compter un succès parmi trois essais, avec une loi binomiale.',
-          correction: `$P(X = 3) = ${fr(N, D)}$.`,
-          demande: 'Combien vaut $P(X = 3)$ ?' + FRACTION, reponse: qa(N, D), cible: `${N}/${D}`,
-          indice: 'Que s\'est-il passé aux deux premiers essais ?', indice2: 'Écris la suite des résultats avec E pour échec et S pour succès.'
+          type: 'relations', sujet: 'loi géométrique', intro: `À chaque essai, on réussit avec la probabilité $${p}$, indépendamment des autres. $X$ est le rang du premier succès. ${nom()} calcule $P(X = ${k})$.`, fausse: f,
+          lignes: [{ t: `Si $X = ${k}$, il y a d'abord $${m}$ échecs, puis un succès.`, c: `${m} = ${k}-1` }, { t: `La probabilité que ces $${m}$ essais échouent tous est $${P2} = ${fr(N, D)}$.`, c: `(1-1/${n})^${m} = ${N}/${D}` }, f === 3 ? { t: `Le succès peut occuper $${k}$ places, donc $P(X = ${k}) = ${k} \\times ${fr(N, D)} \\times ${p} = ${fr(k * N, D * n)}$.`, c: `${k * N}/${D * n} = ${juste[0]}/${juste[1]}` } : { t: `Il reste à réussir : $P(X = ${k}) = ${fr(N, D)} \\times ${p} = ${fr(N, D * n)}$.`, c: `${N}/${D * n} = ${juste[0]}/${juste[1]}` }],
+          pourquoi: f === 1 ? `Si le premier succès a lieu à l'essai numéro $${k}$, seuls les $${k - 1}$ essais précédents sont des échecs.` : f === 2 ? `$1 - \\left(${p}\\right)^{${m}}$ est la probabilité d'avoir au moins un échec. Pour $${m}$ échecs, on multiplie les probabilités d'échec : $\\left(${q}\\right)^{${m}}$.` : `Le **premier** succès a lieu à l'essai numéro $${k}$ : il n'a qu'une place possible. Le facteur $${k}$ servirait à compter un succès parmi $${k}$ essais, avec une loi binomiale.`,
+          correction: `$P(X = ${k}) = \\left(${q}\\right)^{${k - 1}} \\times ${p} = ${fr(...juste)}$.`,
+          demande: `Combien vaut $P(X = ${k})$ ?` + FRACTION, reponse: qa(...juste), cible: `${juste[0]}/${juste[1]}`,
+          indice: 'Écris la suite des résultats, avec E pour échec et S pour succès.', indice2: 'Les essais sont indépendants : la probabilité de la suite est le produit des probabilités de ses résultats.'
         };
       }
-      const a = rnd(1, 6), l = pick([4, 5, 8, 10]), b = a + l, c = rnd(a + 1, b - 2), d = rnd(c + 1, b - 1);
+      const a = rnd(1, 6), l = pick([4, 5, 8, 10]), b = a + l, c = rnd(a + 1, b - 2), d = rnd(c + 1, b - 1), w = f === 1 ? d - c + 1 : d - c, D = f === 2 ? b : l;
       return {
-        type: 'relations', sujet: 'loi uniforme sur un intervalle', intro: `$X$ suit la loi uniforme sur $[${a} ; ${b}]$. ${nom()} calcule $P(${c} \\leqslant X \\leqslant ${d})$.`, fausse: 2,
-        lignes: [{ t: `L'intervalle $[${c} ; ${d}]$ a pour longueur $${d} - ${c} = ${d - c}$.`, c: `${d}-${c} = ${d - c}` }, { t: `La densité est constante, égale à $${fr(1, b)}$ sur $[${a} ; ${b}]$.`, c: `1/${b} = 1/${l}` }, { t: `La probabilité est l'aire d'un rectangle : $${d - c} \\times ${fr(1, b)} = ${fr(d - c, b)}$.`, c: `${d - c}*1/${b} = ${d - c}/${b}` }],
-        pourquoi: `L'aire totale sous la densité doit être égale à $1$. L'intervalle $[${a} ; ${b}]$ a pour longueur $${b} - ${a} = ${l}$, donc la densité est $${fr(1, l)}$.`,
+        type: 'relations', sujet: 'loi uniforme sur un intervalle', intro: `$X$ suit la loi uniforme sur $[${a} ; ${b}]$. ${nom()} calcule $P(${c} \\leqslant X \\leqslant ${d})$.`, fausse: f,
+        lignes: [{ t: `L'intervalle $[${c} ; ${d}]$ a pour longueur $${w}$.`, c: `${d}-${c} = ${w}` }, { t: `La densité est constante, égale à $${fr(1, D)}$ sur $[${a} ; ${b}]$.`, c: `1/${D} = 1/${l}` }, f === 3 ? { t: `La probabilité est une aire : base fois hauteur, divisé par $2$, soit $${fr(w, 2 * D)}$.`, c: `${w}/${2 * D} = ${d - c}/${l}` } : { t: `La probabilité est une aire : base fois hauteur, soit $${w} \\times ${fr(1, D)} = ${fr(w, D)}$.`, c: `${w}/${D} = ${d - c}/${l}` }],
+        pourquoi: f === 1 ? `Une longueur est une différence : $${d} - ${c} = ${d - c}$. Compter les entiers de $${c}$ à $${d}$ n'a pas de sens pour une loi à densité.` : f === 2 ? `L'aire totale sous la densité doit être égale à $1$. L'intervalle $[${a} ; ${b}]$ a pour longueur $${b} - ${a} = ${l}$, donc la densité est $${fr(1, l)}$.` : 'Sous une densité constante, l\'aire est celle d\'un rectangle : base fois hauteur. On divise par $2$ pour un triangle.',
         correction: `$P(${c} \\leqslant X \\leqslant ${d}) = ${d - c} \\times ${fr(1, l)} = ${ff(d - c, l)}$.`,
         demande: `Combien vaut $P(${c} \\leqslant X \\leqslant ${d})$ ?` + FRACTION, reponse: qa(d - c, l), cible: `${d - c}/${l}`,
-        indice: 'Calcule l\'aire totale sous la densité choisie.', indice2: `Quelle est la longueur de l'intervalle $[${a} ; ${b}]$ ?`
+        indice: 'Dessine le rectangle situé sous la densité, puis la partie qui correspond à la probabilité.', indice2: 'L\'aire du grand rectangle vaut $1$. Quelles sont sa largeur et sa hauteur ?'
       };
     },
 
     erreur_TC2() {
-      const k = rnd(-6, 6, [0, 1, -1]), C = 2 * k, Vy = 2 * k * k + rnd(1, 4);
+      // la ligne fausse change : variance, pente ou ordonnée à l'origine
+      const f = rnd(1, 3), k = pick([-5, -4, -2, 2, 4, 5]), C = 2 * k, Vy = 2.5 * k * k, my = rnd(20, 40), V = f === 1 ? 10 : 2, D = f === 2 ? Vy : V, a = r4(C / D), b = r4(f === 3 ? my + 3 * a : my - 3 * a);
       return {
-        type: 'relations', sujet: 'droite des moindres carrés', intro: `Une série a pour valeurs $x$ : $1$ ; $2$ ; $3$ ; $4$ ; $5$. On donne $\\text{cov}(x ; y) = ${C}$ et $V(y) = ${Vy}$. ${nom()} calcule le coefficient directeur $a$ de la droite d'ajustement de $y$ en $x$ par la méthode des moindres carrés.`, fausse: 3,
-        lignes: [{ t: 'La moyenne de $x$ est $\\dfrac{1 + 2 + 3 + 4 + 5}{5} = 3$.', c: '(1+2+3+4+5)/5 = 3' }, { t: 'La variance de $x$ est $\\dfrac{4 + 1 + 0 + 1 + 4}{5} = 2$.', c: '(4+1+0+1+4)/5 = 2' }, { t: `On divise la covariance par la variance de $y$ : $a = ${fr(C, Vy)}$.`, c: `${par(C)}/${Vy} = ${k}` }],
-        pourquoi: 'Pour la droite de $y$ **en** $x$, on divise la covariance par la variance de $x$. Diviser par $V(y)$ donne la droite de $x$ en $y$.',
-        correction: `$a = ${fr('\\text{cov}(x ; y)', 'V(x)')} = ${fr(C, 2)} = ${k}$.`,
-        demande: 'Combien vaut $a$ ?', reponse: k, cible: String(k),
-        indice: 'À quoi sert la variance calculée à la deuxième ligne ?', indice2: 'De combien $y$ varie-t-il en moyenne quand $x$ augmente de $1$ ? Cherche un nombre « par unité de $x$ ».'
+        type: 'relations', sujet: 'droite des moindres carrés', intro: `Une série a pour valeurs $x$ : $1$ ; $2$ ; $3$ ; $4$ ; $5$. On donne $\\bar{x} = 3$, $\\bar{y} = ${my}$, $\\mathrm{cov}(x ; y) = ${C}$ et $V(y) = ${dec(Vy)}$. ${nom()} cherche la droite $y = ax + b$ de $y$ en $x$, par la méthode des moindres carrés.`, fausse: f,
+        lignes: [{ t: `La variance de $x$ est $V(x) = ${f === 1 ? '4 + 1 + 0 + 1 + 4 = 10' : '\\dfrac{4 + 1 + 0 + 1 + 4}{5} = 2'}$.`, c: `(4+1+0+1+4)/5 = ${V}` }, { t: `La pente est $a = ${fr(C, dec(D))} = ${dec(a)}$.`, c: `${par(C)}/2 = ${a}` }, { t: `L'ordonnée à l'origine est $b = ${my} ${f === 3 ? '+' : '-'} ${a < 0 ? `(${dec(a)})` : dec(a)} \\times 3 = ${dec(b)}$.`, c: `${my} - ${par(k)}*3 = ${b}` }],
+        pourquoi: ['La variance est la **moyenne** des carrés des écarts : on divise leur somme par le nombre de valeurs.', 'Pour la droite de $y$ **en** $x$, on divise la covariance par la variance de $x$. Ici, elle a été divisée par la variance de $y$.', 'La droite passe par le point moyen : $\\bar{y} = a\\bar{x} + b$, donc $b = \\bar{y} - a\\bar{x}$.'][f - 1],
+        correction: `$V(x) = 2$, donc $a = ${fr(C, 2)} = ${k}$ et $b = ${my} - ${par(k)} \\times 3 = ${my - 3 * k}$.`,
+        demande: 'Combien vaut l\'ordonnée à l\'origine $b$ ?', reponse: my - 3 * k, cible: `${my} - ${par(k)}*3`,
+        indice: 'Écris les trois formules du cours : la variance de $x$, la pente, l\'ordonnée à l\'origine.', indice2: 'Compare chaque ligne à sa formule, dans l\'ordre, sans oublier les diviseurs ni les signes.'
       };
     },
 
     // ===================================================================== Première, série STD2A
     erreur_1T8() {
-      const n = pick([5, 6, 8, 9, 10, 12]), c = 360 / n, b = (180 - c) / 2, N = { 5: 'pentagone', 6: 'hexagone', 8: 'octogone', 9: 'ennéagone', 10: 'décagone', 12: 'dodécagone' }[n];
+      const f = rnd(1, 3), n = pick(f === 2 ? [5, 8, 9, 10, 12] : [5, 6, 8, 9, 10, 12]), N = { 5: 'pentagone', 6: 'hexagone', 8: 'octogone', 9: 'ennéagone', 10: 'décagone', 12: 'dodécagone' }[n];
+      const vrai = 360 / n, demi = (180 - vrai) / 2, c = f === 1 ? 180 / n : vrai, b = f === 2 ? c : (180 - c) / 2;
       return {
-        type: 'relations', sujet: 'angle d\'un polygone régulier', intro: `$A$ et $B$ sont deux sommets consécutifs d'un ${N} régulier ($${n}$ côtés) de centre $O$. ${nom()} cherche la mesure des angles de ce polygone.`, fausse: 3,
-        lignes: [{ t: `L'angle au centre est $\\widehat{AOB} = 360^\\circ \\div ${n} = ${c}^\\circ$.`, c: `360/${n} = ${c}` }, { t: `Le triangle $OAB$ est isocèle en $O$ : $\\widehat{OAB} = (180^\\circ - ${c}^\\circ) \\div 2 = ${b}^\\circ$.`, c: `(180-${c})/2 = ${b}` }, { t: `L'angle du polygone au sommet $A$ mesure donc $${b}^\\circ$.`, c: `${b} = 2*${b}` }],
-        pourquoi: 'Au sommet $A$, deux triangles isocèles identiques se touchent : le rayon $[OA]$ partage l\'angle du polygone en deux angles égaux.',
-        correction: `L'angle du polygone mesure $2 \\times ${b}^\\circ = ${2 * b}^\\circ$.`,
-        demande: 'Combien mesure un angle de ce polygone, en degrés ?', reponse: 2 * b, cible: `180-360/${n}`,
-        indice: 'Dessine le polygone et les triangles voisins qui se touchent au sommet $A$.', indice2: 'Vérifie avec un hexagone régulier, dont les angles mesurent $120^\\circ$.'
+        type: 'relations', sujet: 'angle d\'un polygone régulier', intro: `$A$ et $B$ sont deux sommets consécutifs d'un ${N} régulier ($${n}$ côtés) de centre $O$. ${nom()} cherche la mesure des angles de ce polygone.`, fausse: f,
+        lignes: [{ t: `L'angle au centre est $\\widehat{AOB} = ${f === 1 ? 180 : 360}^\\circ \\div ${n} = ${dec(c)}^\\circ$.`, c: `360/${n} = ${c}` },
+          { t: `Le triangle $OAB$ est isocèle en $O$, donc ${f === 2 ? `$\\widehat{OAB} = \\widehat{AOB} = ${dec(b)}^\\circ$` : `$\\widehat{OAB} = (180^\\circ - ${dec(c)}^\\circ) \\div 2 = ${dec(b)}^\\circ$`}.`, c: `(180-${c})/2 = ${b}` },
+          { t: `L'angle du polygone au sommet $A$ mesure donc $${f === 3 ? '' : `2 \\times ${dec(b)}^\\circ = `}${dec(f === 3 ? b : 2 * b)}^\\circ$.`, c: `${f === 3 ? b : 2 * b} = 2*${b}` }],
+        pourquoi: ['Autour du centre $O$, un tour complet mesure $360^\\circ$, et non $180^\\circ$. C\'est ce tour qui est partagé en angles égaux.', 'Dans un triangle isocèle en $O$, les deux angles égaux sont en $A$ et en $B$. L\'angle au centre $\\widehat{AOB}$ n\'en fait pas partie.', 'Au sommet $A$, deux triangles isocèles identiques se touchent : le rayon $[OA]$ partage l\'angle du polygone en deux angles égaux.'][f - 1],
+        correction: `${f === 1 ? `$\\widehat{AOB} = 360^\\circ \\div ${n} = ${dec(vrai)}^\\circ$, puis ` : ''}${f === 3 ? '' : `$\\widehat{OAB} = (180^\\circ - ${dec(vrai)}^\\circ) \\div 2 = ${dec(demi)}^\\circ$. `}L'angle du polygone mesure $2 \\times ${dec(demi)}^\\circ = ${dec(2 * demi)}^\\circ$.`,
+        demande: 'Combien mesure un angle de ce polygone, en degrés ?', reponse: 2 * demi, cible: `180-360/${n}`,
+        indice: 'Dessine le polygone et les triangles voisins qui se touchent au sommet $A$.', indice2: 'Applique la même méthode à un carré : à quelle ligne le résultat devient-il faux ?'
       };
     },
 
     // ===================================================================== Première, tronc commun
     erreur_1TC1() {
-      const [h, b] = pick([[25, 20], [100, 50], [60, 37.5], [300, 75], [150, 60]]), P = pick([40, 80, 120, 200]);
-      const Q = P * (1 + h / 100), faux = Q * (1 - Math.min(h, 100) / 100);
+      const forme = rnd(1, 3), [P, h, b] = pick(forme === 1 ? [[75, 25, 20], [40, 60, 37.5], [90, 60, 37.5], [240, 60, 37.5], [50, 150, 60], [350, 150, 60]] : [[40, 25, 20], [80, 25, 20], [200, 25, 20], [40, 60, 37.5], [120, 60, 37.5], [40, 150, 60], [80, 150, 60], [120, 300, 75], [40, 300, 75]]);
+      const cm = 1 + h / 100, Q = r4(P * cm), X = forme === 1 ? P + h : Q, k = forme === 2 ? cm : r4(P / X), t = forme === 1 ? r4(100 - 100 * k) : forme === 2 ? h : r4(100 * k);
       return {
-        type: 'relations', sujet: 'évolution réciproque', intro: `Un prix de $${P}$ € augmente de $${h}\\,\\%$. ${nom()} cherche la baisse qui ramène au prix de départ.`, fausse: 2, v: { t: b },
-        lignes: [{ t: `Le nouveau prix est $${P} \\times ${dec(1 + h / 100)} = ${dec(Q)}$ €.`, c: `${P}*${1 + h / 100} = ${Q}` }, { t: `Pour revenir en arrière, il faut une baisse de $${h}\\,\\%$.`, c: `t = ${h}` }],
-        pourquoi: `Une baisse de $${h}\\,\\%$ s'appliquerait à $${dec(Q)}$ € et non à $${P}$ € : elle serait trop forte${h < 100 ? `, on arriverait à $${dec(faux)}$ €` : ''}.`,
-        correction: `Le coefficient réciproque est $${fr(1, dec(1 + h / 100))} = ${dec(1 - b / 100)}$ : c'est une baisse de $${dec(b)}\\,\\%$.`,
+        type: 'relations', sujet: 'évolution réciproque', intro: `Un prix de $${P}$ € augmente de $${h}\\,\\%$. ${nom()} cherche la baisse qui ramène au prix de départ.`, fausse: forme, v: { t: b },
+        lignes: [
+          { t: `Le nouveau prix est $${P} ${forme === 1 ? `+ ${h}` : `\\times ${dec(cm)}`} = ${dec(X)}$ €.`, c: `${Q} = ${X}` },
+          { t: `Le coefficient du retour est $${forme === 2 ? fr(dec(Q), P) : fr(P, dec(X))} = ${dec(k)}$.`, c: `${r4(P / Q)} = ${k}` },
+          { t: `Le prix doit donc subir une baisse de $${dec(t)}\\,\\%$.`, c: `t = ${t}` }],
+        pourquoi: [`Une hausse de $${h}\\,\\%$ n'est pas une hausse de $${h}$ € : on multiplie $${P}$ par $${dec(cm)}$.`, `Le retour part du nouveau prix, $${dec(Q)}$ €, pour arriver à $${P}$ €. Le quotient est à l'envers : c'est l'arrivée divisée par le départ.`, `Un coefficient de $${dec(k)}$ veut dire qu'on **garde** $${dec(t)}\\,\\%$ du prix. La baisse est la part retirée.`][forme - 1],
+        correction: `Le nouveau prix est $${P} \\times ${dec(cm)} = ${dec(Q)}$ €. Le coefficient réciproque est $${fr(1, dec(cm))} = ${dec(r4(1 / cm))}$ : c'est une baisse de $${dec(b)}\\,\\%$.`,
         demande: 'De quel pourcentage le prix doit-il baisser ?', reponse: txt(b), cible: 't',
-        indice: 'De combien d\'euros le prix doit-il baisser, et par rapport à quel prix ?', indice2: 'Le coefficient réciproque est l\'inverse du coefficient multiplicateur.'
+        indice: 'Quel est le nouveau prix ? Le retour part de ce prix, et non du prix de départ.', indice2: 'Un coefficient est le quotient de l\'arrivée par le départ. Le taux est son écart avec $1$.'
       };
     },
 
     erreur_1TC2() {
-      const a = rnd(2, 9), x = rnd(4, 15), b = rnd(3, 40), y = a * x + b;
+      const forme = rnd(2, 4), a = rnd(2, 4), x = rnd(7, 11), b = a * rnd(4, 8), y = a * x + b, Y0 = rnd(2012, 2016), p = forme === 2 ? y + b : a * x, r = forme === 3 ? p - a : p / a, n = Y0 + x;
       return {
-        type: 'relations', sujet: 'utiliser un ajustement affine', intro: `Un nuage de points est ajusté par la droite d'équation $y = ${a}x + ${b}$. ${nom()} cherche pour quelle valeur de $x$ on peut prévoir $y = ${y}$.`, fausse: 2, v: { x },
-        lignes: [`$${a}x + ${b} = ${y}$`, `$${a}x = ${y} + ${b}$`, `$x = ${ff(y + b, a)}$`],
-        pourquoi: `Pour isoler $${a}x$, on **soustrait** $${b}$ aux deux membres.`,
-        correction: `$${a}x = ${y} - ${b} = ${a * x}$, donc $x = ${x}$.`,
-        demande: 'Quelle est la valeur de $x$ ?', reponse: x, cible: 'x',
-        indice: 'Remplace $x$ par le résultat final dans l\'équation de la droite.', indice2: 'L\'opération inverse de l\'addition est la soustraction.'
+        type: 'relations', sujet: 'utiliser un ajustement affine', intro: `Un nuage de points est ajusté par la droite d'équation $y = ${a}x + ${b}$, où $x$ est le rang de l'année ($x = 0$ en ${Y0}). ${nom()} cherche en quelle année on peut prévoir $y = ${y}$.`, fausse: forme, v: { x, n },
+        lignes: [`$${a}x + ${b} = ${y}$`, `$${a}x = ${y} ${forme === 2 ? '+' : '-'} ${b} = ${p}$`, `$x = ${forme === 3 ? `${p} - ${a}` : `${p} \\div ${a}`} = ${r}$`, { t: `On prévoit donc $y = ${y}$ en ${Y0 + r - (forme === 4 ? 1 : 0)}.`, c: `n = ${Y0 + r - (forme === 4 ? 1 : 0)}` }],
+        pourquoi: [`Pour isoler $${a}x$, on **soustrait** $${b}$ aux deux membres.`, `$${a}x$ veut dire $${a} \\times x$. L'opération inverse est la **division** par $${a}$.`, `L'année ${Y0} a le rang $0$. L'année de rang $${x}$ est donc $${Y0} + ${x} = ${n}$.`][forme - 2],
+        correction: `$${a}x = ${y} - ${b} = ${a * x}$, donc $x = ${x}$. L'année cherchée est $${Y0} + ${x} = ${n}$.`,
+        demande: 'En quelle année peut-on prévoir cette valeur ?', reponse: n, cible: 'n',
+        indice: 'Remplace $x$ par le rang trouvé dans l\'équation de la droite. Contrôle aussi le passage du rang à l\'année.', indice2: 'Pour chaque ligne, demande-toi quelle opération a été défaite, et si l\'opération inverse est la bonne.'
       };
     },
 
     erreur_1TC3() {
-      const p = rnd(1, 5), q = 10 - p;
+      const forme = rnd(1, 3), p = forme === 1 ? pick([0.1, 0.2]) : pick([0.1, 0.2, 0.3, 0.3, 0.4, 0.4]), q = r4(1 - p), t = r4(1 - q * q);
+      const x = forme === 1 ? r4(p + p) : r4(p * p), y = forme === 2 ? r4(p * p) : r4(p * q), z = forme === 3 ? r4(x + y) : r4(x + 2 * y);
       return {
-        type: 'relations', sujet: 'au moins un succès', intro: `On répète deux fois, de façon indépendante, une expérience qui réussit avec la probabilité $0{,}${p}$. ${nom()} cherche la probabilité $p$ d'obtenir au moins un succès.`, fausse: 2, v: { p: 1 - (q / 10) ** 2 },
-        lignes: [{ t: `À chaque essai, la probabilité d'échec est $1 - 0{,}${p} = 0{,}${q}$.`, c: `1-0.${p} = 0.${q}` }, { t: `Il y a deux essais, donc $p = 0{,}${p} + 0{,}${p}$.`, c: `p = 0.${p}+0.${p}` }, `$p = ${dec(2 * p / 10)}$`],
-        pourquoi: `En ajoutant, on compte deux fois le cas où les deux essais réussissent.${p === 5 ? ' Et le succès serait certain, ce qui est faux.' : ''}`,
-        correction: `Le contraire est « deux échecs » : $p = 1 - 0{,}${q} \\times 0{,}${q} = ${dec(r4(1 - (q / 10) ** 2))}$.`,
-        demande: 'Combien vaut $p$ ?', reponse: txt(r4(1 - (q / 10) ** 2)), cible: 'p',
-        indice: 'Dessine l\'arbre des deux essais.', indice2: '« Au moins un » : passe par l\'événement contraire.'
+        type: 'relations', sujet: 'au moins un succès', intro: `On répète deux fois, de façon indépendante, une expérience qui réussit avec la probabilité $${dec(p)}$. ${nom()} cherche la probabilité $p$ d'obtenir au moins un succès.`, fausse: forme, v: { p: t },
+        lignes: [
+          { t: `Deux succès : $${dec(p)} ${forme === 1 ? '+' : '\\times'} ${dec(p)} = ${dec(x)}$.`, c: `${r4(p * p)} = ${x}` },
+          { t: `Un succès, puis un échec : $${dec(p)} \\times ${dec(forme === 2 ? p : q)} = ${dec(y)}$.`, c: `${r4(p * q)} = ${y}` },
+          { t: `Donc $p = ${dec(x)} + ${forme === 3 ? '' : '2 \\times '}${dec(y)} = ${dec(z)}$.`, c: `p = ${z}` }],
+        pourquoi: ['Le long d\'un chemin de l\'arbre, on **multiplie** les probabilités, on ne les ajoute pas.', `La seconde branche de ce chemin est un échec : elle porte $1 - ${dec(p)} = ${dec(q)}$.`, 'Il manque un chemin : « un échec, puis un succès » contient aussi un succès, et il a la même probabilité que « un succès, puis un échec ».'][forme - 1],
+        correction: `$p = ${dec(p)} \\times ${dec(p)} + 2 \\times ${dec(p)} \\times ${dec(q)} = ${dec(r4(p * p))} + ${dec(r4(2 * p * q))} = ${dec(t)}$. On vérifie avec l'événement contraire, « deux échecs » : $1 - ${dec(q)} \\times ${dec(q)} = ${dec(t)}$.`,
+        demande: 'Combien vaut $p$ ?', reponse: txt(t), cible: 'p',
+        indice: 'Dessine l\'arbre des deux essais : il a quatre chemins.', indice2: 'Repère tous les chemins qui contiennent au moins un succès, puis compare leurs branches avec chaque ligne.'
       };
     },
 
     erreur_1TC4() {
-      const a = rnd(2, 9), b = rnd(1, 20), x1 = rnd(1, 4), h = rnd(2, 5), x2 = x1 + h, y1 = a * x1 + b, y2 = a * x2 + b;
+      const forme = rnd(1, 3), a = rnd(2, 9), b = rnd(2, 20), x1 = rnd(1, 4), h = rnd(2, 5), x2 = x1 + h, x3 = x2 + rnd(3, 8), y1 = a * x1 + b, y2 = a * x2 + b, p = a * x3 + b;
+      const k = forme === 1 ? y2 - y1 : a, m = forme === 2 ? y1 : y1 - k * x1, r = forme === 3 ? k * (x3 + m) : k * x3 + m, signe = m < 0 ? `- ${-m}` : `+ ${m}`;
       return {
-        type: 'relations', sujet: 'pente d\'une fonction affine', intro: `Une grandeur suit une croissance linéaire : $f(${x1}) = ${y1}$ et $f(${x2}) = ${y2}$. ${nom()} cherche $a$ dans $f(x) = ax + b$.`, fausse: 2, v: { a },
-        lignes: [{ t: `De $${x1}$ à $${x2}$, $f$ augmente de $${y2} - ${y1} = ${y2 - y1}$.`, c: `${y2}-${y1} = ${y2 - y1}` }, `$a = ${y2 - y1}$`],
-        pourquoi: `Cette augmentation correspond à $${h}$ unités : $a$ est l'augmentation pour **une** unité.`,
-        correction: `$a = ${fr(y2 - y1, `${x2} - ${x1}`)} = ${fr(y2 - y1, h)} = ${a}$.`,
-        demande: 'Combien vaut $a$ ?', reponse: a, cible: 'a',
-        indice: 'De combien $x$ a-t-il augmenté ?', indice2: '$a = \\frac{f(x_2) - f(x_1)}{x_2 - x_1}$.'
+        type: 'relations', sujet: 'prévoir avec une fonction affine', intro: `Une grandeur est donnée par une fonction affine $f(x) = ax + b$, avec $f(${x1}) = ${y1}$ et $f(${x2}) = ${y2}$. ${nom()} cherche $f(${x3})$.`, fausse: forme, v: { p },
+        lignes: [
+          { t: forme === 1 ? `Le coefficient de $x$ est $a = ${y2} - ${y1} = ${k}$.` : `Le coefficient de $x$ est $a = ${fr(`${y2} - ${y1}`, `${x2} - ${x1}`)} = ${k}$.`, c: `${a} = ${k}` },
+          { t: forme === 2 ? `Comme $f(${x1}) = ${y1}$, l'ordonnée à l'origine est $b = ${m}$.` : `L'ordonnée à l'origine est $b = ${y1} - ${k} \\times ${x1} = ${m}$.`, c: `${b} = ${m}` },
+          { t: forme === 3 ? `Donc $f(${x3}) = ${k} \\times (${x3} ${signe}) = ${r}$.` : `Donc $f(${x3}) = ${k} \\times ${x3} ${signe} = ${r}$.`, c: `p = ${r}` }],
+        pourquoi: [`De $${x1}$ à $${x2}$, $x$ augmente de $${h}$. L'écart $${y2 - y1}$ est donc la variation pour $${h}$ unités, et $a$ la variation pour **une** unité.`, `L'ordonnée à l'origine est l'image de $0$. Or $${y1}$ est l'image de $${x1}$.`, `Dans $ax + b$, le coefficient $a$ ne multiplie que $x$ : il n'y a pas de parenthèses.`][forme - 1],
+        correction: `$a = ${fr(y2 - y1, h)} = ${a}$, puis $b = ${y1} - ${a} \\times ${x1} = ${b}$. Donc $f(${x3}) = ${a} \\times ${x3} + ${b} = ${p}$.`,
+        demande: `Combien vaut $f(${x3})$ ?`, reponse: p, cible: 'p',
+        indice: 'Que représentent $a$ et $b$ dans $f(x) = ax + b$ ? Relis chaque ligne avec ces deux définitions.', indice2: 'Contrôle chaque ligne avec les deux images données par l\'énoncé.'
       };
     },
 
     erreur_1TC5() {
-      const a = rnd(2, 5), r = rnd(1, 8), s = rnd(1, 8, [r]);
+      // trois erreurs : le coefficient passé à droite, les parenthèses additionnées, le signe d'une racine
+      const a = rnd(2, 5), r = rnd(1, 8), f = rnd(2, 4), s = rnd(1, 8, f === 3 ? [r].concat([1, 2, 3, 4, 5, 6, 7, 8].filter((k) => (k - r) % 2)) : [r]), droite = f === 4 && rnd(0, 1) === 1;
+      const d = f === 2 ? -a : 0, X = droite ? [-r, -s] : [r, s], par = f === 2 ? [r - a, -a - s] : X, L1 = `${a}(x - ${r})(x + ${s}) = 0`;
       return {
-        type: 'equivalence', sujet: 'lire les racines', intro: `Soit $f(x) = ${a}(x - ${r})(x + ${s})$. ${nom()} résout l'équation $f(x) = 0$.`, fausse: 3, v: { xs: essais(r, -s, s) },
-        lignes: [`$${a}(x - ${r})(x + ${s}) = 0$`, `$x - ${r} = 0$ ou $x + ${s} = 0$`, `$x = ${r}$ ou $x = ${s}$`],
-        pourquoi: `$x + ${s} = 0$ donne $x = -${s}$ : la racine est l'opposé du nombre ajouté à $x$.`,
-        correction: `Les racines sont $${r}$ et $-${s}$.`,
-        demande: `Une racine est $${r}$. Quelle est l'autre ?`, reponse: -s, cible: String(-s),
-        indice: 'Calcule $f$ pour chacune des racines annoncées.', indice2: 'Résous séparément chaque petite équation.'
+        type: 'equivalence', sujet: 'lire les racines', intro: `Soit $f(x) = ${a}(x - ${r})(x + ${s})$. ${nom()} résout l'équation $f(x) = 0$.`, fausse: f, v: { xs: essais(r, -r, -s, s, r - a, -a - s, (r - s) / 2) },
+        lignes: [`$${L1}$`, `$(x - ${r})(x + ${s}) = ${d}$`,
+          f === 3 ? `$x - ${r} + x + ${s} = 0$` : `$x - ${r} = ${d}$ ou $x + ${s} = ${d}$`,
+          f === 3 ? `$x = ${(r - s) / 2}$` : `$x = ${par[0]}$ ou $x = ${par[1]}$`],
+        pourquoi: f === 2 ? `Pour supprimer le facteur $${a}$, on **divise** les deux membres par $${a}$, et $0 \\div ${a} = 0$.`
+          : f === 3 ? 'Un produit est nul quand l\'un de ses facteurs est nul. On n\'additionne pas les facteurs.'
+            : droite ? `$x - ${r} = 0$ donne $x = ${r}$ : on ajoute $${r}$ aux deux membres.` : `$x + ${s} = 0$ donne $x = -${s}$ : on soustrait $${s}$ aux deux membres.`,
+        correction: `$x - ${r} = 0$ ou $x + ${s} = 0$ : les racines sont $${r}$ et $-${s}$.`,
+        demande: 'Quelle est la plus petite racine de $f$ ?', reponse: -s, cible: String(-s),
+        indice: 'Compare chaque ligne à la précédente : a-t-on le droit de passer de l\'une à l\'autre ?', indice2: 'Une racine annule l\'une des parenthèses. Teste les valeurs annoncées à la dernière ligne.'
       };
     },
 
     erreur_1TC6() {
-      const t = pick([10, 20, 30, 40, 50]), k = r4((1 + t / 100) ** 2), T = r4((k - 1) * 100);
+      const forme = rnd(1, 3), t = forme === 1 ? pick([-20, -40]) : pick([10, 20, 30, 40, 50, -10, -20, -30, -40]), haut = t > 0, k = r4((1 + t / 100) ** 2), T = r4(100 * k - 100), P = Math.abs(T);
+      const K = forme === 1 ? r4(P / 100) : k, c = forme === 1 ? r4(Math.sqrt(K)) : forme === 2 ? r4(1 + T / 200) : r4(1 + t / 100), u = r4(forme === 3 ? (haut ? 100 * c : -100 * c) : 100 * c - 100), sg = haut ? '+' : '-';
       return {
-        type: 'relations', sujet: 'taux d\'évolution moyen', intro: `Une population augmente de $${dec(T)}\\,\\%$ en deux ans. ${nom()} cherche le taux annuel moyen $t$, en pourcentage.`, fausse: 2, v: { t },
-        lignes: [{ t: `Le coefficient global est $1 + ${fr(dec(T), 100)} = ${dec(k)}$.`, c: `1+${T}/100 = ${k}` }, { t: `Il y a deux ans, donc $t = ${dec(T)} \\div 2$.`, c: `t = ${T}/2` }, `$t = ${dec(T / 2)}$`],
-        pourquoi: 'Les hausses se **multiplient** d\'une année sur l\'autre : on ne partage pas le pourcentage en deux.',
-        correction: `Le coefficient annuel est $\\sqrt{${dec(k)}} = ${dec(1 + t / 100)}$, donc $t = ${t}$.`,
-        demande: 'Combien vaut $t$ ?', reponse: t, cible: 't',
-        indice: 'Applique deux fois de suite le taux trouvé à $100$ habitants.', indice2: 'Quel nombre, multiplié par lui-même, donne le coefficient global ?'
+        type: 'relations', sujet: 'taux d\'évolution moyen', intro: `${pick(['Le nombre d\'abonnés d\'une chaîne de vidéos', 'Le nombre de visiteurs d\'un site internet', 'Le nombre de téléchargements d\'une application'])} ${haut ? 'augmente' : 'diminue'} de $${dec(P)}\\,\\%$ en deux ans. ${nom()} cherche le taux annuel moyen $t$, en pourcentage.`, fausse: forme, v: { t },
+        lignes: [
+          { t: `Le coefficient sur deux ans est ${forme === 1 ? `$${fr(dec(P), 100)}` : `$1 ${sg} ${fr(dec(P), 100)}`} = ${dec(K)}$.`, c: `${k} = ${K}` },
+          { t: `Le coefficient sur un an est ${forme === 2 ? `$1 ${sg} ${fr(dec(P / 2), 100)}` : `$\\sqrt{${dec(K)}}`} = ${dec(c)}$.`, c: `${r4(1 + t / 100)} = ${c}` },
+          { t: `Donc $t = ${dec(u)}$.`, c: `t = ${u}` }],
+        pourquoi: [`$${dec(K)}$ correspond à la part **perdue**. Le coefficient donne la part qui reste après la baisse.`, 'Les évolutions se **multiplient** d\'une année sur l\'autre : on ne partage pas le pourcentage en deux.', `$${dec(100 * c)}$ est ce que deviennent $100$ au bout d'un an. Le taux est l'écart avec $100$.`][forme - 1],
+        correction: `Le coefficient sur deux ans est $1 ${sg} ${fr(dec(P), 100)} = ${dec(k)}$. Le coefficient sur un an est $\\sqrt{${dec(k)}} = ${dec(1 + t / 100)}$, donc $t = ${t}$.`,
+        demande: 'Combien vaut $t$ ? Écrire le signe « - » pour une baisse.', reponse: t, cible: 't',
+        indice: 'Applique deux fois de suite le taux trouvé à un nombre de départ de $100$.', indice2: 'Quel nombre positif, multiplié par lui-même, donne le coefficient sur deux ans ?'
       };
     },
 
     // ===================================================================== Première technologique
     erreur_1T1() {
-      const a = rnd(2, 6), b = a + rnd(1, 5);
+      const a = rnd(2, 6), b = a + rnd(1, 5), tard = Math.random() < 0.5; // deux travaux : les dénominateurs soustraits (ligne 2), ou 1 ajouté au numérateur (ligne 3)
       return {
-        type: 'calcul', sujet: 'différence de fractions', intro: `Voici le calcul ${de(nom())}.`, fausse: 2,
-        lignes: [`$${fr(1, a)} - ${fr(1, b)} + 1$`, `$= ${fr(1, b - a)} + 1$`.replace(fr(1, 1), '1'), `$= ${ff(1 + b - a, b - a)}$`],
-        pourquoi: 'On ne soustrait pas les dénominateurs : il faut d\'abord réduire au même dénominateur.',
+        type: 'calcul', sujet: 'différence de fractions', intro: `Voici le calcul ${de(nom())}.`, fausse: tard ? 3 : 2,
+        lignes: [`$${fr(1, a)} - ${fr(1, b)} + 1$`, tard ? `$= ${fr(b - a, a * b)} + 1$` : `$= ${fr(1, b - a)} + 1$`.replace(fr(1, 1), '1'), `$= ${tard ? fr(b - a + 1, a * b) : ff(1 + b - a, b - a)}$`],
+        pourquoi: tard ? `On n'ajoute pas $1$ au numérateur : il faut d'abord écrire $1 = ${fr(a * b, a * b)}$.` : 'On ne soustrait pas les dénominateurs : il faut d\'abord réduire au même dénominateur.',
         correction: `$${fr(1, a)} - ${fr(1, b)} = ${fr(`${b} - ${a}`, a * b)} = ${fr(b - a, a * b)}$, donc le résultat est $${ff(b - a + a * b, a * b)}$.`,
         demande: `Quel est le résultat juste ?${FRACTION}`, reponse: qa(b - a + a * b, a * b),
-        indice: `Compare $${fr(1, a)}$ avec la différence proposée.`, indice2: `Un dénominateur commun est $${a} \\times ${b}$.`
+        indice: `Refais le calcul en deux temps : $${fr(1, a)} - ${fr(1, b)}$, puis « $+ 1$ ». Compare chaque résultat au travail.`, indice2: `Un dénominateur commun est $${a} \\times ${b}$.`
       };
     },
 
@@ -1011,62 +1113,83 @@
     },
 
     erreur_1T3() {
-      const u0 = rnd(2, 9), q = rnd(2, 4), n = rnd(3, 5);
+      const u0 = rnd(3, 9), q = rnd(2, 3), n = rnd(4, 5), f = rnd(1, 3), juste = (k) => u0 * q ** k;
+      const a = f === 1 ? u0 + q : u0 * q, b = f === 2 ? 2 * a - u0 : a * q, p = f === 3 ? n : n - 2;
       return {
-        type: 'relations', sujet: 'terme d\'une suite géométrique', intro: `$(u_n)$ est géométrique, de premier terme $u_0 = ${u0}$ et de raison $${q}$. ${nom()} calcule $u_{${n}}$.`, fausse: 2, v: { u_1: u0 * q, [`u_{${n}}`]: u0 * q ** n },
-        lignes: [`$u_1 = ${u0} \\times ${q} = ${u0 * q}$`, `$u_{${n}} = ${u0} \\times ${q} \\times ${n}$`, `$u_{${n}} = ${u0 * q * n}$`],
-        pourquoi: `On multiplie $${n}$ fois de suite par $${q}$ : cela fait $${q}^{${n}}$, et non $${q} \\times ${n}$.`,
-        correction: `$u_{${n}} = ${u0} \\times ${q}^{${n}} = ${u0} \\times ${q ** n} = ${u0 * q ** n}$.`,
-        demande: `Combien vaut $u_{${n}}$ ?`, reponse: u0 * q ** n, cible: `u_{${n}}`,
-        indice: 'Calcule les termes un par un.', indice2: '$u_n = u_0 \\times q^n$.'
+        type: 'relations', sujet: 'terme d\'une suite géométrique', intro: `$(u_n)$ est géométrique, de premier terme $u_0 = ${u0}$ et de raison $${q}$. ${nom()} calcule $u_{${n}}$.`, fausse: f, v: { u_1: juste(1), u_2: juste(2), [`u_{${n}}`]: juste(n) },
+        lignes: [`$u_1 = ${u0} ${f === 1 ? '+' : '\\times'} ${q} = ${a}$`, `$u_2 = ${a} ${f === 2 ? `+ ${a - u0}` : `\\times ${q}`} = ${b}$`, `$u_{${n}} = ${b} \\times ${q}^{${p}} = ${b * q ** p}$`],
+        pourquoi: f === 1 ? `La suite est géométrique : pour passer de $u_0$ à $u_1$, on multiplie par $${q}$. Ici, on a ajouté $${q}$.`
+          : f === 2 ? `De $u_0$ à $u_1$, le terme a augmenté de $${a - u0}$. Mais cette augmentation change à chaque étape : il faut encore multiplier par $${q}$.`
+            : `De $u_2$ à $u_{${n}}$, on multiplie $${n - 2}$ fois par $${q}$, et non $${n}$ fois.`,
+        correction: `${f === 3 ? '' : `${f === 1 ? `$u_1 = ${u0} \\times ${q} = ${juste(1)}$, puis ` : ''}$u_2 = ${juste(1)} \\times ${q} = ${juste(2)}$, et `}$u_{${n}} = ${juste(2)} \\times ${q}^{${n - 2}} = ${juste(n)}$.`,
+        demande: `Combien vaut $u_{${n}}$ ?`, reponse: juste(n), cible: `u_{${n}}`,
+        indice: 'Refais les calculs toi-même, un terme après l\'autre.', indice2: 'À chaque ligne, demande-toi combien de fois on doit multiplier par la raison.'
       };
     },
 
     erreur_1T4() {
-      const a = rnd(1, 4), b = a + rnd(1, 5), c = rnd(1, 9);
+      // Ligne fausse variable : 1 (carré d'un nombre négatif), 2 (carré pris pour un double), 3 (dénominateur) ou 4 (quotient)
+      const f = rnd(1, 4), p = (k) => (k < 0 ? `(${k})` : `${k}`);
+      let a, b, c, y, z, n, d;
+      do {
+        a = rnd(1, 4); b = a + rnd(1, 5); c = rnd(1, 9);
+        y = f === 1 ? c - a * a : a * a + c; z = f === 2 ? 2 * b + c : b * b + c; n = z - y; d = f === 3 ? b - a : a + b;
+      } while (n <= 0 || (f < 4 && n === d * (b - a)) || (f === 2 && b < 3) || (f === 1 && y === 0));
+      const g = [2, 3, 5, 7, 2, 3].reduce((k, q) => (n % (k * q) === 0 && d % (k * q) === 0 ? k * q : k), 1), e = f === 4 ? `${a + b}` : n % d === 0 ? `${n / d}` : g > 1 ? fr(n / g, d / g) : '';
       return {
-        type: 'relations', sujet: 'taux de variation', intro: `Soit $f(x) = x^2 + ${c}$. ${nom()} calcule le taux de variation $T$ de $f$ entre $-${a}$ et $${b}$.`, fausse: 3, v: { f: (x) => x * x + c, T: b - a },
-        lignes: [`$f(-${a}) = ${a * a + c}$`, `$f(${b}) = ${b * b + c}$`, `$T = ${fr(`${b * b + c} - ${a * a + c}`, `${b} - ${a}`)}$`, `$T = ${fr(b * b - a * a, b - a)} = ${a + b}$`],
-        pourquoi: `Le dénominateur est $${b} - (-${a}) = ${b} + ${a}$ : on soustrait un nombre négatif.`,
-        correction: `$T = ${fr(b * b - a * a, a + b)} = ${b - a}$.`,
+        type: 'relations', sujet: 'taux de variation', intro: `Soit $f(x) = x^2 + ${c}$. ${nom()} calcule le taux de variation $T$ de $f$ entre $-${a}$ et $${b}$.`, fausse: f, v: { f: (x) => x * x + c, T: b - a },
+        lignes: [`$f(-${a}) = ${y}$`, `$f(${b}) = ${z}$`, `$T = ${fr(`${z} - ${p(y)}`, f === 3 ? `${b} - ${a}` : `${b} - (-${a})`)}$`, `$T = ${fr(n, d)}${e ? ` = ${e}` : ''}$`],
+        pourquoi: [`Le carré de $-${a}$ est positif : $(-${a})^2 = ${a * a}$.`, `$${b}^2$ est $${b} \\times ${b} = ${b * b}$, et non $2 \\times ${b}$.`, `Le dénominateur est $${b} - (-${a}) = ${b} + ${a}$ : on soustrait un nombre négatif.`, `Le quotient de $${n}$ par $${d}$ est $${b - a}$ : c'est le diviseur qui a été recopié.`][f - 1],
+        correction: `$T = ${fr(`${b * b + c} - ${a * a + c}`, `${b} - (-${a})`)} = ${fr(b * b - a * a, a + b)} = ${b - a}$.`,
         demande: 'Combien vaut $T$ ?', reponse: b - a, cible: 'T',
-        indice: 'Quelle distance sépare les deux abscisses sur la droite graduée ?', indice2: 'Garde les parenthèses autour de $-' + a + '$.'
+        indice: 'Recalcule les deux images, puis le numérateur, le dénominateur et le quotient.', indice2: 'Garde des parenthèses autour de $-' + a + '$, dans le carré comme au dénominateur.'
       };
     },
 
     erreur_1T5() {
-      const a = rnd(1, 4), b = rnd(2, 9), c = rnd(1, 9);
+      // Ligne fausse variable : 1 (exposant oublié en facteur), 2 (coefficient de x oublié), 3 (constante gardée) ou 4 (termes regroupés à tort)
+      const a = rnd(1, 4), b = rnd(2, 9), c = rnd(1, 9), f = rnd(1, 4), A = f === 1 ? a : 3 * a, B = f === 2 ? 1 : b, K = f === 3 ? c : 0;
       return {
-        type: 'relations', sujet: 'dériver un polynôme', intro: `Soit $f(x) = ${poly(a, 0, b, c)}$. ${nom()} calcule $f'(x)$.`, fausse: 3, v: { xs: XS, "f'": (x) => 3 * a * x * x + b },
-        lignes: [{ t: `La dérivée de $${a === 1 ? '' : a}x^3$ est $${3 * a}x^2$.`, c: `3*${a} = ${3 * a}` }, { t: `La dérivée de $${b}x$ est $${b}$.`, c: `${b} = ${b}` }, { t: `La dérivée de $${c}$ est $${c}$.`, c: `${c} = 0` }, `$f'(x) = ${3 * a}x^2 + ${b} + ${c}$`],
-        pourquoi: 'Une fonction constante ne varie pas : sa dérivée est **nulle**.',
+        type: 'relations', sujet: 'dériver un polynôme', intro: `Soit $f(x) = ${poly(a, 0, b, c)}$. ${nom()} calcule $f'(x)$.`, fausse: f, v: { xs: XS, "f'": (x) => 3 * a * x * x + b },
+        lignes: [{ t: `La dérivée de $${poly(a, 0, 0, 0)}$ est $${poly(A, 0, 0)}$.`, c: `3*${a} = ${A}` }, { t: `La dérivée de $${b}x$ est $${B}$.`, c: `${b} = ${B}` }, { t: `La dérivée de $${c}$ est $${K}$.`, c: `${K} = 0` }, `$f'(x) = ${f === 4 ? poly(3 * a + b, 0, 0) : f === 3 ? `${3 * a}x^2 + ${b} + ${c}` : poly(A, 0, B)}$`],
+        pourquoi: [`La dérivée de $x^3$ est $3x^2$ : l'exposant passe devant en facteur. Le coefficient de $x^2$ est donc $${a} \\times 3 = ${3 * a}$.`, `La dérivée de $x$ est $1$, et le coefficient $${b}$ reste en facteur : on obtient $${b} \\times 1 = ${b}$.`, 'Une fonction constante ne varie pas : sa dérivée est **nulle**.', `Un terme en $x^2$ et un nombre ne se regroupent pas : $${3 * a}x^2 + ${b}$ est déjà réduit.`][f - 1],
         correction: `$f'(x) = ${3 * a}x^2 + ${b}$.`,
-        demande: 'Quelle est l\'expression juste de $f\'(x)$ ?', reponse: poly(3 * a, 0, b), cible: "f'(x)", plus: { answerType: 'developpement', placeholder: 'Par exemple 6x^2 + 5' },
-        indice: 'Quelle est la pente de la courbe d\'une fonction constante ?', indice2: 'Vérifie les dérivées terme à terme.'
+        demande: 'Quelle est l\'expression juste de $f\'(x)$ ?', reponse: poly(3 * a, 0, b), cible: "f'(x)", plus: { answerType: 'developpement', placeholder: 'Par exemple 7x^2 + 1' },
+        indice: 'Dérive toi-même chaque terme, puis compare avec chaque ligne.', indice2: 'Pour tout nombre $k$ : $(kx^3)\' = 3kx^2$, $(kx)\' = k$ et $(k)\' = 0$.'
       };
     },
 
     erreur_1T6() {
-      const a = rnd(2, 6), X = rnd(3, 9), b = rnd(2, 30), Y = a * X + b;
+      const a = rnd(2, 6), X = rnd(3, 9), P = a * X;
+      let b; do b = rnd(2, 30); while (b === P || b === X || b === a);
+      const forme = rnd(1, 3), Y = P + b, d = a + X, juste = { t: `$G$ est sur la droite : $${Y} = ${a} \\times ${X} + b$.`, c: `${Y} = ${a}*${X}+b` };
       return {
-        type: 'relations', sujet: 'droite passant par le point moyen', intro: `Une droite d'ajustement de coefficient directeur $${a}$ passe par le point moyen $G(${X} ; ${Y})$ d'un nuage. ${nom()} cherche son équation $y = ${a}x + b$.`, fausse: 2, v: { b },
-        lignes: [{ t: `$G$ est sur la droite : $${Y} = ${a} \\times ${X} + b$.`, c: `${Y} = ${a}*${X}+b` }, `$b = ${Y} + ${a * X}$`, `$b = ${Y + a * X}$`],
-        pourquoi: `$${a * X}$ est ajouté à $b$ : pour isoler $b$, on le **soustrait** aux deux membres.`,
-        correction: `$b = ${Y} - ${a * X} = ${b}$ : la droite a pour équation $y = ${a}x + ${b}$.`,
+        type: 'relations', sujet: 'droite passant par le point moyen', intro: `Une droite d'ajustement de coefficient directeur $${a}$ passe par le point moyen $G(${X} ; ${Y})$ d'un nuage. ${nom()} cherche son équation $y = ${a}x + b$.`, fausse: forme, v: { b },
+        lignes: [[{ t: `$G$ est sur la droite : $${X} = ${a} \\times ${Y} + b$.`, c: `${X} = ${a}*${Y}+b` }, `$${X} = ${a * Y} + b$`, `$b = ${X - a * Y}$`], [juste, `$${Y} = ${d} + b$`, `$b = ${Y - d}$`], [juste, `$${Y} = ${P} + b$`, `$b = ${Y + P}$`]][forme - 1],
+        pourquoi: [`Les coordonnées de $G$ sont échangées. L'abscisse $${X}$ remplace $x$ et l'ordonnée $${Y}$ remplace $y$.`, `$${a} \\times ${X}$ est un **produit** : il vaut $${P}$, pas $${d}$.`, `$${P}$ est ajouté à $b$ : pour isoler $b$, on le **soustrait** aux deux membres.`][forme - 1],
+        correction: `$${Y} = ${a} \\times ${X} + b$, donc $b = ${Y} - ${P} = ${b}$ : la droite a pour équation $y = ${a}x + ${b}$.`,
         demande: 'Combien vaut $b$ ?', reponse: b, cible: 'b',
-        indice: 'Remplace $b$ par le résultat final dans la première ligne.', indice2: 'L\'ordonnée à l\'origine est la valeur de $y$ quand $x = 0$ : est-elle plus grande ou plus petite que celle de $G$ ?'
+        indice: 'Contrôle la fin : avec le $b$ trouvé, l\'équation donne-t-elle bien l\'ordonnée de $G$ quand $x$ est l\'abscisse de $G$ ?', indice2: 'Refais chaque ligne : la place des coordonnées, le produit, puis la façon d\'isoler $b$.'
       };
     },
 
     erreur_1T7() {
-      const n = pick([4, 5, 10]), m = rnd(1, 4), g = n * rnd(1, 6), E = g / n - m;
+      // Ligne fausse variable : 1 (prix oublié quand on gagne), 2 (prix oublié quand on perd) ou 4 (signe du second produit)
+      const f = pick([1, 2, 4]); let n, m, g;
+      do { n = pick([4, 5, 10]); m = rnd(1, 4); g = n * rnd(1, 6); } while (g <= m || Math.abs(g / n - m) > 2);
+      const E = g / n - m, x = f === 1 ? g : g - m, y = f === 2 ? 0 : f === 4 ? m : -m, nb = (k) => dec(r4(k)), e = r4((x + y * (n - 1)) / n);
       return {
-        type: 'relations', sujet: 'gain moyen à un jeu', intro: `Une partie coûte $${m}$ €. On gagne un lot de $${g}$ € avec la probabilité $${fr(1, n)}$, et rien sinon. ${nom()} calcule l'espérance $E$ du bénéfice du joueur, en euros.`, fausse: 2, v: { E },
-        lignes: [{ t: `La probabilité de ne rien gagner est $1 - ${fr(1, n)} = ${fr(n - 1, n)}$.`, c: `1-1/${n} = ${n - 1}/${n}` }, `$E = ${g} \\times ${fr(1, n)} + 0 \\times ${fr(n - 1, n)}$`, `$E = ${g / n}$`],
-        pourquoi: `Le **bénéfice** tient compte du prix de la partie : le joueur gagne $${g} - ${m} = ${g - m}$ € ou perd $${m}$ €.`,
+        type: 'relations', sujet: 'gain moyen à un jeu', intro: `Une partie coûte $${m}$ €. On gagne un lot de $${g}$ € avec la probabilité $${fr(1, n)}$, et rien sinon. ${nom()} calcule l'espérance $E$ du bénéfice du joueur, en euros.`, fausse: f, v: { E, G: g - m, P: -m },
+        lignes: [
+          { t: `Si on gagne le lot, le bénéfice est $${f === 1 ? '' : `${g} - ${m} = `}${x}$ €.`, c: `G = ${x}` },
+          { t: `Si on ne gagne rien, le bénéfice est $${f === 2 ? 0 : -m}$ €.`, c: `P = ${f === 2 ? 0 : -m}` },
+          { t: `La probabilité de ne rien gagner est $1 - ${fr(1, n)} = ${fr(n - 1, n)}$.`, c: `1-1/${n} = ${n - 1}/${n}` },
+          `$E = ${x} \\times ${fr(1, n)} ${y < 0 ? '-' : '+'} ${Math.abs(y)} \\times ${fr(n - 1, n)}$`, `$E = ${nb(e)}$`
+        ],
+        pourquoi: { 1: `Le joueur a payé sa partie : en gagnant le lot, il lui reste $${g} - ${m} = ${g - m}$ €.`, 2: `Le joueur a payé sa partie : s'il ne gagne rien, il a perdu $${m}$ €.`, 4: `Une partie perdue donne un bénéfice de $-${m}$ € : le second produit est négatif.` }[f],
         correction: `$E = ${g - m} \\times ${fr(1, n)} - ${m} \\times ${fr(n - 1, n)} = ${E}$.`,
         demande: 'Combien vaut $E$ ?', reponse: E, cible: 'E',
-        indice: 'Que possède le joueur de plus, ou de moins, après une partie perdue ?', indice2: 'Écris les deux valeurs possibles du bénéfice avant de calculer.'
+        indice: 'Que possède le joueur de plus, ou de moins, après une partie gagnée ? après une partie perdue ?', indice2: 'Écris les deux valeurs possibles du bénéfice, puis contrôle chaque ligne.'
       };
     }
   });

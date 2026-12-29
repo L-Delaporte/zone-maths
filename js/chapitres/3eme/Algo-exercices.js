@@ -298,22 +298,29 @@ h2: `Le dernier bloc de calcul ajoute $${a}$ : juste avant lui, $x$ valait $${fi
 solution: `On remonte les étapes à l'envers ou on résout l'équation :\n$$${m}x + ${a} = ${finalVal} \\iff ${m}x = ${finalVal} - ${a} = ${finalVal - a} \\iff x = \\frac{${finalVal - a}}{${m}} = ${start}$$\nLe nombre de départ choisi était donc **$${start}$**.`
 };
 }
-const [mult, iters] = this.randChoice([[2, 3], [2, 4], [2, 5], [2, 6], [2, 7], [3, 3], [3, 4], [4, 3], [4, 4], [5, 3], [6, 3], [10, 3], [10, 4]]);
-let val = 1;
-for (let i = 0; i < iters; i++) {
-val = val * mult;
-}
-return {
-chapterId: 'Algo',
-tier: 3,
-title: "Boucle et calcul de puissances (Scratch)",
-statement: `On exécute le script suivant :\n${this.renderScratch(['quand drapeau vert pressé', 'mettre [x] à 1', `répéter ${iters} fois`, `    mettre [x] à (x * ${mult})`, 'dire (x)'])}\n**Quel nombre le lutin dit-il à la fin ?**`,
-type: 'exact',
+let mult, iters, dep, val;
+do { mult = this.randChoice([2, 2, 2, 3, 3, 4, 5, 6, 10]); iters = this.randInt(2, 7); dep = Math.random() < 0.4 ? 1 : this.randInt(2, 9); val = dep * mult ** iters; } while (val > 20000 || mult ** iters === iters ** mult);
+const sorte = this.randChoice(['dire', 'dire', 'passages', 'contexte']), suite = Array.from({ length: iters + 1 }, (_, i) => dep * mult ** i), base = { chapterId: 'Algo', tier: 3, title: "Boucle et calcul de puissances (Scratch)", type: 'exact' };
+const script = (n) => this.renderScratch(['quand drapeau vert pressé', `mettre [x] à ${dep}`, `répéter ${n} fois`, `    mettre [x] à (x * ${mult})`, 'dire (x)']);
+if (sorte === 'passages') return Object.assign(base, {
+statement: `On exécute le script suivant, où $n$ est un nombre entier :\n${script('n')}\nLe lutin dit $${val}$.\n**Quelle est la valeur de $n$ ?**`, answer: String(iters),
+hint1: `Fais comme le lutin : écris les valeurs de $x$ l'une après l'autre, à partir de $${dep}$. Arrête-toi à $${val}$.`,
+h2: `Après le 1er passage, $x = ${suite[1]}$ ; après le 2e, $x = ${suite[2]}$. Combien de passages faut-il pour arriver à $${val}$ ?`,
+solution: `On écrit la valeur de $x$ au départ, puis après chaque passage : $${suite.join('$ ; $')}$.\nOn arrive à $${val}$ après ${iters} multiplications par $${mult}$ : $${dep} \\times ${mult}^{${iters}} = ${val}$.\nDonc $n = ${iters}$.`,
+fautes: this._h3b_fautes(iters, [[iters + 1, `As-tu compté la valeur de départ ? Avant le premier passage, $x$ vaut déjà $${dep}$.`], [iters - 1, `Vérifie : après $${iters - 1}$ passages, combien vaut $x$ ?`], [val / dep / mult, `À chaque passage, $x$ est **multiplié** par $${mult}$ : il ne grandit pas toujours de la même quantité.`], [val / mult, `Tu as divisé une seule fois. Combien de fois faut-il diviser par $${mult}$ pour revenir à $${dep}$ ?`]])
+});
+const [avant, question] = sorte === 'contexte' ? this.randChoice([
+[`Le script suivant simule une culture de bactéries : le nombre $x$ de milliers de bactéries est multiplié par $${mult}$ toutes les trois heures. Un passage dans la boucle représente trois heures.`, 'Combien de milliers de bactéries le lutin annonce-t-il à la fin ?'],
+[`Le script suivant simule un message partagé en chaîne : le nombre $x$ de nouvelles personnes qui le reçoivent est multiplié par $${mult}$ à chaque étape. Un passage dans la boucle représente une étape.`, 'Combien de nouvelles personnes le lutin annonce-t-il à la fin ?']
+]) : ['On exécute le script suivant :', 'Quel nombre le lutin dit-il à la fin ?'];
+return Object.assign(base, {
+statement: `${avant}\n${script(iters)}\n**${question}**`,
 answer: String(val),
-hint1: `La boucle s'exécute $${iters}$ fois. À chaque passage, la variable $x$ est multipliée par $${mult}$. Écris ses valeurs l'une après l'autre, à partir de $1$.`,
-h2: `Après le 1er passage, $x = 1 \\times ${mult} = ${mult}$ ; après le 2e, $x = ${mult} \\times ${mult} = ${mult * mult}$. La boucle compte ${iters} passages.`,
-solution: `La variable $x$ est initialisée à 1, puis multipliée $${iters}$ fois par $${mult}$ :\n$$x = 1 \\times \\underbrace{${mult} \\times \\dots \\times ${mult}}_{${iters}\\text{ fois}} = ${mult}^{${iters}} = ${val}$$`
-};
+hint1: `La boucle s'exécute $${iters}$ fois. À chaque passage, la variable $x$ est multipliée par $${mult}$. Écris ses valeurs l'une après l'autre, à partir de $${dep}$.`,
+h2: `Après le 1er passage, $x = ${dep} \\times ${mult} = ${suite[1]}$. La boucle compte ${iters} passages.`,
+solution: `La variable $x$ vaut $${dep}$ au départ, puis elle est multipliée $${iters}$ fois par $${mult}$ :\n$$x = ${dep} \\times \\underbrace{${mult} \\times \\dots \\times ${mult}}_{${iters}\\text{ fois}} = ${dep} \\times ${mult}^{${iters}} = ${val}$$`,
+fautes: this._h3b_fautes(val, [[dep * mult * iters, `À chaque passage, $x$ est **multiplié** par $${mult}$. Écris les valeurs de $x$ l'une après l'autre, à partir de $${dep}$.`], [val / mult, `As-tu fait un passage de moins ? La boucle est exécutée ${iters} fois.`], [val * mult, `As-tu fait un passage de trop ? La boucle est exécutée ${iters} fois.`], [val / dep, `Quelle valeur le script donne-t-il à $x$ avant la boucle ? Ce n'est pas $1$.`], [dep * iters ** mult, `Tu as échangé les deux nombres : on multiplie ${iters} fois par $${mult}$.`], [(dep * mult) ** iters, `Seul $${mult}$ est répété dans la boucle. La valeur de départ ne compte qu'une fois.`], [suite[1], 'Tu as fait un seul passage. La boucle recommence avec la nouvelle valeur de $x$.'], [dep + mult * iters, `Le bloc de la boucle multiplie $x$ par $${mult}$ : il n'ajoute pas $${mult}$.`]])
+});
 } else {
 if (Math.random() < 0.5) {
 let xSol, a1, a2, b1, b2;
@@ -411,17 +418,29 @@ const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya'
 const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
 window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
 erreur_Algo() {
-const [n, nomPoly] = pick([[3, 'triangle équilatéral'], [5, 'pentagone régulier'], [6, 'hexagone régulier'], [8, 'octogone régulier'], [10, 'décagone régulier']]);
-const i = 180 - 360 / n, S = 180 * (n - 2), fausse = rnd(1, 3);
-const angle = [{ t: `Les angles de ce polygone mesurent $${i}^\\circ$.`, c: `180-360/${n} = ${i}` }, { t: `À chaque sommet, le lutin doit donc tourner de $${i}^\\circ$.`, c: `${i} = 360/${n}` }];
+const fausse = rnd(1, 3), cas = fausse === 1 ? 'somme' : pick(fausse === 2 ? ['angle', 'demi', 'virages'] : ['angle', 'retour']), trois = rnd(0, fausse === 1 ? 5 : 1) > 0;
+const n = pick({ demi: [3, 5, 6, 9, 10, 12], virages: [5, 6, 9, 10] }[cas] || [3, 5, 6, 8, 9, 10, 12]), pas = pick([30, 40, 50, 60].filter((c) => c * n <= 540));
+const nomPoly = { 3: 'triangle équilatéral', 5: 'pentagone régulier', 6: 'hexagone régulier', 8: 'octogone régulier', 10: 'décagone régulier' }[n] || `polygone régulier à $${n}$ côtés`;
+const i = 180 - 360 / n, S = 180 * (n - 2), a = 360 / n, tourne = (x, calcul = '') => ({ t: `À chaque sommet, le lutin doit donc tourner de $${calcul}${x}^\\circ$.`, c: `${x} = 360/${n}` });
+const fois = { t: `Le lutin tourne $${n}$ fois, toujours du même angle.`, c: `${n} = ${n}` }, tour = { t: 'Quand le tracé se referme, le lutin a fait un tour complet, soit $360^\\circ$.', c: '360 = 360' }, angles = { t: `Les angles de ce polygone mesurent $${i}^\\circ$.`, c: `180-360/${n} = ${i}` };
+const partage = `Le lutin tourne $${n}$ fois du même angle, et $360 \\div ${n} = ${a}$. À chaque sommet, il tourne de $${a}^\\circ$.`;
+const [lignes, pourquoi, correction] = {
+somme: [[{ t: `En tout, le lutin tourne de la somme des angles du polygone, soit $${S}^\\circ$.`, c: `${S} = 360` }, tourne(i, `${S} \\div ${n} = `), ...(trois ? [{ t: `Dans la boucle, il faut écrire « tourner de $${i}$ degrés ».`, c: `${i} = 360/${n}` }] : [])],
+'Quand le tracé se referme, le lutin a fait un seul tour complet : il a tourné de $360^\\circ$ en tout, quel que soit le polygone.', partage],
+angle: [[...(fausse === 3 ? [fois] : []), angles, tourne(i), ...(fausse === 2 && trois ? [{ t: `En tout, il tourne de $${n} \\times ${i} = ${S}^\\circ$.`, c: `${S} = 360` }] : [])],
+'Le lutin tourne de l\'angle **extérieur** : celui dont il dévie par rapport à sa ligne droite.', `Il tourne de $180 - ${i} = ${a}^\\circ$. On vérifie : après un tour complet, $${n} \\times ${a} = 360^\\circ$.`],
+demi: [[fois, { t: 'Quand le tracé se referme, le lutin a fait un demi-tour, soit $180^\\circ$.', c: '180 = 360' }, tourne(180 / n, `180 \\div ${n} = `)],
+'Quand le tracé se referme, le lutin regarde de nouveau dans la direction de départ : il a fait un tour complet, soit $360^\\circ$.', partage],
+virages: [[tour, { t: `Le lutin tourne $${n - 1}$ fois, car il ne tourne pas au point de départ.`, c: `${n - 1} = ${n}` }, tourne(360 / (n - 1), `360 \\div ${n - 1} = `)],
+`Le bloc « tourner » est dans la boucle : il est exécuté à chaque passage, donc $${n}$ fois.`, partage],
+retour: [[tour, { t: `On partage ce total entre les $${n}$ sommets, en calculant $360 \\div ${n}$.`, c: `360/${n} = ${a}` }, tourne(i, `180 - 360 \\div ${n} = `)],
+`Le quotient $360 \\div ${n} = ${a}$ est déjà l'angle dont le lutin tourne. En le soustrayant de $180$, on trouve l'angle entre deux côtés du polygone.`, partage]
+}[cas];
 return {
-type: 'relations', sujet: 'tracer un polygone', intro: `${nom()} écrit un script Scratch pour tracer un ${nomPoly} : répéter $${n}$ fois « avancer de $50$ » et « tourner de … degrés ».`, fausse,
-lignes: fausse === 1 ? [{ t: `En tout, le lutin tourne de la somme des angles du polygone, soit $${S}^\\circ$.`, c: `${S} = 360` }, { t: `À chaque sommet, il doit donc tourner de $${S} \\div ${n} = ${i}^\\circ$.`, c: `${i} = 360/${n}` }]
-: fausse === 2 ? angle : [{ t: `Le lutin tourne $${n}$ fois, toujours du même angle.`, c: `${n} = ${n}` }, ...angle],
-pourquoi: fausse === 1 ? 'Quand le tracé se referme, le lutin a fait un seul tour complet : il a tourné de $360^\\circ$ en tout, quel que soit le polygone.' : 'Le lutin tourne de l\'angle **extérieur** : celui dont il dévie par rapport à sa ligne droite.',
-correction: fausse === 1 ? `Le lutin tourne $${n}$ fois du même angle, et $360 \\div ${n} = ${360 / n}$. À chaque sommet, il tourne de $${360 / n}^\\circ$.` : `Il tourne de $180 - ${i} = ${360 / n}^\\circ$. On vérifie : après un tour complet, $${n} \\times ${360 / n} = 360^\\circ$.`,
-demande: 'De combien de degrés le lutin doit-il tourner à chaque sommet ?', reponse: 360 / n, cible: `360/${n}`,
-indice: 'Mets-toi à la place du lutin et marche le long du polygone.', indice2: 'Au bout d\'un tour complet, le lutin a tourné de $360^\\circ$ en tout.'
+type: 'relations', sujet: 'tracer un polygone', intro: `${nom()} écrit un script Scratch pour tracer un ${nomPoly} : répéter $${n}$ fois « avancer de $${pas}$ » et « tourner de … degrés ».`, fausse,
+lignes, pourquoi, correction,
+demande: 'De combien de degrés le lutin doit-il tourner à chaque sommet ?', reponse: a, cible: `360/${n}`,
+indice: 'Mets-toi à la place du lutin et marche le long du polygone.', indice2: 'Refais le trajet côté après côté : combien de fois tourne-t-il, et de combien de degrés en tout ?'
 };
 }
 });
@@ -493,6 +512,7 @@ return fig(`Quadrillage de la scène, un carreau pour 20 pas. Le lutin est au po
 };
 window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
 fautes_Algo(q, o) {
+if (q.fautes && /^Boucle et calcul/.test(q.title)) return [];
 const t = lire(q.statement), n = (re) => (t.match(re) || []).slice(1).map((x) => (/^-?\d+$/.test(x) ? +x : x)), vus = new Set([String(q.answer)]);
 const L = (...l) => l.map(([a, m]) => ({ a: typeof a === 'number' ? o.decimal(a) : a, m })).filter(({ a }) => !/NaN|Infinity|undefined/.test(a) && !vus.has(a) && vus.add(a));
 const MOINS = (k) => `C'est ce qu'on obtient avec un passage de moins. La boucle est exécutée $${k}$ fois.`, PLUS = (k) => `C'est ce qu'on obtient avec un passage de trop. La boucle est exécutée $${k}$ fois.`, RESTE = 'Un des blocs de calcul n\'a pas été exécuté. Exécute-les tous, de haut en bas, avant le bloc « dire ».';
@@ -531,11 +551,11 @@ return L([x - a * b, ORDRE], [x * b - a, ORDRE], [x - a, RESTE], [(x + a) * b, `
 }
 case 'Scratch : tracer un polygone régulier': case 'Corriger l\'erreur : tracer un polygone': case 'Scratch : Tracé d\'un polygone régulier (Brevet)': {
 const [k] = n(/répéter (\d+) fois/);
-return L([180 - 360 / k, 'C\'est l\'angle entre deux côtés du polygone. Le lutin, lui, tourne à partir de la direction dans laquelle il regarde : en tout, il fait un tour complet.'], [180 / k, 'Tu as partagé $180^\\circ$, un demi-tour. Quand le tracé se referme, le lutin a fait un tour complet.'], [360, TOTAL], [180 * (k - 2), 'C\'est la somme des angles du polygone. On cherche de combien le lutin tourne à un seul sommet.'], [k, 'C\'est le nombre de côtés. On cherche un angle, en degrés.']);
+return L([180 - 360 / k, 'C\'est l\'angle entre deux côtés du polygone. Le lutin, lui, tourne à partir de la direction dans laquelle il regarde : en tout, il fait un tour complet.'], [180 / k, 'Tu as partagé $180^\\circ$, un demi-tour. Quand le tracé se referme, le lutin a fait un tour complet.'], [360, TOTAL], [180 * (k - 2), 'C\'est la somme des angles du polygone. On cherche de combien le lutin tourne à un seul sommet.'], [k, 'C\'est le nombre de côtés. On cherche un angle, en degrés.'], [360 / (k - 1), 'Le bloc « tourner » est dans la boucle. Combien de fois est-il exécuté ?']);
 }
 case 'Trouver l\'erreur : tracer un polygone': {
-const r = +q.answer, ANGLE = 'Cette ligne est juste : c\'est bien l\'angle entre deux côtés du polygone. Mets-toi à la place du lutin : de combien tourne-t-il ?';
-return r === 1 ? L([2, 'Cette ligne reprend un nombre de la ligne précédente. Vérifie d\'abord ce nombre.']) : L([r - 1, ANGLE], [r - 2 || 'x', 'Cette ligne est juste : le bloc « tourner » est dans la boucle, il est exécuté à chaque passage.']);
+const r = +q.answer, dit = (l) => (/angles de ce polygone/.test(l) ? 'Cette ligne parle de l\'angle entre deux côtés. Est-ce le même que l\'angle dont le lutin tourne ?' : /toujours du même angle/.test(l) ? 'Le bloc « tourner » est dans la boucle : combien de fois est-il exécuté ?' : /tour complet/.test(l) ? 'À la fin du tracé, dans quelle direction le lutin regarde-t-il ? Qu\'a-t-il donc fait depuis le départ ?' : /On partage/.test(l) ? 'Que représente ce quotient pour le lutin : l\'angle entre deux côtés, ou l\'angle dont il tourne ?' : 'Refais le raisonnement toi-même : combien de fois le lutin tourne-t-il, et de combien en tout ? Compare avec chaque ligne, dans l\'ordre.');
+return L(...[...q.statement.matchAll(/\*\*Ligne (\d)\*\* : ([^\n]+)/g)].filter((l) => +l[1] !== r).map((l) => [+l[1], dit(l[2])]));
 }
 case 'Scratch : instruction « si … alors … sinon »': {
 const [a, lim, m, p] = n(/mettre A à (\d+) si A > (\d+) alors mettre A à A × (\d+) sinon mettre A à A \+ (\d+)/), vrai = a > lim;
@@ -1034,4 +1054,4 @@ fautes: [
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["Algo"] = "bcb9d3";
+(window.MathsChapitres = window.MathsChapitres || {})["Algo"] = "4f615e";

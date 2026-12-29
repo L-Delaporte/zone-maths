@@ -860,7 +860,7 @@ Le programme affiche $6$.` },
       statement: `On considère les suites $(u_n)$ et $(v_n)$ définies pour tout entier naturel $n$ par $u_n = 100 + 20n$ et $v_n = 100 \\times 1{,}1^n$.
 
 1. Préciser la nature de chaque suite. Calculer $u_5$ et $v_5$ (arrondir au centième).
-2. Calculer $u_0 + u_1 + \\dots + u_9$.
+2. On rappelle que la somme de termes consécutifs d'une suite arithmétique vaut $\\text{nombre de termes} \\times \\frac{\\text{premier terme} + \\text{dernier terme}}{2}$. Calculer $u_0 + u_1 + \\dots + u_9$.
 3. On admet que $1 + 1{,}1 + \\dots + 1{,}1^9 = \\frac{1{,}1^{10} - 1}{0{,}1}$. Calculer $v_0 + v_1 + \\dots + v_9$, arrondi au centième.
 4. On donne $v_{14} \\approx 379{,}75$ et $v_{15} \\approx 417{,}72$. Déterminer le premier rang $n \\geqslant 1$ pour lequel $v_n > u_n$.`,
       solution: `**1.** $(u_n)$ est arithmétique de raison $20$ ; $(v_n)$ est géométrique de raison $1{,}1$. $u_5 = 200$ et $v_5 = 100 \\times 1{,}1^5 \\approx 161{,}05$.
@@ -955,7 +955,11 @@ Le programme affiche $6$.` },
 
 **3.** $f(4) = 3 \\times 2 \\times (-2) = -12$ : le sommet est $S(4 ; -12)$.
 
-**4.** Comme $a > 0$, $f$ est décroissante sur $]-\\infty ; 4]$ puis croissante sur $[4 ; +\\infty[$, avec un minimum égal à $-12$ en $x = 4$.` },
+**4.** Comme $a > 0$, $f$ est décroissante sur $]-\\infty ; 4]$ puis croissante sur $[4 ; +\\infty[$, avec un minimum égal à $-12$ en $x = 4$.
+
+| $x$ | $-\\infty$ | | $4$ | | $+\\infty$ |
+|---|---|---|---|---|---|
+| $f(x)$ | | ↘ | $-12$ | ↗ | |` },
     { id: "1T4-ds-07", title: "Taux de variation et sécante", difficulty: 2, points: 5,
       statement: `On considère la fonction $f$ définie sur $\\mathbb{R}$ par $f(x) = x^2 - 4x + 1$, et les points $A$ et $B$ de sa courbe d'abscisses $1$ et $4$.
 
@@ -979,7 +983,13 @@ Le programme affiche $6$.` },
 4. Résoudre l'inéquation $f(x) \\geqslant 0$.`,
       solution: `**1.** $f(x) = x^2 - 2x + 3x - 6 = x^2 + x - 6$.
 
-**2.** $x + 3$ s'annule en $-3$ et $x - 2$ en $2$. Comme $a = 1 > 0$, $f(x)$ est positif à l'extérieur des racines et négatif entre elles : $+$ sur $]-\\infty ; -3[$, $0$ en $-3$, $-$ sur $]-3 ; 2[$, $0$ en $2$, $+$ sur $]2 ; +\\infty[$.
+**2.** $x + 3$ s'annule en $-3$ et $x - 2$ en $2$. Comme $a = 1 > 0$, $f(x)$ est positif à l'extérieur des racines et négatif entre elles.
+
+| $x$ | $-\\infty$ | | $-3$ | | $2$ | | $+\\infty$ |
+|---|---|---|---|---|---|---|---|
+| $x + 3$ | | $-$ | $0$ | $+$ | | $+$ | |
+| $x - 2$ | | $-$ | | $-$ | $0$ | $+$ | |
+| $f(x)$ | | $+$ | $0$ | $-$ | $0$ | $+$ | |
 
 **3.** $f(x) < 0 \\iff x \\in ]-3 ; 2[$.
 
@@ -995,9 +1005,19 @@ Le programme affiche $6$.` },
 
 **2.** $2(x - 1)(x + 3) = 2(x^2 + 3x - x - 3) = 2(x^2 + 2x - 3) = 2x^2 + 4x - 6 = f(x)$.
 
-**3.** $a = 2 > 0$ : $f(x)$ est négatif ou nul entre les racines. L'ensemble des solutions est $[-3 ; 1]$.
+**3.** Les racines sont $-3$ et $1$, et $a = 2 > 0$ : $f(x)$ est positif à l'extérieur des racines et négatif entre elles.
 
-**4.** L'axe est $x = \\frac{-3 + 1}{2} = -1$ et $f(-1) = 2 \\times (-2) \\times 2 = -8$ : le sommet est $S(-1 ; -8)$. $f$ est décroissante sur $]-\\infty ; -1]$ puis croissante sur $[-1 ; +\\infty[$.` },
+| $x$ | $-\\infty$ | | $-3$ | | $1$ | | $+\\infty$ |
+|---|---|---|---|---|---|---|---|
+| $f(x)$ | | $+$ | $0$ | $-$ | $0$ | $+$ | |
+
+L'ensemble des solutions de $f(x) \\leqslant 0$ est $[-3 ; 1]$.
+
+**4.** L'axe est $x = \\frac{-3 + 1}{2} = -1$ et $f(-1) = 2 \\times (-2) \\times 2 = -8$ : le sommet est $S(-1 ; -8)$. Comme $a = 2 > 0$, $f$ est décroissante sur $]-\\infty ; -1]$ puis croissante sur $[-1 ; +\\infty[$.
+
+| $x$ | $-\\infty$ | | $-1$ | | $+\\infty$ |
+|---|---|---|---|---|---|
+| $f(x)$ | | ↘ | $-8$ | ↗ | |` },
     { id: "1T4-ds-10", title: "Exploiter la symétrie", difficulty: 3, points: 6,
       statement: `La fonction $f$ est une fonction polynôme du second degré. On sait que $f(-1) = 3$, $f(5) = 3$ et $f(2) = -6$.
 
@@ -1021,9 +1041,21 @@ Le programme affiche $6$.` },
 4. Calculer le taux de variation de $B$ entre $10$ et $15$, et l'interpréter.`,
       solution: `**1.** $-2(x - 5)(x - 15) = -2(x^2 - 15x - 5x + 75) = -2(x^2 - 20x + 75) = -2x^2 + 40x - 150$.
 
-**2.** $a = -2 < 0$ : $B(x) \\geqslant 0$ entre les racines, donc pour $x \\in [5 ; 15]$, c'est-à-dire entre $500$ et $1500$ objets.
+**2.** Les racines sont $5$ et $15$, et $a = -2 < 0$ : $B(x)$ est négatif à l'extérieur des racines et positif entre elles.
 
-**3.** L'axe est $x = \\frac{5 + 15}{2} = 10$ ; $B(10) = -2 \\times 5 \\times (-5) = 50$. Le bénéfice maximal est de $5000$ euros, pour $1000$ objets.
+| $x$ | $0$ | | $5$ | | $15$ | | $20$ |
+|---|---|---|---|---|---|---|---|
+| $B(x)$ | | $-$ | $0$ | $+$ | $0$ | $-$ | |
+
+$B(x) \\geqslant 0$ pour $x \\in [5 ; 15]$, c'est-à-dire entre $500$ et $1500$ objets.
+
+**3.** L'axe est $x = \\frac{5 + 15}{2} = 10$ ; $B(10) = -2 \\times 5 \\times (-5) = 50$. De plus, $B(0) = B(20) = -150$.
+
+| $x$ | $0$ | | $10$ | | $20$ |
+|---|---|---|---|---|---|
+| $B(x)$ | $-150$ | ↗ | $50$ | ↘ | $-150$ |
+
+Le bénéfice maximal est de $5000$ euros, pour $1000$ objets.
 
 **4.** $\\frac{B(15) - B(10)}{15 - 10} = \\frac{0 - 50}{5} = -10$ : entre $1000$ et $1500$ objets, le bénéfice baisse en moyenne de $1000$ euros par centaine d'objets supplémentaire.` },
     { id: "1T4-ds-12", title: "Trajectoire d'un ballon", difficulty: 3, points: 6,
@@ -1037,7 +1069,13 @@ Le programme affiche $6$.` },
 
 **2.** $h(t) = -5t(t - 4)$ : $h(t) = 0$ pour $t = 0$ (départ) et $t = 4$. Le ballon retombe au sol au bout de $4$ secondes.
 
-**3.** L'axe est $t = \\frac{0 + 4}{2} = 2$ et $a = -5 < 0$ : la hauteur maximale est $h(2) = 20$ m, atteinte au bout de $2$ s.
+**3.** L'axe est $t = \\frac{0 + 4}{2} = 2$ et $a = -5 < 0$ : $h$ est croissante sur $[0 ; 2]$, puis décroissante sur $[2 ; 4]$.
+
+| $t$ | $0$ | | $2$ | | $4$ |
+|---|---|---|---|---|---|
+| $h(t)$ | $0$ | ↗ | $20$ | ↘ | $0$ |
+
+La hauteur maximale est $h(2) = 20$ m, atteinte au bout de $2$ s.
 
 **4.** Entre $0$ et $1$ : $\\frac{15 - 0}{1} = 15$ m/s. Entre $1$ et $2$ : $\\frac{20 - 15}{1} = 5$ m/s. Le ballon ralentit en montant.` },
     { id: "1T4-ds-13", title: "Enclos le long d'un mur", difficulty: 4, points: 8,
@@ -1051,9 +1089,21 @@ Le programme affiche $6$.` },
 
 **2.** $A(x) = -2x(x - 30)$.
 
-**3.** Les racines sont $0$ et $30$ : l'axe est $x = 15$. Comme $a = -2 < 0$, l'aire est maximale pour $x = 15$ : $A(15) = 15 \\times 30 = 450$ m$^2$. L'enclos mesure $15$ m sur $30$ m.
+**3.** Les racines sont $0$ et $30$ : l'axe est $x = 15$. Comme $a = -2 < 0$, $A$ est croissante sur $[0 ; 15]$, puis décroissante sur $[15 ; 30]$. On calcule $A(15) = 15 \\times 30 = 450$.
 
-**4.** $-2(x - 10)(x - 20) = -2(x^2 - 30x + 200) = -2x^2 + 60x - 400 = A(x) - 400$. Comme $a < 0$, ce produit est positif ou nul entre $10$ et $20$ : $A(x) \\geqslant 400 \\iff x \\in [10 ; 20]$.` },
+| $x$ | $0$ | | $15$ | | $30$ |
+|---|---|---|---|---|---|
+| $A(x)$ | $0$ | ↗ | $450$ | ↘ | $0$ |
+
+L'aire est maximale pour $x = 15$ : elle vaut $450$ m$^2$. L'enclos mesure $15$ m sur $30$ m.
+
+**4.** $-2(x - 10)(x - 20) = -2(x^2 - 30x + 200) = -2x^2 + 60x - 400 = A(x) - 400$. Ce produit s'annule en $10$ et en $20$, et $a = -2 < 0$ : il est positif entre ces deux valeurs.
+
+| $x$ | $0$ | | $10$ | | $20$ | | $30$ |
+|---|---|---|---|---|---|---|---|
+| $A(x) - 400$ | | $-$ | $0$ | $+$ | $0$ | $-$ | |
+
+L'aire est d'au moins $400$ m$^2$ pour $x \\in [10 ; 20]$.` },
     { id: "1T4-ds-14", title: "Zone de rentabilité", difficulty: 4, points: 7,
       statement: `Un artisan fabrique $x$ dizaines de pièces par semaine, avec $x \\in [0 ; 10]$. Son bénéfice, en centaines d'euros, est $B(x) = -x^2 + 10x - 16$.
 
@@ -1065,7 +1115,13 @@ Le programme affiche $6$.` },
 
 **2.** $2$ et $8$ sont les racines et $a = -1$ : $B(x) = -(x - 2)(x - 8)$. Vérification : $-(x^2 - 8x - 2x + 16) = -x^2 + 10x - 16$.
 
-**3.** $a < 0$ : $B(x)$ est négatif sur $[0 ; 2[$, nul en $2$, positif sur $]2 ; 8[$, nul en $8$, négatif sur $]8 ; 10]$. L'artisan est rentable pour une production strictement comprise entre $20$ et $80$ pièces.
+**3.** $a = -1 < 0$ : $B(x)$ est négatif à l'extérieur des racines et positif entre elles.
+
+| $x$ | $0$ | | $2$ | | $8$ | | $10$ |
+|---|---|---|---|---|---|---|---|
+| $B(x)$ | | $-$ | $0$ | $+$ | $0$ | $-$ | |
+
+L'artisan est rentable pour une production strictement comprise entre $20$ et $80$ pièces.
 
 **4.** L'axe est $x = \\frac{2 + 8}{2} = 5$ et $B(5) = -(3)(-3) = 9$ : le bénéfice maximal est de $900$ euros, pour $50$ pièces.` },
     { id: "1T4-ds-15", title: "Arche d'un pont", difficulty: 4, points: 8,
@@ -1074,7 +1130,7 @@ Le programme affiche $6$.` },
 1. Justifier que le sommet de l'arche a pour abscisse $6$.
 2. En déduire la valeur exacte de $a$.
 3. Calculer $f(2)$.
-4. Un camion de $8$ m de large et de $3{,}5$ m de haut passe au centre de l'arche. Peut-il passer ? Justifier.`,
+4. Un camion transporte une pièce de $8$ m de large. L'ensemble, haut de $3{,}5$ m, roule au centre de l'arche. Peut-il passer ? Justifier.`,
       solution: `**1.** Les racines sont $0$ et $12$ : l'axe de symétrie a pour équation $x = \\frac{0 + 12}{2} = 6$.
 
 **2.** $f(6) = a \\times 6 \\times (-6) = -36a$. Comme $f(6) = 9$, on obtient $a = -\\frac{9}{36} = -\\frac{1}{4}$.
@@ -1093,7 +1149,17 @@ Le programme affiche $6$.` },
 
 **2.** Les racines sont $-2$ et $4$ : l'axe est $x = 1$, et $f(1) = -(3)(-3) = 9$. Le sommet est $S(1 ; 9)$. Comme $a = -1 < 0$, $f$ est croissante sur $]-\\infty ; 1]$ puis décroissante sur $[1 ; +\\infty[$.
 
-**3.** $a < 0$ : $f(x) > 0$ strictement entre les racines, soit $x \\in ]-2 ; 4[$.
+| $x$ | $-\\infty$ | | $1$ | | $+\\infty$ |
+|---|---|---|---|---|---|
+| $f(x)$ | | ↗ | $9$ | ↘ | |
+
+**3.** Les racines sont $-2$ et $4$, et $a = -1 < 0$ : $f(x)$ est négatif à l'extérieur des racines et positif entre elles.
+
+| $x$ | $-\\infty$ | | $-2$ | | $4$ | | $+\\infty$ |
+|---|---|---|---|---|---|---|---|
+| $f(x)$ | | $-$ | $0$ | $+$ | $0$ | $-$ | |
+
+L'ensemble des solutions de $f(x) > 0$ est $]-2 ; 4[$.
 
 **4.** $\\frac{f(1) - f(-2)}{1 - (-2)} = \\frac{9 - 0}{3} = 3$ et $\\frac{f(4) - f(1)}{4 - 1} = \\frac{0 - 9}{3} = -3$. Les deux taux sont opposés, car les intervalles sont symétriques par rapport à l'axe $x = 1$.` }
   ]
@@ -1183,7 +1249,7 @@ Object.assign(window.MATHS_DS_BANK, {
 
 **4.** Le maximum de $f$ sur $[0 ; 8]$ vaut $9$ ; il est atteint pour $x = 4$.` },
     { id: "1T5-ds-06", title: "Vitesse d'un cycliste", difficulty: 2, points: 5,
-      statement: `Au départ d'une course, la distance parcourue par un cycliste (en mètres) au bout de $t$ secondes est donnée par $d(t) = 0{,}5t^2 + 4t$, pour $t \\in [0 ; 20]$.
+      statement: `Dans la descente d'un col, la distance parcourue par un cycliste (en mètres) au bout de $t$ secondes est donnée par $d(t) = 0{,}5t^2 + 4t$, pour $t \\in [0 ; 20]$.
 
 1. Calculer la distance parcourue au bout de $10$ secondes.
 2. Calculer la vitesse moyenne du cycliste entre $t = 0$ et $t = 10$.
@@ -1249,6 +1315,11 @@ Object.assign(window.MATHS_DS_BANK, {
 
 **4.** $f(1) = 1 - 6 + 9 + 1 = 5$ et $f(3) = 27 - 54 + 27 + 1 = 1$. Donc $f$ est croissante sur $]-\\infty ; 1]$, décroissante sur $[1 ; 3]$ et croissante sur $[3 ; +\\infty[$.
 
+| $x$ | $-\\infty$ | | $1$ | | $3$ | | $+\\infty$ |
+|---|---|---|---|---|---|---|---|
+| $f'(x)$ | | $+$ | $0$ | $-$ | $0$ | $+$ | |
+| $f(x)$ | | ↗ | $5$ | ↘ | $1$ | ↗ | |
+
 **5.** $f$ admet un maximum local égal à $5$ en $x = 1$ ($f'$ passe de $+$ à $-$) et un minimum local égal à $1$ en $x = 3$ ($f'$ passe de $-$ à $+$).` },
     { id: "1T5-ds-10", title: "Coût de production", difficulty: 3, points: 6,
       statement: `Une entreprise fabrique $q$ centaines d'objets par jour, avec $q \\in [0 ; 10]$. Le coût de production, en centaines d'euros, est $C(q) = q^3 - 12q^2 + 60q + 50$.
@@ -1266,7 +1337,7 @@ Object.assign(window.MATHS_DS_BANK, {
 
 **4.** Un carré est positif ou nul, donc $3(q - 4)^2 \\geqslant 0$ et $C'(q) \\geqslant 12 > 0$. La fonction $C$ est strictement croissante sur $[0 ; 10]$ : produire davantage coûte toujours plus.
 
-**5.** $1\\,000$ objets correspondent à $q = 10$ : $C(10) = 1000 - 1200 + 600 + 50 = 450$ centaines d'euros, soit $45\\,000$ €.` },
+**5.** $1\\,000$ objets correspondent à $q = 10$ : $C(10) = 1\\,000 - 1\\,200 + 600 + 50 = 450$ centaines d'euros, soit $45\\,000$ €.` },
     { id: "1T5-ds-11", title: "Tangentes de coefficient directeur imposé", difficulty: 3, points: 6,
       statement: `Soit $f$ la fonction définie sur $\\mathbb{R}$ par $f(x) = x^2 + x - 2$, de courbe $\\mathcal{C}$.
 
@@ -1337,6 +1408,11 @@ Object.assign(window.MATHS_DS_BANK, {
 **3.** $V'(x) = 12x^2 - 104x + 160$. Et $4(x - 2)(3x - 20) = 4(3x^2 - 20x - 6x + 40) = 4(3x^2 - 26x + 40) = 12x^2 - 104x + 160$.
 
 **4.** Sur $]0 ; 5[$, $3x - 20 < 3 \\times 5 - 20 < 0$. Le signe de $V'(x)$ est donc l'opposé de celui de $x - 2$ : $V'(x) > 0$ sur $]0 ; 2[$ et $V'(x) < 0$ sur $]2 ; 5[$. Ainsi $V$ est croissante sur $]0 ; 2]$ et décroissante sur $[2 ; 5[$.
+
+| $x$ | $0$ | | $2$ | | $5$ |
+|---|---|---|---|---|---|
+| $V'(x)$ | | $+$ | $0$ | $-$ | |
+| $V(x)$ | | ↗ | $144$ | ↘ | |
 
 **5.** Le volume est maximal pour $x = 2$ : $V(2) = 32 - 208 + 320 = 144$ cm³. La boîte mesure alors $12$ cm sur $6$ cm, pour une hauteur de $2$ cm ($12 \\times 6 \\times 2 = 144$).` },
     { id: "1T5-ds-15", title: "Trajectoire d'une balle", difficulty: 4, points: 7,

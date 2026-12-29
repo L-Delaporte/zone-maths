@@ -18,6 +18,7 @@
 
   Object.assign(G, {
     fautes_4N2(q, o) {
+      if (q.fautes && /division puis addition/.test(q.title)) return []; // messages écrits par le générateur
       const F = o.fractions(q.statement), [a, b] = F[0] || [], [c, d] = F[1] || [], x = (n, m) => o.fraction(n, m);
       switch (q.title) {
         case 'Produit de deux fractions': case 'Multiplication de fractions avec simplification croisée': case 'Produit de fractions de signes quelconques':

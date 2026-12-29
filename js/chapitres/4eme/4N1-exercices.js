@@ -3,6 +3,29 @@ window.MathsGenerators.registerCollege({
 generate4N1(tier = 1, mastery = 0) {
 return this._h4_run('4N1', tier, mastery);
 },
+_h4_cfg4N1() {
+const SIG = "**Règle des signes** : le produit (ou le quotient) de deux nombres de même signe est positif ; de deux nombres de signes contraires, il est négatif.";
+const PRIO = "**Priorités opératoires** : parenthèses, puis puissances, puis multiplications et divisions (de gauche à droite), puis additions et soustractions.";
+return {
+bw: [3, 3, 3, 1],
+h2: SIG,
+patch: [
+[/Produit de deux nombres|Quotient de deux nombres relatifs/, { h2: SIG, pre: '**Méthode.** On détermine le signe avec la règle des signes, puis on calcule le produit (ou le quotient) des distances à zéro.' }],
+[/Carré d'un nombre négatif entre parenthèses/, { h1: 'Le carré d\'un nombre est le produit de ce nombre par lui-même : écris ce produit en gardant les parenthèses.', h2: '$(-a)^2 = (-a) \\times (-a)$ : produit de deux nombres négatifs, donc positif.' }],
+[/Opposé d'un carré/, { h1: 'Sans parenthèses, l\'exposant ne porte que sur le nombre, pas sur le signe « $-$ ».', h2: 'Les puissances sont prioritaires : $-a^2 = -(a \\times a)$, alors que $(-a)^2 = (-a) \\times (-a)$.' }],
+[/Facteur manquant/, { h1: 'Pour trouver un facteur manquant, on divise le produit par le facteur connu.', h2: `Si $a \\times x = b$ (avec $a \\neq 0$), alors $x = \\frac{b}{a}$. ${SIG}`, pre: '**Méthode.** On cherche le nombre qui, multiplié par le facteur connu, donne le produit : c\'est un quotient.' }],
+[/Produit de trois nombres/, { h1: 'Avec trois facteurs : compte combien sont négatifs pour fixer le signe, puis multiplie les trois distances à zéro.', h2: 'Un produit de nombres relatifs non nuls est positif si le nombre de facteurs négatifs est pair, négatif s\'il est impair.' }],
+[/Produit de quatre nombres/, { h1: 'Regroupe les facteurs deux par deux : chaque paire de facteurs négatifs donne un produit positif. Il ne reste qu\'à regarder s\'il reste un signe « $-$ » isolé.', h2: 'Un produit de nombres relatifs non nuls est positif si le nombre de facteurs négatifs est pair, négatif s\'il est impair.' }],
+[/facteur nul/, { h2: 'Propriété : si l\'un des facteurs d\'un produit est nul, alors le produit est nul.' }],
+[/Signe d'un produit/, { h1: 'Les facteurs sans signe « $-$ » n\'influencent pas le signe du produit : concentre-toi uniquement sur les facteurs précédés d\'un signe « $-$ ».', h2: 'Regroupe ces facteurs deux par deux et applique la règle des signes à chaque paire ; regarde ensuite s\'il reste un facteur seul à la fin.' }],
+[/différence de deux produits/, { h1: 'Calcule séparément chacun des deux produits (attention aux signes), puis soustrais le second du premier.', h2: `Soustraire un nombre relatif, c'est ajouter son opposé : $a - (-b) = a + b$. ${PRIO}` }],
+[/addition et produit/, { h1: 'Le produit est prioritaire sur l\'addition : calcule-le d\'abord, puis ajoute le premier nombre.', h2: `${PRIO} ${SIG}` }],
+[/avec parenthèses/, { h1: 'Commence par la différence entre parenthèses, puis multiplie le résultat obtenu.', h2: `Soustraire un nombre, c'est ajouter son opposé. ${SIG}` }],
+[/Somme de deux produits/, { h1: 'Calcule séparément les deux produits en appliquant la règle des signes, puis additionne les deux résultats.', h2: `Pour additionner deux nombres de signes contraires, on soustrait les distances à zéro et on garde le signe de celui qui a la plus grande distance à zéro. ${PRIO}` }],
+[/Chaîne complexe/, { h1: 'Sépare l\'expression en deux blocs : la fraction d\'un côté, le produit de puissances de l\'autre. Pour chaque bloc, commence par le signe.', h2: `Puissances : $(-1)^n$ vaut $1$ si $n$ est pair et $-1$ si $n$ est impair. ${SIG}` }]
+]
+};
+},
 _h4_base4N1(tier = 1, mastery = 0) {
 const t = this.resolveTier(tier);
 if (t === 1) {
@@ -56,22 +79,31 @@ hint1: `Pour un quotient, le signe se détermine comme pour un produit : ${bothN
 solution: `$$Q = \\frac{${num}}{${den}} = ${ans}$$`
 };
 } else if (subType === 'square_rel') {
-const a = this.randInt(3, 12);
-const hasParentheses = Math.random() > 0.5;
-const ans = hasParentheses ? a * a : -(a * a);
-const expr = hasParentheses ? `(-${a})^2` : `-${a}^2`;
-return {
-chapterId: '4N1',
-tier: 1,
-title: hasParentheses ? "Carré d'un nombre négatif entre parenthèses" : "Opposé d'un carré sans parenthèses",
-statement: `Calculer la valeur exacte du nombre suivant :\n$$C = ${expr}$$`,
-type: "exact",
-answer: String(ans),
-hint1: hasParentheses ? `$(-${a})^2 = (-${a}) \\times (-${a}) = +${a * a}$.` : `Attention à la priorité : $-${a}^2 = -(${a} \\times ${a}) = -${a * a}$.`,
-solution: hasParentheses ?
-`$$(-${a})^2 = (-${a}) \\times (-${a}) = ${ans}$$` :
-`$$-${a}^2 = -(${a}^2) = -(${a * a}) = ${ans}$$`
-};
+const par = Math.random() > 0.5, forme = this.randInt(0, 3), fd = (x) => this.formatDecimal(x);
+const a = forme === 0 && Math.random() < 0.4 ? this.randChoice([0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.1, 1.2, 20, 30, 40, 50]) : this.randInt(3, 12);
+const c = this.roundNum(a * a), k = this.randInt(2, 30, [a, 2 * a, c, 2 * c]), moins = !par || Math.random() < 0.5;
+const base = par ? `(-${fd(a)})` : fd(a), signe = par ? '' : '-';
+const ans = forme === 3 ? (par ? -a : a) : forme === 1 ? (moins ? k - c : k + c) : par ? c : -c;
+const PORTE = par ? 'Les parenthèses sont là : le carré porte aussi sur le signe $-$. Écris le produit des deux facteurs égaux.' : 'Il n\'y a pas de parenthèses autour du nombre et de son signe : le carré ne porte que sur le nombre, et le signe $-$ reste devant.';
+const DOUBLE = 'Tu as multiplié par $2$. Le carré d\'un nombre, c\'est ce nombre multiplié par lui-même.';
+const carre = par ? `(-${fd(a)}) \\times (-${fd(a)}) = ${fd(c)}` : `${fd(a)} \\times ${fd(a)} = ${fd(c)}`;
+const q = [
+() => ({ s: `Calculer la valeur exacte du nombre suivant :\n$$C = ${signe}${base}^2$$`, r: par ? `$$C = ${carre}$$` : `On calcule d'abord le carré : $${carre}$. Le signe $-$ reste devant :\n$$C = -${fd(c)}$$`, f: [{ a: -ans, m: PORTE }, { a: 2 * a, m: DOUBLE }, { a: -2 * a, m: DOUBLE }] }),
+() => ({ s: `Calculer la valeur exacte du nombre suivant :\n$$C = ${k} ${moins ? '-' : '+'} ${base}^2$$`, r: `Le carré est prioritaire : $${carre}$.\n$$C = ${k} ${moins ? '-' : '+'} ${c} = ${ans}$$`,
+f: [{ a: moins ? k + c : k - c, m: par ? 'Calcule d\'abord le carré tout seul, en écrivant ses deux facteurs : quel est son signe ? Fais ensuite l\'opération écrite devant.' : 'Le carré est soustrait : relis le signe écrit devant lui, puis termine le calcul.' },
+{ a: (k + (par ? (moins ? a : -a) : -a)) ** 2, m: 'Le carré est prioritaire et ne porte que sur le dernier nombre. Calcule-le avant de faire l\'opération écrite devant.' },
+{ a: c, m: 'C\'est la valeur du carré. Il reste à faire l\'opération avec le premier nombre.' }, { a: moins ? k - 2 * a : k + 2 * a, m: DOUBLE }] }),
+() => ({ s: `Calculer la valeur de $${signe}x^2$ pour $x = ${par ? -a : a}$.`, r: par ? `On remplace $x$ par $-${a}$, avec des parenthèses :\n$$x^2 = ${carre}$$` : `On remplace $x$ par $${a}$ : $x^2 = ${carre}$.\nLe signe $-$ est devant le carré :\n$$-x^2 = -${c}$$`, f: [{ a: -ans, m: par ? 'On remplace $x$ par un nombre négatif : il faut des parenthèses. Écris alors le produit des deux facteurs égaux.' : PORTE }, { a: 2 * a, m: DOUBLE }, { a: -2 * a, m: DOUBLE }] }),
+() => ({ s: par ? `Quel nombre **négatif** a pour carré $${c}$ ?` : `Trouver le nombre **positif** $x$ tel que $-x^2 = -${c}$.`, r: par ? `$${carre}$ : le nombre négatif dont le carré est $${c}$ est $-${a}$.` : `Si $-x^2 = -${c}$, alors $x^2 = ${c}$. Or $${carre}$, et $x$ est positif.\n**Conclusion :** $x = ${a}$.`,
+f: [{ a: -ans, m: 'Relis la condition écrite en gras dans l\'énoncé : ta réponse la respecte-t-elle ?' }, { a: c / 2, m: 'Tu as pris la moitié. On cherche un nombre qui, multiplié par lui-même, donne ce carré.' }, { a: -c / 2, m: 'Tu as pris la moitié. On cherche un nombre qui, multiplié par lui-même, donne ce carré.' }] })
+][forme]();
+return this._h4_Q('4N1', 1, {
+title: par ? "Carré d'un nombre négatif entre parenthèses" : "Opposé d'un carré sans parenthèses",
+statement: q.s, answer: String(ans),
+hint1: forme === 3 ? 'Récite les carrés que tu connais, puis pense au signe demandé.' : par ? 'Le carré d\'un nombre est le produit de ce nombre par lui-même : écris les deux facteurs, chacun entre parenthèses.' : 'Sur quoi porte le carré : sur le nombre seul, ou sur le nombre et son signe ?',
+hint2: forme === 1 ? 'Un carré se calcule avant une addition ou une soustraction.' : par ? 'Le produit de deux nombres négatifs est positif.' : `$-a^2$ est l'opposé de $a^2$ : on calcule d'abord le carré, puis on écrit le signe $-$ devant.`,
+solution: q.r, fautes: q.f.filter((x) => Math.abs(x.a - ans) > 1e-9 && x.a !== 0).map((x) => ({ a: this.roundNum(x.a), m: x.m })), _v: { k: '4N1.carre' }
+});
 } else {
 const a = this.randInt(2, 9);
 const xVal = this.randInt(-8, 8, [0]);
@@ -328,6 +360,38 @@ _v: { k: '4N1.quotProd', a, b, c }
 });
 },
 () => {
+if (Math.random() < 0.6) {
+const forme = this.randChoice(['facteur', 'facteur', 'somme', 'somme', 'oppose', 'decimal', 'inverse']);
+const a = forme === 'decimal' ? this.randChoice([0.1, 0.2, 0.3, 0.4, 0.5, 20, 30]) : this.randChoice(forme === 'facteur' || forme === 'somme' ? [2, 3, 4, 5, 10] : [2, 3, 4, 5, 6, 10]);
+const k = forme === 'facteur' ? this.randInt(-5, 5, [-1, 0, 1]) : forme === 'somme' ? this.randInt(1, 20) : 0, moins = forme === 'somme' && Math.random() < 0.5;
+const c = this.roundNum(-(a ** 3)), cube = `(-${fd(a)})^3`, T = (x) => this.formatDecimal(x, { text: true });
+const expr = forme === 'facteur' ? `${k} \\times ${cube}` : forme === 'somme' ? `${k} ${moins ? '-' : '+'} ${cube}` : forme === 'oppose' ? `-${cube}` : cube;
+const v = forme === 'inverse' ? -a : forme === 'facteur' ? k * c : forme === 'somme' ? (moins ? k - c : k + c) : forme === 'oppose' ? -c : c;
+const avec = (x) => (forme === 'facteur' ? k * x : forme === 'somme' ? (moins ? k - x : k + x) : forme === 'oppose' ? -x : x);
+const SIGNE = forme === 'decimal' ? 'Vérifie le signe du cube : écris les trois facteurs égaux, puis compte ceux qui sont négatifs.' : 'Vérifie les signes en deux temps : d\'abord celui du cube, en écrivant ses trois facteurs, puis celui du calcul complet.';
+return Q({
+title: 'Cube d\'un nombre négatif',
+statement: forme === 'inverse' ? `On cherche un nombre relatif dont le cube est égal à $${c}$.\n**Quel est ce nombre ?**` : `Calculer :\n$$C = ${expr}$$`,
+answer: T(v),
+hint1: forme === 'inverse' ? 'Un nombre et son cube ont-ils toujours le même signe ? Essaie avec un nombre positif, puis avec un nombre négatif.' : forme === 'decimal' ? 'Écris la puissance comme un produit de 3 facteurs égaux, puis compte les facteurs négatifs.' : 'La puissance est prioritaire : calcule d\'abord le cube, à part, puis termine le calcul.',
+hint2: forme === 'inverse' ? 'Le cube d\'un nombre est le produit de trois facteurs égaux à ce nombre. Cherche d\'abord un entier positif dont le cube a la bonne distance à zéro.' : 'Un produit de facteurs négatifs est **positif** si le nombre de facteurs est **pair**, **négatif** s\'il est **impair**. Ici, le cube a trois facteurs égaux.',
+solution: forme === 'inverse'
+? `**Étape 1 (signe).** Le cube est négatif : le nombre cherché est négatif, car un produit de trois facteurs positifs est positif.\n**Étape 2.** $${a} \\times ${a} \\times ${a} = ${a ** 3}$, donc $(-${a})^3 = ${c}$.\n**Conclusion :** le nombre cherché est $-${a}$.`
+: `**Étape 1 (cube).** $${cube} = (-${fd(a)}) \\times (-${fd(a)}) \\times (-${fd(a)}) = ${this.formatThousands(c).includes('.') ? fd(c) : this.formatThousands(c)}$ : trois facteurs négatifs, nombre impair, donc le cube est négatif.\n${forme === 'decimal' ? '' : `**Étape 2.** $${forme === 'facteur' ? `${k} \\times (${this.formatThousands(c)})` : forme === 'somme' ? `${k} ${moins ? '-' : '+'} (${this.formatThousands(c)})` : `-(${this.formatThousands(c)})`} = ${this.formatThousands(v)}$${forme === 'oppose' ? ' : c\'est l\'opposé du cube' : ''}.\n`}**Conclusion :** $$C = ${Number.isInteger(v) ? this.formatThousands(v) : fd(v)}$$`,
+fautes: (forme === 'inverse' ? [
+{ a: T(a), m: 'Calcule le cube de ta réponse : trois facteurs positifs donnent-ils un produit négatif ?' },
+{ a: [T(c / 3)].filter(() => a % 3 === 0), m: 'Tu as divisé par $3$. On cherche un nombre écrit trois fois comme facteur, pas comme terme d\'une somme.' }
+] : [
+{ a: T(avec(-c)), m: SIGNE },
+{ a: [T(avec(-3 * a)), T(avec(3 * a))], m: a === 3 ? 'Tu as pris $3 \\times 3$ à la place du cube : cela ne fait que deux facteurs. Le cube est un produit de trois facteurs égaux.' : 'Tu as remplacé le cube par une multiplication par $3$. Le cube est un produit de trois facteurs égaux.' },
+{ a: [T(avec(a * a)), T(avec(-a * a))].filter(() => a !== 3), m: 'Compte les facteurs : avec deux facteurs égaux, on obtient le carré. Ici, l\'exposant est $3$.' },
+...(forme === 'facteur' ? [{ a: [T((k * a) ** 3), T(-((k * a) ** 3))], m: `L'exposant porte seulement sur la parenthèse : le nombre $${k}$ n'est pas élevé au cube.` }] : []),
+...(forme === 'somme' ? [{ a: T((moins ? k + a : k - a) ** 3), m: 'La puissance est prioritaire : on calcule le cube avant d\'ajouter ou de soustraire.' }] : []),
+...(forme === 'decimal' ? [{ a: [10, 100, 0.1].flatMap((z) => [T(this.roundNum(c * z)), T(this.roundNum(-c * z))]), m: a < 1 ? 'Vérifie la place de la virgule : chacun des trois facteurs a un chiffre après la virgule.' : 'Compte les zéros : chacun des trois facteurs se termine par un zéro.' }] : [])
+]).map((f) => ({ a: [].concat(f.a).filter((x) => x !== T(v)), m: f.m })).filter((f) => f.a.length),
+_v: { k: '4N1.cube' }
+});
+}
 const cube = Math.random() < 0.6;
 const a = cube ? this.randChoice([2, 3, 4, 5, 6, 10]) : 1;
 const n = cube ? 3 : this.randInt(5, 20);
@@ -529,9 +593,10 @@ const net = (...l) => new Set(l).size === l.length;
 const lus = (t) => (t.replace(/- /g, '~ ').match(/-?\d+(?:\{,\}\d+)?/g) || []).map((x) => Number(x.replace('{,}', '.')));
 const SOMME = 'Tu as additionné les deux nombres. Ici, le signe est $\\times$ : on multiplie les distances à zéro.';
 const MEME = 'Les distances à zéro sont bien calculées. Regarde les signes des deux nombres : sont-ils les mêmes ou sont-ils contraires ?';
-const PAIR = 'Le calcul des distances à zéro est bon, mais pas le signe. Compte les facteurs négatifs : leur nombre est-il pair ou impair ?';
+const PAIR = 'Compte les facteurs négatifs : leur nombre est-il pair ou impair ? Vérifie ensuite le signe de ta réponse.';
 window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
 fautes_4N1(q, o) {
+if (q.fautes && /^Cube d'un nombre négatif|^Carré d'un nombre négatif|^Opposé d'un carré/.test(q.title)) return [];
 const s = q.statement, N = lus(s), [a, b, c, d, e] = N, v = Number(String(q.answer).replace(',', '.')), D = (x) => o.decimal(x, 4);
 switch (q.title) {
 case 'Produit de deux décimaux relatifs': case 'Produit de deux nombres négatifs': case 'Produit de deux nombres de signes contraires': case 'Multiplication de deux relatifs':
@@ -573,7 +638,7 @@ return [{ a: D(-v), m: `Écris cette puissance comme un produit de $${n}$ facteu
 { a: [D(-n), D(n)], m: `Une puissance n'est pas une multiplication par l'exposant : écris ici un produit de $${n}$ facteurs égaux.` }];
 }
 case 'Cube d\'un nombre négatif':
-return [{ a: D(-v), m: PAIR }, { a: [D(a * a), D(-a * a)], m: 'C\'est le carré, au signe près. Le cube a un facteur de plus.' },
+return [{ a: D(-v), m: PAIR }, { a: Math.abs(a) === 3 ? [] : [D(a * a), D(-a * a)], m: 'C\'est le carré, au signe près. Le cube a un facteur de plus.' },
 { a: [D(3 * a), D(-3 * a)], m: 'Tu as multiplié par $3$. Le cube est un produit de trois facteurs égaux.' }];
 case 'Trouver l\'erreur : signe d\'un produit':
 return [{ a: '1', m: 'La ligne $1$ est le calcul de départ : il n\'y a encore rien à vérifier.' },
@@ -873,4 +938,4 @@ propositions: l.map(([t, v, p]) => ({ t, v, p: `${p[0] === '$' ? p : p[0].toUppe
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["4N1"] = "49b511";
+(window.MathsChapitres = window.MathsChapitres || {})["4N1"] = "1b84b3";

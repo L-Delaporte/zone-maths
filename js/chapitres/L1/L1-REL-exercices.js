@@ -1023,12 +1023,17 @@ const juger = (o, banque) => {
 const v = G.shuffle(banque.filter((x) => x[1])), f = G.shuffle(banque.filter((x) => !x[1])), k = rnd(1, 3);
 return G._multiQuestion(Object.assign({ propositions: v.slice(0, k).concat(f.slice(0, 4 - k)).map(([t, w, p]) => ({ t, v: w, p })) }, o));
 };
-const fautive = (o) => exo({
+const amorcer = (o) => {
+const j = rnd(0, Math.max(0, Math.min(o.fausse - 1, o.lignes.length - 2)));
+return j ? Object.assign({}, o, { intro: `${o.intro}\n\n**Déjà vérifié, sans erreur.** ${o.lignes.slice(0, j).join(' ')}`, lignes: o.lignes.slice(j), fausse: o.fausse - j }) : o;
+};
+const autresLignes = (fausse) => [1, 2, 3, 4, 5, 6].filter((i) => i !== fausse).map((i) => ({ a: String(i), m: 'Reprends les lignes dans l\'ordre, depuis le début. Pour chacune, cherche la règle ou le théorème qui la justifie, puis vérifie toutes ses hypothèses.' }));
+const fautive = (o) => (o.amorce ? fautive(Object.assign(amorcer(o), { amorce: false })) : exo({
 title: o.titre, skill: o.competence || 'Repérer l\'étape fausse d\'un raisonnement',
 statement: `${o.intro}\n\n${o.lignes.map((l, i) => `**Ligne ${i + 1}** : ${l}`).join('\n\n')}\n\nCe raisonnement contient une erreur. **Quelle est la première ligne fausse ?**\n\n*Écrire seulement son numéro.*`,
-answer: String(o.fausse), acceptedAnswers: [`ligne ${o.fausse}`], placeholder: 'Numéro de la ligne', hint1: o.indice, hint2: o.indice2,
+answer: String(o.fausse), acceptedAnswers: [`ligne ${o.fausse}`], fautes: autresLignes(o.fausse), placeholder: 'Numéro de la ligne', hint1: o.indice, hint2: o.indice2,
 solution: `La première ligne fausse est la **ligne ${o.fausse}**. ${o.pourquoi}\n\n**Raisonnement corrigé.** ${o.correction}`
-});
+}));
 const BLEU = 'var(--fig-bleu, #2563eb)', ROUGE = 'var(--fig-rouge, #dc2626)', VERT = 'var(--fig-vert, #047857)', GRIS = 'var(--text-muted, #64748b)', NOIR = 'var(--text-main, #0f172a)';
 const point = (X, Y, x, y, color = ROUGE) => `<circle cx="${X(x)}" cy="${Y(y)}" r="3.6" fill="${color}"/>`;
 const plancher = (a, b) => Math.floor(a / b);
@@ -1186,21 +1191,29 @@ On divise par $${a}$${G1 ? '' : ', ce qui change le sens des inégalités'}. L'e
 };
 const erreurREL = () => {
 const a = rnd(2, 9), b = rnd(2, 5);
-return fautive(Object.assign({ titre: 'Trouver l\'erreur : nombres réels', competence: 'Repérer un raisonnement faux sur les réels' }, pick([
+return fautive(Object.assign({ titre: 'Trouver l\'erreur : nombres réels', competence: 'Repérer un raisonnement faux sur les réels', amorce: true }, pick([
+() => (([n, k]) => ({
+intro: r`Soit $B = \{x \in \mathbb{Q} \mid x^2 \le ${n}\}$.`, lignes: [r`$0 \in B$, donc $B$ n'est pas vide.`, r`Si $x > ${k}$, alors $x^2 > ${k * k} > ${n}$ : donc $${k}$ majore $B$.`, r`$B$ est une partie non vide et majorée de $\mathbb{R}$ : elle a une borne supérieure $s$ dans $\mathbb{R}$.`, r`Tous les éléments de $B$ sont rationnels, donc $s$ est un rationnel.`, r`On vérifie que $s^2 = ${n}$. Donc $\sqrt{${n}}$ est rationnel.`], fausse: 4,
+indice: r`Quelle est la valeur de $s$ ?`, indice2: r`Une borne supérieure appartient-elle toujours à l'ensemble ?`, pourquoi: r`La borne supérieure de $B$ n'est pas forcément dans $B$, ni même dans $\mathbb{Q}$ : ici, $s = \sqrt{${n}}$ est irrationnel.`, correction: r`La propriété de la borne supérieure est vraie dans $\mathbb{R}$, pas dans $\mathbb{Q}$. $B$ est majorée, mais n'a pas de borne supérieure rationnelle.`
+}))(pick([[2, 2], [3, 2], [5, 3], [6, 3], [7, 3], [8, 3], [10, 4], [11, 4], [13, 4], [15, 4]])),
 () => ({
-intro: r`On veut démontrer que $\sqrt{${b === 4 ? 4 : b * b}}$ est irrationnel en imitant la preuve pour $\sqrt{2}$. On note $n = ${b * b}$ et on suppose $\sqrt{n} = \dfrac{p}{q}$, avec une fraction irréductible.`, lignes: [r`$p^2 = nq^2$, donc $n$ divise $p^2$.`, r`Puisque $n$ divise $p^2$, $n$ divise $p$.`, r`On écrit $p = nm$. Alors $nm^2 = q^2$, donc $n$ divise $q^2$, puis $q$ : la fraction n'est pas irréductible.`], fausse: 2,
+intro: r`On veut résoudre dans $\mathbb{R}$ l'inéquation $x^2 < ${a * a}$.`, lignes: [r`La racine carrée est strictement croissante sur $[0 ; +\infty[$, donc $x^2 < ${a * a}$ équivaut à $\sqrt{x^2} < ${a}$.`, r`Or $\sqrt{x^2} = x$, donc l'inéquation équivaut à $x < ${a}$.`, r`L'ensemble des solutions est $]-\infty ; ${a}[$.`], fausse: 2,
+indice: r`Teste l'ensemble trouvé avec $x = -${10 * a}$.`, indice2: r`Que vaut $\sqrt{(-3)^2}$ ?`, pourquoi: r`$\sqrt{x^2} = |x|$. L'égalité $\sqrt{x^2} = x$ est fausse dès que $x < 0$.`, correction: r`$x^2 < ${a * a} \iff |x| < ${a} \iff -${a} < x < ${a}$. L'ensemble des solutions est $]-${a} ; ${a}[$.`
+}),
+() => ({
+intro: r`On veut démontrer que $\sqrt{${b * b}}$ est irrationnel en imitant la preuve pour $\sqrt{2}$. On note $n = ${b * b}$ et on suppose $\sqrt{n} = \dfrac{p}{q}$, avec une fraction irréductible.`, lignes: [r`$p^2 = nq^2$, donc $n$ divise $p^2$.`, r`Puisque $n$ divise $p^2$, $n$ divise $p$.`, r`On écrit $p = nm$. Alors $nm^2 = q^2$, donc $n$ divise $q^2$, puis $q$ : la fraction n'est pas irréductible.`], fausse: 2,
 indice: r`$\sqrt{${b * b}} = ${b}$ : la conclusion est fausse. Teste chaque ligne avec $p = ${b}$ et $q = 1$.`, indice2: r`« Si $n$ divise $p^2$, alors $n$ divise $p$ » est vrai pour $n$ premier. Et ici ?`, pourquoi: r`$${b * b}$ divise $${b}^2$, mais ne divise pas $${b}$. Ce lemme demande que $n$ soit premier (ou sans facteur carré).`, correction: r`$\sqrt{${b * b}} = ${b}$ est un entier. La preuve ne marche que si aucun carré plus grand que $1$ ne divise $n$.`
 }),
 () => ({
-intro: r`Soit $A = \left\{${a} - \dfrac{1}{n} \mid n \in \mathbb{N}^*\right\}$.`, lignes: [r`Pour tout $n \in \mathbb{N}^*$, $${a} - \dfrac{1}{n} < ${a}$.`, r`Donc $${a}$ majore $A$.`, r`Comme l'inégalité est stricte, $\sup A < ${a}$.`], fausse: 3,
+intro: r`Soit $A = \left\{${a} - \dfrac{1}{n} \mid n \in \mathbb{N}^*\right\}$.`, lignes: [r`Pour tout $n \in \mathbb{N}^*$, $${a} - \dfrac{1}{n} < ${a}$.`, r`Donc $${a}$ majore $A$.`, r`Comme l'inégalité est stricte, $\sup A < ${a}$.`, r`On peut donc trouver un majorant de $A$ strictement plus petit que $${a}$.`], fausse: 3,
 indice: r`Calcule quelques éléments de $A$, par exemple pour $n = 1000$.`, indice2: r`Un nombre plus petit que $${a}$ peut-il majorer $A$ ?`, pourquoi: r`Une inégalité stricte devient large quand on passe à la borne supérieure.`, correction: r`La suite $${a} - \dfrac{1}{n}$ est dans $A$ et tend vers $${a}$, qui majore $A$. Donc $\sup A = ${a}$, et $A$ n'a pas de maximum.`
 }),
 () => ({
-intro: r`Soit $x$ un réel. On veut calculer $\lfloor ${b}x \rfloor$ en fonction de $m = \lfloor x \rfloor$.`, lignes: [r`Par définition, $m \le x < m + 1$.`, r`En multipliant par $${b} > 0$ : $${b}m \le ${b}x < ${b}m + ${b}$.`, r`$${b}m$ est un entier inférieur ou égal à $${b}x$, donc $\lfloor ${b}x \rfloor = ${b}m$.`], fausse: 3,
+intro: r`Soit $x$ un réel. On veut calculer $\lfloor ${b}x \rfloor$ en fonction de $m = \lfloor x \rfloor$.`, lignes: [r`Par définition, $m \le x < m + 1$.`, r`En multipliant par $${b} > 0$ : $${b}m \le ${b}x < ${b}m + ${b}$.`, r`$${b}m$ est un entier inférieur ou égal à $${b}x$, donc $\lfloor ${b}x \rfloor = ${b}m$.`, r`En particulier, $\lfloor ${b}x \rfloor$ est toujours un multiple de $${b}$.`], fausse: 3,
 indice: r`Teste avec $x = 0{,}9$.`, indice2: r`Pour conclure, il faudrait aussi $${b}x < ${b}m + 1$.`, pourquoi: r`On a seulement $${b}x < ${b}m + ${b}$ : la partie entière peut valoir $${b}m$, …, jusqu'à $${b}m + ${b - 1}$.`, correction: r`On obtient seulement $${b}m \le \lfloor ${b}x \rfloor \le ${b}m + ${b - 1}$. Pour $x = 0{,}9$, $m = 0$ mais $\lfloor ${nb(0.9 * b)} \rfloor = ${Math.floor(0.9 * b)}$.`
 }),
 () => (({ a, b }) => ({
-intro: r`On sait que $|x| \le ${a}$ et $|y| \ge ${b}$. On veut majorer $|x - y|$.`, lignes: [r`$|x - y| \le |x| + |y|$.`, r`$|x| \le ${a}$, donc $|x - y| \le ${a} + |y|$.`, r`$|y| \ge ${b}$, donc $|x - y| \le ${a + b}$.`], fausse: 3,
+intro: r`On sait que $|x| \le ${a}$ et $|y| \ge ${b}$. On veut majorer $|x - y|$.`, lignes: [r`$|x - y| \le |x| + |y|$.`, r`$|x| \le ${a}$, donc $|x - y| \le ${a} + |y|$.`, r`$|y| \ge ${b}$, donc $|x - y| \le ${a + b}$.`, r`La distance entre $x$ et $y$ ne dépasse donc jamais $${a + b}$.`], fausse: 3,
 indice: r`Essaie avec $x = 0$ et une très grande valeur de $y$.`, indice2: r`Une minoration de $|y|$ permet-elle de majorer ${a} + |y| ?`.replace(`${a} + |y|`, `$${a} + |y|$`), pourquoi: r`$|y| \ge ${b}$ est une **minoration** : elle ne donne aucun majorant de $${a} + |y|$. Pour $x = 0$ et $y = ${100}$, $|x - y| = 100$.`, correction: r`Avec ces hypothèses, on ne peut pas majorer $|x - y|$. On peut seulement le minorer : $|x - y| \ge |y| - |x| \ge ${b} - ${a} = ${b - a}$.`
 }))({ a, b: a + b }),
 () => ({

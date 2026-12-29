@@ -39,20 +39,31 @@ const qq = this.randChoice([[1, 2], [2, 3], [3, 4], [-1, 2], [-2, 3], [3, 2], [5
 const c = this.randNonZero(-5, 5);
 const qs = this.frac(qq[0], qq[1]);
 const qv = qq[0] / qq[1];
+const k = this.randInt(0, 4) ? this.randNonZero(-6, 6) : 0;
+const plus = k ? ` et $u_n = ${k} ${c < 0 ? '-' : '+'} ${Math.abs(c) === 1 ? '' : Math.abs(c)}q^n$` : '';
 let ans; let why;
-if (Math.abs(qv) < 1) { ans = E(0); why = `$|q| = ${this.frac(Math.abs(qq[0]), qq[1])} < 1$ donc $q^n \\to 0$ et $u_n \\to 0$`; }
+if (Math.abs(qv) < 1) { ans = E(k); why = `$|q| = ${this.frac(Math.abs(qq[0]), qq[1])} < 1$ donc $q^n \\to 0$${plus} et $u_n \\to ${k}$`; }
 else if (qv > 1) { ans = c > 0 ? INF : MINF; why = `$q = ${qs} > 1$ donc $q^n \\to +\\infty$ ; comme $${c} ${c > 0 ? '>' : '<'} 0$, $u_n \\to ${c > 0 ? '+' : '-'}\\infty$`; }
-else { ans = NOLIM; why = `$q = ${qs} \\le -1$ : les termes changent de signe et $|u_n|$ ne tend pas vers $0$, donc $(u_n)$ n'a pas de limite`; }
-return this.makeMcq(
+else { ans = NOLIM; why = `$q = ${qs} \\le -1$ : les termes $q^n$ changent de signe et $|q^n|$ ne tend pas vers $0$, donc $(u_n)$ n'a pas de limite`; }
+const co = Math.abs(c) === 1 ? '' : Math.abs(c);
+const puissances = 'Écris les premières puissances $q$, $q^2$, $q^3$ : quel est leur signe, et grandissent-elles ? Tiens compte aussi du facteur placé devant.';
+const fautes = [
+{ a: E(k + c), m: 'C\'est la valeur de $u_0$. Que devient $q^n$ quand $n$ devient très grand ?' },
+{ a: E(k), m: 'Cela suppose que $q^n$ tend vers $0$. Compare $|q|$ avec $1$.' },
+...(k ? [{ a: E(0), m: 'Relis l\'expression de $u_n$ : vers quoi tend $q^n$, et que devient alors chacun des deux termes ?' }] : []),
+{ a: INF, m: puissances }, { a: MINF, m: puissances },
+{ a: NOLIM, m: 'Cela n\'arrive que si $q \\le -1$. Compare $q$ avec $-1$ et avec $1$.' }
+].filter((f) => f.a !== ans);
+return Object.assign(this.makeMcq(
 'L1-SUI', 1, "Limite d'une suite géométrique",
 "Utiliser le comportement de $q^n$ selon la valeur de $q$",
-`Soit la suite définie pour tout $n \\in \\mathbb{N}$ par $u_n = ${c === 1 ? '' : c === -1 ? '-' : c}\\left(${qs}\\right)^n$. Quelle est sa limite $\\ell$ ?`,
+`Soit la suite définie pour tout $n \\in \\mathbb{N}$ par $u_n = ${k ? `${k} ${c < 0 ? '-' : '+'} ` : c < 0 ? '-' : ''}${co}\\left(${qs}\\right)^n$. Quelle est sa limite $\\ell$ ?`,
 ans,
-[E(0), INF, MINF, NOLIM, E(c)],
-"Distingue les cas $|q| < 1$, $q > 1$ et $q \\le -1$.",
+k ? [E(k), INF, MINF, NOLIM, E(k + c), E(0)] : [E(0), INF, MINF, NOLIM, E(c)],
+`${k ? 'Cherche d\'abord la limite de $q^n$. ' : ''}Distingue les cas $|q| < 1$, $q > 1$ et $q \\le -1$.`,
 "Le signe du facteur constant compte lorsque $q > 1$.",
 `On a ${why}.`
-);
+), { fautes });
 }
 if (tier === 2) {
 const fam = this.randChoice(['eps1', 'eps2', 'conj']);
@@ -573,6 +584,26 @@ return this.makeMcq('L2-SER', 4, 'Série $\\sum n^2 x^n$',
 }
 });
 window.MathsLyceeGenerators = Object.assign(window.MathsLyceeGenerators || {}, {
+_xa(ex, ...args) {
+const q = this.makeMcq(...args);
+if (ex === 'keep') q.keepMcq = true;
+else if (ex) {
+const v = this.numValue(`$${String(ex[0]).replace(/^(-?\d+)\/(\d+)$/, '\\frac{$1}{$2}').replace(',', '{,}')}$`);
+const clash = v !== null && (q.options || []).some((o) => {
+if (o === q.answer) return false;
+const r = window.MathsGenUtils.texToInput(o);
+const ov = r ? this.numValue(`$${r.input.replace(/^(-?\d+)\/(\d+)$/, '\\frac{$1}{$2}').replace(',', '{,}')}$`) : null;
+return ov !== null && Math.abs(ov - v) < 1e-4;
+});
+if (!clash || ex[3]) {
+q.exactAnswer = ex[0];
+if (ex[1]) q.exactInstruction = ex[1];
+if (ex[2] && ex[2].length) q.acceptedAnswers = ex[2];
+if (ex[3]) q.exactAnswerType = ex[3];
+}
+}
+return q;
+},
 _TA_lim(q, lhs) {
 const w = (o) => (/^\$[^$]*\$$/.test(o) ? `$${lhs} = ${o.slice(1, -1).replace(/\\frac/g, '\\dfrac')}$` : o);
 const opts = q.options.map(w);
@@ -648,13 +679,15 @@ h1,
 }
 const D = this.randInt(1, 9);
 const den = this.poly([[C, g], [D, '']]);
-return this.makeMcq(T, 1, title, skill,
-`Déterminer la limite de la suite définie pour tout $n \\ge 1$ par $u_n = \\frac{${head}}{${den}}$.`,
-'$0$',
-[`$${A}$`, `$${this.frac(A, C)}$`, PI, MI, FI],
+const E = Math.random() < 0.2 ? 0 : this.randNonZero(-9, 9);
+const quo = `\\frac{${head}}{${den}}`;
+return this._xa(Math.random() < 0.6 ? 'keep' : null, T, 1, title, skill,
+`Déterminer la limite de la suite définie pour tout $n \\ge 1$ par $u_n = ${E ? `${E} + ` : ''}${quo}$.`,
+`$${E}$`,
+E ? ['$0$', `$${E + A}$`, `$${this.frac(E * C + A, C)}$`, PI, FI] : [`$${A}$`, `$${this.frac(A, C)}$`, PI, MI, FI],
 h1,
 `Le numérateur tend vers $${A}$ et le dénominateur vers $+\\infty$.`,
-`$\\lim \\left(${head}\\right) = ${A}$ par somme, et $\\lim \\left(${den}\\right) = +\\infty$. Par quotient d'une limite finie par une limite infinie, $\\lim u_n = 0$.`
+`$\\lim \\left(${head}\\right) = ${A}$ par somme, et $\\lim \\left(${den}\\right) = +\\infty$. Par quotient d'une limite finie par une limite infinie, $\\lim ${quo} = 0$. ${E ? `Par somme, $\\lim u_n = ${E}$.` : 'Donc $\\lim u_n = 0$.'}`
 );
 }
 if (f === 1) {
@@ -690,6 +723,22 @@ ans,
 `Ici $q = ${Q[0]}$.`,
 conv ? `Comme $-1 < ${Q[0]} < 1$, $\\left(${Q[0]}\\right)^{n} \\to 0$, donc $\\lim u_n = ${L}$.`
 : `Comme $${Q[0]} > 1$, $\\left(${Q[0]}\\right)^{n} \\to +\\infty$ ; le coefficient $${k}$ étant ${k > 0 ? 'positif' : 'négatif'}, $\\lim u_n = ${k > 0 ? '+' : '-'}\\infty$.`
+);
+}
+if (Math.random() < 0.6) {
+const p = this.randInt(1, 3); const s = this.randInt(1, 6); const e = this.randInt(-9, 9);
+const w = Math.random() < 0.6 ? -s : this.randNonZero(-9, 9);
+const lin = p * (s + w); const cst = s * w + e;
+const u = `(${this.poly([[p, 'n'], [s, '']])})(${this.poly([[p, 'n'], [w, '']])}) - ${this.coefStr(p * p, 'n^2')}${e ? ' ' + this.formatSign(e) : ''}`;
+const red = this.poly([[lin, 'n'], [cst, '']]);
+return this._xa('keep', T, 1, "Limite d'une suite polynomiale",
+'Réduire une expression, puis utiliser le terme de plus haut degré',
+`Déterminer la limite de la suite définie par $u_n = ${u}$.`,
+lin ? inf(lin) : `$${cst}$`,
+lin ? [inf(-lin), `$${cst}$`, lin === cst ? '$0$' : `$${lin}$`] : [PI, MI, `$${e}$`],
+'Avant de chercher la limite, développe et réduis : quel est le terme de plus haut degré ?',
+`Développe $(${this.poly([[p, 'n'], [s, '']])})(${this.poly([[p, 'n'], [w, '']])})$, puis regroupe les termes en $n^2$ et les termes en $n$.`,
+`Le produit vaut $${this.poly([[p * p, 'n^2'], [lin, 'n'], [s * w, '']])}$. Les termes en $n^2$ se compensent : $u_n = ${red}$ pour tout $n$. ${lin ? `Le coefficient de $n$ est ${lin > 0 ? 'positif' : 'négatif'}, donc $\\lim u_n = ${lin > 0 ? '+' : '-'}\\infty$.` : `La suite est constante, donc $\\lim u_n = ${cst}$.`}`
 );
 }
 const a = this.randNonZero(-5, 5);
@@ -743,15 +792,20 @@ return this.makeMcq(T, 2, 'Théorème des gendarmes',
 const a = this.randInt(1, 6);
 const b = this.randInt(-9, 9);
 const up = Math.random() < 0.5;
-const rhs = up ? this.poly([[a, this.randChoice(['n', 'n^2', '\\sqrt{n}'])], [b, '']]) : this.poly([[-a, this.randChoice(['n', 'n^2', '\\sqrt{n}'])], [b, '']]);
+const conclut = Math.random() < 0.68;
+const cr = conclut ? up : !up;
+const rhs = this.poly([[cr ? a : -a, this.randChoice(['n', 'n^2', '\\sqrt{n}'])], [b, '']]);
+const NON = 'On ne peut pas conclure';
+const op = up ? '\\ge' : '\\le'; const L = cr ? '+\\infty' : '-\\infty';
 return this.makeMcq(T, 2, 'Théorème de comparaison',
-'Déduire une limite infinie par comparaison',
-`Soit une suite $(u_n)$ telle que, pour tout $n \\in \\mathbb{N}$, $u_n ${up ? '\\ge' : '\\le'} ${rhs}$. Que peut-on dire de la limite de $(u_n)$ ?`,
-up ? PI : MI,
-[up ? MI : PI, '$0$', `$${b}$`, 'On ne peut pas conclure'],
-`Quelle est la limite de $${rhs}$ ?`,
-up ? 'Une suite minorée par une suite qui tend vers $+\\infty$ tend vers $+\\infty$.' : 'Une suite majorée par une suite qui tend vers $-\\infty$ tend vers $-\\infty$.',
-`$\\lim (${rhs}) = ${up ? '+' : '-'}\\infty$ ; par comparaison, $\\lim u_n = ${up ? '+' : '-'}\\infty$.`
+'Savoir quand une comparaison donne une limite infinie',
+`Soit une suite $(u_n)$ telle que, pour tout $n \\in \\mathbb{N}$, $u_n ${op} ${rhs}$. Que peut-on dire de la limite de $(u_n)$ ?`,
+conclut ? inf(cr ? 1 : -1) : NON,
+conclut ? [inf(cr ? -1 : 1), NON, this.randChoice(['$0$', `$${b}$`])] : [PI, MI, this.randChoice(['$0$', `$${b}$`])],
+`Quelle est la limite de $${rhs}$ ? Les termes $u_n$ sont-ils au-dessus ou au-dessous de cette suite ?`,
+'Être au-dessus d\'une suite qui tend vers $+\\infty$ oblige à tendre vers $+\\infty$ ; être au-dessous d\'une suite qui tend vers $-\\infty$ oblige à tendre vers $-\\infty$. Es-tu dans l\'un de ces deux cas ?',
+conclut ? `$\\lim (${rhs}) = ${L}$ et $u_n ${op} ${rhs}$ pour tout $n$ : par comparaison, $\\lim u_n = ${L}$.`
+: `$\\lim (${rhs}) = ${L}$, mais les termes $u_n$ sont ${up ? 'au-dessus' : 'au-dessous'} de cette suite : l'inégalité n'impose rien. Par exemple, la suite de terme général $${rhs}$ vérifie l'inégalité et tend vers $${L}$ ; la suite constante égale à $${up ? 10 : -10}$ la vérifie aussi et tend vers $${up ? 10 : -10}$. On ne peut pas conclure.`
 );
 }
 if (tier === 3) {
@@ -786,6 +840,21 @@ return this.makeMcq(T, 3, 'Quotient de suites géométriques',
 `Factorise numérateur et dénominateur par $${a}^{n}$.`,
 `$\\left(${this.frac(b, a)}\\right)^{n} \\to 0$ et $\\frac{${c}}{${a}^{n}} \\to 0$.`,
 `$u_n = \\frac{${p} + \\left(${this.frac(b, a)}\\right)^{n}}{${q} + \\frac{${c}}{${a}^{n}}}$ et comme $0 < ${this.frac(b, a)} < 1$, $\\lim u_n = ${lim}$.`
+);
+}
+if (Math.random() < 0.42) {
+const p = this.randInt(1, 5); const m = this.randInt(1, 6); let r = this.randNonZero(-9, 9);
+if (r === p * m) r = -r;
+const v = r - p * m; const s = this.randChoice([1, -1]);
+const quo = `\\frac{${this.poly([[p, 'n^2'], [r, 'n']])}}{n + ${m}}`; const pn = this.coefStr(p, 'n');
+return this._xa('keep', T, 3, 'Forme indéterminée « $\\infty - \\infty$ »',
+'Lever une indétermination en réduisant au même dénominateur',
+`Déterminer la limite de $u_n = ${s > 0 ? `${quo} - ${pn}` : `${pn} - ${quo}`}$.`,
+`$${s * v}$`,
+[PI, MI, this.randChoice(['$0$', `$${s * r}$`])],
+'Les deux termes ont pour limite $+\\infty$, et on les soustrait : transforme l\'écriture avant de conclure.',
+`Réduis au même dénominateur : $${pn} = \\frac{${this.poly([[p, 'n^2'], [p * m, 'n']])}}{n + ${m}}$.`,
+`Au même dénominateur, les termes en $n^2$ se compensent : $u_n = \\frac{${this.coefStr(s * v, 'n')}}{n + ${m}}$. Pour $n \\ge 1$, on divise en haut et en bas par $n$ : $u_n = \\frac{${s * v}}{1 + \\frac{${m}}{n}}$. Le dénominateur tend vers $1$, donc $\\lim u_n = ${s * v}$.`
 );
 }
 const a = this.randNonZero(-5, 5);

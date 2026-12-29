@@ -214,21 +214,59 @@ En $t = 0$ : $${m} = a \times (${l} - ${par(y0)}) = ${lin([[l - y0, 'a']])}$, do
     });
   };
 
+  /** Dimension 0, 1 ou 2 tirée d'abord : puissances, exponentielles de 1/t et de 1/t², facteur e^{bt}, équation sans point singulier */
   const edoRaccord = () => {
-    const [k, n] = pick([[1, 1], [1, 2], [1, 3], [1, 4], [1, -1], [1, -2], [1, -3], [2, 1], [2, 3], [3, 1], [3, 2], [3, 4], [3, 5], [2, 5], [2, -1], [4, 1], [4, 3], [5, 2]]), d = n / k === 1 ? 1 : n / k > 1 ? 2 : 0, al = fr(n, k);
-    const eq = r`${lin([[k, 't']])}y' = ${lin([[n, 'y']])}`, pu = (x) => (n === k ? x : `${x}^{${al}}`);
+    const d = rnd(0, 2), s = pick([0, 0, 0, 1, -1, 2, -2, 3]), u = s ? `(t ${pm(-s)})` : 't', v = s ? `|t ${pm(-s)}|` : '|t|';
+    const quot = r`\frac{y(t)}{${s ? `t ${pm(-s)}` : 't'}}`, cotes = r`Sur $]${s} ; +\infty[$, `, gauche = r` ; sur $]-\infty ; ${s}[$, `;
+    const puissance = (al, neg) => (d === 2 ? r`Comme $${al} > 1$, le quotient $${quot}$ tend vers $0$ des deux côtés : la fonction est dérivable en $${s}$ pour **tous** les réels $C$ et $D$. La dimension est $2$.`
+      : d === 1 ? r`Le quotient $${quot}$ tend vers $C$ à droite et vers $-D$ à gauche : il faut $D = -C$. Une seule constante reste libre, et la dimension est $1$.`
+        : neg ? r`Comme $${al} < 0$, $${v}^{${al}}$ tend vers $+\infty$ en $${s}$ : la continuité impose $C = D = 0$. Il ne reste que la fonction nulle, et la dimension est $0$.`
+          : r`Comme $0 < ${al} < 1$, le quotient $${quot}$ n'a pas de limite finie dès que la constante n'est pas nulle : la fonction ne serait pas dérivable en $${s}$. Donc $C = D = 0$ et la dimension est $0$.`);
+    const cas = {
+      puissance: () => {
+        const [k, n] = pick([[[1, -1], [1, -2], [1, -3], [2, 1], [3, 1], [3, 2], [4, 1], [4, 3], [5, 2], [2, -1]], [[1, 1]], [[1, 2], [1, 3], [1, 4], [2, 3], [3, 4], [3, 5], [2, 5], [3, 7]]][d]), al = fr(n, k), pu = (x) => (n === k ? x : `${x}^{${al}}`);
+        return [`${lin([[k, u]])}y' = ${lin([[n, 'y']])}`, r`${cotes}$y = C\,${pu(u)}$${gauche}$y = D\,${pu(v)}$. En $t = ${s}$, l'équation donne $y(${s}) = 0$.
+
+${puissance(al, n < 0)}`];
+      },
+      facteur: () => {
+        const n = [rnd(-3, -1), 1, rnd(2, 4)][d], b = rnd(-3, 3, [0]), pu = (x) => (n === 1 ? x : `${x}^{${n}}`);
+        return [`ty' = (${lin([[b, 't'], [n, '']])})y`, r`On écrit $\frac{y'}{y} = ${b} ${n < 0 ? '-' : '+'} \frac{${Math.abs(n)}}{t}$. Sur $]0 ; +\infty[$, $y = C\,${pu('t')}${expo(b)}$ ; sur $]-\infty ; 0[$, $y = D\,${pu('|t|')}${expo(b)}$. En $t = 0$, l'équation donne $y(0) = 0$.
+
+Le facteur $${expo(b)}$ tend vers $1$ en $0$ : seule la puissance compte. ${puissance(n, n < 0)}`];
+      },
+      carre: () => {
+        const c = rnd(-5, 5, [0]), cote = c > 0;
+        return [`${s ? u : 't'}^2y' = ${lin([[c, 'y']])}`, r`De chaque côté de $${s}$, $y$ est le produit d'une constante par $e^{${c > 0 ? '-' : ''}\frac{${Math.abs(c)}}{${s ? `t ${pm(-s)}` : 't'}}}$. En $t = ${s}$, l'équation donne $y(${s}) = 0$.
+
+À ${cote ? 'droite' : 'gauche'} de $${s}$, l'exposant tend vers $-\infty$ : $y(t)$ et le quotient $${quot}$ tendent vers $0$ pour toute valeur de la constante.
+
+À ${cote ? 'gauche' : 'droite'} de $${s}$, l'exposant tend vers $+\infty$ : la continuité impose que la constante soit nulle.
+
+Une seule des deux constantes est libre : la dimension est $1$.`];
+      },
+      cube: () => {
+        const m = rnd(1, 5) * (d ? 1 : -1);
+        return [`${s ? u : 't'}^3y' = ${lin([[2 * m, 'y']])}`, r`De chaque côté de $${s}$, $y$ est le produit d'une constante par $e^{${m > 0 ? '-' : ''}\frac{${Math.abs(m)}}{${s ? u : 't'}^2}}$. En $t = ${s}$, l'équation donne $y(${s}) = 0$.
+
+${d ? r`L'exposant tend vers $-\infty$ des **deux** côtés : $y(t)$ et le quotient $${quot}$ tendent vers $0$, quelles que soient les deux constantes. La fonction est dérivable en $${s}$, de dérivée nulle, et la dimension est $2$.` : r`L'exposant tend vers $+\infty$ des **deux** côtés : la continuité impose que les deux constantes soient nulles. Il ne reste que la fonction nulle, et la dimension est $0$.`}`];
+      },
+      reguliere: () => {
+        const m = rnd(1, 9), n = rnd(-5, 5, [0]), p = Math.random() < 0.5;
+        return [`(t^2 + ${m})y' = ${lin([[n, p ? 'ty' : 'y']])}`, r`Le coefficient $t^2 + ${m}$ ne s'annule jamais. L'équation équivaut à $y' = \frac{${lin([[n, p ? 't' : '']])}}{t^2 + ${m}}\,y$, linéaire, à coefficient continu sur $\mathbb{R}$ : il n'y a aucun raccordement à faire, et la dimension est $1$.`];
+      }
+    };
+    const [eq, sol] = cas[pick([['puissance', 'puissance', 'facteur', 'cube'], ['puissance', 'facteur', 'carre', 'carre', 'reguliere'], ['puissance', 'puissance', 'facteur', 'cube']][d])]();
     return exo({
       title: 'Dimension de l\'espace des solutions après raccordement', skill: 'Étudier un raccordement en un point singulier',
       statement: r`On cherche les fonctions $y$ dérivables sur $\mathbb{R}$ **tout entier** et vérifiant $${eq}$ pour tout réel $t$.
 
 **Quelle est la dimension de cet espace vectoriel de solutions ?**`,
       answer: String(d), placeholder: '0, 1, 2…',
-      hint1: r`Résoudre d'abord sur $]0 ; +\infty[$ et sur $]-\infty ; 0[$, avec deux constantes différentes $C$ et $D$.`, hint2: r`En $0$, l'équation impose $y(0) = 0$. Chercher ensuite pour quelles constantes le taux d'accroissement $\frac{y(t)}{t}$ a la même limite finie des deux côtés.`,
-      solution: r`Sur $]0 ; +\infty[$, $y = C\,${pu('t')}$ ; sur $]-\infty ; 0[$, $y = D\,${pu('|t|')}$. En $t = 0$, l'équation donne $y(0) = 0$.
+      hint1: r`Le coefficient de $y'$ s'annule-t-il ? Si oui, résoudre d'abord de part et d'autre de ce point, avec deux constantes différentes $C$ et $D$.`, hint2: r`Pour quelles constantes la fonction obtenue est-elle continue, puis dérivable, au point singulier ? Étudier chaque côté séparément.`,
+      solution: r`${sol}
 
-${d === 2 ? r`Comme $${al} > 1$, le quotient $\frac{y(t)}{t}$ tend vers $0$ des deux côtés : la fonction est dérivable en $0$ pour **tous** les réels $C$ et $D$. La dimension est $2$.` : d === 1 ? r`Le quotient $\frac{y(t)}{t}$ vaut $C$ à droite et $-D$ à gauche : il faut $D = -C$. Les solutions sont les fonctions $t \mapsto Ct$. La dimension est $1$.` : n < 0 ? r`Comme $${al} < 0$, $|t|^{${al}}$ tend vers $+\infty$ en $0$ : la continuité impose $C = D = 0$. Il ne reste que la fonction nulle, et la dimension est $0$.` : r`Comme $0 < ${al} < 1$, le quotient $\frac{y(t)}{t}$ n'a pas de limite finie dès que la constante n'est pas nulle : la fonction ne serait pas dérivable en $0$. Donc $C = D = 0$ et la dimension est $0$.`}
-
-La dimension $1$ n'est assurée que pour une équation $y' + a(t)y = 0$ avec $a$ continue sur tout l'intervalle.`
+Sans calcul, la dimension $1$ n'est garantie que pour une équation $y' + a(t)y = 0$ avec $a$ continue sur tout l'intervalle.`
     });
   };
 
@@ -253,14 +291,24 @@ La dimension $1$ n'est assurée que pour une équation $y' + a(t)y = 0$ avec $a$
   const edoRectifier = () => edoCritique(true);
 
   const edoPerdue = () => {
-    const a = 2 * rnd(-4, 4, [0]), A = a / 2;
+    const A = rnd(-5, 5, [0]), [k, g, G1, rhs, en0] = pick([[1, '', 't', 'y^2', 0], [2, 't', 't^2', 'ty^2', 0], [3, 't^2', 't^3', 't^2y^2', 0], [1, r`\cos t`, r`\sin t`, r`y^2\cos t`, 0], [-1, r`\sin t`, r`\cos t`, r`y^2\sin t`, 1], [1, 'e^{t}', 'e^{t}', 'e^{t}y^2', 1]]);
+    const a = k * A, P = lin([[A, G1]]), D = lin([[a, g]]), bad = rnd(1, 4), v = rnd(0, 1), fin = 'chacune sur un intervalle maximal où elle est définie';
+    const juste3 = r`On isole $y$ : $y = \frac{-1}{${P} + K}$, là où ce dénominateur ne s'annule pas.`;
+    const e2 = bad !== 2 ? r`-\frac{1}{y} = ${P} + K` : v ? r`\frac{1}{y} = ${P} + K` : r`\ln(y^2) = ${P} + K`;
     return critique({
-      titre: 'équation à variables séparables', enonce: r`Déterminer toutes les solutions maximales de $y' = ${lin([[a, 't']])}y^2$.`,
-      etapes: [r`Soit $y$ une solution. On divise par $y^2$ : $\frac{y'}{y^2} = ${lin([[a, 't']])}$.`, r`On intègre l'égalité précédente : il existe un réel $K$ tel que $-\frac{1}{y} = ${lin([[A, 't^2']])} + K$.`,
-        r`On isole $y$ : $y = \frac{-1}{${lin([[A, 't^2']])} + K}$, sur un intervalle où ce dénominateur ne s'annule pas.`, r`Les solutions maximales sont exactement les fonctions de cette forme, avec $K \in \mathbb{R}$.`],
-      fausse: 1, pourquoi: r`On ne peut diviser par $y^2$ que si $y$ ne s'annule pas. Or la fonction nulle est solution : on vient de la perdre.`,
-      correction: r`On commence par les solutions constantes : la fonction nulle convient. Comme $y \mapsto y^2$ est dérivable à dérivée continue, une autre solution ne prend jamais la valeur $0$ (Cauchy-Lipschitz). On peut alors diviser, et le calcul donne les autres solutions. La bonne réponse est : la fonction nulle **et** les fonctions $t \mapsto \frac{-1}{${lin([[A, 't^2']])} + K}$, chacune sur un intervalle maximal où son dénominateur ne s'annule pas.`,
-      indice: 'Chercher une solution évidente et regarder si la réponse finale la contient.', indice2: 'Avant toute division, il faut savoir que le diviseur n\'est pas nul.'
+      titre: 'équation à variables séparables', enonce: r`Déterminer toutes les solutions maximales de $y' = ${lin([[a, rhs]])}$.`,
+      etapes: [bad === 1 ? r`Soit $y$ une solution. On divise par $y^2$ : $\frac{y'}{y^2} = ${D}$.` : r`La fonction nulle est solution. Par le théorème de Cauchy-Lipschitz, une autre solution ne s'annule jamais. On peut donc la diviser par $y^2$ : $\frac{y'}{y^2} = ${D}$.`,
+        r`On intègre l'égalité précédente : il existe un réel $K$ tel que $${e2}$.`,
+        bad === 2 ? (v ? r`On isole $y$ : $y = \frac{1}{${P} + K}$, là où ce dénominateur ne s'annule pas.` : r`On isole $y$ : $y = e^{(${P} + K)/2}$ ou $y = -e^{(${P} + K)/2}$.`)
+          : bad === 3 ? (v ? r`On isole $y$ : $y = \frac{-1}{${P}} + K$, là où ce dénominateur ne s'annule pas.` : r`On isole $y$ : $y = \frac{1}{${P} + K}$, là où ce dénominateur ne s'annule pas.`) : juste3,
+        bad === 1 ? `Les solutions maximales sont exactement les fonctions de cette forme, avec $K \\in \\mathbb{R}$, ${fin}.` : bad === 4 ? r`Les solutions maximales sont donc la fonction nulle et les fonctions de cette forme, avec $K \in \mathbb{R}$, toutes définies sur $\mathbb{R}$.` : `Les solutions maximales sont donc la fonction nulle et les fonctions de cette forme, avec $K \\in \\mathbb{R}$, ${fin}.`],
+      fausse: bad,
+      pourquoi: [r`On ne peut diviser par $y^2$ que si $y$ ne s'annule pas. Or la fonction nulle est solution : on vient de la perdre.`,
+        v ? r`La dérivée de $\frac{1}{y}$ est $-\frac{y'}{y^2}$ : une primitive de $\frac{y'}{y^2}$ est donc $-\frac{1}{y}$.` : r`La dérivée de $\ln(y^2)$ est $\frac{2y'}{y}$, et non $\frac{y'}{y^2}$ : une primitive de $\frac{y'}{y^2}$ est $-\frac{1}{y}$.`,
+        v ? r`L'inverse d'une somme n'est pas la somme des inverses : la constante $K$ reste au dénominateur.` : r`Le signe a été perdu : si $-\frac{1}{y} = ${P} + K$, alors $\frac{1}{y} = -(${P} + K)$.`,
+        r`Certaines de ces fonctions ne sont pas définies partout : pour $K = ${en0 ? -A : 0}$, le dénominateur $${P} + K$ s'annule en $t = 0$. Une solution maximale n'est pas toujours définie sur $\mathbb{R}$.`][bad - 1],
+      correction: r`La fonction nulle est solution. Comme $y \mapsto y^2$ est dérivable à dérivée continue, une autre solution ne prend jamais la valeur $0$ (Cauchy-Lipschitz). On peut alors diviser : $-\frac{1}{y} = ${P} + K$. Les solutions maximales sont la fonction nulle **et** les fonctions $t \mapsto \frac{-1}{${P} + K}$, chacune sur un intervalle maximal où son dénominateur ne s'annule pas.`,
+      indice: 'À chaque étape : a-t-on le droit de faire cette opération, et le calcul est-il juste ?', indice2: 'Un diviseur ne doit pas s\'annuler. Une primitive se contrôle en dérivant. Un ensemble de définition se contrôle avec une valeur particulière de $K$.'
     });
   };
 

@@ -28,6 +28,8 @@ const DRAWS = parseInt(process.argv[2], 10) || 25;
 const BUDGET_KB = 75;
 /** Un chapitre du CRPE embarque les générateurs des chapitres du collège où il puise (jusqu'à dix). */
 const BUDGETS_KB = { crpe: 160, veto: 80, capes: 80 };
+/** 1T8 (géométrie STD2A) : solides, perspectives, pavages et coniques, presque un dessin par exercice. */
+const BUDGETS_CHAPTER_KB = { '1T8': 92 };
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const failures = [];
 const expect = (cond, label) => { if (!cond) failures.push(label); };
@@ -109,7 +111,7 @@ for (const [level, pack] of Object.entries(packs)) {
     expect(JSON.stringify(full.MATHS_CHAPTERS.find(c => c.id === id)) === JSON.stringify(data.MATHS_CHAPTERS.find(c => c.id === id)), `${id} : fiche du chapitre différente de la source`);
 
     const kb = filesFor(id, ['contenu', 'exercices']).reduce((sum, f) => sum + gz(f), 0) / 1024;
-    const budget = BUDGETS_KB[level] || BUDGET_KB;
+    const budget = BUDGETS_CHAPTER_KB[id] || BUDGETS_KB[level] || BUDGET_KB;
     if (!heaviest[level] || kb > heaviest[level][1]) heaviest[level] = [id, kb];
     expect(kb <= budget, `${id} : ${kb.toFixed(1)} Ko pour le premier exercice (budget ${budget} Ko)`);
   }

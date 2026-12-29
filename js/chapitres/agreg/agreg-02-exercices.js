@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/agregGenAlgebre.js, js/agregGenGroupes.js, js/agregGenArithmetique.js, js/agregGenGeometrie.js, js/agregGenSeries.js, js/agregGenEspaces.js, js/agregGenAnalyse.js, js/agregGenProbas.js, js/agregGenNumerique.js, js/agregGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/agregGenAlgebre.js, js/agregGenGroupes.js, js/agregGenArithmetique.js, js/agregGenGeometrie.js, js/agregGenSeries.js, js/agregGenEspaces.js, js/agregGenAnalyse.js, js/agregGenProbas.js, js/agregGenNumerique.js, js/agregGenOraux.js, js/agregGenerators.js : ne pas modifier.
 window.MathsAdvancedGenerators = Object.assign(window.MathsAdvancedGenerators || {}, {
 generateL2_RED1(tier) {
 const more = this._L23_more('L2RED1', tier);
@@ -166,18 +166,21 @@ ans, distr,
 `$\\chi_T(X) = ${diag.map((r) => this._L2_fx(r)).join('')}${diag.map((r) => this._L2_fx(r)).join('') === fmt(diag) ? '' : ` = ${fmt(diag)}`}$ : les coefficients hors diagonale n'interviennent pas.`
 );
 }
-let a, b, c;
-do { a = this.randInt(-4, 4); b = this.randInt(-4, 4); c = this.randInt(-4, 4); } while (a === 0 && b === 0 && c === 0);
-const N = [[0, a, b], [0, 0, c], [0, 0, 0]];
-const N2 = this._L2_mul(N, N);
-const idx = a * c !== 0 ? 3 : 2;
+const idx = this.randChoice([2, 2, 3, 3, 4]), n = idx === 4 ? 4 : this.randInt(3, 4), nul = (M) => M.every((l) => l.every((x) => x === 0));
+let N; let P;
+do {
+N = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (__, j) => (j > i && this.randInt(0, 9) < (idx === 2 ? 5 : 7) ? this.randNonZero(-3, 3) : 0)));
+P = [N];
+while (!nul(P[P.length - 1]) && P.length < 5) P.push(this._L2_mul(P[P.length - 1], N));
+} while (P.length !== idx || nul(N) || P.some((M) => M.some((l) => l.some((x) => Math.abs(x) > 30))));
+if (this.randInt(0, 1)) { const s = this.shuffleArray(Array.from({ length: n }, (_, i) => i)); P = P.map((M) => s.map((i) => s.map((j) => M[i][j]))); [N] = P; }
 return this.makeMcq('L2-RED2', 4, 'Indice de nilpotence',
 "Calculer les puissances successives d'une matrice nilpotente",
-`Soit $N = ${this._L2_pm(N)}$. Quel est son indice de nilpotence, c'est-à-dire le plus petit entier $p \\geq 1$ tel que $N^p = 0$ ?`,
+`Soit la matrice nilpotente $N = ${this._L2_pm(N)}$. Quel est son indice de nilpotence, c'est-à-dire le plus petit entier $p \\geq 1$ tel que $N^p = 0$ ?`,
 `$p = ${idx}$`, ['$p = 1$', '$p = 2$', '$p = 3$', '$p = 4$'],
-'Calcule $N^2$ puis $N^3$.',
-'Une matrice strictement triangulaire supérieure de taille $3$ vérifie toujours $N^3 = 0$.',
-`$N \\neq 0$ et $N^2 = ${this._L2_pm(N2)}${idx === 3 ? ` \\neq 0$ (car $${this.paren(a)} \\times ${this.paren(c)} \\neq 0$), alors que $N^3 = 0$` : ' = 0$'}. L'indice de nilpotence vaut donc $${idx}$.`
+'Calcule $N^2$, puis les puissances suivantes si $N^2 \\neq 0$.',
+`Une matrice nilpotente de taille $${n}$ vérifie toujours $N^{${n}} = 0$, mais l'indice peut être plus petit.`,
+`${P.slice(1).map((M, i) => `$N^${i + 2} = ${i + 2 === idx ? '0' : this._L2_pm(M)}$`).join(', ')}. ${idx === 2 ? '$N$ n\'est pas nulle' : `$N^${idx - 1}$ n'est pas nulle`} : l'indice de nilpotence vaut $${idx}$.`
 );
 },
 _L2_mul(A, B) {
@@ -308,20 +311,26 @@ String(y), 'Saisir la valeur de y.'
 );
 },
 _L2RED1_dimE() {
-let l, m;
-do { l = this.randInt(-3, 4); m = this.randInt(-3, 4); } while (l === m);
-const a = Math.random() < 0.5 ? 0 : this.randNonZero(-3, 3);
-const b = this.randInt(-3, 3), c = this.randInt(-3, 3);
-const T = [[l, a, b], [0, l, c], [0, 0, m]];
-const dim = a === 0 ? 2 : 1;
+const [k, dim] = this.randChoice([[2, 1], [2, 1], [2, 2], [2, 2], [3, 1], [3, 1], [3, 2], [3, 2], [3, 3], [3, 3], [3, 3]]);
+const l = this.randInt(-3, 4);
+let m, B;
+do { m = this.randInt(-3, 4); } while (m === l);
+do {
+const x = this.randInt(-3, 3), y = this.randInt(-3, 3), z = this.randInt(-3, 3);
+B = k === 2 ? [[0, x], [0, 0]] : [[0, x, y], [0, 0, z], [0, 0, 0]];
+} while ((k === 2 ? (B[0][1] ? 1 : 0) : (B[0][1] && B[1][2] ? 2 : B[0][1] || B[0][2] || B[1][2] ? 1 : 0)) !== k - dim);
+const n = k + 1, In = `I_${n}`;
+const S = B.map((r) => [...r, this.randInt(-3, 3)]).concat([[...Array(k).fill(0), m - l]]);
+const T = S.map((r, i) => r.map((x, j) => x + (i === j ? l : 0)));
+const bloc = k - dim === 0 ? 'il ne reste que des lignes nulles au-dessus' : `il reste au-dessus le bloc $${this._L2_pm(B)}$, de rang $${k - dim}$`;
 return this.makeMcq('L2-RED1', 3, "Dimension d'un sous-espace propre",
-'Calculer $\\dim E_\\lambda = 3 - \\mathrm{rg}(A - \\lambda I_3)$',
-`Soit $A = ${this._L2_pm(T)}$. Quelle est la dimension du sous-espace propre $E_{${l}}(A) = \\ker${this._L23_sh('A', l, 'I_3')}$ ?`,
+`Calculer $\\dim E_\\lambda = n - \\mathrm{rg}(A - \\lambda I_n)$`,
+`Soit $A = ${this._L2_pm(T)}$. Quelle est la dimension du sous-espace propre $E_{${l}}(A) = \\ker${this._L23_sh('A', l, In)}$ ?`,
 `$\\dim E_{${l}}(A) = ${dim}$`,
-[0, 1, 2, 3].filter((x) => x !== dim).map((x) => `$\\dim E_{${l}}(A) = ${x}$`),
-'Théorème du rang : $\\dim \\ker(A - \\lambda I_3) = 3 - \\mathrm{rg}(A - \\lambda I_3)$.',
-`Écris la matrice $${this._L23_sh('A', l, 'I_3').slice(1, -1)}$ et compte ses lignes indépendantes.`,
-`$${this._L23_sh('A', l, 'I_3').slice(1, -1)} = ${this._L2_pm([[0, a, b], [0, 0, c], [0, 0, m - l]])}$. ${a === 0 ? `Ses trois lignes sont proportionnelles à $(0, 0, 1)$ : rang $1$` : `La première et la dernière ligne sont indépendantes (le coefficient $${a}$ est non nul), et la deuxième est combinaison de la troisième : rang $2$`}, donc $\\dim E_{${l}}(A) = 3 - ${3 - dim} = ${dim}$${dim === 2 ? ' ; ici $A$ est diagonalisable.' : ', strictement inférieure à la multiplicité $2$ de la valeur propre : $A$ n\'est pas diagonalisable.'}`
+[1, 2, 3, 4, 0].filter((x) => x !== dim && x <= n).map((x) => `$\\dim E_{${l}}(A) = ${x}$`),
+`Théorème du rang : $\\dim \\ker(A - \\lambda ${In}) = ${n} - \\mathrm{rg}(A - \\lambda ${In})$.`,
+`Écris la matrice $${this._L23_sh('A', l, In).slice(1, -1)}$ et cherche son rang : combien de lignes sont indépendantes ?`,
+`$${this._L23_sh('A', l, In).slice(1, -1)} = ${this._L2_pm(S)}$. La dernière ligne permet d'annuler le reste de la dernière colonne ; ${bloc}. Le rang total est donc $${k - dim} + 1 = ${n - dim}$, et $\\dim E_{${l}}(A) = ${n} - ${n - dim} = ${dim}$${dim === k ? `. C'est la multiplicité de la valeur propre $${l}$ ; l'autre valeur propre $${m}$ est simple, donc $A$ est diagonalisable.` : `, strictement inférieure à la multiplicité $${k}$ de la valeur propre $${l}$ : $A$ n'est pas diagonalisable.`}`
 );
 },
 _L2RED1_trPow() {
@@ -653,7 +662,8 @@ const EXTERNE = new Set([
 'Valeur d\'un polynôme cyclotomique', 'Nombre de facteurs irréductibles sur les rationnels', 'Nombre premier du critère d\'Eisenstein', 'Calcul d\'un résultant',
 'Composantes connexes d\'une partie de la droite', 'Convolution de deux fonctions en escalier', 'Exposants de convergence dans Lᵖ',
 'Localiser un spectre avec les disques', 'Conditionnement pour la norme infinie', 'Dernier pivot d\'une factorisation LU',
-'Facteur de convergence de la puissance inverse', 'Gauss-Seidel pour une matrice tridiagonale'
+'Facteur de convergence de la puissance inverse', 'Gauss-Seidel pour une matrice tridiagonale',
+'Degré d\'une extension de corps', 'Exposant d\'un groupe quotient'
 ]);
 const SKIPPED = {};
 const VOUS_SURS = {

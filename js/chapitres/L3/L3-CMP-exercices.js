@@ -341,19 +341,24 @@ String(cnt), 'Saisir un nombre entier.'
 );
 },
 _L3CMP_lebesgue() {
-let L, a2, b1, a3, b2;
-do {
-L = this.randInt(8, 12); a2 = this.randInt(1, 4); b1 = a2 + this.randInt(1, 3);
-a3 = this.randInt(b1, L - 3); b2 = a3 + this.randInt(1, 3);
-} while (a3 < b1 || b2 >= L || b1 - a2 === b2 - a3);
-const o1 = b1 - a2, o2 = b2 - a3, ans = Math.min(o1, o2), j = o1 <= o2 ? [a2, b1] : [a3, b2];
+const k = this.randChoice([3, 3, 4]), ans = this.randInt(1, 8), D = this.randInt(-6, 4);
+const rang = this.randInt(0, k - 2), o = [];
+for (let i = 0; i < k - 1; i++) { let x; do { x = i === rang ? ans : ans + this.randInt(1, 5); } while (o.includes(x)); o.push(x); }
+const U = []; let a = D - this.randInt(1, 3), b = D + this.randInt(1, 3);
+for (let i = 0; i < k - 1; i++) { const debut = b; b = debut + o[i]; U.push([a, b]); a = debut; b += this.randInt(0, 3); }
+const L = b + this.randInt(1, 3); U.push([a, L + this.randInt(1, 2)]);
+const noms = Math.random() < 0.5 ? U.map((_, i) => i + 1) : this.shuffleArray(U.map((_, i) => i + 1));
+const iv = ([x, y]) => `\\left]${x} ; ${y}\\right[`;
+const cap = (i) => { const [x, y] = [noms[i], noms[i + 1]].sort((s, t) => s - t); return `U_${x} \\cap U_${y} = ${iv([U[i + 1][0], U[i][1]])}`; };
+const liste = noms.map((_, i) => i + 1).map((n) => `$U_${n} = ${iv(U[noms.indexOf(n)])}$`);
+const j = [U[rang + 1][0], U[rang][1]], autre = rang ? 0 : 1;
 return this.makeExact('L3-CMP', 3, 'Nombre de Lebesgue d\'un recouvrement',
 'Déterminer un nombre de Lebesgue explicite',
-`Le segment $K = [0 ; ${L}]$ est recouvert par les ouverts $U_1 = \\left]-1 ; ${b1}\\right[$, $U_2 = \\left]${a2} ; ${b2}\\right[$ et $U_3 = \\left]${a3} ; ${L + 1}\\right[$. Déterminer le plus grand réel $\\delta > 0$ tel que toute partie de $K$ de diamètre strictement inférieur à $\\delta$ soit incluse dans l'un des $U_i$.`,
+`Le segment $K = [${D} ; ${L}]$ est recouvert par les ouverts ${liste.slice(0, -1).join(', ')} et ${liste[k - 1]}. Déterminer le plus grand réel $\\delta > 0$ tel que toute partie de $K$ de diamètre strictement inférieur à $\\delta$ soit incluse dans l'un des $U_i$.`,
 String(ans),
-'Les parties délicates sont celles qui commencent juste avant le début d\'un intervalle : elles doivent tenir dans l\'intervalle précédent, donc dans la zone de chevauchement.',
-`Calcule la longueur de chaque zone de chevauchement : $U_1 \\cap U_2 = \\left]${a2} ; ${b1}\\right[$ est de longueur $${o1}$.`,
-`Les chevauchements $U_1 \\cap U_2 = \\left]${a2} ; ${b1}\\right[$ et $U_2 \\cap U_3 = \\left]${a3} ; ${b2}\\right[$ ont pour longueurs $${o1}$ et $${o2}$ ($U_1 \\cap U_3 = \\emptyset$). Si $\\delta = ${ans}$, une partie de diamètre $< ${ans}$ commençant en $s$ tient dans l'intervalle qui contient $s$ et va le plus loin. Si $\\delta > ${ans}$, le segment $[${j[0]} - \\varepsilon ; ${j[1]}]$ (avec $\\varepsilon$ petit) est de diamètre $< \\delta$ mais n'est inclus dans aucun $U_i$. Le plus grand $\\delta$ vaut donc $${ans}$.`
+'Repère l\'ordre des intervalles, de gauche à droite. Une partie de $K$ pose problème si elle dépasse d\'un intervalle sans tenir dans le suivant : regarde les zones de chevauchement.',
+`Calcule la longueur de chaque zone de chevauchement. Par exemple, $${cap(autre)}$ est de longueur $${o[autre]}$.`,
+`Les chevauchements, de gauche à droite, sont ${o.map((x, i) => `$${cap(i)}$, de longueur $${x}$`).join(' ; ')}. Le plus court a pour longueur $${ans}$.\n\nSoit une partie de diamètre strictement inférieur à $${ans}$, de borne inférieure $s$. Parmi les $U_i$ qui contiennent $s$, prenons celui qui va le plus loin à droite. Si la partie en dépassait, elle traverserait tout le chevauchement suivant, donc son diamètre serait supérieur ou égal à $${ans}$ : c'est impossible. Elle est donc incluse dans ce $U_i$.\n\nEn revanche, le segment $[${j[0]} ; ${j[1]}]$ est de diamètre $${ans}$ et n'est inclus dans aucun $U_i$ : aucun $\\delta > ${ans}$ ne convient. Le plus grand $\\delta$ vaut donc $${ans}$.`
 );
 },
 _L3CMP_square() {

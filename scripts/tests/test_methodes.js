@@ -47,7 +47,7 @@ const ORDRES = {
   '1G3': [[/Chasles/, /On prend le carré/, /On développe/, /On remplace enfin/]],
   TA1: [[/Initialisation/, /Hérédité/, /On multiplie/, /On ajoute/, /Conclusion/]],
   TA2: [[/^Soit/, /n'est pas majorée/, /est croissante/, /On enchaîne/, /Tout intervalle/]],
-  TA5: [[/On calcule d'abord/, /ce produit/, /^Or/, /strictement croissante/]],
+  TA5: [[/On calcule d'abord/, /ce produit/, /^Or/, /strictement croissante/], [/sous la forme d'un produit/, /on prend leur logarithme/, /transforme le second membre/, /On soustrait/], [/définition de la racine carrée/, /On prend le logarithme des deux membres/, /formule du produit donne/, /On divise/]],
   TX3: [[/On suppose/, /il existe alors/, /On remplace/, /en facteur/, /est un entier, donc/]],
   '2S4': [[/^`u, n/, /while/, /`·+u =/, /`·+n =/, /print/]],
   '1S3': [[/^`u =/, /termes =/, /for /, /`·+u =/, /append/, /print/]],

@@ -22,18 +22,28 @@ const suite = (t) => {
   if ((m = f(/^u_n = -(\d)n$/))) return (n) => -m[1] * n;
   if (/^u_n = n \+ 2\(-1\)\^n$/.test(t)) return (n) => n + (n % 2 ? -2 : 2);
   if ((m = f(/^u_n = (\d)n\^2$/))) return (n) => m[1] * n * n;
+  if ((m = f(/^u_n = -\\dfrac\{(\d+)\}\{n\}$/))) return (n) => -m[1] / n;
+  if ((m = f(/^u_n = (\d+) \+ \\dfrac\{\(-1\)\^n\}\{n\}$/))) return (n) => +m[1] + (n % 2 ? -1 : 1) / n;
+  if ((m = f(/^u_n = (\d+) \+ \(-1\)\^n$/))) return (n) => +m[1] + (n % 2 ? -1 : 1);
+  if ((m = f(/^u_n = (\d+) \+ \\dfrac\{1\}\{n\}$/))) return (n) => +m[1] + 1 / n;
   throw new Error('suite non lue : ' + t);
 };
 const profil = (u) => {
   const rangs = [...Array(200).keys()].map((i) => i + 1), loin = [1e6, 1e6 + 1, 1e6 + 2, 1e6 + 3].map(u), v = rangs.map(u), max = Math.max(...v, ...loin), min = Math.min(...v, ...loin);
   const conv = (l) => Math.max(...l) - Math.min(...l) < 1e-4;
-  return { croissante: rangs.slice(1).every((n) => u(n) >= u(n - 1)), decroissante: rangs.slice(1).every((n) => u(n) <= u(n - 1)), majoree: max < 1000, minoree: min > -1000, converge: conv(loin), carre: conv(loin.map((x) => x * x)), infini: loin.every((x) => x > 1e5), limite: loin[0], positive: min > 0 };
+  return { croissante: rangs.slice(1).every((n) => u(n) >= u(n - 1)), decroissante: rangs.slice(1).every((n) => u(n) <= u(n - 1)), majoree: max < 1000, minoree: min > -1000, converge: conv(loin), carre: conv(loin.map((x) => x * x)), infini: loin.every((x) => x > 1e5), moins: loin.every((x) => x < -1e5), limite: loin[0], positive: min > 0, max };
 };
 /** Affirmation -> [hypothèse, conclusion] sur le profil d'une suite */
 const AFFIRMATIONS = [
   [/^Toute suite croissante tend/, (p) => p.croissante, (p) => p.infini], [/^Toute suite bornée/, (p) => p.majoree && p.minoree, (p) => p.converge], [/^Toute suite non majorée/, (p) => !p.majoree, (p) => p.infini],
-  [/^Toute suite à termes positifs/, (p) => p.positive && p.converge && Math.abs(p.limite) < 1e-4, (p) => p.decroissante], [/^Si une suite convergente/, (p) => p.positive && p.converge, (p) => p.limite > 1e-4],
-  [/^Si la suite \$\(u_n\^2\)/, (p) => p.carre, (p) => p.converge], [/^Toute suite majorée a/, (p) => p.majoree, (p) => p.converge], [/^Toute suite qui tend vers/, (p) => p.infini, (p) => p.croissante]];
+  [/^Toute suite à termes positifs/, (p) => p.positive && p.converge && Math.abs(p.limite) < 1e-4, (p) => p.decroissante], [/strictement positifs, alors sa limite/, (p) => p.positive && p.converge, (p) => p.limite > 1e-4],
+  [/^Toute suite décroissante tend/, (p) => p.decroissante, (p) => p.moins], [/^Toute suite convergente est/, (p) => p.converge, (p) => p.croissante || p.decroissante],
+  [/^Toute suite décroissante à termes/, (p) => p.decroissante && p.positive, (p) => p.converge && Math.abs(p.limite) < 1e-4], [/^Toute suite croissante majorée par/, (p, M) => p.croissante && p.max <= M, (p, M) => p.converge && Math.abs(p.limite - M) < 1e-4],
+  [/^Toute suite qui n'a aucune limite/, (p) => !p.converge && !p.infini && !p.moins, (p) => !(p.majoree && p.minoree)], [/^Toute suite non bornée/, (p) => !(p.majoree && p.minoree), (p) => p.infini || p.moins],
+  [/strictement inférieurs à/, (p, M) => p.converge && p.max < M, (p, M) => p.limite < M - 1e-4], [/^Toute suite qui n'est pas croissante/, (p) => !p.croissante, (p) => p.decroissante], [/^Toute suite minorée/, (p) => p.minoree, (p) => p.converge],
+  [/^Toute suite qui tend vers \$0/, (p) => p.converge && Math.abs(p.limite) < 1e-4, (p) => p.positive], [/^Toute suite décroissante est minorée/, (p) => p.decroissante, (p) => p.minoree], [/^Toute suite croissante est majorée/, (p) => p.croissante, (p) => p.majoree],
+  [/^Toute suite à termes strictement/, (p) => p.positive, (p) => p.converge],
+  [/^Si la suite \$\(u_n\^2\)/, (p) => p.carre, (p) => p.converge], [/^Toute suite majorée a/, (p) => p.majoree, (p) => p.converge], [/^Toute suite qui tend vers \$\+/, (p) => p.infini, (p) => p.croissante]];
 
 module.exports = {
   // on avance le rang jusqu'à ce que tous les points restants soient dans la bande
@@ -99,7 +109,7 @@ module.exports = {
     return o.ordre(q, /Q\^n/.test(s) ? [/On pose \$Q/, /D'après le résultat/, /est l'inverse de cette suite/, /L'inverse d'une suite/] : /S_n/.test(s) ? [/q \\neq 1/, /La puissance/, /Le numérateur/, /On divise/] : /v_n/.test(s) ? [/Soit \$A\$/, /termes \$v_n\$/, /Dès que/, /donc aussi/, /était quelconque/] : [/On pose \$a/, /Bernoulli/, /membre de droite/, /Par comparaison/]);
   },
   // chaque suite est calculée : hypothèse vérifiée et conclusion fausse
-  'Choisir un contre-exemple': (q, o) => { const a = o.grab(q.statement, /« (.*?)\. »/)[1], [, h, c] = AFFIRMATIONS.find(([re]) => re.test(a)); return q.options.map((t) => { const p = profil(suite(t.replace(/\$/g, ''))); return h(p) && !c(p); }); },
+  'Choisir un contre-exemple': (q, o) => { const a = o.grab(q.statement, /« (.*?)\. »/)[1], [, h, c] = AFFIRMATIONS.find(([re]) => re.test(a)), M = +(a.match(/\$(\d+)\$/) || [])[1]; return q.options.map((t) => { const p = profil(suite(t.replace(/\$/g, ''))); return h(p, M) && !c(p, M); }); },
 
   // on simule quatre cents prises pour chaque dose
   'Dose maximale d\'un médicament à long terme': (q, o) => { const e = +o.grab(q.statement, /élimine \$(\d+)\\/)[1] / 100, M = +o.grab(q.statement, /dépasser\*\* \$(\d+)\$/)[1]; const ok = (d) => { let u = d; for (let i = 0; i < 400; i++) { if (u > M + 1e-6) return false; u = (1 - e) * u + d; } return true; }; let d = 1; while (ok(d + 1)) d++; return d; },

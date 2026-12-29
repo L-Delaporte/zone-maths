@@ -557,15 +557,25 @@ _v: { k: '6G2.deuxsym', e, x }
 G._6X_add('6G2', 4, function () {
 const n = this.randInt(5, 12);
 const names = { 5: 'pentagone', 6: 'hexagone', 7: 'heptagone', 8: 'octogone', 9: 'ennéagone', 10: 'décagone', 11: 'hendécagone', 12: 'dodécagone' };
+const c = this.randInt(2, 15, [n]), ask = this.randChoice(['axes', 'axes', 'depuisP', 'perimetre', 'cote', 'cote'].concat(n % 2 ? [] : ['sommets'])), un = `un ${names[n]} régulier ($${n}$ côtés)`;
+const DEF = '*Dans un polygone régulier, tous les côtés ont la même longueur et tous les angles ont la même mesure.*\n', AXES = `un polygone régulier a autant d'axes de symétrie que de côtés`;
+const [question, rep, etape, erreurs] = {
+axes: [`**Combien d'axes de symétrie possède ${un} ?**`, n, '', [[2 * n, 'As-tu compté deux fois certains axes ? Suis chaque droite de part en part : elle traverse tout le polygone.'], [n / 2, 'Il manque des axes. Certains passent par les sommets, d\'autres par les milieux des côtés.'], [2, 'Il y a d\'autres axes que l\'axe vertical et l\'axe horizontal. Tourne la figure.'], [1, 'Il y a d\'autres axes que l\'axe vertical. Tourne la figure.']]],
+depuisP: [`Un polygone régulier a un périmètre de $${n * c}$ cm. Chacun de ses côtés mesure $${c}$ cm. **Combien d'axes de symétrie possède-t-il ?**`, n, `il a $${n * c} \\div ${c} = ${n}$ côtés.`, [[n * c, 'C\'est le périmètre, en centimètres. Combien le polygone a-t-il de côtés ?'], [c, 'C\'est la longueur d\'un côté. Combien le polygone a-t-il de côtés ?'], [n * c - c, 'Tu as soustrait. Combien de fois la longueur d\'un côté tient-elle dans le périmètre ?'], [2 * n, 'As-tu compté deux fois certains axes ? Suis chaque droite de part en part : elle traverse tout le polygone.']]],
+perimetre: [`Un polygone régulier possède $${n}$ axes de symétrie. Chacun de ses côtés mesure $${c}$ cm. **Quel est son périmètre, en cm ?**`, n * c, `il a donc $${n}$ côtés, tous de $${c}$ cm : son périmètre est $${n} \\times ${c} = ${n * c}$ cm.`, [[n + c, 'Tu as additionné. Le périmètre est la longueur du tour : combien de côtés faut-il compter ?'], [n, 'C\'est le nombre d\'axes. Que dit-il du nombre de côtés ?'], [4 * c, 'Tu as compté quatre côtés. Ce polygone n\'est pas un carré : combien a-t-il de côtés ?'], [2 * n * c, 'As-tu compté deux côtés pour chaque axe ? Vérifie avec un carré : combien a-t-il d\'axes ?']]],
+cote: [`Un polygone régulier possède $${n}$ axes de symétrie. Son périmètre est de $${n * c}$ cm. **Quelle est la longueur d'un de ses côtés, en cm ?**`, c, `il a donc $${n}$ côtés de même longueur : chacun mesure $${n * c} \\div ${n} = ${c}$ cm.`, [[n, 'C\'est le nombre d\'axes. Que dit-il du nombre de côtés ?'], [n * c - n, 'Tu as soustrait. Le périmètre est partagé en côtés de même longueur.'], [n * c / 4, 'Tu as compté quatre côtés. Ce polygone n\'est pas un carré : combien a-t-il de côtés ?'], [n * c / 2, 'As-tu divisé le périmètre par $2$ ? Combien de côtés faut-il compter ?'], [2 * c, 'As-tu compté un côté pour deux axes ? Vérifie avec un carré : combien a-t-il d\'axes ?']]],
+sommets: [`On considère ${un}. **Combien de ses axes de symétrie passent par deux sommets ?**`, n / 2, `un axe qui passe par un sommet passe aussi par le sommet opposé : il y a $${n} \\div 2 = ${n / 2}$ axes de cette sorte. Les $${n / 2}$ autres passent par les milieux de deux côtés opposés.`, [[n, 'C\'est le nombre total d\'axes, ou le nombre de sommets. Chaque axe cherché passe par combien de sommets ?'], [2, 'Il y en a d\'autres. Trace une droite par chaque sommet et par le centre.'], [1, 'Il y en a d\'autres. Trace une droite par chaque sommet et par le centre.'], [2 * n, 'Chaque axe cherché passe par deux sommets : ne le compte pas deux fois.']]]
+}[ask], vus = [rep];
 return this._6E_q('6G2', 4, {
 title: 'Axes de symétrie d’un polygone régulier',
-statement: `Un polygone régulier a tous ses côtés de même longueur et tous ses angles de même mesure. **Combien d'axes de symétrie possède un ${names[n]} régulier ($${n}$ côtés) ?**`,
-type: 'exact', answer: String(n), placeholder: 'Ex : 4',
+statement: `${DEF}${question}`,
+type: 'exact', answer: String(rep), placeholder: 'Ex : 4',
+fautes: erreurs.filter(([x]) => Number.isInteger(x) && !vus.includes(x) && vus.push(x)).map(([x, m]) => ({ a: String(x), m })),
 hint1: 'Commence par des cas connus : combien d’axes pour le triangle équilatéral ? pour le carré ? Cherche une régularité.',
-hint2: 'Dans un polygone régulier, la médiatrice de chaque côté et la droite joignant chaque sommet au centre sont des axes de symétrie.',
-solution: `**Étape 1 :** cas connus : triangle équilatéral, $3$ axes ; carré, $4$ axes ; hexagone régulier, $6$ axes.\n**Étape 2 :** un polygone régulier à $n$ côtés possède $n$ axes : ${n % 2 === 0 ? `pour $n = ${n}$ pair, $${n / 2}$ axes passent par deux sommets opposés et $${n / 2}$ axes sont des médiatrices de deux côtés opposés` : `pour $n = ${n}$ impair, chaque axe passe par un sommet et le milieu du côté opposé`}.\n**Conclusion :** ${/^[eho]/.test(names[n]) ? "l'" : 'le '}${names[n]} régulier possède **${n}** axes de symétrie.`,
+hint2: ask === 'sommets' ? 'Trace la droite qui passe par un sommet et par le centre. Où ressort-elle ?' : ask === 'axes' ? 'Dans un polygone régulier, la médiatrice de chaque côté et la droite joignant chaque sommet au centre sont des axes de symétrie.' : 'Le nombre d\'axes de symétrie et le nombre de côtés d\'un polygone régulier sont liés. Le périmètre est la somme de tous les côtés.',
+solution: `**Étape 1 :** cas connus : triangle équilatéral, $3$ axes ; carré, $4$ axes ; hexagone régulier, $6$ axes. En général, ${AXES}.\n**Étape 2 :** ${etape || `ici, le polygone a $${n}$ côtés. ${n % 2 === 0 ? `$${n / 2}$ axes passent par deux sommets opposés et $${n / 2}$ axes sont des médiatrices de deux côtés opposés.` : 'Chaque axe passe par un sommet et par le milieu du côté opposé.'}`}\n**Conclusion :** ${ask === 'perimetre' || ask === 'cote' ? `la longueur cherchée est **$${rep}$ cm**.` : `il y a **${rep}** axes${ask === 'sommets' ? ' de cette sorte' : ' de symétrie'}.`}`,
 skill: 'Raisonner',
-_v: { k: '6G2.polyreg', n }
+_v: { k: '6G2.polyreg', n, c, ask }
 });
 });
 })();
@@ -770,6 +780,7 @@ default: return [];
 };
 window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
 fautes_6G2(q, o) {
+if (q.fautes && /Axes de symétrie d.un polygone/.test(q.title)) return [];
 const vus = new Set(), neuf = (x) => !vus.has(String(x)) && vus.add(String(x));
 return remarques(q, o).map((f) => (f.a instanceof RegExp ? f : { a: [].concat(f.a).filter(neuf), m: f.m })).filter((f) => f.a instanceof RegExp || f.a.length);
 },

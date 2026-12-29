@@ -317,14 +317,13 @@ _v: { k: '6M2.gridaire', hs }
 });
 G._6X_add('6M2', 1, function () {
 const items = [
-['la surface d\'un terrain de football', 'm²'], ['la surface d\'une page de cahier', 'cm²'],
-['la surface de la tête d\'une épingle', 'mm²'], ['la surface d\'une région française', 'km²'],
-['la surface d\'une carte à jouer', 'cm²'],
-['le tour d\'un jardin', 'm'], ['le tour d\'une cour de récréation', 'm'], ['la superficie d\'un appartement', 'm²'],
-['la surface d\'un timbre', 'cm²'], ['la surface d\'un grain de riz', 'mm²'], ['la surface d\'une fourmi vue de dessus', 'mm²'],
-['la superficie de la France', 'km²'], ['la superficie d\'un département', 'km²'], ['la surface d\'un mur de la classe', 'm²']
+...['d\'un terrain de football', 'd\'un appartement', 'd\'un mur de la classe', 'd\'une cour de récréation', 'd\'une place de parking', 'du sol d\'un gymnase', 'd\'une piscine', 'd\'un potager'].map(x => [`la surface ${x}`, 'm²']),
+...['d\'une page de cahier', 'd\'une carte à jouer', 'd\'un timbre', 'de l\'écran d\'un téléphone', 'd\'une photo d\'identité', 'de la couverture d\'un livre', 'd\'une tranche de pain', 'de la paume de ta main'].map(x => [`la surface ${x}`, 'cm²']),
+...['de la tête d\'une épingle', 'd\'un grain de riz', 'd\'une fourmi vue de dessus', 'du trou d\'une aiguille', 'd\'une graine de sésame', 'd\'un point écrit au stylo', 'd\'un grain de sel'].map(x => [`la surface ${x}`, 'mm²']),
+...['d\'une région française', 'de la France', 'd\'un département', 'de la Corse', 'de l\'océan Atlantique', 'de la ville de Paris', 'du lac Léman', 'du désert du Sahara'].map(x => [`la superficie ${x}`, 'km²']),
+...['d\'un jardin', 'd\'une cour de récréation', 'd\'un terrain de basket', 'd\'une piscine', 'd\'une salle de classe', 'd\'un rond-point', 'd\'une maison', 'd\'un potager'].map(x => [`le tour ${x}`, 'm'])
 ];
-const [obj, u] = this.randChoice(items);
+const uni = this.randChoice(['m²', 'cm²', 'mm²', 'km²', 'm']), [obj, u] = this.randChoice(items.filter(x => x[1] === uni));
 const all = ['m²', 'cm²', 'mm²', 'km²', 'm'];
 const fmt = x => (x.includes('²') ? `$\\text{${x.replace('²', '')}}^2$` : `$\\text{${x}}$`);
 const q = this._6mQ('6M2', 1, {
@@ -375,37 +374,55 @@ return this._6mcq(q, correct, opts.filter(o => o !== correct));
 });
 G._6X_origWeight('6M2', 2, 4);
 G._6X_add('6M2', 2, function () {
-const same = Math.random() < 0.5;
-let w, h, c;
-do { w = this.randInt(4, 9); h = this.randInt(1, 4); c = this.randInt(Math.ceil(w / 2), w - 1); } while ((h === w - c) !== same);
-const u = 20, nx = w + c + 4, ny = 2 * h + 2;
-const X0 = (w + 3) * u, yB = (2 * h + 1) * u, yM = yB - h * u, yT = yB - 2 * h * u;
+const cas = this.randChoice([0, 0, 1, 1, 1, 2, 2, 3, 3]), jete = cas > 1, entaille = cas === 3 && Math.random() < 0.5, gauche = Math.random() < 0.5;
+const ca = (n, mot = 'carreau') => `${n} ${mot}${n > 1 ? 'x' : ''}`;
+let w, h, c, a, b, x0 = 0, V, F2, vu;
+if (!jete) {
+do { w = this.randInt(4, 9); h = this.randInt(1, 4); c = this.randInt(Math.ceil(w / 2), w - 1); } while ((h === w - c) !== (cas === 0));
+a = w - c; b = h; x0 = this.randInt(0, c - a); V = [c, 0, a, h];
+F2 = [[x0, 0], [x0 + a, 0], [x0 + a, h], [c, h], [c, 2 * h], [0, 2 * h], [0, h], [x0, h]];
+vu = `Figure 1 : rectangle de ${ca(w)} sur ${h}, coupé par un pointillé vertical en un morceau bleu de ${ca(c)} de large, à gauche, et un morceau vert de ${ca(a)} de large. Figure 2 : le morceau vert est posé sur le morceau bleu, ${x0 ? `à ${ca(x0)} de son bord gauche` : 'aligné sur son bord gauche'}.`;
+} else {
+w = this.randInt(4, 7); h = this.randInt(3, 5); a = this.randInt(1, entaille ? w - 3 : Math.floor(w / 2)); b = this.randInt(1, h - 1);
+const x = entaille ? this.randInt(1, w - a - 1) : 0, M = (P) => (gauche || entaille ? P : P.map((p) => [w - p[0], p[1]]));
+if (cas === 3 && !entaille) b = h;
+V = [entaille ? x : gauche ? 0 : w - a, 0, a, b];
+F2 = M(entaille ? [[0, 0], [x, 0], [x, b], [x + a, b], [x + a, 0], [w, 0], [w, h], [0, h]] : [[a, 0], [w, 0], [w, h], [0, h], [0, b], [a, b]]);
+if (b === h) F2 = M([[a, 0], [w, 0], [w, h], [a, h]]);
+vu = `Figure 1 : rectangle de ${ca(w)} sur ${h}. Un morceau vert de ${ca(a)} de large et ${ca(b)} de haut est limité par des pointillés, ${entaille ? `contre le côté du haut, à ${ca(x)} du bord gauche` : `${b === h ? 'sur toute la hauteur' : 'dans un coin du haut'}, à ${gauche ? 'gauche' : 'droite'}`}. Figure 2 : la figure 1 sans le morceau vert.`;
+}
+F2 = F2.filter((p, i) => String(p) !== String(F2[(i + F2.length - 1) % F2.length]));
+F2 = F2.filter((p, i) => { const l = F2[(i + F2.length - 1) % F2.length], r = F2[(i + 1) % F2.length]; return !(l[0] === p[0] && p[0] === r[0]) && !(l[1] === p[1] && p[1] === r[1]); });
+const sides = F2.map((p, i) => { const r = F2[(i + 1) % F2.length]; return Math.abs(p[0] - r[0]) + Math.abs(p[1] - r[1]); });
+const p1 = 2 * (w + h), p2 = sides.reduce((s, x) => s + x, 0), A2 = w * h - (jete ? a * b : 0);
+const u = 20, T = jete ? h : 2 * h, nx = w + (jete ? w : c) + 4, ny = T + 2, Y1 = T + 1 - h, X2 = w + 3;
 let s = '';
 for (let i = 0; i <= nx; i++) s += `<line x1="${i * u}" y1="0" x2="${i * u}" y2="${ny * u}" stroke="var(--border-color, #cbd5e1)" stroke-width="1"/>`;
 for (let j = 0; j <= ny; j++) s += `<line x1="0" y1="${j * u}" x2="${nx * u}" y2="${j * u}" stroke="var(--border-color, #cbd5e1)" stroke-width="1"/>`;
 const blue = 'rgba(37, 99, 235, 0.35)', green = 'rgba(16, 185, 129, 0.35)', ink = 'var(--text-main, #334155)';
-s += `<rect x="${u}" y="${yM}" width="${c * u}" height="${h * u}" fill="${blue}"/><rect x="${(1 + c) * u}" y="${yM}" width="${(w - c) * u}" height="${h * u}" fill="${green}"/>`;
-s += `<rect x="${u}" y="${yM}" width="${w * u}" height="${h * u}" fill="none" stroke="${ink}" stroke-width="2"/>`;
-s += `<line x1="${(1 + c) * u}" y1="${yM}" x2="${(1 + c) * u}" y2="${yB}" stroke="${ink}" stroke-width="1.8" stroke-dasharray="5 4"/>`;
-s += `<rect x="${X0}" y="${yM}" width="${c * u}" height="${h * u}" fill="${blue}"/><rect x="${X0}" y="${yT}" width="${(w - c) * u}" height="${h * u}" fill="${green}"/>`;
-s += `<polygon points="${X0},${yT} ${X0 + (w - c) * u},${yT} ${X0 + (w - c) * u},${yM} ${X0 + c * u},${yM} ${X0 + c * u},${yB} ${X0},${yB}" fill="none" stroke="${ink}" stroke-width="2"/>`;
-s += `<line x1="${X0}" y1="${yM}" x2="${X0 + (w - c) * u}" y2="${yM}" stroke="${ink}" stroke-width="1.8" stroke-dasharray="5 4"/>`;
+const pose = (P, x, y, plus) => `<polygon points="${P.map((p) => `${(x + p[0]) * u},${(y + p[1]) * u}`).join(' ')}" ${plus}/>`;
+const rect = (x, y, l, k, fond) => `<rect x="${x * u}" y="${y * u}" width="${l * u}" height="${k * u}" fill="${fond}"/>`;
+const tirets = (x, y, X, Y) => `<line x1="${x * u}" y1="${y * u}" x2="${X * u}" y2="${Y * u}" stroke="${ink}" stroke-width="1.8" stroke-dasharray="5 4"/>`;
+const bord = `fill="none" stroke="${ink}" stroke-width="2"`, vx = 1 + V[0];
+s += (jete ? pose(F2, 1, Y1, `fill="${blue}"`) : rect(1, Y1, c, h, blue)) + rect(vx, Y1, a, b, green) + pose([[0, 0], [w, 0], [w, h], [0, h]], 1, Y1, bord);
+if (V[0] > 0) s += tirets(vx, Y1, vx, Y1 + b);
+if (V[0] + a < w) s += tirets(vx + a, Y1, vx + a, Y1 + b);
+if (b < h) s += tirets(vx, Y1 + b, vx + a, Y1 + b);
+s += jete ? pose(F2, X2, 1, `fill="${blue}"`) : rect(X2, 1 + h, c, h, blue) + rect(X2 + x0, 1, a, h, green) + tirets(X2 + x0, 1 + h, X2 + x0 + a, 1 + h);
+s += pose(F2, X2, 1, bord);
 s += this._6svgText((1 + w / 2) * u, ny * u - 5, 'Figure 1', { size: 13, weight: '700' });
-s += this._6svgText(X0 + c * u / 2, ny * u - 5, 'Figure 2', { size: 13, weight: '700' });
-const fig = this._6svg(nx * u, ny * u, s, 360).replace('<svg ', `<svg role="img" aria-label="Figure 1 : rectangle de ${w} carreaux sur ${h}, coupé par un pointillé vertical en un morceau bleu de ${c} carreaux de large et un morceau vert de ${w - c} de large. Figure 2 : le morceau vert est posé sur le morceau bleu, aligné sur son bord gauche." `);
-const OK_SAME = 'elle a la même aire et le même périmètre', OK_DIFF = 'elle a la même aire, mais un périmètre différent';
-const correct = same ? OK_SAME : OK_DIFF;
-const p1 = 2 * (w + h), p2 = 2 * c + 4 * h;
-const sides = [w - c, h, 2 * c - w, h, c, 2 * h].filter(x => x > 0);
+s += this._6svgText((X2 + (!jete ? c : b < h ? w : gauche ? w + a : w - a) / 2) * u, ny * u - 5, 'Figure 2', { size: 13, weight: '700' });
+const fig = this._6svg(nx * u, ny * u, s, 360).replace('<svg ', `<svg role="img" aria-label="${vu}" `);
+const CHOIX = ['elle a la même aire et le même périmètre', 'elle a la même aire, mais un périmètre différent', 'elle a une aire différente, mais le même périmètre', 'elle a une aire et un périmètre différents'];
 const q = this._6mQ('6M2', 2, {
 title: 'Découper et recoller : aire et périmètre',
-statement: `La figure 2 est obtenue en découpant la figure 1 le long du pointillé, puis en recollant les deux morceaux sans trou ni chevauchement.\n${fig}**Que peut-on dire de la figure 2 par rapport à la figure 1 ?**`,
-hint1: 'Les morceaux sont les mêmes : demande-toi ce que cela entraîne pour la surface, puis compte les côtés de carreaux sur le contour de chaque figure.',
-hint2: 'Découper et recoller sans trou ni chevauchement ne change pas l\'aire ; le périmètre, lui, peut changer : fais le tour de chaque figure.',
-solution: `**Aire :** les deux figures sont formées des mêmes morceaux, recollés sans trou ni chevauchement, donc elles ont la même aire ($${w * h}$ carreaux).\n**Périmètre**, en côtés de carreau :\n• Figure 1 : $2 \\times (${w} + ${h}) = ${p1}$.\n• Figure 2, en faisant le tour du contour : $${sides.join(' + ')} = ${p2}$.\n**Conclusion :** ${same ? `les deux périmètres sont égaux : la figure 2 a **la même aire et le même périmètre**.` : `$${p1} \\neq ${p2}$ : la figure 2 a **la même aire, mais un périmètre différent**.`}`,
-_v: { k: '6M2.recolle', w, h, c }
+statement: `La figure 2 est obtenue en découpant la figure 1 le long ${jete && b < h ? 'des pointillés' : 'du pointillé'}, puis en ${jete ? 'jetant le morceau vert' : 'recollant les deux morceaux sans trou ni chevauchement'}.\n${fig}**Que peut-on dire de la figure 2 par rapport à la figure 1 ?**`,
+hint1: jete ? 'Étudie les deux grandeurs l\'une après l\'autre : la surface à colorier, puis la longueur du tour.' : 'Les morceaux sont les mêmes : demande-toi ce que cela entraîne pour la surface, puis compte les côtés de carreaux sur le contour de chaque figure.',
+hint2: jete ? 'Pour l\'aire, compte les carreaux de chaque figure. Pour le périmètre, compte les côtés de carreaux en faisant le tour, sans oublier les bords créés par la découpe.' : 'Découper et recoller sans trou ni chevauchement ne change pas l\'aire ; le périmètre, lui, peut changer : fais le tour de chaque figure.',
+solution: `${jete ? `**Aire :** la figure 1 a $${w} \\times ${h} = ${w * h}$ carreaux. On en a jeté $${a * b}$ : la figure 2 n'en a plus que $${A2}$.` : `**Aire :** les deux figures sont formées des mêmes morceaux, recollés sans trou ni chevauchement, donc elles ont la même aire ($${w * h}$ carreaux).`}\n**Périmètre**, en côtés de carreau :\n• Figure 1 : $2 \\times (${w} + ${h}) = ${p1}$.\n• Figure 2, en faisant le tour du contour : $${sides.join(' + ')} = ${p2}$.\n**Conclusion :** ${p1 === p2 ? 'les deux périmètres sont égaux' : `$${p1} \\neq ${p2}$`}. La figure 2 a **${CHOIX[cas].slice(7)}**.`,
+_v: { k: '6M2.recolle' }
 }, 'Raisonner');
-return this._6mcq(q, correct, this.shuffle([same ? OK_DIFF : OK_SAME, 'elle a une aire différente, mais le même périmètre', 'elle a une aire et un périmètre différents']));
+return this._6mcq(q, CHOIX[cas], this.shuffle(CHOIX.filter((x, i) => i !== cas)));
 });
 G._6X_add('6M2', 2, function () {
 const ask = this.randChoice(['aire', 'périmètre']), want = this.randChoice([1, 1, -1, -1, 0]);
@@ -661,6 +678,7 @@ const tour = /le tour/.test(s);
 return q.options.filter((t) => t !== q.options[q.correctIndex]).map((t) => ({ a: t, m: tour ? 'Le tour est une longueur. Les unités « carrées » mesurent des surfaces.' : !/\^2/.test(t) ? 'Le mètre mesure une longueur. Pour une surface, il faut une unité « carrée ».' : /km/.test(t) ? 'Un km² est un carré de $1$ km de côté : c\'est la taille d\'un petit village.' : /mm/.test(t) ? 'Un mm² est un carré de $1$ mm de côté : c\'est minuscule. Il en faudrait beaucoup trop.' : /cm/.test(t) ? 'Un cm² est à peu près la taille d\'un ongle. Est-ce pratique pour mesurer cette surface ?' : 'Un m² est un carré de $1$ m de côté. Compare-le à la surface à mesurer.' }));
 }
 case 'Découper et recoller : aire et périmètre':
+if (/en jetant/.test(s)) return [{ a: /la même aire/, m: 'Un morceau a été jeté. Compte les carreaux de chaque figure : y en a-t-il autant ?' }, { a: /périmètre/, m: 'Étudie les deux grandeurs l\'une après l\'autre : les carreaux pour l\'aire, le tour pour le périmètre. As-tu suivi aussi les bords créés par la découpe ?' }];
 return [{ a: /aire différente|une aire et un périmètre différents/, m: 'Les deux figures sont faites des mêmes morceaux, sans trou ni chevauchement. La surface à colorier a-t-elle changé ?' }, { a: /périmètre/, m: 'Étudie les deux grandeurs l\'une après l\'autre : les morceaux pour l\'aire, le tour pour le périmètre. As-tu compté les côtés de carreaux sur chaque contour ?' }];
 case 'Comparer les aires ou les périmètres de deux figures': {
 const mot = /grand périmètre/.test(s) ? 'le périmètre, c\'est-à-dire la longueur du tour,' : 'l\'aire, c\'est-à-dire la surface,';

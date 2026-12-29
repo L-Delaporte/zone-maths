@@ -78,7 +78,9 @@
 
     /** Tableau de variations (bornes infinies possibles) : nombre de solutions de f(x) = k */
     _g3TA3tab(tier) {
-      const np = tier === 1 ? 2 : 3;
+      // nombre de solutions visé : 0, 1, 2 et 3 se rencontrent tous
+      const but = this.randChoice(tier === 1 ? [0, 1, 1, 2, 2, 3] : [0, 1, 1, 2, 2, 3, 3]);
+      const np = tier === 1 && but < 3 ? this.randInt(2, 3) : 3;
       for (;;) {
         const leftInf = Math.random() < 0.6;
         const rightInf = Math.random() < 0.6;
@@ -106,7 +108,7 @@
           per.push(k > lo && k < hi);
         }
         const n = per.filter(Boolean).length;
-        if (n === 0 && Math.random() < 0.6) continue;
+        if (n !== but) continue;
         const levels = V.map((s, i) => {
           if (i === 0) return ups[0] ? 'l' : 'h';
           if (i === np) return ups[np - 1] ? 'h' : 'l';
@@ -204,18 +206,18 @@
     // TA5 : logarithme népérien
     // =====================================================================
 
-    /** Courbe de x -> a ln(x) + b sur ]0 ; 8] avec A(1 ; b) et B(e ; a + b) marqués */
-    _g3LnFig(a, b) {
+    /** Courbe de x -> a ln(x) + b sur ]0 ; 8] avec A(1 ; b) et B(e^p ; pa + b) marqués ; seul : un seul point, M(e^p ; pa + b) */
+    _g3LnFig(a, b, p = 1, seul = false) {
       const f = (x) => a * Math.log(x) + b;
-      const vals = [0, b, a + b, f(8)];
+      const vals = [0, ...(seul ? [] : [b]), a * p + b, f(8)];
       const ymin = Math.max(-5, Math.min(-1, Math.floor(Math.min(...vals)) - 1));
       const ymax = Math.min(5, Math.max(1, Math.ceil(Math.max(...vals)) + 1));
       const inv = (y) => Math.exp((y - b) / a);
       // portion visible : entrée et sortie de la fenêtre calculées exactement
       const x0 = inv(a > 0 ? ymin : ymax);
       const x1 = Math.min(8, inv(a > 0 ? ymax : ymin));
-      const E = Math.E;
-      const label = `Courbe de la fonction f sur ]0 ; 8]. Points marqués : A(1 ; ${b}) et B(e ; ${a + b}), le nombre e (environ 2,718) étant repéré sur l'axe des abscisses.`;
+      const E = Math.exp(p); const ne = { '-1': '1/e', 0: '1', 1: 'e', 2: 'e²' }[p]; const app = { '-1': '0,368', 1: '2,718', 2: '7,389' }[p];
+      const label = `Courbe de la fonction f sur ]0 ; 8]. ${seul ? `Point marqué : M(${ne} ; ${lab(p * a + b)})` : `Points marqués : A(1 ; ${b}) et B(${ne} ; ${lab(p * a + b)})`}${app ? `, le nombre ${ne} (environ ${app}) étant repéré sur l'axe des abscisses` : ''}.`;
       return this._figPlane({ xmin: -1, xmax: 8, ymin, ymax, label }, (X, Y) => {
         let d = '';
         const n = 220;
@@ -224,52 +226,64 @@
           d += `${i ? 'L' : 'M'} ${r2(X(x))} ${r2(Y(f(x)))} `;
         }
         let s = `<path d="${d.trim()}" fill="none" stroke="${this._G3_C1}" stroke-width="2.2"/>`;
-        const yB = a + b;
+        const yB = a * p + b;
         if (yB !== 0) s += this._g3Dash(X(E), Y(0), X(E), Y(yB), this._FIG_INK, 1.2) + this._g3Dash(X(0), Y(yB), X(E), Y(yB), this._FIG_INK, 1.2);
-        if (b !== 0) s += this._g3Dash(X(0), Y(b), X(1), Y(b), this._FIG_INK, 1.2);
-        s += `<line x1="${r2(X(E))}" y1="${r2(Y(0) - 4)}" x2="${r2(X(E))}" y2="${r2(Y(0) + 4)}" stroke="${this._FIG_INK}" stroke-width="1.5"/>`;
-        s += this._figT(r2(X(E) - 3), r2(Y(0) + (yB > 0 ? 13 : -6)), 'e', { size: 12, weight: 700, anchor: 'end' });
-        s += this._g3Dot(X, Y, 1, b, 'A', -7, a > 0 ? -7 : 15);
-        s += this._g3Dot(X, Y, E, yB, 'B', 8, a > 0 ? 15 : -7);
+        if (!seul && b !== 0) s += this._g3Dash(X(0), Y(b), X(1), Y(b), this._FIG_INK, 1.2);
+        if (p !== 0) {
+          s += `<line x1="${r2(X(E))}" y1="${r2(Y(0) - 4)}" x2="${r2(X(E))}" y2="${r2(Y(0) + 4)}" stroke="${this._FIG_INK}" stroke-width="1.5"/>`;
+          const droite = yB > 0 && (p === 2 || (p < 0 && a > 0)); // nom de l'abscisse à droite du pointillé, au-dessus de l'axe : les graduations restent libres
+          s += this._figT(r2(X(E) + (droite ? 4 : p < 0 ? 5 : -3)), r2(Y(0) + (yB > 0 && !droite ? 13 : -6)), ne, { size: 12, weight: 700, anchor: droite ? 'start' : p < 0 ? 'middle' : 'end' });
+        }
+        if (!seul) s += this._g3Dot(X, Y, 1, b, 'A', p < 0 ? 8 : -7, p < 0 ? (a > 0 ? 15 : -7) : a > 0 ? -7 : 15);
+        s += this._g3Dot(X, Y, E, yB, seul ? 'M' : 'B', p < 0 ? (a > 0 && yB === 1 ? 14 : 9) : p === 2 ? -4 : 8, p === 2 ? (a > 0 && yB !== -1 ? -9 : 17) : a > 0 ? (p < 0 && yB === 1 ? 1 : 15) : -7);
         return s;
       });
     },
 
     /** a et b de f(x) = a ln(x) + b lus sur la courbe (A(1 ; b), B(e ; a + b)) */
     _g3TA5ab(tier) {
-      const mode = tier === 1 ? this.randChoice(['a', 'b']) : 'ab';
-      const a = mode === 'b' ? 1 : this.randChoice(tier === 1 ? [-3, -2, -1, 2, 3] : [-2, -1, 1, 2, 3]);
-      const b = mode === 'a' ? 0 : this.randChoice([-3, -2, -1, 1, 2, 3].filter((v) => a + v !== 0 && (tier === 1 || Math.abs(a + v) <= 4)));
-      const fig = this._g3LnFig(a, b);
-      const fx = mode === 'a' ? 'a\\ln(x)' : mode === 'b' ? '\\ln(x) + b' : 'a\\ln(x) + b';
-      const intro = `La courbe ci-dessous représente la fonction $f$ définie sur $]0 ; +\\infty[$ par $f(x) = ${fx}$, où $${mode === 'ab' ? 'a' : mode}$ ${mode === 'ab' ? 'et $b$ sont des réels' : 'est un réel'}. Elle passe par les points $A$ et $B$ marqués.\n${fig}`;
-      if (mode === 'a') {
-        return this.makeExact('TA5', 1, 'Coefficient de $a\\ln(x)$ lu sur la courbe',
-          'Utiliser $\\ln(e) = 1$ pour exploiter une lecture graphique',
-          `${intro}Déterminer la valeur de $a$.`,
-          String(a),
-          'Le point $B$ a pour abscisse $e$, et $\\ln(e) = 1$.',
-          'Lis l\'ordonnée du point $B$ et exprime $f(e)$ en fonction de $a$.',
-          `Le point $B(e ; ${a})$ est sur la courbe, donc $f(e) = ${a}$. Or $f(e) = a\\ln(e) = a$ car $\\ln(e) = 1$. Donc $a = ${a}$.`,
-          { instruction: 'Saisir la valeur de a (un entier).' });
-      }
-      if (mode === 'b') {
+      if (tier === 1) {
+        // le point donné a pour abscisse 1/e, 1, e ou e² : il faut calculer le logarithme de cette abscisse
+        const p = this.randChoice(Math.random() < 0.5 ? [-1, 1, 2] : [-1, 0, 1, 2]); const deA = p !== 0 && Math.random() < 0.55;
+        const xt = { '-1': '\\frac{1}{e}', 0: '1', 1: 'e', 2: 'e^2' }[p]; const lnx = `\\ln${p < 0 ? '\\left(\\frac{1}{e}\\right)' : `(${xt})`}`; const fx = p < 0 ? 'f\\left(\\frac{1}{e}\\right)' : `f(${xt})`;
+        const pq = 'Saisir un nombre entier ou une fraction irréductible.';
+        // une fois sur deux, on demande l'image de e^m au lieu du coefficient ou de la constante
+        const m = Math.random() < 0.5 ? this.randChoice([-2, 3, 4]) : 0; const fm = `f(e^{${m}})`; const suivi = m ? ` Calcule ensuite $${fm}$ avec l'expression obtenue.` : '';
+        if (deA) {
+          const y = this.randNonZero(-4, 4);
+          const at = ftex(y, p);
+          return this.makeExact('TA5', 1, 'Coefficient de $a\\ln(x)$ lu sur la courbe',
+            'Utiliser le logarithme d\'une puissance de $e$ pour exploiter une lecture graphique',
+            `La courbe ci-dessous représente la fonction $f$ définie sur $]0 ; +\\infty[$ par $f(x) = a\\ln(x)$, où $a$ est un réel. Elle passe par les points $A$ et $B$ marqués.\n${this._g3LnFig(y / p, 0, p)}${m ? `Calculer $${fm}$` : 'Déterminer la valeur de $a$'}.`,
+            m ? this._Tq(m * y, p) : this._Tq(y, p),
+            'Le nombre $\\ln(e^n)$ vaut $n$, et $\\frac{1}{e} = e^{-1}$ : que vaut le logarithme de l\'abscisse de $B$ ?',
+            `Lis l'ordonnée du point $B$ et exprime $${fx}$ en fonction de $a$.${suivi}`,
+            `Le point $B$ a pour abscisse $${xt}$ et pour ordonnée $${y}$, donc $${fx} = ${y}$. Or $${lnx} = ${p}$, donc $${fx} = ${p === 1 ? 'a' : p === 2 ? '2a' : '-a'}$. On obtient $a = ${at}$.${m ? `\n\nOr $\\ln(e^{${m}}) = ${m}$, donc $${fm} = ${m} \\times ${y / p < 0 ? `\\left(${at}\\right)` : at} = ${ftex(m * y, p)}$.` : ''}`,
+            { instruction: pq });
+        }
+        let b; let y;
+        do { b = this.randNonZero(-4, 4); y = p + b; } while (y === 0 || Math.abs(y) > 4);
         return this.makeExact('TA5', 1, 'Constante de $\\ln(x) + b$ lue sur la courbe',
-          'Utiliser $\\ln(1) = 0$ pour exploiter une lecture graphique',
-          `${intro}Déterminer la valeur de $b$.`,
-          String(b),
-          'Le point $A$ a pour abscisse $1$, et $\\ln(1) = 0$.',
-          'Lis l\'ordonnée du point $A$ et exprime $f(1)$ en fonction de $b$.',
-          `Le point $A(1 ; ${b})$ est sur la courbe, donc $f(1) = ${b}$. Or $f(1) = \\ln(1) + b = b$ car $\\ln(1) = 0$. Donc $b = ${b}$. On peut contrôler avec $B$ : $f(e) = 1 ${this.formatSign(b)} = ${1 + b}$.`,
-          { instruction: 'Saisir la valeur de b (un entier).' });
+          'Utiliser le logarithme d\'une puissance de $e$ pour exploiter une lecture graphique',
+          `La courbe ci-dessous représente la fonction $f$ définie sur $]0 ; +\\infty[$ par $f(x) = \\ln(x) + b$, où $b$ est un réel. Elle passe par le point $M$ marqué.\n${this._g3LnFig(1, b, p, true)}${m ? `Calculer $${fm}$` : 'Déterminer la valeur de $b$'}.`,
+          String(m + b),
+          'Le point $M$ est sur la courbe : remplace $x$ par son abscisse dans $\\ln(x) + b$.',
+          `Lis l'ordonnée du point $M$. Que vaut $${lnx}$ ?${m ? ` Trouve $b$.${suivi}` : ''}`,
+          `Le point $M$ a pour abscisse $${xt}$ et pour ordonnée $${y}$, donc $${fx} = ${y}$. Or $${lnx} = ${p}$, donc $${fx} = ${p === 0 ? 'b' : `${p} + b`}$. On obtient $b = ${p === 0 ? b : `${y} ${this.formatSign(-p)} = ${b}`}$.${m ? `\n\nOr $\\ln(e^{${m}}) = ${m}$, donc $${fm} = ${m} ${this.formatSign(b)} = ${m + b}$.` : ''}`,
+          { instruction: m ? 'Saisir un nombre entier.' : 'Saisir la valeur de b (un entier).' });
       }
+      // B a pour abscisse e, e² ou 1/e
+      let a; let b; let p;
+      do { p = this.randChoice([1, 1, 2, 2, -1]); a = this.randNonZero(-3, 3); b = this.randNonZero(-4, 4); } while (a * p + b === 0 || Math.abs(a * p + b) > 4 || a === b || (p < 0 && a < 0 && a * p + b === -1)); // dernier cas : le nom de B toucherait la graduation 1
+      const y = a * p + b, xt = { '-1': '\\frac{1}{e}', 1: 'e', 2: 'e^2' }[p], at = p < 0 ? `\\left(${xt}\\right)` : `(${xt})`, pa = { '-1': '-a', 1: 'a', 2: '2a' }[p];
+      const intro = `La courbe ci-dessous représente la fonction $f$ définie sur $]0 ; +\\infty[$ par $f(x) = a\\ln(x) + b$, où $a$ et $b$ sont des réels. Elle passe par les points $A$ et $B$ marqués.\n${this._g3LnFig(a, b, p)}`;
       return this.makeExact('TA5', 2, 'Retrouver $a$ et $b$ sur la courbe de $a\\ln(x) + b$',
         'Déterminer une expression de fonction logarithme à partir de deux points de sa courbe',
         `${intro}Déterminer $a$ et $b$.`,
         `(${a};${b})`,
-        'Utilise les valeurs remarquables $\\ln(1) = 0$ et $\\ln(e) = 1$ : les abscisses de $A$ et $B$ ont été choisies pour cela.',
-        'Le point $A$ donne $b$ directement ; le point $B$ donne ensuite $a + b$.',
-        `$A(1 ; ${b})$ est sur la courbe : $f(1) = a\\ln(1) + b = b$, donc $b = ${b}$. $B(e ; ${a + b})$ est sur la courbe : $f(e) = a\\ln(e) + b = a ${this.formatSign(b)} = ${a + b}$, donc $a = ${a}$. Ainsi $f(x) = ${a === 1 ? '' : a === -1 ? '-' : a}\\ln(x) ${this.formatSign(b)}$.`,
+        'Le logarithme de chacune des deux abscisses est un nombre entier : $\\ln(1) = 0$ et, pour tout entier $n$, $\\ln(e^n) = n$.',
+        `Le point $A$ donne $b$ directement ; le point $B$ donne ensuite $${pa} + b$.`,
+        `$A(1 ; ${b})$ est sur la courbe : $f(1) = a\\ln(1) + b = b$, donc $b = ${b}$. $B${p < 0 ? `\\left(${xt} ; ${y}\\right)` : `(${xt} ; ${y})`}$ est sur la courbe, et $\\ln${at} = ${p}$ : $f${at} = ${pa} ${this.formatSign(b)} = ${y}$, donc ${p === 1 ? '' : `$${pa} = ${y - b}$ et `}$a = ${a}$. Ainsi $f(x) = ${a === 1 ? '' : a === -1 ? '-' : a}\\ln(x) ${this.formatSign(b)}$.`,
         { instruction: 'Saisir le couple sous la forme (a ; b), par exemple (2;-1).' });
     },
 

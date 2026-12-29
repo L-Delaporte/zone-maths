@@ -27,7 +27,7 @@ const irr = (a, b) => { const g = (x, y) => (y ? g(y, x % y) : x), d = g(a, b); 
 module.exports = {
   'Lire une probabilité sur un diagramme en bâtons': (q) => { const l = [...label(q).matchAll(/Valeur (\d+) : ([\d,]+)/g)].map((m) => v(m[2])); return fr(somme(l, cond(q.statement.match(/calculer \$P\((.*?)\)\$/)[1])), 2); },
   'Traduire une phrase par une inégalité': (q) => { const f = phrase(q.statement.split('événement')[1]); return q.options.map((t) => { const g = cond(t); return Array.from({ length: 31 }, (_, x) => x).every((x) => f(x) === g(x)); }); },
-  'Schéma de Bernoulli ou non ?': (q) => q.options.map((t) => !/sans remise|d'une classe|jusqu|somme|plus grand|fatigue|truquée|lendemain/.test(t) && /compte/.test(t)),
+  'Schéma de Bernoulli ou non ?': (q) => q.options.map((t) => (!/sans remise|sans les remettre|d'une classe|jusqu|somme|plus grand|fatigue|truquée|lendemain|confiance/.test(t) && /\$X\$ compte/.test(t)) !== /ne suit-elle pas/.test(q.statement)),
   "Probabilité d'un chemin de l'arbre": (q) => { const [, a, b, ch] = label(q).match(/branche S porte ([\d,]+) et la branche S barre porte ([\d,]+)\. Chemin en trait épais : (.*)\./); return fr(ch.split(', puis ').reduce((s, x) => s * (x === 'S' ? v(a) : v(b)), 1)); },
   "Loi du nombre d'échecs": (q) => { const [n, p] = /mathcal\{B\}\(\d/.test(q.statement) ? B(q.statement) : cas(q.statement), l = loi(n, p).reverse(), E = somme(l.map((x, k) => k * x), () => true); return `(${l.length - 1};${fr(E / n)})`; },
   'Quelle valeur lire sur la calculatrice ?': (q) => { const l = loi(...cas(q.statement)), x = somme(l, phrase(q.statement.split("l'événement")[1])); return q.options.map((t) => Math.abs(calcul(t, l) - x) < 1e-9); },

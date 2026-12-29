@@ -35,6 +35,7 @@
 
   Object.assign(G, {
     fautes_5G1(q, o) {
+      if (q.fautes && q._v && q._v.f) return []; // les erreurs sont déjà décrites par l'exercice
       const s = String(q.statement), P = couples(s), lu = (re) => { const m = s.match(re); return m ? Number(m[1].replace(/[{}]/g, '').replace(',', '.')) : NaN; };
       const SENS = 'Tu as les bonnes distances aux axes, mais pas les bons signes. À gauche de l\'origine, l\'abscisse est négative ; en dessous, c\'est l\'ordonnée.';
       switch (q.title) {

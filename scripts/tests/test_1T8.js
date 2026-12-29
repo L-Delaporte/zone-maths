@@ -98,31 +98,58 @@ const periode = (svg) => {
 };
 
 /** Perspective cavalière à 45°, coefficient 0,5 : plan du dessin (x, z), fuyante y */
-const cav = ([x, y, z]) => [x + 0.5 * y * Math.SQRT1_2, z + 0.5 * y * Math.SQRT1_2];
+let FA = 45, FK = 0.5; // angle et coefficient des fuyantes
+const cav = ([x, y, z]) => [x + FK * y * Math.cos(rad(FA)), z + FK * y * Math.sin(rad(FA))];
 const cavS = (l) => cav(sommet(l));
 const seg = (l) => moins(cavS(l[1]), cavS(l[0]));
 const det = (u, v) => u[0] * v[1] - u[1] * v[0];
+const long = (e) => Math.hypot(...seg(e)), egal = (...l) => l.every((v) => Math.abs(v - l[0]) < 1e-9), droit = (e, f) => Math.abs(scal(seg(e), seg(f))) < 1e-9;
+/** Cercle inscrit dans une face (u, v dans [0 ; 1] -> point de l'espace) : son dessin est-il un cercle ? */
+const rond = (P) => { const d = Array.from({ length: 36 }, (_, i) => dist(cav(P(0.5 + 0.5 * Math.cos(rad(10 * i)), 0.5 + 0.5 * Math.sin(rad(10 * i)))), cav(P(0.5, 0.5)))); return Math.max(...d) - Math.min(...d) < 1e-9; };
+const AVANT = ['AB', 'EF', 'AE', 'BF'], FUITE = ['AD', 'BC', 'EH', 'FG'], FOND = ['DC', 'HG', 'DH', 'CG'];
 const LEMMES = [
-  [/milieu d'une arête .* milieu du segment/, () => ['AB', 'AD', 'AE', 'CG', 'GH'].every((e) => dist(cav(milieu(e, 1)), cavS(e[0]).map((v, i) => (v + cavS(e[1])[i]) / 2)) < 1e-9)],
-  [/angle droit d'une face .* toujours/, () => Math.abs(scal(seg('AB'), seg('AD'))) < 1e-9 && Math.abs(scal(seg('AD'), seg('AE'))) < 1e-9],
-  [/arêtes parallèles/, () => ['DC', 'EF', 'HG'].every((e) => Math.abs(det(seg('AB'), seg(e))) < 1e-9) && ['BC', 'EH', 'FG'].every((e) => Math.abs(det(seg('AD'), seg(e))) < 1e-9)],
-  [/toutes les arêtes/, () => Math.abs(Math.hypot(...seg('AB')) - Math.hypot(...seg('AD'))) < 1e-9],
-  [/face du cube parallèle au plan du dessin/, () => Math.abs(Math.hypot(...seg('AB')) - Math.hypot(...seg('AE'))) < 1e-9 && Math.abs(scal(seg('AB'), seg('AE'))) < 1e-9],
-  [/représenté par un cercle\./, () => { const d = Array.from({ length: 36 }, (_, i) => dist(cav([0.5 + 0.5 * Math.cos(rad(10 * i)), 0.5 + 0.5 * Math.sin(rad(10 * i)), 1]), cav([0.5, 0.5, 1]))); return Math.max(...d) - Math.min(...d) < 1e-9; }],
-  [/qui se coupent sur le dessin se coupent forcément/, () => { // [BC] et [DH] sont disjointes dans l'espace ; leurs dessins se coupent-ils ?
+  [/^Le milieu d'une arête/, () => ['AB', 'AD', 'AE', 'CG', 'GH'].every((e) => dist(cav(milieu(e, 1)), cavS(e[0]).map((v, i) => (v + cavS(e[1])[i]) / 2)) < 1e-9)],
+  [/^Deux arêtes parallèles/, () => ['DC', 'EF', 'HG'].every((e) => Math.abs(det(seg('AB'), seg(e))) < 1e-9) && ['BC', 'EH', 'FG'].every((e) => Math.abs(det(seg('AD'), seg(e))) < 1e-9)],
+  [/^La face avant est dessinée par un carré/, () => egal(...AVANT.map(long)) && droit('AB', 'AE')],
+  [/^Deux droites qui ont un point commun dans l'espace/, () => dist(cav(sommet('B')), cavS('B')) < 1e-12],
+  [/^Trois points alignés/, () => { const p = [0.1, 0.2, 0.9], u = [0.3, 0.5, -0.4], P = [0, 0.4, 1.7].map((k) => cav(p.map((v, i) => v + k * u[i]))); return Math.abs(det(moins(P[1], P[0]), moins(P[2], P[0]))) < 1e-9; }],
+  [/^Un point situé au tiers d'une arête/, () => ['AB', 'AD', 'CG'].every((e) => Math.abs(dist(cav(surArete(e, 1 / 3, 1)), cavS(e[0])) - long(e) / 3) < 1e-9)],
+  [/^Un cercle tangent à une arête/, () => { // la direction de la tangente au point de contact est celle du côté
+    const c = (t) => cav([0.5 + 0.5 * Math.sin(t), 0.5 - 0.5 * Math.cos(t), 1]), t = moins(c(1e-6), c(-1e-6)); return Math.abs(det(t, seg('EF'))) / Math.hypot(...t) < 1e-6 && Math.abs(det(moins(c(0), cavS('E')), seg('EF'))) < 1e-9;
+  }],
+  [/^Le centre d'une face/, () => { const c = cav([0.5, 0.5, 1]); return Math.abs(det(moins(c, cavS('E')), seg('EG'))) < 1e-9 && Math.abs(det(moins(c, cavS('F')), seg('FH'))) < 1e-9; }],
+  [/^La face du dessus est dessinée par un parallélogramme/, () => dist(seg('EF'), seg('HG')) < 1e-9 && dist(seg('EH'), seg('FG')) < 1e-9],
+  [/^Un cercle de la face avant/, () => rond((u, v) => [u, 0, v])],
+  [/^Les quatre fuyantes/, () => egal(...FUITE.map(long))],
+  [/^La face arrière est dessinée aussi grande/, () => egal(...AVANT.concat(FOND).map(long))],
+  [/^Un angle droit de la face avant/, () => droit('AB', 'AE')],
+  [/^Une fuyante est dessinée plus courte/, () => FUITE.every((e) => AVANT.every((f) => long(e) < long(f) - 1e-9))],
+  [/^Tous les angles droits/, () => droit('AB', 'AD') && droit('AD', 'AE') && droit('AB', 'AE')],
+  [/^Une fuyante est dessinée perpendiculairement/, () => droit('AD', 'AB') && droit('AD', 'AE')],
+  [/^Toutes les arêtes/, () => egal(...AVANT.concat(FUITE).map(long))],
+  [/^Deux segments de même longueur/, () => egal(long('AB'), long('AD'))],
+  [/^Un cercle de la face du dessus/, () => rond((u, v) => [u, v, 1])],
+  [/^Deux droites qui se coupent sur le dessin/, () => { // [BF] et [DC] sont disjointes dans l'espace ; leurs dessins se coupent-ils ?
     const p = cavS('B'), u = seg('BF'), q = cavS('D'), v = seg('DC'), d = det(u, v), s = det(moins(q, p), v) / d, t = det(moins(q, p), u) / d;
     return !(s > 0 && s < 1 && t > 0 && t < 1);
   }],
-  [/point commun dans l'espace/, () => dist(cav(sommet('B')), cavS('B')) < 1e-12],
-  [/Trois points alignés/, () => { const p = [0.1, 0.2, 0.9], u = [0.3, 0.5, -0.4], P = [0, 0.4, 1.7].map((k) => cav(p.map((v, i) => v + k * u[i]))); return Math.abs(det(moins(P[1], P[0]), moins(P[2], P[0]))) < 1e-9; }],
-  [/face du dessus d'un cube est représentée par un carré/, () => Math.abs(Math.hypot(...seg('EF')) - Math.hypot(...seg('EH'))) < 1e-9 && Math.abs(scal(seg('EF'), seg('EH'))) < 1e-9],
-  [/tiers d'une arête/, () => ['AB', 'AD', 'CG'].every((e) => Math.abs(dist(cav(surArete(e, 1 / 3, 1)), cavS(e[0])) - Math.hypot(...seg(e)) / 3) < 1e-9)],
-  [/cercle tangent à un côté/, () => { // la direction de la tangente au point de contact est celle du côté
-    const c = (t) => cav([0.5 + 0.5 * Math.sin(t), 0.5 - 0.5 * Math.cos(t), 1]), t = moins(c(1e-6), c(-1e-6)); return Math.abs(det(t, seg('EF'))) / Math.hypot(...t) < 1e-6 && Math.abs(det(moins(c(0), cavS('E')), seg('EF'))) < 1e-9;
+  [/^La face du dessus est dessinée par un carré/, () => egal(long('EF'), long('EH')) && droit('EF', 'EH')],
+  [/^Les diagonales de la face du dessus sont dessinées avec la même longueur/, () => egal(long('EG'), long('FH'))],
+  [/^Les diagonales de la face du dessus sont dessinées perpendiculaires/, () => droit('EG', 'FH')],
+  [/^La face de droite/, () => droit('BC', 'BF')],
+  [/^La face arrière est dessinée plus petite/, () => long('DC') < long('AB') - 1e-9],
+  [/^Deux points différents/, () => { // un point de la face avant et le point de la face arrière qu'il cache
+    const P = [0.9, 0, 0.9], [dx, dy] = seg('AD'), Q = [0.9 - dx, 1, 0.9 - dy]; if (Math.min(...Q) < 0) throw new Error('point hors du cube'); return dist(cav(P), cav(Q)) > 1e-9;
   }],
-  [/centre d'une face/, () => { const c = cav([0.5, 0.5, 1]); return Math.abs(det(moins(c, cavS('E')), seg('EG'))) < 1e-9 && Math.abs(det(moins(c, cavS('F')), seg('FH'))) < 1e-9; }],
-  [/deux diagonales de la face du dessus/, () => Math.abs(Math.hypot(...seg('EG')) - Math.hypot(...seg('FH'))) < 1e-9]
+  [/^Prolongées, les fuyantes/, () => Math.abs(det(seg('AD'), seg('BC'))) > 1e-9],
+  [/^Un triangle équilatéral/, () => { const P = polygone(3, { r: 0.4 }).map(([x, y]) => cav([0.5 + x, 0.5 + y, 1])); return egal(dist(P[0], P[1]), dist(P[1], P[2]), dist(P[2], P[0])); }]
 ];
+/** Plus petit décalage qui superpose une suite de motifs à elle-même, là où les deux se recouvrent */
+const decalage = (l, meme) => {
+  const fin = Math.max(...l.map((m) => m.x));
+  for (let t = 1; t < fin; t++) if (l.every((m) => m.x + t > fin + 0.1 || l.some((n) => Math.abs(n.x - m.x - t) < 0.1 && meme(m, n, t))) && l.every((n) => n.x - t < l[0].x - 0.1 || l.some((m) => Math.abs(n.x - m.x - t) < 0.1))) return t;
+  throw new Error('aucune translation');
+};
 
 const arrondi = (v) => Math.round(v * 10) / 10;
 /** Valeur arrondie au dixième ; refuse une valeur trop proche d'un cas d'égalité */
@@ -139,7 +166,12 @@ const V = {
   'Coordonnées d\'un sommet d\'un pavé droit': (t, d) => { const s = sommet(/coordonnées du point \$(\w)\$/.exec(t)[1]), l = ['AB', 'AD', 'AE'].map((e) => num(d, new RegExp(`${e} = (\\d+)`))); return s.map((v, i) => v * l[i]); },
   'Longueur d\'une fuyante': (t) => { const k = num(t, /réduction de \$([\d,]+)\$/), l = num(t, /mesure (?:en réalité )?\$([\d,]+)\$ cm/); return /en réalité/.test(t) ? k * l : l / k; },
   'Rapport de longueurs sur un dessin en perspective': (t) => { const l = num(t, /mesure \$([\d,]+)\$ cm/), f = /dfrac\{(\d+)\}\{(\d+)\}/.exec(t); return f ? l * f[1] / f[2] : l / 2; },
-  'Vrai ou faux : la perspective cavalière': (t) => { const L = LEMMES.filter(([re]) => re.test(t.toLowerCase()) || re.test(t)); if (L.length !== 1) throw new Error(`affirmation reconnue ${L.length} fois : ${t}`); return L[0][1]() ? 'vrai' : 'faux'; },
+  'Vrai ou faux : la perspective cavalière': (t, d, svg, q) => {
+    [FA, FK] = [Number(t.match(/inclinées à \$(\d+)/)[1]), Number(t.match(/réduction est \$([\d{},]+)\$/)[1].replace('{,}', '.'))];
+    const veut = /est \*\*vraie\*\*/.test(t), l = q.options.filter((o) => { const L = LEMMES.filter(([re]) => re.test(o)); if (L.length !== 1) throw new Error(`affirmation reconnue ${L.length} fois : ${o}`); return L[0][1]() === veut; });
+    [FA, FK] = [45, 0.5];
+    if (l.length !== 1) throw new Error(`${l.length} affirmations conviennent`); return l[0];
+  },
   'Section d\'un cylindre par un plan contenant l\'axe': (t, d) => { const r = /Diamètre/.test(d) ? num(d, /Diamètre : (\d+)/) / 2 : num(d, /Rayon : (\d+)/), h = num(d, /hauteur : (\d+)/); return lacets([[-r, 0], [r, 0], [r, h], [-r, h]]); },
 
   'Côté d\'un polygone régulier': (t, d) => { const P = polygone(cotes(d), { r: num(d, /OA = (\d+)/) }); return auDixieme(dist(P[0], P[1])); },
@@ -159,7 +191,13 @@ const V = {
     if (ok.length !== 1 || libres.length !== 1) throw new Error('transformation non unique');
     return ok[0];
   },
-  'Frise à motifs alternés': (t, d, svg) => { const g = nums(d.split('graduations')[1]); if (g[1] - g[0] !== periode(svg)) throw new Error('description et figure différentes'); return periode(svg); },
+  'Frise à motifs alternés': (t, d, svg) => {
+    const F = surQuadrillage(svg).map((P) => ({ x: Math.min(...P.map((p) => p[0])), P })).sort((a, b) => a.x - b.x), [, a, b] = d.split('graduations').map((s) => nums(s.split(';')[0]));
+    const D = [...a.map((x) => ({ x, s: 0 })), ...b.map((x) => ({ x, s: 1 }))].sort((u, v) => u.x - v.x);
+    const f = decalage(F, (m, n, k) => memes(m.P.map(([x, y]) => [x + k, y]), n.P)), g = decalage(D, (m, n) => m.s === n.s);
+    if (f !== g || F.length !== D.length || !F.every((m, i) => Math.abs(m.x - D[i].x) < 0.1)) throw new Error('description et figure différentes');
+    return f;
+  },
   'Distance entre deux points de l\'espace': (t) => { const P = [...t.matchAll(/\((-?\d+) ; (-?\d+) ; (-?\d+)\)/g)].map((m) => m.slice(1).map(Number)); return dist(P[0], P[1]); },
   'Placer un point sur un quadrillage en perspective': (t, d) => { const P = ['I', 'J', 'K'].map((k) => new RegExp(`${k}\\((\\d+) ; (\\d+)\\)`).exec(d).slice(1).map(Number)), M = /coordonnées \$\((\d+) ; (\d+) ; (\d+)\)/.exec(t).slice(1).map(Number); return [0, 1].map((i) => M.reduce((s, m, k) => s + m * P[k][i], 0)); },
   'Section d\'un cylindre par un plan parallèle à l\'axe': (t, d) => { const [r, h, e] = nums(d), c = 2 * r * Math.sin(Math.acos(e / r)); return /aire/.test(t.split('rectangle.')[1]) ? c * h : c; },
@@ -189,7 +227,7 @@ const V = {
     if (C.n !== 6 || !S.every((p, i) => contient(C, p) && Math.abs(dist(p, S[(i + 1) % 6]) - cote) < 1e-9 && Math.abs(dist(p, [a / 2, a / 2, a / 2]) - R) < 1e-9)) throw new Error('hexagone non régulier');
     return /son aire exacte/.test(t) ? C.aire : C.perimetre;
   },
-  'Section du cube en trapèze': (t, d) => { const a = num(d, /arête (\d+)/), l = num(d, /FM = FN = (\d+)/), M = surArete('FE', l, a), Q = surArete('FG', l, a), C = couper(a, sommet('A', a), sommet('C', a), M); if (C.n !== 4 || !contient(C, Q)) throw new Error('section fausse'); return C.perimetre; },
+  'Section du cube en trapèze': (t, d) => { const a = num(d, /arête (\d+)/); if (/À quelle distance/.test(t)) { const c = num(d, /AM = CN = (\d+)/), S = Array.from({ length: a - 1 }, (_, i) => i + 1).filter((x) => Math.abs(dist(sommet('A', a), surArete('FE', x, a)) - c) < 1e-9); if (S.length !== 1 || num(t, /mesurent \$(\d+)\$/) !== c) throw new Error('point M introuvable'); return S[0]; } const l = num(d, /FM = FN = (\d+)/), M = surArete('FE', l, a), Q = surArete('FG', l, a), C = couper(a, sommet('A', a), sommet('C', a), M); if (C.n !== 4 || !contient(C, Q)) throw new Error('section fausse'); return C.perimetre; },
   'Points d\'une ellipse sur les diagonales': (t, d) => { // cercle inscrit dans le carré : distance au centre rapportée à la demi-diagonale
     const D = num(d, /(?:AC|BD) = ([\d,]+) cm/), P = polygone(4, { c: 2 }), k = 1 / Math.hypot(...P[0]); return auDixieme(D / 2 * k);
   },
@@ -237,9 +275,9 @@ const figures = (texte, id, q) => (String(texte).match(/<svg[\s\S]*?<\/svg>/g) |
   const dits = new Set(nums(label).map(Math.abs));
   [...svg.matchAll(/<text[^>]*>([^<]*)<\/text>/g)].forEach((m) => nums(m[1]).forEach((x) => { if (!dits.has(Math.abs(x)) && !/Deux motifs/.test(label)) err(id, `étiquette « ${m[1]} » absente de la description`, q); }));
   // tout ce qui est dessiné tient dans le cadre
-  const [, , w, h] = /viewBox="([^"]*)"/.exec(svg)[1].split(' ').map(Number);
-  [...svg.matchAll(/<(?:polygon|polyline) points="([^"]*)"/g)].forEach((m) => m[1].split(' ').forEach((p) => { const [x, y] = p.split(',').map(Number); if (x < -1 || y < -1 || x > w + 1 || y > h + 1) err(id, `point hors du cadre (${x} ; ${y})`, q); }));
-  [...svg.matchAll(/<text x="([-\d.]+)" y="([-\d.]+)"/g)].forEach((m) => { if (+m[1] < 3 || +m[2] < 8 || +m[1] > w - 3 || +m[2] > h) err(id, `étiquette hors du cadre (${m[1]} ; ${m[2]})`, q); });
+  const [x0, y0, w, h] = /viewBox="([^"]*)"/.exec(svg)[1].split(' ').map(Number);
+  [...svg.matchAll(/<(?:polygon|polyline) points="([^"]*)"/g)].forEach((m) => m[1].split(' ').forEach((p) => { const [x, y] = p.split(',').map(Number); if (x < x0 - 1 || y < y0 - 1 || x > x0 + w + 1 || y > y0 + h + 1) err(id, `point hors du cadre (${x} ; ${y})`, q); }));
+  [...svg.matchAll(/<text x="([-\d.]+)" y="([-\d.]+)"/g)].forEach((m) => { if (+m[1] < x0 + 3 || +m[2] < y0 + 8 || +m[1] > x0 + w - 3 || +m[2] > y0 + h) err(id, `étiquette hors du cadre (${m[1]} ; ${m[2]})`, q); });
 });
 const juste = (r) => r === true || !!(r && (r.isCorrect || r.correct));
 const accepte = (saisie, q) => juste(ENGINE.validateAnswer(saisie, Object.assign({ chapterId: ID }, q)));

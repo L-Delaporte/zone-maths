@@ -846,4 +846,4 @@ fautes: aire ? prevues(U, [[S * b / a, 'C\'est la règle des longueurs. Une aire
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["G3"] = "bcb9d3";
+(window.MathsChapitres = window.MathsChapitres || {})["G3"] = "4f615e";

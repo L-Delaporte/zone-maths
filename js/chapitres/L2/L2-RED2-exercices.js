@@ -71,18 +71,21 @@ ans, distr,
 `$\\chi_T(X) = ${diag.map((r) => this._L2_fx(r)).join('')}${diag.map((r) => this._L2_fx(r)).join('') === fmt(diag) ? '' : ` = ${fmt(diag)}`}$ : les coefficients hors diagonale n'interviennent pas.`
 );
 }
-let a, b, c;
-do { a = this.randInt(-4, 4); b = this.randInt(-4, 4); c = this.randInt(-4, 4); } while (a === 0 && b === 0 && c === 0);
-const N = [[0, a, b], [0, 0, c], [0, 0, 0]];
-const N2 = this._L2_mul(N, N);
-const idx = a * c !== 0 ? 3 : 2;
+const idx = this.randChoice([2, 2, 3, 3, 4]), n = idx === 4 ? 4 : this.randInt(3, 4), nul = (M) => M.every((l) => l.every((x) => x === 0));
+let N; let P;
+do {
+N = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (__, j) => (j > i && this.randInt(0, 9) < (idx === 2 ? 5 : 7) ? this.randNonZero(-3, 3) : 0)));
+P = [N];
+while (!nul(P[P.length - 1]) && P.length < 5) P.push(this._L2_mul(P[P.length - 1], N));
+} while (P.length !== idx || nul(N) || P.some((M) => M.some((l) => l.some((x) => Math.abs(x) > 30))));
+if (this.randInt(0, 1)) { const s = this.shuffleArray(Array.from({ length: n }, (_, i) => i)); P = P.map((M) => s.map((i) => s.map((j) => M[i][j]))); [N] = P; }
 return this.makeMcq('L2-RED2', 4, 'Indice de nilpotence',
 "Calculer les puissances successives d'une matrice nilpotente",
-`Soit $N = ${this._L2_pm(N)}$. Quel est son indice de nilpotence, c'est-à-dire le plus petit entier $p \\geq 1$ tel que $N^p = 0$ ?`,
+`Soit la matrice nilpotente $N = ${this._L2_pm(N)}$. Quel est son indice de nilpotence, c'est-à-dire le plus petit entier $p \\geq 1$ tel que $N^p = 0$ ?`,
 `$p = ${idx}$`, ['$p = 1$', '$p = 2$', '$p = 3$', '$p = 4$'],
-'Calcule $N^2$ puis $N^3$.',
-'Une matrice strictement triangulaire supérieure de taille $3$ vérifie toujours $N^3 = 0$.',
-`$N \\neq 0$ et $N^2 = ${this._L2_pm(N2)}${idx === 3 ? ` \\neq 0$ (car $${this.paren(a)} \\times ${this.paren(c)} \\neq 0$), alors que $N^3 = 0$` : ' = 0$'}. L'indice de nilpotence vaut donc $${idx}$.`
+'Calcule $N^2$, puis les puissances suivantes si $N^2 \\neq 0$.',
+`Une matrice nilpotente de taille $${n}$ vérifie toujours $N^{${n}} = 0$, mais l'indice peut être plus petit.`,
+`${P.slice(1).map((M, i) => `$N^${i + 2} = ${i + 2 === idx ? '0' : this._L2_pm(M)}$`).join(', ')}. ${idx === 2 ? '$N$ n\'est pas nulle' : `$N^${idx - 1}$ n'est pas nulle`} : l'indice de nilpotence vaut $${idx}$.`
 );
 },
 _L2RED2_fams(tier) {
@@ -386,27 +389,37 @@ Donc $A$ est nilpotente pour $t = ${-a}$ et pour cette seule valeur.
 });
 };
 const minimalTri = () => {
-const a = rnd(-3, 4), b = rnd(-3, 4, [a]); let x = pick([0, 0, 1, 2, -1]), y = rnd(-2, 3), z = rnd(-2, 3), M, k;
-if (Math.random() < 0.5) { M = [[a, x, y], [0, a, z], [0, 0, b]]; k = x ? 2 : 1; } else {
-x = rnd(-2, 2, [0]); z = rnd(-2, 2, [0]);
-if (Math.random() < 0.5 && x * z % (b - a) === 0) y = x * z / (a - b);
-M = [[a, x, y], [0, b, z], [0, 0, a]];
-}
-const N = M.map((l, i) => l.map((c, j) => c - (i === j ? a : 0))), Q = M.map((l, i) => l.map((c, j) => c - (i === j ? b : 0))), pr = pdt(N, Q);
-k = pr.flat().some(Boolean) ? 2 : 1;
+const vise = pick([1, 1, 1, 1, 2, 2, 2, 3, 3, 3]), k = vise === 1 ? 1 : 2, premier = vise === 1 ? pick([true, false]) : vise === 2;
+const moinsR = (M, s) => M.map((l, i) => l.map((c, j) => c - (i === j ? s : 0)));
+let a, b, M, pr;
+do {
+a = rnd(-3, 4); b = rnd(-3, 4, [a]);
+let x = pick([0, 0, 1, 2, -1]), y = rnd(-2, 3), z = rnd(-2, 3);
+const forme = rnd(1, 3);
+if (forme === 2) { x = rnd(-2, 2, [0]); z = rnd(-2, 2, [0]); if (k === 1 && x * z % (b - a) === 0) y = x * z / (b - a); }
+M = forme === 1 ? [[a, x, y], [0, a, z], [0, 0, b]] : forme === 2 ? [[a, x, y], [0, b, z], [0, 0, a]] : [[b, z, y], [0, a, x], [0, 0, a]];
+pr = pdt(moinsR(M, a), moinsR(M, b));
+} while ((M[0][1] === 0 && M[0][2] === 0 && M[1][2] === 0) || pr.flat().some(Boolean) !== (k === 2));
+const [r1, r2] = premier ? [a, b] : [b, a], N = moinsR(M, r1), Q = moinsR(M, r2);
+pr = pdt(N, Q);
 return exo({
 title: 'Polynôme minimal d\'une matrice de taille 3', skill: 'Tester les diviseurs du polynôme caractéristique',
-statement: r`Soit $T = ${mat(M)}$. Son polynôme minimal s'écrit $\pi_T = ${fac(a)}^p${fac(b)}^q$.
+statement: r`Soit $T = ${mat(M)}$. Son polynôme minimal s'écrit $\pi_T = ${fac(r1)}^p${fac(r2)}^q$.
 
 **Donner $(p ; q)$.**`,
-answer: rep([k, 1]), placeholder: '(p ; q)',
-hint1: r`Commence par $\chi_T$ : $\pi_T$ le divise et a les mêmes racines.`, hint2: r`Il ne reste que deux candidats. Calcule le produit de $${moinsId('T', a, 3)}$ et de $${moinsId('T', b, 3)}$ : est-il nul ?`,
-solution: r`$T$ est triangulaire : $\chi_T = ${fac(a)}^2${fac(b)}$. Comme $\pi_T$ divise $\chi_T$ et a les mêmes racines, $q = 1$ et $p$ vaut $1$ ou $2$.
+answer: rep(premier ? [k, 1] : [1, k]), placeholder: '(p ; q)', fautes: [
+{ a: rep([1, 1]), m: 'Cela suppose que le produit des deux matrices, une par valeur propre, est nul. As-tu calculé ce produit ?' },
+{ a: rep(premier ? [2, 1] : [1, 2]), m: 'Ce sont les exposants du polynôme caractéristique. Le polynôme minimal le divise, mais il peut être de degré plus petit.' },
+{ a: rep(premier ? [1, 2] : [2, 1]), m: 'Lis la diagonale de $T$ : quelle valeur propre y figure deux fois ? Un exposant ne dépasse jamais la multiplicité dans $\\chi_T$.' },
+{ a: rep([2, 2]), m: 'Le polynôme minimal divise le polynôme caractéristique, qui est de degré $3$ : le degré obtenu ici est trop grand.' }
+].filter((f) => f.a !== rep(premier ? [k, 1] : [1, k])),
+hint1: r`Commence par $\chi_T$ : $\pi_T$ le divise et a les mêmes racines.`, hint2: r`Il ne reste que deux candidats. Calcule le produit de $${moinsId('T', r1, 3)}$ et de $${moinsId('T', r2, 3)}$ : est-il nul ?`,
+solution: r`$T$ est triangulaire : $\chi_T = ${fac(a)}^2${fac(b)}$. Comme $\pi_T$ divise $\chi_T$ et a les mêmes racines, $${premier ? 'q' : 'p'} = 1$ et $${premier ? 'p' : 'q'}$ vaut $1$ ou $2$.
 
-On teste $p = 1$ en calculant le produit de $${moinsId('T', a, 3)}$ et de $${moinsId('T', b, 3)}$ :
+On teste $${premier ? 'p' : 'q'} = 1$ en calculant le produit de $${moinsId('T', r1, 3)}$ et de $${moinsId('T', r2, 3)}$ :
 $$${mat(N)}${mat(Q)} = ${mat(pr)}.$$
 
-${k === 1 ? 'Le produit est nul : $p = 1$. Le polynôme minimal est scindé à racines simples, donc $T$ est diagonalisable.' : 'Le produit n\'est pas nul : $p = 2$. La racine double montre que $T$ n\'est pas diagonalisable.'}`
+${k === 1 ? 'Le produit est nul : $p = q = 1$. Le polynôme minimal est scindé à racines simples, donc $T$ est diagonalisable.' : `Le produit n'est pas nul : $${premier ? 'p' : 'q'} = 2$. La racine double montre que $T$ n'est pas diagonalisable.`}`
 });
 };
 const dimCaract = () => {

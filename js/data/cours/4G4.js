@@ -103,7 +103,7 @@
   window.MATHS_COURSES['4G4'] = {
     title: '4G4 : Espace : pyramides, cônes de révolution et volumes',
     domain: 'Espace et Géométrie',
-    intro: r`Au cinéma, le pop-corn est vendu dans un pot cylindrique à $6$ €, ou dans un cornet à $3$ €. Les deux ont la même ouverture et la même hauteur. Le cornet est-il une bonne affaire ?
+    intro: r`Au cinéma, le pop-corn est vendu $6$ € dans un pot cylindrique, ou $3$ € dans un cornet de même ouverture et de même hauteur. Le cornet est-il une bonne affaire ?
 
 **La question du chapitre :** comment décrire, dessiner et mesurer les solides qui finissent en pointe ?`,
     prerequis: [
@@ -113,42 +113,44 @@
       { id: '4N3', pour: 'carré et cube d\'un nombre' }
     ],
     objectives: [
-      'Décrire une pyramide et un cône de révolution : base, sommet principal, hauteur, arêtes, génératrice.',
+      'Décrire une pyramide et un cône de révolution.',
       'Les représenter en perspective cavalière.',
       'Reconnaître et construire leurs patrons.',
-      'Calculer leur volume, et le convertir en litres.',
-      'Retrouver une longueur manquante.',
-      'Agrandir ou réduire : effet sur les longueurs, les aires et les volumes.',
-      'Se repérer dans un pavé droit : abscisse, ordonnée, altitude.'
+      'Calculer leur volume, en litres aussi, ou retrouver une longueur.',
+      'Agrandir ou réduire une figure ou un solide.',
+      'Se repérer dans un pavé droit.'
     ],
     keyPoints: [
       {
         title: '1. Reconnaître une pyramide',
         content: r`:::definition Pyramide
-Une **pyramide** a une **base**, qui est un polygone. Ses autres faces, les **faces latérales**, sont des triangles qui ont un sommet commun : le **sommet principal**.
+Une **pyramide** a :
+• une **base**, qui est un polygone ;
+• des **faces latérales** : des triangles qui ont tous un sommet commun, le **sommet principal**.
 :::
 
 ` + PYRAMIDE + r`
 
 :::definition Hauteur
-La **hauteur** est le segment qui part du sommet principal et qui est **perpendiculaire** à la base. Le mot désigne aussi sa longueur.
+La **hauteur** est le segment qui part du sommet principal, **perpendiculaire** à la base. Ce mot désigne aussi sa longueur.
 :::
 
-Les segments $[SA]$, $[SB]$, $[SC]$ et $[SD]$ sont les **arêtes latérales** : ils sont penchés, donc plus longs que la hauteur.
+$[SA]$, $[SB]$, $[SC]$ et $[SD]$ sont les **arêtes latérales**. Elles sont penchées, donc plus longues que la hauteur.
 
 :::propriete Compter les éléments
-Si la base a $n$ côtés, la pyramide a :
-• $n + 1$ faces : la base et $n$ triangles ;
-• $n + 1$ sommets : ceux de la base et le sommet principal ;
-• $2n$ arêtes : $n$ autour de la base et $n$ arêtes latérales.
+Chaque côté de la base donne un triangle et une arête latérale.
+
+| Base à… | $5$ côtés | $n$ côtés |
+|---|---|---|
+| Faces | $6$ | $n + 1$ |
+| Sommets | $6$ | $n + 1$ |
+| Arêtes | $10$ | $2n$ |
 :::
 
-:::exemple
-Une pyramide à base pentagonale a $5 + 1 = 6$ faces, $6$ sommets et $2 \times 5 = 10$ arêtes.
+:::definition Pyramides particulières
+• Un **tétraèdre** a une base triangulaire.
+• Une pyramide **régulière** a pour base un polygone régulier (carré, triangle équilatéral…), et sa hauteur arrive au centre. Ses arêtes latérales sont égales.
 :::
-
-• Un **tétraèdre** est une pyramide à base triangulaire.
-• Une pyramide est **régulière** quand sa base est un polygone régulier (un carré, un triangle équilatéral…) et que sa hauteur arrive au centre de la base. Ses arêtes latérales ont alors toutes la même longueur.
 
 :::question La hauteur arrive-t-elle toujours au milieu de la base ?
 Non. Si le sommet principal est juste au-dessus d'un sommet de la base, la hauteur est même une arête latérale ! Le seul test sûr : elle est perpendiculaire à la base.
@@ -157,43 +159,43 @@ Non. Si le sommet principal est juste au-dessus d'un sommet de la base, la haute
       {
         title: '2. Reconnaître un cône de révolution',
         content: r`:::definition Cône de révolution
-On fait tourner un **triangle rectangle** autour d'un des côtés de son angle droit. Le solide obtenu est un **cône de révolution**. Sa base est un **disque**.
+Un **cône de révolution** s'obtient en faisant tourner un **triangle rectangle** autour d'un côté de son angle droit. Sa base est un **disque**.
 :::
 
 ` + CONE + r`
 
-Le triangle $SOM$ tourne autour de $(SO)$. Ses côtés donnent :
+Le triangle $SOM$ tourne autour de $(SO)$ :
 • $[SO]$ est la **hauteur** $h$ ;
 • $[OM]$ est un **rayon** $r$ de la base ;
 • $[SM]$ est une **génératrice** $g$ : elle joint le sommet à un point du cercle de base.
 
 :::propriete Rayon, hauteur et génératrice
-Le triangle $SOM$ est rectangle en $O$. D'après le théorème de Pythagore :
+Le triangle $SOM$ est rectangle en $O$. D'après Pythagore :
 $$g^2 = r^2 + h^2$$
 :::
 
 :::exemple
-Un cône a pour rayon $8$ cm et pour hauteur $15$ cm. Alors $g^2 = 8^2 + 15^2 = 64 + 225 = 289$, donc $g = \sqrt{289} = 17$ cm. La génératrice est l'hypoténuse : elle est toujours plus longue que la hauteur.
+Rayon $8$ cm, hauteur $15$ cm : $g^2 = 8^2 + 15^2 = 289$, donc $g = \sqrt{289} = 17$ cm.
 :::`
       },
       {
         title: '3. Les dessiner en perspective cavalière',
         content: r`:::idee Rappel de 5e
-La face avant est dessinée en vraie grandeur. Les **fuyantes**, qui s'enfoncent, sont parallèles et **réduites**. Les arêtes cachées sont en pointillés.
+La face avant est en vraie grandeur. Les **fuyantes** s'enfoncent : elles sont parallèles et **réduites**. Les arêtes cachées sont en pointillés.
 :::
 
 :::methode Pyramide à base carrée ou rectangulaire, posée sur une table
-1. Dessiner la base : c'est un **parallélogramme**, car deux de ses côtés sont des fuyantes.
-2. Tracer ses diagonales. De leur point d'intersection, tracer la hauteur : **verticale**, en vraie grandeur.
+1. Dessiner la base : un **parallélogramme**, car deux de ses côtés sont des fuyantes.
+2. Tracer ses diagonales, puis la hauteur, **verticale** et en vraie grandeur, à partir de leur point d'intersection.
 3. Relier le sommet aux quatre coins de la base.
 :::
 
 ` + ETAPES + r`
 
-Pour un **cône**, la base est un **ovale** aussi large que le diamètre. On trace la hauteur à partir du centre, puis on relie le sommet aux deux extrémités de l'ovale.
+Pour un **cône**, la base est un **ovale** aussi large que le diamètre. On trace la hauteur depuis son centre, puis on relie le sommet aux deux bouts de l'ovale.
 
 :::exemple
-La base d'une pyramide est un rectangle de $10$ cm sur $6$ cm. Le côté de $10$ cm, de face, garde sa longueur. Celui de $6$ cm est sur une fuyante réduite avec le coefficient $0{,}7$ : il mesure $6 \times 0{,}7 = 4{,}2$ cm sur le dessin.
+Une base mesure $10$ cm (de face) sur $6$ cm. Avec le coefficient $0{,}7$, le côté de $10$ cm garde sa longueur, et celui de $6$ cm devient $6 \times 0{,}7 = 4{,}2$ cm.
 :::
 
 :::attention
@@ -206,18 +208,18 @@ On ne mesure rien sur un dessin en perspective : on lit les données de l'énonc
 Un **patron** est une figure plane, en un seul morceau, qui redonne le solide quand on la plie.
 :::
 
-Le patron d'une pyramide montre sa base et un triangle par côté de la base.
+Pour une pyramide : la base, et un triangle sur chacun de ses côtés.
 
 ` + PATRON_PYR + r`
 
 :::propriete Des côtés qui se recollent
-Deux triangles voisins se recollent le long d'une arête latérale. Ces deux côtés ont donc la **même longueur** (même codage sur la figure).
+Deux triangles voisins se recollent le long d'une arête latérale : ces deux côtés ont la **même longueur** (même codage).
 :::
 
-:::exemple Calculer l'aire d'un patron
-La base est un carré de côté $12$ cm, et les arêtes latérales mesurent $10$ cm. Chaque face latérale est un triangle isocèle. Sa hauteur $a$ coupe le côté de $12$ cm en son milieu :
+:::question Base carrée de côté $12$ cm, arêtes latérales de $10$ cm : quelle est l'aire du patron ?
+Chaque face latérale est isocèle : sa hauteur $a$ coupe le côté en son milieu, à $6$ cm des sommets.
 $$a^2 = 10^2 - 6^2 = 64 \quad \text{donc} \quad a = 8 \text{ cm}$$
-L'aire d'une face est $\dfrac{12 \times 8}{2} = 48$ cm². Avec la base, l'aire du patron est $12^2 + 4 \times 48 = 336$ cm².
+Une face : $\dfrac{12 \times 8}{2} = 48$ cm². Le patron : $12^2 + 4 \times 48 = 336$ cm².
 :::`
       },
       {
@@ -230,9 +232,9 @@ On découpe un chapeau pointu le long d'une génératrice, puis on l'aplatit. Qu
 
 :::propriete
 Le patron d'un cône est formé :
-• d'un **disque** : la base, de rayon $r$ ;
-• d'une **portion de disque**, appelée **secteur**, de rayon $g$, la **génératrice**.
-L'arc du secteur s'enroule autour de la base : il a la même longueur que le cercle de base, $2\pi r$.
+• d'un **disque** de rayon $r$, la base ;
+• d'une **portion de disque**, ou **secteur**, dont le rayon est la **génératrice** $g$.
+L'arc du secteur s'enroule autour de la base : il a la même longueur que son cercle, $2\pi r$.
 :::
 
 :::propriete Angle du secteur
@@ -247,33 +249,31 @@ $$\alpha = 360^\circ \times \frac{2\pi r}{2\pi g} = 360^\circ \times \frac{r}{g}
 
 :::exemple Dans les deux sens
 • Si $r = 5$ cm et $g = 8$ cm, alors $\alpha = 360^\circ \times \dfrac{5}{8} = 225^\circ$.
-• Si le secteur a pour rayon $20$ cm et pour angle $90^\circ$, alors $\dfrac{r}{20} = \dfrac{90}{360} = \dfrac{1}{4}$, donc $r = 5$ cm.
+• Si $g = 20$ cm et $\alpha = 90^\circ$, alors $\dfrac{r}{20} = \dfrac{90}{360} = \dfrac{1}{4}$, donc $r = 5$ cm.
 :::`
       },
       {
         title: '6. Le volume : un tiers',
         content: r`:::idee
-On place une pyramide dans un cube, avec la même base et la même hauteur. Quelle part du cube remplit-elle ?
+Quelle part d'un cube remplit une pyramide de même base et de même hauteur ?
 :::
 
 ` + TROIS + r`
 
-Ces trois pyramides ont la même forme et la même taille. Assemblées, elles remplissent exactement le cube : chacune en occupe **le tiers**. On admet que c'est vrai pour toutes les pyramides et tous les cônes.
+Ces trois pyramides sont identiques. Assemblées, elles remplissent le cube : chacune en occupe **le tiers**. On admet que c'est vrai pour toutes les pyramides et tous les cônes.
 
 :::propriete Volume d'une pyramide ou d'un cône
 $$V = \frac{1}{3} \times \mathcal{B} \times h = \frac{\mathcal{B} \times h}{3}$$
-où $\mathcal{B}$ est l'aire de la base et $h$ la hauteur, **dans la même unité** : cm² et cm, ou m² et m.
+$\mathcal{B}$ est l'aire de la base et $h$ la hauteur, dans des unités **qui vont ensemble** : cm² et cm, ou m² et m.
 Pour un cône de rayon $r$ :
 $$V = \frac{\pi \times r^2 \times h}{3}$$
 :::
 
 :::exemple
-• Une pyramide a pour base un rectangle de $7$ cm sur $6$ cm, et pour hauteur $5$ cm : $V = \dfrac{42 \times 5}{3} = 70$ cm³.
-• Un cône a pour diamètre $10$ cm et pour hauteur $6$ cm. Son rayon est $5$ cm : $V = \dfrac{\pi \times 5^2 \times 6}{3} = 50\pi$ cm³, soit environ $157$ cm³.
-:::
-
-:::attention
-Si la base est un triangle, on divise par $2$ pour l'aire du triangle, **puis** par $3$ pour le volume.
+• **Pyramide** à base rectangulaire de $7$ cm sur $6$ cm, hauteur $5$ cm :
+$V = \dfrac{42 \times 5}{3} = 70$ cm³.
+• **Cône** de diamètre $10$ cm, donc de rayon $5$ cm, et de hauteur $6$ cm :
+$V = \dfrac{\pi \times 5^2 \times 6}{3} = 50\pi$ cm³ $\approx 157$ cm³.
 :::
 
 :::question Alors, ce cornet de pop-corn ?
@@ -283,7 +283,7 @@ Le pot est un cylindre de même base et de même hauteur : il contient **trois f
       {
         title: '7. Choisir la bonne formule et la bonne unité',
         content: r`:::methode Un tiers ou pas ?
-On regarde si le solide finit en pointe.
+On divise par $3$ seulement si le solide finit en pointe.
 :::
 
 | Solide | Forme | Volume |
@@ -295,27 +295,23 @@ On regarde si le solide finit en pointe.
 
 :::propriete Volumes et contenances
 $$1 \text{ L} = 1 \text{ dm}^3 = 1\,000 \text{ cm}^3 \qquad 1 \text{ m}^3 = 1\,000 \text{ L}$$
-Un centilitre vaut donc $10$ cm³, et un millilitre $1$ cm³.
-:::
-
-:::exemple Une tente
-Une tente en forme de pyramide a une base carrée de côté $3$ m et une hauteur de $2$ m. Son volume est $\dfrac{3^2 \times 2}{3} = 6$ m³, soit $6\,000$ L d'air.
+Donc $1$ cL $= 10$ cm³ et $1$ mL $= 1$ cm³.
 :::`
       },
       {
         title: '8. Agrandir ou réduire',
         content: r`:::definition
-Agrandir ou réduire une figure, c'est multiplier **toutes** ses longueurs par un même nombre positif $k$, appelé **rapport**.
-• Si $k > 1$, c'est un **agrandissement**.
-• Si $0 < k < 1$, c'est une **réduction**.
-On trouve $k$ en divisant une longueur de l'image par la longueur correspondante au départ.
+Agrandir ou réduire, c'est multiplier **toutes** les longueurs par un même nombre positif $k$, le **rapport** :
+$$k = \frac{\text{longueur de l'image}}{\text{longueur de départ}}$$
+• $k > 1$ : **agrandissement**.
+• $0 < k < 1$ : **réduction**.
 :::
 
 :::propriete Ce qui change, ce qui ne change pas
-• Les **longueurs** sont multipliées par $k$.
-• Les **aires** sont multipliées par $k^2$.
-• Les **volumes** sont multipliés par $k^3$.
-• Les **angles** ne changent pas : la forme reste la même.
+• **Longueurs** : multipliées par $k$.
+• **Aires** : multipliées par $k^2$.
+• **Volumes** : multipliés par $k^3$.
+• **Angles** : inchangés.
 :::
 
 :::demonstration Pourquoi $k^3$ ? L'exemple d'un pavé
@@ -325,12 +321,12 @@ Une aire n'a que deux dimensions : on obtient $k^2$.
 :::
 
 :::exemple
-On réduit une pyramide de volume $250$ cm³ avec le rapport $k = \dfrac{2}{5}$. Son volume devient :
+**Trouver un volume.** Une pyramide de $250$ cm³ est réduite avec $k = \dfrac{2}{5}$ :
 $$250 \times \left(\frac{2}{5}\right)^3 = 250 \times \frac{8}{125} = 16 \text{ cm}^3$$
-**Dans l'autre sens.** Un volume passe de $4$ cm³ à $108$ cm³. Alors $k^3 = \dfrac{108}{4} = 27$. Or $3^3 = 27$, donc $k = 3$.
+**Trouver le rapport.** Un volume passe de $4$ cm³ à $108$ cm³ : $k^3 = \dfrac{108}{4} = 27 = 3^3$, donc $k = 3$.
 :::
 
-Voici un cornet rempli jusqu'à la moitié de sa hauteur. Le cône de liquide est une réduction du cornet, de rapport $\dfrac{1}{2}$.
+Ce cornet est rempli jusqu'à la moitié de sa hauteur. Le liquide forme un cône, réduction du cornet de rapport $\dfrac{1}{2}$.
 
 ` + CORNET + r`
 
@@ -338,25 +334,28 @@ Voici un cornet rempli jusqu'à la moitié de sa hauteur. Le cône de liquide es
 Non : le volume est multiplié par $\left(\dfrac{1}{2}\right)^3 = \dfrac{1}{8}$. Il est rempli au **huitième** !
 :::
 
-:::attention
-Si on double seulement la hauteur, le volume est multiplié par $2$, et non par $8$.
+:::question On double seulement la hauteur d'un cône. Que devient son volume ?
+Il est multiplié par $2$, et non par $8$ : le rayon n'a pas changé, ce n'est pas un agrandissement.
 :::`
       },
       {
         title: '9. Se repérer dans un pavé droit',
-        content: r`Pour repérer un point, on choisit un sommet comme **origine**, ici $A$. Les trois arêtes qui en partent portent les axes.
+        content: r`On choisit un sommet comme **origine**, ici $A$. Les trois arêtes qui en partent portent les axes.
 
 ` + PAVE + r`
 
 :::definition Coordonnées dans l'espace
-Un point est repéré par trois nombres, **toujours dans cet ordre** : l'**abscisse** le long de $(AB)$, l'**ordonnée** le long de $(AD)$, l'**altitude** le long de $(AE)$.
+Un point est repéré par trois nombres, **toujours dans cet ordre** :
+• l'**abscisse**, le long de $(AB)$ ;
+• l'**ordonnée**, le long de $(AD)$ ;
+• l'**altitude**, le long de $(AE)$.
 :::
 
 :::exemple
-Sur la figure, $AB = 5$, $AD = 3$ et $AE = 2$. Pour aller de $A$ à $G$, on suit les flèches : $G(5 ; 3 ; 2)$. De même, $A(0 ; 0 ; 0)$, $D(0 ; 3 ; 0)$ et $F(5 ; 0 ; 2)$.
+En suivant les flèches de $A$ à $G$, on lit $G(5 ; 3 ; 2)$. De même, $A(0 ; 0 ; 0)$, $D(0 ; 3 ; 0)$ et $F(5 ; 0 ; 2)$.
 :::
 
-:::remarque Pour aller plus loin : la longueur $AG$
+:::question Pour aller plus loin : combien mesure $AG$ ?
 On utilise deux fois le théorème de Pythagore. Dans $ABC$, rectangle en $B$ : $AC^2 = 5^2 + 3^2 = 34$. Dans $ACG$, rectangle en $C$ (admis) : $AG^2 = 34 + 2^2 = 38$, donc $AG \approx 6{,}2$.
 :::`
       }
@@ -366,8 +365,8 @@ On utilise deux fois le théorème de Pythagore. Dans $ABC$, rectangle en $B$ : 
         title: 'Méthode : Calculer le volume d\'une pyramide',
         example: r`Une pyramide a pour base un triangle rectangle dont les côtés de l'angle droit mesurent $5$ cm et $8$ cm. Sa hauteur est $9$ cm. Calculer son volume, puis le convertir en centilitres.`,
         steps: [
-          r`**Calculer l'aire de la base.** C'est un triangle rectangle : $\mathcal{B} = \dfrac{5 \times 8}{2} = 20$ cm².`,
-          r`**Appliquer la formule.** $V = \dfrac{\mathcal{B} \times h}{3} = \dfrac{20 \times 9}{3} = \dfrac{180}{3} = 60$ cm³.`,
+          r`**Calculer l'aire de la base.** $\mathcal{B} = \dfrac{5 \times 8}{2} = 20$ cm².`,
+          r`**Appliquer la formule.** $V = \dfrac{\mathcal{B} \times h}{3} = \dfrac{20 \times 9}{3} = 60$ cm³.`,
           r`**Convertir.** $1$ cL $= 10$ cm³, donc $V = 6$ cL.`
         ]
       },
@@ -377,7 +376,7 @@ On utilise deux fois le théorème de Pythagore. Dans $ABC$, rectangle en $B$ : 
         steps: [
           r`**Trouver le rayon.** $r = 8 \div 2 = 4$ cm.`,
           r`**Calculer l'aire de la base.** $\mathcal{B} = \pi \times 4^2 = 16\pi$ cm². On garde $\pi$.`,
-          r`**Appliquer la formule.** $V = \dfrac{16\pi \times 12}{3} = 64\pi$ cm³ : c'est la valeur exacte.`,
+          r`**Appliquer la formule.** $V = \dfrac{16\pi \times 12}{3} = 64\pi$ cm³ (valeur exacte).`,
           r`**Arrondir à la fin seulement.** $V \approx 201$ cm³.`
         ]
       },
@@ -385,7 +384,7 @@ On utilise deux fois le théorème de Pythagore. Dans $ABC$, rectangle en $B$ : 
         title: 'Méthode : Trouver la hauteur d\'un cône avec Pythagore, puis son volume',
         example: r`Un cône a pour rayon $10$ cm et pour génératrice $26$ cm. Calculer son volume exact.`,
         steps: [
-          r`**Repérer le triangle rectangle.** La hauteur et le rayon forment l'angle droit. La génératrice est l'hypoténuse.`,
+          r`**Repérer le triangle rectangle.** Le rayon et la hauteur forment l'angle droit. La génératrice est l'hypoténuse.`,
           r`**Appliquer le théorème de Pythagore.** $h^2 = 26^2 - 10^2 = 676 - 100 = 576$, donc $h = \sqrt{576} = 24$ cm.`,
           r`**Calculer le volume.** $V = \dfrac{\pi \times 10^2 \times 24}{3} = 800\pi$ cm³.`
         ]
@@ -395,10 +394,9 @@ On utilise deux fois le théorème de Pythagore. Dans $ABC$, rectangle en $B$ : 
         example: r`Une pyramide à base carrée de côté $5$ cm a un volume de $150$ cm³. Calculer sa hauteur.`,
         steps: [
           r`**Calculer l'aire de la base.** $\mathcal{B} = 5^2 = 25$ cm².`,
-          r`**Écrire la formule.** $\dfrac{25 \times h}{3} = 150$.`,
-          r`**Multiplier par 3.** $25 \times h = 450$. Pour un prisme ou un cylindre, on saute cette étape.`,
+          r`**Écrire la formule et multiplier par 3.** $\dfrac{25 \times h}{3} = 150$, donc $25 \times h = 450$. Pour un prisme ou un cylindre, on aurait directement $25 \times h = 150$.`,
           r`**Diviser par l'aire de la base.** $h = 450 \div 25 = 18$ cm.`,
-          r`**Contrôler.** $\dfrac{25 \times 18}{3} = 150$ : c'est bien le volume donné.`
+          r`**Contrôler.** $\dfrac{25 \times 18}{3} = 150$ cm³.`
         ]
       },
       {
@@ -406,7 +404,7 @@ On utilise deux fois le théorème de Pythagore. Dans $ABC$, rectangle en $B$ : 
         example: r`Construire le patron d'une pyramide à base carrée de côté $3$ cm, dont les arêtes latérales mesurent $6$ cm.`,
         steps: [
           r`**Tracer la base.** C'est un carré de côté $3$ cm.`,
-          r`**Construire un triangle.** Sur un côté du carré, à l'extérieur, tracer au compas deux arcs de rayon $6$ cm, centrés aux deux extrémités. Ils se coupent au sommet du triangle.`,
+          r`**Construire un triangle.** Sur un côté, à l'extérieur, tracer au compas deux arcs de rayon $6$ cm, centrés aux deux extrémités. Ils se coupent au sommet du triangle.`,
           r`**Recommencer.** On fait de même sur les trois autres côtés. Les côtés à recoller mesurent tous $6$ cm.`
         ]
       },
@@ -417,22 +415,20 @@ On utilise deux fois le théorème de Pythagore. Dans $ABC$, rectangle en $B$ : 
           r`**Calculer l'angle du secteur.** $\alpha = 360^\circ \times \dfrac{3}{8} = 135^\circ$.`,
           r`**Tracer le secteur.** Au compas, un arc de rayon $8$ cm. Au rapporteur, un angle de $135^\circ$ au centre.`,
           r`**Ajouter la base.** Tracer un cercle de rayon $3$ cm qui touche l'arc en un seul point.`,
-          r`**Contrôler.** L'arc mesure $\dfrac{135}{360} \times 2\pi \times 8 = 6\pi$ cm, et le cercle $2\pi \times 3 = 6\pi$ cm.`
         ]
       },
       {
         title: 'Méthode : Trouver un rapport et l\'utiliser',
         example: r`Une pyramide a une hauteur de $8$ cm, une base d'aire $30$ cm² et un volume de $80$ cm³. On l'agrandit : sa hauteur devient $12$ cm. Calculer l'aire de la nouvelle base et le nouveau volume.`,
         steps: [
-          r`**Calculer le rapport.** $k = \dfrac{12}{8} = \dfrac{3}{2}$ : on a bien $k > 1$.`,
+          r`**Calculer le rapport.** $k = \dfrac{12}{8} = \dfrac{3}{2}$.`,
           r`**Multiplier l'aire par $k^2$.** $30 \times \left(\dfrac{3}{2}\right)^2 = 30 \times \dfrac{9}{4} = 67{,}5$ cm².`,
           r`**Multiplier le volume par $k^3$.** $80 \times \left(\dfrac{3}{2}\right)^3 = 80 \times \dfrac{27}{8} = 270$ cm³.`,
-          r`**Contrôler avec la formule.** $\dfrac{67{,}5 \times 12}{3} = 270$ cm³.`
         ]
       },
       {
         title: 'Méthode : Lire les coordonnées d\'un point dans un pavé droit',
-        example: r`Dans un pavé droit de base $ABCD$, les points $E$, $F$, $G$, $H$ sont au-dessus de $A$, $B$, $C$, $D$. On a $AB = 8$, $AD = 5$ et $AE = 4$. L'origine est $A$, les axes sont $(AB)$, $(AD)$ et $(AE)$. Donner les coordonnées de $F$ et du milieu $M$ de $[AG]$.`,
+        example: r`$ABCDEFGH$ est un pavé droit, avec $E$, $F$, $G$, $H$ au-dessus de $A$, $B$, $C$, $D$. $AB = 8$, $AD = 5$ et $AE = 4$. L'origine est $A$, les axes sont $(AB)$, $(AD)$ et $(AE)$. Donner les coordonnées de $F$ et du milieu $M$ de $[AG]$.`,
         steps: [
           r`**Suivre les arêtes de $A$ à $F$.** On avance de $8$ le long de $(AB)$, puis on monte de $4$ : $F(8 ; 0 ; 4)$.`,
           r`**Faire la moyenne des extrémités.** $A(0 ; 0 ; 0)$ et $G(8 ; 5 ; 4)$ donnent $\dfrac{0 + 8}{2} = 4$, puis $\dfrac{0 + 5}{2} = 2{,}5$ et $\dfrac{0 + 4}{2} = 2$.`,
@@ -441,11 +437,9 @@ On utilise deux fois le théorème de Pythagore. Dans $ABC$, rectangle en $B$ : 
       }
     ],
     traps: [
-      r`Oublier de diviser par $3$ : $\mathcal{B} \times h$ est le volume du prisme ou du cylindre, trois fois plus grand.`,
-      r`Prendre une arête penchée ou une génératrice pour la hauteur. La hauteur est **perpendiculaire** à la base.`,
-      r`Utiliser le diamètre à la place du rayon : l'aire du disque, donc le volume, devient quatre fois trop grande.`,
-      r`Multiplier un volume par $k$ : une aire est multipliée par $k^2$, un volume par $k^3$.`,
-      r`Prendre le rayon de la base pour celui du secteur : dans le patron d'un cône, le secteur a pour rayon la **génératrice**.`
+      r`Oublier de diviser par $3$. Si la base est un triangle, on divise par $2$ pour son aire, **puis** par $3$ pour le volume.`,
+      r`Prendre une arête penchée ou une génératrice pour la hauteur, qui est **perpendiculaire** à la base.`,
+      r`Utiliser le diamètre à la place du rayon : le volume devient quatre fois trop grand.`,
     ],
     recap: [
       r`La **hauteur** est perpendiculaire à la base. Dans un cône, $g^2 = r^2 + h^2$.`,

@@ -49,8 +49,8 @@ module.exports = {
   },
   // on compte les pièces de la figure pour n = 3, puis pour une figure plus longue construite de la même façon
   "Écrire la formule d'un assemblage": (q) => {
-    const s = label(q), t = s.match(/a (\d+) chaises? en haut et (\d+) en bas.*il y a (\d+) chaise/), k = s.match(/il y a (\d+) planches/);
-    const compte = (n) => { let c = t ? 2 * t[3] : 1; for (let i = 0; i < n; i++) c += t ? +t[1] + +t[2] : +k[1] + 1; return c; };
+    const s = label(q), t = s.match(/a (\d+) chaises? en haut et (\d+) en bas.*il y a (\d+) chaise/), k = s.match(/il y a (\d+) planches/), c0 = s.match(/a (\d+) côtés et partage un côté/);
+    const compte = (n) => { if (c0) { let c = 0; for (let i = 0; i < n; i++) c += +c0[1] - (i ? 1 : 0); return c; } let c = t ? 2 * t[3] : 1; for (let i = 0; i < n; i++) c += t ? +t[1] + +t[2] : +k[1] + 1; return c; };
     const a = compte(4) - compte(3); return `${a}n+${compte(3) - 3 * a}`;
   },
   // distance gagnée minute par minute sur la partie demandée, prolongée jusqu'à 60 minutes

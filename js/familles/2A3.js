@@ -35,6 +35,7 @@
 
   Object.assign(G, {
     fautes_2A3(q, o) {
+      if (q.fautes && /^Reconnaître une courbe|^Sens de variation lu/.test(q.title)) return []; // messages écrits par le générateur
       const s = q.statement, x = (n, d) => o.fraction(n, d);
       const LIGNE = [{ a: ['1', '2', '3', '4'], m: /inverses/.test(q.title) ? 'Ce n\'est pas la première ligne fausse. Écris chaque fraction sous forme décimale, puis contrôle les lignes une par une.' : 'Ce n\'est pas la première ligne fausse. Choisis plusieurs nombres, positifs et négatifs : vérifient-ils les mêmes lignes ?' }];
       switch (q.title) {
@@ -56,9 +57,11 @@
           return deux(q, l, () => (/carré/.test(q.title) ? 'Multiplie la fraction par elle-même : numérateurs entre eux, dénominateurs entre eux.' : 'Multiplie ce nombre par celui de l\'énoncé : le produit doit être égal à $1$.'));
         }
         case 'Image par la fonction cube': {
-          const n = +s.match(/image de \$(-?\d+)\$/)[1];
-          return deux(q, [[String(-(n ** 3)), 'Vérifie le signe : un produit de trois facteurs négatifs est négatif, un produit de trois facteurs positifs est positif.'],
-            [String(3 * n), Math.abs(n) === 3 ? 'Le cube est un produit de **trois** facteurs égaux au nombre.' : 'Tu as multiplié par $3$. Le cube est un produit de trois facteurs égaux au nombre.'], ...([1, -1, 3].includes(n) ? [] : [[String(n * n), 'C\'est le carré du nombre. Pour le cube, il faut un facteur de plus.']])],
+          const [n, d] = lu(s.match(/image de (\$[^$]*\$) par/)[1]);
+          return deux(q, [[x(-(n ** 3), d ** 3), 'Vérifie le signe : un produit de trois facteurs négatifs est négatif, un produit de trois facteurs positifs est positif.'],
+            ...(n === 3 && d === 1 ? [['9', 'Le cube est un produit de **trois** facteurs égaux au nombre.']] : [[x(3 * n, d), 'Tu as multiplié par $3$. Le cube est un produit de trois facteurs égaux au nombre.']]),
+            ...(d === 1 && [1, -1, 3].includes(n) ? [] : [[x(n * n, d * d), 'C\'est le carré du nombre. Pour le cube, il faut un facteur de plus.']]),
+            ...(d === 1 ? [] : [[x(n ** 3, d), n * n === 1 ? 'Le dénominateur n\'a pas changé. Le cube est le produit de trois facteurs égaux à la fraction entière.' : 'Seul le numérateur est au cube. Le cube est le produit de trois facteurs égaux à la fraction entière.']]), ...(d === 1 || n * n === 1 ? [] : [[x(n, d ** 3), 'Seul le dénominateur est au cube. Le cube est le produit de trois facteurs égaux à la fraction entière.']])],
           () => 'Le cube est un produit de trois facteurs égaux au nombre, sans rien ajouter.');
         }
         case 'Image par la fonction racine carrée': {
@@ -114,9 +117,9 @@
           (t) => (k < 0 ? 'Élève un de ces nombres au carré, puis regarde le signe : retrouves-tu le nombre de droite ?' : /;/.test(t) ? 'Élève ces nombres au carré : retrouves-tu le nombre de droite ?' : 'Ce nombre convient. Un nombre négatif peut-il avoir le même carré ?'));
         }
         case 'Équation $x^3 = k$': {
-          const k = +s.match(/x\^3 = (-?\d+)/)[1], c = Math.cbrt(k), a = Math.round(Math.abs(c));
-          return deux(q, [[`-${a};${a}`, 'Calcule le cube de chacun : ils sont opposés, un seul peut convenir. C\'est le **carré** qui donne deux solutions.'], [String(-Math.round(c)), 'Vérifie le signe : le cube d\'un nombre a le même signe que ce nombre.'],
-            ['∅', 'La courbe du cube monte de tout en bas à tout en haut : elle coupe chaque droite horizontale.'], [x(k, 3), 'Tu as divisé par $3$. Or $x^3$ est $x \\times x \\times x$, et non $3 \\times x$.']]);
+          const [k, e] = lu(s.match(/x\^3 = (.*?)\$/)[1]), c = Math.round(Math.cbrt(k)), g = Math.round(Math.cbrt(e)), a = x(Math.abs(c), g);
+          return deux(q, [[`-${a};${a}`, 'Calcule le cube de chacun : ils sont opposés, un seul peut convenir. C\'est le **carré** qui donne deux solutions.'], [x(-c, g), 'Vérifie le signe : le cube d\'un nombre a le même signe que ce nombre.'],
+            ['∅', 'La courbe du cube monte de tout en bas à tout en haut : elle coupe chaque droite horizontale.'], [x(k, 3 * e), 'Tu as divisé par $3$. Or $x^3$ est $x \\times x \\times x$, et non $3 \\times x$.']]);
         }
         case 'Équation $\\frac{1}{x} = k$': {
           const [p, d] = lu(s.match(/\{x\} = (.*?)\$/)[1]), sg = p < 0 ? -1 : 1, P = Math.abs(p);
@@ -202,10 +205,20 @@
             return multi({ titre: 'Signe d\'une image, sans la calculer', competence: 'Connaître le signe des fonctions de référence', sujet: 'Sans calculatrice, chercher les nombres **strictement négatifs** de cette liste.', question: 'Quels nombres sont strictement négatifs ?', propositions: l.map(([t, v, p]) => ({ t, v, p })), indice: 'Un carré, une valeur absolue et une racine carrée ne sont jamais négatifs. Et un cube, un inverse ?', indice2: 'Repère si le signe moins est à l\'intérieur ou à l\'extérieur du carré, de la racine ou de la valeur absolue.' });
           },
           () => { // courbes de la racine et du cube
-            const rac = Math.random() < 0.5, img = Math.random() < 0.5, a = rac ? pick([1, 4, 4, 9, 9]) : pick([-2, -2, 1, 2, 2]), b = rac ? Math.sqrt(a) : a ** 3, f = rac ? F.rac : F.cube;
-            const dessin = rac ? repere({ x: [-1, 10], y: [-1, 4], pasX: 1, pasY: 1, courbes: [{ f: Math.sqrt, de: 0, a: 0.2 }, { f: Math.sqrt, de: 0.2, a: 10 }], dit: 'Courbe de la fonction racine carrée, tracée de 0 à 10. Elle part de l\'origine et passe par les points (1 ; 1), (4 ; 2) et (9 ; 3).' })
+            const rac = Math.random() < 0.5, img = Math.random() < 0.5, a = rac ? pick([0, 1, 4, 4, 9, 9]) : pick([-2, -2, 0, 1, 2, 2]), b = rac ? Math.sqrt(a) : a ** 3, f = rac ? F.rac : F.cube;
+            const dessin = rac ? repere({ x: [-1, 10], y: [-1, 4], pasX: 1, pasY: 1, courbes: [{ f: Math.sqrt, de: 0, a: 0.2 }, { f: Math.sqrt, de: 0.2, a: 10 }], dit: 'Courbe de la fonction racine carrée, tracée de 0 à 10. Elle part de l\'origine (0 ; 0) et passe par les points (1 ; 1), (4 ; 2) et (9 ; 3).' })
               : repere({ x: [-4, 4], y: [-10, 10], pasX: 1, pasY: 2, h: 330, courbes: [{ f: f.f, de: -2.15, a: 2.15 }], points: [[-2, -8], [1, 1], [2, 8]], dit: 'Courbe de la fonction cube. Elle monte toujours et passe par les points (−2 ; −8), (−1 ; −1), (0 ; 0), (1 ; 1) et (2 ; 8).' });
             const meme = a === b;
+            if (Math.random() < 0.55) { // encadrer par deux entiers consécutifs
+              const c = rac ? pick([2, 3, 5, 6, 7, 8]) : pick([-7, -6, -5, -4, -3, 2, 3, 4, 5, 6, 7]), n = Math.floor(rac ? Math.sqrt(c) : Math.cbrt(c)), quoi = rac ? `l'image de $${c}$` : `l'antécédent de $${c}$`;
+              return exo({
+                title: 'Lire la courbe de la racine carrée ou du cube', skill: 'Lire une image ou un antécédent sur une courbe de référence',
+                statement: `${PLUS}voici la courbe de la fonction ${f.n}.${dessin}${quoi[0].toUpperCase()}${quoi.slice(1)} n'est pas un entier : il est compris entre deux entiers consécutifs. Quel est le plus petit de ces deux entiers ?`.replace('un entier : il est compris', rac ? 'un entier : elle est comprise' : 'un entier : il est compris'), answer: String(n),
+                hint1: rac ? 'On part de l\'axe des abscisses, on rejoint la courbe, puis on lit sur l\'axe des ordonnées.' : 'On part de l\'axe des ordonnées, on rejoint la courbe, puis on lit sur l\'axe des abscisses.', hint2: `${rac ? 'Place-toi à l\'abscisse' : 'Place-toi à la hauteur'} $${c}$. Entre quelles graduations entières arrive-t-on sur l'autre axe ?`,
+                solution: `${rac ? `Le point de la courbe d'abscisse $${c}$ a une ordonnée comprise` : `Le point de la courbe d'ordonnée $${c}$ a une abscisse comprise`} entre $${n}$ et $${n + 1}$. Le plus petit de ces deux entiers est $${n}$.\n\nPar le calcul : ${rac ? `$${n}^2 = ${n * n}$ et $${n + 1}^2 = ${(n + 1) ** 2}$` : `$${par(n)}^3 = ${n ** 3}$ et $${par(n + 1)}^3 = ${(n + 1) ** 3}$`}, et $${c}$ est compris entre ces deux nombres.`,
+                fautes: [{ a: String(n + 1), m: `As-tu trouvé les deux entiers qui encadrent la valeur lue ? Range-les${n < 0 ? ' : entre deux nombres négatifs, le plus petit est le plus éloigné de $0$' : ' dans l\'ordre avant de choisir'}.` }, ...(c === n || c === n + 1 ? [] : [{ a: String(c), m: 'C\'est le nombre de l\'énoncé. Rejoins la courbe, puis lis sur l\'autre axe.' }])]
+              });
+            }
             return exo({
               title: 'Lire la courbe de la racine carrée ou du cube', skill: 'Lire une image ou un antécédent sur une courbe de référence',
               statement: `${PLUS}voici la courbe de la fonction ${f.n}.${dessin}${img ? `Lire l'image de $${a}$.` : `Lire l'antécédent de $${b}$.`}`, answer: String(img ? b : a),

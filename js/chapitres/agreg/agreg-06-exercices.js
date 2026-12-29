@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/agregGenAlgebre.js, js/agregGenGroupes.js, js/agregGenArithmetique.js, js/agregGenGeometrie.js, js/agregGenSeries.js, js/agregGenEspaces.js, js/agregGenAnalyse.js, js/agregGenProbas.js, js/agregGenNumerique.js, js/agregGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/agregGenAlgebre.js, js/agregGenGroupes.js, js/agregGenArithmetique.js, js/agregGenGeometrie.js, js/agregGenSeries.js, js/agregGenEspaces.js, js/agregGenAnalyse.js, js/agregGenProbas.js, js/agregGenNumerique.js, js/agregGenOraux.js, js/agregGenerators.js : ne pas modifier.
 (function () {
 if (typeof window === 'undefined' || !window.MathsGenerators || !window.MathsGenUtils) return;
 const U = window.MathsGenUtils;
@@ -140,15 +140,30 @@ r`$\Delta = -P'(x_1)P'(x_2)P'(x_3)$, ce qui mène à la formule $-4p^3 - 27q^2$ 
 r`Pour $X^3 + pX + q$, $\Delta = -P'(x_1)P'(x_2)P'(x_3) = -4p^3 - 27q^2$. Avec $p = ${p}$ et $q = ${q}$ : $-4 \times ${U.paren(p * p * p)} - 27 \times ${q * q} = ${v}$. ${v > 0 ? 'Il est strictement positif : les trois racines sont réelles et distinctes.' : v < 0 ? 'Il est strictement négatif : une seule racine est réelle.' : 'Il est nul : il y a une racine multiple.'}`, v);
 },
 racinesReelles() {
+const v = pick([1, 2, 3]), titre = 'Nombre de racines réelles d\'un polynôme de degré trois', but = 'Localiser les racines d\'un polynôme';
+const question = (P) => r`Combien le polynôme $${U.polyX(P, 'X')}$ a-t-il de racines réelles **distinctes** ?`;
+const choix = ['$0$', '$1$', '$2$', '$3$'];
+if (v !== 2 && Math.random() < 0.4) {
 let p, q, D;
-do { p = R(-14, 4); q = NZ(-20, 20); D = -4 * p * p * p - 27 * q * q; } while (D === 0 || p === 0);
-const v = D > 0 ? 3 : 1;
-return ask(id, t, 'Nombre de racines réelles d\'un polynôme de degré trois', 'Localiser les racines d\'un polynôme',
-r`Combien le polynôme $${U.polyX([1, 0, p, q], 'X')}$ a-t-il de racines réelles ?`,
-`$${v}$`, ['$0$', '$1$', '$2$', '$3$'],
+do { p = R(-14, 4); q = NZ(-20, 20); D = -4 * p * p * p - 27 * q * q; } while (D === 0 || p === 0 || (D > 0) !== (v === 3));
+return ask(id, t, titre, but, question([1, 0, p, q]), `$${v}$`, choix,
 r`Étudiez les variations, ou le signe du discriminant.`,
 p > 0 ? r`La dérivée $3X^2 + ${p}$ ne s'annule pas sur $\mathbb{R}$.` : r`Le discriminant de $X^3 + pX + q$ est $-4p^3 - 27q^2$.`,
 r`$\Delta = -4 \times ${U.paren(p)}^3 - 27 \times ${U.paren(q)}^2 = ${D}$. ${D > 0 ? r`Comme $\Delta > 0$, les racines sont réelles et distinctes : il y en a $3$.` : r`Comme $\Delta < 0$, deux racines sont complexes conjuguées non réelles : il y a $1$ racine réelle.`}`, v);
+}
+let a, b, c, P, A, B;
+do {
+a = R(-4, 3); b = R(a + 1, 4); c = R(-40, 40);
+const Q = [1, -3 * (a + b) / 2, 3 * a * b, 0];
+if ((a + b) % 2) { A = NaN; continue; }
+if (v === 2) c = -evalPoly(Q, pick([a, b]));
+P = [1, Q[1], Q[2], c]; A = evalPoly(P, a); B = evalPoly(P, b);
+} while (Number.isNaN(A) || (A * B === 0 ? 2 : A * B < 0 ? 3 : 1) !== v || Math.abs(c) > 60);
+const der = a === 0 || b !== 0 ? `${lin(a)}${lin(b)}` : `${lin(b)}${lin(a)}`;
+return ask(id, t, titre, but, question(P), `$${v}$`, choix,
+r`Étudiez les variations de la fonction polynôme associée.`,
+r`La dérivée est $3${der}$. Comparez à $0$ les valeurs du polynôme en $${a}$ et en $${b}$.`,
+r`Notons $P$ ce polynôme. $P' = 3${der}$ : $P$ croît sur $]-\infty ; ${a}]$, décroît sur $[${a} ; ${b}]$, puis croît sur $[${b} ; +\infty[$. Le maximum local est $P(${a}) = ${A}$ et le minimum local est $P(${b}) = ${B}$. ${v === 3 ? r`Le premier est strictement positif et le second strictement négatif : $P$ s'annule une fois sur chacun des trois intervalles, il a $3$ racines réelles distinctes.` : v === 1 ? r`Ils sont non nuls et de même signe : $P$ ne s'annule que sur ${A > 0 ? 'le premier' : 'le dernier'} intervalle, il a une seule racine réelle.` : r`$P$ et $P'$ s'annulent en $${A === 0 ? a : b}$, qui est donc une racine double. $P$ a une autre racine, simple : il a $2$ racines réelles distinctes.`}`, v);
 },
 resultant() {
 let a, b, P;
@@ -187,7 +202,8 @@ const EXTERNE = new Set([
 'Valeur d\'un polynôme cyclotomique', 'Nombre de facteurs irréductibles sur les rationnels', 'Nombre premier du critère d\'Eisenstein', 'Calcul d\'un résultant',
 'Composantes connexes d\'une partie de la droite', 'Convolution de deux fonctions en escalier', 'Exposants de convergence dans Lᵖ',
 'Localiser un spectre avec les disques', 'Conditionnement pour la norme infinie', 'Dernier pivot d\'une factorisation LU',
-'Facteur de convergence de la puissance inverse', 'Gauss-Seidel pour une matrice tridiagonale'
+'Facteur de convergence de la puissance inverse', 'Gauss-Seidel pour une matrice tridiagonale',
+'Degré d\'une extension de corps', 'Exposant d\'un groupe quotient'
 ]);
 const SKIPPED = {};
 const VOUS_SURS = {

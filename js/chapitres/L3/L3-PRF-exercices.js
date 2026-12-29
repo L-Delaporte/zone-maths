@@ -574,7 +574,62 @@ l: [r`Si $p, q \ge n$, alors $d(x_p, x_q) \le 2r_n$ : la suite $(x_n)$ est de Ca
 f: 3, p: r`Une limite de points d'une boule ouverte peut être sur son bord. On obtient seulement que $x$ est dans la boule **fermée** $B_f(x_n, r_n)$.`, c: r`Il faut choisir les boules de sorte que $B_f(x_n, r_n) \subset U_n$. Dans $\mathbb{R}$, les intervalles $\left]0 ; \frac{1}{n + 1}\right[$ sont emboîtés, et leurs centres tendent vers $0$, qui n'est dans aucun d'eux.`,
 i: r`Regarde les intervalles $\left]0 ; \frac{1}{n + 1}\right[$ : vers quoi tendent leurs centres ?`, i2: r`Quelles parties contiennent les limites de leurs suites convergentes ?` }
 ];
-const erreurPrf = () => erreur('grands théorèmes de L3', 'Repérer une hypothèse oubliée dans une démonstration', pick(PRF_ERREURS));
+const PRF_ERREURS_VARIABLES = [
+() => { const [n, g, simple] = pick([[12, r`\mathfrak{A}_4`, false], [60, r`\mathfrak{A}_5`, true], [168, r`\mathrm{GL}_3(\mathbb{F}_2)`, true], [360, r`\mathfrak{A}_6`, true]]); return {
+intro: r`Un étudiant étudie un groupe $G$ de cardinal $${n}$.`,
+l: [r`$${n / 2}$ divise $${n}$ : d'après les théorèmes de Sylow, $G$ a un sous-groupe $H$ d'ordre $${n / 2}$.`, r`$H$ est alors d'indice $2$ dans $G$.`, r`Un sous-groupe d'indice $2$ est distingué, donc $H$ est distingué dans $G$.`, r`$H$ n'est ni $\{e\}$ ni $G$ : $G$ n'est donc pas simple.`],
+f: 1, p: r`Les théorèmes de Sylow ne garantissent que des sous-groupes dont l'ordre est une puissance d'un nombre premier. $${n / 2}$ n'en est pas une.`, c: r`$${g}$ est d'ordre $${n}$ et n'a pas de sous-groupe d'ordre $${n / 2}$.${simple ? ' Ce groupe est même simple.' : ' Il n\'est pas simple pour autant : il a un sous-groupe distingué d\'ordre $4$.'}`,
+i: r`Relis l'énoncé exact du théorème cité : quels ordres de sous-groupes concerne-t-il ?`, i2: r`Teste chaque ligne avec $G = ${g}$.` }; },
+() => ({
+intro: r`Soit $(U_n)$ une suite d'ouverts denses de $\mathbb{R}$. Une étudiante veut démontrer que $\bigcap U_n$ est non vide.`,
+l: [r`Le complémentaire $F_n$ d'un ouvert dense $U_n$ est fini ou dénombrable.`, r`Une réunion dénombrable d'ensembles finis ou dénombrables est finie ou dénombrable.`, r`Le complémentaire de $\bigcap U_n$ est $\bigcup F_n$ : il est donc fini ou dénombrable.`, r`$\mathbb{R}$ n'est pas dénombrable, donc $\bigcap U_n$ n'est pas vide.`],
+f: 1, p: r`Un fermé d'intérieur vide peut être non dénombrable : c'est le cas de l'ensemble triadique de Cantor.`, c: r`Le résultat est vrai, mais il vient du théorème de Baire : $\mathbb{R}$ est complet, donc $\bigcap U_n$ est dense, en particulier non vide.`,
+i: r`Le résultat annoncé est vrai. Cherche l'affirmation qui n'est pas justifiée.`, i2: r`Connais-tu un fermé d'intérieur vide « gros » au sens du cardinal ?` }),
+() => { const m = pick([3, 5, 7]), a = pick([1, 2, 3]), k = a === 1 ? '' : a; return {
+intro: r`Un étudiant étudie $f : \mathbb{R} \to \mathbb{R}$, $f(x) = ${k}x^{${m}}$. On note $g$ sa réciproque éventuelle.`,
+l: [r`$f$ est bijective et de classe $\mathcal{C}^{{1}}$, donc $g$ est de classe $\mathcal{C}^{{1}}$ sur $\mathbb{R}$.`, r`On dérive l'égalité $f(g(y)) = y$ : pour tout $y$, $f'(g(y))\,g'(y) = 1$.`, r`En $y = 0$, on a $g(0) = 0$ et $f'(0) = 0$, donc $0 \times g'(0) = 1$.`, r`C'est absurde : $f$ n'est donc pas bijective.`],
+f: 1, p: r`Le théorème d'inversion demande que $f'$ ne s'annule pas. Or $f'(0) = 0$.`, c: r`$f$ est bien bijective, et $g$ est continue, mais $g$ n'est pas dérivable en $0$. Le calcul des lignes suivantes démontre justement que $g'(0)$ n'existe pas.`,
+i: r`$x \mapsto ${k}x^{${m}}$ est strictement croissante, de limites infinies : est-elle bijective ?`, i2: r`Quelle hypothèse du théorème d'inversion porte sur la différentielle ?` }; },
+() => { const c = rnd(1, 6), k = c === 1 ? '' : c; return {
+intro: r`Sur l'espace de Hilbert $\ell^2$, soit $T_n$ la forme linéaire définie par $T_n(x) = ${k}x_n$, où $x_n$ est la coordonnée d'indice $n$ de $x$.`,
+l: [r`Pour tout $x \in \ell^2$, $x_n \to 0$, donc $T_n(x) \to 0$.`, r`$\ell^2$ est complet : d'après le théorème de Banach-Steinhaus, on en déduit $\|T_n\| \to 0$.`, r`Or $|T_n(x)| \le ${k}\|x\|$, avec égalité pour le $n$-ième vecteur de base : $\|T_n\| = ${c}$.`, r`On obtient $${c} = 0$ : $\ell^2$ n'est donc pas complet.`],
+f: 2, p: r`Le théorème de Banach-Steinhaus donne seulement que la suite $(\|T_n\|)$ est **bornée**, pas qu'elle tend vers $0$.`, c: r`$T_n(x) \to 0$ pour chaque $x$, et $\|T_n\| = ${c}$ pour tout $n$ : la suite converge simplement, mais pas en norme. Il n'y a aucune contradiction avec la complétude de $\ell^2$.`,
+i: r`Tu sais que $\ell^2$ est complet : l'une des lignes est donc fausse.`, i2: r`Écris la conclusion exacte de chaque théorème cité.` }; },
+() => { const c = rnd(1, 6), k = c === 1 ? '' : c; return {
+intro: r`Une étudiante étudie $f_n(x) = ${k}n^2xe^{-nx}$ sur $[0 ; +\infty[$, pour $n \ge 1$.`,
+l: [r`$f_n(0) = 0$ et, pour $x > 0$ fixé, $n^2e^{-nx} \to 0$ : la suite $(f_n)$ tend vers $0$ en tout point.`, r`Chaque $f_n$ est intégrable, et les $f_n$ tendent vers $0$ en tout point : cela suffit pour appliquer la convergence dominée.`, r`On en déduit $\displaystyle\int_0^{+\infty} f_n(x)\,dx \to 0$.`],
+f: 2, p: r`Que chaque $f_n$ soit intégrable ne suffit pas : il faut **une même** fonction intégrable $g$ avec $|f_n| \le g$ pour tout $n$.`, c: r`Avec $t = nx$, $\displaystyle\int_0^{+\infty} f_n(x)\,dx = ${k}\int_0^{+\infty} te^{-t}\,dt = ${c}$ pour tout $n$ : les intégrales ne tendent pas vers $0$.`,
+i: r`Calcule $\displaystyle\int_0^{+\infty} f_n$ avec le changement de variable $t = nx$.`, i2: r`Quelles sont les deux hypothèses du théorème de convergence dominée ?` }; },
+() => { const m = rnd(1, 4), u = m === 1 ? '' : m, per = ['2\\pi', '\\pi', r`\frac{2\pi}{3}`, r`\frac{\pi}{2}`][m - 1]; return {
+intro: r`Un étudiant étudie $f(x, y) = (e^x\cos(${u}y) ; e^x\sin(${u}y))$ sur $\mathbb{R}^2$.`,
+l: [r`$f$ est de classe $\mathcal{C}^{{1}}$, et son jacobien en $(x ; y)$ vaut $${u}e^{2x}$ : il n'est jamais nul.`, r`D'après le théorème d'inversion locale, $f$ est donc injective sur $\mathbb{R}^2$.`, r`Or $f(0, 0) = (1 ; 0)$ : le point $(1 ; 0)$ a donc $(0 ; 0)$ pour seul antécédent.`],
+f: 2, p: r`Le théorème d'inversion locale donne l'injectivité **au voisinage** de chaque point, pas sur $\mathbb{R}^2$ tout entier.`, c: r`$f(x, y + ${per}) = f(x, y)$. Par exemple, $\left(0 ; ${per}\right)$ est un autre antécédent de $(1 ; 0)$.`,
+i: r`Les fonctions $\cos$ et $\sin$ ont une propriété qui permet de tester la conclusion. Laquelle ?`, i2: r`Le mot « locale » est important : où l'injectivité est-elle garantie ?` }; },
+() => { const [p, q] = pick([[2, 5], [2, 7], [3, 7], [3, 13], [5, 11], [3, 19], [7, 29], [5, 31]]), n = p * q; return {
+intro: r`Une étudiante étudie un groupe $G$ d'ordre $${n} = ${p} \times ${q}$.`,
+l: [r`$n_{${q}}$ divise $${p}$ et $n_{${q}} \equiv 1 \pmod{${q}}$, donc $n_{${q}} = 1$.`, r`$G$ a donc un unique sous-groupe $Q$ d'ordre $${q}$, et $Q$ est distingué.`, r`Soit $P$ un $${p}$-Sylow : $P \cap Q = \{e\}$ et $PQ = G$, car les ordres sont premiers entre eux.`, r`Comme $Q$ est distingué, $G$ est isomorphe au produit direct $P \times Q$, donc à $\mathbb{Z}/${n}\mathbb{Z}$.`],
+f: 4, p: r`Pour obtenir un produit direct, il faut que $P$ **et** $Q$ soient distingués. Avec $Q$ seul, on n'a qu'un produit semi-direct.`, c: r`$${q} \equiv 1 \pmod{${p}}$, donc $n_{${p}} = ${q}$ est possible : il existe un groupe non commutatif d'ordre $${n}$${p === 2 ? ', le groupe diédral' : ''}.`,
+i: r`Existe-t-il des groupes non commutatifs d'ordre $${n}$ ?`, i2: r`Relis les hypothèses du théorème utilisé à chaque ligne : portent-elles sur un seul sous-groupe ou sur les deux ?` }; },
+() => { const k = pick([2, 3, 5, 6, 7, 10]); return {
+intro: r`Soit $D$ l'ensemble des réels de la forme $\dfrac{m}{${k}^j}$, avec $m \in \mathbb{Z}$ et $j \in \mathbb{N}$. Un étudiant étudie $\mathbb{R} \setminus D$.`,
+l: [r`Pour tout $d \in D$, $\mathbb{R} \setminus \{d\}$ est un ouvert dense de $\mathbb{R}$.`, r`$D$ est dénombrable et $\mathbb{R}$ est complet : d'après le théorème de Baire, l'intersection de ces ouverts est dense.`, r`Cette intersection est $\mathbb{R} \setminus D$, qui est donc dense dans $\mathbb{R}$.`, r`Comme $\mathbb{R} \setminus D$ est dense, son complémentaire $D$ ne l'est pas.`],
+f: 4, p: r`Une partie et son complémentaire peuvent être denses tous les deux, comme $\mathbb{Q}$ et $\mathbb{R} \setminus \mathbb{Q}$.`, c: r`$D$ est dense : deux éléments consécutifs de la forme $\dfrac{m}{${k}^j}$ sont à distance $\dfrac{1}{${k}^j}$, aussi petite que l'on veut.`,
+i: r`Compare $D$ à l'ensemble des nombres décimaux, ou à $\mathbb{Q}$.`, i2: r`Dans chaque ligne, remplace $D$ par $\mathbb{Q}$ : l'affirmation est-elle encore vraie ?` }; },
+() => { const c = rnd(1, 6); return {
+intro: r`Une étudiante étudie $f_n = \dfrac{${c}}{n}\mathbf{1}_{[0 ; n]}$ sur $[0 ; +\infty[$, pour $n \ge 1$.`,
+l: [r`$0 \le f_n \le \dfrac{${c}}{n}$, donc $(f_n)$ converge uniformément vers $0$ sur $[0 ; +\infty[$.`, r`$\displaystyle\int_0^{+\infty} f_n = n \times \dfrac{${c}}{n} = ${c}$ pour tout $n$.`, r`Les intégrales ne tendent pas vers $0$ : aucune fonction intégrable ne domine toutes les $f_n$.`, r`Pour la même raison, si $A > 0$ est fixé, $\displaystyle\int_0^A f_n$ ne tend pas vers $0$.`],
+f: 4, p: r`Sur $[0 ; A]$, qui est de longueur finie, la constante $${c}$ est intégrable et domine toutes les $f_n$.`, c: r`Pour $n \ge A$, $\displaystyle\int_0^A f_n = \dfrac{${c === 1 ? '' : c}A}{n} \to 0$. Sur un segment, la convergence uniforme suffit ; sur $[0 ; +\infty[$, elle ne suffit pas.`,
+i: r`Dessine $f_1$, $f_2$ et $f_3$ : comment évoluent la hauteur et la largeur ?`, i2: r`Calcule chacune des intégrales écrites.` }; },
+() => ({
+intro: r`Soit $E$ un espace de Banach et $(T_n)$ une suite d'applications linéaires continues de $E$ dans un espace normé $F$. On suppose que, pour tout $x \in E$, $T_n(x)$ converge vers une limite notée $T(x)$.`,
+l: [r`Pour chaque $x$, la suite $(T_n(x))$ converge, donc elle est bornée.`, r`D'après le théorème de Banach-Steinhaus, $M = \sup_n \|T_n\|$ est fini.`, r`$T$ est linéaire et $\|T(x)\| \le M\|x\|$ pour tout $x$ : $T$ est continue.`, r`Par conséquent, $\|T_n - T\| \to 0$.`],
+f: 4, p: r`La convergence en chaque point n'entraîne pas la convergence en norme.`, c: r`Sur $\ell^2$, $T_n(x) = x_n$ tend vers $0$ pour chaque $x$, mais $\|T_n\| = 1$ pour tout $n$. On peut seulement conclure que $T$ est linéaire et continue.`,
+i: r`Teste chaque ligne sur $E = \ell^2$ et $T_n(x) = x_n$.`, i2: r`Distingue la limite pour $x$ fixé et la limite du maximum sur la boule unité.` })
+];
+const erreurPrf = () => {
+const banque = PRF_ERREURS.concat(PRF_ERREURS_VARIABLES.map((f) => f())), k = pick([1, 2, 3, 4]);
+return erreur('grands théorèmes de L3', 'Repérer une hypothèse oubliée dans une démonstration', pick(banque.filter((b) => b.f === k)));
+};
 const ordrePrfA = () => pick([
 () => preuve('deux Sylow sont conjugués', r`Soit $|G| = p^\alpha m$ avec $p \nmid m$, et $P$, $Q$ deux $p$-Sylow de $G$. On veut démontrer qu'il existe $g$ tel que $Q = gPg^{-1}$.`, [
 r`On fait agir $Q$ par translation sur l'ensemble $G/P$, qui a $m$ éléments.`,

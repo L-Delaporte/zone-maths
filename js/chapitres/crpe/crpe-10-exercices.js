@@ -294,7 +294,7 @@ _v: { k: 'G4.aireSph', R }
 });
 };
 const volBoule = (hard) => () => {
-const R = hard ? this.randChoice([2, 4, 5, 7, 8, 10, 11]) : this.randChoice([6, 9, 12, 15, 18, 21, 24, 30]);
+const R = hard ? this.randChoice([2, 4, 5, 7, 8, 10, 11, 13, 14, 16, 17, 19, 20, 22]) : this.randChoice([6, 9, 12, 15, 18, 21, 24, 30]);
 const D = Math.random() < (hard ? 0.6 : 0.4);
 const num = 4 * R ** 3; const ans = this.fracAnswer(num, 3);
 return this._h3b_mk({
@@ -345,29 +345,30 @@ _v: { k: 'G4.lireGeo', la, lo }
 });
 };
 const arrondi = () => {
-const mode = this.randChoice(['aire', 'vol']); const R = this.randChoice([1.5, 2.5, 3.5, 4, 4.5, 5, 5.5, 6, 6.5, 7, 7.5, 8, 9, 10]);
-const v = mode === 'aire' ? 4 * Math.PI * R * R : 4 / 3 * Math.PI * R ** 3;
-if (this._h3b_edge(v, 0)) return arrondi();
+const mode = this.randChoice(['aire', 'vol']), A = mode === 'aire';
+const [nom, lo, hi] = Math.random() < 0.5 ? [A ? 'Une sphère' : 'Une boule', 3, 24] : this.randChoice(A ? [['Un ballon', 18, 25], ['Un globe terrestre', 20, 40], ['Une bulle de savon', 3, 10]] : [['Une orange bien ronde', 6, 10], ['Une boule de pétanque', 7, 8], ['Une balle de tennis', 6.5, 6.8], ['Une pastèque bien ronde', 18, 26]]);
+const D = lo % 1 || hi - lo < 2 ? this.randInt(lo * 10, hi * 10) / 10 : this.randInt(lo, hi), R = D / 2, donneD = !/^Une (?:sphère|boule)$/.test(nom) || Math.random() < 0.4;
+const v = A ? 4 * Math.PI * R * R : 4 / 3 * Math.PI * R ** 3;
+if (this._h3b_edge(v, 0) || R === 2 || R === 3) return arrondi();
 return this._h3b_mk({
-title: mode === 'aire' ? "Aire d'une sphère (valeur arrondie)" : "Volume d'une boule (valeur arrondie)",
-statement: `${mode === 'aire' ? 'Une sphère' : 'Une boule'} a un rayon de $${f(R)}\\text{ cm}$.${mode === 'aire' ? " On rappelle que l'aire d'une sphère de rayon $R$ est $4\\pi R^2$." : ''}\n**Calculer ${mode === 'aire' ? 'son aire, en $\\text{cm}^2$' : 'son volume, en $\\text{cm}^3$'}, arrondi${mode === 'aire' ? 'e' : ''} à l'unité.**`,
+title: A ? "Aire d'une sphère (valeur arrondie)" : "Volume d'une boule (valeur arrondie)",
+statement: `${nom} a un ${donneD ? `diamètre de $${f(D)}` : `rayon de $${f(R)}`}\\text{ cm}$.${A ? " On rappelle que l'aire d'une sphère de rayon $R$ est $4\\pi R^2$." : ''}\n**Calculer ${A ? 'son aire, en $\\text{cm}^2$' : 'son volume, en $\\text{cm}^3$'}, arrondi${A ? 'e' : ''} à l'unité.**`,
 answer: String(Math.round(v)),
-hint1: mode === 'aire' ? "Applique la formule de l'aire avec le carré du rayon, puis utilise la touche $\\pi$ de la calculatrice." : "Applique la formule du volume avec le cube du rayon, puis utilise la touche $\\pi$ de la calculatrice.",
-hint2: mode === 'aire' ? `Ici $\\mathcal{A} = 4 \\times \\pi \\times ${f(R)}^2$ : tape ce calcul à la calculatrice, puis arrondis.` : H2F.split(' ; ')[1].replace(/^v/, 'Rappel : v'),
-solution: mode === 'aire' ? `$$\\mathcal{A} = 4\\pi R^2 = 4 \\times \\pi \\times ${f(R)}^2 = ${f(4 * R * R)}\\pi \\approx ${Math.round(v)}$$\nL'aire est d'environ $${Math.round(v)}\\text{ cm}^2$.` : `$$\\mathcal{V} = \\frac{4}{3}\\pi R^3 = \\frac{4}{3} \\times \\pi \\times ${f(R)}^3 \\approx ${Math.round(v)}$$\nLe volume est d'environ $${Math.round(v)}\\text{ cm}^3$.`,
+hint1: `${donneD ? 'La formule utilise le rayon : commence par le trouver. ' : ''}${A ? "Applique la formule de l'aire avec le carré du rayon" : 'Applique la formule du volume avec le cube du rayon'}, puis utilise la touche $\\pi$ de la calculatrice.`,
+hint2: A ? `Ici $\\mathcal{A} = 4 \\times \\pi \\times ${f(R)}^2$ : tape ce calcul à la calculatrice, puis arrondis.` : H2F.split(' ; ')[1].replace(/^v/, 'Rappel : v'),
+solution: `${donneD ? `Le rayon est la moitié du diamètre : $R = ${f(R)}\\text{ cm}$.\n` : ''}${A ? `$$\\mathcal{A} = 4\\pi R^2 = 4 \\times \\pi \\times ${f(R)}^2 = ${f(4 * R * R)}\\pi \\approx ${Math.round(v)}$$\nL'aire est d'environ $${Math.round(v)}\\text{ cm}^2$.` : `$$\\mathcal{V} = \\frac{4}{3}\\pi R^3 = \\frac{4}{3} \\times \\pi \\times ${f(R)}^3 \\approx ${Math.round(v)}$$\nLe volume est d'environ $${Math.round(v)}\\text{ cm}^3$.`}`,
 _v: { k: 'G4.arrondi', mode, R }
 });
 };
 const sectionR = () => {
-const tr = this.randChoice([[3, 4, 5], [6, 8, 10], [5, 12, 13], [9, 12, 15], [8, 15, 17], [12, 16, 20]]); const sw = Math.random() < 0.5;
-const d = sw ? tr[0] : tr[1], r = sw ? tr[1] : tr[0], R = tr[2];
+const [x, y, R] = this.randChoice(this._h3b_triples(41, false)), [d, r] = Math.random() < 0.5 ? [x, y] : [y, x], eau = R >= 10 && R <= 26 && Math.random() < 0.5;
 return this._h3b_mk({
 title: "Section d'une sphère : rayon du cercle",
-statement: `${this._h3b_figSphere({ OM: `R = ${R} cm`, OH: `${d} cm`, HM: '? cm' })}Une sphère de centre $O$ et de rayon $${R}\\text{ cm}$ est coupée par un plan situé à $${d}\\text{ cm}$ du centre : $OH = ${d}\\text{ cm}$. La section est un cercle de centre $H$ ; $M$ est un point de ce cercle.\n**Calculer le rayon $HM$ du cercle de section, en cm.**`,
+statement: `${this._h3b_figSphere({ OM: `R = ${R} cm`, OH: `${d} cm`, HM: '? cm' })}${eau ? `Un aquarium a la forme d'une sphère de centre $O$ et de rayon $${R}\\text{ cm}$. La surface de l'eau est à $${d}\\text{ cm}$ au-dessus du centre : $OH = ${d}\\text{ cm}$. Le bord de l'eau est un cercle de centre $H$ ; $M$ est un point de ce cercle.\n**Calculer le rayon $HM$ de ce cercle, en cm.**` : `Une sphère de centre $O$ et de rayon $${R}\\text{ cm}$ est coupée par un plan situé à $${d}\\text{ cm}$ du centre : $OH = ${d}\\text{ cm}$. La section est un cercle de centre $H$ ; $M$ est un point de ce cercle.\n**Calculer le rayon $HM$ du cercle de section, en cm.**`}`,
 answer: String(r),
 hint1: "Le triangle $OHM$ est rectangle en $H$ ; son hypoténuse est un rayon de la sphère.",
 hint2: H2S,
-solution: `Le triangle $OHM$ est rectangle en $H$ et $OM = ${R}\\text{ cm}$ (rayon de la sphère). D'après le théorème de Pythagore :\n$$HM^2 = OM^2 - OH^2 = ${R}^2 - ${d}^2 = ${R * R} - ${d * d} = ${r * r}$$\n$$HM = \\sqrt{${r * r}} = ${r}$$\nLe cercle de section a un rayon de $${r}\\text{ cm}$.`,
+solution: `Le triangle $OHM$ est rectangle en $H$ et $OM = ${R}\\text{ cm}$ (rayon de la sphère). D'après le théorème de Pythagore :\n$$HM^2 = OM^2 - OH^2 = ${R}^2 - ${d}^2 = ${R * R} - ${d * d} = ${r * r}$$\n$$HM = \\sqrt{${r * r}} = ${r}$$\n${eau ? 'Le bord de l\'eau est un cercle de rayon' : 'Le cercle de section a un rayon de'} $${r}\\text{ cm}$.`,
 _v: { k: 'G4.sectionR', R, d }
 });
 };
@@ -388,7 +389,7 @@ _v: { k: 'G4.latDiff', l1, l2 }
 });
 };
 const sectionAire = () => {
-const tr = this.randChoice([[3, 4, 5], [6, 8, 10], [5, 12, 13], [9, 12, 15], [8, 15, 17], [7, 24, 25]]); const sw = Math.random() < 0.5;
+const tr = this.randChoice(this._h3b_triples(41, false)), sw = Math.random() < 0.5;
 const d = sw ? tr[0] : tr[1], r = sw ? tr[1] : tr[0], R = tr[2];
 return this._h3b_mk({
 title: "Section d'une boule : aire du disque",
@@ -401,7 +402,7 @@ _v: { k: 'G4.sectionAire', R, d }
 });
 };
 const sectionDist = () => {
-const tr = this.randChoice([[3, 4, 5], [6, 8, 10], [5, 12, 13], [9, 12, 15], [8, 15, 17], [12, 16, 20], [20, 21, 29]]); const sw = Math.random() < 0.5;
+const tr = this.randChoice(this._h3b_triples(41, false)), sw = Math.random() < 0.5;
 const d = sw ? tr[0] : tr[1], r = sw ? tr[1] : tr[0], R = tr[2];
 return this._h3b_mk({
 title: "Section d'une sphère : distance du plan au centre",
@@ -473,29 +474,43 @@ _v: { k: 'G4.composite', R, h }
 });
 };
 const meridien = () => {
-const C = 40000; const d9 = this.randChoice([1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 14]) * 9; const back = Math.random() < 0.4;
-const dist = C * d9 / 360;
+const back = Math.random() < 0.4, lat = Math.random() < 0.5, mil = (x) => this.formatThousands(x);
+const d9 = lat ? 9 * this.randInt(1, back ? 7 : 12, [5]) : 4.5 * this.randInt(2, 28, [10]), dist = 1000 * d9 / 9, TERRE = "On modélise la Terre par une boule ; un méridien complet (grand cercle passant par les pôles) mesure $40\\,000\\text{ km}$.";
+if (back) {
+const F = this._h3b_fautes(d9, [[d9 / 2, 'As-tu compté $180$ degrés pour un tour complet ? Relis à quel angle correspondent les $40\\,000$ km.'], [40000 / dist, 'C\'est le nombre de fois que la distance tient dans un tour. Il reste à trouver l\'angle.'], [dist / 40000, 'C\'est la fraction du tour. Il reste à trouver l\'angle qui lui correspond.'], [d9 < 90 ? 90 - d9 : -1, 'As-tu compté l\'angle à partir du pôle ? Il se mesure ici entre les deux villes, au centre de la Terre.'], [+(dist / 111).toFixed(2), 'As-tu pris une valeur arrondie pour un degré ? Calcule avec la fraction de tour, sans arrondir.']]);
 return this._h3b_mk({
-title: back ? "Problème type brevet : écart de latitude d'après une distance" : 'Problème type brevet : distance le long d\'un méridien',
-statement: back
-? `On modélise la Terre par une boule ; un méridien complet (grand cercle passant par les pôles) mesure $40\\,000\\text{ km}$. Deux villes du même méridien sont distantes de $${this.formatThousands(dist)}\\text{ km}$ le long de ce méridien.\n**Quel est leur écart de latitude, en degrés ?**`
-: `On modélise la Terre par une boule ; un méridien complet (grand cercle passant par les pôles) mesure $40\\,000\\text{ km}$. Deux villes sont situées sur le même méridien, avec un écart de latitude de $${d9}^\\circ$.\n**Quelle distance, en km, les sépare le long de ce méridien ?**`,
-answer: String(back ? d9 : dist),
-hint1: "La longueur d'un arc de cercle est proportionnelle à l'angle au centre : un tour complet correspond à $360^\\circ$.",
-hint2: back ? `Quelle fraction des $40\\,000\\text{ km}$ la distance de $${this.formatThousands(dist)}\\text{ km}$ représente-t-elle ? Prends la même fraction de $360^\\circ$.` : `Quelle fraction d'un tour complet un angle de $${d9}^\\circ$ représente-t-il ? Prends la même fraction de $40\\,000\\text{ km}$.`,
-solution: back
-? `Proportionnalité : $40\\,000\\text{ km} \\leftrightarrow 360^\\circ$. Écart $= \\frac{${this.formatThousands(dist)} \\times 360}{40\\,000} = ${d9}$ degrés.`
-: `Proportionnalité : $360^\\circ \\leftrightarrow 40\\,000\\text{ km}$. Distance $= \\frac{${d9}}{360} \\times 40\\,000 = ${this.formatThousands(dist)}$ km.`,
+title: "Problème type brevet : écart de latitude d'après une distance",
+statement: lat ? `${TERRE} Une ville $A$ est sur l'équateur. Une ville $B$ est sur le même méridien, $${mil(dist)}\\text{ km}$ plus au ${this.randChoice(['nord', 'sud'])}.\n**Quelle est la latitude de $B$, en degrés ?** *(Donner seulement le nombre.)*`
+: `${TERRE} Deux villes du même méridien sont distantes de $${mil(dist)}\\text{ km}$ le long de ce méridien.\n**Quel est leur écart de latitude, en degrés ?**`,
+answer: String(d9), fautes: F,
+hint1: `${lat ? 'La latitude se compte à partir de l\'équateur. ' : ''}La longueur d'un arc de cercle est proportionnelle à l'angle au centre : un tour complet correspond à $360^\\circ$.`,
+hint2: `Quelle fraction des $40\\,000\\text{ km}$ la distance de $${mil(dist)}\\text{ km}$ représente-t-elle ? Prends la même fraction de $360^\\circ$.`,
+solution: `Proportionnalité : $40\\,000\\text{ km} \\leftrightarrow 360^\\circ$. L'arc de $${mil(dist)}$ km correspond à $\\frac{${mil(dist)} \\times 360}{40\\,000} = ${f(d9)}$ degrés.${lat ? `\nL'équateur a pour latitude $0^\\circ$ : la latitude de $B$ est donc de $${f(d9)}$ degrés.` : ''}`,
+_v: { k: 'G4.meridien', d9, back }
+});
+}
+let l1 = 0, l2 = 0;
+if (lat) do { l1 = this.randInt(5, 68); l2 = Math.random() < 0.5 ? l1 - d9 : d9 - l1; } while (l2 < 5 || l2 > 68 || l2 === l1);
+const meme = l1 - l2 === d9, [n1, n2] = Math.random() < 0.5 ? [l1, l2] : [l2, l1], h1 = this.randChoice(['N', 'S']), h2 = meme ? h1 : h1 === 'N' ? 'S' : 'N';
+return this._h3b_mk({
+title: 'Problème type brevet : distance le long d\'un méridien',
+statement: `${TERRE} Deux villes sont situées sur le même méridien, ${lat ? `aux latitudes ${n1}° ${h1} et ${n2}° ${h2}` : `avec un écart de latitude de $${f(d9)}^\\circ$`}.\n**Quelle distance, en km, les sépare le long de ce méridien ?**`,
+answer: String(dist),
+fautes: this._h3b_fautes(dist, [...(lat ? [[Math.round(1000 * (meme ? l1 + l2 : Math.abs(l1 - l2)) / 9), 'Vérifie l\'écart de latitude : les deux villes sont-elles du même côté de l\'équateur ?'], [+(1000 * (meme ? l1 + l2 : Math.abs(l1 - l2)) / 9).toFixed(1), 'Vérifie l\'écart de latitude : les deux villes sont-elles du même côté de l\'équateur ?'], [d9, 'C\'est un angle, en degrés. Quelle distance représente-t-il sur le méridien ?']] : []), [2 * dist, 'As-tu compté $180$ degrés pour un tour complet ? Relis à quel angle correspondent les $40\\,000$ km.'], [111 * d9, 'As-tu pris une valeur arrondie pour un degré ? Calcule avec la fraction de tour, sans arrondir.'], [40000 * d9, 'Le résultat dépasse le tour de la Terre. Quelle fraction du tour l\'angle représente-t-il ?'], [Math.round(40000 / d9), 'As-tu divisé par l\'angle ? Plus l\'angle est grand, plus la distance est grande.']]),
+hint1: `${lat ? 'Cherche d\'abord l\'écart de latitude, en degrés. ' : ''}La longueur d'un arc de cercle est proportionnelle à l'angle au centre : un tour complet correspond à $360^\\circ$.`,
+hint2: lat ? `La latitude se compte à partir de l'équateur. Fais un schéma : faut-il ajouter ou soustraire les deux angles ? Prends ensuite la même fraction de $40\\,000\\text{ km}$ que de $360^\\circ$.` : `Quelle fraction d'un tour complet un angle de $${f(d9)}^\\circ$ représente-t-il ? Prends la même fraction de $40\\,000\\text{ km}$.`,
+solution: `${lat ? `Les deux villes sont ${meme ? `du même côté de l'équateur : l'écart est $${l1} - ${l2} = ${d9}$` : `de part et d'autre de l'équateur : l'écart est $${n1} + ${n2} = ${d9}$`} degrés.\n` : ''}Proportionnalité : $360^\\circ \\leftrightarrow 40\\,000\\text{ km}$. Distance $= \\frac{${f(d9)}}{360} \\times 40\\,000 = ${mil(dist)}$ km.`,
 _v: { k: 'G4.meridien', d9, back }
 });
 };
 const tube = () => {
-const n = this.randChoice([2, 3, 4]); const D = this.randChoice([4, 5, 6, 6.5, 7]); const R = D / 2;
+const [sorte, DD, NN] = this.randChoice([['balles de tennis', [6.5, 6.6, 6.7], [3, 4]], ['balles de ping-pong', [4], [3, 5, 6]], ['balles de golf', [4.3], [2, 3, 4]], ['balles de squash', [4], [2, 4]], ['balles de jonglage', [6, 6.5, 7, 7.5], [3, 4, 5]], ['balles en mousse', [5, 7, 8, 9], [2, 3, 4]], ['balles rebondissantes', [2.5, 3, 3.5, 4.5], [4, 5, 6]]]);
+const n = this.randChoice(NN), D = this.randChoice(DD), R = D / 2;
 const Vcyl = Math.PI * R * R * n * D, Vb = n * 4 / 3 * Math.PI * R ** 3; const air = Vcyl - Vb;
 if (this._h3b_edge(air, 0)) return tube();
 return this._h3b_mk({
 title: 'Problème type brevet : balles dans un tube',
-statement: `Un tube cylindrique contient exactement ${n} balles de diamètre $${f(D)}\\text{ cm}$ empilées : le diamètre intérieur du tube est égal à celui des balles et sa hauteur vaut ${n} diamètres.\n**Quel est le volume d'air restant dans le tube, en $\\text{cm}^3$, arrondi à l'unité ?**`,
+statement: `Un tube cylindrique contient exactement ${n} ${sorte} de diamètre $${f(D)}\\text{ cm}$ empilées : le diamètre intérieur du tube est égal à celui des balles et sa hauteur vaut ${n} diamètres.\n**Quel est le volume d'air restant dans le tube, en $\\text{cm}^3$, arrondi à l'unité ?**`,
 answer: String(Math.round(air)),
 hint1: "Calcule le volume intérieur du tube (rayon et hauteur à déduire du diamètre des balles), puis soustrais le volume total des balles.",
 hint2: "Rappels : volume d'un cylindre $\\pi R^2 h$ ; " + H2F.split(' ; ')[1],
@@ -595,11 +610,21 @@ solution: axe ? `Le plan contient l'axe : il coupe chaque base selon un diamètr
 _v: { k: 'G5.natNum', kind, r, h }
 });
 }
-const i = this.randInt(0, items.length - 1); const [sol, pl, good, bad] = items[i];
+const RECT = 'Ce solide n\'est pas un pavé : un plan parallèle à la base donne la **forme** de la base.', TAILLE = 'Une pyramide rétrécit quand on monte : la section ne peut pas être aussi grande que la base.', FACES = 'Les triangles sont les faces de côté. Un plan parallèle à la base donne la forme de la base.', AXE = 'Le plan contient l\'axe : il traverse les deux bases et suit la hauteur. La largeur est la même en haut et en bas.', CREUX = 'Une sphère est creuse, comme un ballon : la section n\'est qu\'une ligne.', PLEIN = 'Une boule est pleine, comme une bille : la section a un intérieur.', CENTRE = 'La section est plus grande quand le plan se rapproche du centre. Où passe-t-il ici ?', ROND = 'Ce solide est rond : le plan ne coupe aucune arête droite.';
+items.push(
+['un cylindre de révolution', 'qui contient son axe', 'Un rectangle', [['Un disque', 'Un disque s\'obtient quand le plan est perpendiculaire à l\'axe.'], ['Un triangle', AXE], ['Un trapèze', AXE]]],
+['une pyramide à base rectangulaire', 'parallèle à sa base', 'Un rectangle, réduction de la base', [['Un triangle', FACES], ['Un rectangle superposable à la base', TAILLE], ['Un trapèze', 'Les trapèzes sont les morceaux des faces de côté. Un plan parallèle à la base donne la forme de la base.']]],
+['un prisme droit à base hexagonale', 'parallèle à ses bases', 'Un hexagone superposable à la base', [['Un rectangle', RECT], ['Un hexagone plus petit que la base', 'Un prisme garde la même largeur du bas jusqu\'en haut.'], ['Un disque', 'Ce solide n\'a que des faces planes : la section n\'a que des bords droits.']]],
+['une pyramide à base hexagonale', 'parallèle à sa base', 'Un hexagone, réduction de la base', [['Un triangle', FACES], ['Un hexagone superposable à la base', TAILLE], ['Un rectangle', RECT]]],
+['une sphère', 'qui passe par son centre', 'Un cercle de même rayon que la sphère', [['Un disque de même rayon que la sphère', CREUX], ['Un cercle de rayon plus petit que celui de la sphère', CENTRE], ['Un carré', ROND]]],
+['une boule', 'qui passe par son centre', 'Un disque de même rayon que la boule', [['Un cercle de même rayon que la boule', PLEIN], ['Un disque de rayon plus petit que celui de la boule', CENTRE], ['Un carré', ROND]]]);
+const OBJET = { 'un cylindre de révolution': ['une bûche en forme de cylindre de révolution', 'un fromage en forme de cylindre de révolution'], 'un cône de révolution': ['une bougie en forme de cône de révolution', 'un tas de sable en forme de cône de révolution'], 'un pavé droit': ['une brique en forme de pavé droit', 'une plaque de beurre en forme de pavé droit'], 'un cube': ['un morceau de fromage en forme de cube'], 'une pyramide à base carrée': ['une bougie en forme de pyramide à base carrée'], 'une boule': ['une orange, assimilée à une boule,'], 'une sphère': ['un ballon, assimilé à une sphère,'], 'un prisme droit à base triangulaire': ['un chocolat en forme de prisme droit à base triangulaire'] };
+const forme = this.randChoice(['Un rectangle', 'Un carré', 'Un disque', 'Un cercle', 'Un triangle', 'Un hexagone']), i = this.randChoice(items.map((x, k) => k).filter((k) => items[k][2].startsWith(forme)));
+const [solide, plan, good, faux] = items[i], bad = faux.map((x) => (Array.isArray(x) ? x[0] : x)), sol = OBJET[solide] && Math.random() < 0.5 ? this.randChoice(OBJET[solide]) : solide, pl = /^un ballon/.test(sol) ? plan.replace('qui la', 'qui le') : plan;
 return this._h3b_mk({
 title: "Nature d'une section plane", type: 'mcq',
 statement: `On coupe ${sol} par un plan ${pl}.\n**Quelle est la nature de la section obtenue ?**`,
-options: [good, ...bad],
+options: [good, ...bad], fautes: faux.filter(Array.isArray).map(([a, m]) => ({ a, m })),
 hint1: "Imagine le solide coupé « en tranche » dans la direction indiquée : quelle forme a la tranche ?",
 hint2: /cylindre/.test(sol) ? "Pense à une bûche : le plan en fait-il des rondelles, ou la fend-il dans la longueur ?" : /cône|pyramide/.test(sol) ? "La section a la forme de la base. Et sa taille ? Que devient la largeur du solide quand on s'approche du sommet ?" : /sphère|boule/.test(sol) ? "Une sphère est creuse, comme un ballon ; une boule est pleine, comme une bille. La section est-elle creuse ou pleine ?" : "Quelles faces le plan coupe-t-il ? Chaque face coupée donne un côté de la section.",
 solution: `En coupant ${sol} par un plan ${pl}, on obtient : **${good.toLowerCase()}**.`,
@@ -898,11 +923,33 @@ const items = [
 ['prisme', 'dessus', 'Un triangle', ['Un rectangle', 'Un disque', 'Un carré'], 'on voit la base triangulaire du prisme'],
 ['boule', 'face', 'Un disque', ['Un rectangle', 'Un triangle isocèle', 'Un carré'], 'une boule a le même contour dans toutes les directions']
 ];
-const it = this.randChoice(items); const [s, vu, good, wrong, expl] = it;
-const vuTxt = vu === 'dessus' ? 'de dessus ' : s === 'boule' ? '' : 'de face ';
-const precis = vu === 'dessus' ? '' : s === 'pyr' ? " (on se place en face d'un côté de sa base)" : s === 'prisme' ? " (on se place en face d'une de ses faces rectangulaires)" : s === 'boule' ? ', dans une direction quelconque' : '';
+if (Math.random() < 0.35) {
+const S = { 'Un cylindre de révolution': ['un rectangle', 'un disque'], 'Un cône de révolution': ['un triangle isocèle', 'un disque'], 'Une pyramide régulière à base carrée': ['un triangle isocèle', 'un carré et ses deux diagonales'], 'Un cube': ['un carré', 'un carré'], 'Un prisme droit à base triangulaire': ['un rectangle', 'un triangle'], 'Une boule': ['un disque', 'un disque'], 'Un prisme droit à base hexagonale régulière': ['un rectangle', 'un hexagone régulier'] };
+const noms = Object.keys(S), bon = this.randChoice(noms), [F, D] = S[bon], autres = this.shuffle(noms.filter((n) => n !== bon)).slice(0, 3);
+const vues = (n) => (S[n][0] !== F ? `De face, ce solide montre ${S[n][0]}. Compare avec la vue de face de l'énoncé.` : `De dessus, ce solide montre ${S[n][1]}. Compare avec la vue de dessus de l'énoncé.`);
 return this._h3b_mk({
 title: "Vue d'un solide", type: 'mcq',
+statement: `Un solide est posé sur une table, sur une de ses bases s'il en a. De face, on voit **${F}**. De dessus, on voit **${D}**.\n**Quel est ce solide ?**`,
+options: [bon, ...autres], fautes: autres.map((n) => ({ a: n, m: vues(n) })),
+hint1: 'La vue de dessus montre la forme de la base. La vue de face montre si le solide garde la même largeur ou s\'il finit en pointe.',
+hint2: 'Dessine à main levée chacun des solides proposés, vu de face puis de dessus. Un seul convient pour les deux vues.',
+solution: `Vu de dessus, le solide montre ${D} ; vu de face, il montre ${F}. C'est **${bon.charAt(0).toLowerCase() + bon.slice(1)}**.`,
+_v: { k: 'G5.vueNat', inverse: [F, D] }
+});
+}
+Object.assign(solides, { couche: 'un cylindre de révolution couché sur la table', hexa: 'un prisme droit à base hexagonale régulière posé sur une de ses bases' });
+const COUCHE = 'Ce cylindre est couché. Regarde de quel côté se trouvent ses deux bases rondes.', POINTE = 'Ce solide ne finit pas en pointe : sa largeur est la même d\'un bout à l\'autre.';
+items.push(['couche', 'face', 'Un disque', [['Un rectangle', COUCHE], ['Un triangle isocèle', POINTE], ['Un carré', COUCHE]], 'on voit une base du cylindre, puisqu\'on regarde dans la direction de son axe'],
+['couche', 'dessus', 'Un rectangle', [['Un disque', COUCHE], ['Un triangle isocèle', POINTE], ['Un trapèze', POINTE]], 'on voit la longueur du cylindre et son diamètre'],
+['hexa', 'dessus', 'Un hexagone régulier', [['Un rectangle', 'Les rectangles sont les faces de côté. De dessus, on voit une base.'], ['Un disque', 'Ce solide n\'a que des faces planes : sa vue n\'a que des bords droits.'], ['Un triangle', 'La base de ce prisme est un hexagone : compte ses côtés.']], 'on voit la base hexagonale du prisme']);
+const vueForme = this.randChoice(['Un rectangle', 'Un disque', 'Un triangle', 'Un carré', 'Un hexagone régulier', 'Un disque', 'Un triangle', 'Un carré', 'Un rectangle']);
+const it = this.randChoice(items.filter((x) => x[2].startsWith(vueForme))); const [s, vu, good, faux, expl] = it, wrong = faux.map((x) => (Array.isArray(x) ? x[0] : x));
+const OBJET = { cyl: ['une boîte de conserve (un cylindre de révolution) posée debout', 'un tambour (un cylindre de révolution) posé sur une de ses bases'], cone: ['un chapeau pointu (un cône de révolution) posé sur sa base'], pyr: ['une tente en forme de pyramide régulière à base carrée posée sur sa base'], cube: ['un dé en forme de cube posé sur une de ses faces'], pave: ['une boîte à chaussures (un pavé droit dont les trois dimensions sont différentes) posée sur une de ses faces'], boule: ['un ballon (une boule)'], couche: ['un tronc d\'arbre (un cylindre de révolution) couché sur le sol'] };
+if (OBJET[s] && Math.random() < 0.5) solides[s] = this.randChoice(OBJET[s]);
+const vuTxt = vu === 'dessus' ? 'de dessus ' : s === 'boule' ? '' : 'de face ';
+const precis = vu === 'dessus' ? '' : s === 'pyr' ? " (on se place en face d'un côté de sa base)" : s === 'couche' ? " (on se place en face d'une de ses bases)" : s === 'prisme' ? " (on se place en face d'une de ses faces rectangulaires)" : s === 'boule' ? ' dans une direction quelconque' : '';
+return this._h3b_mk({
+title: "Vue d'un solide", type: 'mcq', fautes: faux.filter(Array.isArray).map(([a, m]) => ({ a, m })),
 statement: `On regarde ${vuTxt}${solides[s]}${precis}.\n**Quelle figure voit-on ?**`,
 options: [good, ...wrong],
 hint1: 'Imagine que tu dessines le contour du solide sur une vitre placée bien en face de lui.',
@@ -979,15 +1026,17 @@ solution: `L'arc mesure le périmètre de la base : $2\\pi \\times ${r} = ${2 * 
 _v: { k: 'G5.patronConeAng', r, g }
 });
 }
-const [r, h, g] = this.randChoice([[3, 4, 5], [6, 8, 10], [9, 12, 15], [4, 3, 5], [8, 6, 10], [12, 9, 15], [5, 12, 13], [12, 5, 13], [8, 15, 17], [15, 8, 17]]);
+const [x, y, z] = this.randChoice([[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25], [20, 21, 29], [12, 35, 37], [9, 40, 41]]), tailles = [0.5, 1, 1.5, 2, 3, 4, 5].filter((c) => c * z >= 5 && c * z <= 41), c = this.randChoice(tailles);
+const [r, h] = (Math.random() < 0.5 ? [x, y] : [y, x]).map((u) => u * c), g = z * c;
 const a = 360 * r / g; const entier = Number.isInteger(a); const aR = Math.round(a);
+const quoi = r >= 3 && r <= 12 && h > r ? this.randChoice(['Un cône de révolution', 'Un chapeau en carton, en forme de cône de révolution,', 'Un cornet en papier, en forme de cône de révolution,']) : 'Un cône de révolution';
 return this._h3b_mk({
 title: "Patron d'un cône : génératrice et angle du secteur",
-statement: `Un cône de révolution a pour rayon de base $${r}\\text{ cm}$ et pour hauteur $${h}\\text{ cm}$. On construit son patron.\n**Quelle est la mesure de l'angle du secteur de disque${entier ? ', en degrés' : ', arrondie au degré'} ?**`,
+statement: `${quoi} a pour rayon de base $${f(r)}\\text{ cm}$ et pour hauteur $${f(h)}\\text{ cm}$. On construit son patron.\n**Quelle est la mesure de l'angle du secteur de disque${entier ? ', en degrés' : ', arrondie au degré'} ?**`,
 answer: String(aR),
 hint1: "Calcule d'abord la génératrice avec le théorème de Pythagore, puis compare le rayon de la base à la génératrice.",
-hint2: `La génératrice $g$ vérifie $g^2 = ${r}^2 + ${h}^2$. L'angle du secteur vaut ensuite $\\dfrac{r}{g} \\times 360^\\circ$, où $r$ est le rayon de la base.`,
-solution: `Dans le triangle rectangle formé par la hauteur, le rayon et la génératrice, d'après le théorème de Pythagore : $g^2 = ${r}^2 + ${h}^2 = ${r * r + h * h}$, donc $g = ${g}\\text{ cm}$.\nL'arc du secteur a pour longueur le périmètre de la base : il représente la fraction $\\dfrac{2\\pi \\times ${r}}{2\\pi \\times ${g}} = \\dfrac{${r}}{${g}}$ du cercle de rayon $${g}$.\n$$\\dfrac{${r}}{${g}} \\times 360^\\circ ${entier ? '=' : '\\approx'} ${aR}^\\circ$$\nL'angle du secteur mesure ${entier ? '' : 'environ '}$${aR}^\\circ$.`,
+hint2: `La génératrice $g$ vérifie $g^2 = ${f(r)}^2 + ${f(h)}^2$. L'angle du secteur vaut ensuite $\\dfrac{r}{g} \\times 360^\\circ$, où $r$ est le rayon de la base.`,
+solution: `Dans le triangle rectangle formé par la hauteur, le rayon et la génératrice, d'après le théorème de Pythagore : $g^2 = ${f(r)}^2 + ${f(h)}^2 = ${f(r * r + h * h)}$, donc $g = ${f(g)}\\text{ cm}$.\nL'arc du secteur a pour longueur le périmètre de la base : il représente la fraction $\\dfrac{2\\pi \\times ${f(r)}}{2\\pi \\times ${f(g)}} = \\dfrac{${f(r)}}{${f(g)}}$ du cercle de rayon $${f(g)}$.\n$$\\dfrac{${f(r)}}{${f(g)}} \\times 360^\\circ ${entier ? '=' : '\\approx'} ${aR}^\\circ$$\nL'angle du secteur mesure ${entier ? '' : 'environ '}$${aR}^\\circ$.`,
 _v: { k: 'G5.patronConeAng', r, h }
 });
 };
@@ -1500,6 +1549,14 @@ s += this._h3b_dot(q, { c: p.c || '#e11d48', r: 3.5 }) + this._h3b_tx(q.x + (p.d
 }
 return this._h3b_svg(Math.round(W), Math.round(H), s, Math.min(320, Math.round(W)));
 },
+_h3b_triples(maxC = 60, half = true) {
+const prim = [[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25], [20, 21, 29], [9, 40, 41], [12, 35, 37]];
+const out = [];
+for (const p of prim) for (const k of (half ? [0.5, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10] : [1, 2, 3, 4, 5, 6, 8, 10])) {
+if (p[2] * k <= maxC) out.push(p.map(v => +(v * k).toFixed(2)));
+}
+return out;
+},
 _h3b_figLine(pts, pills) {
 const xs = pts.map(p => p.x); const x0 = Math.min(...xs), x1 = Math.max(...xs);
 const W = 300, Hh = pills.some(p => p.lv) ? 118 : 90, pad = 30; const sc = (W - 2 * pad) / ((x1 - x0) || 1);
@@ -1630,6 +1687,30 @@ for (const p of pts) {
 s += `<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="3.5" fill="${p.c || '#0f172a'}"/><text x="${X(p.x) + 5}" y="${Y(p.y) - 6}" font-size="14" font-weight="bold" fill="${p.c || '#0f172a'}">${p.n}</text>`;
 }
 return s + '</svg>';
+},
+_h4_cfg4G3() {
+const CONS = '**Propriété** : une translation conserve les longueurs, les angles, les aires, le parallélisme et les milieux : l\'image d\'une figure est une figure superposable.';
+const DEF = 'Une translation fait glisser tous les points dans la même direction, dans le même sens et de la même longueur. Dans un repère, elle ajoute à chaque point le même décalage en abscisse et le même décalage en ordonnée.';
+return {
+bw: [1, 2, 1, 0.6],
+h2: CONS,
+patch: [
+[/Conservation de la distance/, { h1: 'Une lettre et la même lettre avec un prime désignent un point et son image : repère le côté de départ qui correspond au côté demandé.', h2: CONS }],
+[/Conservation des angles/, { h1: 'Une lettre et la même lettre avec un prime désignent un point et son image : repère l\'angle de départ qui correspond à l\'angle demandé.', h2: CONS }],
+[/Conservation de l'aire/, { h1: 'L\'image d\'une figure par translation est superposable à la figure de départ : calcule l\'aire du rectangle de départ.', h2: CONS }],
+[/Image d'un point par une translation \(repère\)/, { h1: 'Calcule le décalage en abscisse et en ordonnée pour passer du premier point au deuxième, puis applique ce même décalage au troisième point.', h2: DEF }],
+[/Nature du quadrilatère/, { h1: 'Les segments joignant chaque point à son image sont parallèles, de même longueur et de même sens.', h2: '**Propriété** : si une translation transforme un premier point en un deuxième, et un troisième point en un quatrième, alors ces quatre points (pris dans l\'ordre point, image, image, point) forment un parallélogramme.' }],
+[/Image d'une droite/, { h1: 'Une translation fait glisser tous les points dans la même direction : la direction de la droite change-t-elle ?', h2: CONS }],
+[/Glissement d'une translation/, { h1: 'Une translation fait glisser une figure sans la tourner ni la déformer : compare le déplacement de chaque point.', h2: 'Tous les points d\'une figure subissent exactement le même déplacement que celui qui mène un point à son image.' }],
+[/Image d'un cercle et parallélogramme/, { h1: 'Les points $O$ et $M$ ont glissé de la même façon : quelle est la nature du quadrilatère $OO\'M\'M$ ?', h2: 'C\'est un parallélogramme : un de ses côtés a la longueur du glissement et un autre est un rayon du cercle.' }],
+[/Image du milieu/, { h1: 'Les points $A$ et $I$ ont glissé de la même façon : quelle est la nature du quadrilatère $AII\'A\'$ ?', h2: 'C\'est un parallélogramme : un de ses côtés est la moitié du segment $[AB]$ et un autre a la longueur du glissement.' }],
+[/Périmètre d'un parallélogramme formé/, { h1: 'Deux sommets du triangle ont glissé de la même façon : quelle est la nature du quadrilatère dont on cherche le périmètre ?', h2: 'C\'est un parallélogramme : un de ses côtés est un côté du triangle et un autre a la longueur du glissement.' }],
+[/Coordonnées et translation/, { h1: 'Ajoute le décalage horizontal à l\'abscisse et le décalage vertical à l\'ordonnée.', h2: DEF }],
+[/coordonnées négatives/, { h1: 'Un décalage vers la gauche diminue l\'abscisse ; un décalage vers le haut augmente l\'ordonnée.', h2: DEF }],
+[/Translation de points relatifs/, { h1: 'Ajoute à chaque coordonnée le décalage correspondant, en respectant les règles d\'addition des nombres relatifs.', h2: DEF }],
+[/Retrouver les coordonnées de départ/, { h1: 'Pour revenir au point de départ, on fait le déplacement inverse : on retranche chaque décalage.', h2: `${DEF} La translation inverse annule ce décalage.` }]
+]
+};
 },
 _h4_base4G3(tier = 1, mastery = 0) {
 const t = this.resolveTier(tier);
@@ -2314,6 +2395,25 @@ _v: { k: '4G3.pavageNb', L, H, a, b }
 };
 return T[t];
 },
+_h5_spec5G2({ m }) {
+return [
+[/Définition de la symétrie centrale/, () => `Un demi-tour autour du centre amène le point sur son image : le point, le centre et l'image sont alignés. Où se trouve alors le centre, sachant qu'il est à la même distance des deux autres ?`],
+[/Angle du demi-tour/, () => `Un tour complet mesure $360^\\circ$ : quelle fraction de ce tour représente un demi-tour ?`],
+[/Position relative d'une droite/, () => `Imagine la droite tournée d'un demi-tour autour du centre : sa direction change-t-elle ? Regarde ensuite si, d'après l'énoncé, elle passe par le centre.`],
+[/Conservation des angles/, () => `Découpe mentalement l'angle et fais-lui faire un demi-tour : son ouverture change-t-elle ?`],
+[/Conservation de l'aire/, () => `Fais faire un demi-tour à la figure autour du centre : change-t-elle de forme ou de dimensions ?`],
+[/Longueur du segment image|Conservation de la longueur d'un segment/, () => "Un demi-tour déplace le segment sans l'étirer : compare $[A'B']$ avec le segment de départ et cherche sa longueur dans l'énoncé."]
+];
+},
+_h5_spec5G5({ m }) {
+return [
+[/Caractérisation des quadrilatères/, () => `Relève la seule information donnée en plus de « parallélogramme », associe-la à la famille qu'elle caractérise et ne conclus pas au-delà de ce qui est donné.`],
+[/Diagonales d'un losange/, () => `Regarde le triangle $AOB$ : les diagonales du losange portent deux de ses côtés. Que sait-on de l'angle en $O$ ?`],
+[/Côtés opposés d'un parallélogramme/, () => { const a = m(/on donne \$([A-Z]+) =/)[1], b = m(/côté opposé \$([A-Z]+)\$/)[1]; return a && b ? `Ici, $[${a}]$ et $[${b}]$ se font face dans le parallélogramme : repère la longueur donnée et applique la propriété.` : null; }],
+[/Angles opposés d'un parallélogramme/, () => "Ici, les sommets $A$ et $C$ se font face dans le parallélogramme $ABCD$ : repère la mesure donnée et applique la propriété."],
+[/Nature d'un parallélogramme/, () => { const d = m(/tel que : ([^\n]+?)\.(?:\n|$)/)[1]; return d ? `Ici, tu sais que : ${d}. Décide d'abord si cela donne un angle droit ou des diagonales de même longueur, puis si cela donne deux côtés consécutifs égaux ou des diagonales perpendiculaires.` : null; }]
+];
+},
 _h5_p(x) {
 return x < 0 ? `(${this._h5_n(x)})` : this._h5_n(x);
 },
@@ -2413,32 +2513,35 @@ solution: `Chaque symétrie est un **demi-tour**, de $180^\\circ$. En tout, la f
 const answer = q.options[0], options = this.shuffle(q.options.slice());
 return Object.assign(q, { chapterId: '5G2', tier: 1, title: "Angle du demi-tour en symétrie centrale", type: "mcq", options, answer, correctIndex: options.indexOf(answer) });
 } else {
-const L = this.randInt(5, 12);
-return {
-chapterId: '5G2',
-tier: 1,
-title: "Longueur du segment image",
-statement: `Le segment $[A'B']$ est le symétrique du segment $[AB]$ par rapport à un point $O$. Sachant que $AB = ${L}\\text{ cm}$, quelle est la longueur de $[A'B']$ en cm ?`,
-type: "exact",
-answer: String(L),
-hint1: "La symétrie centrale conserve les longueurs des segments.",
-solution: `Comme la symétrie centrale conserve les longueurs, on a $A'B' = AB = ${L}\\text{ cm}$.`
-};
+const N = (x) => this._h5_n(x), fin = (title, v, statement, hint1, hint2, solution, F) => ({ chapterId: '5G2', tier: t, title, type: 'exact', statement, answer: this._h5_a(v), hint1, hint2, solution, fautes: F.filter(([x], i) => Number.isInteger(Math.round(x * 1e6) / 1e2) && Math.abs(x - v) > 1e-9 && F.findIndex(([y]) => Math.abs(y - x) < 1e-9) === i).map(([x, m]) => ({ a: this._h5_a(x), m })), _v: { k: '5G2.lu', f: 1 } });
+const R = (a, b, ex) => this.randInt(a, b, ex), T = 'Longueur du segment image', f = R(0, 2), h1 = 'Un demi-tour déplace une figure sans la déformer.';
+if (f < 2) {
+const L = R(4, 30) / 2, d = R(3, 24, [2 * L, 4 * L, L]) / 2, inv = f === 1, [x, y] = inv ? ["A'B'", 'AB'] : ['AB', "A'B'"], l = [`$${x} = ${N(L)}$ cm`, `$OA = ${N(d)}$ cm`];
+if (R(0, 1)) l.reverse();
+return fin(T, L, `Le segment $[A'B']$ est le symétrique du segment $[AB]$ par rapport à un point $O$. On sait que ${l.join(' et que ')}.\n**Quelle est la longueur de $[${y}]$ (en cm) ?**`,
+h1, `Deux longueurs sont données. Laquelle est celle du segment $[${x}]$, qui se superpose à $[${y}]$ ?`,
+`Une symétrie centrale conserve les longueurs : $${y} = ${x} = ${N(L)}$ cm.\nLa longueur $OA$ est la distance de $A$ au centre : elle ne sert pas ici.`,
+[[d, 'C\'est la distance de $A$ au centre. On demande la longueur d\'un segment qui ne passe pas forcément par $O$.'], [2 * d, 'C\'est la distance $AA\'$, entre un point et son image. Relis le nom du segment demandé.'], [2 * L, 'Tu as doublé la longueur du segment. Après un demi-tour, il se superpose à son image.'], [L / 2, 'Tu as divisé par $2$. « Demi-tour » ne veut pas dire « moitié » : la figure tourne, elle ne rétrécit pas.'], [L + d, 'Tu as additionné les deux longueurs. Une seule est utile ici.']]);
+}
+let c; do { c = [R(4, 12), R(4, 12), R(4, 12)]; } while (new Set(c).size < 3 || 2 * Math.max(...c) >= c[0] + c[1] + c[2]);
+const S = ['AB', 'BC', 'AC'], i = R(0, 2), im = (s) => s.split('').map((z) => `${z}'`).join('');
+return fin(T, c[i], `Le triangle $A'B'C'$ est le symétrique du triangle $ABC$ par rapport à un point $O$. On sait que $AB = ${c[0]}$ cm, $BC = ${c[1]}$ cm et $AC = ${c[2]}$ cm.\n**Quelle est la longueur de $[${im(S[i])}]$ (en cm) ?**`,
+h1, `Le point $${im(S[i][0])}$ est l'image de $${S[i][0]}$ et le point $${im(S[i][1])}$ est l'image de $${S[i][1]}$. De quel côté $[${im(S[i])}]$ est-il l'image ?`,
+`$[${im(S[i])}]$ est l'image de $[${S[i]}]$. Une symétrie centrale conserve les longueurs : $${im(S[i])} = ${S[i]} = ${c[i]}$ cm.`,
+[...[0, 1, 2].filter((j) => j !== i).map((j) => [c[j], 'C\'est la longueur d\'un autre côté du triangle. Relis les lettres du segment demandé.']), [c[0] + c[1] + c[2], 'C\'est le périmètre du triangle. On demande un seul côté.'], [2 * c[i], 'Tu as doublé la longueur. Après un demi-tour, un segment se superpose à son image.']]);
 }
 } else if (t === 2) {
 const subType = this.randChoice(['segment_len', 'triangle_perim', 'center_dist']);
 if (subType === 'segment_len') {
-const L = this.randInt(4, 12);
-return {
-chapterId: '5G2',
-tier: 2,
-title: "Conservation de la longueur d'un segment (5ème)",
-statement: `Un segment $[AB]$ mesure $${L}\\text{ cm}$.\n**Quelle est la longueur de son image $[A'B']$ par une symétrie centrale ?**`,
-type: "exact",
-answer: String(L),
-hint1: "La symétrie centrale est un demi-tour qui conserve les distances.",
-solution: `La symétrie centrale conserve les longueurs, donc $A'B' = AB = ${L}\\text{ cm}$.`
-};
+const N = (x) => this._h5_n(x), fin = (title, v, statement, hint1, hint2, solution, F) => ({ chapterId: '5G2', tier: t, title, type: 'exact', statement, answer: this._h5_a(v), hint1, hint2, solution, fautes: F.filter(([x], i) => Number.isInteger(Math.round(x * 1e6) / 1e2) && Math.abs(x - v) > 1e-9 && F.findIndex(([y]) => Math.abs(y - x) < 1e-9) === i).map(([x, m]) => ({ a: this._h5_a(x), m })), _v: { k: '5G2.lu', f: 1 } });
+const R = (a, b, ex) => this.randInt(a, b, ex), T = "Conservation de la longueur d'un segment (5ème)", f = R(0, 3), L = R(8, 30) / 2, a = R(2, 2 * L - 2, [L]) / 2, b = L - a, dit = `Un segment $[AB]$ a pour image $[A'B']$ par une symétrie centrale`;
+const [s, v, h2, sol, F] = [
+[`${dit}, et $AB = ${N(L)}$ cm. Le point $I$ est le milieu de $[AB]$, et $I'$ est son image.\n**Quelle est la longueur $A'I'$ (en cm) ?**`, L / 2, 'De quel segment $[A\'I\']$ est-il l\'image ? Calcule d\'abord la longueur de ce segment.', `$I$ est le milieu de $[AB]$ : $AI = ${N(L)} \\div 2 = ${N(L / 2)}$ cm.\nLa symétrie centrale conserve les longueurs : $A'I' = AI = ${N(L / 2)}$ cm.`, [[L, 'C\'est la longueur de tout le segment image. Où se trouve $I\'$ sur ce segment ?'], [2 * L, 'Tu as multiplié par $2$. Le segment $[A\'I\']$ n\'est qu\'une partie de $[A\'B\']$.'], [L / 4, 'Un milieu partage un segment en deux parties, pas en quatre.']]],
+[`${dit}. On a $AB = ${N(L)}$ cm et le centre n'est pas sur la droite $(AB)$. On trace seulement ces deux segments.\n**Quelle longueur de trait trace-t-on en tout (en cm) ?**`, 2 * L, 'Combien mesure le segment image ? Compte ensuite les deux segments.', `La symétrie centrale conserve les longueurs : $A'B' = AB = ${N(L)}$ cm.\nEn tout, on trace $${N(L)} + ${N(L)} = ${N(2 * L)}$ cm.`, [[L, 'C\'est la longueur d\'un seul des deux segments. On demande la longueur totale.'], [4 * L, 'L\'image n\'est pas plus longue que le segment de départ. Compte seulement les deux segments.'], [1.5 * L, 'L\'image n\'est pas plus courte que le segment de départ : un demi-tour ne change pas les longueurs.']]],
+[`${dit}. Un point $M$ est sur le segment $[AB]$, avec $AM = ${N(a)}$ cm et $MB = ${N(b)}$ cm.\n**Quelle est la longueur $A'B'$ (en cm) ?**`, L, 'Commence par calculer la longueur $AB$, avec les deux morceaux donnés.', `$M$ est sur $[AB]$ : $AB = ${N(a)} + ${N(b)} = ${N(L)}$ cm.\nLa symétrie centrale conserve les longueurs : $A'B' = AB = ${N(L)}$ cm.`, [[a, 'C\'est la longueur d\'un seul morceau. Le segment entier en a deux.'], [b, 'C\'est la longueur d\'un seul morceau. Le segment entier en a deux.'], [Math.abs(a - b), 'Tu as soustrait les deux longueurs. Le point $M$ est entre $A$ et $B$ : fais un dessin.'], [2 * L, 'Tu as doublé la longueur. Après un demi-tour, un segment se superpose à son image.']]],
+[`${dit}, et $AB = ${N(L)}$ cm. Un point $M$ est sur le segment $[AB]$, avec $AM = ${N(a)}$ cm. Son image est $M'$.\n**Quelle est la longueur $M'B'$ (en cm) ?**`, b, 'De quel segment $[M\'B\']$ est-il l\'image ? Calcule d\'abord la longueur de ce segment.', `$M$ est sur $[AB]$ : $MB = ${N(L)} - ${N(a)} = ${N(b)}$ cm.\nLa symétrie centrale conserve les longueurs : $M'B' = MB = ${N(b)}$ cm.`, [[a, 'C\'est la longueur $AM$, égale à $A\'M\'$. Relis les lettres du segment demandé.'], [L, 'C\'est la longueur de tout le segment image. Où se trouve $M\'$ sur ce segment ?'], [L + a, 'Tu as additionné. Le point $M$ est entre $A$ et $B$ : fais un dessin.']]]
+][f];
+return fin(T, v, s, 'Un demi-tour déplace une figure sans la déformer : chaque segment se superpose à son image.', h2, sol, F);
 } else if (subType === 'triangle_perim') {
 let a, b, c;
 do { a = this.randInt(3, 7); b = this.randInt(4, 8); c = this.randInt(5, 9); } while (a + b <= c || a + c <= b);
@@ -2454,16 +2557,24 @@ hint1: `Calcule le périmètre du triangle $ABC$ : $${a} + ${b} + ${c}$. La sym�
 solution: `$$\\mathcal{P} = ${a} + ${b} + ${c} = ${perim}\\text{ cm}$$\nLa symétrie centrale conservant les distances, le périmètre reste de **${perim} cm**.`
 };
 } else {
-const d = this.randInt(3, 9);
+const forme = this.randInt(0, 6), cas = forme < 2 ? 0 : forme === 2 ? 1 : forme < 5 ? 2 : 3, N = (x) => this._h5_n(x), dec = (x) => this._h5_a(x);
+const d = cas === 0 ? this.randInt(6, 24) / 2 : cas === 1 ? this.randInt(8, 60) : this.randInt(4, 14), b = this.randInt(1, d - 1, [d / 2]);
+const v = cas < 2 ? 2 * d : cas === 2 ? d + b : 2 * d - b;
+const debut = `Le point $A'$ est le symétrique de $A$ par rapport à $O$, et $OA = ${N(d)}\\text{ cm}$.`;
+const l = cas < 2 ? [[d, cas ? 'C\'est la distance d\'une nacelle au centre. Pour aller à l\'autre nacelle, il faut passer par le centre, puis continuer.' : 'C\'est la distance de $A$ au centre. Pour arriver en $A\'$, on continue de l\'autre côté de $O$, sur la même longueur.'], [d / 2, 'Tu as divisé par $2$. Or le centre est entre les deux points : la distance cherchée est plus grande que celle de l\'énoncé.']]
+: [[2 * d, 'C\'est la distance $AA\'$. On demande la distance entre $B$ et $A\'$ : place $B$ sur ton dessin.'], [d, 'C\'est la distance $OA$, égale à $OA\'$. Le point $B$ n\'est pas en $O$ : place-le sur ton dessin.'], [Math.abs(d - b), cas === 2 ? 'C\'est la distance $AB$. Regarde de quel côté de $O$ se trouve $A\'$.' : 'C\'est la distance $OB$. Il faut continuer jusqu\'en $A\'$, de l\'autre côté de $O$.'], [cas === 2 ? 2 * d - b : d + b, cas === 2 ? 'La longueur donnée part de $O$, et non de $A$. Refais ton dessin.' : 'La longueur donnée part de $A$, et non de $O$. Refais ton dessin.'], [2 * d + b, 'Tu as ajouté la longueur donnée à $AA\'$. Or $B$ est entre $A$ et $A\'$.'], [b, `C'est la longueur $${cas === 2 ? 'OB' : 'AB'}$, donnée dans l'énoncé.`]];
 return {
 chapterId: '5G2',
 tier: 2,
 title: "Distance entre le point et son image",
-statement: `Le point $A'$ est le symétrique de $A$ par rapport à $O$. On sait que la distance $OA = ${d}\\text{ cm}$.\n**Quelle est la longueur totale du segment $[AA']$ en cm ?**`,
+statement: [`${debut}\n**Quelle est la longueur totale du segment $[AA']$ en cm ?**`, `Deux nacelles d'une grande roue sont symétriques par rapport au centre de la roue. Chacune est à $${d}$ m du centre.\n**Quelle distance sépare ces deux nacelles (en m) ?**`, `${debut} Le point $B$ est sur le segment $[OA]$ et $OB = ${b}\\text{ cm}$.\n**Quelle est la distance entre $B$ et $A'$ (en cm) ?**`, `${debut} Le point $B$ est sur le segment $[OA]$ et $AB = ${b}\\text{ cm}$.\n**Quelle est la distance entre $B$ et $A'$ (en cm) ?**`][cas],
 type: "exact",
-answer: String(d * 2),
-hint1: `$O$ est le milieu de $[AA']$, donc $AA' = 2 \\times OA$.`,
-solution: `$$AA' = 2 \\times OA = 2 \\times ${d} = ${d * 2}\\text{ cm}$$`
+answer: dec(v),
+hint1: cas === 1 ? 'Le centre de la roue est le milieu du segment qui joint les deux nacelles.' : "Le centre est le milieu du segment qui joint le point à son image.",
+hint2: cas === 0 ? 'Ici, le segment $[AA\']$ est formé de $[AO]$ et de $[OA\']$, qui ont la même longueur.' : cas === 1 ? 'Ici, on va d\'une nacelle au centre, puis du centre à l\'autre nacelle : compare ces deux trajets.' : `Fais un dessin avec $A$, $B$, $O$ et $A'$ dans cet ordre. Pour aller de $B$ à $A'$, on passe par $O$${cas === 3 ? ' : quelle est la longueur $OB$ ?' : '.'}`,
+solution: cas === 0 ? `$$AA' = 2 \\times OA = 2 \\times ${N(d)} = ${N(v)}\\text{ cm}$$` : cas === 1 ? `Le centre est le milieu du segment qui joint les deux nacelles. La distance cherchée est donc $2 \\times ${d} = ${v}$ m.` : `$O$ est le milieu de $[AA']$, donc $OA' = OA = ${d}$ cm.\n${cas === 3 ? `Le point $B$ est sur $[OA]$, donc $OB = ${d} - ${b} = ${d - b}$ cm.\n` : ''}Le point $O$ est entre $B$ et $A'$, donc $BA' = OB + OA' = ${cas === 3 ? d - b : b} + ${d} = ${v}$ cm.`,
+fautes: l.filter(([x], i) => x !== v && l.findIndex(([y]) => y === x) === i).map(([x, m]) => ({ a: dec(x), m })),
+_v: { k: '5G2.dist' }
 };
 }
 } else if (t === 3) {
@@ -2481,23 +2592,39 @@ hint1: "La symétrie centrale conserve les mesures d'angles.",
 solution: `La symétrie centrale conserve les angles, donc l'angle image mesure également $${deg}^\\circ$.`
 };
 } else {
-const [p, q, c] = this.shuffle('ABCDEFGHIJKLMNPRSTUVZ'.split('')).slice(0, 3);
-const through = Math.random() < 0.3;
-const ans = through ? "Confondues" : "Parallèles et distinctes";
-const opts = this.shuffle(["Parallèles et distinctes", "Confondues", "Perpendiculaires", "Sécantes en $" + c + "$"]);
+const [p, q, c] = this.shuffle('ABCDEFGHIJKLMNPRSTUVZ'.split('')).slice(0, 3), cas = this.randChoice([0, 0, 0, 1, 1, 2, 3, 3, 4, 5, 6]), k = this.randInt(2, 9), d = `$(${p}${q})$`, im = `$(${p}'${q}')$`, O = `$${c}$`;
+const O4 = ['Parallèles et distinctes', 'Confondues', 'Perpendiculaires', 'Les informations ne suffisent pas pour choisir'], ans = [O4[1], O4[0], O4[3], O4[2], O4[3], O4[0], O4[3]][cas], surD = cas > 2 && cas < 6;
+const donne = this.randChoice([
+[`La droite ${d} passe par le point ${O}.`, `Le point ${O} est le milieu du segment $[${p}${q}]$, et $${c}${p} = ${k}$ cm.`, `Les points $${p}$, $${q}$ et ${O} sont alignés.`],
+[`La droite ${d} ne passe pas par le point ${O}.`, `Les points $${p}$, $${q}$ et ${O} sont les sommets d'un triangle, et $${c}${p} = ${k}$ cm.`, `Tous les points de la droite ${d} sont à au moins $${k}$ cm du point ${O}.`],
+[`Le point ${O} est à $${k}$ cm du point $${p}$.`, `Le point ${O} est à la même distance, $${k}$ cm, des points $${p}$ et $${q}$.`, `Le segment $[${p}${q}]$ mesure $${k}$ cm.`],
+[`La droite $(d)$ est perpendiculaire à la droite ${d}.`, `La droite $(d)$ passe par ${O} et elle est perpendiculaire à la droite ${d}.`, `La droite $(d)$ coupe la droite ${d} en formant un angle de $90^\\circ$.`],
+[`La droite $(d)$ est parallèle à la droite ${d}.`],
+[`La droite $(d)$ est parallèle à la droite ${d} et distincte de celle-ci. Elle passe par ${O}.`],
+[`La droite $(d)$ passe par ${O} et elle est perpendiculaire à la droite ${d}.`, `La droite $(d)$ passe par $${p}$ et elle est perpendiculaire à la droite ${d}.`]
+][cas]);
+const PAR = 'L\'image d\'une droite par une symétrie centrale est une droite qui lui est parallèle.', opts = this.shuffle(O4.slice());
+const M = surD ? { [O4[0]]: 'Compare l\'image à la droite $(d)$, et non à la droite de départ. Essaie plusieurs dessins.', [O4[1]]: 'Fais un dessin, puis déplace le centre en respectant l\'énoncé. L\'image tombe-t-elle à chaque fois sur $(d)$ ?', [O4[2]]: 'Quelle est la direction de $(d)$ ? L\'image a-t-elle une autre direction que la droite de départ ?', [O4[3]]: 'Que sait-on de la direction de l\'image ? Et de la position du centre ? Compare-la ensuite à $(d)$.' }
+: { [O4[0]]: ans === O4[3] ? 'Essaie de placer les points autrement, en respectant l\'énoncé. L\'image est-elle toujours à côté de la droite ?' : 'Où est le centre par rapport à la droite ? Fais un dessin avec cette information.', [O4[1]]: ans === O4[3] ? 'Essaie de placer les points autrement, en respectant l\'énoncé. L\'image tombe-t-elle toujours sur la droite ?' : 'Où est le centre par rapport à la droite ? Fais un dessin avec cette information.', [O4[2]]: 'Un demi-tour ne change pas la direction d\'une droite. Fais un dessin pour le vérifier.', [O4[3]]: 'Traduis l\'énoncé : le centre est-il sur la droite, oui ou non ?' };
 return {
-chapterId: '5G2',
-tier: 3,
 title: "Position relative d'une droite et de son image",
-statement: `La droite $(${p}${q})$ ${through ? `passe par le point $${c}$` : `ne passe pas par le point $${c}$`}. On construit son image $(${p}'${q}')$ par la symétrie de centre $${c}$.\n**Comment sont les droites $(${p}${q})$ et $(${p}'${q}')$ ?**`,
+statement: `${donne}\nOn construit l'image ${im} de la droite ${d} par la symétrie de centre ${O}.\n**Que peut-on affirmer sur les droites ${surD ? '$(d)$' : d} et ${im} ?**`,
 type: "mcq",
 options: opts,
 answer: ans,
 correctIndex: opts.indexOf(ans),
-hint1: "Par symétrie centrale, l'image d'une droite est une droite qui lui est parallèle.",
-solution: through
-? `L'image d'une droite par une symétrie centrale est une droite parallèle. Ici, $(${p}${q})$ passe par le centre $${c}$, qui est sa propre image : $(${p}'${q}')$ est parallèle à $(${p}${q})$ et passe par $${c}$, donc les deux droites sont **confondues**.`
-: `L'image d'une droite par une symétrie centrale est toujours une droite qui lui est **parallèle**. Comme $(${p}${q})$ ne passe pas par $${c}$, son image est une droite distincte : les droites sont **parallèles et distinctes**.`
+hint1: 'Un demi-tour ne change pas la direction d\'une droite.',
+hint2: surD ? `Compare la direction de ${im} à celle de ${d}, puis à celle de $(d)$.` : 'Fais un dessin. La position du centre par rapport à la droite est-elle connue ?',
+solution: `${PAR}\n` + [
+`Ici, la droite ${d} passe par le centre ${O}, qui est sa propre image. La droite ${im} est parallèle à ${d} et passe aussi par ${O} : les deux droites sont **confondues**.`,
+`Ici, le centre ${O} n'est pas sur la droite ${d}. Un demi-tour amène la droite de l'autre côté de ${O} : les deux droites sont **parallèles et distinctes**.`,
+`Ici, on ne sait pas si le centre ${O} est sur la droite ${d}. S'il est dessus, les droites sont confondues ; sinon, elles sont parallèles et distinctes. **Les informations ne suffisent pas.**`,
+`Ici, $(d)$ est perpendiculaire à ${d}. Si deux droites sont parallèles, toute droite perpendiculaire à l'une est perpendiculaire à l'autre : $(d)$ et ${im} sont **perpendiculaires**.`,
+`Ici, $(d)$ et ${im} sont toutes les deux parallèles à ${d}, donc parallèles entre elles. Mais on ne connaît pas la position du centre ${O} : elles peuvent être confondues ou distinctes. **Les informations ne suffisent pas.**`,
+`Ici, $(d)$ passe par le centre ${O} et la droite ${d} n'y passe pas. Un demi-tour amène ${d} de l'autre côté de $(d)$, sans changer sa direction : $(d)$ et ${im} sont **parallèles et distinctes**.`,
+`Ici, la droite $(d)$ ne dit pas si le centre ${O} est sur la droite ${d}. S'il est dessus, les droites ${d} et ${im} sont confondues ; sinon, elles sont parallèles et distinctes. **Les informations ne suffisent pas.**`][cas],
+fautes: O4.filter((x) => x !== ans).map((a) => ({ a, m: M[a] })),
+_v: { k: '5G2.pos', f: 1 }
 };
 }
 } else {
@@ -3883,15 +4010,25 @@ _v: { k: '6G2.deuxsym', e, x }
 G._6X_add('6G2', 4, function () {
 const n = this.randInt(5, 12);
 const names = { 5: 'pentagone', 6: 'hexagone', 7: 'heptagone', 8: 'octogone', 9: 'ennéagone', 10: 'décagone', 11: 'hendécagone', 12: 'dodécagone' };
+const c = this.randInt(2, 15, [n]), ask = this.randChoice(['axes', 'axes', 'depuisP', 'perimetre', 'cote', 'cote'].concat(n % 2 ? [] : ['sommets'])), un = `un ${names[n]} régulier ($${n}$ côtés)`;
+const DEF = '*Dans un polygone régulier, tous les côtés ont la même longueur et tous les angles ont la même mesure.*\n', AXES = `un polygone régulier a autant d'axes de symétrie que de côtés`;
+const [question, rep, etape, erreurs] = {
+axes: [`**Combien d'axes de symétrie possède ${un} ?**`, n, '', [[2 * n, 'As-tu compté deux fois certains axes ? Suis chaque droite de part en part : elle traverse tout le polygone.'], [n / 2, 'Il manque des axes. Certains passent par les sommets, d\'autres par les milieux des côtés.'], [2, 'Il y a d\'autres axes que l\'axe vertical et l\'axe horizontal. Tourne la figure.'], [1, 'Il y a d\'autres axes que l\'axe vertical. Tourne la figure.']]],
+depuisP: [`Un polygone régulier a un périmètre de $${n * c}$ cm. Chacun de ses côtés mesure $${c}$ cm. **Combien d'axes de symétrie possède-t-il ?**`, n, `il a $${n * c} \\div ${c} = ${n}$ côtés.`, [[n * c, 'C\'est le périmètre, en centimètres. Combien le polygone a-t-il de côtés ?'], [c, 'C\'est la longueur d\'un côté. Combien le polygone a-t-il de côtés ?'], [n * c - c, 'Tu as soustrait. Combien de fois la longueur d\'un côté tient-elle dans le périmètre ?'], [2 * n, 'As-tu compté deux fois certains axes ? Suis chaque droite de part en part : elle traverse tout le polygone.']]],
+perimetre: [`Un polygone régulier possède $${n}$ axes de symétrie. Chacun de ses côtés mesure $${c}$ cm. **Quel est son périmètre, en cm ?**`, n * c, `il a donc $${n}$ côtés, tous de $${c}$ cm : son périmètre est $${n} \\times ${c} = ${n * c}$ cm.`, [[n + c, 'Tu as additionné. Le périmètre est la longueur du tour : combien de côtés faut-il compter ?'], [n, 'C\'est le nombre d\'axes. Que dit-il du nombre de côtés ?'], [4 * c, 'Tu as compté quatre côtés. Ce polygone n\'est pas un carré : combien a-t-il de côtés ?'], [2 * n * c, 'As-tu compté deux côtés pour chaque axe ? Vérifie avec un carré : combien a-t-il d\'axes ?']]],
+cote: [`Un polygone régulier possède $${n}$ axes de symétrie. Son périmètre est de $${n * c}$ cm. **Quelle est la longueur d'un de ses côtés, en cm ?**`, c, `il a donc $${n}$ côtés de même longueur : chacun mesure $${n * c} \\div ${n} = ${c}$ cm.`, [[n, 'C\'est le nombre d\'axes. Que dit-il du nombre de côtés ?'], [n * c - n, 'Tu as soustrait. Le périmètre est partagé en côtés de même longueur.'], [n * c / 4, 'Tu as compté quatre côtés. Ce polygone n\'est pas un carré : combien a-t-il de côtés ?'], [n * c / 2, 'As-tu divisé le périmètre par $2$ ? Combien de côtés faut-il compter ?'], [2 * c, 'As-tu compté un côté pour deux axes ? Vérifie avec un carré : combien a-t-il d\'axes ?']]],
+sommets: [`On considère ${un}. **Combien de ses axes de symétrie passent par deux sommets ?**`, n / 2, `un axe qui passe par un sommet passe aussi par le sommet opposé : il y a $${n} \\div 2 = ${n / 2}$ axes de cette sorte. Les $${n / 2}$ autres passent par les milieux de deux côtés opposés.`, [[n, 'C\'est le nombre total d\'axes, ou le nombre de sommets. Chaque axe cherché passe par combien de sommets ?'], [2, 'Il y en a d\'autres. Trace une droite par chaque sommet et par le centre.'], [1, 'Il y en a d\'autres. Trace une droite par chaque sommet et par le centre.'], [2 * n, 'Chaque axe cherché passe par deux sommets : ne le compte pas deux fois.']]]
+}[ask], vus = [rep];
 return this._6E_q('6G2', 4, {
 title: 'Axes de symétrie d’un polygone régulier',
-statement: `Un polygone régulier a tous ses côtés de même longueur et tous ses angles de même mesure. **Combien d'axes de symétrie possède un ${names[n]} régulier ($${n}$ côtés) ?**`,
-type: 'exact', answer: String(n), placeholder: 'Ex : 4',
+statement: `${DEF}${question}`,
+type: 'exact', answer: String(rep), placeholder: 'Ex : 4',
+fautes: erreurs.filter(([x]) => Number.isInteger(x) && !vus.includes(x) && vus.push(x)).map(([x, m]) => ({ a: String(x), m })),
 hint1: 'Commence par des cas connus : combien d’axes pour le triangle équilatéral ? pour le carré ? Cherche une régularité.',
-hint2: 'Dans un polygone régulier, la médiatrice de chaque côté et la droite joignant chaque sommet au centre sont des axes de symétrie.',
-solution: `**Étape 1 :** cas connus : triangle équilatéral, $3$ axes ; carré, $4$ axes ; hexagone régulier, $6$ axes.\n**Étape 2 :** un polygone régulier à $n$ côtés possède $n$ axes : ${n % 2 === 0 ? `pour $n = ${n}$ pair, $${n / 2}$ axes passent par deux sommets opposés et $${n / 2}$ axes sont des médiatrices de deux côtés opposés` : `pour $n = ${n}$ impair, chaque axe passe par un sommet et le milieu du côté opposé`}.\n**Conclusion :** ${/^[eho]/.test(names[n]) ? "l'" : 'le '}${names[n]} régulier possède **${n}** axes de symétrie.`,
+hint2: ask === 'sommets' ? 'Trace la droite qui passe par un sommet et par le centre. Où ressort-elle ?' : ask === 'axes' ? 'Dans un polygone régulier, la médiatrice de chaque côté et la droite joignant chaque sommet au centre sont des axes de symétrie.' : 'Le nombre d\'axes de symétrie et le nombre de côtés d\'un polygone régulier sont liés. Le périmètre est la somme de tous les côtés.',
+solution: `**Étape 1 :** cas connus : triangle équilatéral, $3$ axes ; carré, $4$ axes ; hexagone régulier, $6$ axes. En général, ${AXES}.\n**Étape 2 :** ${etape || `ici, le polygone a $${n}$ côtés. ${n % 2 === 0 ? `$${n / 2}$ axes passent par deux sommets opposés et $${n / 2}$ axes sont des médiatrices de deux côtés opposés.` : 'Chaque axe passe par un sommet et par le milieu du côté opposé.'}`}\n**Conclusion :** ${ask === 'perimetre' || ask === 'cote' ? `la longueur cherchée est **$${rep}$ cm**.` : `il y a **${rep}** axes${ask === 'sommets' ? ' de cette sorte' : ' de symétrie'}.`}`,
 skill: 'Raisonner',
-_v: { k: '6G2.polyreg', n }
+_v: { k: '6G2.polyreg', n, c, ask }
 });
 });
 const SOLIDES = [
@@ -4227,23 +4364,29 @@ _v: { k: '6G5.airepatron', L, l, h: hh }
 });
 });
 G._6X_add('6G5', 4, function () {
-const n = this.randInt(3, 12);
-const kind = this.randChoice(['pile', 'rangee']);
-const ans = kind === 'pile' ? 4 * n + 1 : 3 * n + 2;
-const h = kind === 'pile' ? [[n]] : Array.from({ length: Math.min(n, 6) }, () => [1]);
+const n = this.randInt(4, 15), pile = Math.random() < 0.5, kind = pile ? 'pile' : 'rangee', ask = this.randChoice(pile ? ['vues', 'vues', 'cachees', 'cubes', 'cubes'] : ['vues', 'mur', 'mur', 'cachees', 'cubes']);
+const mur = ask === 'mur', k = pile ? 4 : mur ? 2 : 3, bout = pile ? 1 : 2, vues = k * n + bout, ans = ask === 'cubes' ? n : ask === 'cachees' ? 6 * n - vues : vues;
+const combien = ask === 'cubes' ? 'des' : `$${n}$`, REGLE = '(Les faces collées entre deux cubes et les faces posées sur la table ne sont pas visibles.)';
+const pose = pile ? `On empile ${combien} cubes identiques les uns sur les autres pour former une tour posée sur une table. On peut tourner autour de la tour.`
+: `On aligne ${combien} cubes identiques, côte à côte, sur une table pour former une rangée. ${mur ? 'Toute la face arrière de la rangée est collée à un mur.' : 'On peut tourner autour de la rangée.'}`;
+const question = ask === 'cubes' ? `On compte $${vues}$ faces de petits cubes visibles. **Combien de cubes a-t-on utilisés ?** ${REGLE}` : ask === 'cachees' ? `**Combien de faces de petits cubes ne sont pas visibles ?** ${REGLE}` : `**Combien de faces de petits cubes sont visibles ?** ${mur ? '(Les faces collées entre deux cubes, posées sur la table ou collées au mur ne sont pas visibles.)' : REGLE}`;
+const COTES = pile ? `chaque cube montre ses $4$ faces latérales (devant, derrière, gauche, droite)` : mur ? 'chaque cube montre sa face du dessus et sa face avant' : 'chaque cube montre sa face du dessus, sa face avant et sa face arrière', BOUT = pile ? 'on voit en plus la face du dessus du cube le plus haut : $1$ face' : 'on voit aussi les deux faces des extrémités de la rangée : $2$ faces';
+const erreurs = ask === 'cubes' ? [[vues, 'C\'est le nombre de faces visibles. Combien de faces chaque cube montre-t-il ?'], [vues - bout, pile ? 'Tu as retiré la face du dessus. Il reste les faces du tour : combien y en a-t-il par cube ?' : 'Tu as retiré les faces des extrémités. Il reste à partager les autres entre les cubes.'], [vues / 6, 'Chaque cube a six faces, mais elles ne se voient pas toutes.'], [n + 1, 'Vérifie avec ce nombre de cubes : combien de faces verrait-on ?'], [n - 1, 'Vérifie avec ce nombre de cubes : combien de faces verrait-on ?']]
+: ask === 'cachees' ? [[vues, 'Ce sont les faces visibles. On demande les autres.'], [6 * n, 'Ce sont toutes les faces des cubes. Certaines sont visibles : retire-les.'], [2 * (n - 1), pile ? 'As-tu pensé à la face posée sur la table ?' : 'As-tu pensé aux faces posées sur la table ?'], [n - 1, 'À chaque contact entre deux cubes, combien de faces sont cachées ?'], ...(pile ? [] : [[n, 'Tu as compté les faces posées sur la table. Pense aussi aux faces collées entre les cubes.']])]
+: [[6 * n, 'Tu as compté toutes les faces des cubes. Certaines sont collées ou posées sur la table.'], [k * n, pile ? 'Tu as compté les faces du tour. En vois-tu d\'autres, en regardant d\'en haut ?' : 'En vois-tu d\'autres, aux extrémités de la rangée ?'], ...(mur ? [[3 * n + 2, 'As-tu compté les faces de derrière ? Elles sont collées au mur.'], [3 * n, 'As-tu compté les faces de derrière ? Elles sont collées au mur.']] : []), ...(pile ? [[4 * n + 2, 'La face posée sur la table ne se voit pas : l\'as-tu comptée ?']] : []), [5 * n, 'Tu as retiré une seule face à chaque cube. Compte plutôt direction par direction.']], vus = [ans];
+const h = Array.from({ length: Math.min(n, 6) }, () => [1]);
 return this._6E_q('6G5', 4, {
-title: kind === 'pile' ? 'Faces visibles d’une tour de cubes' : 'Faces visibles d’une rangée de cubes',
-statement: kind === 'pile'
-? `On empile $${n}$ cubes identiques les uns sur les autres pour former une tour posée sur une table. On peut tourner autour de la tour. **Combien de faces de petits cubes sont visibles ?** (Les faces collées entre deux cubes et la face posée sur la table ne sont pas visibles.)`
-: `On aligne $${n}$ cubes identiques, côte à côte, sur une table pour former une rangée. On peut tourner autour de la rangée. **Combien de faces de petits cubes sont visibles ?** (Les faces collées entre deux cubes et les faces posées sur la table ne sont pas visibles.)${n <= 6 ? `\n${this._6E_iso(h)}` : ''}`,
+title: pile ? 'Faces visibles d’une tour de cubes' : 'Faces visibles d’une rangée de cubes',
+statement: `${pose} ${question}${!pile && n <= 6 && ask !== 'cubes' && !mur ? `\n${this._6E_iso(h)}` : ''}`,
 type: 'exact', answer: String(ans), placeholder: 'Ex : 13',
-hint1: 'Commence par de petits cas (1 cube, 2 cubes, 3 cubes) et cherche la régularité, ou compte direction par direction (dessus, devant, derrière, côtés).',
-hint2: 'Un cube a 6 faces. Quand deux cubes sont collés, deux faces (une de chaque cube) deviennent invisibles.',
-solution: kind === 'pile'
-? `**Étape 1 :** chaque cube montre ses $4$ faces latérales (devant, derrière, gauche, droite) : $4 \\times ${n} = ${4 * n}$ faces.\n**Étape 2 :** on voit en plus la face du dessus du cube le plus haut : $1$ face.\n**Conclusion :** $${4 * n} + 1 = ${ans}$ faces visibles.`
-: `**Étape 1 :** chaque cube montre sa face du dessus, sa face avant et sa face arrière : $3 \\times ${n} = ${3 * n}$ faces.\n**Étape 2 :** on voit aussi les deux faces des extrémités de la rangée : $2$ faces.\n**Conclusion :** $${3 * n} + 2 = ${ans}$ faces visibles.`,
+fautes: erreurs.filter(([x]) => Number.isInteger(x) && x > 0 && !vus.includes(x) && vus.push(x)).map(([x, m]) => ({ a: String(x), m })),
+hint1: ask === 'cubes' ? 'Fais des essais avec 1 cube, 2 cubes, 3 cubes : combien de faces visibles ajoute-t-on à chaque nouveau cube ?' : 'Commence par de petits cas (1 cube, 2 cubes, 3 cubes) et cherche la régularité, ou compte direction par direction (dessus, devant, derrière, côtés).',
+hint2: ask === 'cubes' ? `Mets à part ${pile ? 'la face du dessus de la tour' : 'les deux faces des extrémités'}. Les autres faces visibles sont réparties également entre les cubes.` : 'Un cube a 6 faces. Quand deux cubes sont collés, deux faces (une de chaque cube) deviennent invisibles.',
+solution: ask === 'cubes'
+? `**Étape 1 :** ${BOUT}. Il reste $${vues} - ${bout} = ${k * n}$ faces.\n**Étape 2 :** ${COTES}, soit $${k}$ faces par cube : $${k * n} \\div ${k} = ${n}$.\n**Conclusion :** on a utilisé $${n}$ cubes.`
+: `**Étape 1 :** ${COTES} : $${k} \\times ${n} = ${k * n}$ faces.\n**Étape 2 :** ${BOUT}. Cela fait $${k * n} + ${bout} = ${vues}$ faces visibles.\n${ask === 'cachees' ? `**Étape 3 :** les cubes ont en tout $6 \\times ${n} = ${6 * n}$ faces : $${6 * n} - ${vues} = ${ans}$.\n**Conclusion :** $${ans}$ faces ne sont pas visibles.` : `**Conclusion :** $${ans}$ faces visibles.`}`,
 skill: 'Chercher',
-_v: { k: '6G5.visibles', n, kind }
+_v: { k: '6G5.visibles', n, kind, ask }
 });
 });
 })();
@@ -4616,4 +4759,4 @@ return tire(tier, {
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["crpe-10"] = "bd2428";
+(window.MathsChapitres = window.MathsChapitres || {})["crpe-10"] = "322ec9";

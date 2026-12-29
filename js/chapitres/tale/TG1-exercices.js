@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/atelier.js, js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFiguresTale.js, js/erreursLycee.js, js/schemas.js, js/methodes.js, js/complementairesGenerators.js, js/complementsLycee.js, js/familles/TA1.js, js/familles/TA2.js, js/familles/TA3.js, js/familles/TA4.js, js/familles/TA5.js, js/familles/TA6.js, js/familles/TA7.js, js/familles/TA8.js, js/familles/TA9.js, js/familles/TG1.js, js/familles/TG2.js, js/familles/TS1.js, js/familles/TS2.js, js/familles/TS3.js, js/familles/TS4.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/atelier.js, js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFiguresTale.js, js/erreursLycee.js, js/schemas.js, js/methodes.js, js/complementairesGenerators.js, js/complementsLycee.js, js/familles/TA1.js, js/familles/TA2.js, js/familles/TA3.js, js/familles/TA4.js, js/familles/TA5.js, js/familles/TA6.js, js/familles/TA7.js, js/familles/TA8.js, js/familles/TA9.js, js/familles/TG1.js, js/familles/TG2.js, js/familles/TS1.js, js/familles/TS2.js, js/familles/TS3.js, js/familles/TS4.js, js/familles/TX1.js, js/familles/TX2.js, js/familles/TX3.js, js/familles/TX4.js, js/familles/TX5.js, js/familles/TC1.js, js/familles/TC2.js : ne pas modifier.
 window.MathsLyceeGenerators = Object.assign(window.MathsLyceeGenerators || {}, {
 _TGSX_vec(v) {
 return `(${v.join(' ; ')})`;
@@ -390,11 +390,11 @@ return svg(260, 232, label, [['A', 'B'], ['B', 'C'], ['A', 'E'], ['B', 'F'], ['C
 window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
 schema_TG1(tier) {
 if (tier > 2) return null;
-const edges = ['AB', 'BC', 'CD', 'AD', 'AE', 'BF', 'CG', 'DH', 'EF', 'FG', 'GH', 'EH'], e = pick(edges);
+const edges = ['AB', 'BC', 'CD', 'AD', 'AE', 'BF', 'CG', 'DH', 'EF', 'FG', 'GH', 'EH'], e = pick(tier === 1 ? [...edges, 'AC', 'BD', 'BE', 'BG', 'CF', 'CH', 'DG', 'AH', 'EG', 'FH', 'BH', 'CE', 'DF'] : edges), p1 = pos(CUBE[e[0]]), p2 = pos(CUBE[e[1]]), diag = !edges.includes(e), vu = ['BE', 'BG', 'CF', 'EG', 'FH'].includes(e);
 const I = CUBE[e[0]].map((v, i) => (v + CUBE[e[1]][i]) / 2), [ix, iy] = pos(I);
 const from = pick('ABCDEFGH'.split('').filter((k) => tier === 1 || !e.includes(k))), P = tier === 1 ? [0, 0, 0] : CUBE[from], V = I.map((v, i) => v - P[i]);
 const s = (x) => (Number.isInteger(x) ? String(x) : `${x < 0 ? '-' : ''}1/2`), tx = (x) => (Number.isInteger(x) ? String(x) : `${x < 0 ? '-' : ''}\\frac{1}{2}`);
-const fig = cube(`Cube ABCDEFGH. I est le milieu de [${e}].`, `<circle cx="${R(ix)}" cy="${R(iy)}" r="4.5" fill="${RED}"/>` + T(ix + 11, iy - 7, 'I', { c: RED }));
+const fig = cube(`Cube ABCDEFGH. I est le milieu de [${e}].${diag ? ` Ce segment est tracé${vu ? '' : ' en pointillés'}.` : ''}`, `${diag ? `<line x1="${R(p1[0])}" y1="${R(p1[1])}" x2="${R(p2[0])}" y2="${R(p2[1])}" stroke="${RED}" stroke-width="1.8"${vu ? '' : ' stroke-dasharray="6 4"'}/>` : ''}<circle cx="${R(ix)}" cy="${R(iy)}" r="4.5" fill="${RED}"/>` + T(ix + 11, iy + ((p2[0] - p1[0]) * (p2[1] - p1[1]) < 0 ? 16 : -7), 'I', { c: RED }));
 return exo({
 title: tier === 1 ? 'Coordonnées d\'un milieu dans un cube' : 'Coordonnées d\'un vecteur dans un cube', skill: 'Se repérer dans un cube',
 statement: `${fig}$ABCDEFGH$ est un cube et $I$ est le milieu de $[${e}]$. Dans le repère $(A ; \\overrightarrow{AB}, \\overrightarrow{AD}, \\overrightarrow{AE})$, quelles sont les coordonnées ${tier === 1 ? 'du point $I$' : `du vecteur $\\overrightarrow{${from}I}$`} ?\n\n*Écrire (x;y;z), par exemple (1;0;1/2).*`, answer: `(${V.map(s).join(';')})`, placeholder: '(x;y;z)',
@@ -504,7 +504,7 @@ case 'Coordonnées d\'un milieu dans un cube': case 'Coordonnées d\'un vecteur 
 const e = (s.match(/milieu de \$\[([A-H])([A-H])\]/) || []).slice(1).map((k) => SOM[ABC.indexOf(k)]), I = mul(0.5, som(e[0], e[1])), P = s.match(/\{([A-H])I\}/);
 const X = P ? SOM[ABC.indexOf(P[1])] : [0, 0, 0];
 return [...(P && P[1] !== 'A' ? [{ a: R3(I), m: `Ce sont les coordonnées du point $I$. Pour un vecteur, il faut encore soustraire celles de l'origine $${P[1]}$.` }, { a: R3(som(X, I, -1)), m: `C'est le vecteur qui va de $I$ à $${P[1]}$. On demande l'autre sens : arrivée moins départ.` }] : []),
-{ a: e.map((v) => R3(som(v, X, -1))), m: 'Tu t\'es arrêté à un sommet du cube. Le point $I$ est au milieu de l\'arête : fais la moyenne des coordonnées des deux extrémités.' },
+{ a: e.map((v) => R3(som(v, X, -1))), m: 'Tu t\'es arrêté à un sommet du cube. Le point $I$ est au milieu du segment : fais la moyenne des coordonnées des deux extrémités.' },
 e.some((v) => egal(v, SOM[0])) ? null : { a: R3(som(e[0], e[1])), m: 'Tu as additionné les coordonnées des deux extrémités. Pour un milieu, on divise ensuite par $2$.' }].filter(Boolean);
 }
 case 'Vecteurs colinéaires de l\'espace': {

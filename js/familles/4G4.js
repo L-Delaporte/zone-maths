@@ -45,6 +45,7 @@
 
   Object.assign(G, {
     fautes_4G4(q, o) {
+      if (q.fautes && /^Représenter un solide|pyramide dans un cube|^Agrandissement ou|^Patron d'un solide|^Volume d'un cône de rév|sa génératrice|un cône à partir/.test(q.title)) return []; // messages écrits par le générateur
       const enonce = q.statement.replace(/<svg[\s\S]*?<\/svg>/g, ' ').replace(/<[^>]*>/g, ' ').replace(/cm\}?\^3|cm\}?\^2/g, 'cm');
       const N = o.nombres(enonce), [a, b, c] = N, d = (x, n = 4) => o.decimal(rond(x), n), F = o.fractions(enonce);
       const titre = q.title.replace(/^Défi : /, ''), juste = Number(String(q.answer).replace(',', '.'));

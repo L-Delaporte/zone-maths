@@ -3,6 +3,12 @@ window.MathsGenerators.registerCollege({
 generate5P2(tier = 1, mastery = 0) {
 return this._h5_run('5P2', tier, mastery);
 },
+_h5_spec5P2({ sol, m }) {
+return [
+[/Vitesse en \d+ minutes/, () => { const f = m(/en (\d+) minutes/)[1]; return f ? `Cherche combien de fois $${f}$ minutes sont contenues dans une heure : la distance est multipliée par ce nombre.` : null; }],
+[/Point à placer pour tracer/, () => { const k = sol.match(/Pour \$([a-zA-Z]) = ([^$]+)\$/); return k ? `Ici, cherche dans le tableau la colonne où $${k[1]} = ${k[2]}$ : ce nombre donne l'abscisse du point, et celui écrit juste en dessous donne son ordonnée.` : null; }]
+];
+},
 _h5_curve(pts, gx, gy, xLab, yLab, xMax, yMax, nuage = false) {
 const L = 46, T = 16, Wp = 270, Hp = 170, X = x => L + (x / xMax) * Wp, Y = y => T + Hp - (y / yMax) * Hp;
 let s = '';
@@ -79,51 +85,59 @@ solution: `$$\\text{Consommation} = ${conso} \\times \\frac{${dist}}{100} = ${co
 } else if (t === 2) {
 const vtype = this.randChoice(['perim_rect', 'area_rect', 'perim_square', 'tank_flow']);
 if (vtype === 'perim_rect') {
-const larg = this.randInt(3, 15);
-const correct = `$2x + ${larg * 2}$`;
-const opts = this.shuffle([
-correct,
-`$${larg}x$`,
-`$x + ${larg * 2}$`,
-`$2x + ${larg}$`
-]);
-return {
-chapterId: '5P2',
-tier: 2,
-title: "Périmètre en fonction de la longueur (5ème)",
-statement: `Un rectangle a une largeur fixe de $${larg}\\text{ cm}$ et une longueur variable notée $x$.\n**Quelle est l'expression de son périmètre en fonction de $x$ ?**`,
-type: "mcq",
-options: opts,
-answer: correct,
-correctIndex: opts.indexOf(correct),
-hint1: "Le périmètre est le tour du rectangle : additionne les quatre côtés, deux longueurs et deux largeurs.",
-solution: `$$P = 2 \\times (x + ${larg}) = 2x + ${larg * 2}$$`
-};
+const qc = (title, statement, bon, faux, hint1, hint2, solution) => { const options = this.shuffle([bon, ...faux.map(([x]) => x)]); return { chapterId: '5P2', tier: 2, title, type: 'mcq', statement, options, answer: bon, correctIndex: options.indexOf(bon), hint1, hint2, solution, fautes: faux.map(([a, m]) => ({ a, m })), _v: { k: '5P2.lit', f: 1 } }; };
+const f = this.randInt(0, 5), T = 'Périmètre en fonction de la longueur (5ème)', TOUR = 'Le périmètre est le tour du rectangle : écris les quatre côtés à la suite.';
+const [objet, u] = this.randChoice([['Un rectangle', 'cm'], ['Un potager rectangulaire', 'm'], ['Un enclos rectangulaire', 'm'], ['Une nappe rectangulaire', 'dm']]), l = this.randInt(u === 'dm' ? 8 : 3, 15);
+if (f < 3) return qc(T, `${objet} a une largeur fixe de $${l}$ ${u} et une longueur variable, notée $x$ (en ${u}).\n**Quelle expression donne son périmètre en fonction de $x$ ?**`, `$2x + ${2 * l}$`,
+[[`$${l}x$`, 'C\'est longueur fois largeur : une aire. Le périmètre est la somme des quatre côtés.'], [`$x + ${2 * l}$`, 'Combien de côtés mesurent $x$ ? Fais un dessin et écris une longueur sur chaque côté.'], [`$2x + ${l}$`, `Combien de côtés mesurent $${l}$ ${u} ? Fais un dessin et écris une longueur sur chaque côté.`]],
+TOUR, `Fais un dessin : deux côtés mesurent $x$. Et les deux autres ?`, `On additionne les quatre côtés : $x + ${l} + x + ${l}$.\nIl y a deux fois $x$ et deux fois $${l}$ : le périmètre est $2x + ${2 * l}$.`);
+const b = this.randInt(2, 9);
+if (f < 5) return qc(T, `La longueur d'${objet.replace(/^U/, 'u')} mesure $${b}$ ${u} de plus que sa largeur. On note $x$ la largeur (en ${u}).\n**Quelle expression donne son périmètre en fonction de $x$ ?**`, `$4x + ${2 * b}$`,
+[[`$4x + ${b}$`, 'Combien de côtés mesurent $x$ plus quelque chose ? Écris les quatre longueurs, puis additionne.'], [`$2x + ${b}$`, 'C\'est une largeur plus une longueur : la moitié du tour seulement.'], [`$4x + ${4 * b}$`, 'As-tu ajouté ce nombre aux quatre côtés ? Seules les longueurs sont plus grandes.']],
+TOUR, `La largeur mesure $x$ et la longueur mesure $x + ${b}$. Écris maintenant les quatre côtés.`, `La largeur est $x$ et la longueur est $x + ${b}$. On additionne les quatre côtés :\n$$x + x + ${b} + x + x + ${b} = 4x + ${2 * b}$$`);
+return qc(T, `${objet} a une longueur variable, notée $x$ (en ${u}). Son périmètre (en ${u}) est donné par l'expression $2x + ${2 * l}$.\n**Quelle est sa largeur (en ${u}) ?**`, `$${l}$`,
+[[`$${2 * l}$`, 'Ce nombre correspond aux deux largeurs ensemble.'], ['$2x$', 'Cette partie de l\'expression correspond aux deux longueurs.'], [`$x + ${l}$`, 'C\'est la somme d\'une longueur et d\'une largeur : la moitié du tour.']],
+TOUR, `Dans $2x + ${2 * l}$, la partie $2x$ vient des deux longueurs. D'où vient l'autre partie ?`, `Les deux longueurs font $2x$. Les deux largeurs font donc $${2 * l}$ ${u}.\nUne largeur mesure $${2 * l} \\div 2 = ${l}$ ${u}.`);
 } else if (vtype === 'area_rect') {
-const larg = this.randInt(3, 15);
-const correct = `$${larg}x$`;
-const opts = this.shuffle([
-correct,
-`$2x + ${larg * 2}$`,
-`$x + ${larg}$`,
-`$${larg}x^2$`
-]);
-return {
-chapterId: '5P2',
-tier: 2,
-title: "Aire en fonction de la longueur (5ème)",
-statement: `Un rectangle a une largeur fixe de $${larg}\\text{ cm}$ et une longueur variable notée $x$.\n**Quelle est l'expression de son aire en $\\text{cm}^2$ en fonction de $x$ ?**`,
-type: "mcq",
-options: opts,
-answer: correct,
-correctIndex: opts.indexOf(correct),
-hint1: "L'aire d'un rectangle se calcule par : $\\text{Longueur} \\times \\text{largeur}$.",
-solution: `$$\\mathcal{A} = x \\times ${larg} = ${larg}x$$`
-};
+const qc = (title, statement, bon, faux, hint1, hint2, solution) => { const options = this.shuffle([bon, ...faux.map(([x]) => x)]); return { chapterId: '5P2', tier: 2, title, type: 'mcq', statement, options, answer: bon, correctIndex: options.indexOf(bon), hint1, hint2, solution, fautes: faux.map(([a, m]) => ({ a, m })), _v: { k: '5P2.lit', f: 1 } }; };
+const f = this.randInt(0, 5), a = this.randInt(3, 15), b = this.randInt(2, 9, [a]), T = 'Aire en fonction de la longueur (5ème)';
+const [objet, u] = this.randChoice([['Un rectangle', 'cm'], ['Un potager rectangulaire', 'm'], ['Une bande de tissu rectangulaire', 'dm'], ['Un couloir rectangulaire', 'm']]), l = u === 'm' && /couloir/.test(objet) ? this.randInt(2, 4) : a;
+if (f < 3) return qc(T, `${objet} a une largeur fixe de $${l}$ ${u} et une longueur variable, notée $x$ (en ${u}).\n**Quelle expression donne son aire (en ${u}²) en fonction de $x$ ?**`, `$${l}x$`,
+[[`$2x + ${2 * l}$`, 'C\'est le périmètre du rectangle, le tour. L\'aire mesure la surface.'], [`$x + ${l}$`, 'Tu as additionné la longueur et la largeur. Quelle opération donne l\'aire d\'un rectangle ?'], [`$${l}x^2$`, 'Un seul côté mesure $x$ : ce nombre n\'est pas multiplié par lui-même.']],
+'Quelle opération donne l\'aire d\'un rectangle ?', `Écris le calcul pour une longueur de $10$ ${u}, puis remplace $10$ par $x$.`, `L'aire d'un rectangle est le produit de la longueur par la largeur : $x \\times ${l} = ${l}x$.`);
+if (f < 5) return qc(T, `Deux parcelles rectangulaires ont la même longueur, notée $x$ (en m). L'une a une largeur de $${a}$ m, l'autre une largeur de $${b}$ m.\n**Quelle expression donne leur aire totale (en m²) en fonction de $x$ ?**`, `$${a + b}x$`,
+[[`$${a * b}x$`, 'Tu as multiplié les deux largeurs. Calcule l\'aire de chaque parcelle, puis additionne.'], [`$${a}x + ${b}$`, 'Tu as calculé l\'aire de la première parcelle, puis ajouté une largeur. Quelle est l\'aire de la seconde ?'], [`$x + ${a + b}$`, 'Tu as additionné des longueurs. Chaque aire est un produit.']],
+'Écris l\'aire de chaque parcelle, puis pense à l\'aire totale.', 'Imagine les deux parcelles côte à côte, le long du côté de longueur $x$ : quel rectangle obtient-on ?', `Les aires sont $${a}x$ et $${b}x$. L'aire totale est $${a}x + ${b}x = ${a + b}x$.\nCôte à côte, les deux parcelles forment un rectangle de largeur $${a} + ${b} = ${a + b}$ m.`);
+return qc(T, `${objet} a une longueur variable, notée $x$ (en ${u}). Son aire (en ${u}²) est donnée par l'expression $${l}x$.\n**Quelle est sa largeur (en ${u}) ?**`, `$${l}$`,
+[[`$${l}x$`, 'C\'est l\'aire elle-même. La largeur est un seul côté du rectangle.'], ['$x$', 'C\'est la longueur, déjà nommée $x$ dans l\'énoncé. On demande l\'autre côté.'], [`$${2 * l}$`, 'Multiplie $x$ par ce nombre : retrouves-tu l\'aire donnée dans l\'énoncé ?']],
+'L\'aire est le produit de la longueur par la largeur. Quel est l\'autre facteur ?', `Écris $${l}x$ avec le signe $\\times$, puis repère la longueur.`, `L'aire est $${l}x = ${l} \\times x$. La longueur est $x$, donc la largeur est l'autre facteur : $${l}$ ${u}.`);
 } else if (vtype === 'perim_square') {
 const isTri = Math.random() > 0.5;
 const shape = isTri ? "triangle équilatéral" : "carré";
 const nSides = isTri ? 3 : 4;
+const sorte = this.randInt(0, 5);
+if (sorte > 1) {
+const tri = isTri ? 'triangle équilatéral' : 'carré', m = this.randInt(1, 7), c = m > 1 ? `${m}x` : 'x', b = this.randInt(2, 9), g = this.randInt(2, 7), P = nSides * g;
+const objet = this.randChoice([['Un massif de fleurs', 'la longueur (en m) de la bordure qui en fait le tour', 'm'], ['Un foulard', 'la longueur (en cm) du galon cousu tout autour', 'cm'], ['Un cadre en bois', 'la longueur totale (en cm) de ses côtés', 'cm']]);
+const [enonce, bon, faux, indice, corrige, indice2] = sorte === 2 ? [
+`${objet[0]} a la forme d'un ${tri}. Chaque côté mesure $${c}$ (en ${objet[2]}), où $x$ est une longueur variable.\n**Quelle expression donne ${objet[1]} ?**`, `$${nSides * m}x$`,
+[[`$${c} + ${nSides}$`, 'Tu as ajouté le nombre de côtés à une longueur. Additionne plutôt les longueurs de tous les côtés.'], [`$${2 * nSides * m}x$`, 'Compte les côtés de la figure, puis additionne leurs longueurs une par une.'], [`$${m > 1 ? Math.pow(m, nSides) : ''}x^${nSides}$`, 'Tu as multiplié des côtés entre eux. Un tour est une somme de longueurs.']],
+'Cette longueur est le périmètre de la figure : combien y a-t-il de côtés égaux ?', `C'est le périmètre du ${tri}, qui a $${nSides}$ côtés de $${c}$ ${objet[2]} :\n$$${nSides} \\times ${c} = ${nSides * m}x$$`,
+`Écris l'addition des ${nSides} longueurs. Combien y a-t-il de $x$ en tout ?`
+] : sorte < 5 ? [
+`Chaque côté d'un ${tri} mesure $x + ${b}$, où $x$ est une longueur variable.\n**Quelle est l'expression de son périmètre en fonction de $x$ ?**`, `$${nSides}x + ${nSides * b}$`,
+[[`$${nSides}x + ${b}$`, `Tu as compté $x$ pour chaque côté, mais $${b}$ une seule fois. Écris la longueur de chaque côté, puis additionne.`], [`$x + ${nSides * b}$`, `Tu as compté $${b}$ pour chaque côté, mais $x$ une seule fois. Écris la longueur de chaque côté, puis additionne.`], [`$${nSides * b}x$`, `Tu as multiplié $x$ par $${b}$. Or chaque côté mesure $x$ plus $${b}$.`]],
+`Écris la somme des ${nSides} côtés, sans rien calculer : $(x + ${b})$ apparaît une fois par côté.`, `On additionne les ${nSides} côtés, égaux à $x + ${b}$. Il y a ${nSides} fois $x$, et ${nSides} fois $${b}$ :\n$$P = ${nSides}x + ${nSides * b}$$`,
+'Dans cette somme, compte les $x$ ensemble, puis additionne les nombres ensemble.'
+] : [
+`Le périmètre d'un ${tri} est égal à $${P}x$, où $x$ est une longueur variable.\n**Quelle est l'expression de la longueur d'un côté ?**`, `$${g}x$`,
+[[`$${nSides * P}x$`, 'Tu as multiplié le périmètre. Un côté est plus court que le tour complet.'], [`$${P - nSides}x$`, `Tu as retiré $${nSides}$. Les côtés se partagent le périmètre en parts égales.`], [`$${P}x - ${nSides}$`, 'Tu as retiré le nombre de côtés du périmètre. Les côtés se partagent le périmètre en parts égales.']],
+'Les côtés sont tous égaux : ils se partagent le périmètre.', `Le périmètre est la somme de $${nSides}$ côtés égaux, donc on le partage en $${nSides}$. Comme $${nSides} \\times ${g}x = ${P}x$, un côté mesure $${g}x$.`,
+`Quelle longueur, additionnée ${nSides} fois, donne $${P}x$ ?`
+];
+const choix = this.shuffle([bon, ...faux.map(([x]) => x)]);
+return { chapterId: '5P2', tier: 2, title: `Périmètre d'un ${shape} (5ème)`, statement: enonce, type: "mcq", options: choix, answer: bon, correctIndex: choix.indexOf(bon), hint1: indice, hint2: indice2, solution: corrige, fautes: faux.map(([a, m]) => ({ a, m })), _v: { k: '5P2.tour' } };
+}
 const k = this.randInt(1, 6), cote = k > 1 ? `${k}x` : 'x', correct = `$${nSides * k}x$`;
 const opts = this.shuffle([correct, `$${cote} + ${nSides}$`, `$${2 * nSides * k}x$`, `$${k > 1 ? Math.pow(k, nSides) : ''}x^${nSides}$`]);
 return {
@@ -139,21 +153,19 @@ hint1: `Le ${shape} possède ${nSides} côtés de même longueur, $${cote}$.`,
 solution: `Les ${nSides} côtés mesurent $${cote}$ :\n$$P = ${nSides} \\times ${cote} = ${nSides * k}x$$`
 };
 } else {
-const debit = this.randInt(3, 15);
-const correct = `$${debit}t$`;
-const opts = this.shuffle([correct, `$t + ${debit}$`, `$${debit * 2}t$`, `$\\frac{${debit}}{t}$`]);
-return {
-chapterId: '5P2',
-tier: 2,
-title: "Volume d'eau écoulé en fonction du temps (5ème)",
-statement: `Un robinet remplit un récipient à un débit régulier de $${debit}\\text{ L/min}$.\n**Quelle est la formule donnant le volume d'eau $V$ en litres écoulé au bout de $t\\text{ minutes}$ ?**`,
-type: "mcq",
-options: opts,
-answer: correct,
-correctIndex: opts.indexOf(correct),
-hint1: "Volume = Débit × Temps.",
-solution: `À chaque minute, il coule $${debit}$ litres :\n$$V = ${debit} \\times t = ${debit}t$$`
-};
+const qc = (title, statement, bon, faux, hint1, hint2, solution) => { const options = this.shuffle([bon, ...faux.map(([x]) => x)]); return { chapterId: '5P2', tier: 2, title, type: 'mcq', statement, options, answer: bon, correctIndex: options.indexOf(bon), hint1, hint2, solution, fautes: faux.map(([a, m]) => ({ a, m })), _v: { k: '5P2.lit', f: 1 } }; };
+const f = this.randInt(0, 4), d = this.randInt(3, 15), T = "Volume d'eau écoulé en fonction du temps (5ème)", lieu = this.randChoice(['un bac', 'une cuve', 'un petit bassin', 'une citerne']), Q = 'Quelle formule donne le volume d\'eau';
+const debit = 'Le volume qui coule est proportionnel au temps : chaque minute apporte la même quantité.';
+if (f < 2) return qc(T, `Un robinet remplit ${lieu}, vide au départ, à un débit régulier de $${d}$ L par minute.\n**${Q} $V$ (en L) écoulé au bout de $t$ minutes ?**`, `$V = ${d}t$`,
+[[`$V = t + ${d}$`, 'Tu as additionné des minutes et des litres. Le même volume coule à chaque minute.'], [`$V = ${2 * d}t$`, 'Essaie avec $t = 1$ : quel volume a coulé au bout d\'une minute ?'], [`$V = \\dfrac{${d}}{t}$`, 'Avec cette formule, le volume diminue quand le temps passe. Or le robinet coule toujours.']],
+debit, 'Calcule le volume au bout de $2$ minutes, puis de $3$ minutes. Quel calcul fais-tu à chaque fois ?', `À chaque minute, il coule $${d}$ L. En $t$ minutes, il coule $${d} \\times t$ L.\nLa formule est $V = ${d}t$.`);
+const v0 = f === 4 ? 10 * d * this.randInt(3, 6) : 5 * this.randInt(4, 16);
+if (f < 4) return qc(T, `Il y a déjà $${v0}$ L d'eau dans ${lieu}. On ouvre un robinet, qui ajoute $${d}$ L par minute.\n**${Q} $V$ (en L) présent au bout de $t$ minutes ?**`, `$V = ${d}t + ${v0}$`,
+[[`$V = ${d}t$`, 'C\'est seulement l\'eau ajoutée par le robinet. Combien y en avait-il au départ ?'], [`$V = ${v0}t + ${d}$`, 'Essaie avec $t = 0$ : trouves-tu le volume de départ ?'], [`$V = ${d + v0}t$`, 'Avec cette formule, l\'eau du départ serait ajoutée à chaque minute. Essaie avec $t = 0$.']],
+'Qu\'est-ce qui change avec le temps ? Qu\'est-ce qui est là dès le départ ?', `Calcule le volume au bout de $2$ minutes, sans oublier les $${v0}$ L du départ. Remplace ensuite $2$ par $t$.`, `En $t$ minutes, le robinet ajoute $${d}t$ L. Il y avait déjà $${v0}$ L.\nLa formule est $V = ${d}t + ${v0}$.`);
+return qc(T, `Il y a $${v0}$ L d'eau dans ${lieu}. On ouvre la vidange : il s'écoule $${d}$ L par minute.\n**${Q} $V$ (en L) qui reste au bout de $t$ minutes, tant qu'il reste de l'eau ?**`, `$V = ${v0} - ${d}t$`,
+[[`$V = ${v0} + ${d}t$`, 'Avec cette formule, le volume augmente. Or on vide le récipient.'], [`$V = ${d}t$`, 'C\'est le volume d\'eau déjà parti. On demande celui qui reste.'], [`$V = ${v0 - d}t$`, 'Essaie avec $t = 0$ : trouves-tu le volume de départ ?']],
+'Quel volume est déjà parti au bout de $t$ minutes ?', `Calcule ce qui reste au bout de $2$ minutes, en partant de $${v0}$ L. Remplace ensuite $2$ par $t$.`, `En $t$ minutes, il s'écoule $${d}t$ L. On les retire des $${v0}$ L du départ.\nLa formule est $V = ${v0} - ${d}t$.`);
 }
 } else if (t === 3) {
 const vtype = this.randChoice(['fixed_daily', 'taxi_fare', 'annual_sub']);
@@ -582,6 +594,7 @@ return [{ a: /^\d+[xL]$/, m: s.includes(' x') || q.options.some((t) => t === `$$
 case 'Volume d\'eau écoulé en fonction du temps (5ème)':
 return [{ a: /\+/, m: 'Tu as additionné des litres par minute et des minutes. Le même volume coule à chaque minute.' }, { a: /frac/, m: 'Avec cette formule, le volume diminue quand le temps passe. Or le robinet coule toujours.' }, { a: /^\d+t$/, m: 'Essaie avec $t = 1$ : quel volume a coulé au bout d\'une minute ?' }];
 case 'Périmètre d\'un carré (5ème)': case 'Périmètre d\'un triangle équilatéral (5ème)':
+if (q.fautes) return [];
 return [{ a: /\^/, m: 'Tu as multiplié des côtés entre eux. Un périmètre est une somme de longueurs.' }, { a: /\+/, m: 'Tu as ajouté le nombre de côtés à une longueur. Additionne plutôt les longueurs de tous les côtés.' }, { a: /x$/, m: 'Compte les côtés de la figure, puis additionne leurs longueurs une par une.' }];
 case 'Comparer deux tarifs': {
 const [p, f, r, n] = N, A = p * n, B = f + r * n;
@@ -613,6 +626,7 @@ default: return [];
 };
 window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
 fautes_5P2(q, o) {
+if (q.fautes && q._v && q._v.f) return [];
 const vus = new Set([String(q.answer).replace('.', ',')]);
 return fautes(q, o).map(({ a, m }) => ({ m, a: a instanceof RegExp ? a : [...new Set([].concat(a))].filter((x) => !vus.has(x) && vus.add(x)) })).filter(({ a }) => a instanceof RegExp || a.length);
 },
@@ -634,7 +648,18 @@ const [t, y, dx, x, dy] = pick([
 ['Une montre suit une promeneuse, partie de chez elle et revenue chez elle. On connaît sa distance à la maison à chaque instant.', 'la distance à la maison', 'du temps', 'le temps', 'de la distance à la maison'],
 ['Un téléphone note son niveau de batterie pendant une semaine, avec plusieurs recharges.', 'le niveau de la batterie', 'du temps', 'le temps', 'du niveau de la batterie'],
 ['Une salle de sport affiche le prix d\'une séance selon l\'âge : un prix pour les moins de $18$ ans, un autre pour les adultes.', 'le prix d\'une séance', 'de l\'âge', 'l\'âge', 'du prix d\'une séance'],
-['Un calendrier indique, pour chaque date, le temps qui s\'écoule entre le lever et le coucher du soleil.', 'la durée du jour', 'de la date', 'la date', 'de la durée du jour']]);
+['Un calendrier indique, pour chaque date, le temps qui s\'écoule entre le lever et le coucher du soleil.', 'la durée du jour', 'de la date', 'la date', 'de la durée du jour'],
+['Une webcam compte les skieurs présents sur une piste, toutes les dix minutes.', 'le nombre de skieurs', 'de l\'heure', 'l\'heure', 'du nombre de skieurs'],
+['Un capteur mesure le bruit dans une cantine, avant, pendant et après le repas.', 'le niveau de bruit', 'de l\'heure', 'l\'heure', 'du niveau de bruit'],
+['Un manège tourne. On suit la hauteur d\'une nacelle au-dessus du sol pendant plusieurs tours.', 'la hauteur de la nacelle', 'du temps', 'le temps', 'de la hauteur de la nacelle'],
+['On chauffe de l\'eau, puis on la laisse refroidir. Un thermomètre enregistre sa température.', 'la température de l\'eau', 'du temps', 'le temps', 'de la température de l\'eau'],
+['Un relevé indique, pour chaque date de l\'année, l\'épaisseur de neige au sommet d\'une montagne.', 'l\'épaisseur de neige', 'de la date', 'la date', 'de l\'épaisseur de neige'],
+['Un bus roule en ville et s\'arrête souvent. Un appareil enregistre sa vitesse.', 'la vitesse du bus', 'du temps', 'le temps', 'de la vitesse du bus'],
+['Un club de judo range ses adhérents en catégories. Plusieurs âges sont dans la même catégorie, au même tarif.', 'le tarif', 'de l\'âge', 'l\'âge', 'du tarif'],
+['Un transporteur pèse chaque valise. Le supplément à payer est le même de $20$ à $25$ kg.', 'le supplément à payer', 'de la masse', 'la masse', 'du supplément à payer'],
+['Une bibliothèque note, pour chaque date, le nombre de livres empruntés.', 'le nombre de livres empruntés', 'de la date', 'la date', 'du nombre de livres empruntés'],
+['Une notice indique la dose d\'un sirop, la même pour tous les enfants de $10$ à $15$ kg.', 'la dose de sirop', 'de la masse', 'la masse', 'de la dose de sirop'],
+['Un sous-marin plonge, remonte un peu, puis plonge encore. On enregistre sa profondeur.', 'la profondeur', 'du temps', 'le temps', 'de la profondeur']]);
 const M = (z) => z[0].toUpperCase() + z.slice(1);
 return qcm({
 title: 'Quelle grandeur dépend de l\'autre ?', skill: 'Employer l\'expression « en fonction de »',
@@ -726,16 +751,23 @@ fautes: [{ a: String(x1), m: 'C\'est l\'instant où la valeur est atteinte pour 
 ],
 3: [
 () => {
-const tables = rnd(0, 2) > 0; let a, b, dit, s = '', texte, un, h2;
+const sorte = rnd(0, 6), tables = sorte < 3, de = (m) => (/^[ah]/.test(m) ? `d'${m}` : `de ${m}`); let a, b, dit, s = '', texte, un, h2;
 if (tables) {
-const p = rnd(1, 4), e = rnd(1, 2), w = 22 * Math.max(p, 2) + 4, H = 44; a = 2 * p; b = 2 * e;
+const p = rnd(1, 4), e = rnd(1, 3), w = 22 * Math.max(p, 2) + 4, H = e > 2 ? 60 : 44; a = 2 * p; b = 2 * e;
 for (let i = 0; i < 3; i++) { s += rect(i * w, 0, w, H, { fond: C.orange, f: 0.2, w: 1.6 }); for (let j = 0; j < p; j++) for (const y of [-11, H + 11]) s += cercle(i * w + w * (j + 0.5) / p, y, 7, { fond: C.bleu, f: 0.5, c: C.bleu, w: 1.2 }); }
 for (const x of [-11, 3 * w + 11]) for (let j = 0; j < e; j++) s += cercle(x, H * (j + 0.5) / e, 7, { fond: C.bleu, f: 0.5, c: C.bleu, w: 1.2 });
 dit = `Trois tables bout à bout, vues de dessus. Chaque table a ${p} ${p > 1 ? 'chaises' : 'chaise'} en haut et ${p} en bas. À chaque extrémité de la rangée, il y a ${e} ${e > 1 ? 'chaises' : 'chaise'}.`;
 texte = 'On met des tables bout à bout et on place les chaises comme sur la figure, dessinée pour $3$ tables.'; un = ['chaises', 'tables', 'table'];
 h2 = `Chaque table apporte $${a}$ chaises, en haut et en bas. Et aux deux extrémités de la rangée ?`;
+} else if (sorte > 4) {
+const k = pick([3, 4, 5, 6]), u = 56, nom = ['triangles', 'carrés', 'pentagones', 'hexagones'][k - 3], m = (P, Q) => ligne([P, Q], { c: C.orange, w: 3.5 }) + cercle(P[0], P[1], 3, { fond: C.rouge, f: 1, c: C.rouge, w: 1 }); a = k - 1; b = 1;
+const coins = k === 3 ? (i) => [[i * u / 2, i % 2 ? 0 : u * 0.87], [(i + 1) * u / 2, i % 2 ? u * 0.87 : 0], [(i + 2) * u / 2, i % 2 ? 0 : u * 0.87]] : k === 4 ? (i) => [[i * u, 0], [i * u, u], [i * u + u, u], [i * u + u, 0]] : k === 5 ? (i) => [[i * u, 20], [i * u, 70], [i * u + u, 70], [i * u + u, 20], [i * u + u / 2, 0]] : (i) => [[i * u, 18], [i * u, 62], [i * u + u / 2, 80], [i * u + u, 62], [i * u + u, 18], [i * u + u / 2, 0]];
+const cles = new Set(); for (let i = 0; i < 3; i++) { const P = coins(i); P.forEach((A, j) => { const Q = P[(j + 1) % k], c = [A, Q].map(String).sort().join('|'); if (!cles.has(c)) { cles.add(c); s += m(A, Q) + m(Q, A); } }); }
+dit = `Trois ${nom} en ligne, faits avec des allumettes. Chaque figure a ${k} côtés et partage un côté avec la suivante.`;
+texte = `On fait des ${nom} en ligne avec des allumettes. La figure montre $3$ ${nom}.`; un = ['allumettes', nom, 'figure'];
+h2 = `Un nouveau côté est déjà posé : il est commun avec la figure d'avant. Combien d'allumettes faut-il ajouter ?`;
 } else {
-const k = rnd(2, 5), w = 72, H = 74; a = k + 1; b = 1;
+const k = rnd(2, 6), w = 72, H = 74; a = k + 1; b = 1;
 for (let i = 0; i < 3; i++) for (let j = 0; j < k; j++) s += rect(i * w + 5, 8 + (H - 22) * j / (k - 1), w - 10, 8, { fond: C.orange, f: 0.35, w: 1.2 });
 for (let i = 0; i < 4; i++) s += rect(i * w - 5, 0, 10, H, { fond: C.bleu, f: 0.5, w: 1.4 });
 dit = `Clôture de trois parties. Il y a quatre poteaux verticaux. Entre deux poteaux voisins, il y a ${k} planches horizontales.`;
@@ -745,10 +777,10 @@ h2 = `Chaque partie apporte $${k}$ planches et un poteau, à droite. Quel poteau
 const N = (n) => a * n + b;
 return exo({
 title: 'Écrire la formule d\'un assemblage', skill: 'Produire une formule en fonction de n',
-statement: `${texte}${fig(dit, s)}Exprimer le nombre de ${un[0]}${tables ? '' : ' (poteaux et planches)'} **en fonction du nombre $n$ de ${un[1]}**.\n\n*Écrire une expression avec la lettre n, par exemple 7n+9.*`, answer: `${a}n+${b}`, answerType: 'developpement',
+statement: `${texte}${fig(dit, s)}Exprimer le nombre ${de(un[0])}${un[1] === 'parties' ? ' (poteaux et planches)' : ''} **en fonction du nombre $n$ ${de(un[1])}**.\n\n*Écrire une expression avec la lettre n, par exemple 7n+9.*`, answer: `${a}n+${b}`, answerType: 'developpement',
 hint1: `Qu'est-ce qui s'ajoute à chaque nouvelle ${un[2]} ? Qu'est-ce qui n'est compté qu'une fois ?`, hint2: h2,
-solution: `Chaque ${un[2]} apporte $${a}$ ${un[0]} : pour $n$ ${un[1]}, cela fait $${a}n$.\n\n${tables ? `Aux extrémités de la rangée, il y a toujours $${b}$ chaises` : 'Il reste le premier poteau, tout à gauche'}. Le nombre de ${un[0]} est donc $${a}n + ${b}$.\n\nOn vérifie avec la figure : pour $n = 3$, $${a} \\times 3 + ${b} = ${N(3)}$.`,
-fautes: [{ a: `${a + b}n`, m: tables ? 'Ta formule marche pour une seule table. Quand on en ajoute une, les chaises des extrémités sont-elles en plus ?' : 'Ta formule marche pour une seule partie. Deux parties voisines ont un poteau en commun.' }, { a: `${a}n`, m: 'Tu as bien ce qui se répète. Teste ta formule avec la figure : il manque ce qui n\'est compté qu\'une fois.' }, { a: [`n+${a + b}`, `n+${a}`], m: 'Teste ta formule avec la figure, pour $n = 3$. Ce qui se répète à chaque fois se multiplie par $n$.' }, { a: String(N(3)), m: 'C\'est le nombre pour la figure dessinée. On demande une formule qui marche pour n\'importe quel nombre $n$.' }, { a: tables ? `${a + b}n-${b}` : `${a + b}n-1`, m: 'Teste ta formule avec la figure, pour $n = 3$ : trouves-tu ce que tu comptes ?' }]
+solution: `Chaque ${un[2]} apporte $${a}$ ${un[0]} : pour $n$ ${un[1]}, cela fait $${a}n$.\n\n${tables ? `Aux extrémités de la rangée, il y a toujours $${b}$ chaises` : un[2] === 'figure' ? 'Il reste la première allumette, qui n\'est commune à aucune autre figure avant elle' : 'Il reste le premier poteau, tout à gauche'}. Le nombre ${de(un[0])} est donc $${a}n + ${b}$.\n\nOn vérifie avec la figure : pour $n = 3$, $${a} \\times 3 + ${b} = ${N(3)}$.`,
+fautes: [{ a: `${a + b}n`, m: tables ? 'Ta formule marche pour une seule table. Quand on en ajoute une, les chaises des extrémités sont-elles en plus ?' : un[2] === 'figure' ? 'Ta formule marche pour une seule figure. Deux figures voisines ont une allumette en commun.' : 'Ta formule marche pour une seule partie. Deux parties voisines ont un poteau en commun.' }, { a: `${a}n`, m: 'Tu as bien ce qui se répète. Teste ta formule avec la figure : il manque ce qui n\'est compté qu\'une fois.' }, { a: [`n+${a + b}`, `n+${a}`], m: 'Teste ta formule avec la figure, pour $n = 3$. Ce qui se répète à chaque fois se multiplie par $n$.' }, { a: String(N(3)), m: 'C\'est le nombre pour la figure dessinée. On demande une formule qui marche pour n\'importe quel nombre $n$.' }, { a: tables ? `${a + b}n-${b}` : `${a + b}n-1`, m: 'Teste ta formule avec la figure, pour $n = 3$ : trouves-tu ce que tu comptes ?' }]
 .filter((f) => ![].concat(f.a).includes(`${a}n+${b}`))
 });
 },
@@ -826,4 +858,4 @@ fautes: [{ a: String(F - y), m: 'C\'est le temps qui reste après la deuxième m
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["5P2"] = "5e7d5b";
+(window.MathsChapitres = window.MathsChapitres || {})["5P2"] = "0fbc98";

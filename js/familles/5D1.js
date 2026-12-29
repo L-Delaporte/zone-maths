@@ -58,6 +58,7 @@
 
   Object.assign(G, {
     fautes_5D1(q, o) {
+      if (q.fautes && q._v && q._v.f) return []; // les erreurs sont déjà décrites par l'exercice
       const s = sansFig(q), N = o.nombres(s), t = q.title, D = (x, k = 2) => o.decimal(x, k), juste = Number(String(q.answer || '').replace(',', '.'));
       const M = (x) => [D(x, 1), D(x, 2), D(x, 3)], PAS = (f) => (f.pas === juste ? '' : ` Sur l'axe vertical, on avance de $${f.pas}$ en $${f.pas}$.`);
       const moyenne = (l) => {

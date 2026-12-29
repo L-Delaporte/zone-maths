@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/atelier.js, js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFiguresTale.js, js/erreursLycee.js, js/schemas.js, js/methodes.js, js/complementairesGenerators.js, js/complementsLycee.js, js/familles/TA1.js, js/familles/TA2.js, js/familles/TA3.js, js/familles/TA4.js, js/familles/TA5.js, js/familles/TA6.js, js/familles/TA7.js, js/familles/TA8.js, js/familles/TA9.js, js/familles/TG1.js, js/familles/TG2.js, js/familles/TS1.js, js/familles/TS2.js, js/familles/TS3.js, js/familles/TS4.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/atelier.js, js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFiguresTale.js, js/erreursLycee.js, js/schemas.js, js/methodes.js, js/complementairesGenerators.js, js/complementsLycee.js, js/familles/TA1.js, js/familles/TA2.js, js/familles/TA3.js, js/familles/TA4.js, js/familles/TA5.js, js/familles/TA6.js, js/familles/TA7.js, js/familles/TA8.js, js/familles/TA9.js, js/familles/TG1.js, js/familles/TG2.js, js/familles/TS1.js, js/familles/TS2.js, js/familles/TS3.js, js/familles/TS4.js, js/familles/TX1.js, js/familles/TX2.js, js/familles/TX3.js, js/familles/TX4.js, js/familles/TX5.js, js/familles/TC1.js, js/familles/TC2.js : ne pas modifier.
 window.MathsLyceeGenerators = Object.assign(window.MathsLyceeGenerators || {}, {
 gen_TA5(tier) {
 const xq = this._lyX('TA5', tier, [2, 2, 3, 3][tier - 1]); if (xq) return xq;
@@ -112,6 +112,20 @@ return this._Tx(this.makeMcq(T, 3, 'Dérivée d\'un produit avec $\\ln$',
 `$f'(x) = ${a} \\times \\ln(x) + (${lin}) \\times \\frac{1}{x} = ${ans}$.`
 ), [a, a, b], 'On écrit $f\'(x) = \\alpha\\ln(x) + \\beta + \\frac{\\gamma}{x}$ : saisir (α ; β ; γ).');
 }
+if (Math.random() < 0.85) {
+const p = this.randNonZero(-6, 6); let c = this.randNonZero(-9, 9); if (c === p) c = -c;
+const u = this.poly([[p, '\\ln(x)'], [c, '']]); const nm = this.poly([[p - c, ''], [-p, '\\ln(x)']]);
+const F = (n) => `$f'(x) = \\frac{${n}}{x^2}$`; const px = this.coefStr(p, '\\ln(x)'); const du = `${p < 0 ? '-' : ''}\\frac{${Math.abs(p)}}{x}`;
+return this._Tx(this.makeMcq(T, 3, 'Dérivée d\'un quotient avec $\\ln$',
+'Appliquer $\\left(\\frac{u}{v}\\right)\' = \\frac{u\'v - uv\'}{v^2}$',
+`Soit $f(x) = \\frac{${u}}{x}$ sur $]0 ; +\\infty[$. Déterminer $f'(x)$.`,
+F(nm),
+[F(this.poly([[p + c, ''], [-p, '\\ln(x)']])), F(this.poly([[p + c, ''], [p, '\\ln(x)']])), F(this.poly([[p, '\\ln(x)'], [c - p, '']]))],
+'Quotient : $\\left(\\frac{u}{v}\\right)\' = \\frac{u\'v - uv\'}{v^2}$.',
+`$u(x) = ${u}$, $u'(x) = ${du}$, $v(x) = x$ et $v'(x) = 1$.`,
+`$u'(x)v(x) = ${du} \\times x = ${p}$ et $u(x)v'(x) = ${u}$. Donc $f'(x) = \\frac{${p} - (${px} ${this.formatSign(c)})}{x^2} = \\frac{${nm}}{x^2}$.`
+), [p - c, -p], 'On écrit $f\'(x) = \\frac{\\alpha + \\beta\\ln(x)}{x^2}$ : saisir (α ; β).');
+}
 const a = this.randInt(1, 6);
 const num = this.poly([[a, ''], [-a, '\\ln(x)']]);
 return this._Tx(this.makeMcq(T, 3, 'Dérivée d\'un quotient avec $\\ln$',
@@ -126,18 +140,40 @@ return this._Tx(this.makeMcq(T, 3, 'Dérivée d\'un quotient avec $\\ln$',
 }
 const f = this.randInt(1, 3);
 if (f === 1) {
-const Q = this.randChoice([['0{,}8', 0.8], ['0{,}9', 0.9], ['0{,}95', 0.95], ['0{,}85', 0.85], ['0{,}7', 0.7], ['0{,}6', 0.6]]);
-const S = this.randChoice([['0{,}01', 0.01], ['0{,}05', 0.05], ['0{,}001', 0.001], ['0{,}1', 0.1]]);
-let n = 0; while (Q[1] ** n >= S[1]) n++;
+let Q; let S; let lim;
+do {
+const q0 = this.randChoice([0.5, 0.6, 0.7, 0.75, 0.8, 0.85, 0.9, 0.92, 0.95, 0.98]); const s0 = this.randChoice([0.1, 0.05, 0.02, 0.01, 0.005, 0.001]);
+Q = [this.dec(q0, 3), q0]; S = [this.dec(s0, 3), s0]; lim = Math.log(s0) / Math.log(q0);
+} while (Math.abs(lim - Math.round(lim)) < 0.02);
+const n = Math.ceil(lim); const pc = this.dec(Q[1] * 100, 1);
+const cadre = this.randChoice(['', '', ...(Q[1] < 0.88 ? [`Une vitre teintée laisse passer $${pc}\\,\\%$ de la lumière. On superpose $n$ vitres identiques : la proportion de lumière transmise est $(${Q[0]})^n$. `, `À chaque rebond, une balle remonte à $${pc}\\,\\%$ de la hauteur précédente. Après $n$ rebonds, la hauteur a été multipliée par $(${Q[0]})^n$. `] : [`Un composant fonctionne avec la probabilité $${Q[0]}$. La probabilité que $n$ composants indépendants fonctionnent tous est $(${Q[0]})^n$. `])]);
 return this.makeMcq(T, 4, 'Seuil et logarithme',
 'Résoudre une inéquation $q^n < s$ avec le logarithme',
-`Déterminer le plus petit entier naturel $n$ tel que $(${Q[0]})^n < ${S[0]}$.`,
+`${cadre}Déterminer le plus petit entier naturel $n$ tel que $(${Q[0]})^n < ${S[0]}$.`,
 `$n = ${n}$`,
 [`$n = ${n - 1}$`, `$n = ${n + 1}$`, `$n = ${n + 2}$`, `$n = ${Math.max(1, Math.round(n / 2))}$`],
 'Applique $\\ln$, strictement croissante, aux deux membres.',
 `Attention : $\\ln(${Q[0]}) < 0$, le sens de l'inégalité change quand on divise.`,
 `$(${Q[0]})^n < ${S[0]} \\iff n\\ln(${Q[0]}) < \\ln(${S[0]}) \\iff n > \\frac{\\ln(${S[0]})}{\\ln(${Q[0]})} \\approx ${this.dec(Math.log(S[1]) / Math.log(Q[1]), 2)}$. Le plus petit entier est $n = ${n}$.`
 );
+}
+if (f === 2 && Math.random() < 0.8) {
+let t; let q; let C; let but; let x;
+do {
+t = this.randChoice([1.5, 1.8, 2, 2.2, 2.4, 2.5, 3, 3.5, 4]); q = 1 + t / 100;
+C = this.randInt(5, 40) * 200; but = Math.ceil(C * this.randInt(115, 180) / 50000) * 500; x = Math.log(but / C) / Math.log(q);
+} while (Math.abs(x - Math.round(x)) < 0.03);
+const n = Math.ceil(x);
+const N = (v) => String(v).replace(/(\d)(?=(\d{3})+$)/g, '$1\\,'); const eg = Math.abs(but / C * 1e4 - Math.round(but / C * 1e4)) < 1e-6 ? '=' : '\\approx'; const qf = this.frac(but, C);
+return this._Tx(this.makeMcq(T, 4, 'Placement à intérêts composés',
+'Déterminer un seuil avec le logarithme',
+`${this.randChoice(['Léa', 'Karim', 'Inès', 'Hugo'])} place $${N(C)}$ € à intérêts composés, au taux annuel de $${this.dec(t)}\\,\\%$, et ne retire rien. Au bout de combien d'années (nombre entier minimal) la somme disponible atteindra-t-elle au moins $${N(but)}$ € ?`,
+`$${n}$ ans`,
+[`$${n - 1}$ ans`, `$${n + 1}$ ans`, `$${Math.ceil(100 * (but / C - 1) / t - 1e-9)}$ ans`, `$${n + 3}$ ans`].filter((x) => x !== `$${n}$ ans`),
+`Au bout de $n$ années, la somme en euros est $${N(C)} \\times ${this.dec(q, 3)}^n$.`,
+'Isole la puissance, puis applique $\\ln$ aux deux membres.',
+`On cherche le plus petit entier $n$ tel que $${N(C)} \\times ${this.dec(q, 3)}^n \\ge ${N(but)}$, c'est-à-dire $${this.dec(q, 3)}^n \\ge ${qf}$${/frac/.test(qf) ? `, avec $${qf} ${eg} ${this.dec(but / C, 4)}$` : ''}. Comme $\\ln$ est strictement croissante et $\\ln(${this.dec(q, 3)}) > 0$, cela équivaut à $n \\ge \\frac{\\ln\\left(${qf}\\right)}{\\ln(${this.dec(q, 3)})}$. Ce quotient vaut environ $${this.dec(Math.log(but / C) / Math.log(q), 2)}$. Il faut donc $${n}$ ans.`
+), n, 'Saisir un nombre entier d\'années.');
 }
 if (f === 2) {
 const t = this.randChoice([2, 3, 4, 5, 6, 8]); const k = t === 2 ? 3 : this.randChoice([2, 3]);
@@ -160,12 +196,12 @@ if (g === 1) { expr = `\\left(${b} + \\frac{${this.coefStr(a, '\\ln(x)')}}{${thi
 else if (g === 2) { const m = Math.random() < 0.5; const ax = this.coefStr(a, 'x'); const bl = this.coefStr(b, '\\ln(x)'); const bq = this.coefStr(b, '\\frac{\\ln(x)}{x}'); expr = m ? `${bl} - ${ax}` : `${ax} - ${bl}`; to = '+\\infty'; ans = m ? '$-\\infty$' : '$+\\infty$'; sol = `On factorise : $x\\left(${m ? `${bq} - ${a}` : `${a} - ${bq}`}\\right)$ ; comme $\\frac{\\ln(x)}{x} \\to 0$, la parenthèse tend vers $${m ? -a : a}$, donc la limite est ${ans}.`; }
 else if (g === 3) { expr = `\\left(${b} - ${this.coefStr(a, this.pow('x', p))}\\ln(x)\\right)`; to = '0^{+}'; ans = `$${b}$`; sol = `Par croissances comparées, $\\lim\\limits_{x \\to 0^{+}} ${this.pow('x', p)}\\ln(x) = 0$. Il reste $${b}$.`; }
 else { expr = `x\\ln\\left(1 + \\frac{${a}}{x}\\right)`; to = '+\\infty'; ans = `$${a}$`; sol = `Avec $h = \\frac{${a}}{x} \\to 0$ : $x\\ln(1 + h) = ${a} \\times \\frac{\\ln(1 + h)}{h} \\to ${a} \\times 1 = ${a}$.`; }
-return this._TA_lim(this.makeMcq(T, 4, 'Croissances comparées',
+return this._TA_lim(this._xa(g !== 2 && Math.random() < 0.35 ? 'keep' : null, T, 4, 'Croissances comparées',
 'Lever une indétermination avec les croissances comparées',
 `Déterminer $\\ell = \\lim_{x \\to ${to}} ${g === 2 ? '(' + expr + ')' : expr}$.`,
 ans,
 ['$0$', '$+\\infty$', '$-\\infty$', '$1$', `$${a + 1}$`].filter((x) => x !== ans),
-'Les puissances de $x$ l\'emportent sur le logarithme.',
+g === 4 ? 'Quand $x$ tend vers $+\\infty$, vers quoi tend le logarithme écrit ici ? Et l\'autre facteur ?' : 'Les puissances de $x$ l\'emportent sur le logarithme.',
 g === 4 ? 'Pense à $\\lim_{h \\to 0} \\frac{\\ln(1 + h)}{h} = 1$.' : g === 2 ? 'C\'est une forme indéterminée : factorise par $x$.' : 'Cherche la limite de chaque terme : l\'un d\'eux relève des croissances comparées.',
 sol
 ), '\\ell');
@@ -216,6 +252,8 @@ const t = (L._LYX[ch] = L._LYX[ch] || {});
 (t[tier] = t[tier] || []).push(name);
 };
 const r2 = (v) => Math.round(v * 100) / 100;
+const cl = (v) => Math.round(v * 1e6) / 1e6;
+const lab = (v) => String(cl(v)).replace('.', ',');
 const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a || 1; };
 const ftex = (n, d = 1) => {
 if (d < 0) { n = -n; d = -d; }
@@ -227,16 +265,16 @@ window.MathsLyceeGenerators = Object.assign(window.MathsLyceeGenerators || {}, {
 _g3Dot(X, Y, x, y, name, dx = 8, dy = -7, color = this._G3_C2) {
 return `<circle cx="${r2(X(x))}" cy="${r2(Y(y))}" r="3.4" fill="${color}"/>${name ? this._figT(r2(X(x) + dx), r2(Y(y) + dy), name, { size: 12, weight: 700, fill: color, anchor: dx < 0 ? 'end' : 'start' }) : ''}`;
 },
-_g3LnFig(a, b) {
+_g3LnFig(a, b, p = 1, seul = false) {
 const f = (x) => a * Math.log(x) + b;
-const vals = [0, b, a + b, f(8)];
+const vals = [0, ...(seul ? [] : [b]), a * p + b, f(8)];
 const ymin = Math.max(-5, Math.min(-1, Math.floor(Math.min(...vals)) - 1));
 const ymax = Math.min(5, Math.max(1, Math.ceil(Math.max(...vals)) + 1));
 const inv = (y) => Math.exp((y - b) / a);
 const x0 = inv(a > 0 ? ymin : ymax);
 const x1 = Math.min(8, inv(a > 0 ? ymax : ymin));
-const E = Math.E;
-const label = `Courbe de la fonction f sur ]0 ; 8]. Points marqués : A(1 ; ${b}) et B(e ; ${a + b}), le nombre e (environ 2,718) étant repéré sur l'axe des abscisses.`;
+const E = Math.exp(p); const ne = { '-1': '1/e', 0: '1', 1: 'e', 2: 'e²' }[p]; const app = { '-1': '0,368', 1: '2,718', 2: '7,389' }[p];
+const label = `Courbe de la fonction f sur ]0 ; 8]. ${seul ? `Point marqué : M(${ne} ; ${lab(p * a + b)})` : `Points marqués : A(1 ; ${b}) et B(${ne} ; ${lab(p * a + b)})`}${app ? `, le nombre ${ne} (environ ${app}) étant repéré sur l'axe des abscisses` : ''}.`;
 return this._figPlane({ xmin: -1, xmax: 8, ymin, ymax, label }, (X, Y) => {
 let d = '';
 const n = 220;
@@ -245,50 +283,59 @@ const x = x0 * Math.pow(x1 / x0, i / n);
 d += `${i ? 'L' : 'M'} ${r2(X(x))} ${r2(Y(f(x)))} `;
 }
 let s = `<path d="${d.trim()}" fill="none" stroke="${this._G3_C1}" stroke-width="2.2"/>`;
-const yB = a + b;
+const yB = a * p + b;
 if (yB !== 0) s += this._g3Dash(X(E), Y(0), X(E), Y(yB), this._FIG_INK, 1.2) + this._g3Dash(X(0), Y(yB), X(E), Y(yB), this._FIG_INK, 1.2);
-if (b !== 0) s += this._g3Dash(X(0), Y(b), X(1), Y(b), this._FIG_INK, 1.2);
+if (!seul && b !== 0) s += this._g3Dash(X(0), Y(b), X(1), Y(b), this._FIG_INK, 1.2);
+if (p !== 0) {
 s += `<line x1="${r2(X(E))}" y1="${r2(Y(0) - 4)}" x2="${r2(X(E))}" y2="${r2(Y(0) + 4)}" stroke="${this._FIG_INK}" stroke-width="1.5"/>`;
-s += this._figT(r2(X(E) - 3), r2(Y(0) + (yB > 0 ? 13 : -6)), 'e', { size: 12, weight: 700, anchor: 'end' });
-s += this._g3Dot(X, Y, 1, b, 'A', -7, a > 0 ? -7 : 15);
-s += this._g3Dot(X, Y, E, yB, 'B', 8, a > 0 ? 15 : -7);
+const droite = yB > 0 && (p === 2 || (p < 0 && a > 0));
+s += this._figT(r2(X(E) + (droite ? 4 : p < 0 ? 5 : -3)), r2(Y(0) + (yB > 0 && !droite ? 13 : -6)), ne, { size: 12, weight: 700, anchor: droite ? 'start' : p < 0 ? 'middle' : 'end' });
+}
+if (!seul) s += this._g3Dot(X, Y, 1, b, 'A', p < 0 ? 8 : -7, p < 0 ? (a > 0 ? 15 : -7) : a > 0 ? -7 : 15);
+s += this._g3Dot(X, Y, E, yB, seul ? 'M' : 'B', p < 0 ? (a > 0 && yB === 1 ? 14 : 9) : p === 2 ? -4 : 8, p === 2 ? (a > 0 && yB !== -1 ? -9 : 17) : a > 0 ? (p < 0 && yB === 1 ? 1 : 15) : -7);
 return s;
 });
 },
 _g3TA5ab(tier) {
-const mode = tier === 1 ? this.randChoice(['a', 'b']) : 'ab';
-const a = mode === 'b' ? 1 : this.randChoice(tier === 1 ? [-3, -2, -1, 2, 3] : [-2, -1, 1, 2, 3]);
-const b = mode === 'a' ? 0 : this.randChoice([-3, -2, -1, 1, 2, 3].filter((v) => a + v !== 0 && (tier === 1 || Math.abs(a + v) <= 4)));
-const fig = this._g3LnFig(a, b);
-const fx = mode === 'a' ? 'a\\ln(x)' : mode === 'b' ? '\\ln(x) + b' : 'a\\ln(x) + b';
-const intro = `La courbe ci-dessous représente la fonction $f$ définie sur $]0 ; +\\infty[$ par $f(x) = ${fx}$, où $${mode === 'ab' ? 'a' : mode}$ ${mode === 'ab' ? 'et $b$ sont des réels' : 'est un réel'}. Elle passe par les points $A$ et $B$ marqués.\n${fig}`;
-if (mode === 'a') {
+if (tier === 1) {
+const p = this.randChoice(Math.random() < 0.5 ? [-1, 1, 2] : [-1, 0, 1, 2]); const deA = p !== 0 && Math.random() < 0.55;
+const xt = { '-1': '\\frac{1}{e}', 0: '1', 1: 'e', 2: 'e^2' }[p]; const lnx = `\\ln${p < 0 ? '\\left(\\frac{1}{e}\\right)' : `(${xt})`}`; const fx = p < 0 ? 'f\\left(\\frac{1}{e}\\right)' : `f(${xt})`;
+const pq = 'Saisir un nombre entier ou une fraction irréductible.';
+const m = Math.random() < 0.5 ? this.randChoice([-2, 3, 4]) : 0; const fm = `f(e^{${m}})`; const suivi = m ? ` Calcule ensuite $${fm}$ avec l'expression obtenue.` : '';
+if (deA) {
+const y = this.randNonZero(-4, 4);
+const at = ftex(y, p);
 return this.makeExact('TA5', 1, 'Coefficient de $a\\ln(x)$ lu sur la courbe',
-'Utiliser $\\ln(e) = 1$ pour exploiter une lecture graphique',
-`${intro}Déterminer la valeur de $a$.`,
-String(a),
-'Le point $B$ a pour abscisse $e$, et $\\ln(e) = 1$.',
-'Lis l\'ordonnée du point $B$ et exprime $f(e)$ en fonction de $a$.',
-`Le point $B(e ; ${a})$ est sur la courbe, donc $f(e) = ${a}$. Or $f(e) = a\\ln(e) = a$ car $\\ln(e) = 1$. Donc $a = ${a}$.`,
-{ instruction: 'Saisir la valeur de a (un entier).' });
+'Utiliser le logarithme d\'une puissance de $e$ pour exploiter une lecture graphique',
+`La courbe ci-dessous représente la fonction $f$ définie sur $]0 ; +\\infty[$ par $f(x) = a\\ln(x)$, où $a$ est un réel. Elle passe par les points $A$ et $B$ marqués.\n${this._g3LnFig(y / p, 0, p)}${m ? `Calculer $${fm}$` : 'Déterminer la valeur de $a$'}.`,
+m ? this._Tq(m * y, p) : this._Tq(y, p),
+'Le nombre $\\ln(e^n)$ vaut $n$, et $\\frac{1}{e} = e^{-1}$ : que vaut le logarithme de l\'abscisse de $B$ ?',
+`Lis l'ordonnée du point $B$ et exprime $${fx}$ en fonction de $a$.${suivi}`,
+`Le point $B$ a pour abscisse $${xt}$ et pour ordonnée $${y}$, donc $${fx} = ${y}$. Or $${lnx} = ${p}$, donc $${fx} = ${p === 1 ? 'a' : p === 2 ? '2a' : '-a'}$. On obtient $a = ${at}$.${m ? `\n\nOr $\\ln(e^{${m}}) = ${m}$, donc $${fm} = ${m} \\times ${y / p < 0 ? `\\left(${at}\\right)` : at} = ${ftex(m * y, p)}$.` : ''}`,
+{ instruction: pq });
 }
-if (mode === 'b') {
+let b; let y;
+do { b = this.randNonZero(-4, 4); y = p + b; } while (y === 0 || Math.abs(y) > 4);
 return this.makeExact('TA5', 1, 'Constante de $\\ln(x) + b$ lue sur la courbe',
-'Utiliser $\\ln(1) = 0$ pour exploiter une lecture graphique',
-`${intro}Déterminer la valeur de $b$.`,
-String(b),
-'Le point $A$ a pour abscisse $1$, et $\\ln(1) = 0$.',
-'Lis l\'ordonnée du point $A$ et exprime $f(1)$ en fonction de $b$.',
-`Le point $A(1 ; ${b})$ est sur la courbe, donc $f(1) = ${b}$. Or $f(1) = \\ln(1) + b = b$ car $\\ln(1) = 0$. Donc $b = ${b}$. On peut contrôler avec $B$ : $f(e) = 1 ${this.formatSign(b)} = ${1 + b}$.`,
-{ instruction: 'Saisir la valeur de b (un entier).' });
+'Utiliser le logarithme d\'une puissance de $e$ pour exploiter une lecture graphique',
+`La courbe ci-dessous représente la fonction $f$ définie sur $]0 ; +\\infty[$ par $f(x) = \\ln(x) + b$, où $b$ est un réel. Elle passe par le point $M$ marqué.\n${this._g3LnFig(1, b, p, true)}${m ? `Calculer $${fm}$` : 'Déterminer la valeur de $b$'}.`,
+String(m + b),
+'Le point $M$ est sur la courbe : remplace $x$ par son abscisse dans $\\ln(x) + b$.',
+`Lis l'ordonnée du point $M$. Que vaut $${lnx}$ ?${m ? ` Trouve $b$.${suivi}` : ''}`,
+`Le point $M$ a pour abscisse $${xt}$ et pour ordonnée $${y}$, donc $${fx} = ${y}$. Or $${lnx} = ${p}$, donc $${fx} = ${p === 0 ? 'b' : `${p} + b`}$. On obtient $b = ${p === 0 ? b : `${y} ${this.formatSign(-p)} = ${b}`}$.${m ? `\n\nOr $\\ln(e^{${m}}) = ${m}$, donc $${fm} = ${m} ${this.formatSign(b)} = ${m + b}$.` : ''}`,
+{ instruction: m ? 'Saisir un nombre entier.' : 'Saisir la valeur de b (un entier).' });
 }
+let a; let b; let p;
+do { p = this.randChoice([1, 1, 2, 2, -1]); a = this.randNonZero(-3, 3); b = this.randNonZero(-4, 4); } while (a * p + b === 0 || Math.abs(a * p + b) > 4 || a === b || (p < 0 && a < 0 && a * p + b === -1));
+const y = a * p + b, xt = { '-1': '\\frac{1}{e}', 1: 'e', 2: 'e^2' }[p], at = p < 0 ? `\\left(${xt}\\right)` : `(${xt})`, pa = { '-1': '-a', 1: 'a', 2: '2a' }[p];
+const intro = `La courbe ci-dessous représente la fonction $f$ définie sur $]0 ; +\\infty[$ par $f(x) = a\\ln(x) + b$, où $a$ et $b$ sont des réels. Elle passe par les points $A$ et $B$ marqués.\n${this._g3LnFig(a, b, p)}`;
 return this.makeExact('TA5', 2, 'Retrouver $a$ et $b$ sur la courbe de $a\\ln(x) + b$',
 'Déterminer une expression de fonction logarithme à partir de deux points de sa courbe',
 `${intro}Déterminer $a$ et $b$.`,
 `(${a};${b})`,
-'Utilise les valeurs remarquables $\\ln(1) = 0$ et $\\ln(e) = 1$ : les abscisses de $A$ et $B$ ont été choisies pour cela.',
-'Le point $A$ donne $b$ directement ; le point $B$ donne ensuite $a + b$.',
-`$A(1 ; ${b})$ est sur la courbe : $f(1) = a\\ln(1) + b = b$, donc $b = ${b}$. $B(e ; ${a + b})$ est sur la courbe : $f(e) = a\\ln(e) + b = a ${this.formatSign(b)} = ${a + b}$, donc $a = ${a}$. Ainsi $f(x) = ${a === 1 ? '' : a === -1 ? '-' : a}\\ln(x) ${this.formatSign(b)}$.`,
+'Le logarithme de chacune des deux abscisses est un nombre entier : $\\ln(1) = 0$ et, pour tout entier $n$, $\\ln(e^n) = n$.',
+`Le point $A$ donne $b$ directement ; le point $B$ donne ensuite $${pa} + b$.`,
+`$A(1 ; ${b})$ est sur la courbe : $f(1) = a\\ln(1) + b = b$, donc $b = ${b}$. $B${p < 0 ? `\\left(${xt} ; ${y}\\right)` : `(${xt} ; ${y})`}$ est sur la courbe, et $\\ln${at} = ${p}$ : $f${at} = ${pa} ${this.formatSign(b)} = ${y}$, donc ${p === 1 ? '' : `$${pa} = ${y - b}$ et `}$a = ${a}$. Ainsi $f(x) = ${a === 1 ? '' : a === -1 ? '-' : a}\\ln(x) ${this.formatSign(b)}$.`,
 { instruction: 'Saisir le couple sous la forme (a ; b), par exemple (2;-1).' });
 },
 _g3TA5res(tier) {
@@ -381,6 +428,17 @@ solution: `L'ordre est **${rep.join('')}**.\n\n${o.etapes.map((e, i) => `**${rep
 window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
 methode_TA5(tier) {
 if (tier < 2 || tier > 3) return null;
+const cas = rnd(1, 3);
+if (cas === 2) return ordre({
+sujet: 'Soit $a$ et $b$ deux réels strictement positifs. On connaît le logarithme d\'un produit et on veut démontrer que $\\ln\\left(\\dfrac{a}{b}\\right) = \\ln(a) - \\ln(b)$. Les étapes sont mélangées.',
+etapes: ['On écrit $a$ sous la forme d\'un produit : $a = \\dfrac{a}{b} \\times b$.', 'Les deux membres sont strictement positifs, on prend leur logarithme : $\\ln(a) = \\ln\\left(\\dfrac{a}{b} \\times b\\right)$.', 'La formule du produit transforme le second membre : $\\ln(a) = \\ln\\left(\\dfrac{a}{b}\\right) + \\ln(b)$.', 'On soustrait $\\ln(b)$ aux deux membres, d\'où la formule cherchée.'],
+retenir: 'Une formule connue pour un produit en donne une pour un quotient : on écrit le numérateur comme un produit.'
+});
+if (cas === 3) return ordre({
+sujet: 'Soit $a$ un réel strictement positif. On connaît le logarithme d\'un produit et on veut démontrer que $\\ln(\\sqrt{a}) = \\dfrac{1}{2}\\ln(a)$. Les étapes sont mélangées.',
+etapes: ['Par définition de la racine carrée, $\\sqrt{a} \\times \\sqrt{a} = a$, avec $\\sqrt{a} > 0$.', 'On prend le logarithme des deux membres de cette égalité : $\\ln(\\sqrt{a} \\times \\sqrt{a}) = \\ln(a)$.', 'La formule du produit donne alors $\\ln(\\sqrt{a}) + \\ln(\\sqrt{a}) = \\ln(a)$, soit $2\\ln(\\sqrt{a}) = \\ln(a)$.', 'On divise les deux membres par $2$, d\'où la formule cherchée.'],
+retenir: 'On part de la définition de la racine carrée, puis on applique le logarithme aux deux membres d\'une égalité entre nombres strictement positifs.'
+});
 return ordre({
 sujet: 'Soit $a$ et $b$ deux réels strictement positifs. On veut démontrer que $\\ln(ab) = \\ln(a) + \\ln(b)$ à partir des propriétés de l\'exponentielle. Les étapes sont mélangées.',
 etapes: ['On calcule d\'abord l\'exponentielle du second membre : $e^{\\ln(a) + \\ln(b)} = e^{\\ln(a)} \\times e^{\\ln(b)}$.', 'Comme $e^{\\ln(a)} = a$ et $e^{\\ln(b)} = b$, ce produit est égal à $ab$.', 'Or $ab > 0$, donc on a aussi $e^{\\ln(ab)} = ab$ : les nombres $\\ln(ab)$ et $\\ln(a) + \\ln(b)$ ont la même exponentielle.', 'La fonction exponentielle est strictement croissante : deux nombres qui ont la même exponentielle sont égaux, d\'où la formule.'],
@@ -453,10 +511,20 @@ case 'Ensemble de définition avec le logarithme': {
 const [a0, b0] = m(/\\ln\((-?\d*)x ([+-] \d+)\)/), a = un(a0), b = net(b0);
 return [[x(1 - b, a), 'Pour cette valeur, l\'expression entre parenthèses vaut $1$. À la borne du domaine, elle doit valoir $0$.'], [x(b, a), 'Remplace $x$ par ce nombre dans la parenthèse : obtiens-tu $0$ ? Revois le signe en changeant un terme de membre.'], ...(Math.abs(a) > 1 ? [[[x(a, b), x(-a, b)], 'Le quotient est à l\'envers : on divise par le coefficient de $x$.'], [[String(b), String(-b)], 'Il reste à diviser par le coefficient de $x$.']] : [])];
 }
-case 'Coefficient de $a\\ln(x)$ lu sur la courbe': return [['0', 'C\'est l\'ordonnée de $A$, et $\\ln(1) = 0$ : ce point ne dit rien sur $a$. Utilise l\'autre point.'], [['2,7', '2,72', '2,718'], 'C\'est l\'abscisse de $B$. Lis son ordonnée : c\'est $f(e)$.']];
-case 'Constante de $\\ln(x) + b$ lue sur la courbe': { const [, , B] = m(/A\((.*?) ; (.*?)\) et B\(e ; (.*?)\)/); return [[net((B || '').replace('−', '-')) === 0 ? '0' : String(net((B || '').replace('−', '-'))), 'C\'est l\'ordonnée de $B$, donc $f(e)$. Que vaut $\\ln(e)$ ? N\'oublie pas ce terme.']]; }
+case 'Coefficient de $a\\ln(x)$ lu sur la courbe': {
+const [X, Y] = m(/B\((1\/e|e²|e) ; (.*?)\)/), y = net((Y || '').replace('−', '-')), [e] = m(/Calculer \$f\(e\^\{(-?\d+)\}\)/), P = { '1/e': -1, e: 1, 'e²': 2 }[X];
+if (e) return [[x(y, P), 'C\'est le coefficient $a$. Il reste à calculer l\'image demandée avec $f(x) = a\\ln(x)$.'], [String(y), 'C\'est l\'ordonnée de $B$. Elle sert à trouver $a$, puis on calcule une autre image.'], [x(y + e * P, P), 'Relis l\'expression de $f$ : le logarithme est multiplié par $a$, il ne lui est pas ajouté.'], [String(e * y), 'Le logarithme de l\'abscisse de $B$ ne vaut pas toujours $1$. Calcule d\'abord $a$, puis l\'image demandée.'], ['0', M.neutre]];
+if (X && X !== 'e') return [['0', 'C\'est l\'ordonnée de $A$, et $\\ln(1) = 0$ : ce point ne dit rien sur $a$. Utilise l\'autre point.'], [String(y), 'C\'est l\'ordonnée de $B$. Que vaut le logarithme de son abscisse ? Ce nombre multiplie $a$.'], [[String(2 * y), String(-2 * y)], 'Écris l\'image de l\'abscisse de $B$ en fonction de $a$, puis résous l\'équation obtenue.']];
+}
+return [['0', 'C\'est l\'ordonnée de $A$, et $\\ln(1) = 0$ : ce point ne dit rien sur $a$. Utilise l\'autre point.'], [['2,7', '2,72', '2,718'], 'C\'est l\'abscisse de $B$. Lis son ordonnée : c\'est $f(e)$.']];
+case 'Constante de $\\ln(x) + b$ lue sur la courbe': {
+const [X, Y] = m(/M\((1\/e|1|e²|e) ; (.*?)\)/), y = net((Y || '').replace('−', '-')), p = { '1/e': -1, 1: 0, e: 1, 'e²': 2 }[X], [e] = m(/Calculer \$f\(e\^\{(-?\d+)\}\)/);
+if (e) return [[String(y - p), 'C\'est la constante $b$. Il reste à calculer l\'image demandée avec $f(x) = \\ln(x) + b$.'], [String(y), 'C\'est l\'ordonnée de $M$. Elle sert à trouver $b$, puis on calcule une autre image.'], [String(e * (y - p)), 'Relis l\'expression de $f$ : la constante $b$ est ajoutée au logarithme, elle ne le multiplie pas.'], [String(+e + y), 'Tu as ajouté l\'ordonnée de $M$. Est-elle toujours égale à $b$ ? Tiens compte du logarithme de l\'abscisse de $M$.'], [String(+e + y + p), 'Reprends l\'équation en $b$ : un signe a changé en passant d\'un membre à l\'autre.']];
+return [[String(y), 'C\'est l\'ordonnée de $M$, donc l\'image de son abscisse. Que vaut le logarithme de cette abscisse ? N\'oublie pas ce terme.'], [String(y + p), 'Reprends l\'équation en $b$ : un signe a changé en passant d\'un membre à l\'autre.']];
+}
 case 'Retrouver $a$ et $b$ sur la courbe de $a\\ln(x) + b$': {
-const [A, B] = m(/A\(1 ; (.*?)\) et B\(e ; (.*?)\)/).map((t) => net(t.replace('−', '-'))), t = 'Traduis les deux points : $f(1) = a\\ln(1) + b$ et $f(e) = a\\ln(e) + b$. Remplace ensuite $\\ln(1)$ et $\\ln(e)$ par leurs valeurs.';
+const [a1, X, b1] = m(/A\(1 ; (.*?)\) et B\((1\/e|e²|e) ; (.*?)\)/), [A, B] = [a1, b1].map((t) => net((t || '').replace('−', '-'))), P = { '1/e': -1, e: 1, 'e²': 2 }[X], t = 'Traduis les deux points : chaque ordonnée est égale à $a\\ln(x) + b$, où $x$ est l\'abscisse du point. Remplace ensuite les deux logarithmes par leurs valeurs.';
+if (P !== 1) return [[`(${A};${(B - A) / P})`, 'Relis l\'ordre demandé : d\'abord $a$, le coefficient de $\\ln(x)$, puis $b$, la constante.'], [`(${B - A};${A})`, 'As-tu remplacé le logarithme de l\'abscisse de $B$ par sa valeur ? Il ne vaut pas $1$ ici.'], [[`(${A};${B})`, `(${B};${A})`], t]];
 return [[`(${A};${B - A})`, 'Relis l\'ordre demandé : d\'abord $a$, le coefficient de $\\ln(x)$, puis $b$, la constante.'], [[`(${A};${B})`, `(${B};${A})`, `(${B};${B - A})`], t]];
 }
 case 'Équation $\\ln(x) = \\ln(c)$': {
@@ -488,7 +556,12 @@ return q.options ? [[/^f'\(x\) = \\frac\{-?\d+\}\{x\}$/, 'Tu as multiplié les d
 : [[[`(${a};0;0)`, `(0;${a};${b})`], t], [`(0;0;${a})`, 'Tu as multiplié les deux dérivées. La dérivée d\'un produit est $u\'v + uv\'$.'], [`(${a};0;1)`, 'Dans $uv\'$, la fonction $u$ reste entière : elle ne se réduit pas à $1$.'], [`(${a};${b};${a})`, 'Reprends le terme $uv\'$ : divise chaque terme de $u$ par $x$, puis range chaque nombre à sa place.']];
 }
 case 'Dérivée d\'un quotient avec $\\ln$': {
-const a = un(m(/\\frac\{(\d*)\\ln/)[0]), ordreT = 'Au numérateur, l\'ordre compte : c\'est $u\'v - uv\'$, et non l\'inverse.';
+const [a0, c0] = m(/\\frac\{(-?\d*)\\ln\(x\)(?: ([+-] \d+))?\}/), a = un(a0), ordreT = 'Au numérateur, l\'ordre compte : c\'est $u\'v - uv\'$, et non l\'inverse.';
+if (c0) {
+const c = net(c0), par = 'Écris $u\'v - uv\'$ avec des parenthèses autour de $u$ : la soustraction porte sur ses deux termes. Réduis ensuite.';
+const plusT = 'Le numérateur d\'un quotient contient une **soustraction** : $u\'v - uv\'$.', sg = (e) => (/-\s?\d*\\ln/.test(e) ? -1 : 1);
+return q.options ? q.options.filter((e, i) => i !== q.correctIndex).map((e) => [e, sg(e) !== Math.sign(a) ? par : /\{-?\d*\\ln\(x\) [+-]/.test(e) ? ordreT : plusT]) : [[`(${c - a};${a})`, ordreT], [`(${a + c};${-a})`, par], [`(${a + c};${a})`, plusT], [`(${a};0)`, 'Il manque le terme $uv\'$. Le numérateur est $u\'v - uv\'$.'], [`(${a};${-a})`, 'Dans $uv\'$, la fonction $u$ reste entière : as-tu gardé son terme constant ?']];
+}
 return q.options ? [[/\{\d*\\ln\(x\) - \d+\}/, ordreT], [/\+/, 'Le numérateur d\'un quotient contient une **soustraction** : $u\'v - uv\'$.'], [/./, 'La dérivée d\'un quotient n\'est pas le quotient des dérivées. Écris $u\'v - uv\'$, puis divise par $v^2$.']]
 : [[`(${-a};${a})`, ordreT], [`(${a};${a})`, 'Le numérateur d\'un quotient contient une **soustraction** : $u\'v - uv\'$.'], [`(${a};0)`, 'Il manque le terme $uv\'$. Le numérateur est $u\'v - uv\'$.']];
 }
@@ -497,12 +570,13 @@ const bon = q.options[q.correctIndex], borne = (t) => t.replace(/\]0 ;|; \+\\inf
 return q.options.filter((t) => t !== bon).map((t) => [t, borne(t) === borne(bon) ? M.cote : M.borne]);
 }
 case 'Seuil et logarithme': case 'Placement à intérêts composés': {
-const [t, k] = m(/annuel de \$(\d+).*multiplié par \$(\d)\$/).map(Number), n = q.options ? 0 : +q.answer, l = t ? Math.ceil(100 * (k - 1) / t) : 0;
-return [...(t ? [[q.options ? new RegExp(`^${l}\\D* ans$`) : String(l), 'Tu as ajouté les mêmes intérêts chaque année. Ici, les intérêts rapportent à leur tour : on multiplie chaque année par le même nombre.']] : []), [q.options ? /./ : [n - 2, n - 1, n + 1, n + 2].map(String), M.seuil]];
+const nombre = (e) => +String(e).replace(/\\,|\s/g, '').replace('{,}', '.'), som = [...s.matchAll(/\$([\d\\,]+)\$ €/g)].map((e) => nombre(e[1])), t = nombre(m(/annuel de \$([\d{},]+)\\,\\%/)[0] || 0), k = som.length ? som[1] / som[0] : +m(/multiplié par \$(\d)\$/)[0];
+const n = q.options ? 0 : +q.answer, l = t ? Math.ceil(100 * (k - 1) / t - 1e-9) : 0;
+return [...(t && (q.options || Math.abs(l - n) > 2) ? [[q.options ? new RegExp(`^${l}\\D* ans$`) : String(l), 'Tu as ajouté les mêmes intérêts chaque année. Ici, les intérêts rapportent à leur tour : on multiplie chaque année par le même nombre.']] : []), [q.options ? /./ : [n - 2, n - 1, n + 1, n + 2].map(String), M.seuil]];
 }
 case 'Croissances comparées': {
-const a = m(/1 \+ \\frac\{(\d+)\}/)[0], zero = a ? 'Le logarithme tend vers $0$, mais $x$ tend vers $+\\infty$ : c\'est une forme indéterminée. Calcule la valeur pour $x = 1\\,000$.' : 'Deux termes qui tendent vers $+\\infty$ ne se compensent pas forcément. Factorise par $x$.';
-return q.options ? [[/^\S+ = 0$/, zero], [/infty/, 'Calcule l\'expression à la calculatrice, pour un $x$ très grand ou très proche de $0$ selon la question. Entre $x$ et $\\ln(x)$, lequel l\'emporte ?'], [/./, 'Calcule l\'expression à la calculatrice, pour un $x$ très grand ou très proche de $0$ selon la question.']] : a ? [['0', zero], ['1', 'La limite de référence demande la même quantité $h$ dans le logarithme et au dénominateur. As-tu compensé ?']] : [['0', 'Cherche la limite de chaque terme, un par un. Tous les termes tendent-ils vers $0$ ?'], ['1', 'Le numérateur et le dénominateur, ou les deux facteurs, ne varient pas à la même vitesse. Lequel l\'emporte ?']];
+const a = m(/1 \+ \\frac\{(\d+)\}/)[0], zero = !a && q.options && !/infty/.test(q.options[q.correctIndex]) ? 'Cherche la limite de chaque terme, un par un. Tous les termes tendent-ils vers $0$ ?' : a ? 'Le logarithme tend vers $0$, mais $x$ tend vers $+\\infty$ : c\'est une forme indéterminée. Calcule la valeur pour $x = 1\\,000$.' : 'Deux termes qui tendent vers $+\\infty$ ne se compensent pas forcément. Factorise par $x$.';
+return q.options ? [[/^\S+ = 0$/, zero], [/infty/, a ? zero : 'Calcule l\'expression à la calculatrice, pour un $x$ très grand ou très proche de $0$ selon la question. Entre $x$ et $\\ln(x)$, lequel l\'emporte ?'], [/./, 'Calcule l\'expression à la calculatrice, pour un $x$ très grand ou très proche de $0$ selon la question.']] : a ? [['0', zero], ['1', 'La limite de référence demande la même quantité $h$ dans le logarithme et au dénominateur. As-tu compensé ?']] : [['0', 'Cherche la limite de chaque terme, un par un. Tous les termes tendent-ils vers $0$ ?'], ['1', 'Le numérateur et le dénominateur, ou les deux facteurs, ne varient pas à la même vitesse. Lequel l\'emporte ?']];
 }
 case 'Trouver l\'erreur : propriétés du logarithme': return [[['1', '2', '3', '4'], M.ligne]];
 case 'Corriger l\'erreur : propriétés du logarithme': { const t = s.split('**Ligne').pop().split('$')[1] || '', [n, d] = (t.match(/\\frac\{(\d+)\}\{(\d+)\}/) || t.match(/\\ln(?:\\left)?\((\d+)()/) || ['', 0, 1]).slice(1); return [[x(+n, +d || 1), 'C\'est le résultat du travail proposé, et il contient une erreur. Repars de la première ligne.']]; }

@@ -8,21 +8,64 @@ return this._h3a_run('N4', tier, mastery, {
 4: ['L', 'sq4', 'dev4', 'geo4']
 });
 },
+_h3a_m(k, xs, lead = true) {
+if (k === 1) return lead ? xs.replace(/^\((.*)\)$/, '$1') : xs;
+if (k === -1) return lead ? `-${xs}` : `(-${xs})`;
+return `${this.formatDecimal(k)} \\times ${xs}`;
+},
 _h3a_N4_check1(t) {
-const a = this.randInt(2, 7), c = this.randInt(1, 6, [a]), x0 = this.randInt(-6, 9, [0]);
-const b = this.randInt(-10, 10, [0]);
-let d = (a - c) * x0 + b;
-if (d === 0) return this._h3a_N4_check1(t);
-const test = Math.random() < 0.5 ? x0 : x0 + this.randChoice([1, -1, 2]);
-const L = a * test + b, R = c * test + d;
+const title = "Tester si un nombre est solution d'une équation", p = (x) => this._h3a_p(x), forme = this.randChoice(['oui', 'oui', 'lequel', 'efface', 'efface']);
+const H2 = "Rappel : un nombre est solution d'une équation si, en remplaçant l'inconnue par ce nombre, l'égalité est vraie (les deux membres ont la même valeur).";
+if (forme === 'efface') {
+const devant = Math.random() < 0.5, x0 = this.randChoice(devant ? [2, 3, 4, 5, 6, 7, 8] : [-6, -5, -4, -3, -2, 2, 3, 4, 5, 6, 7, 8]);
+let m, k;
+do { m = devant ? this.randInt(-12, 12, [0]) : this.randInt(2, 9); k = devant ? this.randInt(2, 9) : this.randInt(-15, 15, [0]); } while (k === x0 || k === Math.abs(m) || (devant && k * x0 + m === k));
+const c = devant ? k * x0 + m : m * x0 + k, s = m > 0 ? '+' : '-', u = Math.abs(m);
+const essai = devant ? `Multiplie ton nombre par $${p(x0)}$, puis ${m > 0 ? 'ajoute' : 'soustrais'} $${u}$. Obtiens-tu $${c}$ ?` : `Ajoute ton nombre à $${m * x0}$, la valeur de $${m}x$. Obtiens-tu $${c}$ ?`;
+const faux = [[x0, 'C\'est la solution donnée. On demande le nombre effacé.']].concat(devant ? [[c - m, `C'est la valeur de $k \\times ${p(x0)}$. Il reste à trouver $k$.`], [(c + m) / x0, essai], [c - m - x0, essai]]
+: [[m * x0, `C'est la valeur de $${m}x$. Il reste à trouver ce qu'on lui ajoute pour obtenir $${c}$.`], [c - m, `Le nombre $${m}$ multiplie $x$ : commence par calculer $${m} \\times ${p(x0)}$.`], [c + m * x0, essai]]);
 return {
-title: "Tester si un nombre est solution d'une équation",
-statement: `Le nombre $${test}$ est-il solution de l'équation $${this.formatPoly([a, b])} = ${this.formatPoly([c, d])}$ ?\nRépondre par oui ou non.`,
+title,
+statement: `Dans l'équation $${devant ? `kx ${s} ${u}` : `${m}x + k`} = ${c}$, la lettre $k$ remplace un nombre effacé. On sait que $${x0}$ est solution de cette équation.\n**Quel est le nombre $k$ ?**`,
+answer: `${k}`,
+hint1: 'Que veut dire « ce nombre est solution de l\'équation » ? Remplace $x$ par ce nombre.',
+hint2: devant ? `L'égalité devient $k \\times ${p(x0)} ${s} ${u} = ${c}$. Défais d'abord la dernière opération.` : `L'égalité devient $${m} \\times ${p(x0)} + k = ${c}$. Calcule d'abord le produit.`,
+solution: `$${x0}$ est solution : l'égalité est vraie quand on remplace $x$ par $${x0}$.\n` + (devant ? `$$\\begin{aligned} k \\times ${p(x0)} ${s} ${u} &= ${c} \\\\ k \\times ${p(x0)} &= ${c} ${m > 0 ? '-' : '+'} ${u} = ${c - m} \\\\ k &= \\dfrac{${c - m}}{${x0}} = ${k} \\end{aligned}$$`
+: `$$\\begin{aligned} ${m} \\times ${p(x0)} + k &= ${c} \\\\ ${m * x0} + k &= ${c} \\\\ k &= ${c} - ${p(m * x0)} = ${k} \\end{aligned}$$`) + `\n**Conclusion** : le nombre effacé est $${k}$.`,
+fautes: faux.filter(([a], i) => Number.isInteger(a) && a !== k && faux.findIndex((f) => f[0] === a) === i).map(([a, m]) => ({ a: String(a), m })),
+_v: { k: '3N4.checkb', forme }
+};
+}
+let a, b, c, d, x0;
+do { a = this.randInt(2, 7); c = this.randInt(1, 6, [a]); x0 = this.randInt(-6, 9, [0]); b = this.randInt(-10, 10, [0]); d = (a - c) * x0 + b; } while (d === 0);
+const eq = `${this.formatPoly([a, b])} = ${this.formatPoly([c, d])}`, G1 = (x) => a * x + b, D1 = (x) => c * x + d;
+const membres = (x) => `$${a} \\times ${p(x)} ${b > 0 ? '+' : '-'} ${Math.abs(b)} = ${G1(x)}$ et $${this._h3a_m(c, p(x))} ${d > 0 ? '+' : '-'} ${Math.abs(d)} = ${D1(x)}$`;
+if (forme === 'lequel') {
+const rang = this.randInt(0, 3), L = [x0];
+while (L.length <= rang) L.unshift(L[0] - this.randInt(1, 2));
+while (L.length < 4) L.push(L[L.length - 1] + this.randInt(1, 2));
+if (Math.random() < 0.5) { if (rang && x0 > 0) L[0] = Math.min(L[0], -x0); if (rang < 3 && x0 < 0) L[3] = Math.max(L[3], -x0); }
+return {
+title,
+statement: `Parmi les nombres ${L.map((x) => `$${x}$`).join(' ; ')}, un seul est solution de l'équation $${eq}$.\n**Lequel ?**`,
+answer: `${x0}`,
+hint1: 'Choisis un des nombres proposés et remplace $x$ par ce nombre dans chacun des deux membres. Puis recommence avec un autre.',
+hint2: H2,
+solution: `On teste chaque nombre : membre de gauche, puis membre de droite.\n${L.map((x) => `• Pour $x = ${x}$ : ${membres(x)}.`).join('\n')}\n**Conclusion** : les deux membres sont égaux pour $x = ${x0}$ seulement. La solution est $${x0}$.`,
+fautes: L.filter((x) => x !== x0).map((x) => ({ a: String(x), m: `Pour $x = ${x}$, le membre de gauche vaut $${G1(x)}$ et celui de droite $${D1(x)}$. Que doit-on obtenir avec une solution ?` })),
+_v: { k: '3N4.checkb', forme }
+};
+}
+const test = Math.random() < 0.5 ? x0 : x0 + this.randChoice([1, -1, 2]);
+const L = G1(test), R = D1(test);
+return {
+title,
+statement: `Le nombre $${test}$ est-il solution de l'équation $${eq}$ ?\nRépondre par oui ou non.`,
 answer: L === R ? 'oui' : 'non',
 placeholder: 'oui ou non',
 hint1: `Remplace $x$ par $${test}$ dans chacun des deux membres, séparément, puis compare les deux résultats.`,
-hint2: "Rappel : un nombre est solution d'une équation si, en remplaçant l'inconnue par ce nombre, l'égalité est vraie (les deux membres ont la même valeur).",
-solution: `**Membre de gauche** : $${a} \\times ${this._h3a_p(test)} ${b > 0 ? '+' : '-'} ${Math.abs(b)} = ${L}$.\n**Membre de droite** : $${c === 1 ? '' : `${c} \\times `}${this._h3a_p(test)} ${d >= 0 ? '+' : '-'} ${Math.abs(d)} = ${R}$.\n**Conclusion** : ${L === R ? `les deux membres sont égaux : **oui**, $${test}$ est solution.` : `$${L} \\neq ${R}$ : **non**, $${test}$ n'est pas solution.`}`,
+hint2: H2,
+solution: `**Membre de gauche** : $${a} \\times ${p(test)} ${b > 0 ? '+' : '-'} ${Math.abs(b)} = ${L}$.\n**Membre de droite** : $${c === 1 ? '' : `${c} \\times `}${p(test)} ${d >= 0 ? '+' : '-'} ${Math.abs(d)} = ${R}$.\n**Conclusion** : ${L === R ? `les deux membres sont égaux : **oui**, $${test}$ est solution.` : `$${L} \\neq ${R}$ : **non**, $${test}$ n'est pas solution.`}`,
 _v: { k: '3N4.check', a, b, c, d, x: test }
 };
 },
@@ -41,19 +84,54 @@ _v: { k: '3N4.lin', a, b: s * b, c: 0, d: c }
 };
 },
 _h3a_N4_sq1(t) {
-const kind = this.randChoice(['pos', 'pos', 'zero', 'neg']);
-const k = kind === 'pos' ? this.randChoice([4, 9, 16, 25, 36, 49, 64, 81, 100, 7, 13]) : kind === 'zero' ? 0 : -this.randInt(1, 30);
-const n = kind === 'pos' ? 2 : kind === 'zero' ? 1 : 0;
-const r = Math.sqrt(Math.abs(k));
+const title = 'Nombre de solutions de $x^2 = a$', forme = this.randChoice(['combien', 'combien', 'combien', 'autre', 'laquelle']);
+const H2 = "Rappel : si $a > 0$, $x^2 = a$ a deux solutions $\\sqrt{a}$ et $-\\sqrt{a}$ ; si $a = 0$, une seule ($x = 0$) ; si $a < 0$, aucune, car un carré est toujours positif ou nul.";
+const CARRES = [4, 9, 16, 25, 36, 49, 64, 81, 100, 7, 13, 121, 3, 20], fd = (x) => this.formatDecimal(x);
+if (forme === 'autre') {
+const r = this.randChoice([2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 0.5, 1.5, 2.5, 0.3]) * this.randChoice([1, -1]), k = Math.round(r * r * 100) / 100;
 return {
-title: "Nombre de solutions de $x^2 = a$",
-statement: `Combien de solutions l'équation $x^2 = ${k}$ admet-elle ?`,
+title,
+statement: `Le nombre $${fd(r)}$ est une solution de l'équation $x^2 = ${fd(k)}$.\n**Quelle est l'autre solution ?**`,
+answer: `${-r}`.replace('.', ','),
+hint1: `Cherche un autre nombre qui a le même carré que $${fd(r)}$.`,
+hint2: 'Le produit de deux nombres de même signe est positif : pense aux nombres des deux signes.',
+solution: `Deux nombres opposés ont le même carré : $${this._h3a_p(r)}^2 = ${fd(k)}$ et $${this._h3a_p(-r)}^2 = ${fd(k)}$.\n**Conclusion** : l'autre solution est $${fd(-r)}$.`,
+fautes: [{ a: fd(r).replace('{,}', ','), m: 'C\'est la solution déjà donnée. On en cherche une autre, qui a le même carré.' }, { a: fd(k).replace('{,}', ','), m: 'C\'est le carré des solutions. On cherche un nombre dont le carré vaut cela.' }],
+_v: { k: '3N4.sqb', forme }
+};
+}
+if (forme === 'laquelle') {
+const n = this.randChoice([0, 0, 1, 2, 2]), m = this.randInt(2, 9), e = this.randInt(2, 9), c = () => this.randChoice(CARRES);
+const [c1, c2] = this.shuffle(CARRES), q = this.randInt(2, 6), u = this.randInt(2, 9);
+const E = {
+0: this.shuffle([[`x^2 = -${c()}`, 'Un carré n\'est jamais négatif, donc cette équation n\'a pas de solution.'], [`x^2 + ${m + e} = ${m}`, `En isolant $x^2$, on obtient $x^2 = -${e}$. Un carré n'est jamais négatif, donc il n'y a pas de solution.`]]),
+1: this.shuffle([[this.randChoice(['x^2 = 0', `x^2 + ${m} = ${m}`, `x^2 - ${m} = -${m}`]), 'Cette équation revient à $x^2 = 0$. Seul $0$ a pour carré $0$, donc elle a une seule solution.'], [`${q}x = -${q * u}`, `Ici, $x$ n'est pas au carré. On divise par $${q}$, et on trouve une seule solution.`]]),
+2: [[`x^2 = ${c1}`, `Comme $${c1}$ est positif, deux nombres opposés l'ont pour carré. Cette équation a deux solutions.`], [`x^2 - ${m} = ${c2}`, `En isolant $x^2$, on obtient $x^2 = ${c2 + m}$, un nombre positif. Cette équation a deux solutions.`]]
+};
+const [bon, donnee] = E[n], autres = this.shuffle([0, 1, 2].filter((i) => i !== n).map((i) => E[i])), faux = [autres[0][0], autres[1][0], this.randChoice([autres[0][1], autres[1][1]])];
+return this._h3a_mcq({
+title,
+statement: `**Laquelle de ces équations a le même nombre de solutions que l'équation $${donnee[0]}$ ?**`,
+hint1: 'Combien de solutions l\'équation de l\'énoncé a-t-elle ? Compte ensuite celles des équations proposées : isole $x^2$ s\'il le faut, puis regarde le nombre obtenu en face.',
+hint2: H2,
+solution: `**L'équation de l'énoncé.** ${donnee[1]}\n**Les équations proposées.**\n${[bon, ...faux].map(([x, y]) => `• $${x}$ : ${y[0].toLowerCase()}${y.slice(1)}`).join('\n')}\n**Conclusion** : c'est l'équation $${bon[0]}$.`,
+fautes: faux.map(([x, y]) => ({ a: `$${x}$`, m: y })),
+_v: { k: '3N4.sqb', forme, n }
+}, `$${bon[0]}$`, faux.map(([x]) => `$${x}$`));
+}
+const kind = this.randChoice(['pos', 'zero', 'neg']);
+const k = kind === 'pos' ? this.randChoice(CARRES) : kind === 'zero' ? 0 : -this.randInt(1, 30);
+const n = kind === 'pos' ? 2 : kind === 'zero' ? 1 : 0;
+const r = Math.sqrt(Math.abs(k)), m = Math.random() < (kind === 'zero' ? 0.1 : 0.5) ? 0 : this.randInt(-12, 12, [0, -k]);
+return {
+title,
+statement: `Combien de solutions l'équation $${m ? `x^2 ${m > 0 ? '+' : '-'} ${Math.abs(m)} = ${k + m}` : Math.random() < 0.7 ? `x^2 = ${k}` : `${k} = x^2`}$ admet-elle ?`,
 answer: `${n}`,
-hint1: "Regarde le signe du nombre situé à droite du signe « = » : un carré peut-il être négatif ?",
-hint2: "Rappel : si $a > 0$, $x^2 = a$ a deux solutions $\\sqrt{a}$ et $-\\sqrt{a}$ ; si $a = 0$, une seule ($x = 0$) ; si $a < 0$, aucune, car un carré est toujours positif ou nul.",
-solution: kind === 'pos' ? `$${k} > 0$, donc l'équation a deux solutions : $${Number.isInteger(r) ? r : `\\sqrt{${k}}`}$ et $${Number.isInteger(r) ? -r : `-\\sqrt{${k}}`}$.\n**Conclusion** : 2 solutions.`
+hint1: `${m ? 'Isole d\'abord $x^2$, puis regarde' : 'Regarde'} le signe du nombre auquel $x^2$ doit être égal : un carré peut-il être négatif ?`,
+hint2: H2,
+solution: (m ? `On isole $x^2$ : $x^2 = ${k + m} ${m > 0 ? '-' : '+'} ${Math.abs(m)} = ${k}$.\n` : '') + (kind === 'pos' ? `$${k} > 0$, donc l'équation a deux solutions : $${Number.isInteger(r) ? r : `\\sqrt{${k}}`}$ et $${Number.isInteger(r) ? -r : `-\\sqrt{${k}}`}$.\n**Conclusion** : 2 solutions.`
 : kind === 'zero' ? `$x^2 = 0$ seulement pour $x = 0$.\n**Conclusion** : 1 solution.`
-: `Un carré est toujours positif ou nul, il ne peut pas être égal à $${k}$.\n**Conclusion** : 0 solution.`,
+: `Un carré est toujours positif ou nul, il ne peut pas être égal à $${k}$.\n**Conclusion** : 0 solution.`),
 _v: { k: '3N4.sq1', k2: k }
 };
 },
@@ -190,17 +268,19 @@ _v: { k: '3N4.dev', a, b, c }
 };
 },
 _h3a_N4_geo4(t) {
-const C = this.randChoice([[2, 1], [2, 2], [2, 4], [3, 1], [3, 3], [3, 9], [4, 2], [4, 4], [4, 8], [5, 5], [6, 4], [6, 9], [6, 12]]);
-const [b, x0] = C;
-const a = 2 * b + (b * b) / x0;
+let x0, b, p, q;
+do { x0 = this.randInt(1, 12); b = this.randInt(2, 9); p = Math.random() < 0.4 ? 0 : this.randInt(1, 6); q = (x0 + b) ** 2 / (x0 + p) - x0; } while (p >= b || !Number.isInteger(q) || q > 30);
+const [R, C, u] = this.randChoice([['Un rectangle', 'Un carré', 'cm', 99], ['Un potager rectangulaire', 'Un potager carré', 'm', 25], ['Une affiche rectangulaire', 'Une affiche carrée', 'dm', 14], ['Une terrasse rectangulaire', 'Une terrasse carrée', 'm', 18]].filter((o) => o[3] > 90 || x0 + q <= o[3] && x0 + p >= 3));
+const P = p ? `(x + ${p})` : 'x', s = p + q, k = s - 2 * b, r = b * b - p * q, gauche = p ? `x^2 + ${s}x + ${p * q}` : `x^2 + ${q}x`, F = (n, d) => this.fracAnswer(n, d);
 return {
 title: 'Défi : deux figures de même aire',
-statement: `Un rectangle a pour dimensions $x$ cm et $(x + ${a})$ cm. Un carré a pour côté $(x + ${b})$ cm, avec $x > 0$.\n**Pour quelle valeur de $x$ (en cm) le rectangle et le carré ont-ils la même aire ?**`,
+statement: `${R} a pour dimensions $${P}$ ${u} et $(x + ${q})$ ${u}. ${C} a pour côté $(x + ${b})$ ${u}, avec $x > 0$.\n**Pour quelle valeur de $x$ (en ${u}) ces deux figures ont-elles la même aire ?**`,
 answer: `${x0}`,
 hint1: 'Écris l\'aire de chaque figure en fonction de $x$, pose l\'égalité, développe : les $x^2$ se simplifient.',
 hint2: "Rappel : aire d'un rectangle $= L \\times \\ell$ ; aire d'un carré $= c^2$ ; $(x + b)^2 = (x + b)(x + b)$, à développer par double distributivité.",
-solution: `$$x(x + ${a}) = (x + ${b})^2 \\iff x^2 + ${a}x = x^2 + ${2 * b}x + ${b * b} \\iff ${a - 2 * b === 1 ? '' : a - 2 * b}x = ${b * b}${a - 2 * b === 1 ? '' : ` \\iff x = ${x0}`}$$\n**Vérification** : $${x0} \\times ${x0 + a} = ${x0 * (x0 + a)}$ et $${x0 + b}^2 = ${(x0 + b) * (x0 + b)}$.\n**Conclusion** : $x = ${x0}$ cm.`,
-_v: { k: '3N4.geo', a, b }
+solution: `Les aires sont égales quand $${p ? P : 'x'}(x + ${q}) = (x + ${b})^2$.\n**On développe** : $${gauche} = x^2 + ${2 * b}x + ${b * b}$.\n**On enlève $x^2$ aux deux membres** : $${s}x${p ? ` + ${p * q}` : ''} = ${2 * b}x + ${b * b}$, donc $${k === 1 ? '' : k}x = ${r}$${k === 1 ? '' : ` et $x = ${x0}$`}.\n**Vérification** : $${x0 + p} \\times ${x0 + q} = ${(x0 + p) * (x0 + q)}$ et $${x0 + b}^2 = ${(x0 + b) * (x0 + b)}$.\n**Conclusion** : $x = ${x0}$ ${u}.`,
+fautes: this._h3b_fautes(`${x0}`, [[F(r, s), `As-tu développé $(x + ${b})^2$ en entier ? Écris $(x + ${b})(x + ${b})$, puis utilise la double distributivité.`], [`${x0 + b}`, 'C\'est le côté du carré. On demande la valeur de $x$.'], [`${x0 + p}`, 'C\'est une dimension du rectangle. On demande la valeur de $x$.'], [`${x0 + q}`, 'C\'est une dimension du rectangle. On demande la valeur de $x$.'], [`${r}`, `Il reste une étape : combien de fois $x$ y a-t-il encore dans ton équation ?`], ...(p ? [[F(b * b, k), 'As-tu oublié un produit en développant l\'aire du rectangle ? La double distributivité en donne quatre.']] : [])]),
+_v: { k: '3N4.geo', p, q, b }
 };
 },
 _h3a_origN4(tier = 1, mastery = 0) {
@@ -728,11 +808,13 @@ const [a, b] = n, c = +s.match(/obtiens (-?\d+)/)[1], g = /ajoute/.test(s) ? 1 :
 return [{ a: F(c + g * b, a), m: 'Pour défaire la dernière opération du programme, il faut faire l\'opération contraire. Tu as refait la même.' }, { a: String(c - g * b), m: `C'est le résultat juste après la multiplication. Il reste à défaire « multiplier par $${a}$ ».` },
 { a: String(a * c + g * b), m: `Tu as appliqué le programme à $${c}$. Or $${c}$ est le résultat final, pas le nombre de départ.` }, { a: F(c - g * a * b, a), m: 'On remonte le programme en partant de la fin : on défait d\'abord la dernière opération, puis la multiplication.' }];
 }
-case 'Tester si un nombre est solution d\'une équation': return [{ a: q.answer === 'oui' ? 'non' : 'oui', m: `Remplace $x$ par $${n[0]}$ dans chaque membre, avec des parenthèses si le nombre est négatif. Trouves-tu deux fois le même résultat ?` }];
+case 'Tester si un nombre est solution d\'une équation': return q.fautes ? [] : [{ a: q.answer === 'oui' ? 'non' : 'oui', m: `Remplace $x$ par $${n[0]}$ dans chaque membre, avec des parenthèses si le nombre est négatif. Trouves-tu deux fois le même résultat ?` }];
 case 'Nombre de solutions de $x^2 = a$': {
-const a = +s.match(/= (-?\d+)\$/)[1];
+if (q.fautes) return [];
+const a = { 2: 1, 1: 0, 0: -1 }[q.answer], SIGNE = 'Isole $x^2$ s\'il le faut, puis regarde le nombre obtenu en face. Un carré peut-il être égal à ce nombre ?';
+if (/x\^2 [+-]/.test(q.statement)) return ['0', '1', '2'].filter((u) => u !== q.answer).map((u) => ({ a: u, m: 'Isole d\'abord $x^2$, en faisant la même opération dans les deux membres. Combien de nombres ont pour carré le résultat obtenu ?' }));
 return a > 0 ? [{ a: '1', m: 'Pense aussi aux nombres négatifs : que peut-on dire des carrés de deux nombres opposés ?' }, { a: '0', m: 'Un nombre positif est toujours le carré de quelque chose, même si ce n\'est pas le carré d\'un entier.' }]
-: a ? ['1', '2'].map((u) => ({ a: u, m: 'Regarde le signe du second membre. Le carré d\'un nombre peut-il avoir ce signe ?' })) : [{ a: '2', m: 'D\'habitude, on trouve un nombre et son opposé. Mais quel est l\'opposé de zéro ?' }, { a: '0', m: 'Cherche un nombre qui, multiplié par lui-même, donne zéro.' }];
+: a ? ['1', '2'].map((u) => ({ a: u, m: SIGNE })) : [{ a: '2', m: 'D\'habitude, on trouve un nombre et son opposé. Mais quel est l\'opposé de zéro ?' }, { a: '0', m: 'Cherche un nombre qui, multiplié par lui-même, donne zéro.' }];
 }
 case 'Équation avec opposé $-x = a$': return [{ a: String(n[n.length - 1]), m: 'Ce nombre est la valeur de $-x$, l\'opposé de $x$. On demande celle de $x$.' }];
 case 'Équation avec quotient $\\frac{x}{a} + b = c$': {
@@ -790,6 +872,7 @@ k < -1 ? { a: F(r, -k), m: dit(k, `C'est $${kx}$ qui est connu : on divise par $
 };
 window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
 fautes_N4(q, o) {
+if (q.fautes && /deux figures de même aire/.test(q.title)) return [];
 const v = (f) => [].concat(f.a).map((a) => (/^[-\d/]+$/.test(a) ? valeur(a) : String(a))), l = anciennes(q, o).filter((f) => f && f.a && !v(f).includes(v({ a: q.answer })[0]));
 return l.filter((f) => !l.some((g) => g.m !== f.m && v(g).some((a) => v(f).includes(a))));
 },
@@ -1007,4 +1090,4 @@ fautes: erreurs(x, [
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["N4"] = "bcb9d3";
+(window.MathsChapitres = window.MathsChapitres || {})["N4"] = "4f615e";

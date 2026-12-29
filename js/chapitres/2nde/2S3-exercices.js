@@ -184,8 +184,34 @@ ask === 0 ? 'Chaque passage dans la boucle `for k` appelle une fois la fonction 
 ask === 0 ? `La boucle \`for k in range(${N})\` s'exécute ${N} fois et chaque passage simule un échantillon de taille ${n} : le programme simule ${N} échantillons.` : `\`frequence(${n})\` est appelée ${N} fois et effectue chaque fois ${n} tirages : au total $${N} \\times ${n} = ${n * N}$ appels à \`random()\`.`,
 { instruction: 'Saisir un nombre entier.' });
 }
-const n1 = this.randChoice([10, 20, 25]);
-const n2 = this.randChoice([1000, 2500, 10000]);
+const n1 = this.randChoice([10, 20, 25, 50]);
+const n2 = this.randChoice([500, 1000, 2000, 5000].filter((n) => n >= 20 * n1));
+const forme = this.randInt(1, 9);
+if (forme <= 4) {
+const p = this.randChoice([0.3, 0.4, 0.5, 0.6, 0.7]), petit = Math.random() < 0.5, d = [n1, n2].map((n) => (1.9 + Math.random() * 0.7) * Math.sqrt(p * (1 - p) / n)), pas = [1 / n1, 0.01];
+const V = d.map((e, i) => [p - e, p + e].map((f) => this.dec(Math.min(1, Math.max(0, Math.round(f / pas[i]) * pas[i])), 2)));
+const L = Math.random() < 0.5 ? [0, 1] : [1, 0], j = L.indexOf(petit ? 0 : 1);
+return this.makeMcq(T, 4, 'Taille de l\'échantillon et fluctuation', 'Interpréter la variabilité d\'un échantillon à l\'aide de la loi des grands nombres',
+`**Pour aller plus loin** : on répète une expérience de probabilité de succès $${this.dec(p)}$. On simule $50$ échantillons de taille $${n1}$, puis $50$ échantillons de taille $${n2}$. Pour chaque échantillon, on calcule la fréquence de succès.\n\n- Première série : les fréquences vont de $${V[L[0]][0]}$ à $${V[L[0]][1]}$.\n- Seconde série : les fréquences vont de $${V[L[1]][0]}$ à $${V[L[1]][1]}$.\n\nL'ordre des deux séries est inconnu. À quels échantillons attribuer la ${j ? 'seconde' : 'première'} série ?`,
+`Aux échantillons de taille $${petit ? n1 : n2}$`,
+[`Aux échantillons de taille $${petit ? n2 : n1}$`, 'Aux uns ou aux autres : seule la probabilité $p$ compte', 'Aux uns ou aux autres : il y a $50$ échantillons dans chaque série'],
+'Compare l\'étendue des deux séries de fréquences.',
+'Quand la taille des échantillons augmente, leurs fréquences se resserrent-elles autour de $p$, ou s\'en écartent-elles ?',
+`Les fréquences des petits échantillons sont plus dispersées autour de $p$ que celles des grands. La ${j ? 'seconde' : 'première'} série est la plus ${petit ? 'dispersée' : 'resserrée'} : on l'attribue aux échantillons de taille $${petit ? n1 : n2}$.`
+);
+}
+if (forme <= 8) {
+const [debut, quoi, mot] = this.randChoice([['On lance une pièce équilibrée et on note la fréquence de « Pile »', 'pièce', 'lancers'], ['On lance un dé équilibré à six faces et on note la fréquence des nombres pairs', 'dé', 'lancers'], ['On fait tourner une roue dont la moitié est rouge et on note la fréquence du rouge', 'roue', 'tours'], ['On tire une carte d\'un jeu de $52$ cartes, on la remet, on mélange, et ainsi de suite. On note la fréquence des cartes rouges', 'expérience', 'tirages']]);
+const loin = Math.random() < 0.5, x = n1 === 10 ? 0.7 : 0.6, cond = loin ? this.randChoice([`supérieure à $${this.dec(x)}$`, `inférieure à $${this.dec(1 - x)}$`]) : 'comprise entre $0{,}45$ et $0{,}55$';
+return this.makeMcq(T, 4, 'Taille de l\'échantillon et fluctuation', 'Interpréter la variabilité d\'un échantillon à l\'aide de la loi des grands nombres',
+`**Pour aller plus loin** : ${debut[0].toLowerCase()}${debut.slice(1)}. On compare deux échantillons : $${n1}$ ${mot} et $${n2}$ ${mot}.\n\nDans quel cas a-t-on le plus de chances d'obtenir une fréquence ${cond} ?`,
+`Avec $${loin ? n1 : n2}$ ${mot}`,
+[`Avec $${loin ? n2 : n1}$ ${mot}`, `Autant de chances dans les deux cas : ${quoi === 'dé' ? 'le dé est le même' : `la ${quoi} est la même`}`.replace('la expérience', 'l\'expérience'), 'On ne peut pas comparer les deux cas sans faire l\'expérience'],
+'La probabilité vaut $0{,}5$. La fréquence cherchée en est-elle proche ou éloignée ?',
+`Quelle est la taille des échantillons dont la fréquence s'écarte facilement de $0{,}5$ ?`,
+`La probabilité vaut $0{,}5$. D'après la loi des grands nombres, avec $${n2}$ ${mot}, la fréquence est presque toujours proche de $0{,}5$. Avec $${n1}$ ${mot}, elle fluctue beaucoup plus.\n\n${loin ? `Une fréquence ${cond} est éloignée de $0{,}5$ : elle est plus probable avec $${n1}$ ${mot}.` : `Une fréquence ${cond} est proche de $0{,}5$ : elle est plus probable avec $${n2}$ ${mot}.`}`
+);
+}
 return this.makeMcq(T, 4, 'Taille de l\'échantillon et fluctuation',
 'Interpréter la variabilité d\'un échantillon à l\'aide de la loi des grands nombres',
 `**Pour aller plus loin** : on simule de nombreux échantillons de taille $${n1}$, puis de nombreux échantillons de taille $${n2}$, d'une même expérience de probabilité de succès $p$. Quelle affirmation est correcte ?`,
@@ -383,7 +409,12 @@ case 'Taille de l\'échantillon et fluctuation':
 return [
 { a: /toutes égales/, m: '« Proche » ne veut pas dire « égal » : même un grand échantillon s\'écarte un peu de $p$.' },
 { a: /aucune influence/, m: 'Imagine $20$ lancers, puis $2\\,000$. Dans quel cas une fréquence de Pile de $0{,}7$ te surprendrait-elle ?' },
-{ a: /plus proches de p$/, m: 'Sur quelques essais, un seul résultat de plus change beaucoup la fréquence : elle s\'écarte facilement de $p$.' }
+{ a: /plus proches de p$/, m: 'Sur quelques essais, un seul résultat de plus change beaucoup la fréquence : elle s\'écarte facilement de $p$.' },
+{ a: /^Aux uns/, m: 'Les deux séries n\'ont pas la même étendue. Sur combien d\'essais un seul succès de plus change-t-il beaucoup la fréquence ?' },
+{ a: /^Aux échantillons/, m: 'Compare l\'écart entre la plus petite et la plus grande fréquence de chaque série. Que devient cet écart quand la taille augmente ?' },
+{ a: /^Autant de chances/, m: 'À chaque essai, la probabilité est la même. Mais la fréquence, elle, fluctue-t-elle autant sur peu d\'essais que sur beaucoup ?' },
+{ a: /^On ne peut pas comparer/, m: 'La loi des grands nombres dit comment la fréquence se comporte quand le nombre d\'essais augmente : on peut prévoir sans expérience.' },
+{ a: /^Avec \d+/, m: 'Demande-toi où se placent presque toujours les fréquences quand il y a beaucoup d\'essais, puis compare avec celle de l\'énoncé.' }
 ];
 case 'Simuler une pièce en Python':
 return [

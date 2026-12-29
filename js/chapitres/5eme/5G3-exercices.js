@@ -3,6 +3,23 @@ window.MathsGenerators.registerCollege({
 generate5G3(tier = 1, mastery = 0) {
 return this._h5_run('5G3', tier, mastery);
 },
+_h5_spec5G3({ sol, m, degs }) {
+return [
+[/Angles d'un triangle équilatéral/, () => `Note $a$ la mesure commune des trois angles : on a $a + a + a = 180^\\circ$.`],
+[/Somme des angles d'un triangle/, () => degs.length >= 2 ? `Additionne d'abord les angles connus : $${degs[0]}^\\circ + ${degs[1]}^\\circ$.` : null],
+[/isocèle \(Angle à la base connu\)/, () => degs[0] ? `Les deux angles à la base mesurent chacun $${degs[0]}^\\circ$ : additionne-les, puis pense à la somme des angles du triangle.` : null],
+[/figure combinée/, () => degs[0] ? `Première étape, dans le triangle rectangle : les deux angles aigus ont pour somme $90^\\circ$, et l'un d'eux mesure $${degs[0]}^\\circ$.` : null],
+[/Reconnaître une paire d'angles/, () => {
+const a = sol.match(/même sommet \$([A-Z])\$/), b = sol.match(/sommets différents \(\$([A-Z])\$ et \$([A-Z])\$\)/);
+if (a) return `Ici, les angles $x$ et $y$ ont le même sommet $${a[1]}$ : ont-ils un côté commun, ou leurs côtés sont-ils dans le prolongement l'un de l'autre ?`;
+if (b) return `Ici, les angles $x$ et $y$ ont deux sommets différents, $${b[1]}$ et $${b[2]}$ : sont-ils du même côté de la sécante ou de part et d'autre ? Sont-ils entre les deux droites ?`;
+return null;
+}],
+[/Démontrer que deux droites/, () => { const k = sol.match(/marqués sont (alternes-internes|correspondants)/); return k ? `Ici, les deux angles marqués sont ${k[1]} : si les droites étaient parallèles, que saurais-tu de leurs mesures ? Compare ensuite avec ce que tu lis sur la figure.` : null; }],
+[/les droites sont-elles parallèles/, () => { const k = sol.match(/angle de \$(\d+)°\$ mesure/); return k ? `Ici, commence par l'angle de $${k[1]}°$ : calcule l'angle qui lui est adjacent, puis compare-le à l'autre angle marqué.` : null; }],
+[/Quelle mesure pour que les droites/, () => "Ici, repère le nom de la paire formée par l'angle $x$ et l'angle dont la mesure est écrite. Pour que $(d)$ et $(d')$ soient parallèles, que doit-on avoir entre ces deux mesures ?"]
+];
+},
 _h5_secant(theta, marks, tilt = 0) {
 const r = Math.PI / 180, A = [150, 60], dy = 100, B = [A[0] - dy / Math.tan(theta * r), A[1] + dy];
 const tl = Math.tan(tilt * r);
@@ -41,6 +58,43 @@ const [enonceRi, valeurRi, suiteRi] = this.randChoice([
 ["Le triangle $RST$ est rectangle et isocèle en $R$. Le point $U$ est sur la demi-droite $[ST)$, au-delà de $T$. **Quelle est la mesure de l'angle $\\widehat{RTU}$ en degrés ?**", 135, "\nLes angles $\\widehat{RTS}$ et $\\widehat{RTU}$ forment un angle plat : $180^\\circ - 45^\\circ = 135^\\circ$."],
 ["Le triangle $RST$ est rectangle et isocèle en $R$. Le triangle équilatéral $STU$ est construit à l'extérieur du triangle $RST$. **Quelle est la mesure de l'angle $\\widehat{RSU}$ en degrés ?**", 105, "\nL'angle $\\widehat{RSU}$ réunit un angle de chaque triangle : $45^\\circ + 60^\\circ = 105^\\circ$."]
 ]);
+if ((subType === 'triangle_equi' || subType === 'triangle_right_iso') && this.randInt(0, 3)) {
+const equi = subType === 'triangle_equi', un = equi ? 60 : 45, forme = this.randInt(0, equi ? 6 : 5);
+const [a, b, c, d] = this.randChoice([['A', 'B', 'C', 'D'], ['R', 'S', 'T', 'U'], ['E', 'F', 'G', 'H'], ['L', 'M', 'N', 'P']]);
+const base = equi ? `$${a}${b}${c}$ est un triangle équilatéral.` : `Le triangle $${a}${b}${c}$ est rectangle et isocèle en $${a}$.`, angle = (x, y, z) => `$\\widehat{${x}${y}${z}}$`;
+const debut = equi ? `Les trois angles d'un triangle équilatéral sont égaux : $180^\\circ \\div 3 = 60^\\circ$.` : `Les deux angles aigus sont égaux et se partagent $90^\\circ$ : $90^\\circ \\div 2 = 45^\\circ$.`;
+let q;
+if (forme === 6) {
+const n = this.randChoice([2, 3, 4]), libre = n === 4, v = libre ? 360 - 60 * n : 60 * n, mot = { 2: 'Deux', 3: 'Trois', 4: 'Quatre' }[n];
+q = {
+statement: `${mot} triangles équilatéraux identiques ont le même sommet $${a}$. Ils sont posés côte à côte autour de $${a}$, sans vide ni superposition.\n**Quelle est la mesure en degrés de l'angle ${libre ? `laissé libre autour de $${a}$` : `formé en $${a}$ par l'ensemble de ces triangles`} ?**`, answer: v,
+hint2: `Chaque triangle occupe un seul de ses angles au point $${a}$. Combien d'angles égaux sont côte à côte ?${libre ? ' Un tour complet mesure $360^\\circ$.' : ''}`,
+solution: `${debut}\nEn $${a}$, il y a $${n}$ angles côte à côte : $${n} \\times 60^\\circ = ${60 * n}^\\circ$.${libre ? `\nUn tour complet mesure $360^\\circ$ : il reste $360^\\circ - ${60 * n}^\\circ = ${v}^\\circ$.` : ''}`,
+fautes: [[60, 'C\'est l\'angle d\'un seul triangle. Combien de triangles ont ce sommet ?'], [libre ? 60 * n : 360 - 60 * n, 'Relis la question : cherche-t-on l\'angle occupé par les triangles, ou l\'angle laissé libre ?'], [180 * n, 'Tu as pris les trois angles de chaque triangle. Un seul de ces angles se trouve au point commun.']]
+};
+} else if (forme % 2) {
+const x = equi ? this.randInt(8, 52, [15, 30, 45]) : this.randInt(6, 39), v = un - x;
+q = {
+statement: `${base} Le point $${d}$ est sur le côté $[${a}${c}]$ et ${angle(a, b, d)} mesure $${x}^\\circ$.\n**Quelle est la mesure de l'angle ${angle(d, b, c)} en degrés ?**`, answer: v,
+hint2: `La demi-droite $[${b}${d})$ partage l'angle ${angle(a, b, c)} en deux parties. L'une d'elles mesure $${x}^\\circ$.`,
+solution: `${debut} Donc ${angle(a, b, c)} mesure $${un}^\\circ$.\nLe point $${d}$ est sur $[${a}${c}]$, donc les angles ${angle(a, b, d)} et ${angle(d, b, c)} forment ensemble l'angle ${angle(a, b, c)} : $${un}^\\circ - ${x}^\\circ = ${v}^\\circ$.`,
+fautes: [[un, `C'est l'angle ${angle(a, b, c)} en entier. Le point $${d}$ le partage en deux parties.`], [un + x, `Tu as ajouté les deux mesures. L'angle cherché est à l'intérieur de l'angle ${angle(a, b, c)}.`], [90 - x, `Tu as fait comme si l'angle en $${b}$ était droit. Calcule d'abord cet angle.`], [180 - x, 'Tu as retiré l\'angle donné d\'un angle plat. Cherche plutôt l\'angle du triangle qui est partagé.'], [x, `C'est l'angle donné. Rien ne dit que la demi-droite $[${b}${d})$ partage l'angle en deux parties égales.`]]
+};
+} else {
+const x = this.randInt(15, 110, [30, 45, 60, 90]), v = un + x;
+q = {
+statement: `${base} Les points $${a}$ et $${d}$ sont de part et d'autre de la droite $(${b}${c})$, et ${angle(c, b, d)} mesure $${x}^\\circ$.\n**Quelle est la mesure de l'angle ${angle(a, b, d)} en degrés ?**`, answer: v,
+hint2: `Fais un dessin : l'angle ${angle(a, b, d)} réunit l'angle ${angle(a, b, c)} du triangle et l'angle de $${x}^\\circ$.`,
+solution: `${debut} Donc ${angle(a, b, c)} mesure $${un}^\\circ$.\nLes points $${a}$ et $${d}$ sont de part et d'autre de $(${b}${c})$ : les angles ${angle(a, b, c)} et ${angle(c, b, d)} sont côte à côte. On les ajoute : $${un}^\\circ + ${x}^\\circ = ${v}^\\circ$.`,
+fautes: [[un, 'C\'est l\'angle du triangle seul. L\'angle demandé réunit deux angles côte à côte.'], [Math.abs(un - x), `Tu as soustrait. Fais un dessin : les points $${a}$ et $${d}$ ne sont pas du même côté de $(${b}${c})$.`], [90 + x, `Tu as fait comme si l'angle ${angle(a, b, c)} était droit. Relis où se trouvent les angles égaux du triangle.`], [180 - x, 'Tu as retiré l\'angle donné d\'un angle plat. Aucun angle plat n\'est annoncé ici.'], [x, 'C\'est l\'angle donné. Il faut aussi compter l\'angle du triangle.']]
+};
+}
+return Object.assign(q, {
+chapterId: '5G3', tier: 1, title: equi ? "Angles d'un triangle équilatéral" : "Angles d'un triangle rectangle isocèle", type: 'exact', answer: String(q.answer),
+hint1: equi ? 'Les trois angles sont égaux : partage la somme des angles du triangle en trois.' : 'Retire l\'angle droit de la somme des angles, puis partage le reste entre les deux angles égaux.',
+fautes: q.fautes.filter(([y], i, l) => y !== q.answer && l.findIndex(([z]) => z === y) === i).map(([y, m]) => ({ a: String(y), m })), _v: { k: '5G3.voisin' }
+});
+}
 if (subType === 'triangle_any') {
 const a = this.randInt(35, 75);
 const b = this.randInt(35, 75);
@@ -480,6 +534,7 @@ return F([{ a, m: 'C\'est l\'angle donné. Les deux angles aigus d\'un triangle 
 { a: 90 + a, m: 'Tu as additionné l\'angle droit et l\'angle connu. Il reste à calculer ce qui manque pour faire $180^\\circ$.' }]);
 }
 case 'Angles d\'un triangle équilatéral': case 'Angles d\'un triangle rectangle isocèle': {
+if (q.fautes) return [];
 const equi = /équilatéral/.test(q.title), un = equi && !/carré/.test(q.statement) ? 60 : equi ? 0 : 45;
 return F([{ a: un, m: 'C\'est bien la mesure d\'un angle du triangle, mais la question porte sur un autre angle. Relis-la, ou fais un dessin.' },
 { a: 180, m: equi ? '$180^\\circ$, c\'est la somme des trois angles du triangle. Combien d\'angles égaux se la partagent ?' : '$180^\\circ$, c\'est la somme des trois angles du triangle $RST$. L\'angle droit en prend déjà une partie : commence par le retirer.' },
@@ -882,4 +937,4 @@ fautes: tri(x, [
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["5G3"] = "5e7d5b";
+(window.MathsChapitres = window.MathsChapitres || {})["5G3"] = "0fbc98";

@@ -63,7 +63,7 @@
       [/disque/, rond ? 'Le disque est ce qu\'on voit de **dessus**. De face, on voit la hauteur du solide.' : 'Ce solide n\'a que des faces planes : sa vue n\'a que des bords droits.'],
       [/rectangle/, /boule/.test(s) ? 'Une boule n\'a aucun bord droit, de quelque côté qu\'on la regarde.' : dessus && /cône/.test(s) ? 'La base de ce solide est ronde. De dessus, c\'est elle qu\'on voit : aucun bord droit.' : dessus ? 'Le rectangle est ce qu\'on voit de **face**. De dessus, on voit la base.' : 'Un rectangle a la même largeur en haut et en bas. Ce solide, lui, finit en pointe.'],
       [/triangle/, /boule/.test(s) ? 'Une boule n\'a aucun bord droit, de quelque côté qu\'on la regarde.' : dessus && pointe ? 'Le triangle est ce qu\'on voit de **face**. De dessus, on voit la base.' : /prisme/.test(s) ? 'Le triangle est la base : on la voit de **dessus**.' : 'Ce solide ne finit pas en pointe : sa largeur est la même en haut et en bas.'],
-      [/carré/, rond ? 'Ce solide est rond : aucun bord droit n\'apparaît vu de cette façon.' : /prisme/.test(s) ? 'La base de ce prisme est un triangle : compte ses côtés.' : 'Le carré est la base de la pyramide : on la voit de **dessus**.']
+      [/carré/, rond ? 'Ce solide est rond : aucun bord droit n\'apparaît vu de cette façon.' : /prisme/.test(s) ? 'Compte les côtés de la base de ce prisme.' : 'Le carré est la base de la pyramide : on la voit de **dessus**.']
     ];
   };
   const choix = (l) => l.map(([a, m]) => ({ a, m }));
@@ -150,6 +150,7 @@
   Object.assign(G, {
     /** Erreurs reconnues dans les exercices du chapitre qui existent déjà (js/randomGenerators.js, js/erreursCollege.js, js/data/exercises.js) */
     fautes_G5(q, o) {
+      if (q.fautes && /Quel est ce solide/.test(q.statement)) return []; // messages écrits par le générateur
       const s = q.statement.replace(/<svg[\s\S]*?<\/svg>/g, ' ').replace(/<[^>]*>/g, ' ').trim(), N = o.nombres(s), [a, b, c] = N, PI = Math.PI, juste = Number(String(q.answer).replace(',', '.'));
       const E = (...l) => prevues(juste, l);
       switch (q.title) {
@@ -197,7 +198,7 @@
         case 'Vue de face d\'un solide composé': return E([2 * a * b + 2 * a * c, 'Le cône, vu de face, est un triangle. Son aire est la moitié de celle d\'un rectangle.'], [a * b + a * c / 2, 'Tu as pris le rayon pour largeur. De face, on voit la largeur entière du silo.'], [2 * a * b, 'C\'est le rectangle du bas. Ajoute la partie du haut.'], [a * c, 'C\'est le triangle du haut. Ajoute la partie du bas.'], [2 * a * b + a * c / 2, 'Le rectangle est juste. Pour le triangle, la base est aussi le diamètre du silo.'], [a * b + a * c, 'Le triangle est juste. Pour le rectangle, la largeur est aussi le diamètre du silo.'], [PI * a * a * (b + c / 3), VOLUME]);
         case 'Patron d\'un cône : génératrice et angle du secteur': case 'Patron d\'un cône : angle du secteur': {
           const h = /hauteur/.test(s), g = h ? Math.hypot(a, b) : b;
-          return E(...(h ? [[360 * a / b, 'Tu as utilisé la hauteur. Le rayon du secteur est la **génératrice**, à calculer avec le théorème de Pythagore.']] : []), [180 * a / g, 'C\'est la moitié de l\'angle. Un tour complet mesure $360^\\circ$.'], [360 * (1 - a / g), 'C\'est l\'angle de la partie enlevée du disque. On demande celui du secteur.'], [a / g, 'C\'est la fraction du disque occupée par le secteur. Il reste à la prendre sur un tour complet.'], [g, 'C\'est la génératrice. Il reste à calculer l\'angle du secteur.'], [100 * a / g, 'C\'est un pourcentage du disque. On demande un angle : un tour complet mesure $360^\\circ$.']);
+          return E(...(h ? [[360 * a / b, 'Tu as utilisé la hauteur. Le rayon du secteur est la **génératrice**, à calculer avec le théorème de Pythagore.']] : []), [180 * a / g, 'As-tu pris la bonne mesure pour un tour complet ? Vérifie-la avant de refaire le calcul.'], [360 * (1 - a / g), 'C\'est l\'angle de la partie enlevée du disque. On demande celui du secteur.'], [a / g, 'C\'est la fraction du disque occupée par le secteur. Il reste à la prendre sur un tour complet.'], [g, 'C\'est la génératrice. Il reste à calculer l\'angle du secteur.'], [100 * a / g, 'C\'est un pourcentage du disque. On demande un angle : un tour complet mesure $360^\\circ$.']);
         }
         case 'Problème type brevet : volume de la petite pyramide': {
           const V = a * a * b / 3, k = c / b;

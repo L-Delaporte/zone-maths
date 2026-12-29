@@ -91,7 +91,32 @@ module.exports = {
   '5N3.dq': v => fr(v.a * v.c + v.s * v.e * v.b, v.b * v.c),
   // ---- 5N4
   '5N4.pow': v => v.a ** v.n,
+  // Relu dans l'énoncé affiché : produits écrits facteur par facteur, valeurs cherchées par essais
+  '5N4.lu': (v, q) => {
+    const s = q.statement.replace(/\\,/g, '').replace(/\{,\}/g, '.'), T = q.title, n = (s.match(/\d+(?:\.\d+)?/g) || []).map(Number), prod = (a, k) => { let p = 1; while (k--) p *= a; return r6(p); }, P = s.match(/([\d.]+)\^\{?(\d)\}?/), k = /cube/.test(s) ? 3 : 2;
+    const essais = (f, pas = 1) => { const ok = []; for (let i = 0; i <= 200; i++) if (f(r6(i * pas))) ok.push(r6(i * pas)); return ok.length === 1 ? ok[0] : 'AMBIGU'; };
+    if (/^Identifier la base/.test(T)) return P ? +P[1] : n[0];
+    if (/exposant d'une/.test(T)) {
+      if (/Combien de fois/.test(s)) { let c = 0; for (const f of s.match(/dans \$([^$]+)\$/)[1].split('\\times')) c += /\^/.test(f) ? +f.match(/\{(\d)\}/)[1] : 1; return c; }
+      return P ? +P[2] : s.match(/\$([^$]+)\$/)[1].split('\\times').length;
+    }
+    if (/^Calcul de base/.test(T)) { const p = prod(+P[1], +P[2]); if (!/dépasse/.test(s)) return p; const [, a, b] = s.match(/celui de \$(\d+) \\times (\d+)\$/); return p - a * b; }
+    if (/^Écrire sous/.test(T)) { const e = s.split('**')[1]; return /times/.test(e) ? e.replace(/[$.]/g, '').split('\\times').reduce((x, y) => x * +y, 1) : prod(+e.match(/\d+/)[0], /cube|trois/.test(e) ? 3 : 2); }
+    if (/^Table/.test(T)) return /manque/.test(s) ? essais((x) => prod(x - 1, 2) === n[0] && prod(x + 1, 2) === n[1] && x > 0) ** 2 : /dépasse/.test(s) ? prod(n[0], 2) - prod(n[1], 2) : prod(n[0], 2);
+    if (/^Retrouver/.test(T)) return /On trouve/.test(s) ? essais((x) => (/ajoute/.test(s) ? x * x + n[0] : x * x - n[0]) === n[1]) : essais((x) => x * x === n[0]);
+    if (T === 'Calculer un carré') return prod(n[0], 2);
+    if (/^Aire/.test(T)) return /tour/.test(s) ? essais((x) => r6(4 * x) === n[0], 0.1) ** 2 : prod(n[0], 2);
+    if (/Quel nombre décimal/.test(s)) return essais((x) => prod(x, k) === n[0], 0.1);
+    const D = s.match(/(\d+\.\d+)\^(\d)/); return prod(+D[1], +D[2]);
+  },
   '5N4.sq': v => v.c * v.c,
+  // Relus dans l'énoncé affiché : expression à calculer, cube, base cherchée par essais, volume, comparaisons
+  '5N4.expr': (v, q) => Function(`return ${q.statement.match(/\$\$[A-Z] = ([^$]+)\$\$/)[1].replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/, '($1)/($2)').replace(/\\,/g, '').replace(/\\times/g, '*').replace(/\\div/g, '/').replace(/\^/g, '**')}`)(),
+  '5N4.cub': (v, q) => { const a = [...q.statement.replace(/\\,/g, '').replace(/\{,\}/g, '.').matchAll(/\d+(?:\.\d+)?/g)].map((m) => +m[0])[0]; let s = 0; for (let i = 0; i < a; i++) s += a * a; return s; },
+  '5N4.base': (v, q) => { const V = Math.max(...[...q.statement.replace(/\\,/g, '').replace(/\{,\}/g, '.').matchAll(/\d+(?:\.\d+)?/g)].map((m) => +m[0])), n = /cube|son carré|trois/.test(q.statement) || /x\^\{3\}/.test(q.statement) ? 3 : 2; for (let k = 1; k <= V; k++) if ((n === 3 ? k * k * k : k * k) === V) return k; return 'ERREUR'; },
+  '5N4.vol': (v, q) => { const x = [...q.statement.replace(/\\,/g, '').replace(/\{,\}/g, '.').matchAll(/\d+(?:\.\d+)?/g)].map((m) => +m[0])[0]; if (!/faces est/.test(q.statement)) return x * x * x; for (let k = 1; k <= x; k++) if (k * k === x) return x * k; return 'ERREUR'; },
+  '5N4.sixte': (v, q) => { const s = q.statement, n = [...q.statement.replace(/\\,/g, '').replace(/\{,\}/g, '.').matchAll(/\d+(?:\.\d+)?/g)].map((m) => +m[0]), trouve = (V, p) => { for (let k = 1; k <= V; k++) if (k ** p === V) return k; return 'ERREUR'; }; if (/= y\^3/.test(s)) return trouve(n[0], 3); if (/= x\^2/.test(s)) return trouve(n[0], 2); if (/^Le carré de/.test(s)) return trouve(n[0] ** 2, 3); if (/^Le cube de/.test(s)) return trouve(n[0] ** 3, 2); if (/arête du grand cube/.test(s)) return trouve(n[0], 3); if (/côté du carré \?/.test(s)) return trouve(n[0], 2); return /l'arête du cube \(en cm\)/.test(s) ? trouve(n[0] ** 2, 3) : trouve(n[0] ** 3, 2); },
+  '5N4.conn': (v, q) => { const s = q.statement, n = [...q.statement.replace(/\\,/g, '').replace(/\{,\}/g, '.').matchAll(/\d+(?:\.\d+)?/g)].map((m) => +m[0]), L = (p) => Array.from({ length: 20 }, (_, k) => (k + 1) ** p); if (/V = /.test(s)) return n[0] ** n[1]; if (/a pour (carré|cube)/.test(s)) return L(/a pour carré/.test(s) ? 2 : 3).indexOf(n[0]) + 1; if (/^Comparer/.test(s)) return Math.max(n[0] ** 2, n[1] ** 3); const l = L(/liste des carrés/.test(s) ? 2 : 3); return /plus grand que/.test(s) ? l.find((x) => x > n[0]) : l.filter((x) => x < n[0]).pop(); },
   '5N4.cbrt': v => Math.round(Math.cbrt(v.V)),
   '5N4.decp': v => r6((v.K / 10) ** v.n),
   '5N4.litt': v => v.a * v.x ** v.n + v.s * v.c,
@@ -163,10 +188,31 @@ module.exports = {
   '5G1.aire': v => Math.abs((v.x2 - v.x1) * (v.y2 - v.y1)),
   '5G1.para': v => `(${v.A[0] + v.C[0] - v.B[0]};${v.A[1] + v.C[1] - v.B[1]})`,
   '5G1.grad': v => r6(v.a + v.j * (v.b - v.a) / v.n),
+  // Relu dans l'énoncé : points placés sur l'axe
+  '5G1.lu': (v, q) => { const s = q.statement.replace(/\{,\}/g, '.'), x = +s.match(/\$(-?[\d.]+)\$/)[1]; if (/On trouve|La distance entre/.test(s)) return /à gauche/.test(s) ? -x / 2 : x / 2; return /Quelle est la distance/.test(s) ? Math.abs(-x - x) : -x; },
   // ---- 5G2
   '5G2.lettre': v => { const C = ['H', 'I', 'N', 'O', 'S', 'X', 'Z']; return v.inv ? (C.includes(v.g) ? 'ERREUR' : v.g) : (C.includes(v.g) ? v.g : 'ERREUR'); },
   '5G2.mil': v => (v.v ? 2 * v.d : v.d),
+  // Relu dans l'énoncé : points placés sur une droite graduée, O à l'origine
+  '5G2.dist': (v, q) => { const s = q.statement, n = [...q.statement.replace(/\\,/g, '').replace(/\{,\}/g, '.').matchAll(/\d+(?:\.\d+)?/g)].map((m) => +m[0]), A = -n[0], A2 = n[0]; if (!/point \$B\$/.test(s)) return A2 - A; const B = /OB = /.test(s) ? -n[1] : A + n[1]; return Math.abs(A2 - B); },
   '5G2.fig': v => v.L.filter(f => /carré|rectangle|losange|parallélogramme|cercle|segment|hexagone/.test(f) && !/demi/.test(f)).length,
+  // Relu dans l'énoncé : longueurs repérées par leurs lettres ; droite et centre placés dans un repère, tous les cas possibles essayés
+  '5G2.lu': (v, q) => {
+    const s = q.statement.replace(/\{,\}/g, '.'), L = {}; for (const [, a, b] of s.matchAll(/\$([A-Z]'?[A-Z]'?) = ([\d.]+)\$/g)) L[a.replace(/'/g, '')] = +b;
+    if (/en tout/.test(s)) return 2 * L.AB;
+    const b = s.split('**')[1].match(/\$\[?([A-Z]'?[A-Z]'?)\]?\$/)[1].replace(/'/g, ''); if (L[b]) return L[b];
+    if (/milieu/.test(s)) return L.AB / 2; return b === 'AB' ? L.AM + L.MB : L.AB - L.AM;
+  },
+  '5G2.pos': (v, q) => {
+    const s = q.statement, vus = new Set(), surD = /sur les droites \$\(d\)\$/.test(s), par = /parallèle à la droite/.test(s);
+    for (let x = -4; x <= 4; x++) for (let y = -4; y <= 4; y++) { // la droite est y = 0, avec P(-2 ; 0) et Q(2 ; 0) ; centre (x ; y)
+      if ((/passe par le point/.test(s) && !/ne passe pas/.test(s) || /sont alignés/.test(s)) && y) continue; if (/ne passe pas|triangle|à au moins/.test(s) && !y) continue; if (/est le milieu/.test(s) && (x || y)) continue; if (/même distance/.test(s) && x) continue;
+      const image = [2 * x + 2, 2 * y], image2 = [2 * x - 2, 2 * y], pos = (h) => (image[1] !== image2[1] ? '?' : image[1] === h ? 'Confondues' : 'Parallèles et distinctes');
+      if (!surD) vus.add(pos(0)); else if (!par) vus.add(image[1] === image2[1] ? 'Perpendiculaires' : '?');
+      else for (let h = -8; h <= 8; h++) if (!(/distincte de/.test(s) && !h) && !(/Elle passe par/.test(s) && h !== y)) vus.add(pos(h)); // (d) : y = h
+    }
+    return vus.size === 1 ? [...vus][0] : 'Les informations ne suffisent pas pour choisir';
+  },
   '5G2.orig': v => `(${-v.x};${-v.y})`,
   '5G2.ctr': v => `(${2 * v.a - v.x};${2 * v.b - v.y})`,
   '5G2.mid': v => `(${(v.x + v.x2) / 2};${(v.y + v.y2) / 2})`,
@@ -186,6 +232,8 @@ module.exports = {
   '5G3.tri': v => 180 - v.al - v.ga,
   '5G3.iso': v => 180 - 2 * v.al,
   '5G3.zig': v => v.a + v.b,
+  // Relu dans l'énoncé : triangle placé dans un repère, angles mesurés
+  '5G3.voisin': (v, q) => { const s = q.statement, x = +(s.match(/(\d+)\^/) || [])[1]; if (/triangles équilatéraux identiques/.test(s)) { const n = { Deux: 2, Trois: 3, Quatre: 4 }[s.split(' ')[0]]; let t = 0; for (let i = 0; i < n; i++) t += 60; return /laissé libre/.test(s) ? 360 - t : t; } const C = /équilatéral/.test(s) ? 60 : 45, rad = Math.PI / 180, dir = (d) => [Math.cos(d * rad), Math.sin(d * rad)], BC = dir(0), BA = dir(C), BD = dir(/part et d'autre/.test(s) ? -x : C - x), u = /part et d'autre/.test(s) ? BA : BC; return Math.round(Math.acos(u[0] * BD[0] + u[1] * BD[1]) / rad); },
   // ---- 5G4
   '5G4.id': v => v.d,
   '5G4.aire': v => r6(v.b * v.h / 2),
@@ -254,8 +302,23 @@ module.exports = {
   // ---- 5G6
   '5G6.elt': v => ({ faces: v.n + 2, 'arêtes': 3 * v.n, sommets: 2 * v.n })[v.what],
   '5G6.cv': v => [v.x, v.x * 1000, v.x, v.x][v.v],
+  // Relus dans l'énoncé : prisme cherché parmi ceux de 3 à 12 côtés ; aire d'un disque ou d'une part
+  '5G6.compte': (v, q) => { const s = q.statement, E = (n) => ({ faces: n + 2, 'arêtes': 3 * n, sommets: 2 * n }), d = s.match(/a \$(\d+)\$ (faces|arêtes|sommets)/), c = s.match(/\((\d+) côtés\)/); let n = c ? +c[1] : 3; if (d) while (n < 13 && E(n)[d[2]] !== +d[1]) n++; const quoi = s.split('**')[1]; return /latérales/.test(quoi) ? n : E(n)[quoi.match(/faces|arêtes|sommets/)[0]]; },
+  '5G6.disque': (v, q) => { const s = q.statement, x = +s.match(/(\d+)(?:\\pi)?\\text/)[1], r = /diamètre \$D|périmètre/.test(s) ? x / 2 : x; return r * r / (/quart de disque/.test(s) ? 4 : /demi-disque/.test(s) ? 2 : 1); },
   '5G6.sol': v => v.ans || ['Un cylindre de révolution', 'Un prisme droit à base triangulaire', 'Un pavé droit', 'Une pyramide', 'Un cône de révolution'][v.k2],
   '5G6.pt': v => r6(v.a * v.b * v.h / 2),
+  // Relu dans l'énoncé : rayon retrouvé d'abord, puis longueur ou aire
+  '5G6.lu': (v, q) => {
+    const s = q.statement.replace(/\\,/g, '').replace(/\{,\}/g, '.'), T = q.title, n = (s.match(/\d+(?:\.\d+)?/g) || []).map(Number), dix = (x) => Math.round(x * 10) / 10;
+    if (/^Patron/.test(T)) return r6(dix(Math.PI * n[0] * (/de rayon/.test(s) ? 2 : 1)) + (/recouvrent sur \$1\$/.test(s) ? 1 : 0));
+    if (/^Périmètre/.test(T)) {
+      if (/tours/.test(s)) { let d = 0; for (let i = 0; i < n[1]; i++) d += /de rayon/.test(s) ? 2 * n[0] : n[0]; return r6(d); }
+      if (/Quel est son rayon/.test(s)) return n[0] / 2; if (/longueur de ce segment/.test(s)) return n[0];
+      return /demi-cercle/.test(s) ? n[0] / 2 : /rayon|compas/.test(s) ? 2 * n[0] : n[0];
+    }
+    if (/^Retrouver le (rayon|diamètre) d'un disque/.test(T)) { let r = 'ERREUR'; for (let i = 1; i <= 80; i++) { const x = i / 2, m = /périmètre/.test(s) ? 2 * x : x * x / (/quart/.test(s) ? 4 : /demi-disque/.test(s) ? 2 : 1); if (r6(m) === n[0]) r = x; } return /rayon/.test(T) ? r : 2 * r; }
+  },
+  '5G6.regle': (v, q) => [[/en pointillés/, 'Elle est cachée par le solide'], [/dessinées par des fuyantes/, 'Les arêtes perpendiculaires à la face avant'], [/d'arête \$4\$/, '$4$ cm'], [/en trait plein \?/, '$9$'], [/dessiner un pavé droit/, '$4$'], [/base triangulaire/, '$3$'], [/face arrière/, 'Par un carré de même taille que la face avant'], [/toujours perpendiculaires/, 'Non, un angle droit peut être déformé'], [/milieu/, 'Au milieu du segment dessiné'], [/autre coefficient/, 'La longueur des fuyantes'], [/vraie longueur/, 'Celles de la face avant et de la face arrière'], [/que l'on voit/, 'En trait plein, inclinée']].filter(([r]) => r.test(q.statement)).map((x) => x[1]).join(' / '),
   '5G6.cv2': v => r6([v.x * 1000, v.x * 100 / 1000, v.x * 1000][v.v]),
   '5G6.pat': v => v.a + v.b + v.c,
   '5G6.cyl': v => Math.round(Math.PI * v.r ** 2 * v.h),
@@ -266,7 +329,7 @@ module.exports = {
   '5G6.cmp': v => Math.round(4 * v.r * v.r * v.h - Math.PI * v.r * v.r * v.h),
   '5G6.dA': v => v.r * v.r,
   '5G6.dF': v => (v.aire ? `$\\pi \\times ${v.r}^2$` : `$2 \\times \\pi \\times ${v.r}$`),
-  '5G6.dD': v => (v.mode === 'exact_d' ? v.d * v.d / 4 : Math.round(Math.PI * v.d * v.d / 4 * 10) / 10),
+  '5G6.dD': (v, q) => { const s = q.statement, [, quoi, x] = s.match(/(rayon|diamètre) \$(\d+)\$/), D = quoi === 'rayon' ? 2 * x : +x, n = D * D / (/demi-disque/.test(s) ? 8 : 4); return /n\\pi/.test(s) ? n : Math.round(Math.PI * n * 10) / 10; },
   '5G6.cou': v => v.r2 * v.r2 - v.r1 * v.r1,
   '5G6.dR': v => Math.sqrt(v.n) * (v.rayon ? 1 : 2),
   '5G6.pR': v => ({ pave: 'Un pavé droit', cube: 'Un cube', prisme: 'Un prisme droit à base triangulaire', cylD: 'Un cylindre de révolution', cylC: 'Un cylindre de révolution' })[v.sol],
@@ -307,27 +370,60 @@ module.exports = {
   },
   '5D1.tv': v => { const T = v.L.reduce((a, b) => a + b, 0); return v.m === 'somme' ? T : v.m === 'moyenne' ? r6(T / v.L.length) : r6(v.L[v.j] / T); },
   '5D1.dec': v => r6(v.m + v.s * v.d),
+  // Relu dans l'énoncé : effectif cherché parmi tous ceux qui sont possibles
+  '5D1.lu': (v, q) => { const s = q.statement.replace(/\{,\}/g, '.'), t = +s.match(/\$(\d+)\$ (?:élèves|adhérents|personnes|voitures)[^.]*, la/)[1], f = +s.match(/est \$(0\.\d+)\$/)[1]; for (let e = 0; e <= t; e++) if (Math.abs(e / t - f) < 1e-9) return /des autres/.test(s) ? t - e : e; return 'ERREUR'; },
   '5D1.tr': v => { const A = v.y0 + v.g * v.h, B = v.y0 + v.g * v.h * v.r; return `C'est faux : ${v.b} n'a que ${B - A} ${v.u} de plus que ${v.a}, car l'axe vertical ne part pas de 0.`; },
   '5D1.tp': v => { const S = v.p.reduce((a, b) => a + b, 0); return S === 100 ? 'Aucune erreur : la somme des pourcentages vaut bien 100 %.' : `Il y a une erreur : la somme des pourcentages vaut ${S} %, pas 100 %.`; },
   // ---- 5D2
   '5D2.ech': v => (/obtenir 7|boule verte/.test(v.ev) ? 'Impossible' : /inférieur à 7|tirer une boule rouge dans un sac qui ne/.test(v.ev) ? 'Certain' : /obtenir 6|unique/.test(v.ev) ? 'Peu probable' : /pile|pair/.test(v.ev) ? 'Une chance sur deux' : 'Très probable'),
   '5D2.ech2': v => { const p = v.fav / v.tot; return p === 0 ? 'Impossible' : p === 1 ? 'Certain' : p === 0.5 ? 'Une chance sur deux' : p <= 0.125 ? 'Peu probable' : p >= 0.875 ? 'Très probable' : 'AMBIGU'; },
-  '5D2.de': v => { let c = 0; for (let x = 1; x <= v.n; x++) if ({ face: x === v.s, pair: x % 2 === 0, multiple: x % v.m === 0, sup_eg: x >= v.s, sup: x > v.s, inf_eg: x <= v.s }[v.ty]) c++; return fr(c, v.n); },
+  '5D2.de': v => { let c = 0; for (let x = 1; x <= v.n; x++) if ({ face: x === v.s, pair: x % 2 === 0, multiple: x % v.m === 0, sup_eg: x >= v.s, sup: x > v.s, inf_eg: x <= v.s, impair: x % 2 === 1, diff: x !== v.s, ou: x === v.s || x === v.m, inf: x < v.s }[v.ty]) c++; return fr(c, v.n); },
+  // Défis sur un dé renuméroté, peint ou transformé : tout est relu dans l'énoncé
+  '5D2.defi': (v, q) => {
+    const s = q.statement, n = +/dé équilibré à \$(\d+)\$ faces/.exec(s)[1], un = (re) => { const m = re.exec(s); return m ? +m[1] : null; };
+    const k = [...s.matchAll(/multiple[s]? de \$(\d+)\$/g)].map((m) => +m[1]);
+    const compte = (f) => { let c = 0; for (let x = 1; x <= n; x++) if (f(x)) c++; return fr(c, n); };
+    if (/numéro caché/.test(s)) { const [, a, b] = /est \$\\d?frac\{(\d+)\}\{(\d+)\}\$/.exec(s), inf = /inférieur au numéro caché/.test(s); for (let h = 1; h <= n; h++) { let c = 0; for (let x = 1; x <= n; x++) if (inf ? x < h : x > h) c++; if (c * b === a * n) return h; } return null; }
+    if (/par son double/.test(s)) { const S = un(/supérieur à \$(\d+)\$/); return compte((x) => { const y = x % k[0] ? x : 2 * x; return S !== null ? y > S : y % 2 === (/nombre impair \?/.test(s) ? 1 : 0); }); }
+    if (/peint/.test(s)) return compte((x) => (x % k[0] === 0 ? 'rouge' : x % 2 ? 'bleue' : 'blanche') === /face (rouge|bleue|blanche) \?/.exec(s)[1]);
+    if (/ni un multiple/.test(s)) return compte((x) => x % k[0] && x % k[1]);
+    if (/un seul des deux/.test(s)) return compte((x) => (x % k[0] === 0) !== (x % k[1] === 0));
+    const p = un(/multiplie le nombre obtenu par \$(\d+)\$/), a = un(/ajoute \$(\d+)\$ au nombre obtenu/);
+    return compte((x) => (p ? x * p : x + a) % k[0] === 0);
+  },
   '5D2.carte': v => {
     const neg = /^ne pas/.test(v.ev), e = v.ev.replace(/^(ne pas )?obtenir /, '');
     const f = /^une carte (rouge|noire)$/.test(e) ? v.n / 2 : /^un (cœur|carreau|pique|trèfle)$/.test(e) ? v.n / 4 : /^une? (as|roi|dame|valet)$/.test(e) ? 4
       : /^une figure/.test(e) ? 12 : /^une? (as|roi|dame|valet) (rouge|noire?)$/.test(e) ? 2 : /^(le |la |l')(as|roi|dame|valet) de (cœur|carreau|pique|trèfle)$/.test(e) ? 1 : NaN;
     return fr(neg ? v.n - f : f, v.n);
   },
-  '5D2.iss': v => (v.v === 2 ? v.w.length : v.n),
+  '5D2.iss': (v, q) => {
+    const s = q.statement, t = s.match(/de \$(\d+)\$ à \$(\d+)\$/), m = s.match(/mot \*\*([A-Z]+)\*\*/); let c = 0;
+    if (m) return m[1].length; if (t) { for (let i = +t[1]; i <= +t[2]; i++) c++; return c; } if (/faces|secteurs/.test(s)) return +s.match(/\$(\d+)\$/)[1];
+    return { jours: 7, mois: 12, lettre: 26, voyelle: 6, chiffre: 10, novembre: 30, mars: 31 }[/semaine/.test(s) ? 'jours' : /novembre|mars|voyelle|lettre|chiffre/.test(s) ? s.match(/novembre|mars|voyelle|lettre|chiffre/)[0] : 'mois'];
+  },
+  // Jetons 1 à 5, plus ceux que l'énoncé ajoute
+  '5D2.prem': (v, q) => {
+    const s = q.statement.split('*Rappel')[0], J = [1, 2, 3, 4, 5]; for (const m of s.matchAll(/numéro \$(\d)\$/g)) J.push(+m[1]); if (/deux autres/.test(s)) J.push(J[5]);
+    const premier = (x) => { let d = 0; for (let i = 1; i <= x; i++) if (x % i === 0) d++; return d === 2; }, L = J.filter((x) => premier(x) === !/n'est pas premier/.test(s) && (!/impair/.test(s) || x % 2 === 1)); return fr(L.length, J.length);
+  },
   '5D2.urne': v => fr(v.not ? v.b + v.v : v.b, v.r + v.b + v.v),
-  '5D2.mot': v => fr(v.w.split('').filter(c => /[AEIOUY]/.test(c)).length, v.w.length),
+  '5D2.mot': (v, q) => { const w = q.statement.match(/mot \*\*([A-Z]+)\*\*/)[1], l = (q.statement.match(/obtenir la lettre ([A-Z]) \?/) || [])[1], cons = /obtenir une consonne/.test(q.statement); let c = 0; for (const x of w) if (l ? x === l : /[AEIOUY]/.test(x) !== cons) c++; return fr(c, w.length); },
   '5D2.fav': v => { let c = 0; for (let i = v.s + 1; i <= v.n; i++) if (i % v.kk === 0) c++; return c; },
-  '5D2.cert': v => {
-    if (!v.ev) return v.mot === 'certain' ? 1 : 0;
-    const m = v.ev.match(/\$(\d+)\$/), s = m ? +m[1] : NaN; let c = 0;
-    for (let x = 1; x <= v.n; x++) if (/inférieur ou égal/.test(v.ev) ? x <= s : /strictement supérieur/.test(v.ev) ? x > s : /entier|positif/.test(v.ev) ? true : x === s) c++;
-    return fr(c, v.n);
+  // Relu dans l'énoncé : issues énumérées ; boules à enlever et seuil k cherchés par essais
+  '5D2.cert': (v, q) => {
+    const s = q.statement, b = s.match(/\$(\d+)\$ boules rouges(?:,| et) \$(\d+)\$ boules bleues(?: et \$(\d+)\$ boules vertes)?/), t = s.match(/de \$(\d+)\$ à \$(\d+)\$/), ev = s.split(/Quelle est la probabilité|« /)[1].split(/ »| \?/)[0], sur = /\*\*certain\*\*/.test(s);
+    const couleur = (c) => (/n'est pas|n'est ni/.test(ev) ? !ev.includes(c) : ev.includes(c)), C = ['rouge', 'bleue', 'verte'];
+    if (b) {
+      const N = [1, 2, 3].map((i) => +(b[i] || 0)), tot = N[0] + N[1] + N[2]; if (/Quelle est la probabilité/.test(s)) return fr(C.reduce((x, c, i) => x + (couleur(c) ? N[i] : 0), 0), tot);
+      let min = tot; for (let i = 0; i <= N[0]; i++) for (let j = 0; j <= N[1]; j++) for (let k = 0; k <= N[2]; k++) { const R = [i, j, k], reste = i + j + k, oui = R.reduce((x, y, z) => x + (couleur(C[z]) ? y : 0), 0); if (reste && (sur ? oui === reste : oui === 0)) min = Math.min(min, tot - reste); }
+      return min;
+    }
+    const X = []; for (let i = +t[1]; i <= +t[2]; i++) X.push(i);
+    const vrai = (x, k) => (/strictement inférieur/.test(ev) ? x < k : /strictement supérieur/.test(ev) ? x > k : /inférieur ou égal/.test(ev) ? x <= k : /supérieur ou égal/.test(ev) ? x >= k : x === k);
+    if (/Quelle est la probabilité/.test(s)) return fr(X.filter((x) => vrai(x, +ev.match(/\$(\d+)\$/)[1])).length, X.length);
+    const K = []; for (let k = 0; k < 200; k++) if (X.every((x) => vrai(x, k) === sur)) K.push(k);
+    return /plus petit/.test(s) ? K[0] : K[K.length - 1];
   },
   '5D2.rest': v => fr(v.n - v.r - v.b, v.n),
   '5D2.tomb': v => (v.pctForm ? r6((v.tot - v.G) / v.tot * 100) : fr(v.tot - v.G, v.tot)),
@@ -335,6 +431,8 @@ module.exports = {
   '5D2.inter': v => { let c = 0; for (let x = v.a; x <= v.b; x++) if (x % v.m === 0) c++; return fr(c, v.b - v.a + 1); },
   '5D2.cmp': v => (v.a / v.n > v.b / v.m + 1e-12 ? 'Le sac A' : v.b / v.m > v.a / v.n + 1e-12 ? 'Le sac B' : 'Les deux sacs donnent la même probabilité'),
   '5D2.add': v => (v.half ? v.b - v.r : 2 * v.b - v.r),
+  // Relu dans l'énoncé : contenu du sac compté couleur par couleur
+  '5D2.vingt': (v, q) => { const s = q.statement, C = [...s.split('(soit')[0].matchAll(/\$(\d+)\$ \S+ ([a-zé]+?)s?(?=,| et | $)/g)].map((m) => [m[2], +m[1]]), d = s.split('**')[1], c = (d.match(/n'est pas (\S+)/) || d.match(/tirer une? \S+ (\S+)/))[1]; let k = 0; for (const [x, e] of C) if ((x === c) !== /n'est pas/.test(d)) k += e; return C.reduce((a, x) => a + x[1], 0) === 20 && C.some((x) => x[0] === c) ? 5 * k : 'ERREUR'; },
   '5D2.inv': v => v.fav / (v.na / v.nd),
   '5D2.two': v => { let c = 0; for (let i = 1; i <= v.n; i++) { const a = i % v.k1 === 0, b = i % v.k2 === 0; if (v.ou ? a || b : a && b) c++; } return fr(c, v.n); },
   // ---- 5P1
@@ -344,12 +442,30 @@ module.exports = {
   '5P1.coef': v => r6(v.sx / v.x * v.y),
   '5P1.rec': v => { const q = v.ys.map((y, i) => y / v.xs[i]); const eq = q.every(x => Math.abs(x - q[0]) < 1e-9); return eq ? `Oui, car les quotients prix ÷ durée sont tous égaux à ${String(r6(q[0])).replace('.', ',')}` : 'Non, car les quotients prix ÷ durée ne sont pas tous égaux'; },
   '5P1.gr': v => v.kk * v.x,
+  // Relu dans l'énoncé : quantité pour une unité, puis répétée
+  '5P1.lu': (v, q) => {
+    const s = q.statement.replace(/\\,/g, '').replace(/\{,\}/g, '.'), T = q.title, n = (s.match(/\d+(?:\.\d+)?/g) || []).map(Number);
+    if (/^Adaptation/.test(T)) { const u = n[1] / n[0]; return /combien de personnes/.test(s) ? r6(n[2] / u) : r6(u * n[2]); }
+    if (/^Consommation/.test(T)) { const u = n[0] / n[1]; return /Combien de kilomètres/.test(s) ? r6(n[2] / u) : r6(u * n[2]); }
+    return r6(n[0] + n[1] * n[0] / 100);
+  },
   '5P1.ech': v => v.D / v.d,
   '5P1.evo': v => r6(Math.abs(v.P1 - v.P0) / v.P0 * 100),
   '5P1.nuage': v => ({ origine: "Oui : les points sont pratiquement alignés avec l'origine du repère", decale: "Non : les points sont pratiquement alignés, mais sur une droite qui ne passe pas par l'origine", courbe: 'Non : les points ne sont pas alignés' })[v.cas],
   // ---- 5P2
   '5P2.f': v => v.a * v.x + v.b,
+  // Relu dans l'énoncé : chaque choix est essayé avec trois valeurs de x
+  '5P2.tour': (v, q) => { const val = (e, x) => Function('x', `return ${e.replace(/\$/g, '').replace(/\^/g, '**').replace(/(\d)x/g, '$1*x')}`)(x), n = /triangle/.test(q.statement) ? 3 : 4, c = q.statement.match(/(?:mesure|égal à) \$([^$]+)\$/)[1], bons = q.options.filter((o) => [2, 5, 11].every((x) => (/un côté \?/.test(q.statement) ? n * val(o, x) === val(c, x) : val(o, x) === n * val(c, x)))); return bons.length === 1 ? bons[0] : 'ERREUR'; },
   '5P2.tab': v => (v.inv ? v.h[v.kk] : v.T[v.kk]),
+  // Relu dans l'énoncé : chaque choix est essayé avec trois valeurs de la lettre
+  '5P2.lit': (v, q) => {
+    const s = q.statement, n = (s.match(/\$\d+\$/g) || []).map((x) => +x.replace(/\$/g, '')), val = (e, x) => Function('x', `return ${e.replace(/\$|^\$?V = /g, '').replace('V = ', '').replace(/\\d?frac\{([^{}]*)\}\{([^{}]*)\}/, '($1)/($2)').replace(/\^/g, '**').replace(/t/g, 'x').replace(/(\d)x/g, '$1*x')}`)(x);
+    const E = (s.match(/expression \$([^$]+)\$/) || [])[1];
+    const vrai = E ? (/périmètre/.test(s) ? (x) => [x, (val(E, x) - 2 * x) / 2] : (x) => [x, val(E, x) / x])
+      : /de plus que sa largeur/.test(s) ? (x) => x + x + n[0] + x + x + n[0] : /Deux parcelles/.test(s) ? (x) => x * n[0] + x * n[1] : /périmètre/.test(s) ? (x) => x + n[0] + x + n[0] : /son aire/.test(s) ? (x) => x * n[0]
+        : (x) => { let V = /Il y a/.test(s) ? n[0] : 0; const d = /Il y a/.test(s) ? n[1] : n[0]; for (let i = 0; i < x; i++) V += /vidange/.test(s) ? -d : d; return V; };
+    const bons = q.options.filter((o) => [2, 5, 11].every((x) => Math.abs(val(o, x) - (E ? vrai(x)[1] : vrai(x))) < 1e-9)); return bons.length === 1 ? bons[0] : 'AMBIGU';
+  },
   '5P2.img': v => v.pts.find(p => p[0] === v.x)[1],
   '5P2.ant': v => v.pts.filter(p => p[1] === v.y).map(p => p[0])[0],
   '5P2.max': v => v.pts.reduce((m, p) => (p[1] > m[1] ? p : m))[0],
@@ -492,8 +608,19 @@ module.exports = {
   '4G1.coteApprox': v => Math.round(Math.sqrt(v.h * v.h - v.a * v.a) * 10) / 10,
   '4G1.perim': v => v.h + v.a + Math.sqrt(v.h * v.h - v.a * v.a),
   '4G1.equerre': v => Math.hypot(v.a, v.b),
-  '4G1.deuxTri': v => Math.hypot(Math.hypot(v.a, v.b), v.e),
-  '4G1.ecran': v => Math.round(Math.hypot(v.L, v.H)),
+  '4G1.deuxTri': (v, q) => {
+    const s = q.statement.replace(/<svg[\s\S]*?<\/svg>/g, ''), L = (x) => Number(s.match(new RegExp(`\\$${x} = (\\d+)\\$`))[1]), AB = L('AB'), BC = L('BC'), CD = L('CD'), A = [0, AB], C = [BC, 0], k = CD / Math.hypot(AB, BC), D = [BC + AB * k, BC * k];
+    const AD = Math.round(Math.hypot(D[0] - A[0], D[1] - A[1]) * 1e6) / 1e6; return /périmètre/.test(s) ? AB + BC + CD + AD : AD;
+  },
+  '4G1.sommet': (v, q) => {
+    const [g, d] = q.statement.match(/\$\$(.*?)\$\$/)[1].split(' = '), T = [[1, g], [-1, d]].flatMap(([s, m]) => [...m.matchAll(/([+-] )?([A-Z]{2})\^2/g)].map((x) => [x[2], (x[1] === '- ' ? -1 : 1) * s])), seul = T.filter((x) => T.filter((y) => y[1] === x[1]).length === 1)[0][0];
+    return q.statement.match(/triangle \$([A-Z]{3})\$/)[1].replace(new RegExp(`[${seul}]`, 'g'), '');
+  },
+  '4G1.echelle': (v, q) => {
+    const s = q.statement.replace(/<div[\s\S]*?<\/div>/g, '').replace(/\{,\}/g, '.'), n = (r) => { const m = s.match(r); return m && Number(m[1]); }, d = n(/d = ([\d.]+)/), L = n(/L = ([\d.]+)/), h = n(/h = ([\d.]+)/), F = n(/à \$([\d.]+)\\text\{ m\}\$ du sol/), r = (x) => Math.round(x * 1e4) / 1e4;
+    if (L) { const y = r(L * Math.sin(Math.acos(d / L))); return F ? r(F - y) : y; } return r(h / Math.sin(Math.atan2(h, d)) + (/dépasser/.test(s) ? 1 : 0));
+  },
+  '4G1.ecran': (v, q) => { const [a, b] = [...q.statement.matchAll(/\$(\d+)\$ cm/g)].map((m) => Number(m[1])); return Math.round(/hauteur de cet/.test(q.statement) ? b * Math.sin(Math.acos(a / b)) : a / Math.cos(Math.atan(b / a))); },
   '4G1.losange': v => 4 * Math.hypot(v.a, v.b),
   // 4G2
   '4G2.egCas': v => ({ ccc: 'Le cas des trois côtés', cac: 'Le cas de l\'angle compris entre deux côtés', aca: 'Le cas du côté compris entre deux angles' })[v.kind],
@@ -514,10 +641,30 @@ module.exports = {
   '4G2.cosEchelle': v => Math.round(10 * v.L * Math.sin(v.a * Math.PI / 180)) / 10,
   '4G2.cosDiag': v => Math.round(Math.atan2(v.BC, v.AB) * 180 / Math.PI),
   '4G2.ij': v => v.bc / 2,
+  '4G2.parLu': (v, q) => {
+    // chaque point est-il un milieu (sûrement, sûrement pas, ou on ne sait pas) ?
+    const s = q.statement.replace(/<svg[\s\S]*?<\/svg>/g, ''), noms = [...new Set([...s.matchAll(/\$(\w)\$ est (?:le milieu|le point|un point) de/g)].map((m) => m[1]))];
+    const etat = (p) => {
+      if (s.includes(`$${p}$ est le milieu de`)) return 1;
+      const m = s.slice(s.indexOf(`$${p}$ est`)).match(/^\$\w\$ est le point de \$\[\w\w\]\$ tel que \$\w\w = (\d+)\$ cm(?:, et \$\w\w = (\d+)\$)?/);
+      return m && m[2] ? (2 * Number(m[1]) === Number(m[2]) ? 1 : -1) : 0;
+    };
+    const [a, b] = noms.map(etat);
+    return a === 1 && b === 1 ? 'Elles sont parallèles' : a * b === -1 ? 'Elles sont sécantes' : 'On ne peut rien affirmer';
+  },
   '4G2.par': v => (v.milieux ? 'Elles sont parallèles' : 'On ne peut rien affirmer'),
   '4G2.aj': v => v.ac / 2,
   '4G2.perimAIJ': v => (v.ab + v.ac + v.bc) / 2,
-  '4G2.rayonPyth': v => Math.hypot(v.a, v.b) / 2,
+  '4G2.rayonPyth': (v, q) => {
+    const s = q.statement.replace(/\{,\}/g, '.'), [a, b] = [...s.matchAll(/\$(?:[A-Z]{2} = )?([\d.]+)\$ cm/g)].map((m) => Number(m[1])); if (/rayon de/.test(s)) return Math.round(Math.sqrt((2 * b - a) * (2 * b + a)) * 1e6) / 1e6;
+    return Math.hypot(a / 2, b / 2); // le milieu de l'hypoténuse a pour coordonnées (a/2 ; b/2)
+  },
+  '4G2.centre': (v, q) => { const s = q.statement.replace(/\{,\}/g, '.').replace('non exigible en 4e', ''), [a, b] = [...s.matchAll(/([\d.]+)\$ cm/g)].map((m) => Number(m[1])); return /périmètre/.test(s) ? a + a + b : /hypoténuse mesure/.test(s) ? a / 2 : a + a; },
+  '4G2.milieux': (v, q) => {
+    const s = q.statement.replace(/\{,\}/g, '.'), N = [...s.matchAll(/([\d.]+)\$ c?m/g)].map((m) => Number(m[1]));
+    if (v.f === 'double') return N[0] + N[0]; if (v.f === 'perim') { const p = N.reduce((x, y) => x + y, 0); return /périmètre du triangle/.test(s) ? p + p : p / 2; }
+    if (N.length === 1) return N[0] / 2; const [, a, b] = s.match(/\$I\$ est le milieu de \$\[(\w\w)\]\$ et \$J\$ est le milieu de \$\[(\w\w)\]\$/), c = [...a, ...b].filter((x) => a.includes(x) !== b.includes(x)); return Number(s.match(new RegExp(`\\$(?:${c.join('')}|${c[1]}${c[0]}) = (\\d+)\\$`))[1]) / 2;
+  },
   '4G2.angle': v => v.ang,
   '4G2.varignon': v => v.d1 + v.d2,
   '4G2.angleO': v => 180 - 2 * v.x,
@@ -609,16 +756,42 @@ module.exports = {
   '4G4.coneD': v => v.r * v.r * v.h / 3,
   '4G4.coneArr': v => Math.round(Math.PI * v.r * v.r * v.h / 3),
   '4G4.pyrH': v => 3 * v.V / (v.c * v.c),
-  '4G4.coneG': v => v.r * v.r * Math.sqrt(v.g * v.g - v.r * v.r) / 3,
-  '4G4.pyrCube': v => Math.pow(v.c, 3) / 3,
+  '4G4.coneG': (v, q) => { const [a, g] = [...q.statement.matchAll(/\$(\d+)\$ cm/g)].map((x) => Number(x[1])), b = Math.sqrt((g - a) * (g + a)), haut = /pour hauteur/.test(q.statement); return Math.round((haut ? b * b * a : a * a * b) / 3 * 1e6) / 1e6; },
+  '4G4.pyrCube': (v, q) => {
+    const s = q.statement.replace(/\\,/g, ''), n = Number(s.match(/\$(\d+)\$ cm/)[1]);
+    if (/Quelle est l'arête/.test(s)) return Math.round(Math.cbrt(3 * n));
+    if (/hauteur d'eau/.test(s)) return n / 3;
+    const p = n * n * (/sommet le centre du cube/.test(s) ? n / 2 : n) / 3;
+    return /enlève/.test(s) ? n * n * n - p : p;
+  },
   '4G4.verre': v => Math.round(Math.PI * v.r * v.r * v.h / 30),
   '4G4.repLire': v => {
     const p = { B: [v.L, 0, 0], C: [v.L, v.l, 0], D: [0, v.l, 0], E: [0, 0, v.h], F: [v.L, 0, v.h], G: [v.L, v.l, v.h], H: [0, v.l, v.h] }[v.n];
     const i = { abscisse: 0, 'ordonnée': 1, altitude: 2 }[v.ask];
     return i === undefined ? `(${p[0]};${p[1]};${p[2]})` : p[i];
   },
-  '4G4.perspQ': v => v.good,
-  '4G4.agrNat': v => (v.n > v.d ? 'Un agrandissement' : 'Une réduction'),
+  '4G4.perspQ': (v, q) => {
+    const s = q.statement; let m;
+    if (/est un carré, posé sur une table/.test(s)) return '$90^\\circ$';
+    if ((m = s.match(/arête de \$(\d+)\$ cm (s'enfonce)?/))) return `$${m[2] ? m[1] / 2 : m[1]}$ cm`;
+    if ((m = s.match(/à base ([^,]+), arêtes cachées/))) { const n = { triangulaire: 3, 'carrée': 4, pentagonale: 5, hexagonale: 6 }[m[1]]; return `$${/toutes ses arêtes/.test(s) ? 2 * n : n}$`; }
+    if (/^On dessine un cube de/.test(s)) return /plus courtes/.test(s) ? '$4$' : '$8$';
+    if ((m = s.match(/devant est \$(\w{4})\$, sa face de derrière est \$(\w{4})\$/))) { const c = q.options.filter((o) => { const [a, b] = o.replace(/[^A-Z]/g, ''); return (m[1].includes(a) !== m[1].includes(b)) === /sur une fuyante/.test(s); }); return c.length === 1 ? c[0] : `${c.length} arêtes possibles`; }
+    return v.good;
+  },
+  '4G4.agrNat': (v, q) => {
+    const s = q.statement.replace(/\{,\}/g, '.'), val = (t) => { const f = t.match(/dfrac\{(\d+)\}\{(\d+)\}/); return f ? f[1] / f[2] : Number(t); }, dit = (k) => (Math.abs(k - 1) < 1e-9 ? 'Ni l\'un ni l\'autre' : k > 1 ? 'Un agrandissement' : 'Une réduction');
+    let m = s.match(/(multiplie|divise) (?:toutes les longueurs d'une figure )?par \$(?:k = )?(.*?)\$/); if (m) return dit(m[1] === 'divise' ? 1 / val(m[2]) : val(m[2]));
+    const N = [...s.matchAll(/\$(\d+)\$ cm/g)].map((x) => Number(x[1])); let a, b, c, d;
+    if ((m = s.match(/On (ajoute|retire)/))) { let e; [e, a, b] = N; c = m[1] === 'ajoute' ? a + e : a - e; d = m[1] === 'ajoute' ? b + e : b - e; } else if (/On double la longueur/.test(s)) { [a, b] = N; c = a; d = 2 * b; } else [a, b, c, d] = N;
+    return a * d === b * c ? dit(c / a) : 'Ni l\'un ni l\'autre';
+  },
+  '4G4.patSolide': (v, q) => {
+    const n = { triangulaire: 3, 'carrée': 4, pentagonale: 5, hexagonale: 6, octogonale: 8 }, NB = ['', '', '', 'trois', 'quatre', 'cinq', 'six', '', 'huit'], F = { 3: 'triangle', 4: 'carré', 5: 'pentagone', 6: 'hexagone', 8: 'octogone' };
+    const pat = (t) => { const b = n[(t.match(/base (\S+)/) || [])[1]]; return /pyramide/.test(t) ? `un ${F[b]} et ${NB[b]} triangles` : /prisme/.test(t) ? `deux ${F[b]}s et ${NB[b]} rectangles` : /cylind|ronde/.test(t) ? 'deux disques et un rectangle' : ''; };
+    const donne = q.statement.match(/\*\*(.*?)\*\*/)[1], c = q.options.filter((o) => (/^patron/.test(donne) ? pat(donne) === o.toLowerCase() : pat(o) === donne)); return c.length === 1 ? c[0] : `${c.length} choix possibles`;
+  },
+  '4G4.coneBase': (v, q) => { const s = q.statement, m = s.match(/aire de \$(\d+)\\pi/), N = [...s.matchAll(/(\d+)(?:\$|\\text\{) ?cm/g)].map((x) => Number(x[1])); return Math.round((m ? Number(m[1]) * N[N.length - 1] : N[0] * N[0] * N[1]) / 3 * 1e6) / 1e6; },
   '4G4.agrLong': v => v.L * v.n / v.d,
   '4G4.repMilieu': v => {
     const P = { A: [0, 0, 0], B: [v.L, 0, 0], C: [v.L, v.l, 0], D: [0, v.l, 0], E: [0, 0, v.h], F: [v.L, 0, v.h], G: [v.L, v.l, v.h], H: [0, v.l, v.h] };
@@ -635,12 +808,28 @@ module.exports = {
   '4G4.repVol': v => v.L * v.l * v.h / 3,
   '4G4.agrK': v => Math.cbrt(v.V2 / v.V1),
   '4G4.tronc': v => v.V - v.V * Math.pow(v.n, 3) / Math.pow(v.d, 3),
-  '4G4.patInverse': v => v.r * v.r * v.h / 3,
+  '4G4.patInverse': (v, q) => { const s = q.statement, g = Number(s.match(/rayon \$(\d+)\$/)[1]), t = s.match(/angle \$(\d+)\^/), r = t ? g * Number(t[1]) / 360 : Number(s.match(/mesure \$(\d+)\\pi/)[1]) / 2, h = Math.sqrt((g - r) * (g + r)); return Math.round((/hauteur/.test(s) ? h : r * r * h / 3) * 1e6) / 1e6; },
   '4G4.repDiag': v => Math.sqrt(v.L * v.L + v.l * v.l + v.h * v.h),
   // 4N1
   '4N1.prodDec': v => v.a * v.b,
   '4N1.quotMots': v => v.n / v.d,
-  '4N1.quotProd': v => (v.a * v.b) / v.c,
+  '4N1.quotProd': (v) => (v.a * v.b) / v.c,
+  '4N1.carre': (v, q) => {
+    const s = q.statement.replace(/\{,\}/g, '.'), pos = /positif/.test(s), m = s.match(/C = (?:(\d+) ([+-]) )?(-?)(\(-[\d.]+\)|[\d.]+)\^2/), x = s.match(/\$(-?)x\^2\$ pour \$x = (-?\d+)\$/);
+    const net = (t) => Math.round(t * 1e6) / 1e6, val = (t) => Number(t.replace(/[()]/g, ''));
+    if (m) { const c = val(m[4]) * val(m[4]) * (m[3] ? -1 : 1); return net(m[1] ? (m[2] === '+' ? Number(m[1]) + c : Number(m[1]) - c) : c); }
+    if (x) return Number(x[2]) * Number(x[2]) * (x[1] ? -1 : 1);
+    const c = Number(s.match(/(?:carré \$|= -)(\d+)\$/)[1]), l = []; for (let t = -60; t <= 60; t++) if (t * t === c && (t > 0) === pos) l.push(t);
+    return l.length === 1 ? l[0] : `${l.length} solutions`;
+  },
+  '4N1.cube': (v, q) => {
+    const m = q.statement.match(/cube est égal à \$(-\d+)\$/);
+    if (m) return Math.round(Math.cbrt(Number(m[1])));
+    const t = q.statement.match(/C = (.*?)\$\$/)[1].replace(/\{,\}/g, '.'), c = t.match(/\((-[\d.]+)\)\^3$/), x = Number(c[1]), cube = x * x * x, avant = t.slice(0, c.index).trim();
+    if (!avant || avant === '-') return Math.round((avant ? -cube : cube) * 1e6) / 1e6;
+    const [, k, op] = avant.match(/^(-?\d+) (\\times|\+|-)$/);
+    return op === '+' ? Number(k) + cube : op === '-' ? Number(k) - cube : Number(k) * cube;
+  },
   '4N1.puis': v => { let p = 1; for (let i = 0; i < v.n; i++) p *= -v.a; return p; },
   '4N1.chaine': v => v.a - ((v.b * v.c) / v.d),
   '4N1.temp': v => v.T0 - v.b * v.n,
@@ -652,7 +841,12 @@ module.exports = {
   '4N2.prodRel': v => fr(v.n1 * v.n2, v.d1 * v.d2),
   '4N2.fracDe': v => v.Qt * v.n / v.d,
   '4N2.divRel': v => fr(v.n1 * v.d2, v.d1 * v.n2),
-  '4N2.inverse': v => fr(v.n, v.d),
+  '4N2.inverse': (v) => fr(v.n, v.d),
+  '4N2.divAdd': (v, q) => {
+    const s = q.statement, F = [...s.matchAll(/\\frac\{(\d+)\}\{(\d+)\}/g)].map((m) => [Number(m[1]), Number(m[2])]), [A, B, E] = s.indexOf('\\div') < s.indexOf(' + ') ? F : [F[1], F[2], F[0]];
+    const cible = (A[0] / A[1]) / (B[0] / B[1]) + E[0] / E[1]; for (let d = 1; d < 5000; d++) { const n = Math.round(cible * d); if (Math.abs(n / d - cible) < 1e-10) return fr(n, d); }
+    return 'introuvable';
+  },
   '4N2.fracFrac': v => fr(v.n1 * v.n2, v.d1 * v.d2),
   '4N2.chaineDiv': v => fr((v.a * v.d - v.c * v.b) * v.f, v.b * v.d * v.e),
   '4N2.reste': v => v.R / ((1 - v.a / v.b) * (1 - v.c / v.d)),
@@ -685,20 +879,65 @@ module.exports = {
   '4N3.combi': v => (v.n + v.m) * v.p + v.q,
   '4N3.decal': v => Number((v.d * Math.pow(10, v.e)).toPrecision(12)),
   '4N3.sci': v => { const x = v.a * v.b * Math.pow(10, v.n + v.m); return Math.floor(Math.log10(x) + 1e-9); },
-  '4N3.expo': v => Math.round(Math.log(v.val) / Math.log(v.b)),
+  '4N3.expo': (v, q) => {
+    const s = q.statement.replace(/\\,/g, '').replace(/\{,\}/g, '.'), m = s.match(/\$\$(?:(\d+) \\times )?(\d+)\^n = ([\d.]+)\$\$/), but = m ? Number(m[3]) / Number(m[1] || 1) : Number(s.match(/\$(\d+)\$/)[1]), b = m ? Number(m[2]) : v.b;
+    for (let n = -9; n <= 12; n++) if (Math.abs(b ** n / but - 1) < 1e-9) return n; return 'introuvable';
+  },
+  '4N3.ecrDec': (v, q) => { const s = q.statement, e = Number(s.match(/10\^\{(-?\d+)\}/)[1]) * (/frac/.test(s) ? -1 : 1); let x = 1n; for (let i = 0; i < Math.abs(e); i++) x *= 10n; return e >= 0 ? String(x) : (1 / Number(x)).toFixed(-e); },
+  '4N3.puisNeg': (v, q) => {
+    const s = q.statement.replace(/\\,/g, ''), d = s.match(/\((-\d+)\)\^\{(\d+)\}/), x = s.match(/x\^\{(\d+)\}\$ pour \$x = (-\d+)\$/), p = (b, n) => { let r = 1; while (n-- > 0) r *= b; return r; };
+    if (d) return p(Number(d[1]), Number(d[2])); if (x) return p(Number(x[2]), Number(x[1]));
+    const m = s.match(/pour (carré|cube) \$(-?\d+)\$/); for (let b = -1; b > -50; b--) if (p(b, m[1] === 'cube' ? 3 : 2) === Number(m[2])) return b; return 'introuvable';
+  },
+  '4N3.paires': (v, q) => {
+    const s = q.statement, r = s.match(/forme \$(\d+) \\times 10\^k/), t = r ? s.slice(0, s.indexOf('peut')) : s.match(/\$\$(.*?)\$\$/)[1]; let x = 1n; for (const m of t.matchAll(/(\d+)\^\{(\d+)\}/g)) x *= BigInt(m[1]) ** BigInt(m[2]);
+    if (r) { if (x % BigInt(r[1])) return 'incohérent'; x /= BigInt(r[1]); } let k = 0; while (x % 10n === 0n) { x /= 10n; k++; } return x === 1n ? k : 'incohérent';
+  },
   '4N3.eqProd': v => v.s - v.p,
   '4N3.eqPP': v => v.s / v.m,
-  '4N3.estSci': (v, q) => { const c = q.options.filter(o => { const a = parseFloat(o.replace(/\$/g, '').replace('{,}', '.')); return a >= 1 && a < 10; }); if (c.length !== 1) throw new Error('options'); return c[0]; },
+  '4N3.estSci': (v, q) => {
+    const lu = q.options.map((o) => { const m = o.replace('{,}', '.').match(/^\$([\d.]+) \\times (\d+)\^\{(-?\d+)\}\$$/); return { o, a: Number(m[1]), b: Number(m[2]), e: Number(m[3]) }; });
+    const s = q.statement, sci = lu.filter((x) => x.b === 10 && x.a >= 1 && x.a < 10), non = lu.filter((x) => !sci.includes(x)), c = /ne l'est pas/.test(s) ? non : sci;
+    const n = s.replace(/\\,/g, '').replace('{,}', '.').match(/(?:égales à|environ) \$([\d.]+)\$/);
+    if (n && lu.some((x) => Math.abs(x.a * Math.pow(x.b, x.e) / Number(n[1]) - 1) > 1e-9)) throw new Error('écriture non égale au nombre de l\'énoncé');
+    if (c.length !== 1) throw new Error('options');
+    return c[0].o;
+  },
+  '4N3.zeros': (v, q) => {
+    const s = q.statement, MOTS = { 'dix mille': 1e4, 'cent mille': 1e5, 'un million': 1e6, 'dix millions': 1e7, 'cent millions': 1e8, 'un milliard': 1e9, 'dix milliards': 1e10, 'cent milliards': 1e11 };
+    const mot = s.match(/« (.*) »/), m = s.match(/\$(?:(\d+) \\times )?10\^\{(\d+)\}\$/), e = String(mot ? MOTS[mot[1]] : (Number(m[1] || 1) * Math.pow(10, Number(m[2]))));
+    return /Combien de chiffres/.test(s) ? e.length : e.match(/0*$/)[0].length;
+  },
+  '4N3.prefDeux': (v, q) => {
+    const U = { T: 12, G: 9, M: 6, k: 3, m: -3, 'µ': -6, n: -9 }, m = q.statement.match(/\$1\$ (\S+) \$= 10\^n\$ (\S+)\./), base = ['Hz', 'm', 'g', 'W', 'o', 's'].find((b) => m[1].endsWith(b) && m[2].endsWith(b));
+    const e = (x) => { const p = x.slice(0, x.length - base.length); return p ? U[p] : 0; };
+    return e(m[1]) - e(m[2]);
+  },
   '4N3.mantisse': v => +(v.x / Math.pow(10, Math.floor(Math.log10(v.x) + 1e-12))).toPrecision(12),
   '4N3.prefixe': v => ({ giga: 9, 'méga': 6, kilo: 3, milli: -3, micro: -6, nano: -9 })[v.p],
   // 4N4
-  '4N4.estCarre': (v, q) => { const carres = q.options.filter(o => Number.isInteger(Math.sqrt(Number(o)))); return carres.length === 1 ? carres[0] : `${carres.length} carrés parfaits parmi les options`; },
+  '4N4.estCarre': (v, q) => {
+    const estC = o => Number.isInteger(Math.sqrt(Number(o))), c = q.options.filter(o => estC(o) !== /n'en est pas un/.test(q.statement)), m = q.statement.match(/ntre \$(\d+)\$ et \$(\d+)\$/);
+    if (m) { let n = 0; for (let x = Number(m[1]); x <= Number(m[2]); x++) if (estC(x)) n++; if (n !== 1) return `${n} carrés parfaits dans l'intervalle`; }
+    return c.length === 1 ? c[0] : `${c.length} options possibles`;
+  },
   '4N4.racine': v => Math.sqrt(v.N),
   '4N4.encadrer': v => { let n = 0; while ((n + 1) * (n + 1) < v.N) n++; return n; },
   '4N4.carre': v => (v.what === 'côté' ? Math.sqrt(v.A) : 4 * Math.sqrt(v.A)),
   '4N4.compte': v => { let c = 0; for (let k = 0; k <= v.b; k++) if (k * k >= v.a && k * k <= v.b) c++; return c; },
   '4N4.dixieme': v => { let a = 0; while (((a + 1) / 10) ** 2 < v.N) a++; return a / 10; },
-  '4N4.sommeAires': v => Math.sqrt(v.a + v.b),
+  '4N4.sommeAires': (v, q) => {
+    const s = q.statement.replace(/\\,/g, ''), l = [...s.matchAll(/\$(\d+)\$ cm(²?)/g)].map((m) => (m[2] ? Number(m[1]) : Number(m[1]) ** 2)), aire = /l'autre petit/.test(s) ? l[0] - l[1] : l.reduce((x, y) => x + y, 0);
+    let c = 0; while (c * c < aire) c++; return c * c === aire ? c : 'aire non carrée';
+  },
+  '4N4.lire': (v, q) => {
+    const s = q.statement.replace(/\\,/g, '').replace(/\{,\}/g, '.'), net = (x) => Math.round(x * 1e6) / 1e6, N = [...s.matchAll(/-?\d+(?:\.\d+)?/g)].map((m) => Number(m[0])), positif = (c) => { for (let t = 1; t <= 6000; t++) if (Math.abs((t / 10) ** 2 - c) < 1e-7) return t / 10; return 'introuvable'; };
+    if (v.f === 'carre') { const x = /\$x = /.test(s) ? N[1 + (/x\^2/.test(s) ? 0 : -1)] : N[0]; return net(x * x); }
+    if (v.f === 'dizaine') { const x = N.find((t) => t % 10 === 0 && !(/On sait/.test(s) && t === N[2])); return x * x; }
+    if (v.f === 'carreDouble') return (N[0] + N[0]) ** 2; if (v.f === 'doubleCarre') return N[0] * N[0] + N[0] * N[0];
+    if (v.f === 'racine') return positif(N[0]); if (v.f === 'racineNeg') return -positif(N[0]); if (v.f === 'aDeRacine') return N[0] * N[0];
+    const r = s.match(/\\sqrt\{(\d+)(\^2)?(?: \\times (\d+))?\}/); return positif(r ? Number(r[1]) * (r[2] ? Number(r[1]) : 1) * Number(r[3] || 1) : N[0]);
+  },
   '4N4.eqCarre': v => Math.sqrt((v.d - v.c) / v.a),
   '4N4.coteExact': v => `$\\sqrt{${v.N}}$ cm`,
   '4N4.carrePrec': v => { let r = 0; while ((r + 1) * (r + 1) <= v.N) r++; return r * r; },
@@ -706,8 +945,11 @@ module.exports = {
   '4N4.comparer': v => (v.N > v.n * v.n ? `$\\sqrt{${v.N}} > ${v.n}$` : `$\\sqrt{${v.N}} < ${v.n}$`),
   '4N4.perimArrondi': v => Math.round(4 * Math.sqrt(v.N) * 10) / 10,
   '4N4.eqSimple': v => Math.sqrt(v.sq),
-  '4N4.prodRac': v => Math.sqrt(v.a * v.b),
-  '4N4.quotRac': v => Math.sqrt(v.a / v.b),
+  '4N4.prodRac': (v, q) => { const [a, b] = [...q.statement.matchAll(/\\sqrt\{(\d+)\}/g)].map((m) => Number(m[1])), r = q.statement.match(/= (\d+)\$\$/); return r ? Math.round((Number(r[1]) / Math.sqrt(a)) ** 2) : Math.sqrt(a) * Math.sqrt(b); },
+  '4N4.quotRac': (v, q) => {
+    const [a, b] = [...q.statement.matchAll(/\\sqrt\{(\d+)\}/g)].map((m) => Number(m[1])), r = q.statement.match(/= (\d+)\$\$/); if (r) return Math.round((Number(r[1]) * Math.sqrt(a)) ** 2);
+    const x = Math.sqrt(a) / Math.sqrt(b); for (let d = 1; d < 50; d++) if (Math.abs(x * d - Math.round(x * d)) < 1e-9) return d === 1 ? Math.round(x) : `${Math.round(x * d)}/${d}`; return 'introuvable';
+  },
   // 4N5
   '4N5.reduire': v => PSTR([v.a + v.c, v.b + v.d]),
   '4N5.subst': v => v.a * v.x + v.b,
@@ -716,7 +958,11 @@ module.exports = {
   '4N5.perim': v => (v.Pm / 2 - v.e) / 2,
   '4N5.ages': v => (v.S - v.e) / 2,
   '4N5.tarifs': v => v.F / (v.pB - v.pA),
-  '4N5.consec': v => (v.S - v.k2 * (v.k2 - 1) / 2) / v.k2,
+  '4N5.consec': (v) => (v.S - v.k2 * (v.k2 - 1) / 2) / v.k2,
+  '4N5.tester': (v, q) => {
+    const x = Number(q.statement.match(/nombre \$(-?\d+)\$/)[1]), [g, d] = q.statement.match(/\$\$(.*?)\$\$/)[1].split(' = ').map((m) => { let t = 0; for (const u of m.replace(/ /g, '').match(/[+-]?\d+x?/g)) t += /x/.test(u) ? parseInt(u, 10) * x : Number(u); return t; });
+    return g === d ? `Oui : les deux membres valent $${g}$` : `Non : on trouve $${g}$ à gauche et $${d}$ à droite`;
+  },
   '4N5.struct': (v, q) => {
     const m = q.options.filter(o => DERN_OP(o) === v.cible);
     return m.length === 1 ? m[0] : 'INCOHERENT';
@@ -751,7 +997,11 @@ module.exports = {
   '4P1.debit': v => v.V * v.m / v.rv,
   '4P1.avant': v => Math.round(v.P * 100 / (100 - v.p) * 100) / 100,
   '4P1.ratioTot': v => v.part / v.b * (v.a + v.b),
-  '4P1.conv': v => v.v * 1000 / 3600,
+  '4P1.conv': (v, q) => {
+    const s = q.statement.replace(/\{,\}/g, '.'), net = (x) => Math.round(x * 1e6) / 1e6, a = Number(s.match(/à \$([\d.]+)\$/)[1]), t = s.match(/en \$(\d+)\$ secondes/);
+    if (/par heure \(/.test(s)) return net(a * 60 * 60 / 1000); return net(a * 1000 / 60 / 60 * (t ? Number(t[1]) : 1));
+  },
+  '4P1.recette': (v, q) => { const [p, q0, x] = [...q.statement.replace(/\\,/g, '').matchAll(/\$(\d+)\$/g)].map((m) => Number(m[1])); return Math.round((/combien de personnes/.test(q.statement) ? p * x / q0 : q0 * x / p) * 1e6) / 1e6; },
   '4P1.tableau': v => {
     const prop = v.x.every((x, i) => v.y[i] * v.x[0] === v.y[0] * x);
     if (prop) return 'Oui : on multiplie toujours par le même nombre pour passer de la première ligne à la deuxième.';
@@ -849,8 +1099,8 @@ V['3N1.prob3'] = v => {
 };
 V['3N1.vf3'] = v => {
   const n = v.a * v.d + v.c * v.b, d = v.b * v.d, g = gcd(n, d), q = d / g;
-  const ok = v.claim === 'entier' ? q === 1 : primes(q).every(p => p === 2 || p === 5);
-  return ok ? 'vrai' : 'faux';
+  if (q === 1) return 'Les deux affirmations sont vraies';
+  return primes(q).every(p => p === 2 || p === 5) ? `Seule l'affirmation ${v.inv ? 1 : 2} est vraie` : 'Les deux affirmations sont fausses';
 };
 V['3N1.prod3'] = v => F(v.fr.reduce((a, x) => a * x[0], 1), v.fr.reduce((a, x) => a * x[1], 1));
 V['3N1.tank4'] = v => `${r10(v.C * v.p / v.q * (1 - v.r / v.s) + v.C * v.u / v.v)}`;
@@ -932,6 +1182,29 @@ V['3N3.data'] = v => `${Math.floor(v.C * 1000 / v.s + 1e-9)}`;
 
 // ---------- N4 ----------
 V['3N4.check'] = v => (v.a * v.x + v.b === v.c * v.x + v.d ? 'oui' : 'non');
+/** Valeur d'une expression écrite, comme « 3x^2 - 5 » ou « kx + 2{,}5 », pour des lettres données */
+const valeurEcrite = (e, val) => [...e.replace(/\{,\}/g, '.').replace(/\s/g, '').replace(/x\^2/g, 'xx').matchAll(/([+-]?)(\d+(?:\.\d+)?)?([a-z]*)/g)].filter(m => m[0]).reduce((s, m) => s + (m[1] === '-' ? -1 : 1) * [...m[3]].reduce((u, l) => u * val[l], m[2] === undefined ? 1 : +m[2]), 0);
+const membresEcrits = t => t.match(/\$([^$]*x[^$]*=[^$]*|[^$=]*=[^$]*x[^$]*)\$/)[1].split('=');
+V['3N4.checkb'] = (v, q) => {
+  const [g, d] = membresEcrits(q.statement), vrai = val => Math.abs(valeurEcrite(g, val) - valeurEcrite(d, val)) < 1e-9;
+  let bons;
+  if (v.forme === 'lequel') bons = [...q.statement.split('un seul')[0].matchAll(/\$(-?\d+)\$/g)].map(m => +m[1]).filter(x => vrai({ x }));
+  else { const x = +q.statement.match(/On sait que \$(-?\d+)\$/)[1]; bons = Array.from({ length: 401 }, (_, i) => i - 200).filter(k => vrai({ x, k })); }
+  return bons.length === 1 ? `${bons[0]}` : `${bons.length} réponses possibles`;
+};
+V['3N4.sqb'] = (v, q) => {
+  if (v.forme === 'autre') {
+    const [g, d] = membresEcrits(q.statement), donnee = valeurEcrite(q.statement.match(/Le nombre \$([^$]*)\$/)[1], {});
+    const l = Array.from({ length: 401 }, (_, i) => (i - 200) / 10).filter(x => Math.abs(valeurEcrite(g, { x }) - valeurEcrite(d, { x })) < 1e-9);
+    return l.length === 2 && l.includes(donnee) ? `${l.find(x => x !== donnee)}` : 'énoncé faux';
+  }
+  // nombre de solutions d'après les valeurs de la différence des deux membres en -1, 0 et 1
+  const nb = o => {
+    const [g, d] = o.replace(/\$/g, '').split('='), [m, z, p] = [-1, 0, 1].map(x => valeurEcrite(g, { x }) - valeurEcrite(d, { x })), A = (m + p) / 2 - z, B = (p - m) / 2, D = B * B - 4 * A * z;
+    return A ? (D > 0 ? 2 : D === 0 ? 1 : 0) : 1;
+  }, n = nb(membresEcrits(q.statement).join('=')), bons = q.options.filter(o => nb(o) === n);
+  return bons.length === 1 ? bons[0] : `${bons.length} choix justes`;
+};
 V['3N4.lin'] = v => F(v.d - v.b, v.a - v.c);
 V['3N4.sq1'] = v => `${v.k2 > 0 ? 2 : v.k2 === 0 ? 1 : 0}`;
 V['3N4.pn'] = v => {
@@ -947,7 +1220,7 @@ V['3N4.pn'] = v => {
 };
 V['3N4.frac'] = v => F(v.m * v.d - v.n * v.b, v.a * v.n - v.c * v.m);
 V['3N4.dev'] = v => F(v.b * v.c - v.a * v.a, 2 * v.a - v.b - v.c);
-V['3N4.geo'] = v => F(v.b * v.b, v.a - 2 * v.b);
+V['3N4.geo'] = v => { for (let x = 1; x <= 60; x++) if ((x + v.p) * (x + v.q) === (x + v.b) ** 2) return `${x}`; return 'x'; };
 
 // ---------- N5 ----------
 V['3N5.rest'] = v => `${v.a % v.b}`;
@@ -1005,6 +1278,12 @@ V['3Org2.hist'] = v => {
 V['3Org3.read'] = v => `${v.ask === 'a' ? v.a : v.b}`;
 V['3Org3.lin'] = v => `${r10(v.q / v.p)}`;
 V['3Org3.point'] = v => (v.a * v.x + v.b === v.y ? 'oui' : 'non');
+V['3Org3.pointb'] = (v, q) => {
+  const image = (t, x) => { const [, a, s, b] = t.match(/f\(x\) = (-?\d*)x(?: ([+-]) (\d+))?\$/); return +(/\d/.test(a) ? a : `${a}1`) * x + +(b ? s + b : 0); };
+  const pt = t => t.match(/\((-?\d+) ; (-?\d+)\)/).slice(1).map(Number);
+  const bons = q.options.filter(o => { const [x, y] = pt(v.forme === 'lequel' ? o : q.statement); return image(v.forme === 'lequel' ? q.statement : o, x) === y; });
+  return bons.length === 1 ? bons[0] : `${bons.length} choix justes`;
+};
 V['3Org3.pct'] = v => `${r10(v.up ? 1 + v.p / 100 : 1 - v.p / 100)}`;
 V['3Org3.taux'] = v => (v.ask === 'coef' ? `${r10(v.Vf / v.Vi)}` : `${r10((v.Vf - v.Vi) * 100 / v.Vi)}`);
 V['3Org3.tab'] = v => { const a = (v.ys[3] - v.ys[0]) / (v.xs[3] - v.xs[0]); return `${v.ys[0] - a * v.xs[0]}`; };
@@ -1043,7 +1322,7 @@ V['3Org4.simul3f'] = v => `${+(v.c / v.N).toFixed(4)}`;
 V['3Org4.simul3p'] = v => { let c = 0; for (let x = 1; x <= v.faces; x++) if (v.cond === 'gt' ? x > v.seuil : v.cond === 'lt' ? x < v.seuil : x === v.seuil) c++; return F(c, v.faces); };
 V['3Org4.atleast'] = v => { const [a, b] = v.p; return F(b ** v.n - a ** v.n, b ** v.n); };
 V['3Org4.add'] = v => { for (let x = 0; x < 1000; x++) if ((v.r + x) * v.q === v.p * (v.r + v.v + x)) return `${x}`; return 'x'; };
-V['3Org4.game'] = v => { let c = 0; for (let i = 1; i <= 6; i++) for (let j = 1; j <= 6; j++) if ((v.op === 'sum' ? i + j : i * j) >= v.kk) c++; return F(c, 36); };
+V['3Org4.game'] = v => { let c = 0; for (let k = 0; k < 36; k++) { const i = 1 + k % 6, j = 1 + (k - k % 6) / 6, x = { sum: i + j, prod: i * j, diff: Math.max(i, j) - Math.min(i, j) }[v.op]; c += { ge: !(x < v.kk), le: !(x > v.kk), mul: Math.floor(x / v.kk) * v.kk === x, eq: x === v.kk }[v.cmp] ? 1 : 0; } return F(c, 36); };
 
 // ---------- Algo (Scratch) ----------
 V['3Algo.var1'] = v => { let a = v.a0; const b = a + v.k2; a = b * v.m; return `${v.out === 'a' ? a : b}`; };
@@ -1191,9 +1470,30 @@ module.exports = {
     const nom = has('adj') && has('hyp') ? 'Le cosinus' : has('opp') && has('hyp') ? 'Le sinus' : 'La tangente';
     return `${nom} de l'angle \\widehat{${v.R}${v.A}${v.T}}`;
   },
-  'G2bis.ordre': v => ({ pyTh: 'Pythagore, puis Thalès', thPy: 'Thalès, puis Pythagore', trPy: 'Trigonométrie, puis Pythagore', rpTr: 'Réciproque de Pythagore, puis trigonométrie', rtTh: 'Réciproque de Thalès, puis Thalès' })[v.s],
+  'G2bis.ordre': (v, q) => {
+    // d'après ce que l'énoncé donne (angle droit, parallèles, angle aigu) et ce qu'il demande
+    const s = q.statement, angle = /calculer la mesure de l'angle/.test(s), connu = !angle && /\\widehat/.test(s);
+    if (/prouver que \$\(/.test(s)) return 'Réciproque de Thalès, puis Thalès';
+    if (/trois côtés/.test(s)) return `Réciproque de Pythagore, puis ${angle ? 'trigonométrie' : 'Pythagore'}`;
+    if (!/\\parallel/.test(s)) return angle ? 'Pythagore, puis trigonométrie' : 'Trigonométrie, puis Pythagore';
+    if (angle) return 'Thalès, puis trigonométrie';
+    if (connu) return 'Trigonométrie, puis Thalès';
+    return s.match(/calculer \$(\w\w)\$/)[1] === s.match(/\((\w\w)\) \\parallel/)[1] ? 'Pythagore, puis Thalès' : 'Thalès, puis Pythagore';
+  },
   'G2bis.prop': v => r(v.a * v.c / v.b, 2),
-  'G2bis.recipT': v => (v.AM * v.AC === v.AN * v.AB ? 'Oui, (MN) et (BC) sont parallèles' : 'Non, (MN) et (BC) ne sont pas parallèles'),
+  'G2bis.recipT': (v, q) => {
+    // Toutes les figures compatibles avec les longueurs de l'énoncé : on place A en (0 ; 0), C sur l'axe, et on regarde si (MN) est parallèle à (BC)
+    const L = {}; [...q.statement.replace(/<svg[\s\S]*?<\/svg>/g, '').matchAll(/\$([A-Z]{2}) = (\d+)/g)].forEach(m => { L[m[1]] = +m[2]; });
+    const AB = L.AB || L.AM + L.MB, k = L.AM / AB, vus = new Set();
+    const note = t => vus.add(Math.abs(t - k) < 1e-7 ? 'oui' : 'non'); // t = AN / AC
+    if (!L.MN) note(L.AN / (L.AC || L.AN + L.NC));
+    else for (let i = 1; i < 400; i++) {
+      const AC = Math.abs(AB - L.BC) + (AB + L.BC - Math.abs(AB - L.BC)) * i / 400, c = (AB * AB + AC * AC - L.BC * L.BC) / (2 * AB * AC), m = L.AM * c, h2 = L.MN * L.MN - L.AM * L.AM * (1 - c * c);
+      if (h2 >= 0) [m - Math.sqrt(h2), m + Math.sqrt(h2)].filter(x => x > 1e-9 && x < AC - 1e-9).forEach(x => note(x / AC));
+    }
+    if (!vus.size) return 'figure impossible';
+    return vus.size === 2 ? 'On ne peut pas conclure avec ces longueurs' : vus.has('oui') ? 'Oui, (MN) et (BC) sont parallèles' : 'Non, (MN) et (BC) ne sont pas parallèles';
+  },
   'G2bis.pyTh': v => r(H(v.AB, v.AC) * v.AM / v.AB, 1),
   'G2bis.thPy': v => r(L(v.MN * v.AB / v.AM, v.AB), 1),
   'G2bis.trPy': v => r(H(v.d * Math.tan(rad(v.a)), v.c), 1),
@@ -1232,7 +1532,16 @@ module.exports = {
   'G4.dome': v => Math.ceil(2 * Math.PI * v.R * v.R / v.c),
   'G4.parallele': v => Math.round(2 * Math.PI * 6400 * Math.cos(rad(v.la)) / 100) * 100,
   // ---------------- G5 Espace et sections
-  'G5.natSection': v => ['Un rectangle', 'Un carré', 'Un disque de même rayon que la base', 'Un rectangle', 'Un disque, réduction de la base', 'Un carré, réduction de la base', 'Un cercle', 'Un rectangle', 'Un triangle superposable à la base', 'Un triangle, réduction de la base', 'Un disque', 'Un rectangle'][v.i],
+  'G5.natSection': (v, q) => { // lu dans l'énoncé : solide, puis direction du plan
+    const s = q.statement, bases = /parallèles? (?:à sa|à ses|aux) bases?/.test(s), centre = /passe par son centre/.test(s), b = (s.match(/base (carrée|triangulaire|rectangulaire|hexagonale)/) || [])[1], F = { 'carrée': 'Un carré', triangulaire: 'Un triangle', rectangulaire: 'Un rectangle', hexagonale: 'Un hexagone' }[b];
+    if (/sphère/.test(s)) return centre ? 'Un cercle de même rayon que la sphère' : 'Un cercle';
+    if (/boule/.test(s)) return centre ? 'Un disque de même rayon que la boule' : 'Un disque';
+    if (/cylindre/.test(s)) return bases ? 'Un disque de même rayon que la base' : 'Un rectangle';
+    if (/cône/.test(s)) return 'Un disque, réduction de la base';
+    if (/pyramide/.test(s)) return `${F}, réduction de la base`;
+    if (/prisme/.test(s)) return bases ? `${F} superposable à la base` : 'Un rectangle';
+    return /cube/.test(s) ? 'Un carré' : 'Un rectangle';
+  },
   'G5.natNum': v => {
     if (v.kind === 'pave') { const d = { ABCD: [v.L, v.l], ABFE: [v.L, v.h], ADHE: [v.l, v.h] }[v.face]; return `Un rectangle de ${d[0]} cm sur ${d[1]} cm`; }
     return v.kind === 'cylA' ? `Un rectangle de ${2 * v.r} cm sur ${v.h} cm` : `Un disque de rayon ${v.r} cm`;
@@ -1252,11 +1561,15 @@ module.exports = {
   'G5.aquarium': v => r(4 * Math.PI * v.r ** 3 / 3 / (v.L * v.l), 2),
   'G5.petitePyr': v => r(v.c * v.c * v.H / 3 * v.kk ** 3, 1),
   'G5.vide': v => 2 * (v.L ? v.L * v.l * v.h : v.c ** 3) / 3,
-  'G5.vueNat': v => ({
+  'G5.vueNat': v => (v.inverse ? {
+    'un rectangle/un disque': 'Un cylindre de révolution', 'un triangle isocèle/un disque': 'Un cône de révolution', 'un triangle isocèle/un carré et ses deux diagonales': 'Une pyramide régulière à base carrée', 'un carré/un carré': 'Un cube',
+    'un rectangle/un triangle': 'Un prisme droit à base triangulaire', 'un disque/un disque': 'Une boule', 'un rectangle/un hexagone régulier': 'Un prisme droit à base hexagonale régulière'
+  }[v.inverse.join('/')] : {
     cyl: { face: 'Un rectangle', dessus: 'Un disque' }, cone: { face: 'Un triangle isocèle', dessus: 'Un disque' },
     pyr: { face: 'Un triangle isocèle', dessus: 'Un carré et ses deux diagonales' }, cube: { face: 'Un carré', dessus: 'Un carré' },
-    pave: { face: 'Un rectangle', dessus: 'Un rectangle' }, prisme: { face: 'Un rectangle', dessus: 'Un triangle' }, boule: { face: 'Un disque' }
-  })[v.s][v.vu],
+    pave: { face: 'Un rectangle', dessus: 'Un rectangle' }, prisme: { face: 'Un rectangle', dessus: 'Un triangle' }, boule: { face: 'Un disque' },
+    couche: { face: 'Un disque', dessus: 'Un rectangle' }, hexa: { dessus: 'Un hexagone régulier' }
+  }[v.s][v.vu]),
   'G5.vueAire': v => (v.kind === 'comp' ? 2 * v.r * v.H + v.r * v.h : v.kind === 'cyl' ? 2 * v.r * v.h : v.kind === 'cone' ? v.r * v.h : v.c * v.h / 2),
   'G5.patronConeArc': v => r(2 * Math.PI * v.r, 1),
   'G5.patronConeAng': v => Math.round(360 * v.r / (v.g || H(v.r, v.h))),

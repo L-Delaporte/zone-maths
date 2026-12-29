@@ -229,6 +229,7 @@
   Object.assign(G, {
     /** Une réponse fausse ne garde que son premier message ; la réponse juste n'en a jamais */
     fautes_6G5(q, o) {
+      if (q.fautes && /^(?:Défi : )?Faces visibles/.test(q.title)) return []; // messages écrits par le générateur
       const vu = [String(q.answer)], neuf = (x) => x instanceof RegExp || (!vu.includes(String(x)) && vu.push(String(x)) > 0);
       return reconnues(q, o).map(({ a, m }) => ({ a: [].concat(a).filter((x) => x !== undefined && neuf(x)), m })).filter((x) => x.a.length);
     },

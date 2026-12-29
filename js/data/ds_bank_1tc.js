@@ -745,7 +745,7 @@ On retrouve la règle : du signe de $a = 2$ à l'extérieur des racines, du sign
 
 **3.** $S = \\left[-3 ; 1\\right]$ (les racines sont incluses car l'inégalité est large).` },
     { id: "1TC5-ds-07", title: "Deux points de même ordonnée", difficulty: 2, points: 4,
-      statement: `Une fonction $f$ du second degré vérifie $f(-3) = 12$, $f(7) = 12$, $f(2) = -13$ et $f(0) = -1$.
+      statement: `Une fonction $f$ du second degré vérifie $f(-3) = 12$, $f(7) = 12$, $f(2) = -13$ et $f(0) = -9$.
 
 1. Déterminer une équation de l'axe de symétrie de sa parabole.
 2. En déduire les coordonnées du sommet.
@@ -757,7 +757,7 @@ On retrouve la règle : du signe de $a = 2$ à l'extérieur des racines, du sign
 
 **3.** Au sommet, $f$ vaut $-13$, valeur plus petite que $f(-3) = 12$ : le sommet est un minimum, la parabole est tournée vers le haut.
 
-**4.** $0$ et $4$ sont symétriques par rapport à $2$ (leur moyenne vaut $2$), donc $f(4) = f(0) = -1$.` },
+**4.** $0$ et $4$ sont symétriques par rapport à $2$ (leur moyenne vaut $2$), donc $f(4) = f(0) = -9$.` },
     { id: "1TC5-ds-08", title: "Retrouver une forme factorisée", difficulty: 2, points: 5,
       statement: `Une parabole coupe l'axe des abscisses aux points d'abscisses $-1$ et $5$, et passe par le point $\\left(0 ; -10\\right)$. Elle représente une fonction $f(x) = a(x + 1)(x - 5)$.
 
@@ -834,7 +834,11 @@ On retrouve la règle : du signe de $a = 2$ à l'extérieur des racines, du sign
 4. Déterminer la production qui donne le bénéfice maximal et ce bénéfice.`,
       solution: `**1.** $-(x - 10)(x - 30) = -(x^2 - 30x - 10x + 300) = -(x^2 - 40x + 300) = -x^2 + 40x - 300 = B(x)$.
 
-**2.** Les racines sont $10$ et $30$ et $a = -1 < 0$ : $B(x)$ est négatif sur $\\left[0 ; 10\\right[$, nul en $10$, positif sur $\\left]10 ; 30\\right[$, nul en $30$ et négatif sur $\\left]30 ; 50\\right]$.
+**2.** Les racines sont $10$ et $30$. Comme $a = -1 < 0$, $B(x)$ est positif entre les racines.
+
+| $x$ | $0$ | | $10$ | | $30$ | | $50$ |
+|---|---|---|---|---|---|---|---|
+| $B(x)$ | | $-$ | $0$ | $+$ | $0$ | $-$ | |
 
 **3.** L'atelier est strictement rentable pour $x \\in \\left]10 ; 30\\right[$, c'est-à-dire entre $100$ et $300$ lampes (bornes exclues).
 

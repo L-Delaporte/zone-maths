@@ -40,7 +40,8 @@
   /** Cubes visibles d'un pavé posé sur la table, vu de face et de dessus */
   const vus = (a, b, c) => a * b * c - (a - 1) * (b - 1) * (c - 1);
 
-  const OBJETS = [['d\'une gomme', 10], ['d\'une balle de ping-pong', 30], ['d\'un œuf de poule', 60], ['d\'un citron', 100], ['d\'une balle de tennis', 150], ['d\'une orange', 250], ['d\'un gros dictionnaire', 2000], ['d\'un ballon de football', 5000], ['d\'une boîte à chaussures', 9000], ['d\'un cartable', 20000], ['d\'une petite valise', 40000], ['d\'un four à micro-ondes', 50000]];
+  const OBJETS = [['d\'une gomme', 10], ['d\'une balle de ping-pong', 30], ['d\'un œuf de poule', 60], ['d\'un citron', 100], ['d\'une balle de tennis', 150], ['d\'une orange', 250], ['d\'un gros dictionnaire', 2000], ['d\'un ballon de football', 5000], ['d\'une boîte à chaussures', 9000], ['d\'un cartable', 20000], ['d\'une petite valise', 40000], ['d\'un four à micro-ondes', 50000],
+    ['d\'un kiwi', 70], ['d\'un téléphone portable', 80], ['d\'une pomme', 200], ['d\'une canette de boisson', 330], ['d\'un roman de poche', 400], ['d\'une trousse d\'écolier', 800], ['d\'un melon', 1500], ['d\'un ballon de handball', 3000], ['d\'une grosse pastèque', 8000], ['d\'un seau de ménage', 10000], ['d\'une caisse de déménagement', 60000]];
   const image = (x) => (x < 4 ? 'plus petit qu\'un dé à jouer' : x < 1000 ? `à peu près ${Math.round(x / 4)} ${pl(Math.round(x / 4), 'dé')} à jouer` : `à peu près ${Math.round(x / 1000)} ${pl(Math.round(x / 1000), 'brique')} de lait`);
 
   /** Pavés différents formés de n cubes, sans tenir compte de l'ordre des dimensions */
@@ -57,6 +58,7 @@
 
   Object.assign(G, {
     fautes_6M3(q, o) {
+      if (q.fautes && q._v && q._v.f) return []; // les erreurs sont déjà décrites par l'exercice
       const s = q.statement.replace(/<svg[\s\S]*?<\/svg>/g, ' ').replace(/<[^>]*>/g, ' '), titre = q.title.replace(/^Défi : /, '').replace(/’/g, '\'');
       const n = (re) => { const m = s.match(re); return m ? m.slice(1).map((x) => +x.replace(/\\,/g, '').replace('{,}', '.')) : []; };
       const cm = [...s.matchAll(/(\d+(?:\{,\}\d+)?)\\text\{ (?:cm|m|dm)\}(?!\^)/g)].map((m) => +m[1].replace('{,}', '.'));

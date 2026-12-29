@@ -41,6 +41,7 @@
 
   Object.assign(G, {
     fautes_4G1(q, o) {
+      if (q.fautes && /^Sommet de l'angle droit|échelle|rectangles accolés|diagonale d'un écran/.test(q.title)) return []; // messages écrits par le générateur
       const s = q.statement.replace(/<svg[\s\S]*?<\/svg>|<[^>]*>/g, ' ').replace(/\b4e\b/g, ''), n = o.nombres(s), [a, b, c] = n;
       switch (q.title) {
         case 'Carré de l\'hypoténuse':

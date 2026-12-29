@@ -48,18 +48,25 @@ P(Q.x0, Q.y0),
 );
 }
 if (tier === 3) {
-const Q = quad();
+const vise = this.randInt(0, 2);
+let Q = quad();
+for (let i = 0; i < 200 && vise !== (4 * Q.a * Q.c < Q.b * Q.b ? 2 : Q.a > 0 ? 0 : 1); i++) Q = quad();
 const D = 4 * Q.a * Q.c - Q.b * Q.b;
 const kind = D > 0 ? (Q.a > 0 ? 'min' : 'max') : 'selle';
 const S = { min: 'Un minimum local', max: 'Un maximum local', selle: 'Un point selle (col)', nc: 'On ne peut pas conclure' };
-return this.makeMcq('L2-CAL', 3, 'Nature d\'un point critique',
+return Object.assign(this.makeMcq('L2-CAL', 3, 'Nature d\'un point critique',
 'Utiliser la matrice hessienne (notations de Monge)',
 `La fonction $f(x, y) = ${Q.str}$ admet un unique point critique $(${Q.x0}, ${Q.y0})$. Quelle est sa nature ?`,
 S[kind], Object.keys(S).filter((k) => k !== kind).map((k) => S[k]),
 `Hessienne : $H = ${this._L2_pm([[2 * Q.a, Q.b], [Q.b, 2 * Q.c]])}$.`,
 '$rt - s^2 > 0$ : extremum (minimum si $r > 0$) ; $rt - s^2 < 0$ : point selle.',
 `$r = ${2 * Q.a}$, $s = ${Q.b}$, $t = ${2 * Q.c}$ : $rt - s^2 = ${D} ${D > 0 ? `> 0$ et $r ${Q.a > 0 ? '> 0' : '< 0'}$ : ${kind === 'min' ? 'minimum' : 'maximum'} local` : '< 0$ : point selle'}.`
-);
+), {
+fautes: Object.keys(S).filter((k) => k !== kind).map((k) => ({
+a: S[k], m: k === 'nc' ? 'On ne peut pas conclure seulement quand $rt - s^2 = 0$. Calcule cette quantité avec les dérivées secondes.'
+: 'Calcule d\'abord $rt - s^2$ avec les dérivées secondes. Le signe de $r$ ne sert que si cette quantité est strictement positive.'
+}))
+});
 }
 const f = shape();
 const x0 = this.randInt(-2, 2), y0 = this.randInt(-2, 2);
@@ -325,9 +332,10 @@ for (let x = xmin; x <= xmax; x++) if (x) body += T(X(x), Y(0) + 13, x, { s: 11,
 for (let y = ymin; y <= ymax; y++) if (y) body += T(X(0) - 6, Y(y) + 4, y, { s: 11, w: 500, a: 'end' });
 return { X, Y, w: gx + 14 + (xmax - xmin) * u, h: gy * 2 + (ymax - ymin) * uy, body };
 };
+const autresLignes = (fausse) => [1, 2, 3, 4, 5, 6].filter((i) => i !== fausse).map((i) => ({ a: String(i), m: 'Reprends les lignes dans l\'ordre, depuis le début. Pour chacune, cherche la règle ou le théorème qui la justifie, puis vérifie toutes ses hypothèses.' }));
 const erreur = (sujet, competence, banque, indice, indice2) => {
-const e = pick(banque)();
-return G._errorQuestion({ sujet, competence, intro: e.i, lignes: e.l, fausse: e.k, pourquoi: e.p, correction: e.c, indice: e.h || indice, indice2: e.h2 || indice2 });
+const e = pick(banque)(), j = rnd(0, Math.max(0, Math.min(e.k - 1, e.l.length - 2)));
+return Object.assign(G._errorQuestion({ sujet, competence, intro: j ? `${e.i}\n\n**Déjà vérifié, sans erreur.** ${e.l.slice(0, j).join(' ')}` : e.i, lignes: e.l.slice(j), fausse: e.k - j, pourquoi: e.p, correction: e.c, indice: e.h || indice, indice2: e.h2 || indice2 }), { fautes: autresLignes(e.k - j) });
 };
 const reperer = (o, oui, non) => {
 const j = rnd(1, 3);
@@ -564,17 +572,20 @@ Le résultat est valable quelle que soit la façon de s'approcher de $(0, 0)$, p
 });
 };
 const calErreur = () => erreur('fonctions de deux variables', 'Contrôler une étude de limite, de différentiabilité ou d\'extremum', [
+() => { const a = rnd(1, 6), b = rnd(1, 6), A = r`${co(a)}x^2 + ${co(b)}y^3`; return { i: r`Un étudiant étudie les extremums de $f(x, y) = ${A}$.`, k: 4, l: [
+r`On a $\frac{\partial f}{\partial x} = ${2 * a}x$ et $\frac{\partial f}{\partial y} = ${3 * b}y^2$.`, r`Le seul point critique est $(0, 0)$.`, r`En ce point, $r = ${2 * a}$, $s = 0$ et $t = 0$, donc $rt - s^2 = 0$.`, r`Comme $r > 0$ et que $rt - s^2$ n'est pas négatif, $(0, 0)$ est un minimum local.`, r`Donc $f(x, y) \ge 0$ près de $(0, 0)$.`],
+p: r`Quand $rt - s^2 = 0$, les dérivées secondes **ne permettent pas de conclure** : il faut étudier directement le signe de $f(x, y) - f(0, 0)$.`, c: r`$f(0, y) = ${co(b)}y^3$ change de signe en $0$, et $f(0, 0) = 0$ : $(0, 0)$ n'est ni un minimum ni un maximum. $f$ n'a aucun extremum local.` }; },
 () => { const k = rnd(1, 5); return { i: r`Un étudiant étudie la limite en $(0, 0)$ de $f(x, y) = \frac{${co(k)}x^2y}{x^4 + y^2}$.`, k: 3, l: [
-r`Sur la droite $y = mx$ avec $m \neq 0$, $f(x, mx) = \frac{${co(k)}mx}{x^2 + m^2}$, qui tend vers $0$.`, r`Sur les deux axes, $f$ est nulle : sa limite est encore $0$.`, r`La limite est $0$ sur toutes les droites, donc $f(x, y) \to 0$ quand $(x, y) \to (0, 0)$.`],
+r`Sur la droite $y = mx$ avec $m \neq 0$, $f(x, mx) = \frac{${co(k)}mx}{x^2 + m^2}$, qui tend vers $0$.`, r`Sur les deux axes, $f$ est nulle : sa limite est encore $0$.`, r`La limite est $0$ sur toutes les droites, donc $f(x, y) \to 0$ quand $(x, y) \to (0, 0)$.`, r`On peut donc prolonger $f$ par continuité en posant $f(0, 0) = 0$.`],
 p: r`Il faudrait la même limite sur **tous** les chemins, pas seulement sur les droites.`, c: r`Sur la parabole $y = x^2$, $f(x, x^2) = ${ff(k, 2)}$ : $f$ n'a pas de limite en $(0, 0)$.` }; },
 () => { const a = rnd(1, 4), b = 2 * a + rnd(1, 3); return { i: r`Un étudiant étudie le point critique $(0, 0)$ de $f(x, y) = ${co(a)}x^2 + ${b}xy + ${co(a)}y^2$.`, k: 3, l: [
-r`Les dérivées secondes sont $r = ${2 * a}$, $s = ${b}$ et $t = ${2 * a}$.`, r`On a $rt - s^2 = ${4 * a * a - b * b}$.`, r`Comme $r > 0$ et $t > 0$, $(0, 0)$ est un minimum local.`],
+r`Les dérivées secondes sont $r = ${2 * a}$, $s = ${b}$ et $t = ${2 * a}$.`, r`On a $rt - s^2 = ${4 * a * a - b * b}$.`, r`Comme $r > 0$ et $t > 0$, $(0, 0)$ est un minimum local.`, r`Donc $f(x, y) \ge 0$ près de $(0, 0)$.`],
 p: r`C'est le signe de $rt - s^2$ qui décide d'abord. Il est négatif : c'est un col.`, c: r`$(0, 0)$ est un col. En effet, $f(x, x) = ${2 * a + b}x^2 > 0$, mais $f(x, -x) = ${co(2 * a - b)}x^2 < 0$ pour $x \neq 0$.` }; },
 () => { const k = rnd(1, 5); return { i: r`Soit $f(x, y) = \frac{${co(k)}xy}{x^2 + y^2}$ si $(x, y) \neq (0, 0)$ et $f(0, 0) = 0$. Un étudiant étudie $f$ en $(0, 0)$.`, k: 2, l: [
 r`$f$ est nulle sur les deux axes, donc $\frac{\partial f}{\partial x}(0, 0) = \frac{\partial f}{\partial y}(0, 0) = 0$.`, r`Les dérivées partielles existent en $(0, 0)$, donc $f$ est différentiable en ce point.`, r`En particulier, $f$ est continue en $(0, 0)$.`],
 p: r`L'existence des dérivées partielles ne suffit pas : il faudrait par exemple qu'elles soient continues près du point.`, c: r`$f(x, x) = ${ff(k, 2)}$ ne tend pas vers $f(0, 0) = 0$ : $f$ n'est pas continue en $(0, 0)$, donc pas différentiable.` }; },
 () => { const R = rnd(1, 5); return { i: r`Un étudiant cherche le maximum de $f(x, y) = x^2 + 2y^2$ sur le disque fermé $K : x^2 + y^2 \le ${R * R}$.`, k: 3, l: [
-r`$f$ est continue et $K$ est fermé et borné : le maximum existe.`, r`Le seul point critique de $f$ à l'intérieur est $(0, 0)$.`, r`Le maximum est donc atteint en $(0, 0)$ et vaut $0$.`],
+r`$f$ est continue et $K$ est fermé et borné : le maximum existe.`, r`Le seul point critique de $f$ à l'intérieur est $(0, 0)$.`, r`Le maximum est donc atteint en $(0, 0)$ et vaut $0$.`, r`On a donc $f(x, y) \le 0$ sur tout le disque.`],
 p: r`Un maximum sur un compact peut être atteint sur le **bord**, où le gradient n'est pas forcément nul. Ici, $(0, 0)$ est le minimum.`, c: r`Sur le bord, $x^2 = ${R * R} - y^2$, donc $f = ${R * R} + y^2$, maximal pour $y^2 = ${R * R}$. Le maximum vaut $${2 * R * R}$, atteint en $(0, ${R})$ et $(0, -${R})$.` }; },
 () => { const a = rnd(2, 5), b = rnd(2, 5); return { i: r`Soit $f(x, y) = x^{${a}}y$ et $g(t) = f(t, t^{${b}})$. Un étudiant calcule $g'(1)$.`, k: 2, l: [
 r`On a $\frac{\partial f}{\partial x} = ${a}${pui('x', a - 1)}y$ et $\frac{\partial f}{\partial y} = x^{${a}}$.`, r`D'après la règle de la chaîne, $g'(t) = \frac{\partial f}{\partial x}(t, t^{${b}}) + \frac{\partial f}{\partial y}(t, t^{${b}})$.`, r`Donc $g'(1) = ${a} + 1 = ${a + 1}$.`],

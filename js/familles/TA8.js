@@ -112,14 +112,14 @@
         return [{ a: x(a * a, 4), m: S2 }, { a: x(a, 2), m: UNEFOIS }, { a: [x(-1, 4), x(-a, 4), x(-a * a, 2), x(-a, 2), String(-a * a), String(-a)], m: N2 }];
       }
       case 'Dérivée seconde de $xe^{kx}$': {
-        const [kk] = m(/xe\^\{(-?\d*)x\}/), k = kk === '' ? 1 : kk === '-' ? -1 : +kk, PR = 'À la deuxième dérivation, $f\'(x)$ est encore un produit : dérive les deux facteurs, puis regroupe les constantes.';
-        if (q.options) return parChoix((t) => { const [b, a] = coefs((t.match(/\(([^()]*)\)e/) || [0, t.match(/= (.*?)e/)[1]])[1]); return a === k && b === 1 ? UNEFOIS : PR; });
-        return [{ a: uple(k, 1), m: UNEFOIS }, { a: [uple(k * k, k), uple(k * k, 0), uple(k * k, 1), uple(k * k, 2), uple(k, 2 * k), uple(k, k)], m: PR }, { a: uple(2 * k, k * k), m: 'Relis l\'ordre demandé : d\'abord le coefficient de $x$, ensuite la constante.' }];
+        const [c, kk] = m(/f\(x\) = (-?\d*)xe\^\{(-?\d*)x\}/).map((t) => (t === '' ? 1 : t === '-' ? -1 : +t)), k = kk, PR = 'À la deuxième dérivation, $f\'(x)$ est encore un produit : dérive les deux facteurs, puis regroupe les constantes.';
+        if (q.options) return parChoix((t) => { const [b, a] = coefs((t.match(/\(([^()]*)\)e/) || [0, t.match(/= (.*?)e/)[1]])[1]); return a === c * k && b === c ? UNEFOIS : PR; });
+        return [{ a: uple(c * k, c), m: UNEFOIS }, { a: [[k * k, k], [k * k, 0], [k * k, 1], [k * k, 2], [k, 2 * k], [k, k]].filter(([u, v]) => v !== 2 * k || u !== k * k).map(([u, v]) => uple(c * u, c * v)), m: PR }, ...(c === 1 ? [] : [{ a: uple(k * k, 2 * k), m: 'As-tu oublié le nombre placé devant $x$ ? Il reste en facteur à chaque dérivation.' }]), { a: uple(2 * c * k, c * k * k), m: 'Relis l\'ordre demandé : d\'abord le coefficient de $x$, ensuite la constante.' }];
       }
       case 'Dérivée seconde de $e^{ax^2}$': {
-        const [kk] = m(/e\^\{(-?\d*)x\^2\}/), a = kk === '' ? 1 : kk === '-' ? -1 : +kk, PR = '$f\'(x)$ est le produit de $u\'(x)$ par $e^{u(x)}$ : sa dérivée a deux termes, $u\'\'\\,e^u$ et $(u\')^2\\,e^u$.';
+        const [c, a] = m(/f\(x\) = (-?\d*)e\^\{(-?\d*)x\^2\}/).map((t) => (t === '' ? 1 : t === '-' ? -1 : +t)), PR = '$f\'(x)$ est le produit de $u\'(x)$ par $e^{u(x)}$ : sa dérivée a deux termes, $u\'\'\\,e^u$ et $(u\')^2\\,e^u$.';
         if (q.options) return parChoix((t) => (/=[^(]*$/.test(t.split('e^')[0]) && !/x\^2/.test(t.split('e^')[0]) ? UNEFOIS : PR));
-        return [{ a: uple(0, 2 * a, 0), m: UNEFOIS }, { a: [uple(4 * a * a, 0, 0), uple(0, 0, 2 * a), uple(4 * a * a, 2 * a, 0), uple(2 * a * a, 0, 2 * a), uple(4 * a, 0, 2 * a), uple(2 * a, 0, 2 * a)], m: PR }, { a: uple(4 * a * a, 0, -2 * a), m: 'Reprends le signe de $u\'\'(x)$, la dérivée de $u\'(x)$ : c\'est lui qui donne la constante.' }];
+        return [{ a: uple(0, 2 * a * c, 0), m: UNEFOIS }, { a: [[4 * a * a, 0, 0], [0, 0, 2 * a], [4 * a * a, 2 * a, 0], [2 * a * a, 0, 2 * a], [4 * a, 0, 2 * a], [2 * a, 0, 2 * a]].filter((l) => l[0] !== 4 * a * a || l[2] !== 2 * a).map((l) => uple(...l.map((v) => c * v))), m: PR }, ...(c === 1 ? [] : [{ a: uple(4 * a * a, 0, 2 * a), m: 'As-tu oublié le nombre placé devant l\'exponentielle ? Il reste en facteur à chaque dérivation.' }]), { a: uple(4 * a * a * c, 0, -2 * a * c), m: 'Reprends le signe de $u\'\'(x)$, la dérivée de $u\'(x)$ : c\'est lui qui donne la constante.' }];
       }
       case 'Calcul d\'une dérivée seconde':
         return parChoix((t) => (/= -2e/.test(t) ? UNEFOIS : /= -4e/.test(t) ? 'On multiplie deux fois par $u\'(x) = -2$. Quel est le signe du produit de deux nombres négatifs ?' : 'À chaque dérivation, on multiplie par $u\'(x) = -2$.'));

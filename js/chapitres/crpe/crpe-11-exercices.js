@@ -14,6 +14,24 @@ return this._h5_run('5A1', tier, mastery);
 generate4A1(tier = 1, mastery = 0) {
 return this._h4_run('4A1', tier, mastery);
 },
+_h4_cfg4A1() {
+const VAR = 'Une variable contient une valeur ; « mettre [V] à … » remplace cette valeur, « ajouter … à [V] » l\'augmente. Les instructions s\'exécutent dans l\'ordre, de haut en bas.';
+const SI = 'Instruction « si … alors … sinon … » : si la condition est vraie, seul le bloc « alors » est exécuté ; sinon, seul le bloc « sinon ».';
+return {
+bw: [2, 2, 2, 2],
+h2: VAR,
+patch: [
+[/Programme de calcul Scratch avec variables/, { h1: 'Suis les instructions dans l\'ordre en notant la valeur des variables après chaque ligne.', h2: `${VAR} Ici, la multiplication est faite avant l'ajout car elle est écrite avant dans le script.` }],
+[/Affectation d'une variable/, { h1: 'La variable a une valeur de départ, puis l\'instruction « ajouter » modifie cette valeur.', h2: VAR }],
+[/Test conditionnel Si/, { h1: 'Compare la valeur de la variable au nombre de la condition : la condition est-elle vraie ou fausse ?', h2: SI }],
+[/nombre relatif/, { h1: 'Exécute les deux instructions dans l\'ordre, en commençant par la multiplication. Regarde bien le signe du nombre choisi.', h2: `${VAR} Règle des signes : le produit de deux nombres de signes contraires est négatif.` }],
+[/Retrouver le nombre de départ/, { h1: 'Remonte le script en partant du résultat : chaque instruction est remplacée par l\'opération inverse, dans l\'ordre inverse.', h2: 'L\'opération inverse de « multiplier par $k$ » est « diviser par $k$ » ; celle de « ajouter $a$ » est « soustraire $a$ ».' }],
+[/variable et condition/, { h1: 'Teste la condition avec la valeur donnée, puis effectue uniquement le calcul de la branche correspondante.', h2: SI }],
+[/mise au carré/, { h1: 'Exécute les instructions dans l\'ordre : la mise au carré porte sur la nouvelle valeur de x.', h2: `${VAR} Mettre au carré : $x \\times x$.` }],
+[/Boucle répéter jusqu'à/, { h1: 'Note la valeur du compteur après chaque tour et arrête-toi dès que la condition devient vraie.', h2: 'Boucle « répéter jusqu\'à ce que condition » : la condition est testée avant chaque tour ; dès qu\'elle est vraie, la boucle s\'arrête.' }]
+]
+};
+},
 _h4_base4A1(tier = 1, mastery = 0) {
 const t = this.resolveTier(tier);
 if (t === 1) {
@@ -280,7 +298,7 @@ do {
 seq = Array.from({ length: n }, () => this.randChoice(['A', 'A', 'B']));
 vals = [s0];
 seq.forEach(c => { const v = vals[vals.length - 1]; vals.push(c === 'A' ? v + g : mode === 'reset' ? 0 : v - p); });
-} while (!seq.includes('B') || vals[n] === vals[1]);
+} while (!seq.includes('B') || [s0, vals[1]].some(v => Math.abs(v) === Math.abs(vals[n])));
 const nom = c => (c === 'A' ? kA : kB);
 return Q({
 title: 'Scripts déclenchés par des touches',
@@ -815,22 +833,29 @@ h2: `Le dernier bloc de calcul ajoute $${a}$ : juste avant lui, $x$ valait $${fi
 solution: `On remonte les étapes à l'envers ou on résout l'équation :\n$$${m}x + ${a} = ${finalVal} \\iff ${m}x = ${finalVal} - ${a} = ${finalVal - a} \\iff x = \\frac{${finalVal - a}}{${m}} = ${start}$$\nLe nombre de départ choisi était donc **$${start}$**.`
 };
 }
-const [mult, iters] = this.randChoice([[2, 3], [2, 4], [2, 5], [2, 6], [2, 7], [3, 3], [3, 4], [4, 3], [4, 4], [5, 3], [6, 3], [10, 3], [10, 4]]);
-let val = 1;
-for (let i = 0; i < iters; i++) {
-val = val * mult;
-}
-return {
-chapterId: 'Algo',
-tier: 3,
-title: "Boucle et calcul de puissances (Scratch)",
-statement: `On exécute le script suivant :\n${this.renderScratch(['quand drapeau vert pressé', 'mettre [x] à 1', `répéter ${iters} fois`, `    mettre [x] à (x * ${mult})`, 'dire (x)'])}\n**Quel nombre le lutin dit-il à la fin ?**`,
-type: 'exact',
+let mult, iters, dep, val;
+do { mult = this.randChoice([2, 2, 2, 3, 3, 4, 5, 6, 10]); iters = this.randInt(2, 7); dep = Math.random() < 0.4 ? 1 : this.randInt(2, 9); val = dep * mult ** iters; } while (val > 20000 || mult ** iters === iters ** mult);
+const sorte = this.randChoice(['dire', 'dire', 'passages', 'contexte']), suite = Array.from({ length: iters + 1 }, (_, i) => dep * mult ** i), base = { chapterId: 'Algo', tier: 3, title: "Boucle et calcul de puissances (Scratch)", type: 'exact' };
+const script = (n) => this.renderScratch(['quand drapeau vert pressé', `mettre [x] à ${dep}`, `répéter ${n} fois`, `    mettre [x] à (x * ${mult})`, 'dire (x)']);
+if (sorte === 'passages') return Object.assign(base, {
+statement: `On exécute le script suivant, où $n$ est un nombre entier :\n${script('n')}\nLe lutin dit $${val}$.\n**Quelle est la valeur de $n$ ?**`, answer: String(iters),
+hint1: `Fais comme le lutin : écris les valeurs de $x$ l'une après l'autre, à partir de $${dep}$. Arrête-toi à $${val}$.`,
+h2: `Après le 1er passage, $x = ${suite[1]}$ ; après le 2e, $x = ${suite[2]}$. Combien de passages faut-il pour arriver à $${val}$ ?`,
+solution: `On écrit la valeur de $x$ au départ, puis après chaque passage : $${suite.join('$ ; $')}$.\nOn arrive à $${val}$ après ${iters} multiplications par $${mult}$ : $${dep} \\times ${mult}^{${iters}} = ${val}$.\nDonc $n = ${iters}$.`,
+fautes: this._h3b_fautes(iters, [[iters + 1, `As-tu compté la valeur de départ ? Avant le premier passage, $x$ vaut déjà $${dep}$.`], [iters - 1, `Vérifie : après $${iters - 1}$ passages, combien vaut $x$ ?`], [val / dep / mult, `À chaque passage, $x$ est **multiplié** par $${mult}$ : il ne grandit pas toujours de la même quantité.`], [val / mult, `Tu as divisé une seule fois. Combien de fois faut-il diviser par $${mult}$ pour revenir à $${dep}$ ?`]])
+});
+const [avant, question] = sorte === 'contexte' ? this.randChoice([
+[`Le script suivant simule une culture de bactéries : le nombre $x$ de milliers de bactéries est multiplié par $${mult}$ toutes les trois heures. Un passage dans la boucle représente trois heures.`, 'Combien de milliers de bactéries le lutin annonce-t-il à la fin ?'],
+[`Le script suivant simule un message partagé en chaîne : le nombre $x$ de nouvelles personnes qui le reçoivent est multiplié par $${mult}$ à chaque étape. Un passage dans la boucle représente une étape.`, 'Combien de nouvelles personnes le lutin annonce-t-il à la fin ?']
+]) : ['On exécute le script suivant :', 'Quel nombre le lutin dit-il à la fin ?'];
+return Object.assign(base, {
+statement: `${avant}\n${script(iters)}\n**${question}**`,
 answer: String(val),
-hint1: `La boucle s'exécute $${iters}$ fois. À chaque passage, la variable $x$ est multipliée par $${mult}$. Écris ses valeurs l'une après l'autre, à partir de $1$.`,
-h2: `Après le 1er passage, $x = 1 \\times ${mult} = ${mult}$ ; après le 2e, $x = ${mult} \\times ${mult} = ${mult * mult}$. La boucle compte ${iters} passages.`,
-solution: `La variable $x$ est initialisée à 1, puis multipliée $${iters}$ fois par $${mult}$ :\n$$x = 1 \\times \\underbrace{${mult} \\times \\dots \\times ${mult}}_{${iters}\\text{ fois}} = ${mult}^{${iters}} = ${val}$$`
-};
+hint1: `La boucle s'exécute $${iters}$ fois. À chaque passage, la variable $x$ est multipliée par $${mult}$. Écris ses valeurs l'une après l'autre, à partir de $${dep}$.`,
+h2: `Après le 1er passage, $x = ${dep} \\times ${mult} = ${suite[1]}$. La boucle compte ${iters} passages.`,
+solution: `La variable $x$ vaut $${dep}$ au départ, puis elle est multipliée $${iters}$ fois par $${mult}$ :\n$$x = ${dep} \\times \\underbrace{${mult} \\times \\dots \\times ${mult}}_{${iters}\\text{ fois}} = ${dep} \\times ${mult}^{${iters}} = ${val}$$`,
+fautes: this._h3b_fautes(val, [[dep * mult * iters, `À chaque passage, $x$ est **multiplié** par $${mult}$. Écris les valeurs de $x$ l'une après l'autre, à partir de $${dep}$.`], [val / mult, `As-tu fait un passage de moins ? La boucle est exécutée ${iters} fois.`], [val * mult, `As-tu fait un passage de trop ? La boucle est exécutée ${iters} fois.`], [val / dep, `Quelle valeur le script donne-t-il à $x$ avant la boucle ? Ce n'est pas $1$.`], [dep * iters ** mult, `Tu as échangé les deux nombres : on multiplie ${iters} fois par $${mult}$.`], [(dep * mult) ** iters, `Seul $${mult}$ est répété dans la boucle. La valeur de départ ne compte qu'une fois.`], [suite[1], 'Tu as fait un seul passage. La boucle recommence avec la nouvelle valeur de $x$.'], [dep + mult * iters, `Le bloc de la boucle multiplie $x$ par $${mult}$ : il n'ajoute pas $${mult}$.`]])
+});
 } else {
 if (Math.random() < 0.5) {
 let xSol, a1, a2, b1, b2;
@@ -884,6 +909,14 @@ solution: `Tableau d'exécution pas à pas :\n- Début : $A = ${startA}$, $B = 0
         })()}\nLa boucle s'arrête dès que la condition $A > ${target}$ est vraie. Le lutin dit donc :\n$$B = ${bCur}$$`
 };
 }
+},
+_h5_spec5A1({ sol, m }) {
+return [
+[/Programme de calcul Scratch/, () => { const c = (sol.match(/\$\$([^$=]+) =/) || [])[1]; return c ? `Remplace « réponse » par le nombre choisi : le lutin calcule $${c.trim()}$.` : null; }],
+[/Distance totale dans une boucle/, () => { const p = m(/avancer de (\d+) pas/)[1]; return p ? `À chaque répétition, le lutin avance de $${p}$ pas : écris le produit à effectuer avec le nombre de répétitions.` : null; }],
+[/Retrouver le nombre de départ dans Scratch/, () => { const c = (sol.match(/\(\$(\d+ - \d+) = /) || [])[1]; return c ? `Commence par annuler la dernière opération : $${c}$. Il restera à annuler la multiplication.` : null; }],
+[/Reconnaissance de figure/, () => 'Le lutin trace un côté à chaque répétition : compte les répétitions pour connaître le nombre de côtés, puis cherche le nom du polygone régulier qui a ce nombre de côtés.']
+];
 },
 _h5_old5A1(tier = 1, mastery = 0) {
 const t = this.resolveTier(tier);
@@ -2222,4 +2255,4 @@ return tire(tier, {
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["crpe-11"] = "bd2428";
+(window.MathsChapitres = window.MathsChapitres || {})["crpe-11"] = "322ec9";

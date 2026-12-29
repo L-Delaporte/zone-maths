@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/agregGenAlgebre.js, js/agregGenGroupes.js, js/agregGenArithmetique.js, js/agregGenGeometrie.js, js/agregGenSeries.js, js/agregGenEspaces.js, js/agregGenAnalyse.js, js/agregGenProbas.js, js/agregGenNumerique.js, js/agregGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/agregGenAlgebre.js, js/agregGenGroupes.js, js/agregGenArithmetique.js, js/agregGenGeometrie.js, js/agregGenSeries.js, js/agregGenEspaces.js, js/agregGenAnalyse.js, js/agregGenProbas.js, js/agregGenNumerique.js, js/agregGenOraux.js, js/agregGenerators.js : ne pas modifier.
 window.MathsAdvancedGenerators = Object.assign(window.MathsAdvancedGenerators || {}, {
 generateL2_CAL(tier) {
 const more = this._L23_more('L2CAL', tier);
@@ -48,18 +48,25 @@ P(Q.x0, Q.y0),
 );
 }
 if (tier === 3) {
-const Q = quad();
+const vise = this.randInt(0, 2);
+let Q = quad();
+for (let i = 0; i < 200 && vise !== (4 * Q.a * Q.c < Q.b * Q.b ? 2 : Q.a > 0 ? 0 : 1); i++) Q = quad();
 const D = 4 * Q.a * Q.c - Q.b * Q.b;
 const kind = D > 0 ? (Q.a > 0 ? 'min' : 'max') : 'selle';
 const S = { min: 'Un minimum local', max: 'Un maximum local', selle: 'Un point selle (col)', nc: 'On ne peut pas conclure' };
-return this.makeMcq('L2-CAL', 3, 'Nature d\'un point critique',
+return Object.assign(this.makeMcq('L2-CAL', 3, 'Nature d\'un point critique',
 'Utiliser la matrice hessienne (notations de Monge)',
 `La fonction $f(x, y) = ${Q.str}$ admet un unique point critique $(${Q.x0}, ${Q.y0})$. Quelle est sa nature ?`,
 S[kind], Object.keys(S).filter((k) => k !== kind).map((k) => S[k]),
 `Hessienne : $H = ${this._L2_pm([[2 * Q.a, Q.b], [Q.b, 2 * Q.c]])}$.`,
 '$rt - s^2 > 0$ : extremum (minimum si $r > 0$) ; $rt - s^2 < 0$ : point selle.',
 `$r = ${2 * Q.a}$, $s = ${Q.b}$, $t = ${2 * Q.c}$ : $rt - s^2 = ${D} ${D > 0 ? `> 0$ et $r ${Q.a > 0 ? '> 0' : '< 0'}$ : ${kind === 'min' ? 'minimum' : 'maximum'} local` : '< 0$ : point selle'}.`
-);
+), {
+fautes: Object.keys(S).filter((k) => k !== kind).map((k) => ({
+a: S[k], m: k === 'nc' ? 'On ne peut pas conclure seulement quand $rt - s^2 = 0$. Calcule cette quantité avec les dérivées secondes.'
+: 'Calcule d\'abord $rt - s^2$ avec les dérivées secondes. Le signe de $r$ ne sert que si cette quantité est strictement positive.'
+}))
+});
 }
 const f = shape();
 const x0 = this.randInt(-2, 2), y0 = this.randInt(-2, 2);
@@ -296,13 +303,16 @@ r`$\mathrm{d}f_a(v) = \frac{\partial f}{\partial x}(a)\,v_1 + \frac{\partial f}{
 r`$\frac{\partial f}{\partial x}(a) = ${gx}$ et $\frac{\partial f}{\partial y}(a) = ${gy}$. Donc $\mathrm{d}f_a(v) = ${U.paren(gx)} \times ${U.paren(v[0])} + ${U.paren(gy)} \times ${U.paren(v[1])} = ${w}$.`, w);
 },
 nature() {
-let a = NZ(-4, 4), b = R(-4, 4), c = NZ(-4, 4);
-if (Math.random() < 0.2) { const m = NZ(-2, 2), n = NZ(-2, 2), e = pick([1, -1]); a = e * m * m; c = e * n * n; b = e * m * n; }
+const i = pick([0, 0, 1, 1, 2, 2, 3]);
+let a, b, c;
+do {
+a = NZ(-4, 4); b = R(-4, 4); c = NZ(-4, 4);
+if (i === 3) { const m = NZ(-2, 2), n = NZ(-2, 2), e = pick([1, -1]); a = e * m * m; c = e * n * n; b = e * m * n; }
+} while ((a * c === b * b ? 3 : a * c < b * b ? 2 : a > 0 ? 0 : 1) !== i);
 const D = a * c - b * b, k = [R(-3, 3), NZ(-3, 3), R(-3, 3)], cst = R(-5, 5);
 const OPT = ['Un minimum local strict', 'Un maximum local strict', 'Un point col : ce n\'est pas un extremum local', 'La hessienne en ce point ne permet pas de conclure'];
-const i = D === 0 ? 3 : D < 0 ? 2 : a > 0 ? 0 : 1;
 return ask(id, t, 'Nature d\'un point critique', 'Étudier un extremum',
-r`Soit $f(x, y) = ${U.poly([[a, 'x^2'], [2 * b, 'xy'], [c, 'y^2'], [k[0], 'x^3'], [k[1], 'xy^2'], [k[2], 'y^3'], [cst, '']])}$. Le point $(0 ; 0)$ est un point critique de $f$. Quelle est sa nature ?`,
+r`Soit $f(x, y) = ${U.poly([[a, 'x^2'], [2 * b, 'xy'], [c, 'y^2'], [k[0], 'x^3'], [k[1], 'xy^2'], [k[2], 'y^3'], [cst, '']])}$. Le point $(0 ; 0)$ est un point critique de $f$. Que peut-on en dire d'après la hessienne de $f$ en ce point ?`,
 OPT[i], OPT.filter((x, j) => j !== i),
 r`Calculez les dérivées partielles secondes de $f$ en $(0 ; 0)$ ; les termes de degré $3$ n'y contribuent pas.`,
 r`Avec $r = ${2 * a}$, $s = ${2 * b}$ et $t = ${2 * c}$, étudiez le signe de $rt - s^2$.`,
@@ -420,7 +430,8 @@ const EXTERNE = new Set([
 'Valeur d\'un polynôme cyclotomique', 'Nombre de facteurs irréductibles sur les rationnels', 'Nombre premier du critère d\'Eisenstein', 'Calcul d\'un résultant',
 'Composantes connexes d\'une partie de la droite', 'Convolution de deux fonctions en escalier', 'Exposants de convergence dans Lᵖ',
 'Localiser un spectre avec les disques', 'Conditionnement pour la norme infinie', 'Dernier pivot d\'une factorisation LU',
-'Facteur de convergence de la puissance inverse', 'Gauss-Seidel pour une matrice tridiagonale'
+'Facteur de convergence de la puissance inverse', 'Gauss-Seidel pour une matrice tridiagonale',
+'Degré d\'une extension de corps', 'Exposant d\'un groupe quotient'
 ]);
 const SKIPPED = {
 'agreg-15': ['Nature d\'un point critique', 'Plan tangent à une surface']

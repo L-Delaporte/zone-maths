@@ -166,7 +166,7 @@
         const c = pick(ESSAIS), [p, q] = pick(PF), k = rnd(2, 4), num = Math.pow(q - p, k - 1) * p, den = Math.pow(q, k);
         return {
           title: 'Loi géométrique : rang du premier succès', skill: 'Calculer P(X = k) pour une loi géométrique',
-          statement: `${c.s(`\\frac{${p}}{${q}}`)} On note $X$ le nombre de ${c.ns} jusqu'au premier succès. Calculer $P(X = ${k})$.${EXACT}`, answer: qa(num, den),
+          statement: `${c.s(`\\frac{${p}}{${q}}`)} On note $X$ le nombre ${c.de} jusqu'au premier succès. Calculer $P(X = ${k})$.${EXACT}`, answer: qa(num, den),
           hint1: 'Que se passe-t-il avant le premier succès ? Écris la suite des échecs et du succès.', hint2: 'Pour une loi géométrique, $P(X = k) = (1 - p)^{k - 1} \\times p$.',
           solution: `$X$ suit la loi géométrique de paramètre $\\frac{${p}}{${q}}$. L'événement $X = ${k}$ correspond à $${k - 1}$ échec${k > 2 ? 's' : ''}, puis un succès.\n\n$P(X = ${k}) = ${k > 2 ? `\\left(\\frac{${q - p}}{${q}}\\right)^{${k - 1}}` : `\\frac{${q - p}}{${q}}`} \\times \\frac{${p}}{${q}} = ${ff(num, den)}$.`
         };
@@ -185,7 +185,7 @@
         const c = pick(ESSAIS), p = pick(P2), k = rnd(3, 9), v = Math.pow(1 - p, k), s = arrondi(v, 3);
         if (!s || v < 0.02) return null;
         return {
-          title: 'Loi géométrique : aucun succès avant un rang donné', skill: 'Calculer P(X > k) pour une loi géométrique', statement: `${c.s(d(p))} On note $X$ le nombre de ${c.ns} jusqu'au premier succès. Calculer $P(X > ${k})$.${pres(3)}`, answer: s,
+          title: 'Loi géométrique : aucun succès avant un rang donné', skill: 'Calculer P(X > k) pour une loi géométrique', statement: `${c.s(d(p))} On note $X$ le nombre ${c.de} jusqu'au premier succès. Calculer $P(X > ${k})$.${pres(3)}`, answer: s,
           hint1: `Traduis l'événement $X > ${k}$ par une phrase : que s'est-il passé lors des $${k}$ premiers essais ?`, hint2: 'Il n\'y a eu que des échecs, et les essais sont indépendants : les probabilités se multiplient.',
           solution: `$X > ${k}$ signifie que les $${k}$ premiers essais sont des échecs. La probabilité d'un échec est $1 - ${d(p)} = ${d(1 - p)}$.\n\n$P(X > ${k}) = ${d(1 - p)}^{${k}} ${eg(v, 3)} ${tx(s)}$.`
         };
@@ -218,11 +218,11 @@
         };
       },
       () => {
-        const a = rnd(2, 6);
+        const a = pick([2, 4, 5, 6, 7]);
         const [f, base, n, m, prim] = pick([
-          ['kx', 'x', a * a, 2, '\\frac{x^2}{2}'],
+          ...(a === 2 ? [] : [['kx', 'x', a * a, 2, '\\frac{x^2}{2}']]),
           ['kx^2', 'x^2', a * a * a, 3, '\\frac{x^3}{3}'],
-          [`k(${a} - x)`, `(${a} - x)`, a * a, 2, `${a}x - \\frac{x^2}{2}`],
+          ...(a === 2 ? [] : [[`k(${a} - x)`, `(${a} - x)`, a * a, 2, `${a}x - \\frac{x^2}{2}`]]),
           [`kx(${a} - x)`, `(${a}x - x^2)`, a * a * a, 6, `\\frac{${a}x^2}{2} - \\frac{x^3}{3}`]
         ]);
         return {
@@ -246,7 +246,7 @@
       },
       () => {
         const a = rnd(3, 10), n = pick([2, 2, 3]), c = rnd(0, a - 2), e = rnd(c + 1, a), D = Math.pow(a, n), num = Math.pow(e, n) - Math.pow(c, n);
-        if (num === D || D > 600) return null;
+        if (num === D || D > 600 || (n === 2 && c + e === a)) return null;
         return {
           title: 'Utiliser une fonction de répartition', skill: 'Calculer une probabilité avec une fonction de répartition', statement: `Une variable aléatoire $X$ à valeurs dans $[0 ; ${a}]$ a pour fonction de répartition $F(x) = \\frac{x^${n}}{${D}}$ sur $[0 ; ${a}]$. Calculer $P(${c} \\le X \\le ${e})$.${EXACT}`, answer: qa(num, D),
           hint1: 'Rappelle-toi la définition : $F(x) = P(X \\le x)$.', hint2: 'La probabilité cherchée est une différence entre deux valeurs de $F$.',
@@ -455,7 +455,7 @@
       },
       () => {
         const n = pick([4, 5]), xs = G.shuffle([1, 2, 3, 4, 5, 6, 7, 8]).slice(0, n).sort((a, b) => a - b), m = pick([0.8, -0.8]), ys = xs.map((x) => Math.max(1, Math.min(8, Math.round((m > 0 ? 1 : 8) + m * x + rnd(-1, 1)))));
-        const p = plan(320, 260, 0, 9, 9, grad(0, 9), grad(1, 9), true), q = pick(['abscisse', 'ordonnée']), l = q === 'abscisse' ? xs : ys, v = r6(moy(l));
+        const p = plan(320, 260, 0, 9, 9, grad(0, 9), grad(1, 9), true), q = pick(['abscisse', 'ordonnée']), l = q === 'abscisse' ? xs : ys, v = r6(moy(l)); if (Math.abs(2 * v - Math.min(...l) - Math.max(...l)) < 1e-9) return null;
         const fig = svg(320, 260, `Nuage de ${n} points : ${xs.map((x, i) => `(${x} ; ${ys[i]})`).join(', ')}.`, p.b + xs.map((x, i) => dot(p.X(x), p.Y(ys[i]))).join('') + T(p.X(9) + 6, p.Y(0) - 7, 'x', { c: SOFT }) + T(p.X(0) + 10, p.Y(9) - 4, 'y', { c: SOFT }));
         return {
           title: 'Lire un nuage et situer son point moyen', skill: 'Lire un nuage de points', statement: `Voici un nuage de $${n}$ points à coordonnées entières.${fig}Quelle est l'**${q}** du point moyen de ce nuage ?`, answer: t(v),
@@ -539,7 +539,7 @@
       },
       () => {
         const a = pick([1, 2, 3, 1.5, 2.5, -1, -2, -1.5]), b = a > 0 ? rnd(1, 6) : rnd(12, 18), xs = [1, 2, 3, 4], es = xs.map(() => pick([-1, -0.5, 0, 0.5, 1, 1.5, -1.5])), ys = xs.map((x, i) => r6(a * x + b + es[i])), S = r6(es.reduce((s, e) => s + e * e, 0));
-        if (es.filter((e) => e !== 0).length < 3) return null;
+        if (es.filter((e) => e !== 0).length < 3 || r6(es.reduce((s, e) => s + Math.abs(e), 0)) === S) return null;
         return {
           title: 'Somme des carrés des écarts', skill: 'Comprendre le critère des moindres carrés', statement: `On considère le nuage de points suivant et la droite d'équation $y = ${affine(a, b)}$.${tableau('$x_i$', xs, '$y_i$', ys.map(d))}Calculer la somme des carrés des écarts verticaux entre les points et cette droite.`, answer: t(S),
           hint1: 'Pour chaque point, compare l\'ordonnée observée à celle que donne la droite.', hint2: 'Calcule les quatre écarts, mets chacun au carré, puis additionne.',
@@ -558,7 +558,7 @@
         };
       },
       () => {
-        const k = rnd(1, 7) / 10, n = pick([2, 2, 3]), x = pick([0.5, 0.6, 0.7, 0.8, 0.9]), q = pick(RICHESSES), v = r6(k * x + (1 - k) * Math.pow(x, n)), riche = r6(100 * (1 - v)), pop = Math.round(100 * (1 - x));
+        const k = rnd(1, 7) / 10, n = pick([2, 2, 3]), x = pick([0.6, 0.7, 0.8, 0.9]), q = pick(RICHESSES), v = r6(k * x + (1 - k) * Math.pow(x, n)), riche = r6(100 * (1 - v)), pop = Math.round(100 * (1 - x));
         return {
           title: 'Part des plus riches avec une fonction de Lorenz', skill: 'Utiliser une fonction de Lorenz', statement: `La répartition des ${q} d'un pays est modélisée par la fonction de Lorenz $L(x) = ${d(k)}x + ${d(r6(1 - k))}x^${n}$ sur $[0 ; 1]$. Selon ce modèle, quel pourcentage du total revient aux $${pop}\\,\\%$ les **plus riches** ?\n\n*Écrire seulement le nombre, sans l'arrondir.*`, answer: t(riche), acceptedAnswers: [`${t(riche)} %`],
           hint1: '$L(x)$ donne la part des **moins** riches. Quelle proportion de la population faut-il donc choisir pour $x$ ?', hint2: `Si l'on met de côté les $${pop}\\,\\%$ les plus riches, il reste $${100 - pop}\\,\\%$ de la population : calcule $L(${d(x)})$.`,
@@ -605,7 +605,7 @@
         };
       },
       () => {
-        const up = Math.random() < 0.65, c = pick(up ? EXPOS : BAISSES), a = (up ? 1 : -1) * rnd(2, 35) / 100, b = rnd(20, 60) / 10, v = 100 * Math.abs(Math.exp(a) - 1), s = arrondi(v, 1);
+        const up = Math.random() < 0.65, c = pick(up ? EXPOS : BAISSES), a = (up ? 1 : -1) * rnd(5, 35) / 100, b = rnd(20, 60) / 10, v = 100 * Math.abs(Math.exp(a) - 1), s = arrondi(v, 1);
         if (!s) return null;
         return {
           title: 'Pourcentage d\'évolution d\'un modèle exponentiel', skill: 'Interpréter un ajustement exponentiel', statement: `${c.s} En posant $z = \\ln y$, on obtient la droite d'ajustement $z = ${affine(a, b, 't')}$. Selon ce modèle, de quel pourcentage $y$ ${a > 0 ? 'augmente' : 'diminue'}-t-il chaque ${c.u1} ?\n\n*Écrire seulement le nombre, arrondi au dixième.*`, answer: s, acceptedAnswers: [`${s} %`],
@@ -657,7 +657,7 @@
         };
       },
       () => {
-        const al = rnd(2, 12), N = al - 1, D = al + 1, q = pick(RICHESSES);
+        const al = rnd(3, 12), N = al - 1, D = al + 1, q = pick(RICHESSES);
         return {
           title: 'Retrouver une fonction de Lorenz', skill: 'Résoudre un problème avec un indice de Gini', statement: `On modélise la répartition des ${q} d'un pays par la fonction $L(x) = x^{\\alpha}$ sur $[0 ; 1]$, où $\\alpha$ est un entier supérieur ou égal à $2$. L'indice de Gini de ce pays est $${ff(N, D)}$. Déterminer $\\alpha$.`, answer: String(al),
           hint1: 'Exprime d\'abord l\'indice de Gini en fonction de $\\alpha$, à l\'aide d\'une intégrale.', hint2: 'On trouve $G = 1 - \\frac{2}{\\alpha + 1}$. Il reste une équation d\'inconnue $\\alpha$.',
@@ -675,11 +675,11 @@
       },
       () => {
         const [s, X, Y, m] = pick([
-          ['On mesure la tension $y$, en volts, aux bornes d\'une résistance selon l\'intensité $x$, en ampères.', '$x_i$', '$y_i$', rnd(8, 40)],
+          ['On mesure la tension $y$, en volts, aux bornes d\'une résistance selon l\'intensité $x$, en dixièmes d\'ampère.', '$x_i$', '$y_i$', rnd(4, 9)],
           ['On mesure l\'allongement $y$ d\'un ressort, en mm, selon la masse suspendue $x$, en hectogrammes.', '$x_i$', '$y_i$', rnd(5, 25)],
           ['On mesure la distance $y$ parcourue par un drone, en mètres, selon la durée de vol $x$, en secondes.', '$x_i$', '$y_i$', rnd(4, 15)]
         ]);
-        const xs = pick([[1, 2, 3, 4], [1, 2, 3, 5], [2, 3, 4, 5], [1, 3, 4, 6]]), ys = xs.map((x) => m * x + rnd(-2, 2)), P = xs.map((x, i) => x * ys[i]), A = P.reduce((u, v) => u + v, 0), B = xs.reduce((u, x) => u + x * x, 0), v = A / B, s2 = arrondi(v, 2);
+        const xs = pick([[1, 2, 3, 4], [1, 2, 3, 5], [2, 3, 4, 5], [1, 3, 4, 6]]), ys = xs.map((x) => m * x + rnd(-2, 2)), P = xs.map((x, i) => x * ys[i]), A = P.reduce((u, v) => u + v, 0), B = xs.reduce((u, x) => u + x * x, 0), v = A / B, s2 = A % B && [ys.reduce((u, y) => u + y, 0) / xs.reduce((u, x) => u + x, 0), ys.reduce((u, y, i) => u + y / xs[i], 0) / 4].every((w) => Math.abs(w - v) > 0.011) ? arrondi(v, 2) : '';
         if (!s2) return null;
         return {
           title: 'Droite passant par l\'origine et moindres carrés', skill: 'Minimiser une somme de carrés avec un trinôme', statement: `${s}${tableau(X, xs, Y, ys)}La théorie prévoit une relation de proportionnalité $y = ax$. Déterminer la valeur de $a$ qui rend minimale la somme $S(a) = \\displaystyle\\sum (y_i - ax_i)^2$.${pres(2)}`, answer: s2,
@@ -689,7 +689,7 @@
       },
       () => {
         const c = pick(SERIES), q = serie(c.signe, 2);
-        if (q.S < 0.5) return null;
+        if (q.S < 0.5 || Math.abs(q.xs.reduce((u, x, i) => u + Math.abs(q.ys[i] - q.a * x - q.b), 0) - q.S) < 1e-6) return null;
         return {
           title: 'Plus petite somme des carrés', skill: 'Comprendre le critère des moindres carrés', statement: `${c.s}${tableau(c.X, q.xs, c.Y, q.ys)}Parmi toutes les droites, la droite des moindres carrés de $y$ en $x$ est celle qui rend minimale la somme des carrés des écarts verticaux. Calculer cette somme minimale.\n\n*Donner la valeur exacte, en écriture décimale.*`, answer: t(q.S),
           hint1: 'Détermine d\'abord l\'équation de la droite des moindres carrés, sans arrondir ses coefficients.', hint2: 'Calcule ensuite l\'écart de chaque point à cette droite, puis additionne les carrés.',

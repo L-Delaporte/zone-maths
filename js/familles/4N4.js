@@ -18,6 +18,7 @@
 
   Object.assign(G, {
     fautes_4N4(q, o) {
+      if (q.fautes && /^Reconnaître un carré parfait|^Carré d'un|^Définition de|^Racine carrée (exacte|d'une centaine)|somme d'aires|(produit|quotient) de racines/.test(q.title)) return []; // messages écrits par le générateur
       const N = o.nombres(q.statement), n = N[0], R = Number(String(q.answer).replace(',', '.')), S = radicaux(q.statement), d = (x) => o.decimal(x, 6);
       if (/^(Trouver|Corriger) l'erreur/.test(q.title)) {
         if (/^Trouver/.test(q.title)) {

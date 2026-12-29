@@ -96,18 +96,44 @@ _v: { k: '3Org3.lin', p, q }
 };
 },
 _h3a_Org3_point1(t) {
+const title = 'Un point appartient-il à une droite ?', forme = this.randChoice(['oui', 'lequel', 'fonction']);
+const H2 = "Rappel : le point $M(x ; y)$ appartient à la droite représentative de $f$ si et seulement si $y = f(x)$.";
+const detail = (a, b, x) => { const u = this._h3a_m(a, this._h3a_p(x)), s = `${u}${b === 0 ? '' : ` ${b > 0 ? '+' : '-'} ${Math.abs(b)}`}`, v = a * x + b; return s === String(v) ? s : `${s} = ${v}`; };
+if (forme !== 'oui') {
+const lequel = forme === 'lequel';
+let a, b, x, y, faux, essais = 0;
+do {
+a = this.randInt(-5, 5, [0]); b = this.randInt(-9, 9, [0]); x = this.randInt(-6, 6, [0]); y = a * x + b;
+const x2 = this.randInt(-5, 5, [0, x]), x3 = this.randInt(-5, 5, [0, x]), a2 = this.randInt(-3, 3, [0, a]), jumeau = ([u, v]) => (lequel ? [v, u] : [u, -v]);
+const autres = this.shuffle(lequel ? [[a, b], [x2, a * x2 - b], [x3, a + x3 + b]] : [[x, y], [y, x], [a2, x - a2 * y]]);
+faux = this.randInt(0, 1) ? [jumeau(lequel ? [x, y] : [a, b]), autres[0], jumeau(autres[0])] : autres;
+} while ((!y || Math.abs(y) > 20 || new Set([lequel ? [x, y] : [a, b], ...faux].map(String)).size < 4
+|| faux.some(([u, v]) => Math.abs(u) > 25 || Math.abs(v) > 25 || (lequel ? a * u + b === v : !u || !v || u * x + v === y))) && ++essais < 5000);
+faux = this.shuffle(faux);
+const ecrit = ([u, v]) => (lequel ? `$(${u} ; ${v})$` : `$f(x) = ${this.formatPoly([u, v])}$`), bon = ecrit(lequel ? [x, y] : [a, b]);
+return this._h3a_mcq({
+title,
+statement: lequel ? `Soit $f(x) = ${this.formatPoly([a, b])}$. **Lequel de ces points appartient à la droite représentative de $f$ ?**`
+: `La droite représentative d'une fonction affine $f$ passe par le point $P(${x} ; ${y})$. **Laquelle de ces expressions peut être celle de $f$ ?**`,
+hint1: lequel ? 'Pour chaque point, calcule l\'image de son abscisse par $f$ et compare-la à son ordonnée.' : 'Avec chaque expression, calcule l\'image de l\'abscisse de $P$ et compare-la à l\'ordonnée de $P$.',
+hint2: H2,
+solution: lequel ? `Pour l'abscisse $${x}$, on calcule $f(${x}) = ${detail(a, b, x)}$ : c'est l'ordonnée du point $(${x} ; ${y})$.\nPour les autres points, l'image de l'abscisse n'est pas l'ordonnée :\n${faux.map(([u, v]) => `• $(${u} ; ${v})$ : $f(${u}) = ${a * u + b}$, et $${a * u + b} \\neq ${v}$.`).join('\n')}\n**Conclusion** : c'est le point $(${x} ; ${y})$.`
+: `On cherche l'expression pour laquelle l'image de $${x}$ est $${y}$.\nAvec ${bon}, on trouve $f(${x}) = ${detail(a, b, x)}$ : la droite passe par $P$.\nAvec les autres expressions, l'image de $${x}$ n'est pas $${y}$ :\n${faux.map(([u, v]) => `• ${ecrit([u, v])} donne $f(${x}) = ${u * x + v}$.`).join('\n')}`,
+fautes: faux.map((w) => ({ a: ecrit(w), m: lequel ? `L'image de $${w[0]}$ par $f$ est $${a * w[0] + b}$. Est-ce l'ordonnée de ce point ?` : `Avec cette expression, l'image de $${x}$ est $${w[0] * x + w[1]}$. Est-ce l'ordonnée de $P$ ?` })),
+_v: { k: '3Org3.pointb', forme }
+}, bon, faux.map(ecrit));
+}
 const a = this.randInt(-5, 5, [0]), b = this.randInt(-9, 9);
 const x = this.randInt(-6, 6, [0]);
-const y = Math.random() < 0.5 ? a * x + b : a * x + b + this.randChoice([1, -1, 2]);
-const v = a * x + b;
+const v = a * x + b, y = Math.random() < 0.5 ? v : v + this.randChoice([1, -1, 2]);
 return {
-title: 'Un point appartient-il à une droite ?',
+title,
 statement: `Soit $f(x) = ${this.formatPoly([a, b])}$. Le point $A(${x} ; ${y})$ appartient-il à la droite représentative de $f$ ? Répondre par oui ou non.`,
 answer: v === y ? 'oui' : 'non',
 placeholder: 'oui ou non',
 hint1: `Calcule l'image de l'abscisse de $A$ par $f$ et compare-la à l'ordonnée de $A$.`,
-hint2: "Rappel : le point $M(x ; y)$ appartient à la droite représentative de $f$ si et seulement si $y = f(x)$.",
-solution: `$f(${x}) = ${this._h3a_m(a, this._h3a_p(x))}${b === 0 ? '' : ` ${b > 0 ? '+' : '-'} ${Math.abs(b)}`} = ${v}$.\n${v === y ? `On trouve l'ordonnée de $A$.` : `$${v} \\neq ${y}$.`}\n**Conclusion** : ${v === y ? '**oui**, $A$ appartient à la droite' : '**non**, $A$ n\'appartient pas à la droite'}.`,
+hint2: H2,
+solution: `$f(${x}) = ${detail(a, b, x)}$.\n${v === y ? `On trouve l'ordonnée de $A$.` : `$${v} \\neq ${y}$.`}\n**Conclusion** : ${v === y ? '**oui**, $A$ appartient à la droite' : '**non**, $A$ n\'appartient pas à la droite'}.`,
 _v: { k: '3Org3.point', a, b, x, y }
 };
 },
@@ -535,31 +561,55 @@ hint1: `Résous l'équation $${a}x + ${b} = ${y}$ : commence par soustraire $${b
 solution: `$$${a}x + ${b} = ${y} \\iff ${a}x = ${y} - ${b} = ${y - b} \\iff x = \\frac{${y - b}}{${a}} = ${ans}$$`
 };
 } else {
-const a = this.randChoice([-5, -4, -3, -2, -1, 1, 2, 3, 4, 5, -0.5, 0.5, -1.5, 1.5, -2.5, 2.5, -0.2, 0.2]);
-const b = this.randInt(-9, 9);
-const ax = `${a === 1 ? '' : a === -1 ? '-' : this.formatDecimal(a)}x`;
-const expr = b === 0 ? ax : this.randInt(0, 2) ? `${ax} ${b > 0 ? '+' : '-'} ${Math.abs(b)}` : `${b} ${a > 0 ? '+' : '-'} ${(a === 1 || a === -1) ? '' : this.formatDecimal(Math.abs(a))}x`;
-const isCroissante = a > 0;
-const correct = isCroissante ? "Strictement croissante (la droite monte)" : "Strictement décroissante (la droite descend)";
-const wrong = isCroissante ? "Strictement décroissante (la droite descend)" : "Strictement croissante (la droite monte)";
-return {
-chapterId: 'Org3',
-tier: 2,
-title: "Sens de variation d'une fonction affine",
-h2: `Ici, le nombre qui multiplie $x$ est $${this.formatDecimal(a)}$. Est-il positif ou négatif ?`,
-statement: `**Pour aller plus loin** (étudié en Seconde).\n\nOn considère la fonction affine $f$ définie par $f(x) = ${expr}$.\nQuel est son sens de variation ?`,
-type: "mcq",
-options: [
-correct,
-wrong,
-"Constante (la droite est horizontale)",
-"On ne peut pas savoir sans tracer la courbe"
-],
-answer: correct,
-correctIndex: 0,
-hint1: "Le sens de variation dépend uniquement du signe du coefficient directeur $a$ devant $x$.",
-solution: `Le coefficient directeur (le nombre qui multiplie $x$) est $a = ${this.formatDecimal(a)}$${b !== 0 ? ` ; l'ordonnée à l'origine $${b}$ n'intervient pas` : ''}. Comme $a ${isCroissante ? '> 0' : '< 0'}$, la fonction $f$ est **${correct.toLowerCase()}**.`
+const signe = this.randChoice([1, 1, -1, -1, 0]), forme = this.randChoice(['lire', 'lire', 'lire', 'situation', 'situation', 'comparer', 'laquelle']);
+const pente = (s) => s * this.randChoice([1, 2, 3, 4, 5, 0.5, 1.5, 2.5, 0.2]);
+const ecrit = (a, b) => {
+const k = Math.abs(a) === 1 ? '' : this.formatDecimal(Math.abs(a));
+return !a ? `${b}` : b === 0 ? `${a < 0 ? '-' : ''}${k}x` : this.randInt(0, 2) ? `${a < 0 ? '-' : ''}${k}x ${b > 0 ? '+' : '-'} ${Math.abs(b)}` : `${b} ${a > 0 ? '+' : '-'} ${k}x`;
 };
+const SENS = { 1: 'Strictement croissante (la droite monte)', '-1': 'Strictement décroissante (la droite descend)', 0: 'Constante (la droite est horizontale)' }, FLOU = 'On ne peut pas savoir sans tracer la courbe';
+const pose = (o, bon, faux) => Object.assign({ chapterId: 'Org3', tier: 2, title: "Sens de variation d'une fonction affine", type: 'mcq', options: [bon, ...faux.map((f) => f[0])], answer: bon, correctIndex: 0 },
+faux[0][1] ? { fautes: faux.map(([a, m]) => ({ a, m })) } : {}, o, { statement: `**Pour aller plus loin** (étudié en Seconde).\n\n${o.statement}` });
+const H1 = "Le sens de variation dépend uniquement du signe du coefficient directeur $a$ devant $x$.";
+if (forme === 'situation') {
+const A = this.randInt(15, 30), B = this.randInt(2, 4), C = 50 * this.randInt(4, 12), D = this.randInt(5, 20);
+const [recit, a, b, raison] = this.randChoice({
+1: [[`Un club demande $${A}$ € d'inscription, puis $${B}$ € par séance. On note $f(x)$ le prix total, en euros, pour $x$ séances.`, B, A, `Chaque séance ajoute $${B}$ € au prix`], [`Une plante mesure $${A}$ cm et grandit de $${B}$ cm par semaine. On note $f(x)$ sa hauteur, en cm, au bout de $x$ semaines.`, B, A, `Chaque semaine ajoute $${B}$ cm`]],
+'-1': [[`Une bougie de $${A}$ cm raccourcit de $${B}$ cm par heure. On note $f(x)$ sa hauteur, en cm, au bout de $x$ heures, tant qu'elle brûle.`, -B, A, `Chaque heure enlève $${B}$ cm`], [`Une cuve contient $${C}$ L d'eau. On la vide de $${D}$ L par minute. On note $f(x)$ le volume restant, en litres, au bout de $x$ minutes, tant que la cuve n'est pas vide.`, -D, C, `Chaque minute enlève $${D}$ L`]],
+0: [[`Un forfait de téléphone coûte $${A}$ € par mois, quel que soit le nombre d'appels. On note $f(x)$ le prix, en euros, d'un mois avec $x$ appels.`, 0, A, 'Le nombre d\'appels ne change pas le prix'], [`Un parking demande $${B + 4}$ € pour la journée, quelle que soit la durée. On note $f(x)$ le prix, en euros, pour $x$ heures dans la journée.`, 0, B + 4, 'La durée ne change pas le prix']]
+}[signe]), Q = 'Compare $f(1)$ et $f(2)$ : quand $x$ augmente, que devient $f(x)$ ?';
+return pose({
+statement: `${recit}\n**Quel est le sens de variation de la fonction affine $f$ ?**`, h2: Q,
+hint1: 'Imagine la situation : quand $x$ augmente de 1, que se passe-t-il pour $f(x)$ ?',
+solution: `On écrit $f(x) = ${a ? `${b} ${a > 0 ? '+' : '-'} ${Math.abs(a)}x` : b}$. ${raison} : le coefficient directeur est $a = ${a}$.\nLa fonction $f$ est **${SENS[signe].toLowerCase()}**.`
+}, SENS[signe], [1, -1, 0].filter((s) => s !== signe).map((s) => [SENS[s], Q]).concat([[FLOU, 'L\'énoncé dit comment $f(x)$ change quand $x$ augmente de 1 : cela suffit pour répondre.']]));
+}
+if (forme === 'comparer') {
+const a = pente(this.randChoice([1, -1])), b = this.randInt(-9, 9, [0]), u = this.randInt(-40, 60, [0]) / 10, v = u + this.randInt(1, 9) / 100, [m, n] = this.shuffle([u, v]).map((x) => this.formatDecimal(Math.round(x * 100) / 100));
+const croit = a > 0, avant = this.formatDecimal(Math.round(u * 100) / 100) === m, S = avant === croit ? '<' : '>', dire = (s) => `$f(${m}) ${s} f(${n})$`;
+return pose({
+statement: `On considère la fonction affine $f$ définie par $f(x) = ${ecrit(a, b)}$.\n**Sans calculer ces images, comparer $f(${m})$ et $f(${n})$.**`,
+h2: `Compare d'abord $${m}$ et $${n}$. Ensuite, demande-toi si $f$ est croissante ou décroissante.`, hint1: H1,
+solution: `Le coefficient directeur est $a = ${this.formatDecimal(a)}$. Comme $a ${croit ? '> 0' : '< 0'}$, la fonction $f$ est strictement ${croit ? 'croissante : elle range les images dans le même ordre que les nombres' : 'décroissante : elle range les images dans l\'ordre contraire'}.\nOr $${m} ${avant ? '<' : '>'} ${n}$, donc ${dire(S)}.`
+}, dire(S), [[dire(S === '<' ? '>' : '<'), `Dans quel ordre sont rangés $${m}$ et $${n}$ ? La fonction garde-t-elle cet ordre ? Regarde le signe du nombre qui multiplie $x$.`], [dire('='), 'Ces deux images seraient égales si $f$ était constante. Ici, $x$ est multiplié par un nombre différent de $0$.'], ['On ne peut pas savoir sans calculer', 'Le sens de variation de $f$ suffit pour ranger deux images.']]);
+}
+if (forme === 'laquelle') {
+const s = this.randChoice([1, -1]), mot = s > 0 ? 'croissante' : 'décroissante', E = (x) => `$f(x) = ${x}$`, w = () => this.randInt(1, 9);
+const [p1, p2, p3] = this.shuffle([1, 2, 3, 4, 5, 0.5, 1.5, 2.5]), bon = ecrit(s * p1, -s * w());
+const faux = [[ecrit(-s * p2, s * w()), -s * p2], [ecrit(-s * p3, this.randChoice([1, -1]) * w()), -s * p3], [`${s * w()}`, 0]];
+return pose({
+statement: `**Laquelle de ces expressions définit une fonction strictement ${mot} ?**`,
+h2: 'Dans chaque expression, entoure le nombre qui multiplie $x$, avec son signe.', hint1: H1,
+solution: `On cherche l'expression où $x$ est multiplié par un nombre ${s > 0 ? 'positif' : 'négatif'}.\nC'est ${E(bon)}, avec $a = ${this.formatDecimal(s * p1)}$ : cette fonction est **strictement ${mot}**.`
+}, E(bon), faux.map(([x, a]) => [E(x), a ? `Ici, $x$ est multiplié par $${this.formatDecimal(a)}$. Quand $x$ augmente, que devient $f(x)$ ?` : 'Cette expression ne contient pas $x$ : toutes les images sont égales.']));
+}
+const a = pente(signe), b = this.randInt(-9, 9, signe ? [] : [0]);
+return pose({
+statement: `On considère la fonction affine $f$ définie par $f(x) = ${ecrit(a, b)}$.\nQuel est son sens de variation ?`,
+h2: signe ? `Ici, le nombre qui multiplie $x$ est $${this.formatDecimal(a)}$. Est-il positif ou négatif ?` : 'Calcule $f(0)$, $f(1)$ et $f(2)$. Que remarques-tu ?', hint1: H1,
+solution: signe ? `Le coefficient directeur (le nombre qui multiplie $x$) est $a = ${this.formatDecimal(a)}$${b !== 0 ? ` ; l'ordonnée à l'origine $${b}$ n'intervient pas` : ''}. Comme $a ${signe > 0 ? '> 0' : '< 0'}$, la fonction $f$ est **${SENS[signe].toLowerCase()}**.`
+: `L'expression ne contient pas $x$ : tous les nombres ont la même image, $${b}$. Le coefficient directeur est $a = 0$. La fonction $f$ est **${SENS[0].toLowerCase()}**.`
+}, SENS[signe], [1, -1, 0].filter((s) => s !== signe).map((s) => [SENS[s]]).concat([[FLOU]]));
 }
 } else if (t === 3) {
 const a = this.randChoice([-3, -2, -1, 2, 3, 4]);
@@ -665,15 +715,17 @@ const L = (x1, y1, x2, y2, c = INK, w = 2) => `<line x1="${R(x1)}" y1="${R(y1)}"
 window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
 complement_Org3(tier) {
 if (tier === 1) {
-const w = rnd(1, 10), versKm = Math.random() < 0.5, ms = 5 * rnd(1, 12), kmh = ms * 3.6, mil = (x) => String(x).replace(/\B(?=(\d{3})+$)/g, '\\,');
+const versKm = Math.random() < 0.5, mil = (x) => String(x).replace(/\B(?=(\d{3})+$)/g, '\\,');
+const [qui, lo, hi] = pick([['Une coureuse', 3, 7], ['Un cycliste', 5, 13], ['Une nageuse avec des palmes', 2, 3], ['Un dauphin', 7, 13], ['Une autruche', 10, 19], ['Un guépard', 20, 30], ['Une voiture', 10, 35], ['Un train', 22, 88], ['Un faucon en piqué', 50, 90], ['Un avion de ligne', 200, 250], ['Un ascenseur de gratte-ciel', 5, 15]]);
+const ms = versKm ? rnd(lo, hi) : pick(Array.from({ length: Math.floor(hi / 2.5) - Math.ceil(lo / 2.5) + 1 }, (_, i) => 2.5 * (Math.ceil(lo / 2.5) + i))), kmh = +(ms * 3.6).toFixed(1), verbe = /voiture|train/.test(qui) ? 'roule' : /ascenseur/.test(qui) ? 'monte' : 'avance';
 return versKm ? exo({
-title: 'Convertir une vitesse en km/h', skill: 'Convertir une grandeur composée', statement: `Un ${pick(['cycliste', 'train', 'guépard', 'scooter'])} avance à $${ms}$ m/s. Quelle est sa vitesse en km/h ?`.replace(/Un \S+/, ms > 30 ? 'Un train' : ms > 15 ? 'Un guépard' : 'Un cycliste'), answer: txt(kmh),
-hint1: 'Combien de mètres parcourt-il en une heure ?', hint2: 'Une heure compte $3\\,600$ secondes ; un kilomètre, $1\\,000$ mètres.',
-solution: `En $1$ h, soit $3\\,600$ s, il parcourt $${ms} \\times 3\\,600 = ${mil(ms * 3600)}$ m, c'est-à-dire $${dec(kmh)}$ km. Sa vitesse est $${dec(kmh)}$ km/h.`
+title: 'Convertir une vitesse en km/h', skill: 'Convertir une grandeur composée', statement: `${qui} ${verbe} à $${ms}$ m/s. Quelle est sa vitesse en km/h ?`, answer: txt(kmh),
+hint1: 'Combien de mètres sont parcourus en une heure ?', hint2: 'Une heure compte $3\\,600$ secondes ; un kilomètre, $1\\,000$ mètres.',
+solution: `En $1$ h, soit $3\\,600$ s, la distance parcourue est $${ms} \\times 3\\,600 = ${mil(ms * 3600)}$ m, c'est-à-dire $${dec(kmh)}$ km. La vitesse est $${dec(kmh)}$ km/h.`
 }) : exo({
-title: 'Convertir une vitesse en m/s', skill: 'Convertir une grandeur composée', statement: `${w > 7 ? 'Un train' : 'Une voiture'} roule à $${18 * w}$ km/h. Quelle est sa vitesse en m/s ?`, answer: String(5 * w),
-hint1: 'Convertis les kilomètres en mètres et les heures en secondes.', hint2: `$${18 * w}$ km, c'est $${mil(18000 * w)}$ m, parcourus en $3\\,600$ secondes.`,
-solution: `En $1$ h, soit $3\\,600$ s, on parcourt $${18 * w}$ km, soit $${mil(18000 * w)}$ m. $${mil(18000 * w)} \\div 3\\,600 = ${5 * w}$ : la vitesse est $${5 * w}$ m/s.`
+title: 'Convertir une vitesse en m/s', skill: 'Convertir une grandeur composée', statement: `${qui} ${verbe} à $${kmh}$ km/h. Quelle est sa vitesse en m/s ?`, answer: txt(ms),
+hint1: 'Convertis les kilomètres en mètres et les heures en secondes.', hint2: `$${kmh}$ km, c'est $${mil(kmh * 1000)}$ m, parcourus en $3\\,600$ secondes.`,
+solution: `En $1$ h, soit $3\\,600$ s, on parcourt $${kmh}$ km, soit $${mil(kmh * 1000)}$ m. $${mil(kmh * 1000)} \\div 3\\,600 = ${dec(ms)}$ : la vitesse est $${dec(ms)}$ m/s.`
 });
 }
 const v = pick([60, 80, 90, 100, 120]), min = pick([15, 30, 45, 75, 90, 105, 12, 20, 40].filter((t) => (v * t) % 6 === 0));
@@ -1118,7 +1170,7 @@ F(der / a, 'Tu as divisé, comme pour un antécédent. Ici, le nombre donné est
 case 'Lire l\'ordonnée à l\'origine sur un graphique': { const [[c, d]] = traits(s); return [F(-d / c, AXE), F(c, 'C\'est le coefficient directeur : de combien on monte quand on avance de $1$. Regarde plutôt où la droite coupe l\'axe vertical.')]; }
 case 'Ordonnée à l\'origine d\'une droite affine': case 'Ordonnée à l\'origine': return [
 F(a, 'C\'est le nombre qui multiplie $x$ : le coefficient directeur. L\'ordonnée à l\'origine est l\'image de $0$.'), F(-b / a, AXE)];
-case 'Un point appartient-il à une droite ?': return [{ a: q.answer === 'oui' ? 'non' : 'oui', m: 'Remplace $x$ par l\'abscisse du point dans $f(x)$, puis compare le résultat avec l\'ordonnée du point.' }];
+case 'Un point appartient-il à une droite ?': return q.fautes ? [] : [{ a: q.answer === 'oui' ? 'non' : 'oui', m: 'Remplace $x$ par l\'abscisse du point dans $f(x)$, puis compare le résultat avec l\'ordonnée du point.' }];
 case 'Antécédent par une fonction affine': case 'Antécédent par une fonction linéaire': return [
 F(a * der + b, 'Tu as calculé une image. Ici, le nombre donné est le résultat $f(x)$ : c\'est $x$ que l\'on cherche.'),
 ...(b ? [F(der - b, `Tu as trouvé la valeur de $${a}x$. Il reste à diviser pour trouver $x$.`), F((der + b) / a, `Pour isoler $${a}x$, on fait l'opération contraire : on ${b > 0 ? 'retire' : 'ajoute'} $${Math.abs(b)}$ des deux côtés.`)]
@@ -1159,7 +1211,7 @@ case 'Évolution : taux d\'évolution': return [
 F(n[1] - n[0], 'C\'est l\'écart entre les deux valeurs. Un taux compare cet écart à la valeur de départ.'),
 F(100 * (n[1] - n[0]) / n[1], 'Tu as comparé l\'écart à la valeur d\'arrivée. Un taux d\'évolution se calcule sur la valeur de départ.'),
 F(100 * n[1] / n[0], 'C\'est ce que représente toute la valeur d\'arrivée. Le taux d\'évolution ne compte que la hausse ou la baisse.')];
-case 'Sens de variation d\'une fonction affine': return choix((t) => (/savoir/.test(t) ? 'Le signe du nombre qui multiplie $x$ suffit : pas besoin de tracer la droite.' : /Constante/.test(t) ? 'La fonction serait constante si $x$ était multiplié par $0$. Ce n\'est pas le cas ici.'
+case 'Sens de variation d\'une fonction affine': return q.fautes ? [] : /^Constante/.test(bon) ? choix((t) => (/savoir/.test(t) ? 'Calcule quelques images, par exemple $f(0)$ et $f(1)$ : elles suffisent pour imaginer la droite.' : 'Le nombre écrit ne multiplie pas $x$. Calcule $f(0)$ et $f(1)$ : que remarques-tu ?')) : choix((t) => (/savoir/.test(t) ? 'Le signe du nombre qui multiplie $x$ suffit : pas besoin de tracer la droite.' : /Constante/.test(t) ? 'La fonction serait constante si $x$ était multiplié par $0$. Ce n\'est pas le cas ici.'
 : 'Tu as peut-être regardé le signe du mauvais nombre. Seul compte celui qui multiplie $x$ : est-il positif ou négatif ?'));
 case 'Associer une droite à son expression': {
 const [c, d] = lu(bon);
@@ -1206,4 +1258,4 @@ fautes_Org3: (q, o) => fautes(q, o).filter((f) => f.a.length),
 familles_Org3() { return { 1: [traduire, sensNombre, coupDoeil], 2: [deuxTarifs, fraisFixes, ecarts], 3: [versDepart, valeurFausse, vitesseLue, evolutions], 4: [tables, fixerTarif, compenser, aireTriangle] }; }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["Org3"] = "bcb9d3";
+(window.MathsChapitres = window.MathsChapitres || {})["Org3"] = "4f615e";

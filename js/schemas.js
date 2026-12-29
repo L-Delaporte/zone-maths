@@ -114,18 +114,18 @@
 
     schema_6G1(tier) {
       if (tier > 2) return null;
-      const r = rnd(2, 15), cx = 120, cy = 95, k = 72;
+      const r = tier === 1 ? pick([rnd(2, 20), rnd(4, 29) / 2]) : rnd(2, 15), cx = 120, cy = 95, k = 72, cm = (x) => String(x).replace('.', ','), tx = (x) => String(x).replace('.', '{,}');
       if (tier === 1) {
         const versD = Math.random() < 0.5, [mx, my] = polar(cx, cy, k, 35);
-        const fig = svg(240, 190, `Cercle de centre O. [AB] est un diamètre, M est un point du cercle. ${versD ? `OM = ${r} cm` : `AB = ${2 * r} cm`}.`,
+        const fig = svg(240, 190, `Cercle de centre O. [AB] est un diamètre, M est un point du cercle. ${versD ? `OM = ${cm(r)} cm` : `AB = ${2 * r} cm`}.`,
           `<circle cx="${cx}" cy="${cy}" r="${k}" fill="none" stroke="${BLUE}" stroke-width="2.2"/>` + L(cx - k, cy, cx + k, cy) + L(cx, cy, mx, my, { c: RED }) + dot(cx, cy) + dot(cx - k, cy) + dot(cx + k, cy) + dot(mx, my)
           + T(cx - 4, cy + 18, 'O') + T(cx - k - 13, cy + 5, 'A') + T(cx + k + 13, cy + 5, 'B') + T(mx + 12, my - 4, 'M')
-          + (versD ? T((cx + mx) / 2 - 24, (cy + my) / 2, `${r} cm`, { s: 13, c: RED }) : T(cx, 184, `AB = ${2 * r} cm`, { s: 13 })));
+          + (versD ? T((cx + mx) / 2 - 16 - 4 * cm(r).length, (cy + my) / 2, `${cm(r)} cm`, { s: 13, c: RED }) : T(cx, 184, `AB = ${2 * r} cm`, { s: 13 })));
         return exo({
           title: versD ? 'Lire un diamètre sur une figure' : 'Lire un rayon sur une figure', skill: 'Relier rayon et diamètre d\'un cercle',
           statement: `${fig}$[AB]$ est un diamètre du cercle de centre $O$, et $M$ est un point du cercle. Combien mesure $${versD ? 'AB' : 'OM'}$, en centimètres ?`, answer: String(versD ? 2 * r : r),
           hint1: 'Repère le centre : quel segment est un rayon, quel segment est un diamètre ?', hint2: 'Le centre est le milieu de chaque diamètre.',
-          solution: versD ? `$[OM]$ est un rayon et $[AB]$ est un diamètre : $AB = 2 \\times ${r} = ${2 * r}$ cm.` : `$[OM]$ est un rayon et $[AB]$ est un diamètre : $OM = ${2 * r} \\div 2 = ${r}$ cm.`
+          solution: versD ? `$[OM]$ est un rayon et $[AB]$ est un diamètre : $AB = 2 \\times ${tx(r)} = ${2 * r}$ cm.` : `$[OM]$ est un rayon et $[AB]$ est un diamètre : $OM = ${2 * r} \\div 2 = ${tx(r)}$ cm.`
         });
       }
       const e = rnd(1, 7, [r]), nx = cx + 60 + 55, c0 = 80;
@@ -257,10 +257,10 @@
 
     schema_N2(tier) {
       if (tier > 3) return null;
-      const a = rnd(2, tier === 3 ? 15 : 9), b = tier === 3 ? a : rnd(2, 9, [a]);
+      const a = rnd(2, tier === 3 ? 12 : 9), b = tier === 3 ? a : rnd(2, 9, [a]), k = tier === 3 ? pick([1, 2, 3, 4, 5].filter((n) => n !== a && n * n !== a)) : 1, kx = `${k > 1 ? k : ''}x`; // n² = a écarté : deux aires auraient la même écriture
       const body = (vals) => rect(50, 34, 120, 90, BLUE) + rect(170, 34, 80, 90, RED) + rect(50, 124, 120, 60, RED) + rect(170, 124, 80, 60, SOFT)
-        + T(110, 26, 'x') + T(210, 26, String(a)) + T(36, 84, 'x') + T(36, 159, String(b)) + T(110, 84, vals[0]) + T(210, 84, vals[1]) + T(110, 159, vals[2]) + T(210, 159, vals[3]);
-      const label = `Rectangle de côtés x + ${a} et x + ${b}, partagé en quatre rectangles.`;
+        + T(110, 26, kx) + T(210, 26, String(a)) + T(k > 1 ? 32 : 36, 84, kx) + T(36, 159, String(b)) + T(110, 84, vals[0]) + T(210, 84, vals[1]) + T(110, 159, vals[2]) + T(210, 159, vals[3]);
+      const label = `${tier === 3 ? 'Carré' : 'Rectangle'} de côtés ${kx} + ${a} et ${kx} + ${b}, partagé en quatre rectangles.`;
       if (tier === 1) {
         const i = rnd(1, 3), v = ['x²', `${a}x`, `${b}x`, String(a * b)], ans = v[i], shown = v.map((e, j) => (j === i ? '?' : e));
         return exo({
@@ -272,9 +272,9 @@
       }
       return exo({
         title: tier === 3 ? 'Le carré d\'une somme sur une figure' : 'Développer deux parenthèses avec une figure', skill: 'Relier double distributivité et aires', answerType: 'developpement', placeholder: 'Par exemple x^2 + 5x + 6',
-        statement: `${svg(280, 200, label, body(['', '', '', '']))}${tier === 3 ? `Ce carré a pour côté $x + ${a}$, donc pour aire $(x + ${a})^2$.` : `Ce rectangle a pour aire $(x + ${a})(x + ${b})$.`} Écrire cette aire sous forme développée et réduite.`, answer: `x^2 + ${a + b}x + ${a * b}`,
+        statement: `${svg(280, 200, label, body(['', '', '', '']))}${tier === 3 ? `Ce carré a pour côté $${kx} + ${a}$, donc pour aire $(${kx} + ${a})^2$.` : `Ce rectangle a pour aire $(x + ${a})(x + ${b})$.`} Écrire cette aire sous forme développée et réduite.`, answer: `${k > 1 ? k * k : ''}x^2 + ${k * (a + b)}x + ${a * b}`,
         hint1: 'Calcule l\'aire de chacune des quatre parties.', hint2: 'Deux des quatre parties ont une aire de la forme « nombre fois $x$ » : on peut les réunir.',
-        solution: `Les quatre aires sont $x^2$, $${a}x$, $${b}x$ et $${a * b}$.\n\nLeur somme est $x^2 + ${a + b}x + ${a * b}$.${tier === 3 ? ` Les deux rectangles de même aire $${a}x$ donnent le **double produit** $2 \\times ${a} \\times x$.` : ''}`
+        solution: `Les quatre aires sont $${k > 1 ? `${kx} \\times ${kx} = ${k * k}` : ''}x^2$, $${k * a}x$, $${k * b}x$ et $${a * b}$.\n\nLeur somme est $${k > 1 ? k * k : ''}x^2 + ${k * (a + b)}x + ${a * b}$.${tier === 3 ? ` Les deux rectangles de même aire $${k * a}x$ donnent le **double produit** $2 \\times ${a} \\times ${kx}$.` : ''}`
       });
     },
 
@@ -313,11 +313,11 @@
 
     schema_TG1(tier) {
       if (tier > 2) return null;
-      const edges = ['AB', 'BC', 'CD', 'AD', 'AE', 'BF', 'CG', 'DH', 'EF', 'FG', 'GH', 'EH'], e = pick(edges);
+      const edges = ['AB', 'BC', 'CD', 'AD', 'AE', 'BF', 'CG', 'DH', 'EF', 'FG', 'GH', 'EH'], e = pick(tier === 1 ? [...edges, 'AC', 'BD', 'BE', 'BG', 'CF', 'CH', 'DG', 'AH', 'EG', 'FH', 'BH', 'CE', 'DF'] : edges), p1 = pos(CUBE[e[0]]), p2 = pos(CUBE[e[1]]), diag = !edges.includes(e), vu = ['BE', 'BG', 'CF', 'EG', 'FH'].includes(e);
       const I = CUBE[e[0]].map((v, i) => (v + CUBE[e[1]][i]) / 2), [ix, iy] = pos(I);
       const from = pick('ABCDEFGH'.split('').filter((k) => tier === 1 || !e.includes(k))), P = tier === 1 ? [0, 0, 0] : CUBE[from], V = I.map((v, i) => v - P[i]);
       const s = (x) => (Number.isInteger(x) ? String(x) : `${x < 0 ? '-' : ''}1/2`), tx = (x) => (Number.isInteger(x) ? String(x) : `${x < 0 ? '-' : ''}\\frac{1}{2}`);
-      const fig = cube(`Cube ABCDEFGH. I est le milieu de [${e}].`, `<circle cx="${R(ix)}" cy="${R(iy)}" r="4.5" fill="${RED}"/>` + T(ix + 11, iy - 7, 'I', { c: RED }));
+      const fig = cube(`Cube ABCDEFGH. I est le milieu de [${e}].${diag ? ` Ce segment est tracé${vu ? '' : ' en pointillés'}.` : ''}`, `${diag ? `<line x1="${R(p1[0])}" y1="${R(p1[1])}" x2="${R(p2[0])}" y2="${R(p2[1])}" stroke="${RED}" stroke-width="1.8"${vu ? '' : ' stroke-dasharray="6 4"'}/>` : ''}<circle cx="${R(ix)}" cy="${R(iy)}" r="4.5" fill="${RED}"/>` + T(ix + 11, iy + ((p2[0] - p1[0]) * (p2[1] - p1[1]) < 0 ? 16 : -7), 'I', { c: RED }));
       return exo({
         title: tier === 1 ? 'Coordonnées d\'un milieu dans un cube' : 'Coordonnées d\'un vecteur dans un cube', skill: 'Se repérer dans un cube',
         statement: `${fig}$ABCDEFGH$ est un cube et $I$ est le milieu de $[${e}]$. Dans le repère $(A ; \\overrightarrow{AB}, \\overrightarrow{AD}, \\overrightarrow{AE})$, quelles sont les coordonnées ${tier === 1 ? 'du point $I$' : `du vecteur $\\overrightarrow{${from}I}$`} ?\n\n*Écrire (x;y;z), par exemple (1;0;1/2).*`, answer: `(${V.map(s).join(';')})`, placeholder: '(x;y;z)',
@@ -344,15 +344,18 @@
 
     schema_TX2(tier) {
       if (tier > 2) return null;
-      const [x, y] = pick([[3, 4], [4, 3], [-3, 4], [-4, 3], [3, -4], [-4, -3], [-3, -4], [4, -3]]);
-      const { X, Y, body, w, h } = plane(-5, 5, -5, 5, 24);
-      const fig = svg(w, h, `Plan complexe quadrillé. Point M(${x} ; ${y}).`, body + L(X(0), Y(0), X(x), Y(y), { c: BLUE }) + L(X(x), Y(0), X(x), Y(y), { d: '4 4', c: SOFT, w: 1.4 }) + L(X(0), Y(y), X(x), Y(y), { d: '4 4', c: SOFT, w: 1.4 }) + dot(X(x), Y(y)) + T(X(x) + (x > 0 ? 12 : -12), Y(y) + (y > 0 ? -5 : 14), 'M'));
+      // Palier 1 : le module change d'un tirage à l'autre (5, 10, 13, 15 ou 17), le cadre s'adapte
+      const [p, q, u] = tier === 1 ? pick([[3, 4, 24], [6, 8, 22], [5, 12, 17], [9, 12, 17], [8, 15, 15]]) : [3, 4, 24], tourne = Math.random() < 0.5, sens = () => pick([1, -1]);
+      const x = sens() * (tourne ? q : p), y = sens() * (tourne ? p : q), r = Math.hypot(x, y), bord = (v) => [Math.min(v, 0) - 2, Math.max(v, 0) + 2];
+      const { X, Y, body, w, h } = tier === 1 ? plane(...bord(x), ...bord(y), u) : plane(-5, 5, -5, 5, 24);
+      const cinq = (v) => [-15, -10, -5, 5, 10, 15].filter((n) => n > bord(v)[0] && n < bord(v)[1]), reperes = tier === 1 ? cinq(x).map((n) => L(X(n), Y(0) - 4, X(n), Y(0) + 4, { w: 1.6 }) + T(X(n), Y(0) + (y > 0 ? 17 : -9), String(n).replace('-', '−'), { s: 12 })).join('') + cinq(y).map((n) => L(X(0) - 4, Y(n), X(0) + 4, Y(n), { w: 1.6 }) + T(X(0) + (x > 0 ? -18 : 18), Y(n) + 4, String(n).replace('-', '−'), { s: 12 })).join('') : '';
+      const fig = svg(w, h, `Plan complexe quadrillé. Point M(${x} ; ${y}).${tier === 1 ? ` Graduations écrites sur les axes : ${[1, ...cinq(x), ...cinq(y)].join(', ').replace(/-/g, '−')}.` : ''}`, body + reperes + L(X(0), Y(0), X(x), Y(y), { c: BLUE }) + L(X(x), Y(0), X(x), Y(y), { d: '4 4', c: SOFT, w: 1.4 }) + L(X(0), Y(y), X(x), Y(y), { d: '4 4', c: SOFT, w: 1.4 }) + dot(X(x), Y(y)) + T(X(x) + (x > 0 ? 12 : -12), Y(y) + (y > 0 ? -5 : 14), 'M'));
       if (tier === 1) {
         return exo({
           title: 'Module lu dans le plan complexe', skill: 'Interpréter géométriquement un module',
-          statement: `${fig}Le point $M$ a pour affixe $z$. Calculer $|z|$.`, answer: '5',
+          statement: `${fig}Le point $M$ a pour affixe $z$. Calculer $|z|$.`, answer: String(r),
           hint1: 'Quelle distance le module de $z$ mesure-t-il ?', hint2: 'Lis les coordonnées de $M$, puis utilise le théorème de Pythagore.',
-          solution: `On lit $z = ${x} ${y < 0 ? '-' : '+'} ${Math.abs(y)}i$.\n\n$|z| = OM = \\sqrt{${x < 0 ? `(${x})` : x}^2 + ${y < 0 ? `(${y})` : y}^2} = \\sqrt{25} = 5$.`
+          solution: `On lit $z = ${x} ${y < 0 ? '-' : '+'} ${Math.abs(y)}i$.\n\n$|z| = OM = \\sqrt{${x < 0 ? `(${x})` : x}^2 + ${y < 0 ? `(${y})` : y}^2} = \\sqrt{${r * r}} = ${r}$.`
         });
       }
       const im = Math.random() < 0.5;

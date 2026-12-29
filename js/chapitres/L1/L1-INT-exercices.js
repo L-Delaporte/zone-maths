@@ -300,12 +300,17 @@ const juger = (o, banque) => {
 const v = G.shuffle(banque.filter((x) => x[1])), f = G.shuffle(banque.filter((x) => !x[1])), k = rnd(1, 3);
 return G._multiQuestion(Object.assign({ propositions: v.slice(0, k).concat(f.slice(0, 4 - k)).map(([t, w, p]) => ({ t, v: w, p })) }, o));
 };
-const fautive = (o) => exo({
+const amorcer = (o) => {
+const j = rnd(0, Math.max(0, Math.min(o.fausse - 1, o.lignes.length - 2)));
+return j ? Object.assign({}, o, { intro: `${o.intro}\n\n**Déjà vérifié, sans erreur.** ${o.lignes.slice(0, j).join(' ')}`, lignes: o.lignes.slice(j), fausse: o.fausse - j }) : o;
+};
+const autresLignes = (fausse) => [1, 2, 3, 4, 5, 6].filter((i) => i !== fausse).map((i) => ({ a: String(i), m: 'Reprends les lignes dans l\'ordre, depuis le début. Pour chacune, cherche la règle ou le théorème qui la justifie, puis vérifie toutes ses hypothèses.' }));
+const fautive = (o) => (o.amorce ? fautive(Object.assign(amorcer(o), { amorce: false })) : exo({
 title: o.titre, skill: o.competence || 'Repérer l\'étape fausse d\'un raisonnement',
 statement: `${o.intro}\n\n${o.lignes.map((l, i) => `**Ligne ${i + 1}** : ${l}`).join('\n\n')}\n\nCe raisonnement contient une erreur. **Quelle est la première ligne fausse ?**\n\n*Écrire seulement son numéro.*`,
-answer: String(o.fausse), acceptedAnswers: [`ligne ${o.fausse}`], placeholder: 'Numéro de la ligne', hint1: o.indice, hint2: o.indice2,
+answer: String(o.fausse), acceptedAnswers: [`ligne ${o.fausse}`], fautes: autresLignes(o.fausse), placeholder: 'Numéro de la ligne', hint1: o.indice, hint2: o.indice2,
 solution: `La première ligne fausse est la **ligne ${o.fausse}**. ${o.pourquoi}\n\n**Raisonnement corrigé.** ${o.correction}`
-});
+}));
 const BLEU = 'var(--fig-bleu, #2563eb)', ROUGE = 'var(--fig-rouge, #dc2626)', VERT = 'var(--fig-vert, #047857)', GRIS = 'var(--text-muted, #64748b)', NOIR = 'var(--text-main, #0f172a)';
 const repere = (o) => {
 const [x0, x1] = o.x, [y0, y1] = o.y, W = Math.round((x1 - x0) * o.ux + 50), H = Math.round((y1 - y0) * o.uy + 36);
@@ -563,7 +568,19 @@ On intègre terme à terme : $I = ${T.map(([c, ], j) => (j ? (c < 0 ? ' - ' : ' 
 };
 const erreurINT = () => {
 const a = rnd(2, 6), b = rnd(1, 4);
-return fautive(Object.assign({ titre: 'Trouver l\'erreur : calcul d\'une intégrale', competence: 'Repérer une étape fausse dans un calcul d\'intégrale' }, pick([
+return fautive(Object.assign({ titre: 'Trouver l\'erreur : calcul d\'une intégrale', competence: 'Repérer une étape fausse dans un calcul d\'intégrale', amorce: true }, pick([
+() => ({
+intro: r`On dérive $F(x) = ${D}_0^{\,x^2} \cos(${a}t)\,dt$ sur $\mathbb{R}$.`, lignes: [r`$t \mapsto \cos(${a}t)$ est continue sur $\mathbb{R}$ : elle a une primitive $G$.`, r`Donc $F(x) = G(x^2) - G(0)$.`, r`Par définition de $G$, $G'(x) = \cos(${a}x)$.`, r`On en déduit $F'(x) = \cos(${a}x^2)$.`, r`En particulier, $F'(0) = 1$.`], fausse: 4,
+indice: r`$F$ est une fonction composée : laquelle est à l'intérieur ?`, indice2: r`Quel est le signe de $F(x)$ près de $0$ ? $F$ est-elle paire ?`, pourquoi: r`$x \mapsto G(x^2)$ est une fonction composée : sa dérivée est $2x\,G'(x^2)$. Il manque le facteur $2x$.`, correction: r`$F'(x) = 2x\cos(${a}x^2)$. En particulier, $F'(0) = 0$, ce qui est normal pour une fonction paire.`
+}),
+() => ({
+intro: r`On cherche l'aire $\mathcal{A}$ du domaine compris entre l'axe des abscisses et la courbe de $f(x) = x^2 - ${lin([[a, 'x']])}$, pour $0 \le x \le ${2 * a}$.`, lignes: [r`$G(x) = \dfrac{x^3}{3} - ${fr(a, 2) === '1' ? '' : fr(a, 2)}x^2$ est une primitive de $f$.`, r`Donc $${D}_0^{${2 * a}} f(x)\,dx = G(${2 * a}) - G(0) = ${fr(2 * a ** 3, 3)}$.`, r`$f$ est continue sur $[0 ; ${2 * a}]$, donc $\mathcal{A} = ${fr(2 * a ** 3, 3)}$.`, r`Cette aire est aussi celle d'un rectangle de base $${2 * a}$ et de hauteur $${fr(a * a, 3)}$.`], fausse: 3,
+indice: r`Étudie le signe de $f$ sur $[0 ; ${2 * a}]$.`, indice2: r`Une intégrale compte négativement ce qui est sous l'axe. Une aire est-elle parfois négative ?`, pourquoi: r`$f(x) = x(x - ${a})$ est négative sur $[0 ; ${a}]$ : l'intégrale retranche cette partie au lieu de l'ajouter.`, correction: r`$\mathcal{A} = ${D}_0^{${2 * a}} |f(x)|\,dx = -${D}_0^${borne(a)} f + ${D}_{${a}}^{${2 * a}} f = ${fr(a ** 3, 6)} + ${fr(5 * a ** 3, 6)} = ${a ** 3}$.`
+}),
+() => ({
+intro: r`On calcule $I = ${D}_0^{\pi} ${a}\sin^2x\,dx$ en posant $u = \sin x$.`, lignes: [r`Quand $x = 0$, $u = 0$ ; quand $x = \pi$, $u = 0$.`, r`$du = \cos x\,dx$.`, r`De plus, $\cos^2x = 1 - u^2$.`, r`Donc $\cos x = \sqrt{1 - u^2}$ sur $[0 ; \pi]$, et $dx = \dfrac{du}{\sqrt{1 - u^2}}$.`, r`On obtient $I = ${D}_0^{\,0} \dfrac{${a}u^2}{\sqrt{1 - u^2}}\,du = 0$.`], fausse: 4,
+indice: r`$${a}\sin^2x$ est positive : $I$ peut-elle être nulle ?`, indice2: r`Quel est le signe de $\cos x$ quand $x \in \left]\frac{\pi}{2} ; \pi\right]$ ?`, pourquoi: r`$\sqrt{1 - u^2} = |\cos x|$, et $\cos x$ est négatif sur $\left]\frac{\pi}{2} ; \pi\right]$ : l'égalité n'est vraie que sur $\left[0 ; \frac{\pi}{2}\right]$.`, correction: r`On linéarise : $\sin^2x = \dfrac{1 - \cos(2x)}{2}$. Donc $I = ${fr(a, 2) === '1' ? '' : fr(a, 2)}\left[x - \dfrac{\sin(2x)}{2}\right]_0^{\pi} = ${a % 2 ? r`\dfrac{${a}\pi}{2}` : `${a === 2 ? '' : a / 2}\\pi`}$.`
+}),
 () => ({
 intro: r`On calcule $I = ${D}_{-${b}}^${borne(a)} \dfrac{dx}{x^2}$.`, lignes: [r`Pour $x \neq 0$, la dérivée de $-\dfrac{1}{x}$ est $\dfrac{1}{x^2}$.`, r`Donc $I = \left[-\dfrac{1}{x}\right]_{-${b}}^{\,${a}}$.`, r`Donc $I = -${fr(1, a)} - ${fr(1, b)} = ${fr(-a - b, a * b)}$.`], fausse: 2,
 indice: r`Quel est le signe de la fonction intégrée ? Et celui du résultat ?`, indice2: r`Que se passe-t-il en $0$ ?`, pourquoi: r`$0 \in [-${b} ; ${a}]$ et la fonction n'y est ni définie, ni bornée au voisinage. La formule $G(b) - G(a)$ demande une fonction continue sur tout le segment.`, correction: r`Cette intégrale n'existe pas au sens du chapitre. Le résultat négatif trouvé pour une fonction positive était un signal d'alerte.`
@@ -573,15 +590,15 @@ intro: r`On calcule $I = ${D}_0^${borne(a)} \dfrac{x}{x^2 + ${b}}\,dx$ en posant
 indice: r`Quand $x = 0$, que vaut $t$ ?`, indice2: r`Dans un changement de variable, on change trois choses.`, pourquoi: r`Les bornes n'ont pas été changées : $x = 0$ donne $t = ${b}$ et $x = ${a}$ donne $t = ${a * a + b}$.`, correction: r`$I = ${D}_{${b}}^{${a * a + b}} \dfrac{dt}{2t} = \dfrac{1}{2}\ln\left(${fr(a * a + b, b)}\right)$.`
 }),
 () => ({
-intro: r`On calcule $I = ${D}_0^{\pi} \sqrt{1 - \sin^2t}\,dt$.`, lignes: [r`$1 - \sin^2t = \cos^2t$.`, r`Pour tout $t \in [0 ; \pi]$, $\sqrt{\cos^2t} = \cos t$.`, r`Donc $I = \big[\sin t\big]_0^{\pi} = 0$.`], fausse: 2,
+intro: r`On calcule $I = ${D}_0^{\pi} \sqrt{1 - \sin^2t}\,dt$.`, lignes: [r`La fonction $t \mapsto \sqrt{1 - \sin^2t}$ est continue sur $[0 ; \pi]$, donc $I$ existe.`, r`$1 - \sin^2t = \cos^2t$.`, r`Pour tout $t \in [0 ; \pi]$, $\sqrt{\cos^2t} = \cos t$.`, r`Donc $I = \big[\sin t\big]_0^{\pi} = 0$.`], fausse: 3,
 indice: r`Quel est le signe de $\cos t$ sur $[0 ; \pi]$ ?`, indice2: r`$\sqrt{y^2} = |y|$.`, pourquoi: r`$\sqrt{\cos^2t} = |\cos t|$, et $\cos t < 0$ sur $\left]\frac{\pi}{2} ; \pi\right]$.`, correction: r`$I = ${D}_0^{\pi/2} \cos t\,dt - ${D}_{\pi/2}^{\pi} \cos t\,dt = 1 + 1 = 2$.`
 }),
 () => ({
-intro: r`On calcule $I = ${D}_0^{\,1} x\,e^{${a}x}\,dx$ par parties.`, lignes: [r`On choisit $v(x) = x$ et $u'(x) = e^{${a}x}$.`, r`Alors $v'(x) = 1$ et $u(x) = ${a}e^{${a}x}$.`, r`$I = \big[u(x)v(x)\big]_0^{\,1} - ${D}_0^{\,1} u(x)v'(x)\,dx$.`], fausse: 2,
+intro: r`On calcule $I = ${D}_0^{\,1} x\,e^{${a}x}\,dx$ par parties.`, lignes: [r`On choisit $v(x) = x$ et $u'(x) = e^{${a}x}$.`, r`En dérivant $v$, on obtient $v'(x) = 1$.`, r`En primitivant $u'$, on obtient $u(x) = ${a}e^{${a}x}$.`, r`$I = \big[u(x)v(x)\big]_0^{\,1} - ${D}_0^{\,1} u(x)v'(x)\,dx$.`], fausse: 3,
 indice: r`Dérive la fonction $u$ proposée.`, indice2: r`Une primitive de $e^{ax}$ est $\dfrac{1}{a}e^{ax}$.`, pourquoi: r`On a dérivé $e^{${a}x}$ au lieu de le primitiver : la dérivée de $${a}e^{${a}x}$ est $${a * a}e^{${a}x}$.`, correction: r`$u(x) = \dfrac{1}{${a}}e^{${a}x}$. On trouve $I = \dfrac{e^{${a}}}{${a}} - \dfrac{e^{${a}} - 1}{${a * a}}$.`
 }),
 () => ({
-intro: r`On étudie la limite de $I_n = ${D}_0^{\,1} ${a}nx^{n-1}\,dx$ quand $n \to +\infty$.`, lignes: [r`Pour tout $x \in [0 ; 1[$, $${a}nx^{n-1} \to 0$ quand $n \to +\infty$.`, r`Comme la fonction intégrée tend vers $0$ pour tout $x \in [0 ; 1[$, $I_n \to 0$.`], fausse: 2,
+intro: r`On étudie la limite de $I_n = ${D}_0^{\,1} ${a}nx^{n-1}\,dx$ quand $n \to +\infty$.`, lignes: [r`Pour tout $x \in [0 ; 1[$, $${a}nx^{n-1} \to 0$ quand $n \to +\infty$.`, r`Comme la fonction intégrée tend vers $0$ pour tout $x \in [0 ; 1[$, $I_n \to 0$.`, r`En particulier, $I_n \le \dfrac{1}{10}$ à partir d'un certain rang.`], fausse: 2,
 indice: r`Calcule $I_n$ pour $n \ge 1$.`, indice2: r`La limite d'une intégrale est-elle toujours l'intégrale de la limite ?`, pourquoi: r`On ne peut pas échanger limite et intégrale sans justification. Ici les fonctions deviennent très grandes près de $1$.`, correction: r`$I_n = \big[${a}x^n\big]_0^{\,1} = ${a}$ pour tout $n \ge 1$ : la limite est $${a}$.`
 }),
 () => ({

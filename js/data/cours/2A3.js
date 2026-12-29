@@ -53,11 +53,9 @@
   window.MATHS_COURSES['2A3'] = {
     title: '2A3 : Fonctions de référence : valeur absolue, carré, inverse, racine carrée et cube',
     domain: 'Analyse et Fonctions',
-    intro: r`Une voiture roule deux fois plus vite. Sa distance de freinage est-elle deux fois plus longue ? Non : elle est **quatre** fois plus longue, car elle dépend du **carré** de la vitesse.
+    intro: r`Une voiture roule deux fois plus vite. Sa distance de freinage est-elle deux fois plus longue ? Non : **quatre** fois, car elle dépend du **carré** de la vitesse.
 
-**La question du chapitre :** comment se comportent les cinq fonctions $|x|$, $x^2$, $\dfrac{1}{x}$, $\sqrt{x}$ et $x^3$, et comment leurs courbes aident-elles à comparer et à résoudre ?
-
-En seconde, on attend la valeur absolue, le carré et l'inverse ; la racine carrée et le cube, étudiés en première, sont là **pour aller plus loin**.`,
+**La question du chapitre :** comment se comportent les cinq fonctions $|x|$, $x^2$, $\dfrac{1}{x}$, $\sqrt{x}$ et $x^3$, et comment leurs courbes aident-elles à comparer et à résoudre ?`,
     prerequis: [
       { id: '2A1', pour: 'image, antécédent, lecture d\'une courbe' },
       { id: '2A2', pour: 'fonction croissante, décroissante, tableau de variations' },
@@ -65,43 +63,39 @@ En seconde, on attend la valeur absolue, le carré et l'inverse ; la racine carr
     ],
     objectives: [
       'Reconnaître les cinq courbes de référence, et donner leur signe.',
-      'Connaître et démontrer les variations des fonctions carré et inverse.',
+      'Démontrer les variations des fonctions carré et inverse.',
       'Utiliser l\'égalité $\\sqrt{x^2} = |x|$.',
       'Comparer ou encadrer des images sans les calculer.',
       'Résoudre $f(x) = k$ et $f(x) < k$ avec une fonction de référence.',
-      'Pour aller plus loin : étudier la racine carrée et le cube, comparer $x$, $x^2$ et $x^3$.'
+      'Pour aller plus loin : étudier la racine carrée et le cube.'
     ],
     keyPoints: [
       {
         title: '1. Cinq fonctions, cinq courbes',
-        content: r`:::idee
-On retient la **forme** de chaque courbe : elle remplace beaucoup de calculs.
-:::
+        content: r`On retient la **forme** de chaque courbe : elle évite beaucoup de calculs.
 
 ` + CINQ + r`
 
-La courbe de la fonction carré est une **parabole**. Celle de la fonction inverse est une **hyperbole**.
+La courbe du carré est une **parabole**, celle de l'inverse une **hyperbole**. La racine carrée et le cube sont là **pour aller plus loin** (partie 8).
 
 | Fonction | Définie sur | Signe |
 |---|---|---|
 | $\lvert x \rvert$ | $\mathbb{R}$ | positif, nul en $0$ |
 | $x^2$ | $\mathbb{R}$ | positif, nul en $0$ |
 | $\dfrac{1}{x}$ | $\mathbb{R}^*$ (sans $0$) | celui de $x$ |
-| $\sqrt{x}$ (plus loin) | $[0 ; +\infty[$ | positif, nul en $0$ |
-| $x^3$ (plus loin) | $\mathbb{R}$ | celui de $x$ |
-
-« Plus loin » : pour aller plus loin, voir la partie 8.
+| $\sqrt{x}$ | $[0 ; +\infty[$ | positif, nul en $0$ |
+| $x^3$ | $\mathbb{R}$ | celui de $x$ |
 
 :::methode Reconnaître une courbe
 On regarde sa forme, puis on teste **un point**, d'abscisse différente de $0$ et de $1$.
 :::
 
-:::exemple
-La courbe qui passe par $(-5 ; 25)$ peut être celle du carré, car $(-5)^2 = 25$. Ce n'est pas celle de la valeur absolue : $|{-5}| = 5$.
+:::exemple Une courbe passe par $(-5 ; 25)$
+$(-5)^2 = 25$ : ce peut être celle du carré. $|{-5}| = 5$ : ce n'est pas celle de la valeur absolue.
 :::
 
 :::question Pourquoi ne pas tester le point $(1 ; 1)$ ?
-Il est sur les **cinq** courbes. Il ne permet donc pas de choisir.
+Il est sur les **cinq** courbes : il ne permet pas de choisir.
 :::`
       },
       {
@@ -116,24 +110,20 @@ $|x|$ est la distance entre $x$ et $0$ :
 $|7| = 7$ et $|{-3{,}5}| = 3{,}5$, donc $|7| - |{-3{,}5}| = 3{,}5$.
 :::
 
-La courbe est formée de deux demi-droites : $y = -x$ à gauche, $y = x$ à droite. Elle descend, puis remonte :
+La courbe est formée de deux demi-droites : $y = -x$ à gauche, $y = x$ à droite.
 
 | $x$ | $-\infty$ | | $0$ | | $+\infty$ |
 |---|---|---|---|---|---|
 | $\lvert x \rvert$ | | ↘ | $0$ | ↗ | |
 
-Le minimum est $0$, atteint en $0$.
+Son minimum est $0$, atteint en $0$.
 
 :::question Le nombre $-x$ est-il toujours négatif ?
 Non. Si $x = -6$, alors $-x = 6$. C'est pourquoi $|x| = -x$ quand $x$ est négatif.
 :::
 
 :::propriete Racine d'un carré
-Pour tout réel $x$, $\sqrt{x^2} = |x|$.
-:::
-
-:::question Que vaut $\sqrt{(-6)^2}$ ?
-$\sqrt{(-6)^2} = \sqrt{36} = 6$, et non $-6$ : une racine carrée n'est jamais négative.
+Pour tout réel $x$, $\sqrt{x^2} = |x|$. Ainsi, $\sqrt{(-6)^2} = \sqrt{36} = 6$, et non $-6$.
 :::`
       },
       {
@@ -147,7 +137,7 @@ La fonction carré est strictement **décroissante** sur $]-\infty ; 0]$ et stri
 :::
 
 :::exemple
-$-1{,}4 < -0{,}6$, et ces deux nombres sont négatifs : l'ordre est inversé, donc $(-1{,}4)^2 > (-0{,}6)^2$.
+$-1{,}4 < -0{,}6 < 0$ : l'ordre est inversé, donc $(-1{,}4)^2 > (-0{,}6)^2$.
 :::
 
 :::demonstration
@@ -164,7 +154,7 @@ Non : $-6 < 1$, et pourtant $36 > 1$. C'est vrai quand $a$ et $b$ sont **positif
       {
         title: '4. La fonction inverse descend sur chaque branche',
         content: r`:::propriete
-La fonction inverse est strictement **décroissante** sur $]-\infty ; 0[$ et strictement **décroissante** sur $]0 ; +\infty[$.
+La fonction inverse est strictement **décroissante** sur $]-\infty ; 0[$ **et** sur $]0 ; +\infty[$.
 
 | $x$ | $-\infty$ | | $0$ | | $+\infty$ |
 |---|---|---|---|---|---|
@@ -172,7 +162,7 @@ La fonction inverse est strictement **décroissante** sur $]-\infty ; 0[$ et str
 :::
 
 :::exemple
-$0 < 6 < 11$, donc $\dfrac{1}{6} > \dfrac{1}{11}$ : une part de gâteau partagé en $6$ est plus grosse qu'une part de gâteau partagé en $11$.
+$0 < 6 < 11$, donc $\dfrac{1}{6} > \dfrac{1}{11}$ : une part de gâteau est plus grosse si on partage en $6$ qu'en $11$.
 :::
 
 :::demonstration
@@ -189,19 +179,20 @@ Non. On a $-2 < 4$, mais $-\dfrac{1}{2} < \dfrac{1}{4}$ : l'ordre n'est pas inve
       },
       {
         title: '5. Comparer et encadrer des images',
-        content: r`:::methode Une seule question : dans quel sens va la fonction ?
-Les nombres sont dans un intervalle où la fonction est :
-• croissante : l'ordre est **conservé** ;
-• décroissante : l'ordre est **inversé**.
+        content: r`:::methode Dans quel sens va la fonction ?
+Sur un intervalle où la fonction est :
+• croissante, l'ordre est **conservé** ;
+• décroissante, l'ordre est **inversé**.
 :::
 
 :::exemple
-• Si $4 \leqslant x \leqslant 10$, alors $16 \leqslant x^2 \leqslant 100$.
-• Si $4 \leqslant x \leqslant 10$, alors $\dfrac{1}{10} \leqslant \dfrac{1}{x} \leqslant \dfrac{1}{4}$.
+Si $4 \leqslant x \leqslant 10$, alors :
+• $16 \leqslant x^2 \leqslant 100$ ;
+• $\dfrac{1}{10} \leqslant \dfrac{1}{x} \leqslant \dfrac{1}{4}$.
 :::
 
 :::attention Si l'intervalle contient $0$
-Sur $[-2 ; 5]$, la fonction carré descend jusqu'à $0$, puis monte. Son minimum est $0$, et son maximum est la plus grande des images des deux bornes : $0 \leqslant x^2 \leqslant 25$.
+Sur $[-2 ; 5]$, le carré descend jusqu'à $0$, puis monte. Donc $0 \leqslant x^2 \leqslant 25$, et non $4 \leqslant x^2 \leqslant 25$. Le maximum est la plus grande des images des bornes.
 :::
 
 :::question Peut-on encadrer $\dfrac{1}{x}$ quand $-2 \leqslant x \leqslant 5$ et $x \neq 0$ ?
@@ -211,7 +202,7 @@ Non. Près de $0$, l'inverse dépasse n'importe quel nombre : l'inverse de $0{,}
       {
         title: '6. Résoudre $f(x) = k$',
         content: r`:::idee
-On imagine la droite horizontale d'équation $y = k$. Combien de fois coupe-t-elle la courbe ?
+Combien de fois la droite horizontale d'équation $y = k$ coupe-t-elle la courbe ?
 :::
 
 | Équation | $k < 0$ | $k = 0$ | $k > 0$ |
@@ -221,8 +212,8 @@ On imagine la droite horizontale d'équation $y = k$. Combien de fois coupe-t-el
 | $\dfrac{1}{x} = k$ | $\dfrac{1}{k}$ | aucune | $\dfrac{1}{k}$ |
 
 :::exemple
-• $x^2 = 20$ : deux solutions, $-2\sqrt{5}$ et $2\sqrt{5}$.
-• $\dfrac{1}{x} = -\dfrac{2}{3}$ : une solution, $-\dfrac{3}{2}$.
+• $x^2 = 20$ a deux solutions, $-2\sqrt{5}$ et $2\sqrt{5}$.
+• $\dfrac{1}{x} = -\dfrac{2}{3}$ a une solution, $-\dfrac{3}{2}$.
 :::
 
 :::question Et $x^2 = -4$ ?
@@ -232,12 +223,12 @@ Aucune solution : un carré n'est jamais négatif. La droite d'équation $y = -4
       {
         title: '7. Résoudre $f(x) < k$',
         content: r`:::idee
-On cherche les abscisses des points de la courbe situés **sous** la droite $y = k$.
+On cherche les abscisses des points de la courbe **sous** la droite $y = k$.
 :::
 
 ` + CARRE + r`
 
-La parabole est sous la droite entre $-2$ et $2$ : les solutions de $x^2 < 4$ sont les nombres de $]-2 ; 2[$.
+La parabole est sous la droite entre $-2$ et $2$ : $x^2 < 4$ a pour solutions les nombres de $]-2 ; 2[$.
 
 :::propriete
 Pour $a > 0$ :
@@ -258,22 +249,21 @@ Un carré n'est jamais négatif. La première inéquation n'a aucune solution. L
       {
         title: '8. Pour aller plus loin : la racine carrée et le cube',
         content: r`:::propriete
-La fonction racine carrée est strictement **croissante** sur $[0 ; +\infty[$. La fonction cube est strictement **croissante** sur $\mathbb{R}$. Elles conservent l'ordre.
+La racine carrée est strictement **croissante** sur $[0 ; +\infty[$, le cube sur $\mathbb{R}$. Ils conservent l'ordre.
 :::
 
 :::exemple
-• $30 < 31$, donc $\sqrt{30} < \sqrt{31}$.
-• $-1{,}7 < -1{,}2$, donc $(-1{,}7)^3 < (-1{,}2)^3$.
+$30 < 31$, donc $\sqrt{30} < \sqrt{31}$. Et $-1{,}7 < -1{,}2$, donc $(-1{,}7)^3 < (-1{,}2)^3$.
 :::
 
-:::exemple Résoudre
-• $\sqrt{x} = k$ a une solution, $k^2$, si $k \geqslant 0$, et aucune sinon : $\sqrt{x} = 11$ donne $121$ ; $\sqrt{x} = -4$ est impossible.
+:::question Comment résoudre avec ces deux fonctions ?
+• $\sqrt{x} = k$ a une solution si $k \geqslant 0$, aucune sinon : $\sqrt{x} = 11$ donne $x = 11^2 = 121$ ; $\sqrt{x} = -4$ est impossible.
 • $\sqrt{x} < 6$ : on a $x < 36$, mais aussi $x \geqslant 0$. $S = [0 ; 36[$.
 • $x^3 = k$ a **toujours une seule** solution, du signe de $k$ : $x^3 = -1\,000$ donne $-10$.
 • $x^3 \geqslant 125$ : comme $125 = 5^3$ et que l'ordre est conservé, $S = [5 ; +\infty[$.
 :::
 
-:::remarque Les symétries
+:::question Quelles symétries voit-on sur les courbes ?
 • $(-x)^2 = x^2$ et $|{-x}| = |x|$ : ces fonctions sont **paires**. Leur courbe est symétrique par rapport à l'axe des ordonnées.
 • $(-x)^3 = -x^3$ et $\dfrac{1}{-x} = -\dfrac{1}{x}$ : ces fonctions sont **impaires**. Leur courbe est symétrique par rapport à l'origine.
 • Pour $x \geqslant 0$, les courbes de $\sqrt{x}$ et de $x^2$ sont symétriques par rapport à la droite $y = x$ : $(9 ; 3)$ est sur l'une, $(3 ; 9)$ sur l'autre.
@@ -341,7 +331,7 @@ On regarde les signes. Pour $x = -10$ : $x^3 = -1\,000$, puis $x = -10$, puis $x
         title: 'Méthode : Résoudre une inéquation avec la fonction inverse',
         example: r`Résoudre dans $\mathbb{R}^*$ l'inéquation $\dfrac{1}{x} < 0{,}5$.` + '\n\n' + INVERSE,
         steps: [
-          r`**Traiter $x < 0$.** L'inverse est négatif, donc plus petit que $0{,}5$ : tous ces nombres sont solutions.`,
+          r`**Traiter $x < 0$.** L'inverse est négatif, donc plus petit que $0{,}5$ : tous conviennent.`,
           r`**Traiter $x > 0$.** $0{,}5$ est l'inverse de $2$, et l'ordre est inversé : $\dfrac{1}{x} < \dfrac{1}{2}$ équivaut à $x > 2$.`,
           r`**Conclure.** $S = ]-\infty ; 0[ \cup ]2 ; +\infty[$.`,
           r`**Contrôler.** $4$ convient ($0{,}25 < 0{,}5$), $1$ ne convient pas ($1 > 0{,}5$).`
@@ -351,7 +341,7 @@ On regarde les signes. Pour $x = -10$ : $x^3 = -1\,000$, puis $x = -10$, puis $x
         title: 'Méthode : Résoudre $(x - a)^2 = k$ ou $(x - a)^2 \\le k$',
         example: r`Résoudre $(x - 3)^2 = 25$, puis $(x - 3)^2 \leqslant 25$.`,
         steps: [
-          r`**Poser $X = x - 3$.** On résout d'abord $X^2 = 25$ : $X = -5$ ou $X = 5$.`,
+          r`**Poser $X = x - 3$.** $X^2 = 25$ donne $X = -5$ ou $X = 5$.`,
           r`**Revenir à $x$.** $x = X + 3$, donc $x = -2$ ou $x = 8$.`,
           r`**Passer à l'inéquation.** $X^2 \leqslant 25$ équivaut à $-5 \leqslant X \leqslant 5$, donc $S = [-2 ; 8]$.`
         ]
@@ -386,12 +376,10 @@ On regarde les signes. Pour $x = -10$ : $x^3 = -1\,000$, puis $x = -10$, puis $x
     ],
     traps: [
       r`« $x^2$ grandit toujours » est faux : quand $x$ passe de $-3$ à $-1$, $x^2$ passe de $9$ à $1$.`,
-      r`L'équation $x^2 = 49$ a **deux** solutions, $-7$ et $7$. Ne pas oublier la solution négative.`,
-      r`$x^2 < 49$ ne se réduit pas à $x < 7$. En effet, $-10$ est plus petit que $7$, mais son carré est $100$.`,
+      r`L'équation $x^2 = 49$ a **deux** solutions, $-7$ et $7$.`,
+      r`$x^2 < 49$ ne se réduit pas à $x < 7$ : $-10 < 7$, mais $(-10)^2 = 100$.`,
       r`$|x| \leqslant 4$ demande aussi $x \geqslant -4$ : $S = [-4 ; 4]$.`,
-      r`Si $-2 \leqslant x \leqslant 5$, on n'a **pas** $4 \leqslant x^2 \leqslant 25$ : pour $x = 0$, le carré vaut $0$.`,
-      r`$\dfrac{1}{x} < 3$ est vraie pour tous les nombres strictement négatifs. Ne pas les oublier.`,
-      r`$\sqrt{x^2} = x$ est faux quand $x$ est négatif. On écrit $\sqrt{x^2} = |x|$.`,
+      r`$\dfrac{1}{x} < 3$ est vraie aussi pour tous les nombres strictement négatifs.`,
       r`Élever au carré n'agrandit pas toujours : $0{,}2^2 = 0{,}04$.`
     ],
     recap: [

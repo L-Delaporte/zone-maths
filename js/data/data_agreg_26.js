@@ -553,6 +553,114 @@ Soit $\lambda \in \mathbb{C}$ une valeur propre de module $1$ et $x \in \mathbb{
   ];
 
   (window.MATHS_COURSES = window.MATHS_COURSES || {})[id] = COURSE;
+  /** Ce que lit l'élève après un choix faux : { numéro de l'exercice : [un message par choix, du deuxième au dernier] } */
+  const POURQUOI = {
+    1: [
+      r`Avec « $\Rightarrow$ », la phrase est vraie dès que $x$ et $y$ sont éloignés : elle ne dit rien de $f$. Comment nie-t-on une implication ?`,
+      r`Les premiers quantificateurs de la définition n'ont pas été échangés. Que devient « pour tout $\varepsilon$ » dans une négation ?`,
+      r`Dans la définition, $x$ et $y$ sont proches. La négation garde cette condition, et demande seulement que certains couples posent problème.`
+    ],
+    2: [
+      r`« $\subset$ » relie deux parties. L'objet $x$ est-il une partie de $E$ ?`,
+      r`« $\in$ » relie un élément à un ensemble. $D$ est-il un vecteur de $E$ ?`,
+      r`Vérifiez les deux relations séparément. $D$ est-il un vecteur de $E$, ou un ensemble de vecteurs de $E$ ?`
+    ],
+    3: [
+      r`Cette suite prend des valeurs négatives : elle ne vérifie pas l'hypothèse « strictement positive ».`,
+      r`Cette suite est décroissante : elle vérifie la conclusion, donc elle ne réfute rien.`,
+      r`Cette suite ne tend pas vers $0$ : elle ne vérifie pas l'hypothèse.`
+    ],
+    4: [
+      r`Des fonctions continues peuvent n'être dérivables en aucun point : que voudraient dire $u'$ et $v'$ ?`,
+      r`Une dérivée quelconque n'est pas forcément intégrable sur $[a ; b]$. Que faut-il demander à $u'$ et à $v'$ ?`,
+      r`La seconde intégrale contient $v'$ : la continuité de $v$ assure-t-elle que cette fonction existe ?`
+    ],
+    5: [
+      r`Cet énoncé nie l'hypothèse et la conclusion sans les échanger : c'est la contraposée de la réciproque.`,
+      r`Cet énoncé échange l'hypothèse et la conclusion sans rien nier : c'est la réciproque.`,
+      r`Cet énoncé affirme que l'hypothèse est vraie et la conclusion fausse : c'est la négation de l'implication.`
+    ],
+    7: [
+      r`Calculez la limite du quotient $\frac{\sqrt{n+1}}{\sqrt{n}}$, puis reprenez l'affirmation (1).`,
+      r`Que voudrait dire « équivalent à $0$ », d'après la définition ? Relisez l'affirmation (2) avec cette question.`,
+      r`Écrivez les sommes partielles de la série : elles sont télescopiques. Ont-elles une limite réelle ?`
+    ],
+    8: [
+      r`La preuve ne traite qu'une valeur propre $\lambda$ et un vecteur $x$ : elle n'utilise pas de base de vecteurs propres.`,
+      r`La parité de la dimension influe sur l'existence d'une valeur propre réelle. Ici, on suppose déjà que $\lambda$ en est une.`,
+      r`Essayez la rédaction avec $x = 0$ : chaque égalité reste vraie. Que devient alors la conclusion ?`
+    ],
+    9: [
+      r`Deux droites distinctes de $\mathbb{R}^3$ sont non nulles et d'intersection nulle. Leur somme est-elle $\mathbb{R}^3$ ?`,
+      r`Deux droites orthogonales de $\mathbb{R}^3$ sont en somme directe. Leur somme est-elle $\mathbb{R}^3$ ?`,
+      r`Deux droites distinctes de $\mathbb{R}^3$ ont la même dimension. Leur somme est-elle $\mathbb{R}^3$ ?`
+    ],
+    10: [
+      r`La suite des fonctions $x \mapsto x^n$ est dans la boule unité, et aucune suite extraite ne converge uniformément vers une fonction continue.`,
+      r`Les vecteurs de la base canonique sont dans la boule unité, à la distance $\sqrt2$ les uns des autres : peut-on en extraire une suite convergente ?`,
+      r`Les polynômes $X^n$ sont dans la boule unité, à la distance $1$ les uns des autres : peut-on en extraire une suite convergente ?`
+    ],
+    11: [
+      r`La limite simple est bien nulle. Mais l'intégrale vaut $\frac{n}{(n+1)(n+2)}$ : quelle est sa limite ?`,
+      r`On a $|f_n| \leq \frac1n$ sur $[0 ; 1]$ : que peut-on dire de l'intégrale ?`,
+      r`Que vaut $f_n(1)$ ? La limite simple est-elle la fonction nulle ?`
+    ],
+    13: [
+      r`Cette matrice n'est pas diagonalisable, mais est-elle symétrique ?`,
+      r`Comparez les deux coefficients hors de la diagonale : cette matrice est hermitienne, et non symétrique.`,
+      r`Cette matrice est symétrique. Cherchez ses valeurs propres : sont-elles distinctes ?`
+    ],
+    14: [
+      r`La dérivée $1 + 3x^2$ est positive partout : cette fonction est croissante, donc elle ne réfute rien.`,
+      r`Calculez $f'(0)$ avec le taux d'accroissement : l'hypothèse $f'(0) > 0$ est-elle vérifiée ?`,
+      r`Comparez les dérivées à gauche et à droite en $0$ : cette fonction est-elle dérivable en ce point ?`
+    ],
+    15: [
+      r`L'écart entre deux termes consécutifs vaut $2$ en valeur absolue : l'hypothèse n'est pas vérifiée.`,
+      r`Cette suite converge vers $0$ : elle vérifie la conclusion, donc elle ne réfute rien.`,
+      r`L'écart entre deux termes consécutifs vaut $1$ : l'hypothèse n'est pas vérifiée.`
+    ],
+    16: [
+      r`Cette égalité fait intervenir les trois variables à la fois. Essayez-la avec $X$, $Y$ uniformes sur $\{-1 ; 1\}$ et $Z = XY$.`,
+      r`Il faudrait que les trois événements soient indépendants dans leur ensemble. Essayez $X$, $Y$ uniformes sur $\{-1 ; 1\}$ et $Z = XY$.`,
+      r`L'indépendance deux à deux ne dit rien du couple formé de $XY$ et de $Z$. Que se passe-t-il si $Z = XY$ ?`
+    ],
+    17: [
+      r`Un polynôme unitaire de degré $2$ sans racine entière n'a pas de facteur de degré $1$ dans $\mathbb{Z}[X]$ : pour ce polynôme, qu'en déduit-on ?`,
+      r`L'ensemble des multiples d'un élément fixé est toujours un idéal d'un anneau commutatif.`,
+      r`Le quotient est isomorphe à $\mathbb{Z}[i]$. L'élément $2$ y a-t-il un inverse ?`
+    ],
+    19: [
+      r`La preuve n'utilise que la continuité et les limites. Relisez plutôt d'où vient l'existence de $A$.`,
+      r`Un maximum peut être atteint sans que la fonction soit dérivable. Relisez plutôt d'où vient l'existence de $A$.`,
+      r`Sur un segment, une fonction continue atteint sa borne supérieure : ce mot est justifié. Relisez plutôt d'où vient l'existence de $A$.`
+    ],
+    20: [
+      r`L'intégrale vaut $\frac{\sqrt\pi}{n+1}$ : tend-elle vers $0$ ? Une suite qui vérifie la conclusion ne montre aucune faille.`,
+      r`L'intégrale est la longueur de l'intervalle. Une suite qui vérifie la conclusion ne montre aucune faille.`,
+      r`L'intégrale vaut $\frac{2}{n+1}$. Une suite qui vérifie la conclusion ne montre aucune faille.`
+    ],
+    21: [
+      r`L'endomorphisme nul est une homothétie, et il n'est pas injectif si $E \neq \{0\}$ : cette étape n'est ni nécessaire ni utile.`,
+      r`Tout vecteur est déjà propre, donc $u$ est diagonalisable si $E$ est de dimension finie. Une matrice diagonale est-elle toujours celle d'une homothétie ?`,
+      r`L'homothétie de rapport $0$ est permise. Comparez plutôt l'ordre des quantificateurs dans l'hypothèse et dans la conclusion.`
+    ],
+    22: [
+      r`On a $0 \leq f(x, y) \leq x^2$ : cette fonction est différentiable en $(0, 0)$, donc elle ne réfute rien.`,
+      r`Sur l'axe des abscisses, $f(x, 0) = |x|$ : les dérivées partielles existent-elles en $(0, 0)$ ?`,
+      r`On a $|f(x, y)| \leq x^2 + y^2$ : cette fonction est différentiable en $(0, 0)$, donc elle ne réfute rien.`
+    ],
+    23: [
+      r`Les séries $\sum \frac{(-1)^n}{n}$ et $\sum \frac{1}{n^2}$ convergent toutes les deux : que dire de $\sum v_n$ ?`,
+      r`Ici, tout est positif et les deux séries convergent : ce couple ne réfute rien.`,
+      r`Calculez $\frac{v_n}{u_n}$ : ce quotient tend-il vers $1$ ?`
+    ]
+  };
+  EXERCISES.forEach((e) => {
+    const m = POURQUOI[+e.id.slice(id.length + 1)];
+    if (m) e.explanations = ['C\'est la réponse attendue.', ...m];
+  });
+
   (window.MATHS_EXERCISES = window.MATHS_EXERCISES || {})[id] = EXERCISES;
   (window.MATHS_DS_BANK = window.MATHS_DS_BANK || {})[id] = DS;
 })();

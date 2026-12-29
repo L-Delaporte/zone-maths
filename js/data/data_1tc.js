@@ -5,78 +5,7 @@
  */
 
 window.MATHS_COURSES_1TC = {
-  "1TC1": {
-    "title": "1TC1 : Automatismes : proportions, pourcentages et évolutions",
-    "domain": "Nombres et calculs",
-    "objectives": [
-      "Calculer, appliquer et exprimer une proportion sous différentes formes (fraction, décimal, pourcentage).",
-      "Calculer la proportion d'une proportion et retrouver une proportion dans une sous-population.",
-      "Appliquer un taux d'évolution, calculer un taux d'évolution, passer du taux au coefficient multiplicateur et inversement.",
-      "Enchaîner des évolutions successives, déterminer une évolution réciproque et retrouver une valeur initiale.",
-      "Effectuer sans calculatrice les calculs de pourcentages attendus dans la partie « automatismes » de l'épreuve anticipée."
-    ],
-    "keyPoints": [
-      {
-        "title": "1. Proportion et pourcentage",
-        "content": "La **proportion** d'une sous-population $A$ dans une population $E$ est $p = \\frac{n_A}{n_E}$, avec $0 \\le p \\le 1$. Elle s'écrit indifféremment $\\frac{3}{4}$, $0{,}75$ ou $75\\,\\%$.\n• Prendre $t\\,\\%$ d'une quantité $Q$, c'est calculer $\\frac{t}{100} \\times Q$ : $15\\,\\%$ de $80$ vaut $0{,}15 \\times 80 = 12$.\n• Pour calculer de tête : $10\\,\\%$ c'est diviser par $10$, $25\\,\\%$ c'est diviser par $4$, $50\\,\\%$ c'est diviser par $2$ ; $15\\,\\% = 10\\,\\% + 5\\,\\%$.\n• Inversement, si $t\\,\\%$ d'une quantité vaut $a$, la quantité vaut $a \\div \\frac{t}{100}$ : si $20\\,\\%$ des élèves sont $36$, il y a $36 \\div 0{,}2 = 180$ élèves."
-      },
-      {
-        "title": "2. Proportion d'une proportion",
-        "content": "Si $A \\subset B \\subset E$, alors $p_{A/E} = p_{A/B} \\times p_{B/E}$ : **les proportions se multiplient**.\n• *Exemple* : $40\\,\\%$ des élèves sont internes et $25\\,\\%$ des internes font du sport en club : $0{,}4 \\times 0{,}25 = 0{,}1$, soit $10\\,\\%$ des élèves.\n• Dans l'autre sens, $p_{A/B} = \\frac{p_{A/E}}{p_{B/E}}$ : si $10\\,\\%$ des élèves sont des internes sportifs et $40\\,\\%$ des élèves sont internes, alors $\\frac{0{,}1}{0{,}4} = 0{,}25$, soit $25\\,\\%$ des internes."
-      },
-      {
-        "title": "3. Taux d'évolution et coefficient multiplicateur",
-        "content": "Une quantité passe de $V_0$ à $V_1$ ($V_0 \\neq 0$). Le **taux d'évolution** est $t = \\frac{V_1 - V_0}{V_0}$ et le **coefficient multiplicateur** est $CM = \\frac{V_1}{V_0} = 1 + t$.\n• Une hausse de $t\\,\\%$ correspond à $CM = 1 + \\frac{t}{100}$ ; une baisse de $t\\,\\%$ à $CM = 1 - \\frac{t}{100}$.\n• *Exemples* : $+8\\,\\%$ donne $CM = 1{,}08$ ; $-30\\,\\%$ donne $CM = 0{,}7$ ; $CM = 2{,}5$ correspond à $+150\\,\\%$.\n• Valeur finale : $V_1 = V_0 \\times CM$ ; valeur initiale : $V_0 = \\frac{V_1}{CM}$."
-      },
-      {
-        "title": "4. Évolutions successives",
-        "content": "Des évolutions successives de coefficients $CM_1$, $CM_2$, … équivalent à une évolution de coefficient $CM = CM_1 \\times CM_2 \\times \\ldots$\n• Les taux **ne s'additionnent pas** : $+10\\,\\%$ puis $-10\\,\\%$ donne $1{,}1 \\times 0{,}9 = 0{,}99$, soit $-1\\,\\%$.\n• Une même évolution de $t\\,\\%$ répétée $n$ fois a pour coefficient global $\\left(1 + \\frac{t}{100}\\right)^n$ : $+10\\,\\%$ par an pendant $2$ ans donne $1{,}1^2 = 1{,}21$, soit $+21\\,\\%$."
-      },
-      {
-        "title": "5. Évolution réciproque",
-        "content": "L'évolution **réciproque** d'une évolution de coefficient $CM$ (celle qui ramène à la valeur initiale) a pour coefficient $\\frac{1}{CM}$.\n• Après une hausse de $25\\,\\%$ ($CM = 1{,}25$), il faut une baisse de coefficient $\\frac{1}{1{,}25} = 0{,}8$, soit $-20\\,\\%$.\n• Après une baisse de $50\\,\\%$ ($CM = 0{,}5$), il faut doubler : $\\frac{1}{0{,}5} = 2$, soit $+100\\,\\%$."
-      },
-      {
-        "title": "6. Automatismes : lire, estimer, isoler",
-        "content": "• **Ordre de grandeur** : on arrondit chaque nombre avant de calculer. $11\\,980 \\div 19{,}9 \\approx 12\\,000 \\div 20 = 600$.\n• **Lecture graphique** : l'image de $a$ est l'ordonnée du point de la courbe d'abscisse $a$ ; les solutions de $f(x) = k$ sont les abscisses des points de la courbe d'ordonnée $k$.\n• **Diagramme en boîte** : la boîte va du premier quartile $Q_1$ au troisième quartile $Q_3$, le trait intérieur marque la médiane, et les extrémités des moustaches marquent ici le minimum et le maximum.\n• **Équation d'une droite** passant par $A$ et $B$ (avec $x_A \\neq x_B$) : $y = mx + p$ avec $m = \\frac{y_B - y_A}{x_B - x_A}$ et $p = y_A - m x_A$. Pour $A(1 ; 5)$ et $B(3 ; 9)$ : $m = \\frac{4}{2} = 2$ et $p = 5 - 2 \\times 1 = 3$, donc $y = 2x + 3$.\n• **Isoler une variable** : on fait la même opération dans les deux membres. De $U = R \\times I$, avec $R \\neq 0$, on tire $I = \\frac{U}{R}$."
-      }
-    ],
-    "methods": [
-      {
-        "title": "Méthode : Calculer un taux global à partir de deux évolutions",
-        "example": "Un loyer augmente de $20\\,\\%$ puis baisse de $5\\,\\%$. Quel est le taux d'évolution global ?",
-        "steps": [
-          "**Étape 1 (Coefficients)** : hausse de $20\\,\\%$ : $CM_1 = 1{,}2$ ; baisse de $5\\,\\%$ : $CM_2 = 0{,}95$.",
-          "**Étape 2 (Produit)** : $CM = 1{,}2 \\times 0{,}95 = 1{,}14$.",
-          "**Étape 3 (Retour au taux)** : $t = CM - 1 = 0{,}14$.",
-          "**Conclusion** : le loyer a augmenté de $14\\,\\%$ au total (et non de $15\\,\\%$)."
-        ]
-      },
-      {
-        "title": "Méthode : Retrouver une valeur initiale",
-        "example": "Après une hausse de $12\\,\\%$, un abonnement coûte $56$ €. Quel était son prix avant la hausse ?",
-        "steps": [
-          "**Étape 1 (Coefficient)** : une hausse de $12\\,\\%$ correspond à $CM = 1{,}12$, et $V_1 = V_0 \\times 1{,}12$.",
-          "**Étape 2 (Division)** : $V_0 = \\frac{56}{1{,}12} = \\frac{5\\,600}{112} = 50$.",
-          "**Conclusion** : l'abonnement coûtait $50$ €. Retirer $12\\,\\%$ de $56$ donnerait $49{,}28$ € : c'est faux, car les $12\\,\\%$ portent sur l'ancien prix."
-        ]
-      },
-      {
-        "title": "Méthode : Calculer un taux d'évolution entre deux valeurs",
-        "example": "Le nombre d'adhérents d'un club passe de $80$ à $92$. Quel est le taux d'évolution ?",
-        "steps": [
-          "**Étape 1 (Variation absolue)** : $V_1 - V_0 = 92 - 80 = 12$.",
-          "**Étape 2 (Rapport à la valeur de départ)** : $t = \\frac{12}{80} = 0{,}15$.",
-          "**Conclusion** : le nombre d'adhérents a augmenté de $15\\,\\%$ (on divise par $80$, la valeur de départ, et non par $92$)."
-        ]
-      }
-    ],
-    "traps": [
-      "⚠️ Les pourcentages d'évolutions successives ne s'additionnent pas : on multiplie les coefficients multiplicateurs.",
-      "⚠️ Une baisse de $t\\,\\%$ ne se compense pas par une hausse de $t\\,\\%$ : l'évolution réciproque a pour coefficient $\\frac{1}{CM}$.",
-      "⚠️ Le taux d'évolution se calcule toujours par rapport à la valeur **de départ** : $\\frac{V_1 - V_0}{V_0}$.",
-      "⚠️ Pour retrouver une valeur initiale, on divise par le coefficient multiplicateur ; on ne retire pas le pourcentage à la valeur finale."
-    ],
+  "1TC1": { // cours : js/data/cours/1TC1.js
     "flashcards": [
       {
         "q": "Quel coefficient multiplicateur correspond à une baisse de $12\\,\\%$ ?",
@@ -120,88 +49,7 @@ window.MATHS_COURSES_1TC = {
       }
     ]
   },
-  "1TC2": {
-    "title": "1TC2 : Information chiffrée : tableaux croisés, nuages de points et ajustement affine",
-    "domain": "Probabilités et Statistiques",
-    "objectives": [
-      "Lire et compléter un tableau croisé d'effectifs ; calculer des fréquences marginales et conditionnelles en identifiant la population de référence.",
-      "Construire un tableau croisé à partir de pourcentages.",
-      "Représenter une série statistique à deux variables par un nuage de points et calculer les coordonnées du point moyen.",
-      "Utiliser une droite d'ajustement affine fournie par un tableur pour interpoler ou extrapoler, et interpréter ses coefficients.",
-      "Discuter la pertinence d'une prévision et confronter un modèle à des valeurs observées."
-    ],
-    "keyPoints": [
-      {
-        "title": "1. Tableau croisé et fréquences",
-        "content": "Un **tableau croisé** donne les effectifs d'une population selon deux caractères. Les totaux de lignes et de colonnes sont les **effectifs marginaux** ; la case en bas à droite est l'effectif total.\n• **Fréquence marginale** : effectif marginal divisé par l'effectif total.\n• **Fréquence conditionnelle** de $B$ parmi $A$ : $f_A(B) = \\frac{\\text{effectif de } A \\text{ et } B}{\\text{effectif de } A}$. On ne divise **pas** par l'effectif total.\n• Les mots « parmi », « chez les », « parmi ceux qui » désignent la **population de référence**, c'est-à-dire le dénominateur."
-      },
-      {
-        "title": "2. Construire un tableau à partir de pourcentages",
-        "content": "Quand l'énoncé donne des pourcentages, on reconstitue les effectifs (au besoin sur un effectif fictif, par exemple $1\\,000$) :\n• on calcule les effectifs marginaux, puis les cases à l'aide des fréquences conditionnelles (une case s'obtient en multipliant la fréquence $f$ par l'effectif de la population de référence) ;\n• on complète par différences, en vérifiant que chaque ligne et chaque colonne a le bon total.\nLes fréquences $f_A(B)$ et $f_B(A)$ sont en général **différentes** : leurs dénominateurs ne sont pas les mêmes."
-      },
-      {
-        "title": "3. Nuage de points et point moyen",
-        "content": "Une série à deux variables $(x_i ; y_i)$ se représente par un **nuage de points** dans un repère.\nLe **point moyen** est $G(\\bar{x} ; \\bar{y})$, où $\\bar{x}$ et $\\bar{y}$ sont les moyennes des $x_i$ et des $y_i$.\n*Exemple* : pour les points $(1 ; 4)$, $(2 ; 6)$, $(3 ; 11)$, on a $\\bar{x} = \\frac{6}{3} = 2$ et $\\bar{y} = \\frac{21}{3} = 7$, donc $G(2 ; 7)$.\nPour une série chronologique, on remplace souvent l'année par son **rang** $x = 0, 1, 2, \\ldots$"
-      },
-      {
-        "title": "4. Ajustement affine",
-        "content": "Quand le nuage a une forme allongée, on l'ajuste par une droite $y = ax + b$ obtenue avec un tableur ou une calculatrice. Lorsque l'énoncé indique que cette droite passe par le point moyen $G(\\bar{x} ; \\bar{y})$, les coordonnées de $G$ vérifient son équation : $\\bar{y} = a\\bar{x} + b$.\n• $a$ (coefficient directeur) est la **variation de $y$** quand $x$ augmente de $1$ : pour une série annuelle, c'est une variation absolue par an, pas un pourcentage.\n• $b$ (ordonnée à l'origine) est la valeur du modèle pour $x = 0$."
-      },
-      {
-        "title": "5. Interpolation, extrapolation et pertinence",
-        "content": "• **Interpolation** : estimation pour une valeur de $x$ située dans la plage des données.\n• **Extrapolation** : prévision hors de cette plage ; elle suppose que la tendance se maintient et doit être interprétée avec prudence (une droite décroissante finit par donner des valeurs négatives).\n• Pour juger un modèle, on compare prévision et observation, par exemple avec l'écart relatif $\\frac{y_{\\text{modèle}} - y_{\\text{observé}}}{y_{\\text{observé}}}$.\n• Une corrélation entre deux variables ne prouve pas que l'une est la cause de l'autre."
-      },
-      {
-        "title": "6. Ajuster au jugé : la droite de Mayer",
-        "content": "Quand la droite n'est pas donnée par un tableur, on peut la tracer **au jugé** : au plus près des points, avec à peu près autant de points au-dessus qu'au-dessous. Aucune théorie n'est exigible : l'énoncé rappelle toujours la marche à suivre.\n• **Droite de Mayer** : on range les points par abscisses croissantes, on partage le nuage en deux moitiés (deux **demi-nuages**) et l'on calcule le point moyen de chacune, $G_1$ et $G_2$. La droite de Mayer est la droite $(G_1G_2)$.\n• Son coefficient directeur est $a = \\frac{y_{G_2} - y_{G_1}}{x_{G_2} - x_{G_1}}$ ; on trouve ensuite $b$ en écrivant que la droite passe par $G_1$.\n• Si les deux moitiés ont le même nombre de points, cette droite passe aussi par le point moyen $G$ de tout le nuage, qui est le milieu de $[G_1G_2]$."
-      }
-    ],
-    "methods": [
-      {
-        "title": "Méthode : Calculer une fréquence conditionnelle dans un tableau croisé",
-        "example": "Sur $200$ élèves, $120$ pratiquent un sport ; parmi eux, $45$ jouent d'un instrument. Quelle est la fréquence des musiciens parmi les sportifs ?",
-        "steps": [
-          "**Étape 1 (Population de référence)** : on se restreint aux sportifs, soit $120$ élèves.",
-          "**Étape 2 (Effectif concerné)** : $45$ sportifs jouent d'un instrument.",
-          "**Conclusion** : $f = \\frac{45}{120} = \\frac{3}{8} = 0{,}375$, soit $37{,}5\\,\\%$ des sportifs."
-        ]
-      },
-      {
-        "title": "Méthode : Reconstituer un tableau croisé à partir de pourcentages",
-        "example": "Sur $500$ clients, $40\\,\\%$ ont moins de $30$ ans. $70\\,\\%$ des moins de $30$ ans paient sans contact, contre $45\\,\\%$ des autres. Quelle part des clients payant sans contact a moins de $30$ ans ?",
-        "steps": [
-          "**Étape 1 (Lignes)** : $0{,}4 \\times 500 = 200$ clients de moins de $30$ ans et $300$ autres.",
-          "**Étape 2 (Cases)** : $0{,}7 \\times 200 = 140$ et $0{,}45 \\times 300 = 135$ clients paient sans contact, soit $275$ au total.",
-          "**Conclusion** : $\\frac{140}{275} = \\frac{28}{55} \\approx 0{,}509$ : environ $50{,}9\\,\\%$ des clients payant sans contact ont moins de $30$ ans."
-        ]
-      },
-      {
-        "title": "Méthode : Utiliser une droite d'ajustement passant par le point moyen",
-        "example": "Un tableur donne pour une série annuelle (rang $x = 0$ en 2020) une droite de coefficient directeur $2{,}5$ passant par $G(2 ; 45)$. Estimer la valeur en 2026.",
-        "steps": [
-          "**Étape 1 (Ordonnée à l'origine)** : $45 = 2{,}5 \\times 2 + b$, donc $b = 40$ et $y = 2{,}5x + 40$.",
-          "**Étape 2 (Rang)** : 2026 correspond au rang $x = 6$.",
-          "**Étape 3 (Calcul)** : $y = 2{,}5 \\times 6 + 40 = 55$.",
-          "**Conclusion** : le modèle prévoit $55$ en 2026 ; c'est une extrapolation si les données s'arrêtent avant 2026."
-        ]
-      },
-      {
-        "title": "Méthode : Déterminer la droite de Mayer",
-        "example": "Un nuage est formé des points $(1 ; 4)$, $(2 ; 7)$, $(3 ; 7)$, $(4 ; 10)$, $(5 ; 13)$ et $(6 ; 13)$. Déterminer l'équation de la droite de Mayer, puis estimer $y$ pour $x = 8$.",
-        "steps": [
-          "**Étape 1 (Premier demi-nuage)** : pour les trois premiers points, $\\bar{x} = \\frac{1 + 2 + 3}{3} = 2$ et $\\bar{y} = \\frac{4 + 7 + 7}{3} = 6$, donc $G_1(2 ; 6)$.",
-          "**Étape 2 (Second demi-nuage)** : pour les trois derniers, $\\bar{x} = \\frac{4 + 5 + 6}{3} = 5$ et $\\bar{y} = \\frac{10 + 13 + 13}{3} = 12$, donc $G_2(5 ; 12)$.",
-          "**Étape 3 (Équation)** : $a = \\frac{12 - 6}{5 - 2} = 2$, puis $6 = 2 \\times 2 + b$ donne $b = 2$. La droite a pour équation $y = 2x + 2$.",
-          "**Conclusion** : pour $x = 8$, on estime $y = 2 \\times 8 + 2 = 18$ ; c'est une extrapolation, car les données s'arrêtent à $x = 6$."
-        ]
-      }
-    ],
-    "traps": [
-      "⚠️ Bien identifier la population de référence : « parmi les sportifs » impose de diviser par l'effectif des sportifs.",
-      "⚠️ Dans l'équation d'ajustement, on remplace $x$ par le **rang** de l'année, pas par l'année elle-même.",
-      "⚠️ Le coefficient directeur est une variation absolue (en unités de $y$ par an), pas un pourcentage d'évolution.",
-      "⚠️ Une extrapolation lointaine peut donner des résultats absurdes ; une corrélation ne prouve pas une causalité."
-    ],
+  "1TC2": { // cours : js/data/cours/1TC2.js
     "flashcards": [
       {
         "q": "Comment calcule-t-on la fréquence conditionnelle de $B$ parmi $A$ ?",
@@ -245,86 +93,7 @@ window.MATHS_COURSES_1TC = {
       }
     ]
   },
-  "1TC3": {
-    "title": "1TC3 : Probabilités conditionnelles, indépendance et répétition d'épreuves",
-    "domain": "Probabilités et Statistiques",
-    "objectives": [
-      "Distinguer $P(A \\cap B)$, $P_A(B)$ et $P_B(A)$ ; calculer une probabilité conditionnelle à partir d'un tableau croisé ou d'un arbre pondéré.",
-      "Construire et exploiter un arbre pondéré ; appliquer la formule des probabilités totales et « retourner » un arbre.",
-      "Reconnaître deux événements indépendants.",
-      "Modéliser la répétition de deux à quatre épreuves identiques et indépendantes de Bernoulli par un arbre et calculer des probabilités.",
-      "Interpréter un test de dépistage : faux positifs, faux négatifs, sensibilité, spécificité."
-    ],
-    "keyPoints": [
-      {
-        "title": "1. Probabilité conditionnelle",
-        "content": "Si $P(A) \\neq 0$, la probabilité de $B$ sachant $A$ est $P_A(B) = \\frac{P(A \\cap B)}{P(A)}$. On en déduit $P(A \\cap B) = P(A) \\times P_A(B)$.\n• Dans un tableau croisé d'effectifs (tirage au hasard, situation d'équiprobabilité), $P_A(B) = \\frac{\\text{effectif de } A \\cap B}{\\text{effectif de } A}$ : c'est une fréquence conditionnelle.\n• $P_A(B)$ et $P_B(A)$ sont en général **différentes** ; $P_A(\\overline{B}) = 1 - P_A(B)$."
-      },
-      {
-        "title": "2. Arbre pondéré et probabilités totales",
-        "content": "• Sur un arbre pondéré, la somme des probabilités des branches issues d'un même nœud vaut $1$ ; les branches du second niveau portent des probabilités conditionnelles.\n• La probabilité d'un chemin est le **produit** des probabilités de ses branches : $P(A \\cap B) = P(A) \\times P_A(B)$.\n• **Probabilités totales** : $P(B) = P(A \\cap B) + P(\\overline{A} \\cap B) = P(A) P_A(B) + P(\\overline{A}) P_{\\overline{A}}(B)$. Le nom de cette formule n'est pas à retenir : il suffit d'additionner, sur l'arbre, les chemins qui mènent à $B$.\n• **Retourner l'arbre** : $P_B(A) = \\frac{P(A \\cap B)}{P(B)}$, où $P(B)$ s'obtient par les probabilités totales."
-      },
-      {
-        "title": "3. Indépendance",
-        "content": "$A$ et $B$ sont **indépendants** lorsque $P(A \\cap B) = P(A) \\times P(B)$, autrement dit (si $P(A) \\neq 0$) $P_A(B) = P(B)$ : savoir que $A$ est réalisé ne change pas la probabilité de $B$.\n• *Exemple* : $P(A) = 0{,}5$, $P(B) = 0{,}4$ et $P(A \\cap B) = 0{,}2 = 0{,}5 \\times 0{,}4$ : $A$ et $B$ sont indépendants.\n• Ne pas confondre avec des événements **incompatibles** ($A \\cap B = \\varnothing$) : deux événements incompatibles de probabilités non nulles ne sont jamais indépendants."
-      },
-      {
-        "title": "4. Répétition d'épreuves de Bernoulli identiques et indépendantes",
-        "content": "Une **épreuve de Bernoulli** a deux issues : succès $S$ (probabilité $p$) et échec $\\overline{S}$ (probabilité $1 - p$). On la répète $n$ fois ($n \\le 4$) de façon identique et indépendante.\n• La probabilité d'une liste de résultats est le **produit** des probabilités : $P(S\\,S\\,\\overline{S}) = p \\times p \\times (1 - p)$.\n• Pour « exactement $k$ succès », on compte les chemins qui conviennent (ils ont tous la même probabilité) : pour $2$ succès sur $3$ épreuves, $SS\\overline{S}$, $S\\overline{S}S$, $\\overline{S}SS$, soit $3p^2(1 - p)$.\n• « Au moins un succès » : $1 - P(\\text{aucun succès}) = 1 - (1 - p)^n$."
-      },
-      {
-        "title": "5. Tests de dépistage",
-        "content": "Pour un test, on note $M$ « être malade » et $T$ « le test est positif ».\n• **Sensibilité** : $P_M(T)$ ; **spécificité** : $P_{\\overline{M}}(\\overline{T})$.\n• **Faux positif** : test positif chez une personne non malade ; **faux négatif** : test négatif chez une personne malade.\n• La probabilité d'être malade sachant que le test est positif, $P_T(M)$, se calcule en retournant l'arbre ; lorsque la maladie est rare, elle peut être faible même pour un très bon test. Raisonner sur une population fictive de $10\\,000$ personnes aide à le voir."
-      },
-      {
-        "title": "6. Simulation, fluctuation et loi des grands nombres",
-        "content": "On répète (ou l'on simule) $n$ fois la même expérience aléatoire. La **fréquence observée** d'un événement est $f = \\frac{\\text{nombre de réalisations}}{n}$. Aucune théorie n'est exigible : on observe et on interprète.\n• D'une série d'essais à l'autre, la fréquence observée change : c'est la **fluctuation d'échantillonnage**. Elle est en général plus faible quand $n$ est grand.\n• **Loi des grands nombres** (version vulgarisée) : lorsque $n$ est grand, sauf exception, la fréquence observée est proche de la probabilité de l'événement. Une simulation avec beaucoup d'essais permet donc d'**estimer** une probabilité.\n• Cette loi ne dit rien du prochain essai : après cinq « pile » de suite, une pièce équilibrée donne encore « pile » avec la probabilité $0{,}5$."
-      }
-    ],
-    "methods": [
-      {
-        "title": "Méthode : Utiliser la formule des probabilités totales",
-        "example": "$30\\,\\%$ des clients paient par carte ; parmi eux $10\\,\\%$ ont un ticket de réduction, contre $20\\,\\%$ chez les autres. Quelle est la probabilité qu'un client pris au hasard ait un ticket ?",
-        "steps": [
-          "**Étape 1 (Arbre)** : $P(C) = 0{,}3$, $P_C(R) = 0{,}1$, $P(\\overline{C}) = 0{,}7$, $P_{\\overline{C}}(R) = 0{,}2$.",
-          "**Étape 2 (Chemins)** : $P(C \\cap R) = 0{,}3 \\times 0{,}1 = 0{,}03$ et $P(\\overline{C} \\cap R) = 0{,}7 \\times 0{,}2 = 0{,}14$.",
-          "**Conclusion** : $P(R) = 0{,}03 + 0{,}14 = 0{,}17$."
-        ]
-      },
-      {
-        "title": "Méthode : Retourner un arbre pondéré",
-        "example": "Avec les données précédentes, un client a un ticket de réduction. Quelle est la probabilité qu'il ait payé par carte ?",
-        "steps": [
-          "**Étape 1 (Identifier la probabilité)** : on cherche $P_R(C)$, la condition est « avoir un ticket ».",
-          "**Étape 2 (Formule)** : $P_R(C) = \\frac{P(C \\cap R)}{P(R)} = \\frac{0{,}03}{0{,}17}$.",
-          "**Conclusion** : $P_R(C) = \\frac{3}{17} \\approx 0{,}18$, bien différent de $P_C(R) = 0{,}1$."
-        ]
-      },
-      {
-        "title": "Méthode : Compter les chemins pour « exactement k succès »",
-        "example": "Un archer atteint la cible avec une probabilité de $0{,}8$ à chaque tir ; les tirs sont indépendants. Quelle est la probabilité qu'il atteigne la cible exactement deux fois sur trois tirs ?",
-        "steps": [
-          "**Étape 1 (Chemins)** : les chemins favorables sont $SS\\overline{S}$, $S\\overline{S}S$ et $\\overline{S}SS$, soit $3$ chemins.",
-          "**Étape 2 (Probabilité d'un chemin)** : $0{,}8 \\times 0{,}8 \\times 0{,}2 = 0{,}128$.",
-          "**Conclusion** : $P = 3 \\times 0{,}128 = 0{,}384$."
-        ]
-      },
-      {
-        "title": "Méthode : Estimer une probabilité à partir de simulations",
-        "example": "On simule l'ouverture de paquets de cartes dont certains contiennent une carte rare. Sur $100$ paquets simulés, $27$ ont une carte rare ; sur $10\\,000$ paquets simulés, il y en a $2\\,013$. Estimer la probabilité d'obtenir une carte rare.",
-        "steps": [
-          "**Étape 1 (Fréquences)** : $\\frac{27}{100} = 0{,}27$ et $\\frac{2\\,013}{10\\,000} = 0{,}2013$.",
-          "**Étape 2 (Choix de la simulation)** : les deux fréquences diffèrent à cause de la fluctuation. On se fie à la simulation qui compte le plus d'essais, ici $10\\,000$.",
-          "**Conclusion** : la probabilité est voisine de $0{,}2$. C'est une estimation : une nouvelle simulation donnerait une fréquence un peu différente."
-        ]
-      }
-    ],
-    "traps": [
-      "⚠️ Ne pas confondre $P_A(B)$ (probabilité de $B$ sachant $A$) et $P(A \\cap B)$ (probabilité que $A$ et $B$ soient réalisés).",
-      "⚠️ $P_A(B)$ et $P_B(A)$ sont en général différentes : en dépistage, $P_M(T)$ (sensibilité) n'est pas $P_T(M)$.",
-      "⚠️ Des événements incompatibles (de probabilités non nulles) ne sont jamais indépendants.",
-      "⚠️ Pour « exactement $k$ succès », il faut multiplier la probabilité d'un chemin par le nombre de chemins favorables."
-    ],
+  "1TC3": { // cours : js/data/cours/1TC3.js
     "flashcards": [
       {
         "q": "Quelle est la formule de $P_A(B)$ ?",
@@ -368,76 +137,7 @@ window.MATHS_COURSES_1TC = {
       }
     ]
   },
-  "1TC4": {
-    "title": "1TC4 : Croissance linéaire : suites arithmétiques et fonctions affines",
-    "domain": "Analyse et Fonctions",
-    "objectives": [
-      "Reconnaître une situation de croissance linéaire : la variation absolue d'une étape à la suivante est constante.",
-      "Calculer un terme d'une suite arithmétique avec $u(n) = u(0) + nr$ ou $u(n) = u(1) + (n - 1)r$.",
-      "Déterminer le sens de variation d'une suite arithmétique ou d'une fonction affine selon le signe de $r$ ou de $a$.",
-      "Déterminer l'expression d'une fonction affine à partir de deux valeurs et interpréter son coefficient directeur.",
-      "Déterminer un seuil par le calcul ou à l'aide d'un programme Python."
-    ],
-    "keyPoints": [
-      {
-        "title": "1. Croissance linéaire",
-        "content": "Une quantité a une **croissance linéaire** lorsqu'elle augmente (ou diminue) **de la même valeur** à chaque étape : la variation absolue est constante.\n• *Exemple* : un abonnement passe à $40$ €, puis $55$ €, puis $70$ € : on ajoute $15$ € à chaque fois.\n• Contre-exemple : une hausse de $5\\,\\%$ par an ajoute chaque année une valeur différente ; ce n'est pas une croissance linéaire (voir le chapitre 1TC6)."
-      },
-      {
-        "title": "2. Suites arithmétiques",
-        "content": "On note $u(n)$ la valeur obtenue à l'étape $n$. La suite $u$ est **arithmétique** de raison $r$ lorsque, pour tout entier naturel $n$, $u(n+1) = u(n) + r$.\n• Terme général : $u(n) = u(0) + nr$ ; si la suite commence à $u(1)$ : $u(n) = u(1) + (n - 1)r$.\n• Entre deux termes quelconques : $u(q) = u(p) + (q - p)r$, donc $r = \\frac{u(q) - u(p)}{q - p}$."
-      },
-      {
-        "title": "3. Sens de variation et représentation",
-        "content": "• Si $r > 0$, la suite est **croissante** ; si $r < 0$, elle est **décroissante** ; si $r = 0$, elle est constante.\n• Les points de coordonnées $\\left(n ; u(n)\\right)$ sont **alignés** : ils sont sur la droite d'équation $y = rx + u(0)$."
-      },
-      {
-        "title": "4. Fonctions affines",
-        "content": "Une fonction affine s'écrit $f(x) = ax + b$ ; sa courbe est une droite de **coefficient directeur** $a$ et d'**ordonnée à l'origine** $b = f(0)$.\n• Pour deux nombres $x_1 \\neq x_2$ : $a = \\frac{f(x_2) - f(x_1)}{x_2 - x_1}$.\n• Quand $x$ augmente de $1$, $f(x)$ varie de $a$ : c'est le modèle continu de la croissance linéaire.\n• $f$ est croissante si $a > 0$, décroissante si $a < 0$, constante si $a = 0$."
-      },
-      {
-        "title": "5. Seuil",
-        "content": "Pour savoir à partir de quel rang $u(n)$ dépasse une valeur $S$, on résout $u(0) + nr > S$ et on prend le **plus petit entier** qui convient. *Exemple* : $200 + 15n > 500 \\iff 15n > 300 \\iff n > 20$, donc $n = 21$.\nOn peut aussi faire calculer ce rang par une boucle :\n```python\nu = 200\nn = 0\nwhile u <= 500:\n    u = u + 15\n    n = n + 1\nprint(n)   # affiche 21\n```"
-      }
-    ],
-    "methods": [
-      {
-        "title": "Méthode : Calculer un terme d'une suite arithmétique",
-        "example": "Une citerne contient $35$ hL ; on en prélève $4$ hL chaque semaine. On note $u(n)$ le volume après $n$ semaines. Calculer $u(8)$.",
-        "steps": [
-          "**Étape 1 (Reconnaître la suite)** : on retire la même quantité chaque semaine, donc $u$ est arithmétique de premier terme $u(0) = 35$ et de raison $r = -4$.",
-          "**Étape 2 (Terme général)** : $u(n) = 35 - 4n$.",
-          "**Étape 3 (Calcul)** : $u(8) = 35 - 4 \\times 8 = 35 - 32 = 3$.",
-          "**Conclusion** : après $8$ semaines, il reste $3$ hL dans la citerne."
-        ]
-      },
-      {
-        "title": "Méthode : Déterminer une fonction affine à partir de deux valeurs",
-        "example": "Un abonnement coûte $f(x) = ax + b$ euros pour $x$ séances, avec $f(4) = 38$ et $f(10) = 68$. Déterminer $a$ et $b$.",
-        "steps": [
-          "**Étape 1 (Coefficient directeur)** : $a = \\frac{68 - 38}{10 - 4} = \\frac{30}{6} = 5$.",
-          "**Étape 2 (Ordonnée à l'origine)** : $f(4) = 5 \\times 4 + b = 38$, donc $b = 18$.",
-          "**Étape 3 (Vérification)** : $f(10) = 50 + 18 = 68$.",
-          "**Conclusion** : $f(x) = 5x + 18$ : $18$ € de frais fixes et $5$ € par séance."
-        ]
-      },
-      {
-        "title": "Méthode : Déterminer un seuil",
-        "example": "Une médiathèque compte $1\\,200$ inscrits en 2026 et en gagne $45$ par an. En quelle année dépassera-t-elle $2\\,000$ inscrits ?",
-        "steps": [
-          "**Étape 1 (Modéliser)** : avec $u(0)$ pour 2026, $u(n) = 1\\,200 + 45n$.",
-          "**Étape 2 (Inéquation)** : $1\\,200 + 45n > 2\\,000 \\iff 45n > 800$.",
-          "**Étape 3 (Plus petit entier)** : $45 \\times 17 = 765 < 800$ et $45 \\times 18 = 810 > 800$, donc $n = 18$.",
-          "**Conclusion** : le seuil est dépassé pour $n = 18$, c'est-à-dire en $2026 + 18 = 2044$."
-        ]
-      }
-    ],
-    "traps": [
-      "⚠️ $u(n) = u(0) + nr$ si la suite commence à $u(0)$, mais $u(n) = u(1) + (n - 1)r$ si elle commence à $u(1)$.",
-      "⚠️ Dans $a = \\frac{f(x_2) - f(x_1)}{x_2 - x_1}$, garder le même ordre au numérateur et au dénominateur.",
-      "⚠️ Pour un seuil, l'inéquation donne par exemple $n > 17{,}7$ : le rang cherché est $18$, et il faut encore le traduire en année si la question le demande.",
-      "⚠️ Une augmentation d'un même **pourcentage** chaque année n'est pas une croissance linéaire : la variation absolue change d'une année à l'autre."
-    ],
+  "1TC4": { // cours : js/data/cours/1TC4.js
     "flashcards": [
       {
         "q": "Qu'est-ce qu'une croissance linéaire ?",
@@ -481,76 +181,7 @@ window.MATHS_COURSES_1TC = {
       }
     ]
   },
-  "1TC5": {
-    "title": "1TC5 : Modèles quadratiques : paraboles et forme factorisée",
-    "domain": "Analyse et Fonctions",
-    "objectives": [
-      "Connaître l'allure de la courbe de $x \\mapsto ax^2$ et de $x \\mapsto ax^2 + c$ selon le signe de $a$.",
-      "Lire les racines d'une fonction donnée sous forme factorisée $a(x - x_1)(x - x_2)$.",
-      "Déterminer l'axe de symétrie et le sommet d'une parabole à l'aide de deux points de même ordonnée.",
-      "Étudier le signe de $a(x - x_1)(x - x_2)$ et résoudre une inéquation produit.",
-      "Utiliser un modèle quadratique pour résoudre un problème (trajectoire, aire, bénéfice)."
-    ],
-    "keyPoints": [
-      {
-        "title": "1. Les fonctions $x \\mapsto ax^2$",
-        "content": "Pour $a \\neq 0$, la courbe de $x \\mapsto ax^2$ est une **parabole** de sommet l'origine, symétrique par rapport à l'axe des ordonnées.\n• Si $a > 0$, elle est tournée vers le haut : la fonction est décroissante sur $\\left]-\\infty ; 0\\right]$, croissante sur $\\left[0 ; +\\infty\\right[$, de minimum $0$.\n• Si $a < 0$, elle est tournée vers le bas : maximum $0$ atteint en $0$.\n• Plus $|a|$ est grand, plus la parabole est « resserrée »."
-      },
-      {
-        "title": "2. Les fonctions $x \\mapsto ax^2 + c$",
-        "content": "La courbe de $x \\mapsto ax^2 + c$ s'obtient en décalant celle de $x \\mapsto ax^2$ verticalement de $c$.\n• Son sommet est le point $\\left(0 ; c\\right)$ et son axe de symétrie est l'axe des ordonnées.\n• *Exemple* : $f(x) = -2x^2 + 8$ a pour maximum $8$, atteint en $0$."
-      },
-      {
-        "title": "3. Forme factorisée et racines",
-        "content": "Une fonction $f(x) = a(x - x_1)(x - x_2)$ avec $a \\neq 0$ s'annule exactement en $x_1$ et $x_2$ (un produit est nul si et seulement si l'un de ses facteurs est nul).\n• $x_1$ et $x_2$ sont les **racines** de $f$ : la parabole coupe l'axe des abscisses aux points d'abscisses $x_1$ et $x_2$.\n• Attention au signe : le facteur $(x + 3)$ s'écrit $\\left(x - (-3)\\right)$, la racine correspondante est $-3$."
-      },
-      {
-        "title": "4. Axe de symétrie et sommet",
-        "content": "La parabole est symétrique par rapport à la droite verticale passant par le milieu de deux points de même ordonnée.\n• Si $f(p) = f(q)$ avec $p \\neq q$, l'axe de symétrie est la droite d'équation $x = \\frac{p + q}{2}$.\n• En particulier, pour $f(x) = a(x - x_1)(x - x_2)$ : l'abscisse du sommet est $\\alpha = \\frac{x_1 + x_2}{2}$ et son ordonnée est $f(\\alpha)$.\n• Si $a > 0$, $f(\\alpha)$ est le **minimum** de $f$ ; si $a < 0$, c'est son **maximum**."
-      },
-      {
-        "title": "5. Signe de $a(x - x_1)(x - x_2)$",
-        "content": "Avec $x_1 < x_2$ :\n• à l'**extérieur** des racines (pour $x < x_1$ ou $x > x_2$), $f(x)$ est du **signe de $a$** ;\n• **entre** les racines, $f(x)$ est du signe **contraire** de $a$ ;\n• $f(x_1) = f(x_2) = 0$.\nOn le justifie par un tableau de signes des deux facteurs."
-      }
-    ],
-    "methods": [
-      {
-        "title": "Méthode : Déterminer le sommet d'une parabole donnée sous forme factorisée",
-        "example": "Déterminer le sommet de la parabole représentant $f(x) = 2(x + 1)(x - 5)$.",
-        "steps": [
-          "**Étape 1 (Racines)** : $x + 1 = 0 \\iff x = -1$ et $x - 5 = 0 \\iff x = 5$.",
-          "**Étape 2 (Abscisse du sommet)** : $\\alpha = \\frac{-1 + 5}{2} = 2$ ; l'axe de symétrie a pour équation $x = 2$.",
-          "**Étape 3 (Ordonnée)** : $f(2) = 2 \\times 3 \\times (-3) = -18$.",
-          "**Conclusion** : le sommet est $\\left(2 ; -18\\right)$ ; comme $a = 2 > 0$, $-18$ est le minimum de $f$."
-        ]
-      },
-      {
-        "title": "Méthode : Résoudre une inéquation produit",
-        "example": "Résoudre dans $\\mathbb{R}$ l'inéquation $(x + 3)(x - 2) \\leqslant 0$.",
-        "steps": [
-          "**Étape 1 (Racines)** : les facteurs s'annulent en $-3$ et en $2$.",
-          "**Étape 2 (Tableau de signes)** : $x + 3$ est positif pour $x > -3$ et $x - 2$ pour $x > 2$ ; le produit est négatif entre $-3$ et $2$, positif à l'extérieur.\n\n| $x$ | $-\\infty$ | | $-3$ | | $2$ | | $+\\infty$ |\n|---|---|---|---|---|---|---|---|\n| $x + 3$ |  | $-$ | $0$ | $+$ |  | $+$ |  |\n| $x - 2$ |  | $-$ |  | $-$ | $0$ | $+$ |  |\n| produit |  | $+$ | $0$ | $-$ | $0$ | $+$ |  |",
-          "**Étape 3 (Signe de $a$)** : on retrouve la règle : $a = 1 > 0$, le produit est du signe contraire de $a$ entre les racines.",
-          "**Conclusion** : $S = \\left[-3 ; 2\\right]$ (crochets fermés car l'inégalité est large)."
-        ]
-      },
-      {
-        "title": "Méthode : Trouver le coefficient $a$ d'une parabole",
-        "example": "Une arche de pont part du sol en $x = 0$ et y revient en $x = 40$ (en mètres) ; sa hauteur maximale est $10$ m. Déterminer $f(x) = a\\,x(x - 40)$.",
-        "steps": [
-          "**Étape 1 (Sommet)** : par symétrie, le sommet a pour abscisse $\\frac{0 + 40}{2} = 20$.",
-          "**Étape 2 (Équation)** : $f(20) = a \\times 20 \\times (-20) = -400a$ doit valoir $10$.",
-          "**Étape 3 (Résolution)** : $a = \\frac{10}{-400} = -\\frac{1}{40}$ ; on vérifie que $a < 0$ (parabole tournée vers le bas).",
-          "**Conclusion** : $f(x) = -\\frac{1}{40}\\,x(x - 40)$."
-        ]
-      }
-    ],
-    "traps": [
-      "⚠️ $-x^2$ n'est pas $(-x)^2$ : pour $f(x) = -2x^2$, $f(-3) = -2 \\times 9 = -18$ et non $18$.",
-      "⚠️ La racine associée au facteur $(x + 4)$ est $-4$, pas $4$.",
-      "⚠️ L'abscisse du sommet est la moyenne des racines ; son ordonnée se calcule avec $f(\\alpha)$.",
-      "⚠️ Entre les racines, $a(x - x_1)(x - x_2)$ est du signe de $-a$ : il n'est négatif que si $a > 0$."
-    ],
+  "1TC5": { // cours : js/data/cours/1TC5.js
     "flashcards": [
       {
         "q": "Allure de la courbe de $x \\mapsto ax^2$ si $a < 0$ ?",
@@ -594,80 +225,7 @@ window.MATHS_COURSES_1TC = {
       }
     ]
   },
-  "1TC6": {
-    "title": "1TC6 : Croissance exponentielle : suites géométriques et taux moyen",
-    "domain": "Analyse et Fonctions",
-    "objectives": [
-      "Reconnaître une situation de croissance exponentielle : la variation relative (le taux) d'une étape à la suivante est constante.",
-      "Passer d'un taux d'évolution à un coefficient multiplicateur et calculer un terme d'une suite géométrique : $u(n) = u(0) \\times q^n$.",
-      "Connaître l'allure et le sens de variation de $x \\mapsto a^x$ ($a > 0$) et utiliser les propriétés algébriques des puissances.",
-      "Calculer un taux d'évolution moyen à l'aide de l'exposant $\\frac{1}{n}$.",
-      "Déterminer un seuil à l'aide d'un tableau de valeurs ou d'un programme Python."
-    ],
-    "keyPoints": [
-      {
-        "title": "1. Croissance exponentielle",
-        "content": "Une quantité a une **croissance exponentielle** lorsqu'elle est **multipliée par le même nombre** à chaque étape : la variation relative est constante.\n• Augmenter de $t\\,\\%$ revient à multiplier par $1 + \\frac{t}{100}$ ; diminuer de $t\\,\\%$ revient à multiplier par $1 - \\frac{t}{100}$.\n• *Exemple* : $+4\\,\\%$ par an correspond au coefficient $1{,}04$ ; $-15\\,\\%$ au coefficient $0{,}85$."
-      },
-      {
-        "title": "2. Suites géométriques",
-        "content": "Une suite $u$ à termes strictement positifs est **géométrique** de raison $q > 0$ lorsque, pour tout entier naturel $n$, $u(n+1) = q \\times u(n)$.\n• Terme général : $u(n) = u(0) \\times q^n$ ; si la suite commence à $u(1)$ : $u(n) = u(1) \\times q^{n-1}$.\n• Si $q > 1$, la suite est **croissante** ; si $0 < q < 1$, elle est **décroissante** ; si $q = 1$, elle est constante."
-      },
-      {
-        "title": "3. Fonctions exponentielles $x \\mapsto a^x$",
-        "content": "Pour $a > 0$, la fonction $x \\mapsto a^x$, définie sur $\\left[0 ; +\\infty\\right[$, prolonge la suite $n \\mapsto a^n$ à tous les nombres réels positifs.\n• Pour tout réel $x \\geqslant 0$, $a^x > 0$, et $a^0 = 1$ : la courbe passe par le point $\\left(0 ; 1\\right)$.\n• Si $a > 1$, la fonction est croissante ; si $0 < a < 1$, elle est décroissante ; si $a = 1$, elle est constante.\n• La fonction $x \\mapsto k \\times a^x$ (avec $k > 0$) a le même sens de variation que $x \\mapsto a^x$."
-      },
-      {
-        "title": "4. Propriétés des puissances (admises)",
-        "content": "Pour $a > 0$, $b > 0$ et tous réels positifs $x$, $y$ :\n• $a^x \\times a^y = a^{x+y}$ ; si $x \\geqslant y$, $\\frac{a^x}{a^y} = a^{x-y}$ ; $\\left(a^x\\right)^y = a^{xy}$ ; $(ab)^x = a^x b^x$.\n• Pour un entier $n \\geqslant 1$, $a^{\\frac{1}{n}}$ est l'unique nombre positif dont la puissance $n$-ième vaut $a$ : $\\left(a^{\\frac{1}{n}}\\right)^n = a$.\n• *Exemples* : $8^{\\frac{1}{3}} = 2$ car $2^3 = 8$ ; $a^{\\frac{1}{2}} = \\sqrt{a}$."
-      },
-      {
-        "title": "5. Taux d'évolution moyen",
-        "content": "Si une quantité est multipliée par un coefficient global $C$ en $n$ périodes, le **taux moyen** $t_m$ par période vérifie $(1 + t_m)^n = C$, donc\n$1 + t_m = C^{\\frac{1}{n}}$.\n• *Exemple* : une hausse de $21\\,\\%$ en $2$ ans donne $C = 1{,}21$ et $1{,}21^{\\frac{1}{2}} = 1{,}1$ : le taux annuel moyen est $10\\,\\%$, et non $10{,}5\\,\\%$."
-      },
-      {
-        "title": "6. Seuil",
-        "content": "Pour déterminer le premier rang où $u(n)$ dépasse un seuil, on calcule les termes successifs (tableau de valeurs) ou on utilise une boucle :\n```python\nu = 500\nn = 0\nwhile u <= 10000:\n    u = u * 2\n    n = n + 1\nprint(n)   # affiche 5 car 500 × 2**4 = 8000 et 500 × 2**5 = 16000\n```"
-      }
-    ],
-    "methods": [
-      {
-        "title": "Méthode : Calculer un terme d'une suite géométrique",
-        "example": "Un village compte $5\\,000$ habitants en 2026 et sa population augmente de $4\\,\\%$ par an. Estimer la population en 2028.",
-        "steps": [
-          "**Étape 1 (Coefficient multiplicateur)** : $+4\\,\\%$ correspond à $q = 1 + \\frac{4}{100} = 1{,}04$.",
-          "**Étape 2 (Modèle)** : avec $u(0)$ pour 2026, $u(n) = 5\\,000 \\times 1{,}04^n$.",
-          "**Étape 3 (Calcul)** : 2028 correspond à $n = 2$ ; $1{,}04^2 = 1{,}081\\,6$ et $u(2) = 5\\,000 \\times 1{,}081\\,6 = 5\\,408$.",
-          "**Conclusion** : le modèle prévoit $5\\,408$ habitants en 2028."
-        ]
-      },
-      {
-        "title": "Méthode : Calculer un taux d'évolution moyen",
-        "example": "Le prix d'un service a augmenté de $33{,}1\\,\\%$ en $3$ ans. Quel est le taux d'évolution annuel moyen ?",
-        "steps": [
-          "**Étape 1 (Coefficient global)** : $C = 1 + \\frac{33{,}1}{100} = 1{,}331$.",
-          "**Étape 2 (Équation)** : le taux moyen $t_m$ vérifie $(1 + t_m)^3 = 1{,}331$, donc $1 + t_m = 1{,}331^{\\frac{1}{3}}$.",
-          "**Étape 3 (Calcul)** : $1{,}1^3 = 1{,}21 \\times 1{,}1 = 1{,}331$, donc $1{,}331^{\\frac{1}{3}} = 1{,}1$.",
-          "**Conclusion** : $t_m = 0{,}1$, soit une hausse moyenne de $10\\,\\%$ par an (et non $\\frac{33{,}1}{3} \\approx 11\\,\\%$)."
-        ]
-      },
-      {
-        "title": "Méthode : Simplifier avec les propriétés des puissances",
-        "example": "Calculer sans calculatrice $A = 2^{1{,}5} \\times 2^{0{,}5}$ et $B = \\frac{9^{2{,}5}}{9^{2}}$.",
-        "steps": [
-          "**Étape 1 (Produit)** : $A = 2^{1{,}5 + 0{,}5} = 2^2 = 4$.",
-          "**Étape 2 (Quotient)** : $B = 9^{2{,}5 - 2} = 9^{0{,}5} = 9^{\\frac{1}{2}}$.",
-          "**Étape 3 (Exposant $\\frac{1}{2}$)** : $9^{\\frac{1}{2}}$ est le nombre positif dont le carré vaut $9$, donc $B = 3$.",
-          "**Conclusion** : $A = 4$ et $B = 3$."
-        ]
-      }
-    ],
-    "traps": [
-      "⚠️ Une hausse de $5\\,\\%$ par an pendant $3$ ans n'est pas une hausse de $15\\,\\%$ : le coefficient global est $1{,}05^3 = 1{,}157\\,625$, soit environ $+15{,}8\\,\\%$.",
-      "⚠️ Le taux moyen n'est pas la moyenne des taux : $+10\\,\\%$ puis $-10\\,\\%$ donne le coefficient $1{,}1 \\times 0{,}9 = 0{,}99$, soit une baisse globale de $1\\,\\%$.",
-      "⚠️ Une baisse de $20\\,\\%$ correspond au coefficient multiplicateur $0{,}8$, pas à $-0{,}2$ ni à $1{,}2$.",
-      "⚠️ $\\left(a^x\\right)^y = a^{xy}$ et non $a^{x+y}$ ; de même $a^x \\times a^y = a^{x+y}$ et non $a^{xy}$."
-    ],
+  "1TC6": { // cours : js/data/cours/1TC6.js
     "flashcards": [
       {
         "q": "Coefficient multiplicateur associé à une hausse de $t\\,\\%$ ?",
@@ -710,8 +268,7 @@ window.MATHS_COURSES_1TC = {
         "a": "$2^3 = 8$."
       }
     ]
-  }
-};
+  }};
 
 window.MATHS_EXERCISES_1TC = {
   "1TC1": [

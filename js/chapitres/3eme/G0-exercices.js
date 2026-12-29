@@ -633,14 +633,6 @@ return this.buildRightTriangleSvg({
 name: R + X + Y, right: R, hyp: X + Y, s1: R + X, s2: R + Y,
 lenS1: lRX, lenS2: lRY, lenHyp: lXY, unknown: unk, orientation: this.randInt(0, 3)
 });
-},
-_h3b_triples(maxC = 60, half = true) {
-const prim = [[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25], [20, 21, 29], [9, 40, 41], [12, 35, 37]];
-const out = [];
-for (const p of prim) for (const k of (half ? [0.5, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10] : [1, 2, 3, 4, 5, 6, 8, 10])) {
-if (p[2] * k <= maxC) out.push(p.map(v => +(v * k).toFixed(2)));
-}
-return out;
 }
 });
 (function () {
@@ -987,4 +979,4 @@ indice: 'Essaie chaque affirmation avec un triangle connu, par exemple $3$, $4$ 
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["G0"] = "bcb9d3";
+(window.MathsChapitres = window.MathsChapitres || {})["G0"] = "4f615e";

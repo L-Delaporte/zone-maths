@@ -3,6 +3,14 @@ window.MathsGenerators.registerCollege({
 generate5A1(tier = 1, mastery = 0) {
 return this._h5_run('5A1', tier, mastery);
 },
+_h5_spec5A1({ sol, m }) {
+return [
+[/Programme de calcul Scratch/, () => { const c = (sol.match(/\$\$([^$=]+) =/) || [])[1]; return c ? `Remplace « réponse » par le nombre choisi : le lutin calcule $${c.trim()}$.` : null; }],
+[/Distance totale dans une boucle/, () => { const p = m(/avancer de (\d+) pas/)[1]; return p ? `À chaque répétition, le lutin avance de $${p}$ pas : écris le produit à effectuer avec le nombre de répétitions.` : null; }],
+[/Retrouver le nombre de départ dans Scratch/, () => { const c = (sol.match(/\(\$(\d+ - \d+) = /) || [])[1]; return c ? `Commence par annuler la dernière opération : $${c}$. Il restera à annuler la multiplication.` : null; }],
+[/Reconnaissance de figure/, () => 'Le lutin trace un côté à chaque répétition : compte les répétitions pour connaître le nombre de côtés, puis cherche le nom du polygone régulier qui a ce nombre de côtés.']
+];
+},
 _h5_old5A1(tier = 1, mastery = 0) {
 const t = this.resolveTier(tier);
 if (t === 1) {
@@ -981,4 +989,4 @@ fautes: [
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["5A1"] = "5e7d5b";
+(window.MathsChapitres = window.MathsChapitres || {})["5A1"] = "0fbc98";

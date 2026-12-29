@@ -260,7 +260,7 @@
   };
 
   Object.assign(G, {
-    fautes_N1(q, o) { return nettes(erreurs(q, o), q); },
+    fautes_N1(q, o) { return q.fautes && /^Vrai ou faux argumenté : nature/.test(q.title) ? [] : nettes(erreurs(q, o), q); },
 
     familles_N1() {
       return {

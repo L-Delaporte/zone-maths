@@ -122,9 +122,9 @@ module.exports = (V) => {
 
   // ------------------------------------------------------------------ TA5
   const lnAB = (q) => {
-    const m = grab(labelOf(q), /A\(1 ; (-?\d+)\) et B\(e ; (-?\d+)\)/);
+    const m = grab(labelOf(q), /A\(1 ; (-?\d+)\) et B\((1\/e|e²|e) ; (-?\d+)\)/);
     const b = +m[1];
-    return { b, a: +m[2] - b };
+    return { b, a: (+m[3] - b) / { '1/e': -1, e: 1, 'e²': 2 }[m[2]] };
   };
   const lnRes = (q) => {
     const { a, b } = lnAB(q);
@@ -140,9 +140,12 @@ module.exports = (V) => {
     const bad = (q.options || []).filter((o) => o !== q.answer && same(o));
     return !bad.length || `distracteur également juste ${bad[0]}`;
   };
+  const lnPt = (q) => { const [, x, y] = grab(labelOf(q), /(?:B|M)\((1\/e|1|e²|e) ; (-?\d+)\)/); return [{ '1/e': Math.exp(-1), 1: 1, e: Math.E, 'e²': Math.exp(2) }[x], +y]; };
+  /** Exposant m quand on demande l'image de e^m, sinon null */
+  const imageDe = (q) => { const m = /Calculer \$f\(e\^\{(-?\d+)\}\)\$/.exec(st(q)); return m && Math.exp(+m[1]); };
   const TA5 = {
-    'Coefficient de $a\\ln(x)$ lu sur la courbe': (q) => { const { a, b } = lnAB(q); return b !== 0 ? 'b non nul' : cmpIn(q, [a]); },
-    'Constante de $\\ln(x) + b$ lue sur la courbe': (q) => { const { a, b } = lnAB(q); return a !== 1 ? 'a ≠ 1' : cmpIn(q, [b]); },
+    'Coefficient de $a\\ln(x)$ lu sur la courbe': (q) => { const [x, y] = lnPt(q); return /A\(1 ; 0\)/.test(labelOf(q)) ? cmpIn(q, [y / Math.log(x) * (imageDe(q) ? Math.log(imageDe(q)) : 1)]) : 'b non nul'; },
+    'Constante de $\\ln(x) + b$ lue sur la courbe': (q) => { const [x, y] = lnPt(q); return cmpIn(q, [y - Math.log(x) + (imageDe(q) ? Math.log(imageDe(q)) : 0)]); },
     'Retrouver $a$ et $b$ sur la courbe de $a\\ln(x) + b$': (q) => { const { a, b } = lnAB(q); return cmpIn(q, [a, b]); },
     'Lecture graphique puis inéquation $f(x) \\ge 0$ ou $f(x) \\le 0$': lnRes,
     'Lecture graphique puis inéquation avec un logarithme': lnRes

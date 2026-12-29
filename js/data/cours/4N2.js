@@ -48,7 +48,7 @@
     domain: 'Nombres et Calculs',
     intro: r`Un pâtissier garde les $\dfrac{4}{5}$ d'une plaque de chocolat. Il utilise les $\dfrac{2}{3}$ de ce morceau. Quelle part de la plaque a-t-il utilisée ?
 
-**La question du chapitre :** comment multiplier, diviser, additionner et comparer des fractions, y compris avec des nombres négatifs ? On découvre aussi les **nombres premiers** : ils permettent de simplifier n'importe quelle fraction.`,
+**La question du chapitre :** comment calculer avec des fractions, positives ou négatives ?`,
     prerequis: [
       { id: '5N3', pour: 'reconnaître des fractions égales, additionner deux fractions' },
       { id: '4N1', pour: 'trouver le signe d\'un produit ou d\'un quotient' },
@@ -56,12 +56,12 @@
     ],
     objectives: [
       'Multiplier des fractions en simplifiant avant de calculer.',
-      'Donner l\'inverse d\'un nombre, et diviser en multipliant par l\'inverse.',
+      'Donner l\'inverse d\'un nombre, et diviser par une fraction.',
       'Additionner et soustraire des fractions avec un dénominateur commun.',
-      'Enchaîner plusieurs opérations en respectant les priorités.',
+      'Enchaîner plusieurs opérations.',
       'Comparer, ranger et encadrer des nombres rationnels.',
       'Reconnaître un nombre premier inférieur à 100.',
-      'Décomposer un entier en produit de facteurs premiers, pour simplifier une fraction ou résoudre un problème de partage.'
+      'Décomposer un entier en facteurs premiers, pour simplifier une fraction ou faire un partage.'
     ],
     keyPoints: [
       {
@@ -70,38 +70,31 @@
 Une fraction est un nombre : c'est le résultat **exact** d'une division.
 :::
 
-:::definition Quotient
+:::definition Quotient et nombre rationnel
 $\dfrac{a}{b}$ (avec $b \neq 0$) est le nombre qui, multiplié par $b$, donne $a$ :
 $$\frac{a}{b} \times b = a$$
-:::
-
-:::definition Nombre rationnel
 Un **nombre rationnel** est un nombre qui peut s'écrire comme le quotient de deux entiers relatifs.
 :::
 
-:::exemple
-• $\dfrac{-3}{7}$ est un nombre rationnel.
-• $5 = \dfrac{5}{1}$ : tout entier est un nombre rationnel.
-• $-0{,}25 = \dfrac{-25}{100}$ : tout nombre décimal aussi.
-• $\dfrac{1{,}2}{0{,}7} = \dfrac{1{,}2 \times 10}{0{,}7 \times 10} = \dfrac{12}{7}$ : on multiplie en haut et en bas par $10$ pour obtenir des entiers.
-:::
-
-:::attention Un nombre rationnel n'est pas toujours décimal
-Quand on divise $1$ par $3$, le reste vaut toujours $1$ : la division ne s'arrête jamais. Le nombre $\dfrac{1}{3}$ n'est donc pas décimal.
+:::exemple Des nombres rationnels
+• $\dfrac{-3}{7}$ ;
+• tout entier : $5 = \dfrac{5}{1}$ ;
+• tout nombre décimal : $-0{,}25 = \dfrac{-25}{100}$ ;
+• $\dfrac{1{,}2}{0{,}7} = \dfrac{12}{7}$ (on multiplie en haut et en bas par $10$).
 :::
 
 :::methode Savoir si un quotient est décimal
-On le simplifie, puis on cherche à l'écrire avec un dénominateur $10$, $100$ ou $1\,000$. Sinon, on pose la division.
+On le simplifie, puis on cherche un dénominateur $10$, $100$ ou $1\,000$. Sinon, on pose la division.
 • $\dfrac{6}{15} = \dfrac{2}{5} = \dfrac{4}{10} = 0{,}4$ est décimal.
-• $5 \div 6 = 0{,}8333\ldots$ ne s'arrête pas : $\dfrac{5}{6}$ n'est pas décimal.
+• Pour $1 \div 3$, le reste vaut toujours $1$ : la division ne s'arrête jamais. $\dfrac{1}{3}$ n'est **pas décimal**.
 :::
 
 :::question A-t-on le droit d'écrire $\dfrac{1}{3} = 0{,}33$ ?
 Non : $0{,}33 \times 3 = 0{,}99$, et non $1$. On écrit $\dfrac{1}{3} \approx 0{,}33$, et on garde la fraction dans les calculs.
 :::
 
-:::remarque Pour aller plus loin
-Une fraction qu'on ne peut plus simplifier est décimale seulement si son dénominateur n'a pas d'autre facteur premier que $2$ et $5$.
+:::question Pour aller plus loin : comment savoir, sans diviser, si une fraction est décimale ?
+On la simplifie le plus possible, puis on décompose son dénominateur (partie 8). Elle est décimale seulement s'il n'a pas d'autre facteur premier que $2$ et $5$.
 :::`
       },
       {
@@ -110,27 +103,26 @@ Une fraction qu'on ne peut plus simplifier est décimale seulement si son dénom
 « Prendre les $\dfrac{2}{3}$ **de** $\dfrac{4}{5}$ », c'est calculer $\dfrac{2}{3} \times \dfrac{4}{5}$.
 :::
 
-Voici la plaque du pâtissier. Il garde les $\dfrac{4}{5}$ (en bleu), et en utilise les $\dfrac{2}{3}$ (cases marquées d'un point).
+Le pâtissier garde les $\dfrac{4}{5}$ de la plaque (en bleu). Il en utilise les $\dfrac{2}{3}$ (cases marquées d'un point).
 
 ` + PRODUIT + r`
 
-Il y a $3 \times 5 = 15$ cases, dont $2 \times 4 = 8$ sont marquées : il a utilisé $\dfrac{8}{15}$ de la plaque.
+Sur $3 \times 5 = 15$ cases, $2 \times 4 = 8$ sont marquées : il a utilisé $\dfrac{8}{15}$ de la plaque.
 
 :::propriete Produit de deux fractions
-On multiplie les numérateurs entre eux et les dénominateurs entre eux :
+On multiplie les numérateurs entre eux, et les dénominateurs entre eux :
 $$\frac{a}{b} \times \frac{c}{d} = \frac{a \times c}{b \times d} \qquad (b \neq 0,\ d \neq 0)$$
 :::
 
 :::methode Dans cet ordre
-1. On trouve le **signe** du résultat.
-2. On **décompose** les nombres pour simplifier.
-3. On multiplie **à la fin**, avec de petits nombres.
+1. Trouver le **signe**.
+2. **Décomposer** les nombres et simplifier.
+3. Multiplier **à la fin**.
 :::
 
 :::exemple
-Deux nombres négatifs : le produit est positif.
+Deux nombres négatifs : le résultat est positif.
 $$\begin{aligned} \frac{-15}{14} \times \frac{21}{-25} &= \frac{15 \times 21}{14 \times 25} \\ &= \frac{(3 \times 5) \times (3 \times 7)}{(2 \times 7) \times (5 \times 5)} \\ &= \frac{3 \times 3}{2 \times 5} = \frac{9}{10} \end{aligned}$$
-On a divisé en haut et en bas par $5$, puis par $7$.
 :::
 
 :::demonstration Pourquoi cette règle est vraie
@@ -151,18 +143,20 @@ Deux nombres sont **inverses** si leur produit est égal à $1$.
 :::
 
 :::propriete
-• L'inverse de $a$ (avec $a \neq 0$) est $\dfrac{1}{a}$.
-• L'inverse de $\dfrac{a}{b}$ (avec $a \neq 0$ et $b \neq 0$) est $\dfrac{b}{a}$, car $\dfrac{a}{b} \times \dfrac{b}{a} = \dfrac{a \times b}{b \times a} = 1$.
+Pour $a$ et $b$ non nuls :
+• l'inverse de $a$ est $\dfrac{1}{a}$ ;
+• l'inverse de $\dfrac{a}{b}$ est $\dfrac{b}{a}$, car $\dfrac{a}{b} \times \dfrac{b}{a} = \dfrac{a \times b}{b \times a} = 1$.
 :::
 
 :::exemple
 • L'inverse de $\dfrac{4}{11}$ est $\dfrac{11}{4}$.
-• L'inverse de $-7$ est $-\dfrac{1}{7}$, car $(-7) \times \left(-\dfrac{1}{7}\right) = 1$.
+• L'inverse de $-7$ est $-\dfrac{1}{7}$ : un nombre et son inverse ont le **même signe**.
 • L'inverse de $0{,}25$ est $4$, car $0{,}25 \times 4 = 1$.
 :::
 
-:::attention Inverse et opposé, deux mots différents
-L'**opposé** de $3$ est $-3$ : leur **somme** vaut $0$. L'**inverse** de $3$ est $\dfrac{1}{3}$ : leur **produit** vaut $1$. Un nombre et son inverse ont le **même signe**.
+:::attention Inverse et opposé
+• L'**opposé** de $3$ est $-3$ : leur **somme** vaut $0$.
+• L'**inverse** de $3$ est $\dfrac{1}{3}$ : leur **produit** vaut $1$.
 :::
 
 :::question Tous les nombres ont-ils un inverse ?
@@ -177,12 +171,12 @@ Combien de morceaux de longueur $\dfrac{3}{4}$ faut-il pour remplir une bande de
 
 ` + QUOTIENT + r`
 
-Il en faut $4$, donc $3 \div \dfrac{3}{4} = 4$. On trouve le même résultat en multipliant par l'inverse : $3 \times \dfrac{4}{3} = 4$.
+Il en faut $4$, donc $3 \div \dfrac{3}{4} = 4$. Avec l'inverse, on trouve aussi $3 \times \dfrac{4}{3} = 4$.
 
 :::propriete Quotient de deux fractions
 Diviser par un nombre non nul, c'est **multiplier par son inverse** :
 $$\frac{a}{b} \div \frac{c}{d} = \frac{a}{b} \times \frac{d}{c} \qquad (b,\ c,\ d \neq 0)$$
-Le quotient s'écrit aussi avec un grand trait de fraction :
+Autre écriture, avec un grand trait de fraction :
 $$\frac{\ \dfrac{a}{b}\ }{\dfrac{c}{d}} = \frac{a}{b} \times \frac{d}{c}$$
 :::
 
@@ -191,7 +185,7 @@ $$\begin{aligned} -\frac{5}{6} \div \frac{10}{9} &= -\frac{5}{6} \times \frac{9}
 :::
 
 :::attention
-Seule la **deuxième** fraction, celle par laquelle on divise, est inversée. On ne simplifie rien avant d'avoir écrit la multiplication.
+On inverse seulement la **deuxième** fraction. On ne simplifie qu'après avoir écrit la multiplication.
 :::
 
 :::demonstration Pourquoi multiplier par l'inverse ?
@@ -206,21 +200,17 @@ Plus grand : il y a $12$ demis dans $6$. Diviser par un nombre compris entre $0$
       {
         title: '5. Additionner et soustraire',
         content: r`:::idee
-On n'additionne que des parts **de même taille**. Il faut donc un dénominateur commun.
+On n'additionne que des parts **de même taille** : il faut un dénominateur commun.
 :::
 
 :::propriete
 On additionne (ou on soustrait) les numérateurs, et on **garde** le dénominateur :
-$$\begin{gathered} \frac{a}{d} + \frac{b}{d} = \frac{a + b}{d} \\ \frac{a}{d} - \frac{b}{d} = \frac{a - b}{d} \end{gathered}$$
+$$\frac{a}{d} + \frac{b}{d} = \frac{a + b}{d}$$
 :::
 
 :::exemple Dénominateurs différents
-Un multiple commun de $6$ et $4$ est $12$.
+On cherche un multiple commun de $6$ et de $4$, le plus petit possible : $12$.
 $$\begin{aligned} \frac{5}{6} - \frac{7}{4} &= \frac{5 \times 2}{6 \times 2} - \frac{7 \times 3}{4 \times 3} \\ &= \frac{10}{12} - \frac{21}{12} = -\frac{11}{12} \end{aligned}$$
-:::
-
-:::remarque
-Le produit des dénominateurs est toujours un multiple commun. Le plus petit multiple commun donne des calculs plus simples.
 :::
 
 :::question Pourquoi $\dfrac{1}{2} + \dfrac{1}{3}$ ne vaut-il pas $\dfrac{2}{5}$ ?
@@ -230,25 +220,28 @@ $\dfrac{2}{5}$ est plus petit que $\dfrac{1}{2}$ : c'est impossible, on a ajout�
       {
         title: '6. Comparer, ranger, encadrer',
         content: r`:::methode Comparer deux fractions
-On les écrit avec un même dénominateur **positif**. La plus grande est celle qui a le plus grand numérateur.
+On les écrit avec un même dénominateur **positif**, puis on compare les numérateurs.
 :::
 
 :::exemple
 Pour $\dfrac{5}{6}$ et $\dfrac{7}{9}$, le dénominateur $18$ convient :
 $$\frac{5}{6} = \frac{15}{18} \quad \text{et} \quad \frac{7}{9} = \frac{14}{18}$$
-Comme $14 < 15$, on a $\dfrac{7}{9} < \dfrac{5}{6}$.
+$14 < 15$, donc $\dfrac{7}{9} < \dfrac{5}{6}$.
 :::
 
-Avec des nombres négatifs, l'ordre s'inverse :
+Avec leurs opposés, l'ordre s'inverse :
 
 ` + DROITE + r`
 
 $\dfrac{1}{3} < \dfrac{3}{4}$, mais $-\dfrac{3}{4} < -\dfrac{1}{3}$ : le plus petit est le plus à gauche.
 
 :::exemple Encadrer entre deux entiers qui se suivent
-$17 = 3 \times 5 + 2$, donc $\dfrac{17}{5} = 3 + \dfrac{2}{5}$, avec $\dfrac{2}{5}$ compris entre $0$ et $1$ :
+$17 = 3 \times 5 + 2$, donc $\dfrac{17}{5} = 3 + \dfrac{2}{5}$, avec $\dfrac{2}{5} < 1$ :
 $$\begin{gathered} 3 < \frac{17}{5} < 4 \\ -4 < -\frac{17}{5} < -3 \end{gathered}$$
-On peut encadrer plus finement : $3 \times 0{,}66 = 1{,}98$ et $3 \times 0{,}67 = 2{,}01$, donc $0{,}66 < \dfrac{2}{3} < 0{,}67$.
+:::
+
+:::question Comment encadrer $\dfrac{2}{3}$ au centième ?
+$3 \times 0{,}66 = 1{,}98$ et $3 \times 0{,}67 = 2{,}01$, donc $0{,}66 < \dfrac{2}{3} < 0{,}67$.
 :::
 
 :::question Comment comparer très vite $\dfrac{8}{7}$ et $\dfrac{11}{12}$ ?
@@ -261,19 +254,19 @@ On les compare à $1$ : $\dfrac{8}{7} > 1$ et $\dfrac{11}{12} < 1$, donc $\dfrac
 Un **nombre premier** est un entier naturel qui a **exactement deux diviseurs** : $1$ et lui-même.
 :::
 
-Le nombre $1$ n'est pas premier : il n'a qu'un seul diviseur. Le nombre $2$ est le seul nombre premier pair.
+$1$ n'est pas premier : il n'a qu'un seul diviseur. $2$ est le seul nombre premier pair.
 
-Voici les $25$ nombres premiers inférieurs à $100$ :
+Les $25$ nombres premiers inférieurs à $100$ :
 
 ` + GRILLE + r`
 
 :::methode Un entier inférieur à 100 est-il premier ?
-On teste s'il est divisible par $2$, $3$, $5$ ou $7$. S'il ne l'est par aucun de ces nombres (et si ce n'est pas l'un d'eux), il est premier.
+$2$, $3$, $5$ et $7$ sont premiers. Un autre entier, plus grand que $1$, est premier s'il n'est divisible par aucun de ces quatre nombres.
 :::
 
 :::exemple
-• $91 = 7 \times 13$ : $91$ n'est pas premier.
-• $89$ n'est divisible ni par $2$, ni par $3$, ni par $5$, ni par $7$ : il est premier.
+• $91 = 7 \times 13$ n'est pas premier.
+• $89$ n'est divisible par aucun des quatre : il est premier.
 :::
 
 :::demonstration Pourquoi s'arrêter à $7$ ?
@@ -287,17 +280,17 @@ Non. $5 + 1 = 6$ est un multiple de $3$, donc $51$ est divisible par $3$ : $51 =
       {
         title: '8. Décomposer un entier en facteurs premiers',
         content: r`:::propriete Décomposition (admise)
-Tout entier supérieur ou égal à $2$ est premier, ou s'écrit comme un **produit de nombres premiers**. Cette écriture est unique, à l'ordre des facteurs près.
+Tout entier à partir de $2$ est premier, ou s'écrit comme un **produit de nombres premiers**. Il n'y a qu'une écriture, à l'ordre près.
 :::
 
 :::methode Diviser, encore et encore
-On divise par le plus petit nombre premier possible, puis on recommence avec le quotient, jusqu'à obtenir $1$.
+On divise par le plus petit nombre premier possible, et on recommence avec le quotient, jusqu'à $1$.
 :::
 
 ` + DIVISIONS + r`
 
 :::exemple
-On lit les facteurs dans la colonne de droite :
+On lit les facteurs à droite :
 $$252 = 2 \times 2 \times 3 \times 3 \times 7 = 2^2 \times 3^2 \times 7$$
 :::
 
@@ -308,18 +301,18 @@ Non : l'égalité est juste, mais $4$ et $63$ ne sont pas premiers. Il faut cont
       {
         title: '9. Utiliser une décomposition',
         content: r`:::exemple Simplifier une fraction
-On décompose, puis on divise en haut et en bas par les facteurs communs.
+On décompose, puis on simplifie par les facteurs communs.
 $$\frac{126}{210} = \frac{2 \times 3 \times 3 \times 7}{2 \times 3 \times 5 \times 7} = \frac{3}{5}$$
 :::
 
 :::exemple Résoudre un problème de partage
-On répartit $168$ crayons et $252$ gommes en lots identiques, sans reste. Combien de lots peut-on faire **au plus** ?
+On répartit $168$ crayons et $252$ gommes en lots identiques, sans reste. Combien de lots **au plus** ?
 
-Le nombre de lots divise à la fois $168$ et $252$.
+Le nombre de lots divise $168$ et $252$.
 $$\begin{aligned} 168 &= 2^3 \times 3 \times 7 \\ 252 &= 2^2 \times 3^2 \times 7 \end{aligned}$$
 On garde les facteurs communs, avec le **plus petit** exposant : $2^2 \times 3 \times 7 = 84$.
 
-On peut faire $84$ lots, avec chacun $168 \div 84 = 2$ crayons et $252 \div 84 = 3$ gommes.
+On peut faire $84$ lots de $168 \div 84 = 2$ crayons et $252 \div 84 = 3$ gommes.
 :::
 
 :::question Pourquoi prendre le plus petit exposant ?
@@ -332,10 +325,10 @@ $2^3$ divise $168$, mais pas $252$, qui ne contient que deux facteurs $2$. Le no
         title: 'Méthode : Enchaînement d\'opérations avec fractions',
         example: r`Calculer $B = \dfrac{2}{3} - \dfrac{5}{3} \times \dfrac{6}{25}$.`,
         steps: [
-          r`**Repérer la priorité.** La multiplication passe avant la soustraction.`,
+          r`**Commencer par la multiplication.** Elle est prioritaire.`,
           r`**Calculer le produit.** $\dfrac{5 \times 6}{3 \times 25} = \dfrac{5 \times 3 \times 2}{3 \times 5 \times 5} = \dfrac{2}{5}$.`,
           r`**Réduire au même dénominateur.** $B = \dfrac{2}{3} - \dfrac{2}{5} = \dfrac{10}{15} - \dfrac{6}{15}$.`,
-          r`**Conclure.** $B = \dfrac{4}{15}$. On vérifie qu'on ne peut plus simplifier.`
+          r`**Conclure.** $B = \dfrac{4}{15}$, qu'on ne peut pas simplifier.`
         ]
       },
       {
@@ -352,9 +345,9 @@ $2^3$ divise $168$, mais pas $252$, qui ne contient que deux facteurs $2$. Le no
         example: r`Léa dépense les $\dfrac{2}{5}$ de son argent pour un livre, puis le $\dfrac{1}{3}$ **du reste** au cinéma. Quelle fraction de son argent lui reste-t-il ?`,
         steps: [
           r`**Calculer le premier reste.** $1 - \dfrac{2}{5} = \dfrac{3}{5}$.`,
-          r`**Traduire « du reste » par une multiplication.** Cinéma : $\dfrac{1}{3} \times \dfrac{3}{5} = \dfrac{1}{5}$ de son argent.`,
+          r`**Traduire « du reste » par une multiplication.** Cinéma : $\dfrac{1}{3} \times \dfrac{3}{5} = \dfrac{1}{5}$.`,
           r`**Calculer le reste final.** $\dfrac{3}{5} - \dfrac{1}{5} = \dfrac{2}{5}$ de son argent.`,
-          r`**Contrôler avec un nombre.** Avec $30$ € : livre $12$ €, cinéma $6$ €, reste $12$ €. Et $\dfrac{2}{5} \times 30 = 12$.`
+          r`**Contrôler avec $30$ €.** Livre $12$ €, cinéma $6$ €, reste $12$ €. Et $\dfrac{2}{5} \times 30 = 12$.`
         ]
       },
       {
@@ -362,9 +355,7 @@ $2^3$ divise $168$, mais pas $252$, qui ne contient que deux facteurs $2$. Le no
         example: r`Simplifier $\dfrac{150}{330}$.`,
         steps: [
           r`**Décomposer.** $150 = 2 \times 3 \times 5^2$ et $330 = 2 \times 3 \times 5 \times 11$.`,
-          r`**Repérer les facteurs communs.** $2$, $3$ et $5$ sont dans les deux.`,
-          r`**Diviser par ces facteurs.** $\dfrac{150}{330} = \dfrac{2 \times 3 \times 5 \times 5}{2 \times 3 \times 5 \times 11} = \dfrac{5}{11}$.`,
-          r`**Contrôler par un produit en croix.** $5 \times 330 = 1\,650$ et $11 \times 150 = 1\,650$.`
+          r`**Simplifier par les facteurs communs.** Ce sont $2$, $3$ et $5$. $\dfrac{150}{330} = \dfrac{2 \times 3 \times 5 \times 5}{2 \times 3 \times 5 \times 11} = \dfrac{5}{11}$.`,
         ]
       },
       {
@@ -379,22 +370,16 @@ $2^3$ divise $168$, mais pas $252$, qui ne contient que deux facteurs $2$. Le no
     ],
     traps: [
       r`On n'additionne jamais les dénominateurs : $\dfrac{2}{5} + \dfrac{1}{5} = \dfrac{3}{5}$, et non $\dfrac{3}{10}$.`,
-      r`Dans une division, seule la **deuxième** fraction est inversée : $\dfrac{3}{4} \div \dfrac{5}{7} = \dfrac{3}{4} \times \dfrac{7}{5}$.`,
-      r`On ne simplifie pas à travers un signe $\div$ : on écrit d'abord la multiplication par l'inverse.`,
       r`Entre deux nombres négatifs, le plus petit est le plus loin de zéro : $-\dfrac{5}{6} < -\dfrac{7}{9}$.`,
-      r`$0{,}33$ n'est qu'une valeur approchée de $\dfrac{1}{3}$.`,
-      r`$1$ n'est pas un nombre premier : il n'a qu'un seul diviseur.`,
-      r`Un nombre impair n'est pas toujours premier : $51 = 3 \times 17$ et $91 = 7 \times 13$.`,
-      r`Dans $60 = 4 \times 15$, les facteurs ne sont pas premiers. La décomposition est $60 = 2^2 \times 3 \times 5$.`
+      r`$60 = 4 \times 15$ n'est pas une décomposition en facteurs premiers : c'est $60 = 2^2 \times 3 \times 5$.`
     ],
     recap: [
-      r`**Multiplier** : numérateurs entre eux, dénominateurs entre eux. On simplifie avant de calculer.`,
+      r`**Multiplier** (« prendre une fraction **de** ») : les numérateurs entre eux, les dénominateurs entre eux, en simplifiant avant.`,
       r`**Inverse** de $\dfrac{a}{b}$ : $\dfrac{b}{a}$. Leur produit vaut $1$, et ils ont le même signe.`,
       r`**Diviser** par une fraction, c'est multiplier par son inverse.`,
       r`**Additionner, soustraire, comparer** : avec un dénominateur commun.`,
-      r`« Prendre une fraction **de** » se traduit par une multiplication.`,
       r`Un **nombre premier** a exactement deux diviseurs : $1$ et lui-même.`,
-      r`**Décomposer** en facteurs premiers sert à simplifier une fraction et à trouver un diviseur commun.`
+      r`**Décomposer** en facteurs premiers aide à simplifier une fraction et à trouver un diviseur commun.`
     ],
     flashcards: avant.flashcards // cartes d'origine, dans le même ordre : la progression des élèves est enregistrée par rang
   };

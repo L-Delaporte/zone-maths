@@ -49,9 +49,9 @@
   window.MATHS_COURSES['TA2'] = {
     title: 'TA2 : Limites de suites et théorèmes de convergence',
     domain: 'Analyse et Suites',
-    intro: r`Un patient prend le même comprimé toutes les huit heures. Son corps élimine une partie du produit entre deux prises. La quantité présente dans le sang augmente-t-elle sans fin, ou se stabilise-t-elle ?
+    intro: r`Un patient prend le même comprimé toutes les huit heures. Entre deux prises, son corps en élimine une partie. La quantité dans le sang augmente-t-elle sans fin, ou se stabilise-t-elle ?
 
-**La question du chapitre :** que deviennent les termes d'une suite quand $n$ est très grand, et comment le **prouver** ? Une calculatrice donne une idée, jamais une preuve.`,
+**La question du chapitre :** que deviennent les termes d'une suite quand $n$ est très grand, et comment le **prouver** ?`,
     prerequis: [
       { id: 'TA1', pour: 'raisonner par récurrence ; inégalité de Bernoulli' },
       { id: '1A6', pour: 'suites géométriques : terme général et somme des termes' },
@@ -60,17 +60,16 @@
     objectives: [
       'Traduire une limite finie ou infinie avec des intervalles.',
       'Calculer une limite par opérations, et lever une forme indéterminée.',
-      'Utiliser une comparaison ou le théorème des gendarmes.',
-      'Connaître le comportement de $(q^n)$ selon la valeur de $q$.',
-      'Prouver une convergence avec le théorème de convergence monotone.',
-      'Trouver la limite d\'une suite $u_{n+1} = f(u_n)$ dont on sait qu\'elle converge.',
+      'Utiliser une comparaison, les gendarmes, la limite de $(q^n)$.',
+      'Prouver une convergence sans connaître la limite.',
+      'Trouver la limite d\'une suite $u_{n+1} = f(u_n)$ qui converge.',
       'Rédiger les trois démonstrations du programme.'
     ],
     keyPoints: [
       {
         title: '1. Quand une suite converge-t-elle ?',
         content: r`:::idee
-Dire que $u_n$ tend vers $3$, c'est dire que $u_n$ est aussi proche de $3$ qu'on le veut, **pourvu que $n$ soit assez grand**.
+« $u_n$ tend vers $3$ » : $u_n$ est aussi proche de $3$ qu'on le veut, **pourvu que $n$ soit assez grand**.
 :::
 
 :::definition Limite finie
@@ -79,15 +78,15 @@ La suite $(u_n)$ **converge** vers le réel $\ell$ si tout intervalle ouvert con
 
 :::exemple
 Pour $n \ge 1$, $u_n = 3 + \dfrac{2(-1)^n}{n}$. L'écart entre $u_n$ et $3$ est $\dfrac{2}{n}$.
-Pour l'intervalle $]2{,}5 ; 3{,}5[$, il faut $\dfrac{2}{n} < 0{,}5$, soit $n > 4$ : tous les termes y sont à partir du rang $5$.
+Pour être dans $]2{,}5 ; 3{,}5[$, il faut $\dfrac{2}{n} < 0{,}5$, soit $n > 4$.
 :::
 
 ` + BANDE + r`
 
-Pour un intervalle plus étroit, le rang est plus grand, mais il existe toujours : $201$ pour $]2{,}99 ; 3{,}01[$. Donc $\lim u_n = 3$.
+Dès le rang $5$, tous les points sont dans la bande. Pour une bande plus étroite, le rang est plus grand, mais il existe toujours. Donc $\lim u_n = 3$.
 
 :::propriete
-Si une suite a une limite, cette limite est **unique**. Une suite qui ne converge pas est dite **divergente**.
+Si une suite a une limite, cette limite est **unique**. Une suite qui ne converge pas **diverge**.
 :::
 
 :::question Le terme $u_2 = 4$ est loin de $3$. Est-ce gênant ?
@@ -98,13 +97,17 @@ Non. Une limite ne dépend pas des premiers termes : seul compte ce qui se passe
         title: '2. Tendre vers l\'infini, ou n\'avoir aucune limite',
         content: r`:::definition Limite infinie
 • $(u_n)$ **tend vers $+\infty$** si tout intervalle $]A ; +\infty[$ contient tous les termes à partir d'un certain rang.
-• $(u_n)$ **tend vers $-\infty$** si tout intervalle $]-\infty ; A[$ contient tous les termes à partir d'un certain rang.
+• $(u_n)$ **tend vers $-\infty$** : de même avec les intervalles $]-\infty ; A[$.
 :::
 
-Une suite divergente tend donc vers $+\infty$, vers $-\infty$, ou **n'a pas de limite**, comme $u_n = (-1)^n$, qui vaut tour à tour $1$ et $-1$.
+:::exemple Aucune limite
+$u_n = (-1)^n$ vaut tour à tour $1$ et $-1$ : cette suite diverge, sans tendre vers $+\infty$ ni vers $-\infty$.
+:::
 
 :::definition Suite majorée, minorée, bornée
-$(u_n)$ est **majorée** s'il existe un réel $M$ tel que $u_n \le M$ pour tout $n$. Elle est **minorée** s'il existe un réel $m$ tel que $u_n \ge m$ pour tout $n$. Elle est **bornée** si elle est majorée et minorée.
+• **Majorée** : il existe un réel $M$ tel que $u_n \le M$ pour tout $n$.
+• **Minorée** : il existe un réel $m$ tel que $u_n \ge m$ pour tout $n$.
+• **Bornée** : majorée et minorée.
 :::
 
 :::propriete Suite croissante non majorée
@@ -122,12 +125,12 @@ Non. $u_n = 1 - \dfrac{1}{n}$ (pour $n \ge 1$) est croissante, mais elle est maj
 :::`
       },
       {
-        title: '3. Calculer avec les limites',
+        title: '3. Opérations sur les limites',
         content: r`:::propriete Limites à connaître
-Pour tout entier $k \ge 1$, $n^k$ et $\sqrt{n}$ tendent vers $+\infty$ ; $\dfrac{1}{n^k}$ et $\dfrac{1}{\sqrt{n}}$ tendent vers $0$.
+Pour $k \ge 1$ entier, $n^k$ et $\sqrt{n}$ tendent vers $+\infty$ ; $\dfrac{1}{n^k}$ et $\dfrac{1}{\sqrt{n}}$ tendent vers $0$.
 :::
 
-Dans ces tableaux (règles admises), $\ell$ et $\ell'$ sont des réels, et $\infty$ désigne $+\infty$ ou $-\infty$. Le signe d'un produit ou d'un quotient suit la règle des signes. « F.I. » signifie **forme indéterminée**.
+Dans ces tableaux (admis), $\ell$ et $\ell'$ sont des réels, et $\infty$ désigne $+\infty$ ou $-\infty$ : on applique la règle des signes. « F.I. » signifie **forme indéterminée**.
 
 **Somme**
 
@@ -154,30 +157,32 @@ Dans ces tableaux (règles admises), $\ell$ et $\ell'$ sont des réels, et $\inf
 • $n^2 + \dfrac{3}{n} \to +\infty$ : somme de $+\infty$ et $0$.
 • $(2 - n)\sqrt{n} \to -\infty$ : produit de $-\infty$ et $+\infty$.
 • $\dfrac{5}{1 + n^2} \to 0$ : quotient de $5$ par $+\infty$.
-:::
-
-:::attention « Indéterminée » ne veut pas dire « sans limite »
-Trois différences de la forme $\infty - \infty$, trois résultats :
-• $(n + 5) - n = 5 \to 5$ ;
-• $n^2 - n = n(n - 1) \to +\infty$ ;
-• $n - n^2 = n(1 - n) \to -\infty$.
-Il faut transformer l'écriture avant de conclure.
-:::
-
-:::methode Lever une forme indéterminée
-• **Polynôme ou quotient de polynômes** : on factorise par la plus grande puissance de $n$. La limite est celle du terme de plus haut degré, ou du quotient de ces termes.
-• **Quotient de puissances $a^n$** : on factorise par la plus grande (partie 5).
-• **Différence avec une racine** : on multiplie et on divise par la quantité conjuguée.
-:::
-
-:::exemple Quantité conjuguée
-Pour $n \ge 1$ :
-$$\begin{aligned} \sqrt{n^2 + 10n} - n &= \frac{(n^2 + 10n) - n^2}{\sqrt{n^2 + 10n} + n} \\ &= \frac{10}{\sqrt{1 + \frac{10}{n}} + 1} \end{aligned}$$
-On simplifie par $n$. Le dénominateur tend vers $2$, donc la limite est $5$.
 :::`
       },
       {
-        title: '4. Comparer et encadrer',
+        title: '4. Lever une forme indéterminée',
+        content: r`Une même forme peut donner plusieurs résultats. On transforme l'écriture avant de conclure.
+
+:::exemple Trois différences de la forme $\infty - \infty$
+• $(n + 5) - n = 5 \to 5$ ;
+• $n^2 - n = n(n - 1) \to +\infty$ ;
+• $n - n^2 = n(1 - n) \to -\infty$.
+:::
+
+:::methode Quelle transformation choisir ?
+• **Polynôme ou quotient de polynômes** : factoriser par la plus grande puissance de $n$. Seuls comptent les termes de plus haut degré.
+• **Quotient de puissances $a^n$** : factoriser par la plus grande (partie 6).
+• **Différence avec une racine** : multiplier et diviser par la quantité conjuguée.
+:::
+
+:::exemple Quantité conjuguée : $\sqrt{n^2 + 10n} - n$
+C'est $\infty - \infty$. Pour $n \ge 1$ :
+$$\begin{aligned} \sqrt{n^2 + 10n} - n &= \frac{(n^2 + 10n) - n^2}{\sqrt{n^2 + 10n} + n} \\ &= \frac{10}{\sqrt{1 + \frac{10}{n}} + 1} \end{aligned}$$
+À la fin, on a simplifié par $n$. Le dénominateur tend vers $2$ : la limite est $5$.
+:::`
+      },
+      {
+        title: '5. Comparer et encadrer',
         content: r`:::theoreme Comparaison
 Si $u_n \le v_n$ à partir d'un certain rang :
 • quand $u_n \to +\infty$, alors $v_n \to +\infty$ ;
@@ -203,10 +208,10 @@ Les deux suites qui encadrent tendent vers $2$, donc $\lim u_n = 2$.
 
 ` + GENDARMES + r`
 
-Les points de $(u_n)$ restent entre les deux lignes : ils vont vers $2$.
+Les points restent entre les deux lignes, qui se rapprochent de $2$.
 
 :::propriete Limites et inégalités
-Si $u_n \le v_n$ à partir d'un certain rang, et si $u_n \to \ell$ et $v_n \to \ell'$, alors $\ell \le \ell'$. En particulier, si $u_n \le M$ pour tout $n$, alors $\ell \le M$.
+Si $u_n \le v_n$ à partir d'un certain rang, avec $u_n \to \ell$ et $v_n \to \ell'$, alors $\ell \le \ell'$. En particulier, si $u_n \le M$, alors $\ell \le M$.
 :::
 
 :::question Si $u_n \ge n - 1$ pour tout $n$, que dire de $\lim u_n$ ? Et si $u_n \le n$ ?
@@ -214,7 +219,7 @@ Dans le premier cas, $u_n \to +\infty$ par comparaison. Dans le second, on ne pe
 :::`
       },
       {
-        title: '5. Limite de la suite $(q^n)$',
+        title: '6. Limite de la suite $(q^n)$',
         content: r`:::propriete
 | $q$ | $q \le -1$ | $-1 < q < 1$ | $q = 1$ | $q > 1$ |
 |---|---|---|---|---|
@@ -229,7 +234,7 @@ Dans le premier cas, $u_n \to +\infty$ par comparaison. Dans le second, on ne pe
 
 :::exemple Factoriser par la plus grande puissance
 $$\frac{4 \times 5^n - 3}{5^n + 2^n} = \frac{4 - \frac{3}{5^n}}{1 + \left(\frac{2}{5}\right)^n} \to 4$$
-Car $5^n \to +\infty$ et $\left(\dfrac{2}{5}\right)^n \to 0$.
+car $5^n \to +\infty$ et $\left(\dfrac{2}{5}\right)^n \to 0$.
 :::
 
 :::question Quelle est la limite de $(-2)^n$ ?
@@ -237,7 +242,7 @@ Il n'y en a pas. Les termes $1$, $-2$, $4$, $-8$… sont de plus en plus éloign
 :::`
       },
       {
-        title: '6. Prouver qu\'une suite converge sans connaître sa limite',
+        title: '7. Prouver qu\'une suite converge sans connaître sa limite',
         content: r`:::theoreme Convergence monotone (admis)
 • Toute suite **croissante et majorée** converge.
 • Toute suite **décroissante et minorée** converge.
@@ -246,17 +251,17 @@ Il n'y en a pas. Les termes $1$, $-2$, $4$, $-8$… sont de plus en plus éloign
 ` + MONOTONE + r`
 
 :::exemple
-Cette suite est croissante et majorée par $5$, donc elle converge. Sa limite n'est pas $5$, mais $4$ : le théorème dit que la limite **existe**, pas combien elle vaut. On sait seulement que $\ell \le 5$.
+Cette suite est croissante et majorée par $5$, donc elle converge. Sa limite est $4$, et non $5$ : le théorème dit que la limite **existe**, pas combien elle vaut.
 :::
 
-En pratique, les deux hypothèses se démontrent souvent par récurrence (TA1).
+Les deux hypothèses se démontrent souvent par récurrence (TA1).
 
 :::question Une suite bornée est-elle toujours convergente ?
 Non : $(-1)^n$ reste entre $-1$ et $1$, sans limite. Il faut **aussi** que la suite soit croissante ou décroissante.
 :::`
       },
       {
-        title: '7. Limite d\'une suite $u_{n+1} = f(u_n)$',
+        title: '8. Limite d\'une suite $u_{n+1} = f(u_n)$',
         content: r`:::idee
 Si $u_n$ se rapproche de $\ell$, alors $u_{n+1}$ aussi. L'égalité $u_{n+1} = f(u_n)$ devient $\ell = f(\ell)$.
 :::
@@ -265,19 +270,20 @@ Si $u_n$ se rapproche de $\ell$, alors $u_{n+1}$ aussi. L'égalité $u_{n+1} = f
 Si $(u_n)$ **converge** vers $\ell$ et si $f$ est continue en $\ell$, alors $f(\ell) = \ell$. On dit que $\ell$ est un **point fixe** de $f$.
 :::
 
-La continuité est étudiée au chapitre TA3. Les fonctions usuelles sont continues là où elles sont définies.
+La continuité est étudiée en TA3. Les fonctions usuelles sont continues là où elles sont définies.
 
 :::attention D'abord la convergence, ensuite l'équation
-Pour $u_0 = 1$ et $u_{n+1} = 2u_n$, l'équation $\ell = 2\ell$ donne $\ell = 0$. Pourtant $u_n = 2^n \to +\infty$ : la suite ne converge pas, l'équation ne dit donc rien.
+Pour $u_0 = 1$ et $u_{n+1} = 2u_n$, l'équation $\ell = 2\ell$ donne $\ell = 0$. Pourtant $u_n = 2^n \to +\infty$ : la suite ne converge pas, et l'équation ne dit rien.
 :::`
       },
       {
-        title: '8. Approcher une limite ou un nombre par un programme',
-        content: r`Ce programme encadre $\sqrt{2}$ entre deux décimaux à $p$ chiffres. Il cherche le plus grand entier $k$ tel que $k^2 \le 2 \times 10^{2p}$ : alors $\dfrac{k}{10^p} \le \sqrt{2} < \dfrac{k + 1}{10^p}$.
+        title: '9. Approcher un nombre par un programme',
+        content: r`Un programme peut encadrer un nombre aussi finement qu'on le veut : $\sqrt{2}$, $\ln(2)$, ou la limite d'une suite.
 
-:::exemple
+:::question Comment encadrer $\sqrt{2}$ entre deux décimaux à $p$ chiffres ?
+On cherche le plus grand entier $k$ tel que $k^2 \le 2 \times 10^{2p}$ : alors $\dfrac{k}{10^p} \le \sqrt{2} < \dfrac{k + 1}{10^p}$.
 ` + '```python\ndef encadrement_racine2(p):\n    k = 1\n    while (k+1)**2 <= 2 * 10**(2*p):\n        k = k + 1\n    return k / 10**p, (k+1) / 10**p\n\nprint(encadrement_racine2(3))\n```' + r`
-Il affiche $1{,}414$ et $1{,}415$. La même idée sert à approcher $\ln(2)$, ou la limite d'une suite.
+Il affiche $1{,}414$ et $1{,}415$.
 :::`
       }
     ],
@@ -286,7 +292,7 @@ Il affiche $1{,}414$ et $1{,}415$. La même idée sert à approcher $\ln(2)$, ou
         title: 'Méthode : Factoriser par le terme prépondérant',
         example: r`Calculer la limite de $u_n = \dfrac{5n^2 - 3n + 2}{2n^2 + 7}$.`,
         steps: [
-          r`**Repérer la forme.** Le numérateur et le dénominateur tendent vers $+\infty$ : forme indéterminée.`,
+          r`**Repérer la forme.** $\dfrac{\infty}{\infty}$ : forme indéterminée.`,
           r`**Factoriser en haut et en bas par $n^2$.** Pour $n \ge 1$ :
 $$u_n = \frac{n^2\left(5 - \frac{3}{n} + \frac{2}{n^2}\right)}{n^2\left(2 + \frac{7}{n^2}\right)} = \frac{5 - \frac{3}{n} + \frac{2}{n^2}}{2 + \frac{7}{n^2}}$$`,
           r`**Passer à la limite.** $\dfrac{1}{n}$ et $\dfrac{1}{n^2}$ tendent vers $0$ : le numérateur tend vers $5$, le dénominateur vers $2$.`,
@@ -300,14 +306,14 @@ $$u_n = \frac{n^2\left(5 - \frac{3}{n} + \frac{2}{n^2}\right)}{n^2\left(2 + \fra
           r`**Encadrer le terme qui oscille.** $-1 \le \cos(n) \le 1$, donc $4n - 3 \le 4n + 3\cos(n) \le 4n + 3$.`,
           r`**Diviser par un nombre positif.** $2n + 1 > 0$, donc $\dfrac{4n - 3}{2n + 1} \le u_n \le \dfrac{4n + 3}{2n + 1}$.`,
           r`**Chercher les deux limites.** En factorisant par $n$, on obtient $\dfrac{4 - \frac{3}{n}}{2 + \frac{1}{n}} \to 2$ et $\dfrac{4 + \frac{3}{n}}{2 + \frac{1}{n}} \to 2$.`,
-          r`**Conclure.** Les deux limites sont égales : d'après le théorème des gendarmes, $\lim u_n = 2$.`
+          r`**Conclure.** D'après le théorème des gendarmes, $\lim u_n = 2$.`
         ]
       },
       {
         title: 'Méthode : Calculer la limite d\'une suite récurrente convergente',
         example: r`Soit $u_0 = 0$ et $u_{n+1} = \sqrt{6u_n + 7}$. On a démontré par récurrence que $0 \le u_n \le u_{n+1} \le 7$ pour tout $n$. Déterminer $\lim u_n$.`,
         steps: [
-          r`**Prouver la convergence.** La suite est croissante et majorée par $7$, donc elle converge vers un réel $\ell$, avec $0 \le \ell \le 7$.`,
+          r`**Prouver la convergence.** La suite est croissante et majorée par $7$, donc elle converge vers un réel $\ell \in [0 ; 7]$.`,
           r`**Écrire l'équation du point fixe.** $f(x) = \sqrt{6x + 7}$ est continue sur $[0 ; +\infty[$, donc $\ell = \sqrt{6\ell + 7}$.`,
           r`**Résoudre.** On élève au carré : $\ell^2 - 6\ell - 7 = 0$, soit $(\ell - 7)(\ell + 1) = 0$. Donc $\ell = 7$ ou $\ell = -1$.`,
           r`**Choisir la solution possible.** Comme $\ell \ge 0$, $\lim u_n = 7$.`
@@ -325,7 +331,7 @@ $$u_n = \frac{n^2\left(5 - \frac{3}{n} + \frac{2}{n^2}\right)}{n^2\left(2 + \fra
       },
       {
         title: 'Méthode : Limite de la somme des termes d\'une suite géométrique',
-        example: r`Déterminer la limite de $S_n = 2 + 2 \times 0{,}6 + 2 \times 0{,}6^2 + \dots + 2 \times 0{,}6^n$, noté aussi $\sum\limits_{k=0}^{n} 2 \times 0{,}6^k$.`,
+        example: r`Déterminer la limite de $S_n = 2 + 2 \times 0{,}6 + 2 \times 0{,}6^2 + \dots + 2 \times 0{,}6^n$, soit $\sum\limits_{k=0}^{n} 2 \times 0{,}6^k$.`,
         steps: [
           r`**Utiliser la formule de la somme.** Pour $q \neq 1$, $1 + q + \dots + q^n = \dfrac{1 - q^{n+1}}{1 - q}$. Donc $S_n = 2 \times \dfrac{1 - 0{,}6^{n+1}}{1 - 0{,}6} = 5\left(1 - 0{,}6^{n+1}\right)$.`,
           r`**Chercher la limite de $q^{n+1}$.** $-1 < 0{,}6 < 1$, donc $0{,}6^{n+1} \to 0$.`,
@@ -335,29 +341,27 @@ $$u_n = \frac{n^2\left(5 - \frac{3}{n} + \frac{2}{n^2}\right)}{n^2\left(2 + \fra
       },
       {
         title: 'Méthode : Déterminer un seuil avec un algorithme Python',
-        example: r`On place $1\,000$ € à $5\,\%$ par an : $u_n = 1\,000 \times 1{,}05^n$. Au bout de combien d'années le capital dépasse-t-il $2\,000$ € ?`,
+        example: r`On place $1\,000$ € à $5\,\%$ par an : $u_n = 1\,000 \times 1{,}05^n$. Au bout de combien d'années dépasse-t-on $2\,000$ € ?`,
         steps: [
           r`**Justifier que le seuil sera atteint.** $1{,}05 > 1$, donc $u_n \to +\infty$ : la boucle s'arrêtera. Si $(u_n)$ croissait vers une limite inférieure ou égale au seuil, elle tournerait sans fin.`,
-          '**Écrire la boucle.** On continue tant que le seuil n\'est pas dépassé :\n```python\nn = 0\nu = 1000\nwhile u <= 2000:\n    n = n + 1\n    u = u * 1.05\nprint(n)\n```',
+          '**Écrire la boucle.**\n```python\nn = 0\nu = 1000\nwhile u <= 2000:\n    n = n + 1\n    u = u * 1.05\nprint(n)\n```',
           r`**Contrôler les deux rangs voisins.** $u_{14} \approx 1\,979{,}93$ et $u_{15} \approx 2\,078{,}93$.`,
-          r`**Conclure.** Le programme affiche $15$ : le capital dépasse $2\,000$ € au bout de $15$ ans.`
+          r`**Conclure.** Le programme affiche $15$ : il faut $15$ ans.`
         ]
       }
     ],
     traps: [
-      r`$\infty - \infty$ ne vaut pas $0$, et $\dfrac{\infty}{\infty}$ ne vaut pas $1$ : ce sont des formes indéterminées, qu'on transforme avant de conclure.`,
+      r`$\infty - \infty$ ne vaut pas $0$, et $\dfrac{\infty}{\infty}$ ne vaut pas $1$ : ce sont des formes indéterminées.`,
       r`Une suite croissante ne tend pas toujours vers $+\infty$ : $1 - \dfrac{1}{n}$ est croissante et converge vers $1$.`,
-      r`Une suite bornée ne converge pas toujours : $(-1)^n$ est bornée et n'a pas de limite.`,
-      r`À la limite, une inégalité stricte devient **large** : $\dfrac{1}{n} > 0$ pour tout $n \ge 1$, mais $\lim \dfrac{1}{n} = 0$.`,
-      r`Résoudre $f(\ell) = \ell$ ne prouve pas la convergence : il faut l'établir **avant**.`
+      r`À la limite, une inégalité stricte devient **large** : $\dfrac{1}{n} > 0$ pour tout $n \ge 1$, mais $\lim \dfrac{1}{n} = 0$.`
     ],
     recap: [
       r`$u_n \to \ell$ : tout intervalle ouvert contenant $\ell$ contient tous les termes à partir d'un certain rang.`,
       r`**Formes indéterminées** : $\infty - \infty$, $0 \times \infty$, $\dfrac{\infty}{\infty}$, $\dfrac{0}{0}$.`,
-      r`**Comparaison** : au-dessus d'une suite qui tend vers $+\infty$, on tend vers $+\infty$.`,
+      r`**Comparaison** : si $u_n \le v_n$ et $u_n \to +\infty$, alors $v_n \to +\infty$.`,
       r`**Gendarmes** : entre deux suites de même limite $\ell$, on tend vers $\ell$.`,
       r`**$q^n$** tend vers $0$ si $-1 < q < 1$, vers $+\infty$ si $q > 1$ ; pas de limite si $q \le -1$.`,
-      r`**Croissante et majorée** (ou décroissante et minorée) : elle converge. Croissante non majorée : elle tend vers $+\infty$.`,
+      r`**Croissante et majorée** (ou décroissante et minorée) : convergente. Croissante non majorée : de limite $+\infty$.`,
       r`Si $u_{n+1} = f(u_n)$ converge vers $\ell$ et si $f$ est continue en $\ell$, alors $f(\ell) = \ell$.`
     ],
     flashcards: avant.flashcards // cartes d'origine, dans le même ordre : la progression des élèves est enregistrée par rang

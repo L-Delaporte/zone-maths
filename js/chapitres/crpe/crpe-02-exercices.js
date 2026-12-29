@@ -51,6 +51,30 @@ chain.push(this._h4_fr(T, L, false));
 if (this.gcd(Math.abs(T), L) > 1) chain.push(this._h4_fr(T, L));
 return `$$${lhs} = ${chain.join(' = ')}$$`;
 },
+_h4_cfg4N2() {
+const PROD = 'Produit de fractions : $\\frac{a}{b} \\times \\frac{c}{d} = \\frac{a \\times c}{b \\times d}$ ; on simplifie les facteurs communs au numérateur et au dénominateur.';
+const DIV = 'Diviser par un nombre non nul, c\'est multiplier par son inverse : $\\frac{a}{b} \\div \\frac{c}{d} = \\frac{a}{b} \\times \\frac{d}{c}$.';
+const SUM = 'Somme de fractions : on les réduit au même dénominateur, puis on additionne les numérateurs en gardant ce dénominateur.';
+return {
+bw: [2.5, 2.5, 2.5, 1],
+h2: PROD,
+patch: [
+[/^Produit de deux fractions/, { h1: 'Avant de multiplier, cherche si un numérateur et un dénominateur ont un diviseur commun : simplifier d\'abord évite les grands nombres.', h2: PROD }],
+[/Produit d'un entier et d'une fraction/, { h1: 'Un entier peut s\'écrire comme une fraction de dénominateur 1 : seul le numérateur est multiplié par l\'entier.', h2: `${PROD} Ici $n = \\frac{n}{1}$.` }],
+[/trois fractions en cascade/, { h1: 'Écris le produit sur une seule barre de fraction sans effectuer les multiplications, puis barre les facteurs présents à la fois en haut et en bas.', h2: PROD }],
+[/simplification croisée/, { h1: 'Repère le nombre qui apparaît à la fois dans un numérateur et dans un dénominateur : il se simplifie avant tout calcul.', h2: `${PROD} Un même facteur au numérateur et au dénominateur se simplifie : $\\frac{a \\times k}{k \\times b} = \\frac{a}{b}$.` }],
+[/Division de fractions/, { h1: 'Transforme la division en multiplication : garde la première fraction et renverse la seconde.', h2: DIV }],
+[/Division d'une fraction par un entier/, { h1: 'Écris l\'entier comme une fraction, puis multiplie par son inverse.', h2: `${DIV} L'inverse de l'entier $n$ est $\\frac{1}{n}$.` }],
+[/Division d'un entier par une fraction/, { h1: 'Remplace « diviser par la fraction » par « multiplier par la fraction renversée ».', h2: DIV }],
+[/Inverse d'une fraction/, { h1: 'Deux nombres sont inverses l\'un de l\'autre lorsque leur produit est égal à 1.', h2: 'L\'inverse de $\\frac{a}{b}$ (avec $a \\neq 0$ et $b \\neq 0$) est $\\frac{b}{a}$ : on échange numérateur et dénominateur.' }],
+[/soustraction et produit/, { h1: 'Le produit est prioritaire : commence par lui, puis soustrais en mettant au même dénominateur.', h2: `${PROD} ${SUM}` }],
+[/division puis addition/, { h1: 'La division est prioritaire sur l\'addition : remplace-la par une multiplication par l\'inverse, puis additionne.', h2: `${DIV} ${SUM}` }],
+[/addition et produit/, { h1: 'Ne commence pas par l\'addition : la multiplication est prioritaire.', h2: `${PROD} ${SUM}` }],
+[/parenthèses prioritaires/, { h1: 'Calcule d\'abord la somme entre parenthèses (même dénominateur), puis multiplie le résultat par la dernière fraction.', h2: `${SUM} ${PROD}` }],
+[/Fraction à étages/, { h1: 'Calcule séparément le numérateur et le dénominateur de la grande fraction, chacun sous la forme d\'une seule fraction, puis divise.', h2: `Une fraction de fractions est un quotient : $\\dfrac{\\frac{a}{b}}{\\frac{c}{d}} = \\frac{a}{b} \\times \\frac{d}{c}$. ${SUM}` }]
+]
+};
+},
 _h4_base4N2(tier = 1, mastery = 0) {
 const t = this.resolveTier(tier);
 if (t === 1) {
@@ -275,29 +299,28 @@ hint1: `Les parenthèses sont prioritaires : calcule d'abord $\\frac{${a}}{${b}}
 solution: `1. Parenthèse prioritaire :\n$$\\frac{${a}}{${b}} + \\frac{${c}}{${b}} = \\frac{${sumNum}}{${b}}${rD !== b ? ` = ${sumF}` : ''}$$\n2. Produit :\n${this._h4_prodSol('C', [rN, e], rD === 1 ? [f] : [rD, f], { lead: `${sumF} \\times \\frac{${e}}{${f}}` })}`
 };
 } else {
-const a = this.randChoice([1, 3, 5]);
-const b = 2;
-const c = this.randChoice([3, 5]);
-const d = 4;
-const divNum = a * d;
-const divDen = b * c;
-const e = this.randChoice([1, 2]);
-const f = 3;
-const [sDivN, sDivD] = this.simplifyFraction(divNum, divDen);
-const numTotal = sDivN * f + e * sDivD;
-const denTotal = sDivD * f;
-const [sN, sD] = this.simplifyFraction(numTotal, denTotal);
-return {
-chapterId: '4N2',
-tier: 3,
-title: "Opérations combinées : division puis addition",
-statement: `Calculer et simplifier si possible :\n$$D = \\frac{${a}}{${b}} \\div \\frac{${c}}{${d}} + \\frac{${e}}{${f}}$$`,
-type: 'exact',
-answer: sD === 1 ? String(sN) : `${sN}/${sD}`,
-placeholder: "Ex: 1",
-hint1: `Effectue la division en gardant toute l'expression : $D = \\frac{${a}}{${b}} \\times \\frac{${d}}{${c}} + \\frac{${e}}{${f}}$.`,
-solution: `1. La division est prioritaire : on multiplie par l'inverse du diviseur.\n${this._h4_prodSol(`\\frac{${a}}{${b}} \\div \\frac{${c}}{${d}}`, [a, d], [b, c], { lead: `\\frac{${a}}{${b}} \\times \\frac{${d}}{${c}}` })}\n2. Addition, au même dénominateur :\n${this._h4_sumSol('D', sDivN, sDivD, '+', e, f)}`
-};
+let a, b, c, d, e, f, n1, d1, N, D, L;
+do {
+a = this.randInt(1, 9); b = this.randInt(2, 9); c = this.randInt(1, 9); d = this.randInt(2, 9); e = this.randInt(1, 7); f = this.randInt(2, 9);
+[n1, d1] = this.simplifyFraction(a * d, b * c); [N, D] = this.simplifyFraction(n1 * f + e * d1, d1 * f); L = d1 * f / this.gcd(d1, f);
+} while (this.gcd(a, b) > 1 || this.gcd(c, d) > 1 || this.gcd(e, f) > 1 || c === 1 || d1 > 12 || n1 > 15 || L > 30 || N > 50);
+const avant = Math.random() < 0.5, fr = (n, m) => this._h4_fr(n, m, false), div = `${fr(a, b)} \\div ${fr(c, d)}`;
+const rep = (n, m) => { const [x, y] = this.simplifyFraction(n, m); return y === 1 ? String(x) : `${x}/${y}`; }, ans = rep(N, D);
+return this._h4_Q('4N2', 3, {
+title: 'Opérations combinées : division puis addition',
+statement: `Calculer et simplifier si possible :\n$$D = ${avant ? `${fr(e, f)} + ${div}` : `${div} + ${fr(e, f)}`}$$`,
+answer: ans,
+placeholder: 'Ex: 4/5',
+hint1: 'Il n\'y a pas de parenthèses : par quelle opération faut-il commencer ? Recopie l\'autre fraction sans y toucher.',
+hint2: `Diviser par une fraction, c'est multiplier par son inverse : $${div} = ${fr(a, b)} \\times ${fr(d, c)}$.`,
+solution: `1. La division est prioritaire : on multiplie par l'inverse du diviseur.\n${this._h4_prodSol(div, [a, d], [b, c], { lead: `${fr(a, b)} \\times ${fr(d, c)}` })}\n2. Addition, au même dénominateur :\n${avant ? this._h4_sumSol('D', e, f, '+', n1, d1) : this._h4_sumSol('D', n1, d1, '+', e, f)}`,
+fautes: [
+{ a: rep(a * c * f + b * d * e, b * d * f), m: 'Tu as multiplié au lieu de diviser : la fraction placée après le signe $\\div$ n\'a pas été inversée.' },
+{ a: avant ? rep((e * b + a * f) * d, f * b * c) : rep(a * d * f, b * (c * f + e * d)), m: 'Tu as commencé par l\'addition. La division est prioritaire : calcule-la d\'abord.' },
+{ a: rep(n1, d1), m: 'C\'est le résultat de la division. Il reste une addition à faire.' },
+{ a: rep(n1 + e, d1 + f), m: 'Pour additionner, tu as ajouté les numérateurs et les dénominateurs. Cherche d\'abord un dénominateur commun.' }
+].filter((x, i, l) => x.a !== ans && l.findIndex((y) => y.a === x.a) === i), _v: { k: '4N2.divAdd' }
+});
 }
 } else {
 let a, b, c, d, e, f, g, h;
@@ -893,20 +916,6 @@ _v: { k: '4N2.partage3', a, b, c }
 };
 return T[t];
 },
-_h3a_mcq(q, correct, wrongs, max = 4) {
-const seen = new Set([String(correct).replace(/\s+/g, '')]);
-const opts = [correct];
-for (const w of wrongs) {
-const k = String(w).replace(/\s+/g, '');
-if (!seen.has(k) && opts.length < max) { seen.add(k); opts.push(w); }
-}
-const sh = this.shuffle(opts);
-q.type = 'mcq';
-q.options = sh;
-q.correctIndex = sh.indexOf(correct);
-q.answer = correct;
-return q;
-},
 _h3a_coprime(min, max, d) {
 let n, i = 0;
 do { n = this.randInt(min, max); } while (this.gcd(n, d) !== 1 && ++i < 300);
@@ -1150,32 +1159,29 @@ _v: { k: '3N1.prob3', n1, d1, n2, d2, ask }
 };
 },
 _h3a_N1_vf3(t) {
-const claim = this.randChoice(['entier', 'décimal']);
-let a, b, c, d;
-if (claim === 'entier' && this.randChoice([true, false])) {
-b = this.randChoice([3, 4, 5, 6, 8]); d = b;
-a = this._h3a_coprime(1, 11, b);
-c = b * Math.ceil((a + 1) / b) - a;
-} else {
-b = this.randChoice([2, 3, 4, 5, 6, 8]); d = this.randChoice([3, 4, 6, 10, 12, 15]);
-a = this._h3a_coprime(1, 11, b); c = this._h3a_coprime(1, 11, d);
-}
-const m = this._h3a_lcm(b, d), num = a * m / b + c * m / d;
-const [p, q] = this.simplifyFraction(num, m);
-const f = this._h3a_factors(q);
-const isInt = q === 1, isDec = f.every(x => x === 2 || x === 5);
-const truth = claim === 'entier' ? isInt : isDec;
+const but = this.randChoice([0, 1, 2]);
+let a, b, c, d, m, num, p, q, f, cas, i = 0;
+do {
+b = this.randChoice([2, 3, 4, 5, 6, 8, 10, 12, 15]); d = but === 0 ? b : this.randChoice([3, 4, 5, 6, 8, 10, 12, 15, 20]);
+a = this._h3a_coprime(1, 11, b); c = this._h3a_coprime(1, 13, d);
+m = this._h3a_lcm(b, d); num = a * m / b + c * m / d; [p, q] = this.simplifyFraction(num, m); f = this._h3a_factors(q);
+cas = q === 1 ? 0 : f.every(x => x === 2 || x === 5) ? 1 : 2;
+} while (cas !== but && ++i < 2000);
+const inv = Math.random() < 0.5, seule = [1, 2].map((x) => `Seule l'affirmation ${x} est vraie`);
+const R = ['Les deux affirmations sont vraies', seule[inv ? 0 : 1], 'Les deux affirmations sont fausses', seule[inv ? 1 : 0]], bon = R[cas], dit = inv ? ['décimal', 'entier'] : ['entier', 'décimal'];
+const M = ['Simplifie la fraction obtenue. Pour que $A$ soit entier, son dénominateur doit alors valoir $1$.', 'Tout se lit sur le dénominateur, une fois la fraction simplifiée. Vaut-il $1$ ? A-t-il un facteur premier autre que $2$ et $5$ ?', 'As-tu simplifié la fraction avant de conclure ? Certains facteurs du dénominateur peuvent disparaître.', 'Un nombre entier est aussi un nombre décimal : $40 = 40{,}0$. Ce cas est donc impossible.'];
+const options = this.shuffle(R.slice());
 return {
 title: 'Vrai ou faux argumenté : nature d\'une somme',
-statement: `On considère $A = \\dfrac{${a}}{${b}} + \\dfrac{${c}}{${d}}$.\n**Affirmation : « $A$ est un nombre ${claim} ».** Répondre par vrai ou faux (en justifiant sur une feuille).`,
-answer: truth ? 'vrai' : 'faux',
-placeholder: 'vrai ou faux',
+statement: `On considère $A = \\dfrac{${a}}{${b}} + \\dfrac{${c}}{${d}}$.\n• **Affirmation 1 : « $A$ est un nombre ${dit[0]} ».**\n• **Affirmation 2 : « $A$ est un nombre ${dit[1]} ».**\n\nLesquelles sont vraies ? *(Justifier sur une feuille.)*`,
+type: 'mcq', options, correctIndex: options.indexOf(bon), answer: bon,
+fautes: R.map((r, k) => ({ a: r, m: M[k] })).filter((x) => x.a !== bon),
 hint1: `Calcule $A$ sous forme de fraction irréductible, puis examine son dénominateur.`,
-hint2: claim === 'entier' ? "Rappel : une fraction irréductible représente un entier seulement si son dénominateur vaut 1." : "Rappel : une fraction irréductible est un nombre décimal si et seulement si son dénominateur n'a pas d'autres facteurs premiers que 2 et 5.",
+hint2: "Rappel : une fraction irréductible est un entier si son dénominateur vaut 1. C'est un nombre décimal si son dénominateur n'a pas d'autres facteurs premiers que 2 et 5.",
 solution: `**Calcul** : $$A = \\dfrac{${a * m / b}}{${m}} + \\dfrac{${c * m / d}}{${m}} = \\dfrac{${num}}{${m}}${this.gcd(num, m) > 1 ? ` = ${this._h3a_fr(num, m)}` : ''}$$\n` +
-(q === 1 ? `$A$ est égal à l'entier ${p}.` : `La fraction irréductible a pour dénominateur $${q}${f.length > 1 ? ` = ${this._h3a_factTex(q)}` : ''}$ : ${isDec ? `seuls 2 et 5 apparaissent, donc $A$ est décimal ($A = ${this.formatDecimal(p / q)}$) mais pas entier.` : `un facteur premier autre que 2 et 5 apparaît, donc $A$ n'est pas décimal (ni entier).`}`) +
-`\n**Conclusion** : l'affirmation est **${truth ? 'vraie' : 'fausse'}**.`,
-_v: { k: '3N1.vf3', a, b, c, d, claim }
+(q === 1 ? `$A$ est égal à l'entier ${p}. Un entier est aussi un nombre décimal.` : `La fraction irréductible a pour dénominateur $${q}${f.length > 1 ? ` = ${this._h3a_factTex(q)}` : ''}$ : ${cas === 1 ? `seuls 2 et 5 apparaissent, donc $A$ est décimal ($A = ${this.formatDecimal(p / q)}$) mais pas entier.` : `un facteur premier autre que 2 et 5 apparaît, donc $A$ n'est pas décimal (ni entier).`}`) +
+`\n**Conclusion** : ${bon.charAt(0).toLowerCase() + bon.slice(1)}.`,
+_v: { k: '3N1.vf3', inv, a, b, c, d }
 };
 },
 _h3a_N1_prod3(t) {
@@ -1696,6 +1702,16 @@ hint2: `1. Haut : $\\frac{${a}}{${b}} - \\frac{${c}}{${d}} = \\frac{${a}\\times$
 solution: `1. **Calcul du numérateur (en haut)** :\n$$\\frac{${a}}{${b}} - \\frac{${c}}{${d}} = \\frac{${a} \\times ${d}}{${b} \\times ${d}} - \\frac{${c} \\times ${b}}{${d} \\times ${b}} = \\frac{${numN}}{${numD}}${numStr}$$\n2. **Calcul du dénominateur (en bas)** :\n$$\\frac{${e}}{${f}} + \\frac{${g}}{${h}} = \\frac{${e} \\times ${h}}{${f} \\times ${h}} + \\frac{${g} \\times ${f}}{${h} \\times ${f}} = \\frac{${denN}}{${denD}}${denStr}$$\n3. **Division par multiplication par l'inverse** :\n$$G = \\frac{${sNumN}}{${sNumD}} \\div \\frac{${sDenN}}{${sDenD}} = \\frac{${sNumN}}{${sNumD}} \\times \\frac{${sDenD}}{${sDenN}} = \\frac{${sNumN * sDenD}}{${sNumD * sDenN}} = ${this.formatFraction(sN, sD)}$$`
 };
 }
+},
+_h5_spec5N3({ st, m }) {
+return [
+[/numérateur manquant$/, () => { const f = m(/\\frac\{(\d+)\}\{(\d+)\}\s*=\s*\\frac\{x\}\{(\d+)\}/); return f[0] ? `Écris $\\frac{${f[1]} \\times ${f[3] / f[2]}}{${f[2]} \\times ${f[3] / f[2]}}$ et calcule le numérateur.` : null; }],
+[/dénominateur manquant$/, () => { const f = m(/\\frac\{(\d+)\}\{(\d+)\}\s*=\s*\\frac\{(\d+)\}\{x\}/); return f[0] ? `Écris $\\frac{${f[1]} \\times ${f[3] / f[1]}}{${f[2]} \\times ${f[3] / f[1]}}$ et calcule le dénominateur.` : null; }],
+[/Comparer une fraction à 1/, () => { const f = m(/\\frac\{(\d+)\}\{(\d+)\}/); return f[0] ? `Ici, compare le numérateur $${f[1]}$ et le dénominateur $${f[2]}$ : lequel est le plus grand ?` : null; }],
+[/Coefficient multiplicateur entre fractions/, () => { const f = [...st.matchAll(/\\frac\{(\d+)\}\{(\d+)\}/g)]; return f.length >= 2 ? `Cherche le nombre $k$ tel que $${f[0][1]} \\times k = ${f[1][1]}$.` : null; }],
+[/Comparaison de fractions de même dénominateur/, () => { const f = [...st.matchAll(/\\frac\{(\d+)\}\{(\d+)\}/g)]; return f.length >= 2 ? `Le dénominateur commun est $${f[0][2]}$ : compare seulement les numérateurs $${f[0][1]}$ et $${f[1][1]}$.` : null; }],
+[/Addition à trou/, () => { const f = m(/\\frac\{(\d+)\}\{\d+\}\s*\+\s*\\frac\{x\}\{\d+\}\s*=\s*\\frac\{(\d+)\}/); return f[0] ? `Cherche le nombre qui, ajouté à $${f[1]}$, donne $${f[2]}$.` : null; }]
+];
 },
 _h5_fr(n, d) {
 return `\\frac{${n}}{${d}}`;
@@ -4067,4 +4083,4 @@ return tire(tier, {
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["crpe-02"] = "bd2428";
+(window.MathsChapitres = window.MathsChapitres || {})["crpe-02"] = "322ec9";

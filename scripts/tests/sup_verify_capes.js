@@ -4,6 +4,7 @@
  * Clé « chapitre | titre ». Chaque fonction relit l'énoncé et retrouve la réponse par une autre voie ; outils : sup_tools.js.
  */
 const { grab, num, matrices, produit, pgcd, rang, det, ordre, multi, propositions, simpson } = require('./sup_tools');
+const { outils: { val } } = require('./sup_verify_veto');
 
 const N = String.raw`(-?(?:\d|\{,\}|\\,)+|-?\\frac\{\d+\}\{\d+\})`;
 /** Nombres captés par une expression ; « # » y remplace un nombre écrit en LaTeX */
@@ -76,10 +77,15 @@ const V01 = {
     const [y0, y1, l] = lire(q.statement, /A\(0 ; #\)[\s\S]*?B\(1 ; #\)[\s\S]*?y = #,/);
     return tuple(resoudre2([[-y0, 1], [-l, 1]], [y1 - y0, 0])); // y'(0) = b - a y(0) et 0 = b - a l
   },
-  'capes-01 | Dimension de l\'espace des solutions après raccordement': (q) => {
-    const m = grab(q.statement, /vérifiant \$(-?\d*)ty' = (-?\d*)y\$/), v = (s) => (s === '' ? 1 : s === '-' ? -1 : +s), al = v(m[2]) / v(m[1]);
-    const taux = (t) => Math.abs(t) ** al / t, a = Math.abs(taux(1e-8)), b = Math.abs(taux(1e-14)); // taux d'accroissement en 0
-    return b > 10 * a ? 0 : b < a / 10 ? 2 : 1;
+  'capes-01 | Dimension de l\'espace des solutions après raccordement': (q) => { // ln|y| = primitive de q/p : comportement de y/(t - s) de chaque côté du zéro s de p
+    const m = grab(q.statement, /vérifiant \$(.+?)y' = (.*?)y\$ pour/), un = (x) => (x === '' ? '1' : x === '-' ? '-1' : x), p = (t) => val(un(m[1]), { t }), c = (t) => val(un(m[2]), { t });
+    const zeros = essais((t) => p(t) === 0, -9, 9); if (!zeros.length) { for (let t = -60; t <= 60; t += 0.25) if (Math.abs(p(t)) < 0.5) throw new Error('zéro non entier'); return 1; }
+    const s = seul(zeros), etat = (signe) => { // I(e) = intégrale de q/p de s ± 0,05 à s ± e, dans la variable w = ln|t - s|
+      const pente = (a, b) => simpson((w) => { const h = signe * Math.exp(w); return c(s + h) / p(s + h) * h; }, Math.log(a), Math.log(b), 400) - Math.log(b / a);
+      const x = pente(0.001, 0.0001); return Math.abs(x) < 0.02 ? 'pente' : x < 0 ? 'libre' : 'nulle';
+    }, l = [etat(1), etat(-1)];
+    if (l.includes('pente') && l[0] !== l[1]) throw new Error('cas mixte');
+    return l[0] === 'pente' ? 1 : l.filter((x) => x === 'libre').length;
   },
   'capes-01 | Critiquer une solution : équation du premier ordre': (q) => {
     const m = grab(q.statement, /Résoudre \$y' ([+-]) (\d*)y = (-?\d+)\$ avec \$y\(0\) = (-?\d+)\$/), a = (m[1] === '-' ? -1 : 1) * (m[2] || 1), b = +m[3], y0 = +m[4], e = etapes(q);
@@ -92,7 +98,16 @@ const V01 = {
     const m = grab(q.statement, /Résoudre \$y' ([+-]) (\d*)y = (-?\d+)\$ avec \$y\(0\) = (-?\d+)\$/), a = (m[1] === '-' ? -1 : 1) * (m[2] || 1), b = +m[3], y0 = +m[4];
     return tuple([b / a, y0 - b / a]);
   },
-  'capes-01 | Critiquer une solution : équation à variables séparables': (q) => fausse(q, /On divise par \$y\^2\$/), // la fonction nulle est solution et n'est pas de la forme annoncée
+  'capes-01 | Critiquer une solution : équation à variables séparables': (q) => {
+    const V = (s, v) => val(s.replace(/t(?=y)/g, 't '), v), rhs = grab(q.statement, /maximales de \$y' = (.+?)\$/)[1], e = etapes(q), T = [0.3, 0.8, 1.3];
+    if (V(rhs, { t: 0.7, y: 0 }) !== 0) throw new Error('la fonction nulle n\'est pas solution');
+    if (!/fonction nulle est solution/.test(e[0])) { if (/fonction nulle/.test(e[3])) throw new Error('fonction nulle retrouvée'); return 1; }
+    const div = grab(e[0], /\\frac\{y'\}\{y\^2\} = (.+?)\$/)[1]; if (!T.every((t) => proche(V(div, { t }), V(rhs, { t, y: 1.7 }) / 1.7 ** 2))) return 1;
+    const [, g, d] = grab(e[1], /tel que \$(.+?) = (.+?)\$/), L = (y) => V(g, { y }), D = (t, K) => V(d, { t, K });
+    if (!T.every((t) => [0.6, 1.9].every((y) => proche(der(L, y) * V(rhs, { t, y }), der((x) => D(x, 2), t), 1e-5)))) return 2; // les deux membres ont la même dérivée le long d'une solution
+    const y3 = grab(e[2], /\$y = (.+?)\$/)[1]; if (!T.every((t) => { const y = V(y3, { t, K: 20 }); return proche(L(y), D(t, 20)); })) return 3;
+    const K = -D(0, 0); if (Math.abs(D(0, K)) > 1e-12) throw new Error('dénominateur'); return /toutes définies/.test(e[3]) ? 4 : 0;
+  },
   'capes-01 | Hypothèse manquante': (q) => choix(q, [[/partie \$D\$/, /est un intervalle/], [/y' = g\(y\)/, /dérivée est continue/], [/\\lambda te\^\{mt\}/, /racine simple/], [/omega_0\^2x = 0/, /^\$\\lambda > 0\$$/]]),
   'capes-01 | Équations différentielles : juger des affirmations': vf([/^La différence/, /\\frac\{y_1/, /une seule solution/, /y'' \+ 4y/, /ne s'annule jamais/], [/^Si \$b\$ n'est pas/, /y' = y\^2/, /ty' = 2y/, /y\(\\pi\)/, /\\cos t/, /e\^\{A \+ B\}/]),
   'capes-01 | Ordonner une preuve : solutions de l\'équation homogène': (q) => ordre(q, [/^On pose \$z/, /^On calcule la/, /^Dans cette dérivée/, /^Une fonction de dérivée nulle/, /^On remplace \$z/]),

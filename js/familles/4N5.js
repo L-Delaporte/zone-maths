@@ -98,6 +98,7 @@
 
   Object.assign(G, {
     fautes_4N5(q, o) {
+      if (q.fautes && /^Tester si un nombre est solution$/.test(q.title)) return []; // messages écrits par le générateur
       const t = q.title, s = q.statement.replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>]*>/g, ''), N = o.nombres(s), P = (l) => o.polynome(l), A = Number(q.answer);
       const E = equation(s);
       if (/^Trouver l'erreur/.test(t)) {

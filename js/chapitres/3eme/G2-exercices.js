@@ -299,7 +299,7 @@ solution: `Dans le triangle $${tri}$ rectangle en $${R}$ : hypoténuse $[${side.
 } else if (t === 2) {
 const vtype = this.randChoice(['cos60', 'sin30', 'tan45', 'cos60_hyp']);
 if (vtype === 'cos60') {
-const hyp = this.randInt(4, 12) * 2;
+const hyp = this.randInt(4, 32) * 2;
 const adj = hyp / 2;
 const figSvg = this.renderTrigFigure({
 vertices: ['A', 'B', 'C'],
@@ -320,48 +320,71 @@ hint1: `$\\cos(\\widehat{B}) = \\frac{AB}{BC} \\implies AB = BC \\times \\cos(60
 solution: `Dans le triangle $ABC$ rectangle en $A$ :\n$$\\cos(\\widehat{B}) = \\frac{AB}{BC} \\implies AB = BC \\times \\cos(60^\\circ) = ${hyp} \\times 0{,}5 = ${adj}\\text{ cm}$$`
 };
 } else if (vtype === 'sin30') {
-const hyp = this.randInt(4, 12) * 2;
-const opp = hyp / 2;
-const figSvg = this.renderTrigFigure({
-vertices: ['A', 'B', 'C'],
-rightVertex: 'A',
-angleVertex: 'B',
-angleVal: '30°',
-lengths: { 'BC': `${hyp} cm`, 'AC': '?' },
-highlightUnknown: 'AC'
-});
-return {
-chapterId: 'G2',
-tier: 2,
-title: "Calcul du côté opposé avec le sinus",
-statement: `${figSvg}Soit $ABC$ un triangle rectangle en $A$ tel que $\\widehat{B} = 30^\\circ$ et l'hypoténuse $BC = ${hyp}\\text{ cm}$.\n*(On rappelle que $\\sin(30^\\circ) = 0{,}5$)*\n\n**Calculer la longueur du côté opposé $AC$ en cm.**`,
-type: 'exact',
+const f = (x) => this.formatDecimal(x), base = { chapterId: 'G2', tier: 2, title: "Calcul du côté opposé avec le sinus", type: 'exact' };
+const RAPPEL = '\n*(On rappelle que $\\sin(30^\\circ) = 0{,}5$)*\n\n';
+if (Math.random() < 0.45) {
+const [A, B, C] = this.randChoice([['A', 'B', 'C'], ['R', 'S', 'T'], ['K', 'L', 'M'], ['E', 'F', 'G']]), hyp = this.randInt(5, 40), opp = hyp / 2;
+const figSvg = this.renderTrigFigure({ vertices: [A, B, C], rightVertex: A, angleVertex: B, angleVal: '30°', lengths: { [B + C]: `${hyp} cm`, [A + C]: '?' }, highlightUnknown: A + C });
+return Object.assign(base, {
+statement: `${figSvg}Soit $${A}${B}${C}$ un triangle rectangle en $${A}$ tel que $\\widehat{${B}} = 30^\\circ$ et l'hypoténuse $${B}${C} = ${hyp}\\text{ cm}$.${RAPPEL}**Calculer la longueur du côté opposé $${A}${C}$ en cm.**`,
 answer: String(opp),
-hint1: `$\\sin(\\widehat{B}) = \\frac{AC}{BC} \\implies AC = BC \\times \\sin(30^\\circ)$.`,
-solution: `Dans le triangle $ABC$ rectangle en $A$ :\n$$\\sin(\\widehat{B}) = \\frac{AC}{BC} \\implies AC = BC \\times \\sin(30^\\circ) = ${hyp} \\times 0{,}5 = ${opp}\\text{ cm}$$`
-};
-} else if (vtype === 'tan45') {
-const side = this.randInt(4, 15);
-const figSvg = this.renderTrigFigure({
-vertices: ['A', 'B', 'C'],
-rightVertex: 'A',
-angleVertex: 'B',
-angleVal: '45°',
-lengths: { 'AB': `${side} cm`, 'AC': '?' },
-highlightUnknown: 'AC'
+hint1: `Le sinus est le quotient « opposé sur hypoténuse » : $\\sin(\\widehat{${B}}) = \\frac{${A}${C}}{${B}${C}}$. Remplace ce que tu connais.`,
+solution: `Dans le triangle $${A}${B}${C}$ rectangle en $${A}$ :\n$$\\sin(\\widehat{${B}}) = \\frac{${A}${C}}{${B}${C}}$$\nDonc $${A}${C} = ${B}${C} \\times \\sin(30^\\circ) = ${hyp} \\times 0{,}5 = ${f(opp)}$. Le côté $[${A}${C}]$ mesure $${f(opp)}\\text{ cm}$.`,
+fautes: this._h3b_fautes(opp, [[2 * hyp, 'Tu as divisé par $0{,}5$. Or l\'hypoténuse est le plus long côté : aucun autre côté ne peut la dépasser.'], [hyp, 'C\'est la longueur de l\'hypoténuse. On cherche un autre côté, plus court.']])
 });
-return {
-chapterId: 'G2',
-tier: 2,
-title: "Calcul avec la tangente d'un angle de 45°",
-statement: `${figSvg}Dans un triangle $ABC$ rectangle en $A$, $\\widehat{B} = 45^\\circ$ et le côté adjacent $AB = ${side}\\text{ cm}$.\n*(On rappelle que $\\tan(45^\\circ) = 1$)*\n\n**Calculer la longueur du côté opposé $AC$ en cm.**`,
-type: 'exact',
-answer: String(side),
-hint1: `$\\tan(45^\\circ) = \\frac{AC}{AB} = 1 \\implies AC = AB$.`,
-solution: `$$\\tan(45^\\circ) = \\frac{AC}{AB} \\implies AC = AB \\times 1 = ${side}\\text{ cm}$$`
-};
+}
+const [texte, question, lo, hi, pas, bas] = this.randChoice([
+[(l) => `Un tapis roulant de carrière, rectiligne, mesure $${l}\\text{ m}$ de long. Il part du sol et fait un angle de $30^\\circ$ avec le sol horizontal.`, 'À quelle hauteur, en m, arrivent les graviers en haut du tapis ?', 9, 31, 1, 0],
+[(l) => `La planche d'un tremplin mesure $${l}\\text{ m}$ de long. Elle part du sol et fait un angle de $30^\\circ$ avec le sol horizontal.`, 'À quelle hauteur, en m, se trouve le haut de la planche ?', 2, 9, 1, 0],
+[(l) => `Un skieur descend tout droit une pente de $${l}\\text{ m}$ de long, inclinée de $30^\\circ$ par rapport à l'horizontale.`, 'De quelle hauteur, en m, est-il descendu ?', 60, 300, 10, 0],
+[(l) => `La flèche d'une grue mesure $${l}\\text{ m}$ de long. Elle est fixée à $2\\text{ m}$ du sol et fait un angle de $30^\\circ$ avec l'horizontale.`, 'À quelle hauteur au-dessus du sol, en m, se trouve le bout de la flèche ?', 15, 40, 1, 2],
+[(l) => `Une échelle de pompiers, longue de $${l}\\text{ m}$, est fixée sur le toit d'un camion, à $3\\text{ m}$ du sol. Elle fait un angle de $30^\\circ$ avec l'horizontale.`, 'À quelle hauteur au-dessus du sol, en m, se trouve le haut de l\'échelle ?', 12, 30, 1, 3]
+]);
+const L = pas * this.randInt(lo / pas, hi / pas), h = L / 2, r = h + bas;
+return Object.assign(base, {
+statement: `${texte(L)}${RAPPEL}**${question}**`, answer: String(r),
+hint1: 'Fais un schéma avec un triangle rectangle. La longueur en pente est l\'hypoténuse, la différence de hauteur est le côté opposé à l\'angle de $30^\\circ$.',
+solution: `La longueur en pente est l'hypoténuse d'un triangle rectangle. La différence de hauteur $h$ est le côté opposé à l'angle de $30^\\circ$ :\n$$\\sin(30^\\circ) = \\frac{h}{${L}}$$\nDonc $h = ${L} \\times 0{,}5 = ${f(h)}$ : la différence de hauteur est de $${f(h)}\\text{ m}$.${bas ? `\nLe départ est déjà à $${bas}\\text{ m}$ du sol : $${f(h)} + ${bas} = ${f(r)}$. La hauteur cherchée est $${f(r)}\\text{ m}$.` : ''}`,
+fautes: this._h3b_fautes(r, [[h, 'C\'est seulement la différence de hauteur le long de la pente. À quelle hauteur le départ se trouve-t-il ?'], [L, 'C\'est la longueur en pente, l\'hypoténuse. La hauteur est un autre côté du triangle.'], [2 * L + bas, 'As-tu divisé par $0{,}5$ ? La différence de hauteur ne peut pas dépasser la longueur en pente, qui est l\'hypoténuse.'], [2 * L, 'As-tu divisé par $0{,}5$ ? La différence de hauteur ne peut pas dépasser la longueur en pente, qui est l\'hypoténuse.'], [(L + bas) / 2, 'As-tu ajouté la hauteur du départ trop tôt ? Seule la longueur en pente est l\'hypoténuse du triangle.']])
+});
+} else if (vtype === 'tan45') {
+const f = (x) => this.formatDecimal(x), base = { chapterId: 'G2', tier: 2, title: "Calcul avec la tangente d'un angle de 45°", type: 'exact' };
+const RAPPEL = '\n*(On rappelle que $\\tan(45^\\circ) = 1$)*\n\n', cas = this.randChoice(['cote', 'aire', 'yeux', 'yeux', 'ombre', 'ombre']);
+if (cas === 'cote' || cas === 'aire') {
+const [A, B, C] = this.randChoice([['A', 'B', 'C'], ['R', 'S', 'T'], ['K', 'L', 'M'], ['E', 'F', 'G']]), side = cas === 'aire' ? this.randInt(3, 14, [4]) : this.randInt(7, 40) / 2;
+const figSvg = this.renderTrigFigure({ vertices: [A, B, C], rightVertex: A, angleVertex: B, angleVal: '45°', lengths: { [A + B]: `${this.formatDecimal(side, { text: true })} cm`, [A + C]: cas === 'aire' ? '' : '?' } });
+const debut = `${figSvg}Dans un triangle $${A}${B}${C}$ rectangle en $${A}$, $\\widehat{${B}} = 45^\\circ$ et le côté adjacent $${A}${B} = ${f(side)}\\text{ cm}$.${RAPPEL}`;
+const calcul = `$$\\tan(45^\\circ) = \\frac{${A}${C}}{${A}${B}} = 1$$\nDonc $${A}${C} = ${A}${B} = ${f(side)}\\text{ cm}$ : le triangle est isocèle.`, TAN = 'Cette tangente ne vaut ni $0{,}5$, ni $2$. Relis le rappel de l\'énoncé, puis écris « opposé sur adjacent ».';
+if (cas === 'cote') return Object.assign(base, {
+statement: `${debut}**Calculer la longueur du côté opposé $${A}${C}$ en cm.**`, answer: String(side), hint1: `La tangente est le quotient « opposé sur adjacent » : $\\tan(\\widehat{${B}}) = \\frac{${A}${C}}{${A}${B}}$. Remplace la tangente par sa valeur.`, solution: calcul,
+fautes: this._h3b_fautes(side, [[side / 2, TAN], [side * 2, TAN]])
+});
+return Object.assign(base, {
+statement: `${debut}**Calculer l'aire du triangle $${A}${B}${C}$, en $\\text{cm}^2$.**`, answer: String(side * side / 2),
+hint1: `Il manque la longueur $${A}${C}$ : écris $\\tan(\\widehat{${B}}) = \\frac{${A}${C}}{${A}${B}}$ pour la trouver.`,
+solution: `${calcul}\nLes côtés $[${A}${B}]$ et $[${A}${C}]$ sont perpendiculaires. L'aire vaut $${side} \\times ${side} \\div 2 = ${f(side * side / 2)}$, en $\\text{cm}^2$.`,
+fautes: this._h3b_fautes(side * side / 2, [[side * side, 'C\'est l\'aire d\'un carré. Le triangle n\'en occupe qu\'une partie.'], [side, `C'est la longueur de $[${A}${B}]$. On demande une aire.`], [2 * side, 'As-tu additionné les deux côtés de l\'angle droit ? On demande une aire.'], [side / 2, 'Une aire se calcule avec deux longueurs : la base et la hauteur.']])
+});
+}
+if (cas === 'yeux') {
+const qui = this.randChoice(['Lina', 'Hugo', 'Inès', 'Malo', 'Awa']), e = this.randChoice([1.4, 1.5, 1.6, 1.7]), [objet, un, lo, hi] = this.randChoice([['cet arbre', 'un arbre vertical', 6, 25], ['cette tour', 'une tour verticale', 15, 60], ['ce lampadaire', 'un lampadaire vertical', 4, 10], ['ce phare', 'un phare vertical', 15, 45]]), d = this.randInt(lo, hi), h = +(d + e).toFixed(1);
+return Object.assign(base, {
+statement: `${qui} se tient à $${d}\\text{ m}$ du pied d'${un}. Ses yeux sont à $${f(e)}\\text{ m}$ du sol. Le sommet se voit sous un angle de $45^\\circ$ au-dessus de l'horizontale.${RAPPEL}**Quelle est la hauteur de ${objet}, en m ?**`, answer: String(h),
+hint1: 'Fais un schéma. Le triangle rectangle part des yeux, pas du sol : son côté horizontal est la distance donnée.',
+solution: `Dans le triangle rectangle qui part des yeux, le côté adjacent à l'angle mesure $${d}\\text{ m}$. Le côté opposé $x$ vérifie :\n$$\\tan(45^\\circ) = \\frac{x}{${d}} = 1$$\nDonc $x = ${d}$. Il reste à ajouter la hauteur des yeux : $${d} + ${f(e)} = ${f(h)}$. La hauteur est $${f(h)}\\text{ m}$.`,
+fautes: this._h3b_fautes(h, [[d, 'C\'est la hauteur au-dessus des yeux. Le triangle ne part pas du sol.'], [+(d - e).toFixed(1), 'As-tu retiré la hauteur des yeux ? Place les yeux, le sol et le sommet sur un schéma.'], [+(d / 2 + e).toFixed(2), 'La tangente ne vaut pas $0{,}5$. Relis le rappel de l\'énoncé.'], [+(2 * d + e).toFixed(1), 'La tangente ne vaut pas $2$. Relis le rappel de l\'énoncé.']])
+});
+}
+const h = this.randInt(6, 20), s = this.randInt(Math.ceil(0.45 * h), h - 1, h % 2 ? [] : [h / 2]),
+[objet, du] = this.randChoice([['un poteau vertical', 'du poteau'], ['un mât vertical', 'du mât'], ['un arbre vertical', 'de l\'arbre']]);
+return Object.assign(base, {
+statement: `Sur un sol horizontal, l'ombre d'${objet} de $${h}\\text{ m}$ de haut mesure $${s}\\text{ m}$ à midi. Plus tard, les rayons du Soleil font un angle de $45^\\circ$ avec le sol.${RAPPEL}**De combien de mètres l'ombre ${du} s'est-elle allongée ?**`, answer: String(h - s),
+hint1: 'Fais un schéma au moment où l\'angle mesure $45^\\circ$ : la hauteur est le côté opposé, l\'ombre est le côté adjacent.',
+solution: `La hauteur est le côté opposé à l'angle, l'ombre $x$ est le côté adjacent :\n$$\\tan(45^\\circ) = \\frac{${h}}{x} = 1$$\nDonc la nouvelle ombre mesure $${h}\\text{ m}$. Et $${h} - ${s} = ${h - s}$ : l'ombre s'est allongée de $${h - s}\\text{ m}$.`,
+fautes: this._h3b_fautes(h - s, [[h, 'C\'est la nouvelle longueur de l\'ombre. On demande de combien elle s\'est allongée.'], [s, 'C\'est la longueur de l\'ombre à midi. Compare-la à la nouvelle longueur.'], [h + s, 'As-tu additionné les deux longueurs ? On demande ce que l\'ombre a gagné.']])
+});
 } else {
-const adj = this.randInt(3, 10);
+const adj = this.randInt(3, 32);
 const hyp = adj * 2;
 const figSvg = this.renderTrigFigure({
 vertices: ['A', 'B', 'C'],
@@ -511,8 +534,8 @@ cotes: ecrit, droit: R, h, plus: (P) => angle(P[V], P[R], P[W], `${a}°`, VIOLET
 });
 const net = (x, d = 1, e = 0.08) => Math.abs(x * 10 ** d % 1 - 0.5) > e && (!d || Math.round(x * 10) % 10 !== 0);
 const TRIPLETS = [[8, 15, 17], [20, 21, 29], [28, 45, 53], [33, 56, 65], [48, 55, 73], [36, 77, 85], [39, 80, 89], [65, 72, 97], [5, 12, 13], [12, 35, 37]];
-const RADIANS = 'C\'est ce qu\'on trouve avec une calculatrice en radians. Vérifie le mode : $\\sin(30)$ doit donner $0{,}5$.';
-const GRADES = 'C\'est ce qu\'on trouve avec une calculatrice en grades. Vérifie le mode : $\\sin(30)$ doit donner $0{,}5$.';
+const RADIANS = 'C\'est ce qu\'on trouve avec une calculatrice en radians. Vérifie le mode : $\\sin(90)$ doit donner $1$.';
+const GRADES = 'C\'est ce qu\'on trouve avec une calculatrice en grades. Vérifie le mode : $\\sin(90)$ doit donner $1$.';
 const dec = (x, d = 10) => String(+Number(x).toFixed(d)).replace('.', ',');
 const unite = (x) => ({ a: dec(x, 0), m: 'Tu es tout près. As-tu arrondi à l\'unité, ou avant la fin du calcul ? On demande un arrondi au dixième, à la dernière opération.' });
 const valeur = (a) => { const [u, v = 1] = String(a).replace(',', '.').split('/'); return u / v; };
@@ -537,6 +560,7 @@ return [
 };
 window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
 fautes_G2(q, o) {
+if (q.fautes && /^Calcul (?:du côté opposé avec le sinus|avec la tangente)/.test(q.title)) return [];
 const S = q.statement.replace(/<svg[\s\S]*?<\/svg>|<[^>]*>/g, ' '), n = o.nombres(S.replace(/\^\\circ/g, ' ')), juste = String(q.answer).replace('.', ',');
 const R = (S.match(/rectangle en \$(\w)\$/) || [])[1], V = (S.match(/widehat\{\w?(\w)\w?\}/) || [])[1];
 const nature = (s) => (!s.includes(R) ? 'h' : s.includes(V) ? 'a' : 'o');
@@ -917,4 +941,4 @@ indice2: `Écris $\\cos$, $\\sin$ et $\\tan$ des deux angles avec $${ad}$, $${op
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["G2"] = "bcb9d3";
+(window.MathsChapitres = window.MathsChapitres || {})["G2"] = "4f615e";

@@ -35,13 +35,20 @@
     const v = G.shuffle(banque.filter((x) => x[1])), f = G.shuffle(banque.filter((x) => !x[1])), k = rnd(1, 3);
     return G._multiQuestion(Object.assign({ propositions: v.slice(0, k).concat(f.slice(0, 4 - k)).map(([t, w, p]) => ({ t, v: w, p })) }, o));
   };
+  /** Raisonnement repris en cours de route : les premières lignes, justes, sont données comme vérifiées ; le rang de la ligne fausse varie ainsi d'un tirage à l'autre */
+  const amorcer = (o) => {
+    const j = rnd(0, Math.max(0, Math.min(o.fausse - 1, o.lignes.length - 2)));
+    return j ? Object.assign({}, o, { intro: `${o.intro}\n\n**Déjà vérifié, sans erreur.** ${o.lignes.slice(0, j).join(' ')}`, lignes: o.lignes.slice(j), fausse: o.fausse - j }) : o;
+  };
+  /** Même message pour toute autre ligne : il ne dit pas où est l'erreur, et les règles communes (« il reste à prendre la racine carrée ») se taisent */
+  const autresLignes = (fausse) => [1, 2, 3, 4, 5, 6].filter((i) => i !== fausse).map((i) => ({ a: String(i), m: 'Reprends les lignes dans l\'ordre, depuis le début. Pour chacune, cherche la règle ou le théorème qui la justifie, puis vérifie toutes ses hypothèses.' }));
   /** Travail en lignes numérotées, dont une est la première fausse */
-  const fautive = (o) => exo({
+  const fautive = (o) => (o.amorce ? fautive(Object.assign(amorcer(o), { amorce: false })) : exo({
     title: o.titre, skill: o.competence || 'Repérer l\'étape fausse d\'un raisonnement',
     statement: `${o.intro}\n\n${o.lignes.map((l, i) => `**Ligne ${i + 1}** : ${l}`).join('\n\n')}\n\nCe raisonnement contient une erreur. **Quelle est la première ligne fausse ?**\n\n*Écrire seulement son numéro.*`,
-    answer: String(o.fausse), acceptedAnswers: [`ligne ${o.fausse}`], placeholder: 'Numéro de la ligne', hint1: o.indice, hint2: o.indice2,
+    answer: String(o.fausse), acceptedAnswers: [`ligne ${o.fausse}`], fautes: autresLignes(o.fausse), placeholder: 'Numéro de la ligne', hint1: o.indice, hint2: o.indice2,
     solution: `La première ligne fausse est la **ligne ${o.fausse}**. ${o.pourquoi}\n\n**Raisonnement corrigé.** ${o.correction}`
-  });
+  }));
   const BLEU = 'var(--fig-bleu, #2563eb)', ROUGE = 'var(--fig-rouge, #dc2626)', VERT = 'var(--fig-vert, #047857)', GRIS = 'var(--text-muted, #64748b)', NOIR = 'var(--text-main, #0f172a)';
   /** Repère gradué : o = { x: [min, max], y: [min, max], ux, uy (pixels par unité), px?, py? (pas des graduations), titre, corps: (X, Y) => contenu } */
   const repere = (o) => {
@@ -1115,7 +1122,21 @@ On trouve $a = ${d[0]}$ et $b = ${d[1]}$. Donc $F \cap G = \text{Vect}\big(${vec
   ];
   const jugerEV1 = () => juger({ titre: 'Familles, sommes et dimension : juger des affirmations', competence: 'Connaître les théorèmes sur la dimension', sujet: r`$E$ est un espace vectoriel de dimension finie, $F$, $G$ et $H$ sont des sous-espaces de $E$. Une proposition est juste si elle est toujours vraie.`, indice: r`Cherche des contre-exemples avec des droites de $\mathbb{R}^2$.`, indice2: r`Regarde les vecteurs $(1, 0)$, $(0, 1)$ et $(1, 1)$, et les droites qu'ils engendrent.` }, EV_BANQUE);
 
-  const erreurEV1 = () => fautive(Object.assign({ titre: 'Trouver l\'erreur : espaces vectoriels', competence: 'Repérer un raisonnement incorrect sur les sous-espaces' }, pick([
+  const erreurEV1 = () => fautive(Object.assign({ titre: 'Trouver l\'erreur : espaces vectoriels', competence: 'Repérer un raisonnement incorrect sur les sous-espaces', amorce: true }, pick([
+    () => {
+      const n = rnd(2, 6), a = rnd(-4, 4), c = rnd(1, 5), X = a === 0 ? 'X' : `(X ${a < 0 ? '+' : '-'} ${Math.abs(a)})`;
+      return {
+        intro: r`On étudie $F = \{P \in \mathbb{R}_{${n}}[X] \mid P(${a}) = ${c}\}$.`, lignes: [r`$\dim \mathbb{R}_{${n}}[X] = ${n + 1}$.`, r`Si $P$ et $Q$ sont dans $F$, alors $(P - Q)(${a}) = ${c} - ${c} = 0$.`, r`L'ensemble des polynômes de $\mathbb{R}_{${n}}[X]$ qui s'annulent en $${a}$ est un sous-espace de dimension $${n}$.`, r`$F$ est défini lui aussi par une seule équation : c'est un sous-espace de dimension $${n}$.`, r`$F$ a donc une base formée de $${n}$ polynômes.`], fausse: 4,
+        indice: r`Quel polynôme appartient à tout sous-espace de $\mathbb{R}_{${n}}[X]$ ?`, indice2: r`Le second membre de l'équation est $${c}$, et non $0$.`, pourquoi: r`Le polynôme nul vérifie $P(${a}) = 0 \neq ${c}$ : il n'est pas dans $F$, qui n'est donc pas un sous-espace vectoriel.`, correction: r`$F$ est un sous-espace **affine** : ses éléments sont les polynômes $${c} + ${X}Q$, avec $\deg Q \le ${n - 1}$. L'équation homogène $P(${a}) = 0$ donne, elle, un sous-espace vectoriel de dimension $${n}$.`
+      };
+    },
+    () => {
+      const a = rnd(1, 5), b = rnd(1, 5);
+      return {
+        intro: r`Dans $\mathbb{R}^3$, on donne $u = (1, 0, 0)$, $v = (0, 1, 0)$, $w = ${vec([a, b, 0])}$ et $t = (0, 0, 1)$.`, lignes: [r`Quatre vecteurs de $\mathbb{R}^3$ forment toujours une famille liée.`, r`Il existe donc des réels non tous nuls tels que $\lambda_1u + \lambda_2v + \lambda_3w + \lambda_4t = 0$.`, r`On divise par $\lambda_4$ : $t$ est une combinaison linéaire de $u$, $v$ et $w$.`, r`Donc $\text{Vect}(u, v, w, t) = \text{Vect}(u, v, w)$.`], fausse: 3,
+        indice: r`Regarde la troisième coordonnée de $u$, de $v$ et de $w$.`, indice2: r`« Non tous nuls » veut-il dire que chaque coefficient est non nul ?`, pourquoi: r`On sait seulement que l'un des coefficients n'est pas nul. Ici, $\lambda_4 = 0$ dans toute relation, car $t$ est le seul vecteur dont la troisième coordonnée n'est pas nulle.`, correction: r`La relation est $${lin([[a, 'u'], [b, 'v']])} - w = 0$ : c'est $w$ qui est de trop. $\text{Vect}(u, v, w, t) = \text{Vect}(u, v, t) = \mathbb{R}^3$.`
+      };
+    },
     () => {
       const a = rnd(1, 4), b = rnd(1, 4), w = [a, b, a + b];
       return {
@@ -1126,21 +1147,21 @@ On trouve $a = ${d[0]}$ et $b = ${d[1]}$. Donc $F \cap G = \text{Vect}\big(${vec
     () => {
       const p = pick([[3, 1], [2, 2]]), k = rnd(1, 4);
       return {
-        intro: r`Dans $\mathbb{R}^3$, $F$ est le plan d'équation $z = 0$ et $G = \text{Vect}\big((1, ${k}, 0)\big)$.`, lignes: [r`$F$ est un plan : $\dim F = 2$.`, r`$G$ est une droite : $\dim G = 1$.`, r`$\dim F + \dim G = 3 = \dim \mathbb{R}^3$, donc $\mathbb{R}^3 = F \oplus G$.`], fausse: 3,
+        intro: r`Dans $\mathbb{R}^3$, $F$ est le plan d'équation $z = 0$ et $G = \text{Vect}\big((1, ${k}, 0)\big)$.`, lignes: [r`$F$ est un plan : $\dim F = 2$.`, r`$G$ est une droite : $\dim G = 1$.`, r`$\dim F + \dim G = 3 = \dim \mathbb{R}^3$, donc $\mathbb{R}^3 = F \oplus G$.`, r`Tout vecteur de $\mathbb{R}^3$ s'écrit donc d'une seule façon $f + g$, avec $f \in F$ et $g \in G$.`], fausse: 3,
         indice: r`Le vecteur $(1, ${k}, 0)$ est-il dans $F$ ?`, indice2: r`Il y a deux conditions à vérifier pour une somme directe égale à $E$.`, pourquoi: r`$(1, ${k}, 0)$ vérifie $z = 0$ : $G \subset F$, donc $F \cap G = G \neq \{0\}$.`, correction: r`Il faut l'égalité des dimensions **et** $F \cap G = \{0\}$. Ici, $F + G = F$.`
       };
     },
     () => {
       const k = rnd(2, 6);
       return {
-        intro: r`$F$ et $G$ sont deux sous-espaces d'un espace $E$. On veut démontrer que $F \cup G$ est un sous-espace.`, lignes: [r`$0 \in F$, donc $0 \in F \cup G$.`, r`Si $x \in F \cup G$ et $\lambda \in \mathbb{R}$, alors $\lambda x$ reste dans le même sous-espace que $x$, donc dans $F \cup G$. Par exemple, $${k}x \in F \cup G$.`, r`Si $x \in F \cup G$ et $y \in F \cup G$, alors $x$ et $y$ sont dans $F$ ou dans $G$, donc $x + y \in F \cup G$.`], fausse: 3,
+        intro: r`$F$ et $G$ sont deux sous-espaces d'un espace $E$. On veut démontrer que $F \cup G$ est un sous-espace.`, lignes: [r`$0 \in F$, donc $0 \in F \cup G$.`, r`Si $x \in F \cup G$ et $\lambda \in \mathbb{R}$, alors $\lambda x$ reste dans le même sous-espace que $x$, donc dans $F \cup G$. Par exemple, $${k}x \in F \cup G$.`, r`Si $x \in F \cup G$ et $y \in F \cup G$, alors $x$ et $y$ sont dans $F$ ou dans $G$, donc $x + y \in F \cup G$.`, r`$F \cup G$ contient $0$ et est stable par combinaison linéaire : c'est un sous-espace.`], fausse: 3,
         indice: r`Essaie avec deux droites de $\mathbb{R}^2$.`, indice2: r`Que se passe-t-il si $x \in F$ et $y \in G$ ?`, pourquoi: r`Si $x$ est seulement dans $F$ et $y$ seulement dans $G$, rien ne place $x + y$ dans l'un des deux. Dans $\mathbb{R}^2$ : $(1, 0) + (0, 1) = (1, 1)$.`, correction: r`$F \cup G$ est un sous-espace si et seulement si $F \subset G$ ou $G \subset F$. Le plus petit sous-espace qui contient $F$ et $G$ est $F + G$.`
       };
     },
     () => {
       const a = rnd(2, 6);
       return {
-        intro: r`On veut démontrer que les fonctions $f(x) = e^x$ et $g(x) = e^{${a}x}$ forment une famille libre.`, lignes: [r`On suppose $\lambda e^x + \mu e^{${a}x} = 0$ pour tout $x \in \mathbb{R}$.`, r`Pour $x = 0$, on obtient $\lambda + \mu = 0$.`, r`Donc $\lambda = \mu = 0$, et la famille est libre.`], fausse: 3,
+        intro: r`On veut démontrer que les fonctions $f(x) = e^x$ et $g(x) = e^{${a}x}$ forment une famille libre.`, lignes: [r`On suppose $\lambda e^x + \mu e^{${a}x} = 0$ pour tout $x \in \mathbb{R}$.`, r`Pour $x = 0$, on obtient $\lambda + \mu = 0$.`, r`Donc $\lambda = \mu = 0$, et la famille est libre.`, r`L'espace $\text{Vect}(f, g)$ est donc de dimension $2$.`], fausse: 3,
         indice: r`L'équation $\lambda + \mu = 0$ a-t-elle une seule solution ?`, indice2: r`Il faut deux équations indépendantes. Quelle autre information peut-on tirer de l'égalité de fonctions ?`, pourquoi: r`$\lambda + \mu = 0$ a une infinité de solutions, par exemple $\lambda = 1$ et $\mu = -1$.`, correction: r`La conclusion est vraie, mais il faut une seconde équation. En dérivant puis en prenant $x = 0$ : $\lambda + ${a}\mu = 0$. Avec $\lambda + \mu = 0$, on obtient $${a - 1 === 1 ? '' : a - 1}\mu = 0$, donc $\mu = 0$ et $\lambda = 0$.`
       };
     }
@@ -1411,7 +1432,21 @@ Comme les trois vecteurs forment une base de $\mathbb{R}^3$, $\varphi$ est enti�
   ];
   const jugerAPP = () => juger({ titre: 'Noyau, image et rang : juger des affirmations', competence: 'Connaître les théorèmes sur les applications linéaires', sujet: r`$E$ et $F$ sont des espaces vectoriels non nuls de dimension finie. Sauf autre indication, $u$ et $v$ sont des applications linéaires de $E$ dans $F$. Une proposition est juste si elle est toujours vraie.`, indice: r`Teste avec l'application nulle et avec $u(x, y) = (y, 0)$.`, indice2: r`Écris le théorème du rang : $\dim E = \dim\text{Ker}(u) + \text{rg}(u)$.` }, APP_BANQUE);
 
-  const erreurAPP = () => fautive(Object.assign({ titre: 'Trouver l\'erreur : applications linéaires', competence: 'Repérer un raisonnement incorrect sur les applications linéaires' }, pick([
+  const erreurAPP = () => fautive(Object.assign({ titre: 'Trouver l\'erreur : applications linéaires', competence: 'Repérer un raisonnement incorrect sur les applications linéaires', amorce: true }, pick([
+    () => {
+      const p = rnd(2, 5), n = p + rnd(1, 3);
+      return {
+        intro: r`Soit $u : \mathbb{R}^{${n}} \to \mathbb{R}^{${p}}$ une application linéaire quelconque.`, lignes: [r`$\text{Im}(u) \subset \mathbb{R}^{${p}}$, donc $\text{rg}(u) \le ${p}$.`, r`D'après le théorème du rang, $\dim \text{Ker}(u) = ${n} - \text{rg}(u)$.`, r`Donc $\dim \text{Ker}(u) \ge ${n - p}$ : $u$ n'est pas injective.`, r`L'espace de départ est plus grand que l'espace d'arrivée, donc $u$ est surjective.`, r`Finalement, $\text{rg}(u) = ${p}$ et $\dim \text{Ker}(u) = ${n - p}$.`], fausse: 4,
+        indice: r`Teste chaque ligne avec l'application nulle.`, indice2: r`Que donnent les dimensions : l'impossibilité d'être injective, ou l'obligation d'être surjective ?`, pourquoi: r`L'application nulle va aussi de $\mathbb{R}^{${n}}$ dans $\mathbb{R}^{${p}}$, et elle n'est pas surjective.`, correction: r`Quand $\dim E > \dim F$, on sait seulement que $u$ n'est **pas injective**. Elle est surjective si et seulement si $\text{rg}(u) = ${p}$, ce qui dépend de $u$.`
+      };
+    },
+    () => {
+      const k = rnd(2, 6), b = rnd(1, 4);
+      return {
+        intro: r`Soit $f(x, y) = (x + ${k}y,\ ${b === 1 ? '' : b}xy)$. On étudie $f : \mathbb{R}^2 \to \mathbb{R}^2$.`, lignes: [r`On calcule $f(0, 0) = (0, 0)$.`, r`L'image du vecteur nul est le vecteur nul, donc $f$ est linéaire.`, r`$f(1, 0) = (1, 0)$ et $f(0, 1) = (${k}, 0)$ : la matrice de $f$ est $${mat([[1, k], [0, 0]])}$.`, r`Cette matrice est de rang $1$ : le noyau de $f$ est une droite.`], fausse: 2,
+        indice: r`Compare $f(1, 1)$ et $f(1, 0) + f(0, 1)$.`, indice2: r`« $f(0) = 0$ » est une condition nécessaire pour être linéaire. Est-elle suffisante ?`, pourquoi: r`$f(1, 1) = (${1 + k}, ${b})$, alors que $f(1, 0) + f(0, 1) = (${1 + k}, 0)$ : $f$ n'est pas linéaire.`, correction: r`Il faut vérifier $f(\lambda X + \mu Y) = \lambda f(X) + \mu f(Y)$ pour tous les vecteurs. Le terme $${b === 1 ? '' : b}xy$ l'empêche : $f$ n'a ni matrice, ni rang.`
+      };
+    },
     () => {
       const k = rnd(2, 6);
       return {
@@ -1422,21 +1457,21 @@ Comme les trois vecteurs forment une base de $\mathbb{R}^3$, $\varphi$ est enti�
     () => {
       const a = rnd(2, 5), b = rnd(1, 5);
       return {
-        intro: r`Soit $u(x, y) = (x + y,\ ${a}x + ${a}y)$ et $v = (${b}, -${b})$. On veut montrer que $u$ est injectif.`, lignes: [r`$u$ est linéaire, donc $u(0, 0) = (0, 0)$.`, r`Donc $(0, 0)$ est dans $\text{Ker}(u)$.`, r`Ainsi $\text{Ker}(u) = \{(0, 0)\}$, et $u$ est injectif.`], fausse: 3,
+        intro: r`Soit $u(x, y) = (x + y,\ ${a}x + ${a}y)$ et $v = (${b}, -${b})$. On veut montrer que $u$ est injectif.`, lignes: [r`$u$ est linéaire, donc $u(0, 0) = (0, 0)$.`, r`Donc $(0, 0)$ est dans $\text{Ker}(u)$.`, r`Ainsi $\text{Ker}(u) = \{(0, 0)\}$, et $u$ est injectif.`, r`D'après le théorème du rang, $\text{rg}(u) = 2$.`], fausse: 3,
         indice: r`Calcule $u(${b}, -${b})$.`, indice2: r`Le vecteur nul est dans le noyau de **toute** application linéaire.`, pourquoi: r`On a montré $\{0\} \subset \text{Ker}(u)$, ce qui est toujours vrai. Il fallait prouver l'autre inclusion, et elle est fausse : $u(${b}, -${b}) = (0, 0)$.`, correction: r`$\text{Ker}(u) = \text{Vect}\big((1, -1)\big)$ : $u$ n'est pas injectif.`
       };
     },
     () => {
       const l = rnd(2, 5);
       return {
-        intro: r`Soit $u$ un endomorphisme de $\mathbb{R}^2$ tel que $u^2 = ${l}u$, avec $u^2 = u \circ u$.`, lignes: [r`$u^2 - ${l}u = 0$, donc $u \circ (u - ${l}\,\mathrm{id}) = 0$.`, r`Donc, pour tout $x$, $u(x) - ${l}x$ est dans $\text{Ker}(u)$.`, r`Un produit nul a un facteur nul : $u = 0$ ou $u = ${l}\,\mathrm{id}$.`], fausse: 3,
+        intro: r`Soit $u$ un endomorphisme de $\mathbb{R}^2$ tel que $u^2 = ${l}u$, avec $u^2 = u \circ u$.`, lignes: [r`$u^2 - ${l}u = 0$, donc $u \circ (u - ${l}\,\mathrm{id}) = 0$.`, r`Donc, pour tout $x$, $u(x) - ${l}x$ est dans $\text{Ker}(u)$.`, r`Un produit nul a un facteur nul : $u = 0$ ou $u = ${l}\,\mathrm{id}$.`, r`Dans les deux cas, $u$ multiplie tous les vecteurs par un même nombre.`], fausse: 3,
         indice: r`Teste avec $u(x, y) = (${l}x, 0)$.`, indice2: r`$u \circ v = 0$ signifie seulement $\text{Im}(v) \subset \text{Ker}(u)$.`, pourquoi: r`$u(x, y) = (${l}x, 0)$ vérifie $u^2 = ${l}u$, mais n'est ni nul ni égal à $${l}\,\mathrm{id}$.`, correction: r`On obtient $\text{Im}(u - ${l}\,\mathrm{id}) \subset \text{Ker}(u)$. Ici, $\frac{1}{${l}}u$ est un projecteur : il peut projeter sur n'importe quel sous-espace.`
       };
     },
     () => {
       const [e, f] = pick(basesAPP.slice(0, 2)), n = [f, e][0] && [[f[1], -f[0]], [-e[1], e[0]]];
       return {
-        intro: r`$A$ est la matrice de $u$ dans la base canonique. La base $\mathcal{B}'$ est formée de $e'_1 = ${vec(e)}$ et $e'_2 = ${vec(f)}$. On cherche la matrice $A'$ de $u$ dans $\mathcal{B}'$.`, lignes: [r`La matrice de passage de la base canonique à $\mathcal{B}'$ est $P = ${mat([[e[0], f[0]], [e[1], f[1]]])}$.`, r`$\det(P) = ${e[0] * f[1] - e[1] * f[0]}$, donc $P$ est inversible et $P^{-1} = ${mat([[f[1], -f[0]], [-e[1], e[0]]])}$.`, r`La formule de changement de base donne $A' = PAP^{-1}$.`], fausse: 3,
+        intro: r`$A$ est la matrice de $u$ dans la base canonique. La base $\mathcal{B}'$ est formée de $e'_1 = ${vec(e)}$ et $e'_2 = ${vec(f)}$. On cherche la matrice $A'$ de $u$ dans $\mathcal{B}'$.`, lignes: [r`La matrice de passage de la base canonique à $\mathcal{B}'$ est $P = ${mat([[e[0], f[0]], [e[1], f[1]]])}$.`, r`$\det(P) = ${e[0] * f[1] - e[1] * f[0]}$, donc $P$ est inversible et $P^{-1} = ${mat([[f[1], -f[0]], [-e[1], e[0]]])}$.`, r`La formule de changement de base donne $A' = PAP^{-1}$.`, r`On calcule donc $PA$, puis on multiplie le résultat à droite par $P^{-1}$.`], fausse: 3,
         indice: r`Teste la formule : dans $A'$, la première colonne doit contenir les coordonnées de $u(e'_1)$ dans $\mathcal{B}'$.`, indice2: r`Lis le produit de droite à gauche : on part des coordonnées dans $\mathcal{B}'$. Quelle matrice donne les anciennes coordonnées ?`, pourquoi: r`$X = PX'$ donne les anciennes coordonnées en fonction des nouvelles : c'est $P$ qui agit en premier, donc à droite.`, correction: r`$Y = AX$ s'écrit $PY' = APX'$, donc $Y' = P^{-1}APX'$ et $A' = P^{-1}AP$.`
       };
     }

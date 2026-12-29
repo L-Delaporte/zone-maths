@@ -1741,6 +1741,34 @@ C'est la somme de Riemann $\frac1m\sum_{j=1}^m\frac{1}{1 + j/m}$ de $x \mapsto \
   ];
 
   (window.MATHS_COURSES = window.MATHS_COURSES || {})[id] = COURSE;
+  /** Ce que lit l'élève après un choix faux : { numéro de l'exercice : [un message par choix, du deuxième au dernier] } */
+  const POURQUOI = {
+    7: [
+      r`Cette fonction est bien une solution, mais combien de fois est-elle dérivable en $0$ ?`,
+      r`Cette fonction n'est pas dérivable en $0$. De plus, pour $x > 0$, on a $xy' = y$.`,
+      r`Pour $x > 0$, cette fonction vaut $x^3$ : comparez $xy'$ et $2y$.`
+    ],
+    14: [
+      r`Un gradient nul signale un point critique : ce peut être un minimum local, un maximum local ou un point col.`,
+      r`Calculez la hessienne de $f$ en $(0, 0)$ : est-elle positive ?`,
+      r`Cet argument prouve que $(1, 1)$ est un minimum **local**. Que sait-on de $f$ loin de ce point ?`
+    ],
+    21: [
+      r`La trace vaut $4$ et le déterminant $5$. Le discriminant est-il nul ?`,
+      r`La trace vaut $0$ et le déterminant $1$. Le discriminant est-il nul ?`,
+      r`La trace vaut $2$ et le déterminant $2$. Le discriminant est-il nul ?`
+    ],
+    29: [
+      r`Les solutions de $y'' = 0$ sont affines : l'une d'elles peut-elle s'annuler en $0$ et en $\pi$ sans être nulle ?`,
+      r`Avec $y(0) = 0$, on trouve un multiple de $x \mapsto \operatorname{sh}(2x)$ : s'annule-t-il en $\pi$ ?`,
+      r`Avec $y(0) = 0$, on trouve un multiple de $x \mapsto \sin\frac{x}{2}$ : que vaut-il en $\pi$ ?`
+    ]
+  };
+  EXERCISES.forEach((e) => {
+    const m = POURQUOI[+e.id.slice(id.length + 1)];
+    if (m) e.explanations = ['C\'est la réponse attendue.', ...m];
+  });
+
   (window.MATHS_EXERCISES = window.MATHS_EXERCISES || {})[id] = EXERCISES;
   (window.MATHS_DS_BANK = window.MATHS_DS_BANK || {})[id] = DS;
 })();
