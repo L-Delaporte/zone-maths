@@ -1016,7 +1016,7 @@ async function step(label, fn) {
       const before = await evaluate(top);
       // Vrai clic : le navigateur refuse son plein écran à un clic simulé par script
       const click = async () => {
-        const [x, y] = JSON.parse(await evaluate(`(() => { const b = document.getElementById('btn-exo-focus'); b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect(); return JSON.stringify([r.x + r.width / 2, r.y + r.height / 2]); })()`));
+        const [x, y] = JSON.parse(await evaluate(`(() => { const b = document.getElementById('btn-exo-quit') || document.getElementById('btn-exo-focus'); b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect(); return JSON.stringify([r.x + r.width / 2, r.y + r.height / 2]); })()`));
         await send('Page.bringToFront');
         for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 });
       };
@@ -1025,7 +1025,7 @@ async function step(label, fn) {
       await click();
       await waitFor(`${on} && !!document.fullscreenElement`);
       await sleep(300);
-      const state = JSON.parse(await evaluate(`JSON.stringify({ top: ${top}, header: document.querySelector('.app-header').getClientRects().length, over: document.documentElement.scrollWidth - innerWidth, quit: (r => r.width > 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight)(document.getElementById('btn-exo-focus').getBoundingClientRect()) })`));
+      const state = JSON.parse(await evaluate(`JSON.stringify({ top: ${top}, header: document.querySelector('.app-header').getClientRects().length, over: document.documentElement.scrollWidth - innerWidth, quit: (r => r.width > 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight)(document.getElementById('btn-exo-quit').getBoundingClientRect()) })`));
       await shot('plein_ecran_' + name, w, h, true);
       if (state.header || state.over > 0 || !state.quit || state.top >= before || state.top > h * 0.4) throw new Error(name + ' : ' + JSON.stringify({ before, ...state }));
       await evaluate(`window.MathsAdaptiveEngine.nextExercise(); window.MathsApp.renderTrainingView(); true`);
@@ -1036,6 +1036,19 @@ async function step(label, fn) {
       await waitFor(`${on} && !!document.fullscreenElement`);
       await evaluate(`document.exitFullscreen(); true`);
       await waitFor(`!${on}`); await sleep(500);
+      // Le bouton « Quitter » reste à l'écran quand la page défile et pendant un chargement
+      await click();
+      await waitFor(`${on} && !!document.fullscreenElement`);
+      await evaluate(`window.scrollTo(0, 99999); window.MathsApp.showLoadingWorkspace(); true`);
+      if (!await evaluate(`(() => { const r = document.getElementById('btn-exo-quit').getBoundingClientRect(), e = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return !!e && !!e.closest('#btn-exo-quit'); })()`)) throw new Error('impossible de quitter pendant un chargement : ' + name);
+      await click();
+      await waitFor(`!${on} && !document.fullscreenElement`);
+      await evaluate(`window.MathsApp.setWorkspaceLoading(false); window.MathsApp.renderTrainingView(); true`); await sleep(500);
+      // Quitté avant que le navigateur ait accordé son plein écran (double appui) : on n'y reste pas
+      await click();
+      await evaluate(`window.MathsApp.setExerciseFocus(false); true`);
+      await sleep(900);
+      if (await evaluate(`${on} || !!document.fullscreenElement`)) throw new Error('bloqué après un double appui : ' + name);
       out.push(`${name} : énoncé à ${state.top} px au lieu de ${before}`);
     }
     await evaluate(`window.MathsApp.setExerciseFocus(true); window.MathsApp.switchTab('course'); true`);

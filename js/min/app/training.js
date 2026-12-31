@@ -1,22 +1,38 @@
 // Copie allégée de js/app/training.js (scripts/build_versions.js) : modifier la source.
 Object.assign(window.MathsApp, {
 setExerciseFocus(on) {
-if (document.body.classList.contains('exo-focus') === on) return;
+const active = () => document.fullscreenElement || document.webkitFullscreenElement || null;
+const diapo = () => { const m = document.getElementById('diaporama-modal'); return !!m && m.classList.contains('diapo-fullscreen'); };
+const leave = () => {
+const exit = document.exitFullscreen || document.webkitExitFullscreen;
+if (active() && !diapo() && exit) Promise.resolve(exit.call(document)).catch(() => {});
+};
+if (document.body.classList.contains('exo-focus') === on) {
+if (!on && this._exoFocusBound) leave(); 
+return;
+}
 document.body.classList.toggle('exo-focus', on);
 const btn = document.getElementById('btn-exo-focus');
 if (btn) btn.outerHTML = this._exoFocusButton();
-const active = () => document.fullscreenElement || document.webkitFullscreenElement || null;
+const quit = document.getElementById('btn-exo-quit');
+if (quit) quit.remove();
+if (on) {
+document.body.insertAdjacentHTML('beforeend', '<button id="btn-exo-quit" class="btn-secondary btn-sm" type="button" data-click="MathsApp.exitExerciseFocus" title="Quitter le plein écran" aria-label="Quitter le plein écran">✕ <span>Quitter</span></button>');
+}
 if (!this._exoFocusBound) {
 this._exoFocusBound = true;
-const sync = () => { if (!active()) this.setExerciseFocus(false); };
+const sync = () => {
+if (!active()) this.setExerciseFocus(false);
+else if (!document.body.classList.contains('exo-focus')) leave();
+};
 document.addEventListener('fullscreenchange', sync);
 document.addEventListener('webkitfullscreenchange', sync);
 }
 const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 const root = document.documentElement;
-const call = on ? (!ios && !active() && (root.requestFullscreen || root.webkitRequestFullscreen))
-: (active() && (document.exitFullscreen || document.webkitExitFullscreen));
-if (call) Promise.resolve(call.call(on ? root : document)).catch(() => {});
+const request = on && !ios && !active() && (root.requestFullscreen || root.webkitRequestFullscreen);
+if (request) Promise.resolve(request.call(root)).catch(() => {});
+if (!on) leave();
 window.scrollTo(0, 0);
 },
 _exoFocusButton() {
@@ -26,7 +42,18 @@ const title = on ? label : 'N\'afficher que les exercices, sur tout l\'écran';
 return `<button id="btn-exo-focus" class="btn-secondary btn-sm exo-focus-btn" type="button" data-click="MathsApp.toggleExerciseFocus" title="${title}" aria-label="${label}">${on ? '✕ <span>Quitter</span>' : '⛶ <span>Plein écran</span>'}</button>`;
 },
 toggleExerciseFocus() {
-this.setExerciseFocus(!document.body.classList.contains('exo-focus'));
+if (document.body.classList.contains('exo-focus')) this.exitExerciseFocus();
+else this.setExerciseFocus(true);
+},
+exitExerciseFocus() {
+this.setExerciseFocus(false);
+setTimeout(() => {
+const native = document.fullscreenElement || document.webkitFullscreenElement;
+const installed = window.matchMedia('(pointer: coarse)').matches; 
+if (!native && !installed && window.matchMedia('(display-mode: fullscreen)').matches) {
+this.showToast('Le navigateur est encore en plein écran : appuie sur la touche <strong>F11</strong> (ou <strong>Fn + F11</strong>) pour en sortir.', 8000);
+}
+}, 700);
 },
 answerFieldHelp(exercise, level) {
 const answer = String(exercise.answer || '').trim();

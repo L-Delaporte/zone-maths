@@ -11359,7 +11359,13 @@ html[data-season="noel"]:not([data-simple]) .season-banner-btn { text-shadow: no
 #btn-exo-focus { display: inline-flex; align-items: center; gap: 0.3rem; flex-shrink: 0; min-height: 36px; white-space: nowrap;
   border: 1.5px solid var(--primary); color: var(--primary-text); font-weight: 700; }
 #btn-exo-focus:hover { background: var(--primary); color: #fff; }
-@media print { #btn-exo-focus { display: none !important; } }
+/* Plein écran : le bouton « Quitter » reste en haut à droite de l'écran, celui de l'exercice s'efface */
+#btn-exo-quit { position: fixed; top: calc(0.5rem + env(safe-area-inset-top)); right: calc(0.5rem + env(safe-area-inset-right)); z-index: 99; min-height: 40px; white-space: nowrap;
+  background: var(--bg-surface); border: 1.5px solid var(--primary); color: var(--primary-text); font-weight: 700; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }
+#btn-exo-quit:hover { background: var(--primary); color: #fff; }
+body.exo-focus #btn-exo-focus { display: none; }
+@media screen { body.exo-focus .app-container { padding-top: calc(3.4rem + env(safe-area-inset-top)); } }
+@media print { #btn-exo-focus, #btn-exo-quit { display: none !important; } }
 /* Téléphone : l'icône seule, pour laisser la place aux paliers */
 @media screen and (max-width: 768px) {
   /* Le palier est écrit deux fois juste au-dessus : l'étiquette ne sert que pour un rappel ou une fête */

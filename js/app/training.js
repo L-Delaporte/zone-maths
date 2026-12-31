@@ -10,25 +10,45 @@ Object.assign(window.MathsApp, {
    * Exercices en plein écran : en-tête, bannière du chapitre, onglets et pied de page masqués (classe exo-focus
    * sur <body>, css/style.css), plus le plein écran du navigateur quand il existe.
    * Sur iPad, la classe seule : Safari quitte son plein écran ou affiche un avertissement dès qu'on tape au clavier.
+   * Le bouton « Quitter » est hors de l'exercice (#btn-exo-quit, posé sur <body>) : il reste à l'écran quand la page
+   * défile, pendant un chargement et après un échec.
    */
   setExerciseFocus(on) {
-    if (document.body.classList.contains('exo-focus') === on) return;
+    const active = () => document.fullscreenElement || document.webkitFullscreenElement || null;
+    // Le diaporama a son propre plein écran et son propre bouton
+    const diapo = () => { const m = document.getElementById('diaporama-modal'); return !!m && m.classList.contains('diapo-fullscreen'); };
+    const leave = () => {
+      const exit = document.exitFullscreen || document.webkitExitFullscreen;
+      if (active() && !diapo() && exit) Promise.resolve(exit.call(document)).catch(() => {});
+    };
+    if (document.body.classList.contains('exo-focus') === on) {
+      if (!on && this._exoFocusBound) leave(); // page déjà normale, navigateur resté en plein écran
+      return;
+    }
     document.body.classList.toggle('exo-focus', on);
     const btn = document.getElementById('btn-exo-focus');
     if (btn) btn.outerHTML = this._exoFocusButton();
-    const active = () => document.fullscreenElement || document.webkitFullscreenElement || null;
+    const quit = document.getElementById('btn-exo-quit');
+    if (quit) quit.remove();
+    if (on) {
+      document.body.insertAdjacentHTML('beforeend', '<button id="btn-exo-quit" class="btn-secondary btn-sm" type="button" data-click="MathsApp.exitExerciseFocus" title="Quitter le plein écran" aria-label="Quitter le plein écran">✕ <span>Quitter</span></button>');
+    }
     if (!this._exoFocusBound) {
       this._exoFocusBound = true;
-      // Sortie décidée par le navigateur (Échap, geste retour) : la page reprend son affichage normal
-      const sync = () => { if (!active()) this.setExerciseFocus(false); };
+      // Sortie décidée par le navigateur (Échap, geste retour) : la page reprend son affichage normal.
+      // Plein écran accordé après que l'élève l'a déjà quitté (double appui) : on en ressort.
+      const sync = () => {
+        if (!active()) this.setExerciseFocus(false);
+        else if (!document.body.classList.contains('exo-focus')) leave();
+      };
       document.addEventListener('fullscreenchange', sync);
       document.addEventListener('webkitfullscreenchange', sync);
     }
     const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
     const root = document.documentElement;
-    const call = on ? (!ios && !active() && (root.requestFullscreen || root.webkitRequestFullscreen))
-      : (active() && (document.exitFullscreen || document.webkitExitFullscreen));
-    if (call) Promise.resolve(call.call(on ? root : document)).catch(() => {});
+    const request = on && !ios && !active() && (root.requestFullscreen || root.webkitRequestFullscreen);
+    if (request) Promise.resolve(request.call(root)).catch(() => {});
+    if (!on) leave();
     window.scrollTo(0, 0);
   },
 
@@ -41,7 +61,20 @@ Object.assign(window.MathsApp, {
   },
 
   toggleExerciseFocus() {
-    this.setExerciseFocus(!document.body.classList.contains('exo-focus'));
+    if (document.body.classList.contains('exo-focus')) this.exitExerciseFocus();
+    else this.setExerciseFocus(true);
+  },
+
+  /** Sortie demandée par l'élève. Le plein écran de la touche F11 ne peut pas être quitté par une page : on le dit. */
+  exitExerciseFocus() {
+    this.setExerciseFocus(false);
+    setTimeout(() => {
+      const native = document.fullscreenElement || document.webkitFullscreenElement;
+      const installed = window.matchMedia('(pointer: coarse)').matches; // tablette, téléphone : pas de touche F11
+      if (!native && !installed && window.matchMedia('(display-mode: fullscreen)').matches) {
+        this.showToast('Le navigateur est encore en plein écran : appuie sur la touche <strong>F11</strong> (ou <strong>Fn + F11</strong>) pour en sortir.', 8000);
+      }
+    }, 700);
   },
 
   /**
